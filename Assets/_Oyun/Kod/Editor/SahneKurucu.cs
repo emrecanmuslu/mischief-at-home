@@ -159,7 +159,7 @@ namespace Yaramaz.Editor
             Yazi(ayarlar.transform, "Ad", "ana.ayarlar", "Ayarlar", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
 
             // ===== BÖLÜM İÇİ =====
-            var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 144, UstSol, new Vector2(36 + 72, -30 - 72));
+            var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 100, UstSol, new Vector2(36 + 50, -80));
             var bolumR = Kece(bolumEkrani, "BolumRozet", ay.kahve, new Vector2(300, 100), UstOrta, new Vector2(0, -80), 50);
             var bolumYazi = Yazi(bolumR, "Yazi", null, "Bölüm 1", 52, beyaz, true, Vector2.zero, new Vector2(260, 80));
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
