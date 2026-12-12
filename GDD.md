@@ -159,6 +159,18 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 - **Performans:** düşük-orta telefon. Az ışık, birleştirilmiş statik oda, sınırlı animasyon, gereksiz her-kare güncellemesi yok.
 - **Ses:** dünya sesleri kaynağından (3B, izometrik kamerada hafif), arayüz ve müzik 2B.
 
+## 12a. Arayüz (UI/UX) — karar 2026-12-13
+
+- **İlke:** oyun mağazada yayınlanacakmış gibi ticari kalitede arayüzle geliştirilir; arayüz oyunun ilk izlenimidir (kullanıcı kararı).
+- **Seçilen dil: "Tahta oyuncak"** (taslak: `Tasarim/UI_Taslaklar/tur2.html`, satır B):
+  - Logo harfleri boyalı **tahta oyuncak küpler** (her harf ayrı renk, hafif eğik); "at Home" beyaz, koyu kahve kenarlı tombul yazı.
+  - Paneller ve sayaçlar **ahşap damarlı**, koyu kahve (#5a2f12) kalın kenarlı; zemin sıcak bal rengi geçiş, arkada yavaşça dönen ışık hüzmeleri.
+  - Düğmeler **tombul, parlak, basılabilir 3B**: üstte parlama, altta kalın gölge kenarı, beyaz yazı koyu kenarlı. Ana eylem yeşil ("Oyna", "Devam"), yardımcılar mavi/turuncu yuvarlak.
+  - Yazı tipleri: **Lilita One** (başlık, düğme) + **Baloo 2** (gövde) — ikisi de OFL, Türkçe harfli.
+- **Hareket ve his:** "Oyna" nabız atar ve parlama süpürmesi geçer; parıltılar; logo hafifçe yüzer; kalp simgesi atar. Bölüm sonunda yıldızlar sırayla zıplayarak gelir, ödül sayacı fırlar, konfeti yağar. Düğmeye basınca içe gömülme + yaylanma.
+- **Ekranlar (ilk sürüm):** açılış/yükleme, ana menü (arkada canlı 3B oda), bölüm içi arayüz (duraklat, bölüm şeridi, can, hedef kartı, envanter tepsisi, ipucu), bölüm tamam, kaza (yanlış hamle), duraklat menüsü. Ayarlar en az ses/müzik/titreşim/dil ile.
+- **Sayaçlar:** can (kalp) ve oyun içi para (altın) üstte, yanında "+" düğmesi.
+
 ## 13. İlk açılış
 
 1. Kısa tanıtım: ev, meşgul ebeveyn, yaramaz bakışlı çocuk (birkaç saniye, atlanabilir).
@@ -187,10 +199,13 @@ Kopyalanmaz, yalnız ilke alınır:
 | Adım | İş | Durum |
 |---|---|---|
 | 0 | Temiz proje, GDD, CLAUDE.md, Git | ✅ |
-| 1 | Dikey kamera, izometrik oda iskeleti, dokunma/sürükleme | ⏳ |
-| 2 | Bölüm verisi (ScriptableObject) ve çocuk adım sistemi | |
-| 3 | Bölüm 1–3 (sürükleme, dokunma, dikkat dağıtma) ve komik kaza akışı | |
-| 4 | Varlık seçimi: oda, eşya, aile modelleri, Mixamo animasyonları | |
-| 5 | Bölüm 4–10, envanter ve birleştirme, zamanlı bölüm | |
-| 6 | Yıldız, ipucu, bölüm haritası, yerel kayıt, can sistemi (kapalı) | |
-| 7 | Ses, his (sarsıntı, parçacık), son cilalama, deneme | |
+| 1 | Arayüz dili (HTML taslaklar) → "Tahta oyuncak" seçildi | ✅ |
+| 2 | Kalan ekranların taslakları (açılış, bölüm haritası, duraklat, kaza, ayarlar) | ⏳ |
+| 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak 3B düğme/panel/şerit, yazı tipleri, geçişler, dil tablosu | |
+| 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
+| 5 | Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme | |
+| 6 | Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) | |
+| 7 | Varlık seçimi: oda, eşya, aile modelleri, Mixamo animasyonları | |
+| 8 | Bölüm 4–10, envanter ve birleştirme, zamanlı bölüm | |
+| 9 | İpucu, bölüm haritası, yerel kayıt, can sistemi (kapalı) | |
+| 10 | Ses, his, son cilalama, deneme | |
