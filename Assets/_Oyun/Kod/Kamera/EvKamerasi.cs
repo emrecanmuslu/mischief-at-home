@@ -5,7 +5,7 @@ namespace Yaramaz
 {
     /// <summary>
     /// Tavan köşesine asılı ev kamerası. Oyuncu boş yeri sürükleyerek sağa-sola ve aşağı-yukarı çevirir;
-    /// bırakınca kayıp yavaşça durur, sınırda yumuşakça geri yaylanır. Eşya taşırken ekran kenarına gelinirse
+    /// hareket motor gecikmesiyle yumuşar (istenen açıya kısa gecikmeyle yetişir), bırakınca kayıp yavaşça durur, sınırda yumuşakça geri yaylanır. Eşya taşırken ekran kenarına gelinirse
     /// kendiliğinden o yöne döner. Ana ekranda güvenlik kamerası gibi kendi kendine yavaşça gezinir.
     /// Bir kamera = bir CinemachineCamera; ileride odalar arası KAM geçişi için birden çok örnek kurulabilir.
     /// </summary>
@@ -22,6 +22,10 @@ namespace Yaramaz
         public float hassasiyet = 95f;
         public float kenarHizi = 70f;
         public float anaFov = 74f, bolumFov = 66f;
+        [Tooltip("Motor gecikmesi: kamera istenen açıya bu sürede yumuşakça yetişir (sn). Gerçek ev kamerası hissi.")]
+        public float gecikme = 0.3f;
+        [Tooltip("Hareket ederken hafif yatma (derece/hız); durunca düzelir")]
+        public float yatma = 0.015f;
 
         /// Oyuncu çevirebilir mi (bölüm içinde açık).
         public bool kontrol;
@@ -30,9 +34,10 @@ namespace Yaramaz
         public string kameraAdi = "SALON · KAM 1";
 
         float yaw, pitch, hizYaw, hizPitch, gezinZaman, fov;
+        float gYaw, gPitch, gHizYaw, gHizPitch, gYatma; // gerçek (gecikmeli) açı
         bool tutuluyor;
 
-        void Awake() { yaw = merkezYaw; pitch = merkezPitch; fov = anaFov; Uygula(); }
+        void Awake() { yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; fov = anaFov; Uygula(); }
 
         public void Surukle(Vector2 deltaPiksel)
         {
@@ -89,13 +94,17 @@ namespace Yaramaz
                 if (pitch < pitchAralik.x || pitch > pitchAralik.y) { pitch = Mathf.Lerp(pitch, Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y), 1f - Mathf.Exp(-10f * dt)); hizPitch *= 0.5f; }
             }
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
+            // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
+            gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gecikme, Mathf.Infinity, dt);
+            gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gecikme, Mathf.Infinity, dt);
+            gYatma = Mathf.Lerp(gYatma, Mathf.Clamp(-gHizYaw * yatma, -2.5f, 2.5f), 1f - Mathf.Exp(-6f * dt));
             Uygula();
         }
 
         void Uygula()
         {
             if (cm == null) return;
-            cm.transform.rotation = Quaternion.Euler(pitch, yaw, 0);
+            cm.transform.rotation = Quaternion.Euler(gPitch, gYaw, gYatma);
             var l = cm.Lens; l.FieldOfView = fov; cm.Lens = l;
         }
     }
