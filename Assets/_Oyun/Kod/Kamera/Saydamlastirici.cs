@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Kamera ile hedefler (çocuk, tutulan eşya) arasına giren duvar/mobilyayı yumuşakça yarı saydam yapar.
+    /// Saydamken malzeme saydam eşine geçer, renk MaterialPropertyBlock ile; çıkınca eski haline döner.
+    /// Işın sorgusu saniyede 10 kez yapılır (her kare değil).
+    /// </summary>
+    public class Saydamlastirici : MonoBehaviour
+    {
+        public Camera kamera;
+        public Transform[] hedefler;
+        [Range(0.05f, 1f)] public float saydamlik = 0.28f;
+        public LayerMask katman = ~0;
+
+        class Durum { public Renderer r; public Material asil; public Color renk; public float a = 1f; public bool istenen; }
+        readonly Dictionary<Renderer, Durum> durumlar = new();
+        readonly List<Renderer> silinecek = new();
+        readonly RaycastHit[] isabet = new RaycastHit[16];
+        static MaterialPropertyBlock mpb;
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        float sayac;
+
+        void LateUpdate()
+        {
+            if (kamera == null) return;
+            sayac -= Time.deltaTime;
+            if (sayac <= 0f) { sayac = 0.1f; Tara(); }
+            float dt = Time.deltaTime;
+            silinecek.Clear();
+            foreach (var d in durumlar.Values)
+            {
+                float hedefA = d.istenen ? saydamlik : 1f;
+                d.a = Mathf.MoveTowards(d.a, hedefA, dt * 4f);
+                Uygula(d);
+                if (!d.istenen && d.a >= 1f) silinecek.Add(d.r);
+            }
+            foreach (var r in silinecek) { var d = durumlar[r]; d.r.sharedMaterial = d.asil; Boya(d.r, d.renk); durumlar.Remove(r); }
+        }
+
+        void Tara()
+        {
+            foreach (var d in durumlar.Values) d.istenen = false;
+            Vector3 k = kamera.transform.position;
+            foreach (var h in hedefler)
+            {
+                if (h == null || !h.gameObject.activeInHierarchy) continue;
+                Vector3 yon = h.position - k; float mesafe = yon.magnitude - 0.35f;
+                if (mesafe <= 0) continue;
+                int n = Physics.SphereCastNonAlloc(k, 0.12f, yon.normalized, isabet, mesafe, katman, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = isabet[i].collider;
+                    if (c.transform.IsChildOf(h) || h.IsChildOf(c.transform)) continue;
+                    var r = c.GetComponent<Renderer>(); if (r == null) continue;
+                    if (!durumlar.TryGetValue(r, out var d))
+                    {
+                        var saydam = SaydamEsi(r.sharedMaterial); if (saydam == null) continue;
+                        var kutu = c.GetComponent<Kutu3B>();
+                        d = new Durum { r = r, asil = r.sharedMaterial, renk = kutu != null ? kutu.renk : Color.white };
+                        r.sharedMaterial = saydam;
+                        durumlar[r] = d;
+                    }
+                    d.istenen = true;
+                }
+            }
+        }
+
+        static Material SaydamEsi(Material m)
+        {
+            var ay = ArayuzAyarlari.Ornek; if (ay == null || m == null) return null;
+            if (m == ay.plastik) return ay.plastikSaydam;
+            if (m == ay.duzRenk) return ay.duzSaydam;
+            if (m == ay.ahsap) return ay.ahsapSaydam;
+            return null;
+        }
+
+        static void Uygula(Durum d) { var c = d.renk; c.a = d.a; Boya(d.r, c); }
+
+        static void Boya(Renderer r, Color c)
+        {
+            mpb ??= new MaterialPropertyBlock();
+            r.GetPropertyBlock(mpb); mpb.SetColor(BaseColor, c); r.SetPropertyBlock(mpb);
+        }
+    }
+}

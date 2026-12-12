@@ -38,5 +38,7 @@ namespace Yaramaz
         public Material plastik;
         public Material ahsap;
         public Material duzRenk;
+        [Tooltip("Saydamlaşma için eşleri (kamera ile hedef arasına girince)")]
+        public Material plastikSaydam, ahsapSaydam, duzSaydam;
     }
 }

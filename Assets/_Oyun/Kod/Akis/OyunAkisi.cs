@@ -17,6 +17,9 @@ namespace Yaramaz
         public CinemachineCamera anaKamera;
         public CinemachineCamera bolumKamera;
         public Transform dunyaKok;
+        [Tooltip("Varsa ev kamerası kipi: ana ekranda gezinir, bölümde oyuncu çevirir")]
+        public EvKamerasi evKamerasi;
+        public KameraFiltresi kameraFiltresi;
 
         [Header("Ana ekran")]
         public RectTransform anaEkran;
@@ -71,6 +74,8 @@ namespace Yaramaz
         void AnaEkranaDon(bool ilk = false)
         {
             anaKamera.Priority = 20; bolumKamera.Priority = 10;
+            if (evKamerasi != null) { evKamerasi.kontrol = false; evKamerasi.gezin = true; }
+            if (!ilk && kameraFiltresi != null) kameraFiltresi.Parazit();
             vazo.Sifirla();
             dusunceBalonu.gameObject.SetActive(false);
             oynaAltYazi.text = Dil.F("ana.bolum", "Bölüm {0}", bolum);
@@ -84,6 +89,8 @@ namespace Yaramaz
             Dokunma.Kilitli = true;
             Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
             anaKamera.Priority = 10; bolumKamera.Priority = 20;
+            if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; }
+            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             bolumYazisi.text = Dil.F("oyun.bolum", "Bölüm {0}", bolum);
             ipucuSayisi.text = ipucu.ToString();
             Tween.Delay(0.85f, () =>

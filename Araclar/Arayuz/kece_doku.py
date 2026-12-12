@@ -4,6 +4,7 @@ Kullanım: python -I kece_doku.py <simge_json> <cikis_klasoru>
 - Dikis.png  : beyaz kesik dikiş (aynı ölçü, Tiled)
 - Golge.png  : yumuşak gölge (Sliced)
 - Puantiye.png: duvar kâğıdı (krem + noktalar, döşenir)
+- Parazit.png : ev kamerası sinyal paraziti (döşenir)
 - Simgeler/*.png : taslak SVG simgeleri
 """
 import sys, os, json, base64
@@ -93,6 +94,14 @@ taban = np.array([0.937, 0.890, 0.812]); nokta = np.array([0.86, 0.75, 0.62])
 renk = taban[None, None] * (1 - nok[..., None]) + nokta[None, None] * nok[..., None]
 renk = renk * (0.97 + 0.04 * gz[..., None])
 Image.fromarray((np.clip(renk, 0, 1) * 255).astype(np.uint8), "RGB").save(os.path.join(cikis, "Puantiye.png"))
+
+# --- Parazit (kamera sinyal karlanması: gri kumlanma + yatay tarama çizgileri, döşenir)
+P2 = 256
+kar = rng.random((P2, P2))
+tarama = (np.arange(P2) % 4 < 2)[:, None] * 0.25
+bant = np.repeat(rng.random((P2 // 8, 1)), 8, axis=0) * 0.35
+deg = np.clip(kar * 0.8 + tarama + bant, 0, 1)
+Image.fromarray((np.dstack([deg, deg, deg, np.full((P2, P2), 1.0)]) * 255).astype(np.uint8), "RGBA").save(os.path.join(cikis, "Parazit.png"))
 
 # --- Simgeler
 veri = json.loads(json.loads(open(sys.argv[1], encoding="utf-8").read()))
