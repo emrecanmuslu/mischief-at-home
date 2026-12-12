@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — Arayüz taslakları, 1. tur</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root { --kahve:#4a382c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#e6e0d6; font-family:'Baloo 2', sans-serif; color:var(--kahve); padding:36px 40px 60px; }
+  h1 { font-size:28px; font-weight:800; }
+  .alt { opacity:.75; margin:4px 0 28px; font-size:16px; }
+  .satir { display:flex; gap:34px; align-items:flex-start; margin-bottom:46px; }
+  .bilgi { width:250px; padding-top:30px; }
+  .bilgi .harf { display:inline-block; width:46px; height:46px; border-radius:50%; background:var(--kahve); color:#fff; font-weight:800; font-size:24px; text-align:center; line-height:48px; margin-bottom:10px; }
+  .bilgi h2 { font-size:24px; font-weight:800; line-height:1.15; margin-bottom:8px; }
+  .bilgi p { font-size:15px; line-height:1.45; margin-bottom:8px; }
+  .bilgi .etiket { font-size:13px; opacity:.65; margin-top:16px; }
+  .tel-kutu { text-align:center; }
+  .tel-ad { font-size:14px; font-weight:700; opacity:.7; margin-bottom:8px; }
+
+  .phone { width:340px; height:736px; border-radius:46px; background:#1d1a18; padding:10px; box-shadow:0 18px 40px rgba(40,25,10,.28); }
+  .screen { width:100%; height:100%; border-radius:37px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .durum { height:34px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:0 26px; font:700 14px 'Baloo 2'; opacity:.8; position:relative; z-index:2; }
+  .durum::after { content:""; position:absolute; left:50%; top:8px; width:96px; height:26px; border-radius:14px; background:#1d1a18; transform:translateX(-50%); }
+  .ic { width:22px; height:22px; flex:none; }
+  .sahne { width:100%; display:block; }
+  .ust { display:flex; justify-content:space-between; align-items:center; padding:6px 16px 0; position:relative; z-index:2; }
+  .bos { flex:1; }
+
+  /* ---------- A: BUZDOLABI KAPAĞI ---------- */
+  .a .screen { background:linear-gradient(100deg,#f6f2ea 0%,#fbf9f4 40%,#efe8dc 100%); }
+  .a .not { background:#fffdf6; padding:6px 12px 4px; box-shadow:0 2px 5px rgba(60,40,20,.18); position:relative; display:flex; gap:3px; align-items:center; font:800 18px 'Baloo 2'; }
+  .a .not::before { content:""; position:absolute; top:-7px; left:50%; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ff8a6e,#c8402a); box-shadow:0 2px 3px rgba(0,0,0,.3); }
+  .a .logo { text-align:center; margin:18px 0 0; line-height:1; }
+  .a .mag { display:inline-block; font:800 40px 'Baloo 2'; margin:0 -1px; text-shadow:0 2px 0 rgba(0,0,0,.22), 0 5px 7px rgba(0,0,0,.18); }
+  .a .logo2 { display:inline-block; margin-top:6px; background:#fff27a; padding:2px 16px; font:800 22px 'Baloo 2'; transform:rotate(-3deg); box-shadow:0 3px 5px rgba(0,0,0,.15); }
+  .a .oyna { margin:6px 34px 0; background:linear-gradient(#ee6a44,#e0532f); color:#fff; border-radius:24px; padding:10px 0 8px; text-align:center; box-shadow:0 7px 0 #a83a1d, 0 12px 18px rgba(120,40,10,.25); }
+  .a .oyna b { display:block; font:800 36px 'Baloo 2'; line-height:1; letter-spacing:1px; }
+  .a .oyna span { font:700 15px 'Baloo 2'; opacity:.9; }
+  .a .yuvarlaklar { display:flex; justify-content:center; gap:26px; margin:24px 0 0; }
+  .a .yuv { width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 0 rgba(0,0,0,.22), 0 7px 10px rgba(0,0,0,.15); }
+  .a .yuv .ic { width:28px; height:28px; color:#fff; }
+  .a .yuv-ad { font:700 13px 'Baloo 2'; margin-top:6px; text-align:center; }
+  .a .hedef { margin:10px auto 0; background:#fff27a; padding:6px 14px 4px; font:800 17px 'Baloo 2'; transform:rotate(-2deg); box-shadow:0 3px 5px rgba(0,0,0,.15); display:flex; align-items:center; gap:6px; width:max-content; position:relative; }
+  .a .hedef::before { content:""; position:absolute; top:-6px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#7fd0c8,#2f8c86); }
+  .a .tepsi { margin:0 14px 20px; display:flex; align-items:center; gap:12px; }
+  .a .yuvalar { flex:1; background:#fffdf6; border-radius:16px; padding:8px; display:flex; gap:8px; box-shadow:0 3px 6px rgba(0,0,0,.15); }
+  .a .yuva { flex:1; height:56px; border-radius:12px; border:2px dashed #d8cbb8; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- B: ÇOCUK DEFTERİ ---------- */
+  .b .screen { background:
+      linear-gradient(90deg, transparent 30px, rgba(226,110,100,.55) 30px 32px, transparent 32px),
+      repeating-linear-gradient(#fbf8ef 0 27px, #cddcec 27px 28px); }
+  .b .kalem { position:relative; }
+  .b .kalem::before { content:""; position:absolute; inset:0; border:3px solid currentColor; border-radius:16px 26px 18px 24px / 24px 16px 26px 18px; filter:url(#titrek); pointer-events:none; }
+  .b .kutu { font:400 21px 'Patrick Hand'; padding:4px 12px 2px; display:flex; gap:4px; align-items:center; background:rgba(255,255,255,.65); }
+  .b .logo { text-align:center; margin:16px 0 0; line-height:.95; }
+  .b .logo .l1 { font:400 54px 'Caveat Brush'; color:#d9513c; display:block; transform:rotate(-3deg); }
+  .b .logo .l2 { font:400 34px 'Caveat Brush'; color:#3b6fb6; display:inline-block; transform:rotate(2deg); }
+  .b .bant { position:absolute; width:64px; height:20px; background:repeating-linear-gradient(45deg, rgba(246,196,80,.75) 0 6px, rgba(250,214,120,.75) 6px 12px); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .b .oyna { margin:4px 40px 0; color:#c94a31; text-align:center; padding:10px 0 6px; background:repeating-linear-gradient(-28deg, rgba(236,110,80,.28) 0 5px, rgba(236,110,80,.12) 5px 9px); }
+  .b .oyna b { display:block; font:400 46px 'Caveat Brush'; line-height:1; color:#c94a31; }
+  .b .oyna span { font:400 19px 'Patrick Hand'; color:var(--kahve); }
+  .b .yuvarlaklar { display:flex; justify-content:center; gap:26px; margin:22px 0 0; }
+  .b .yuv { width:62px; height:62px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.6); }
+  .b .yuv::before { border-radius:50% 46% 52% 48% / 48% 52% 46% 50% !important; }
+  .b .yuv .ic { width:30px; height:30px; }
+  .b .yuv-ad { font:400 17px 'Patrick Hand'; margin-top:4px; text-align:center; }
+  .b .hedef { margin:8px auto 0; font:400 22px 'Patrick Hand'; padding:4px 14px 2px; display:flex; align-items:center; gap:6px; width:max-content; background:rgba(255,255,255,.7); color:#3b6fb6; }
+  .b .tepsi { margin:0 14px 22px; display:flex; align-items:center; gap:12px; }
+  .b .yuvalar { flex:1; display:flex; gap:8px; padding:8px; background:rgba(255,255,255,.55); color:#8a7a68; }
+  .b .yuva { flex:1; height:54px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .b .yuva::after { content:""; position:absolute; inset:2px; border:2px dashed #c9b9a3; border-radius:12px; }
+
+  /* ---------- C: KEÇE VE KARTON ---------- */
+  .c .screen { background-color:#efe3cf; background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+      radial-gradient(circle at 12px 12px, rgba(190,150,110,.25) 2.5px, transparent 3px);
+      background-size:auto, 26px 26px; }
+  .c .kece { position:relative; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); outline:2px dashed rgba(255,255,255,.75); outline-offset:-6px; box-shadow:0 4px 0 rgba(70,40,20,.25), 0 8px 12px rgba(70,40,20,.18); }
+  .c .rozet { background-color:#8a6a55; color:#fff; border-radius:16px; padding:5px 14px 3px; display:flex; gap:4px; align-items:center; font:800 18px 'Baloo 2'; }
+  .c .logo { margin:16px 26px 0; background-color:#fbf3e4; border-radius:22px; text-align:center; padding:12px 0 8px; line-height:1; color:#6b4a3a; outline-color:rgba(170,120,90,.6); }
+  .c .logo b { font:800 40px 'Baloo 2'; display:block; }
+  .c .logo span { font:800 22px 'Baloo 2'; color:#d9704e; }
+  .c .oyna { margin:4px 34px 0; background-color:#d9704e; color:#fff; border-radius:26px; text-align:center; padding:12px 0 8px; }
+  .c .oyna b { display:block; font:800 36px 'Baloo 2'; line-height:1; }
+  .c .oyna span { font:700 15px 'Baloo 2'; opacity:.92; }
+  .c .yuvarlaklar { display:flex; justify-content:center; gap:26px; margin:24px 0 0; }
+  .c .yuv { width:62px; height:62px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .c .yuv .ic { width:28px; height:28px; color:#fff; }
+  .c .yuv-ad { font:700 13px 'Baloo 2'; margin-top:6px; text-align:center; }
+  .c .hedef { margin:10px auto 0; background-color:#fbf3e4; border-radius:16px; padding:6px 16px 4px; font:800 17px 'Baloo 2'; display:flex; gap:6px; align-items:center; width:max-content; outline-color:rgba(170,120,90,.6); }
+  .c .tepsi { margin:0 14px 22px; display:flex; align-items:center; gap:12px; }
+  .c .yuvalar { flex:1; background-color:#b89574; border-radius:20px; padding:9px; display:flex; gap:8px; }
+  .c .yuva { flex:1; height:54px; border-radius:14px; background:rgba(80,50,30,.18); box-shadow:inset 0 3px 5px rgba(60,30,10,.3); display:flex; align-items:center; justify-content:center; }
+
+  .ipucu-sayi { position:absolute; top:-4px; right:-4px; width:24px; height:24px; border-radius:50%; background:#fff; color:#c8402a; font:800 15px 'Baloo 2'; line-height:25px; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="titrek"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <symbol id="i-kalp" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.6-4.7-9.6-9.4C1.1 8.3 3.1 4.6 6.7 4.6c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.6 0 5.6 3.7 4.3 7C19.6 16.3 12 21 12 21z"/></symbol>
+    <symbol id="i-yildiz" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></symbol>
+    <symbol id="i-cark" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M19.4 13.1a7.4 7.4 0 0 0 0-2.2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.9-1.1L14.8 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.9 1.1L6 5.8l-2 3.5 2.1 1.6a7.4 7.4 0 0 0 0 2.2L4 14.7l2 3.5 2.5-1a7.6 7.6 0 0 0 1.9 1.1l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 1.9-1.1l2.5 1 2-3.5zM12.8 15.4a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z"/></symbol>
+    <symbol id="i-harita" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20"/></symbol>
+    <symbol id="i-dur" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-ampul" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a6.8 6.8 0 0 0-4 12.3c.7.5 1 1.2 1 2v.7h6v-.7c0-.8.4-1.5 1-2a6.8 6.8 0 0 0-4-12.3z"/><rect x="9" y="18.6" width="6" height="2" rx="1" fill="currentColor"/><rect x="10" y="21.2" width="4" height="1.6" rx=".8" fill="currentColor"/></symbol>
+    <symbol id="i-vazo" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6v2.2c0 .8 2.8 2.6 2.8 7.3 0 4.6-2.3 8.5-5.8 8.5s-5.8-3.9-5.8-8.5C6.2 7.8 9 6 9 5.2z"/></symbol>
+    <symbol id="i-kurabiye" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#d9a066"/><circle cx="9" cy="9" r="1.5" fill="#5a3a22"/><circle cx="14.5" cy="10" r="1.3" fill="#5a3a22"/><circle cx="10.5" cy="14.5" r="1.4" fill="#5a3a22"/><circle cx="15" cy="15" r="1.2" fill="#5a3a22"/></symbol>
+  </defs>
+</svg>
+
+<h1>Mischief at Home — Arayüz taslakları (1. tur)</h1>
+<p class="alt">Üçü de "sıcak, el yapımı ev" havasının farklı yorumları. Her satırda solda ana menü, sağda bölüm içi arayüz var. Arkadaki oda, Unity'deki 3B izometrik sahnenin kaba bir çizimi.</p>
+
+<!-- ===================== A ===================== -->
+<div class="satir a">
+  <div class="bilgi">
+    <div class="harf">A</div>
+    <h2>Buzdolabı kapağı</h2>
+    <p>Logo harfleri buzdolabı mıknatısı. Bilgiler mıknatısla tutturulmuş kâğıt notlarda, düğmeler kalın ve basılabilir mıknatıs bloklarında.</p>
+    <p>En okunaklı ve en "mobil casual" olanı. Renkler canlı, gölgeler belirgin.</p>
+    <div class="etiket">Yazı tipi: Baloo 2 (OFL)</div>
+  </div>
+  <div class="tel-kutu"><div class="tel-ad">Ana menü</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="not" style="transform:rotate(-3deg);color:#e0532f"><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic" style="opacity:.25"><use href="#i-kalp"/></svg></div>
+        <div class="not" style="transform:rotate(2deg)"><svg class="ic" style="color:#f2a541"><use href="#i-yildiz"/></svg>&nbsp;7</div>
+      </div>
+      <div class="logo" id="a-logo"></div>
+      <div class="sahne" data-oda="a" data-tur="menu"></div>
+      <div class="oyna"><b>OYNA</b><span>Bölüm 3</span></div>
+      <div class="yuvarlaklar">
+        <div><div class="yuv" style="background:#3a9e9a"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+        <div><div class="yuv" style="background:#4d79c7"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+      </div>
+    </div></div></div>
+  <div class="tel-kutu"><div class="tel-ad">Bölüm içi</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="yuv" style="width:48px;height:48px;border-radius:50%;background:#4d79c7;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.22)"><svg class="ic" style="color:#fff;width:24px;height:24px"><use href="#i-dur"/></svg></div>
+        <div class="not" style="transform:rotate(-2deg)">Bölüm 3</div>
+        <div class="not" style="transform:rotate(3deg);color:#e0532f"><svg class="ic"><use href="#i-kalp"/></svg>&nbsp;4</div>
+      </div>
+      <div class="hedef"><svg class="ic" style="color:#e0532f"><use href="#i-vazo"/></svg>Vazoyu kurtar!</div>
+      <div class="sahne" data-oda="a" data-tur="oyun"></div>
+      <div class="tepsi">
+        <div class="yuvalar"><div class="yuva"><svg style="width:36px;height:36px"><use href="#i-kurabiye"/></svg></div><div class="yuva"></div><div class="yuva"></div></div>
+        <div style="position:relative"><div class="yuv" style="width:62px;height:62px;border-radius:50%;background:#f2a541;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #b97a1f"><svg class="ic" style="color:#fff;width:30px;height:30px"><use href="#i-ampul"/></svg></div><div class="ipucu-sayi">2</div></div>
+      </div>
+    </div></div></div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="satir b">
+  <div class="bilgi">
+    <div class="harf">B</div>
+    <h2>Çocuk defteri</h2>
+    <p>Çizgili defter kâğıdı, pastel boyayla titrek çizilmiş çerçeveler, köşelerde koli bandı. Sanki çocuk kendi oyununu defterine çizmiş.</p>
+    <p>En özgün ve en "çocuksu" olanı. Düğmeler daha az "basılabilir" görünebilir.</p>
+    <div class="etiket">Yazı tipleri: Caveat Brush + Patrick Hand (OFL)</div>
+  </div>
+  <div class="tel-kutu"><div class="tel-ad">Ana menü</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="kalem kutu" style="color:#d9513c"><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic" style="opacity:.25"><use href="#i-kalp"/></svg></div>
+        <div class="kalem kutu" style="color:#e0a020"><svg class="ic"><use href="#i-yildiz"/></svg><span style="color:var(--kahve)">&nbsp;7</span></div>
+      </div>
+      <div class="logo"><span class="l1">Mischief</span><span class="l2">at Home</span></div>
+      <div class="sahne" data-oda="b" data-tur="menu"></div>
+      <div class="kalem oyna" style="position:relative"><span class="bant" style="left:-18px;top:-8px;transform:rotate(-24deg)"></span><span class="bant" style="right:-18px;bottom:-6px;transform:rotate(-24deg)"></span><b>Oyna!</b><span>Bölüm 3</span></div>
+      <div class="yuvarlaklar">
+        <div><div class="kalem yuv" style="color:#3b9c7a"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+        <div><div class="kalem yuv" style="color:#3b6fb6"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+      </div>
+    </div></div></div>
+  <div class="tel-kutu"><div class="tel-ad">Bölüm içi</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="kalem yuv" style="width:48px;height:48px;color:#3b6fb6;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6)"><svg class="ic"><use href="#i-dur"/></svg></div>
+        <div class="kalem kutu">Bölüm 3</div>
+        <div class="kalem kutu" style="color:#d9513c"><svg class="ic"><use href="#i-kalp"/></svg><span style="color:var(--kahve)">&nbsp;4</span></div>
+      </div>
+      <div class="kalem hedef"><svg class="ic" style="color:#d9513c"><use href="#i-vazo"/></svg>Vazoyu kurtar!</div>
+      <div class="sahne" data-oda="b" data-tur="oyun"></div>
+      <div class="tepsi">
+        <div class="kalem yuvalar"><div class="yuva"><svg style="width:36px;height:36px"><use href="#i-kurabiye"/></svg></div><div class="yuva"></div><div class="yuva"></div></div>
+        <div style="position:relative"><div class="kalem yuv" style="width:62px;height:62px;color:#e0a020;display:flex;align-items:center;justify-content:center;background:rgba(255,250,220,.9)"><svg class="ic" style="width:30px;height:30px"><use href="#i-ampul"/></svg></div><div class="ipucu-sayi">2</div></div>
+      </div>
+    </div></div></div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="satir c">
+  <div class="bilgi">
+    <div class="harf">C</div>
+    <h2>Keçe ve karton</h2>
+    <p>Dikişli keçe yamalar ve el işi kartonu. Paneller kumaş gibi dokulu, kenarlarında beyaz dikiş, arka planda puantiyeli duvar kâğıdı.</p>
+    <p>En sıcak ve en "ev yapımı" olanı. Sakin, sevimli; renkleri en yumuşak olan.</p>
+    <div class="etiket">Yazı tipi: Baloo 2 (OFL)</div>
+  </div>
+  <div class="tel-kutu"><div class="tel-ad">Ana menü</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="kece rozet" style="background-color:#c8604a"><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic"><use href="#i-kalp"/></svg><svg class="ic" style="opacity:.35"><use href="#i-kalp"/></svg></div>
+        <div class="kece rozet" style="background-color:#5f9488"><svg class="ic" style="color:#ffd76a"><use href="#i-yildiz"/></svg>&nbsp;7</div>
+      </div>
+      <div class="kece logo"><b>Mischief</b><span>at Home</span></div>
+      <div class="sahne" data-oda="c" data-tur="menu"></div>
+      <div class="kece oyna"><b>OYNA</b><span>Bölüm 3</span></div>
+      <div class="yuvarlaklar">
+        <div><div class="kece yuv" style="background-color:#5f9488"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+        <div><div class="kece yuv" style="background-color:#7d6aa8"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+      </div>
+    </div></div></div>
+  <div class="tel-kutu"><div class="tel-ad">Bölüm içi</div>
+    <div class="phone"><div class="screen">
+      <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="ust">
+        <div class="kece yuv" style="width:48px;height:48px;border-radius:50%;background-color:#7d6aa8;display:flex;align-items:center;justify-content:center"><svg class="ic" style="color:#fff"><use href="#i-dur"/></svg></div>
+        <div class="kece rozet">Bölüm 3</div>
+        <div class="kece rozet" style="background-color:#c8604a"><svg class="ic"><use href="#i-kalp"/></svg>&nbsp;4</div>
+      </div>
+      <div class="kece hedef"><svg class="ic" style="color:#d9704e"><use href="#i-vazo"/></svg>Vazoyu kurtar!</div>
+      <div class="sahne" data-oda="c" data-tur="oyun"></div>
+      <div class="tepsi">
+        <div class="kece yuvalar"><div class="yuva"><svg style="width:36px;height:36px"><use href="#i-kurabiye"/></svg></div><div class="yuva"></div><div class="yuva"></div></div>
+        <div style="position:relative"><div class="kece yuv" style="width:62px;height:62px;border-radius:50%;background-color:#e2a441;display:flex;align-items:center;justify-content:center"><svg class="ic" style="color:#fff;width:30px;height:30px"><use href="#i-ampul"/></svg></div><div class="ipucu-sayi">2</div></div>
+      </div>
+    </div></div></div>
+</div>
+
+<script>
+// A logosu: mıknatıs harfler
+(function(){
+  const renk=['#e4572e','#f2a541','#3a9e9a','#4d79c7','#6aa84f','#b05a8b'];
+  const aci=[-6,4,-3,7,-5,3,-7,5];
+  let h='';
+  [...'Mischief'].forEach((c,i)=>{ h+=`<span class="mag" style="color:${renk[i%6]};transform:rotate(${aci[i]}deg)">${c}</span>`; });
+  h+='<br><span class="logo2">at Home</span>';
+  document.getElementById('a-logo').innerHTML=h;
+})();
+
+// İzometrik oda çizimi
+const PAL={
+  a:{dS:'#f3d6c0',dD:'#f9e7d4',zemin:'#dcb48c',cizgi:'#5b4636',hali:'#9cc9bd',koltuk:'#7c9ccf',raf:'#b98a5e',masa:'#c79a6c',vazo:'#e4572e',titrek:false},
+  b:{dS:'#f0e0c2',dD:'#f8eed9',zemin:'#e3c59e',cizgi:'#4a3b30',hali:'#f2b8a5',koltuk:'#9cc08b',raf:'#c59a6d',masa:'#d2a777',vazo:'#d9513c',titrek:true},
+  c:{dS:'#e6cfb6',dD:'#f1e0cb',zemin:'#c99f78',cizgi:'#6b4a3a',hali:'#e9c46a',koltuk:'#c27c6b',raf:'#9c7458',masa:'#b88a63',vazo:'#d9704e',titrek:false}
+};
+function P(u,v,h){return [180+150*u-150*v, 150+80*u+80*v-(h||0)];}
+function pts(a){return a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');}
+function koyu(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return `rgb(${r},${g},${b})`;}
+function kutu(u,v,du,dv,b,h,renk,c){
+  const ust=[P(u,v,h),P(u+du,v,h),P(u+du,v+dv,h),P(u,v+dv,h)];
+  const sag=[P(u+du,v,b),P(u+du,v+dv,b),P(u+du,v+dv,h),P(u+du,v,h)];
+  const sol=[P(u,v+dv,b),P(u+du,v+dv,b),P(u+du,v+dv,h),P(u,v+dv,h)];
+  const s=`stroke="${c}" stroke-width="2.2" stroke-linejoin="round"`;
+  return `<polygon points="${pts(sol)}" fill="${koyu(renk,.82)}" ${s}/><polygon points="${pts(sag)}" fill="${koyu(renk,.68)}" ${s}/><polygon points="${pts(ust)}" fill="${renk}" ${s}/>`;
+}
+function oda(k,tur,no){
+  const p=PAL[k], c=p.cizgi, s=`stroke="${c}" stroke-width="2.4" stroke-linejoin="round"`;
+  const fid='tt'+no;
+  let g='';
+  // duvarlar ve zemin
+  g+=`<polygon points="${pts([P(0,0,0),P(0,1,0),P(0,1,135),P(0,0,135)])}" fill="${p.dS}" ${s}/>`;
+  g+=`<polygon points="${pts([P(0,0,0),P(1,0,0),P(1,0,135),P(0,0,135)])}" fill="${p.dD}" ${s}/>`;
+  g+=`<polygon points="${pts([P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)])}" fill="${p.zemin}" ${s}/>`;
+  for(let i=1;i<6;i++){const a=P(i/6,0,0),b=P(i/6,1,0);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${koyu(p.zemin,.85)}" stroke-width="1.6"/>`;}
+  // süpürgelik
+  g+=`<polygon points="${pts([P(0,0,0),P(0,1,0),P(0,1,7),P(0,0,7)])}" fill="#fffaf0" ${s} stroke-width="1.5"/>`;
+  g+=`<polygon points="${pts([P(0,0,0),P(1,0,0),P(1,0,7),P(0,0,7)])}" fill="#fffaf0" ${s} stroke-width="1.5"/>`;
+  // pencere (sağ duvar)
+  g+=`<polygon points="${pts([P(.16,0,58),P(.42,0,58),P(.42,0,112),P(.16,0,112)])}" fill="#bfe1ec" ${s}/>`;
+  let m1=P(.29,0,58),m2=P(.29,0,112),m3=P(.16,0,85),m4=P(.42,0,85);
+  g+=`<line x1="${m1[0]}" y1="${m1[1]}" x2="${m2[0]}" y2="${m2[1]}" ${s}/><line x1="${m3[0]}" y1="${m3[1]}" x2="${m4[0]}" y2="${m4[1]}" ${s}/>`;
+  // tablo (sol duvar)
+  g+=`<polygon points="${pts([P(0,.34,62),P(0,.56,62),P(0,.56,100),P(0,.34,100)])}" fill="#fff6e2" ${s}/>`;
+  let gu=P(0,.4,90);g+=`<circle cx="${gu[0]}" cy="${gu[1]}" r="5" fill="#f2c14e"/>`;
+  g+=`<polyline points="${pts([P(0,.36,66),P(0,.43,78),P(0,.48,71),P(0,.54,82)])}" fill="none" stroke="#7aa874" stroke-width="2.4"/>`;
+  // halı
+  g+=`<polygon points="${pts([P(.28,.3,0),P(.78,.3,0),P(.78,.82,0),P(.28,.82,0)])}" fill="${p.hali}" ${s} stroke-width="1.8"/>`;
+  // raf (sağ duvar, arka)
+  g+=kutu(.58,0,.3,.1,0,104,p.raf,c);
+  [[.61,.05],[.7,.05],[.78,.05]].forEach(([u,v],i)=>{g+=kutu(u,v-.04,.05,.06,104,104+14+i*3,['#e9c46a','#8fb8de','#c9a0dc'][i],c);});
+  // koltuk (sol duvar)
+  g+=kutu(.02,.28,.2,.46,0,26,p.koltuk,c);
+  g+=kutu(.02,.28,.06,.46,26,52,p.koltuk,c);
+  g+=kutu(.08,.3,.12,.08,26,34,'#fff0d0',c);
+  // saksı (köşe)
+  g+=kutu(.05,.04,.08,.08,0,22,'#c8775a',c);
+  let sk=P(.09,.08,22);g+=`<circle cx="${sk[0]}" cy="${sk[1]-14}" r="14" fill="#7fb069" ${s}/><circle cx="${sk[0]-10}" cy="${sk[1]-4}" r="9" fill="#8fc079" ${s}/>`;
+  // sehpa + vazo
+  g+=kutu(.42,.44,.18,.18,0,24,p.masa,c);
+  let vz=P(.51,.53,24);
+  g+=`<path d="M${vz[0]-6},${vz[1]-30} h12 v4 c0,3 8,8 8,16 c0,8 -6,12 -14,12 c-8,0 -14,-4 -14,-12 c0,-8 8,-13 8,-16z" fill="${p.vazo}" ${s}/>`;
+  g+=`<circle cx="${vz[0]-6}" cy="${vz[1]-40}" r="6" fill="#ffd76a" ${s} stroke-width="1.6"/><circle cx="${vz[0]+6}" cy="${vz[1]-44}" r="6" fill="#ff9fb2" ${s} stroke-width="1.6"/><line x1="${vz[0]}" y1="${vz[1]-30}" x2="${vz[0]-5}" y2="${vz[1]-36}" stroke="#4f8a4b" stroke-width="2"/>`;
+  if(tur==='oyun') g+=`<ellipse cx="${vz[0]}" cy="${vz[1]-24}" rx="26" ry="32" fill="none" stroke="#fff" stroke-width="3" opacity=".85"><animate attributeName="opacity" values=".9;.3;.9" dur="1.6s" repeatCount="indefinite"/></ellipse>`;
+  // kedi
+  let kd=P(.3,.92,0);
+  g+=`<ellipse cx="${kd[0]}" cy="${kd[1]-10}" rx="14" ry="10" fill="#8d8d8d" ${s}/><circle cx="${kd[0]-12}" cy="${kd[1]-22}" r="8" fill="#9a9a9a" ${s}/><path d="M${kd[0]-18},${kd[1]-27} l2,-9 l5,6 M${kd[0]-9},${kd[1]-29} l3,-8 l3,8" fill="#9a9a9a" ${s} stroke-width="1.8"/><path d="M${kd[0]+12},${kd[1]-12} q14,-4 10,-18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M${kd[0]+12},${kd[1]-12} q14,-4 10,-18" fill="none" stroke="#8d8d8d" stroke-width="2.6" stroke-linecap="round"/>`;
+  // çocuk
+  let [bx,by]=P(.84,.56,0);
+  g+=`<ellipse cx="${bx}" cy="${by}" rx="16" ry="6" fill="rgba(0,0,0,.15)"/>`;
+  g+=`<rect x="${bx-9}" y="${by-20}" width="7" height="20" rx="3" fill="#4d5d8c" ${s} stroke-width="1.8"/><rect x="${bx+2}" y="${by-20}" width="7" height="20" rx="3" fill="#4d5d8c" ${s} stroke-width="1.8"/>`;
+  g+=`<rect x="${bx-13}" y="${by-46}" width="26" height="30" rx="10" fill="#f2c14e" ${s}/><line x1="${bx-12}" y1="${by-34}" x2="${bx+12}" y2="${by-34}" stroke="#e4572e" stroke-width="3"/>`;
+  g+=`<path d="M${bx-10},${by-40} q-14,-4 -24,-14" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M${bx-10},${by-40} q-14,-4 -24,-14" fill="none" stroke="#f1c7a1" stroke-width="5" stroke-linecap="round"/>`;
+  g+=`<circle cx="${bx}" cy="${by-62}" r="16" fill="#f1c7a1" ${s}/>`;
+  g+=`<path d="M${bx-16},${by-64} q2,-18 18,-16 q14,0 14,14 q-6,-6 -14,-4 q-8,-6 -18,6z" fill="#6b3f26" ${s} stroke-width="1.8"/>`;
+  g+=`<circle cx="${bx-7}" cy="${by-60}" r="2.2" fill="${c}"/><circle cx="${bx+3}" cy="${by-60}" r="2.2" fill="${c}"/>`;
+  g+=`<path d="M${bx-8},${by-53} q5,5 11,-1" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+  g+=`<path d="M${bx-10},${by-67} l5,2 M${bx+5},${by-65} l5,-2" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+  if(tur==='oyun'){
+    // düşünce balonu
+    g+=`<circle cx="${bx+16}" cy="${by-84}" r="4" fill="#fff" ${s} stroke-width="1.6"/><circle cx="${bx+26}" cy="${by-96}" r="6" fill="#fff" ${s} stroke-width="1.6"/>`;
+    g+=`<rect x="${bx+4}" y="${by-150}" width="66" height="46" rx="22" fill="#fff" ${s}/>`;
+    g+=`<path d="M${bx+22},${by-142} h8 v3 c0,2 6,5 6,11 c0,6 -5,9 -10,9 c-5,0 -10,-3 -10,-9 c0,-6 6,-9 6,-11z" fill="${p.vazo}" stroke="${c}" stroke-width="1.6"/>`;
+    g+=`<path d="M${bx+44},${by-138} l6,6 l-4,3 l7,7 M${bx+56},${by-140} l-3,7 l5,2 l-2,8" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // sürükle ipucu
+    let r1=P(.73,.05,104);
+    g+=`<path d="M${vz[0]+10},${vz[1]-60} Q${vz[0]+40},${r1[1]-50} ${r1[0]-6},${r1[1]-18}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+    g+=`<path d="M${r1[0]-16},${r1[1]-26} l10,8 l-12,4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g+=`<g transform="translate(${vz[0]+18},${vz[1]-62})"><circle r="16" fill="#fff" opacity=".35"><animate attributeName="r" values="12;20;12" dur="1.6s" repeatCount="indefinite"/></circle><circle r="9" fill="#fff" stroke="${c}" stroke-width="2"/></g>`;
+  }
+  const filtre=p.titrek?`<filter id="${fid}"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${no}"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>`:'';
+  const vb=tur==='oyun'?'45 -55 270 385':'0 10 360 315';
+  return `<svg class="sahne" viewBox="${vb}" ${tur==='oyun'?'style="flex:1;min-height:0"':''}><defs>${filtre}</defs><g ${p.titrek?`filter="url(#${fid})"`:''}>${g}</g></svg>`;
+}
+document.querySelectorAll('.sahne[data-oda]').forEach((el,i)=>{ el.outerHTML=oda(el.dataset.oda, el.dataset.tur, i+1); });
+</script>
+</body>
+</html>
