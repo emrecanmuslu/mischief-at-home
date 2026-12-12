@@ -79,7 +79,7 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 |---|---|---|---|---|---|
 | 1 | Salon | Çocuk sehpadaki vazoya uzanıyor | Vazoyu yüksek rafa sürükle | Sıralı | Sürükleme |
 | 2 | Salon | Prize çatal sokmaya gidiyor | Priz kapağını prize tak | Sıralı | Dokunma + sürükleme |
-| 3 | Çocuk odası | Kedinin kuyruğunu çekecek | Yün yumağını yuvarla, kedi kaçsın, çocuk yumağa koşsun | Sıralı | Dikkat dağıtma |
+| 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak keçe yama/düğme, yazı tipleri, geçişler, deneme akışı; ev kamerası (tavan köşesi, parmakla çevirme, saydamlaşma, Keçe gözetleyici filtresi) — kullanıcı onayladı 2026-12-13. Dil tablosu adım 4'e kaldı | ✅ |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
 | 6 | Banyo | Babanın tıraş köpüğünü sıkacak | Köpüğü dolaba kaldır, yerine baloncuk şişesi ver | Sıralı | Birleştirme/değiştirme |
