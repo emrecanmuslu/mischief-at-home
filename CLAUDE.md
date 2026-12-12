@@ -1,0 +1,50 @@
+# Mischief at Home — Proje Talimatları
+
+Dikey ekranlı, izometrik 3D, bölüm bazlı mobil bulmaca oyunu. Çocuk bir yaramazlığa hazırlanır, oyuncu görünmez bir el olarak eşyalarla felaketi önler.
+
+## Önce oku
+- **`GDD.md`**: bütün tasarım kararlarının tek kaynağı. Yeni karar alınınca GDD güncellenir.
+- Geliştirme adımları GDD **bölüm 16**'dadır; ⏳ işaretli adım şu anki adımdır.
+
+## Ayrı proje
+- Bu oyun **Muhtar'dan tamamen ayrıdır**. Muhtar'ın kuralları, kararları, hafıza notları ve tarzı buraya taşınmaz. Örnekler: low-poly yasağı, pastel yasağı, HDRP, köy, 1980'ler.
+- Bu projenin bütün kayıtları bu klasörde tutulur: GDD, bu dosya, notlar.
+
+## Çalışma şekli
+- Kullanıcı kod yazmıyor; tasarımcı ve testçi o. Her mesaj, ara notlar ve iş sonu özetleri dahil, **Türkçe** yazılır.
+- Kararlar soru-cevapla alınır (AskUserQuestion). Soru kendi başına anlaşılır yazılır, önerilen seçenek başta olur.
+- İş küçük, oynanabilir adımlara bölünür. Her tamamlanan adımda **yerel Git commit** atılır. Uzak depo yok.
+- Paket ya da araç kurmadan, güncellemeden, kaldırmadan önce onay alınır.
+- Gizli bilgi (API anahtarı vb.) asla commit edilmez.
+- Bir mekanik değişince ona bağlı yerler de güncellenir: GDD, ipucu, eğitim, metinler, bölüm verisi.
+
+## Oyun ilkeleri
+- Dikey ekran, tek elle oynanış. Dokunma ve sürükleme var; joystick ya da serbest dolaşım yok.
+- Problem ilk bakışta anlaşılır. Yazı az, anlatım görsel (düşünce balonu, ikon, yüz ifadesi).
+- Çocuğun kritik davranışları deterministiktir; yalnız süs hareketleri rastgeledir.
+- Yanlış hamle komik ve sevimli bir kazadır. Şiddet yok, çocuk asla gerçekten incinmez.
+- Her mekanik planında şunlar ayrı ayrı düşünülür:
+  - amaç ve oyuncu kararı
+  - his (tepki, efekt, sarsıntı)
+  - oda düzeni
+  - arayüz ve ipucu
+  - ses
+  - kenar durumlar
+
+## Teknik
+- Unity **6000.3.28f1**, **URP** (Mobile ve PC işleme ayarları), Input System. Hedef Android; deneme sürümü önce editörde dikey pencerede oynanır.
+- Bölümler tek oyun sahnesinde, `ScriptableObject` bölüm verisiyle kurulur; bölüm başına ayrı sahne kurulmaz.
+- **Performans:** düşük ve orta seviye telefon.
+  - Az ışık, statik oda birleştirme.
+  - Gereksiz Update, animasyon ve fizik yok.
+  - Sık sorgular önbelleğe alınır.
+- Dünya sesleri kaynağından gelir (3B); arayüz sesleri ve müzik 2B.
+- **Dil:** ekranda görünen her metin dil tablosundan gelir, koda metin gömülmez. Geliştirme Türkçe ilerler; öbür diller sonra eklenir.
+- MCP for Unity (CoplayDev) bu projede de kurulu. Unity açıkken **Window → MCP for Unity → Start Server**.
+
+## Varlıklar
+- Ücretsiz ve ticari kullanıma açık: **CC0, CC-BY**. CC-BY olanlar `CREDITS.md`'ye yazılır. NC ve ND asla kullanılmaz.
+- Mixamo animasyonları kullanılabilir.
+- Seçenekler kullanıcıya sunulur, seçimi kullanıcı yapar.
+- Tarz: stilize sevimli aile, sade low-poly oda ve eşyalar, pastel ortam, etkileşimli eşyalar canlı renkte.
+- Arayüzde hiçbir yazı panel dışına taşmaz.
