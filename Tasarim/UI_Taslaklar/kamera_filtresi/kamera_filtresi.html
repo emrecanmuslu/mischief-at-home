@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — Kamera filtresi taslakları</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=VT323&family=Share+Tech+Mono&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#e6e0d6; font-family:'Baloo 2', sans-serif; color:#4a382c; padding:30px 34px 50px; }
+  h1 { font-size:28px; font-weight:800; }
+  .alt { opacity:.75; margin:4px 0 22px; font-size:16px; max-width:1100px; }
+  .satir { display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; }
+  .kutu { width:300px; }
+  .kutu h2 { font-size:21px; font-weight:800; line-height:1.1; display:flex; gap:8px; align-items:center; }
+  .kutu h2 .harf { width:32px; height:32px; border-radius:50%; background:#4a382c; color:#fff; font-size:18px; display:inline-flex; align-items:center; justify-content:center; }
+  .kutu p { font-size:14px; line-height:1.35; margin:6px 0 10px; min-height:76px; }
+  .tel { position:relative; width:300px; height:650px; border-radius:34px; overflow:hidden; background:#111; box-shadow:0 12px 30px rgba(60,40,20,.35), 0 0 0 8px #2b2420; }
+  .goruntu { position:absolute; inset:0; background:url(oda.jpg) center/cover; }
+  .kat { position:absolute; inset:0; pointer-events:none; }
+  canvas.kar { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none; }
+  .tarama { background:repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  @keyframes yanson { 0%,49% { opacity:1 } 50%,100% { opacity:.15 } }
+  .yanson { animation:yanson 1.1s steps(1) infinite; }
+
+  /* ---------- A: Bebek telsizi ---------- */
+  .a .goruntu { filter:url(#balik1) saturate(.85) brightness(1.03) contrast(.98); }
+  .a .ton { background:linear-gradient(180deg, rgba(120,160,200,.10), rgba(120,160,200,.04)); }
+  .a .vin { background:radial-gradient(ellipse at center, transparent 55%, rgba(10,20,35,.45) 100%); }
+  .a .ust { position:absolute; left:12px; right:12px; top:14px; height:46px; border-radius:16px; background:rgba(25,32,44,.55); backdrop-filter:blur(6px); display:flex; align-items:center; padding:0 12px; gap:8px; color:#fff; font:700 14px Inter; }
+  .a .canli { background:#e5484d; border-radius:9px; padding:2px 8px; font-size:11px; letter-spacing:.5px; }
+  .a .ad { flex:1; }
+  .a .bilgi { position:absolute; right:14px; top:72px; display:flex; flex-direction:column; gap:6px; }
+  .a .bilgi div { background:rgba(25,32,44,.5); color:#fff; font:600 12px Inter; padding:5px 9px; border-radius:10px; }
+  .a .alt { position:absolute; left:12px; right:12px; bottom:16px; height:64px; border-radius:20px; background:rgba(25,32,44,.55); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:space-between; padding:0 14px; margin:0; opacity:1; }
+  .a .ses { display:flex; gap:3px; align-items:flex-end; height:28px; }
+  .a .ses i { width:5px; background:#7fd88f; border-radius:2px; }
+  .a .yd { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; }
+
+  /* ---------- B: Güvenlik kamerası ---------- */
+  .b .goruntu { filter:url(#balik2) grayscale(.55) sepia(.15) hue-rotate(40deg) contrast(1.18) brightness(.92); }
+  .b .ton { background:rgba(40,90,50,.16); mix-blend-mode:multiply; }
+  .b .vin { background:radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.75) 100%); }
+  .b .tarama { background:repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+  .b .yazi { position:absolute; color:#e8ffe8; font:16px 'Share Tech Mono'; text-shadow:0 0 4px rgba(150,255,150,.6), 1px 1px 0 #000; letter-spacing:.5px; }
+  .b .kose { position:absolute; width:34px; height:34px; border:2px solid rgba(230,255,230,.85); }
+  .b .arti { position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px; }
+  .b .arti::before, .b .arti::after { content:''; position:absolute; background:rgba(230,255,230,.7); }
+  .b .arti::before { left:12px; top:0; width:2px; height:26px; } .b .arti::after { top:12px; left:0; height:2px; width:26px; }
+  .b .bant { position:absolute; left:0; right:0; height:22px; background:linear-gradient(transparent, rgba(255,255,255,.10), transparent); animation:bant 5s linear infinite; }
+  @keyframes bant { 0% { top:-30px } 100% { top:660px } }
+
+  /* ---------- C: VHS ev videosu ---------- */
+  .c .goruntu { filter:saturate(1.25) contrast(1.05) brightness(1.04) blur(.6px); }
+  .c .kirmizi, .c .mavi { position:absolute; inset:0; background:url(oda.jpg) center/cover; mix-blend-mode:screen; opacity:.38; }
+  .c .kirmizi { filter:blur(1px) sepia(1) saturate(6) hue-rotate(-40deg); transform:translateX(3px); }
+  .c .mavi { filter:blur(1px) sepia(1) saturate(6) hue-rotate(180deg); transform:translateX(-3px); }
+  .c .ton { background:linear-gradient(180deg, rgba(255,170,90,.12), rgba(255,120,160,.08)); mix-blend-mode:overlay; }
+  .c .vin { background:radial-gradient(ellipse at center, transparent 60%, rgba(30,10,20,.45) 100%); }
+  .c .yazi { position:absolute; color:#fff; font:30px 'VT323'; text-shadow:2px 0 0 rgba(255,0,80,.7), -2px 0 0 rgba(0,200,255,.7); }
+  .c .iz { position:absolute; left:0; right:0; height:16px; background:repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 3px, transparent 3px 9px); filter:blur(1px); opacity:.6; animation:iz 3.6s linear infinite; }
+  @keyframes iz { 0% { top:690px } 100% { top:-40px } }
+
+  /* ---------- D: Akıllı ev uygulaması ---------- */
+  .d .tel { background:#f4f1ec; }
+  .d .cerceve { position:absolute; left:10px; right:10px; top:70px; bottom:96px; border-radius:22px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .d .goruntu { filter:url(#balik1) saturate(1.02) contrast(1.02); }
+  .d .vin { background:radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,.25) 100%); }
+  .d .ust { position:absolute; left:16px; right:16px; top:18px; display:flex; align-items:center; justify-content:space-between; font:700 17px Inter; color:#2b2420; }
+  .d .ust small { font:500 12px Inter; opacity:.55; display:block; }
+  .d .rozet { position:absolute; top:12px; font:700 11px Inter; color:#fff; border-radius:8px; padding:3px 8px; }
+  .d .alt { position:absolute; left:0; right:0; bottom:20px; display:flex; justify-content:center; gap:16px; margin:0; opacity:1; }
+  .d .alt div { width:54px; height:54px; border-radius:50%; background:#fff; box-shadow:0 3px 10px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .d .alt .bas { background:#e5484d; color:#fff; }
+
+  /* ---------- E: Keçe gözetleyici ---------- */
+  .e .goruntu { filter:url(#balik1) sepia(.18) saturate(1.05) brightness(1.02); }
+  .e .ton { background:rgba(255,200,140,.10); mix-blend-mode:multiply; }
+  .e .vin { background:radial-gradient(ellipse at center, transparent 50%, rgba(70,40,20,.55) 100%); }
+  .e .tarama { background:repeating-linear-gradient(to bottom, rgba(70,40,20,.10) 0 2px, transparent 2px 6px); }
+  .e .kose { position:absolute; width:46px; height:46px; border:7px solid #fbf3e4; filter:drop-shadow(0 3px 0 rgba(70,40,20,.35)); }
+  .e .rozet { position:absolute; background:#8a6a55; color:#fff; font:800 14px 'Baloo 2'; border-radius:14px; padding:4px 11px 2px; display:flex; gap:6px; align-items:center; box-shadow:0 3px 0 rgba(70,40,20,.3); outline:2px dashed rgba(255,255,255,.7); outline-offset:-5px; }
+  .e .nokta { width:12px; height:12px; border-radius:50%; background:#e0503a; box-shadow:0 0 0 2px rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="balik1" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage id="harita1" preserveAspectRatio="none" x="0" y="0" width="300" height="650" result="h"/><feDisplacementMap in="SourceGraphic" in2="h" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="balik2" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage id="harita2" preserveAspectRatio="none" x="0" y="0" width="300" height="650" result="h"/><feDisplacementMap in="SourceGraphic" in2="h" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<h1>Kamera filtresi — 5 taslak</h1>
+<div class="alt">Hepsinin altında oyundaki gerçek oda görüntüsü var (arayüzsüz). Kumlanma, yanıp sönen kayıt ve saat canlı çalışır. Keçe arayüz (düğmeler, rozetler) bunların üstüne gelecek; burada yalnız filtre katmanı gösteriliyor.</div>
+
+<div class="satir">
+
+  <div class="kutu a">
+    <h2><span class="harf">A</span>Bebek telsizi</h2>
+    <p>Ebeveynin telefonundaki bebek kamerası uygulaması. Buzlu cam üst çubuk, CANLI etiketi, oda sıcaklığı, altta canlı ses seviyesi. Hafif soğuk ton, hafif balık gözü.</p>
+    <div class="tel">
+      <div class="goruntu"></div><div class="kat ton"></div><div class="kat vin"></div><canvas class="kar" data-g=".07"></canvas>
+      <div class="ust"><span class="canli">● CANLI</span><span class="ad">Salon ▾</span><span>📶</span><span>🔋</span></div>
+      <div class="bilgi"><div>🌡 22°C</div><div>💧 %45</div><div class="saat">14:32</div></div>
+      <div class="alt"><div class="yd">🎤</div><div class="ses"></div><div class="yd">🔊</div></div>
+    </div>
+  </div>
+
+  <div class="kutu b">
+    <h2><span class="harf">B</span>Güvenlik kamerası</h2>
+    <p>Klasik CCTV. Güçlü balık gözü, solgun yeşilimsi renk, belirgin tarama çizgileri ve kumlanma, kayan parlak bant. Köşe çerçevesi, nişangâh, kayıt, saniyesi akan tarih-saat.</p>
+    <div class="tel">
+      <div class="goruntu"></div><div class="kat ton"></div><div class="kat tarama"></div><div class="kat vin"></div><canvas class="kar" data-g=".16"></canvas><div class="bant"></div>
+      <div class="kose" style="left:16px;top:16px;border-right:0;border-bottom:0"></div><div class="kose" style="right:16px;top:16px;border-left:0;border-bottom:0"></div>
+      <div class="kose" style="left:16px;bottom:16px;border-right:0;border-top:0"></div><div class="kose" style="right:16px;bottom:16px;border-left:0;border-top:0"></div>
+      <div class="arti"></div>
+      <div class="yazi" style="left:28px;top:58px"><span class="yanson" style="color:#ff4d4d">●</span> REC</div>
+      <div class="yazi" style="right:28px;top:58px">CAM 01</div>
+      <div class="yazi tarihsaat" style="left:28px;bottom:58px">13.12.2026 14:32:07</div>
+      <div class="yazi" style="right:28px;bottom:58px">SALON</div>
+    </div>
+  </div>
+
+  <div class="kutu c">
+    <h2><span class="harf">C</span>VHS ev videosu</h2>
+    <p>Eski aile kamerası kaydı. Renk kayması (kırmızı/mavi taşma), sıcak renkler, hafif bulanıklık, yukarı kayan iz bozulması. Köşede ▶ OYNAT, sarı-beyaz piksel yazı.</p>
+    <div class="tel">
+      <div class="goruntu"></div><div class="kirmizi"></div><div class="mavi"></div><div class="kat ton"></div><div class="kat tarama" style="opacity:.6"></div><div class="kat vin"></div><canvas class="kar" data-g=".10"></canvas><div class="iz"></div>
+      <div class="yazi" style="left:22px;top:40px">▶ OYNAT</div>
+      <div class="yazi" style="right:22px;top:40px">SP</div>
+      <div class="yazi" style="left:22px;bottom:70px;font-size:26px">ARA. 13 2026</div>
+      <div class="yazi saat2" style="left:22px;bottom:40px;font-size:26px">ÖS 2:32</div>
+    </div>
+  </div>
+
+  <div class="kutu d">
+    <h2><span class="harf">D</span>Akıllı ev uygulaması</h2>
+    <p>Bugünün ev kamerası uygulaması. Görüntü yuvarlak köşeli bir kartta, üstte "Evim › Salon", CANLI ve HD rozetleri, altta fotoğraf, konuş, sesi aç düğmeleri. Temiz, modern.</p>
+    <div class="tel">
+      <div class="ust"><div><small>Evim</small>Salon</div><span>⚙️</span></div>
+      <div class="cerceve"><div class="goruntu"></div><div class="kat vin"></div><canvas class="kar" data-g=".04"></canvas>
+        <span class="rozet" style="left:12px;background:#e5484d">● CANLI</span><span class="rozet" style="right:12px;background:rgba(0,0,0,.45)">HD</span>
+        <span class="rozet saat" style="left:12px;top:auto;bottom:12px;background:rgba(0,0,0,.45)">14:32</span></div>
+      <div class="alt"><div>📷</div><div class="bas">🎤</div><div>🔊</div></div>
+    </div>
+  </div>
+
+  <div class="kutu e">
+    <h2><span class="harf">E</span>Keçe gözetleyici</h2>
+    <p>Oyunun keçe-karton diline uyan kamera: dikişli keçe köşe çerçevesi, keçe KAYIT rozeti, sıcak sepya ton, yumuşak geniş tarama, kâğıt dokulu kumlanma, hafif balık gözü.</p>
+    <div class="tel">
+      <div class="goruntu"></div><div class="kat ton"></div><div class="kat tarama"></div><div class="kat vin"></div><canvas class="kar" data-g=".08" data-renk="sicak"></canvas>
+      <div class="kose" style="left:18px;top:18px;border-right:0;border-bottom:0;border-top-left-radius:14px"></div><div class="kose" style="right:18px;top:18px;border-left:0;border-bottom:0;border-top-right-radius:14px"></div>
+      <div class="kose" style="left:18px;bottom:18px;border-right:0;border-top:0;border-bottom-left-radius:14px"></div><div class="kose" style="right:18px;bottom:18px;border-left:0;border-top:0;border-bottom-right-radius:14px"></div>
+      <div class="rozet" style="left:36px;top:78px"><span class="nokta yanson"></span>KAYIT · <span class="saat">14:32</span></div>
+      <div class="rozet" style="left:36px;top:118px;background:#5f9488">SALON · KAM 1</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// balık gözü yer değiştirme haritası (R: x, G: y; 128 = yerinde)
+function harita(w, h, guc) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), d = x.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const nx = i / (w - 1) * 2 - 1, ny = j / (h - 1) * 2 - 1, r2 = nx * nx + ny * ny * 0.6;
+    const k = (i + j * w) * 4;
+    d.data[k] = 128 + nx * r2 * 127 * guc; d.data[k + 1] = 128 + ny * r2 * 127 * guc; d.data[k + 2] = 128; d.data[k + 3] = 255;
+  }
+  x.putImageData(d, 0, 0); return c.toDataURL();
+}
+document.getElementById('harita1').setAttribute('href', harita(150, 325, 0.5));
+document.getElementById('harita2').setAttribute('href', harita(150, 325, 0.5));
+
+// canlı kumlanma
+const karlar = [...document.querySelectorAll('canvas.kar')].map(c => {
+  c.width = 100; c.height = 217; return { c, x: c.getContext('2d'), g: +c.dataset.g, sicak: c.dataset.renk === 'sicak' };
+});
+function kar() {
+  for (const k of karlar) {
+    const d = k.x.createImageData(k.c.width, k.c.height);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random() * 255;
+      d.data[i] = v; d.data[i + 1] = k.sicak ? v * .85 : v; d.data[i + 2] = k.sicak ? v * .7 : v; d.data[i + 3] = Math.random() * 255 * k.g;
+    }
+    k.x.putImageData(d, 0, 0);
+  }
+  setTimeout(() => requestAnimationFrame(kar), 70);
+}
+kar();
+
+// bebek telsizi ses çubukları
+const ses = document.querySelector('.a .ses');
+for (let i = 0; i < 16; i++) ses.appendChild(document.createElement('i'));
+setInterval(() => ses.querySelectorAll('i').forEach((b, i) => b.style.height = (4 + Math.random() * 24 * (0.4 + 0.6 * Math.sin(i / 3 + Date.now() / 400) ** 2)) + 'px'), 120);
+
+// saatler
+function iki(n) { return String(n).padStart(2, '0'); }
+setInterval(() => {
+  const t = new Date();
+  document.querySelectorAll('.saat').forEach(e => e.textContent = iki(t.getHours()) + ':' + iki(t.getMinutes()));
+  const ts = document.querySelector('.tarihsaat'); if (ts) ts.textContent = `${iki(t.getDate())}.${iki(t.getMonth() + 1)}.${t.getFullYear()} ${iki(t.getHours())}:${iki(t.getMinutes())}:${iki(t.getSeconds())}`;
+  const s2 = document.querySelector('.saat2'); if (s2) { const h = t.getHours(); s2.textContent = (h < 12 ? 'ÖÖ ' : 'ÖS ') + ((h % 12) || 12) + ':' + iki(t.getMinutes()); }
+}, 500);
+</script>
+</body>
+</html>
