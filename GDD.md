@@ -165,11 +165,14 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 - **Şablon: en çok kazanan mobil bulmacaların iskeleti + bizim 3B evimiz** (Royal Match / Homescapes yapısı; kullanıcı "sana bırakıyorum" dedi):
   - **Ana ekran = ailenin 3B evi.** Kamera bir odada; çocuk ortalıkta yaramazlık peşinde dolaşır. Menü ayrı bir liste değil, oyunun dünyası.
   - **Altta tek, kocaman "Bölüm X" düğmesi** (nabız atar). Bölüm haritası arka planda/ikincil.
-  - **Üstte sayaçlar:** can ve altın, yanlarında "+". Köşede ayarlar.
+  - **Üstte sayaçlar:** can (kalpler) ve yıldız. Ayarlar altta yuvarlak düğme.
   - **İleride ev meta katmanı:** yıldızlarla odalar açılır/güzelleşir (deneme sürümünde yok; yapı buna hazır kurulur). Alt sekmeler (mağaza vb.) oyun büyüdükçe.
-  - **Bölüm içi sade, bölüm sonu coşkulu:** yıldızlar, kalp, altın gerçek 3B nesneler; konfeti, sarsıntı, yaylanma.
-- **Görsel dil:** tombul, parlak, basılabilir 3B görünümlü düğmeler; sıcak ev renkleri. Yazı tipleri **Lilita One** (başlık/düğme) + **Baloo 2** (gövde), OFL.
-- **Taslaklar:** `Tasarim/UI_Taslaklar/` (tur1 düz, tur2 3B görünümlü, tur3_3b tarayıcıda gerçek 3B denemesi). Referanslar: Royal Match, Homescapes, Hitman GO, A Little to the Left, Monument Valley.
+  - **Bölüm içi sade, bölüm sonu coşkulu:** yıldızlar pıt pıt gelir; konfeti, sarsıntı, yaylanma.
+- **Görsel dil — Keçe ve karton (kullanıcı kararı 2026-12-13, tur1 · C):** 3B oyuncak düğme denemesi beğenilmedi. Arayüz düz ve dokulu: dikişli keçe yamalar (keçe dokusu, kenardan içeride beyaz kesik dikiş, altta yumuşak gölge), puantiyeli krem duvar kâğıdı arka plan, yumuşak toprak renkleri (kiremit #c8604a, turuncu #d9704e, çamgöbeği #5f9488, mor #7d6aa8, hardal #e2a441, kahve #8a6a55, krem #fbf3e4). Simgeler düz beyaz.
+- **Yerleşim (tur1 · C):** ana ekranda üstte kalpler rozeti + yıldız rozeti, keçe logo panosu, ortada 3B oda, altta kocaman "OYNA / Bölüm X", altında yuvarlak Bölümler ve Ayarlar. Bölüm içinde üstte durdur, bölüm rozeti, can rozeti; altında görev panosu; altta eşya tepsisi (3 yuva) ve ipucu düğmesi (kalan sayısı rozetli). Bölüm sonu: kararma, krem keçe pano, "Harika!" şeridi, 3 yıldız, ödül rozeti, DEVAM, tekrar ve ev düğmeleri, keçe kırpıntısı konfeti.
+- **Yazı tipi:** Baloo 2 ExtraBold (başlık, düğme) + Baloo 2 SemiBold (gövde), OFL. Lilita One Türkçe harfleri (Ğ İ Ş ğ ş) içermediği için çıkarıldı.
+- **Teknik:** UGUI (Canvas, 1080×1920 referans, genişliğe göre ölçek, güvenli alan). Keçe dokuları `Araclar/Arayuz/kece_doku.py` ile üretilir. Son işleme yok (düz renk; mobilde hafif).
+- **Taslaklar:** `Tasarim/UI_Taslaklar/` (tur1 düz — seçilen C, tur2 3B görünümlü, tur3_3b tarayıcıda gerçek 3B denemesi). Referanslar: Royal Match, Homescapes, Hitman GO, A Little to the Left, Monument Valley.
 
 ## 13. İlk açılış
 
@@ -199,9 +202,9 @@ Kopyalanmaz, yalnız ilke alınır:
 | Adım | İş | Durum |
 |---|---|---|
 | 0 | Temiz proje, GDD, CLAUDE.md, Git | ✅ |
-| 1 | Arayüz şablonu (taslaklar + referanslar) → Royal Match iskeleti + 3B ev | ✅ |
+| 1 | Arayüz şablonu (taslaklar + referanslar) → Royal Match iskeleti + 3B ev; görsel dil: Keçe ve karton (tur1 · C) | ✅ |
 | 2 | — | |
-| 3 | ⏳ Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak 3B düğme/panel/şerit, yazı tipleri, geçişler, dil tablosu | |
+| 3 | ⏳ Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak keçe yama/düğme, yazı tipleri, geçişler, deneme akışı (ana ekran → bölüm → bölüm tamam) kuruldu, kullanıcı testi bekliyor; dil tablosu kaldı | |
 | 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
 | 5 | Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme | |
 | 6 | Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) | |
