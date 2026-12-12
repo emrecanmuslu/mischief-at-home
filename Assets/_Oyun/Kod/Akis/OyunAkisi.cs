@@ -1,173 +1,252 @@
 using PrimeTween;
 using TMPro;
-using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Yaramaz
 {
     /// <summary>
-    /// Ekranlar arası akış: Ana ekran → Bölüm → Bölüm tamam → (Devam / Tekrar / Ev).
-    /// Ekran geçişlerini, kamera geçişini ve "bölüm tamam" kutlamasını yönetir.
-    /// (Deneme: tek bölüm — vazoyu rafa kaldır.)
+    /// Ekranlar arası akış: Ana ekran → Bölüm → (Bölüm tamam | Kaza) → Devam / Tekrar / Ev.
+    /// Bölümün kendisini BolumYoneticisi oynatır; bu sınıf ekranları, sayaçları (can, yıldız, ipucu) ve geçişleri yönetir.
     /// </summary>
     public class OyunAkisi : MonoBehaviour
     {
-        [Header("Kameralar")]
-        public CinemachineCamera anaKamera;
-        public CinemachineCamera bolumKamera;
-        public Transform dunyaKok;
-        [Tooltip("Varsa ev kamerası kipi: ana ekranda gezinir, bölümde oyuncu çevirir")]
+        [Header("Dünya")]
+        public BolumYoneticisi yonetici;
         public EvKamerasi evKamerasi;
         public KameraFiltresi kameraFiltresi;
+        [Tooltip("Can sistemi (deneme sürümünde kapalı: kaza can götürmez)")]
+        public bool canSistemi;
 
         [Header("Ana ekran")]
         public RectTransform anaEkran;
         public KeceDugme oynaDugmesi;
         public TMP_Text oynaAltYazi;
         public TMP_Text yildizSayisi;
+        public Image[] kalpler;
         public KeceDugme bolumlerDugmesi, ayarlarDugmesi;
 
         [Header("Bölüm içi")]
         public RectTransform bolumEkrani;
         public KeceDugme durdurDugmesi;
         public TMP_Text bolumYazisi;
+        public TMP_Text canSayisi;
+        public TMP_Text gorevYazisi;
+        public Image gorevSimge;
         public KeceDugme ipucuDugmesi;
         public TMP_Text ipucuSayisi;
-        public SurukleEsya vazo;
-        public Canlilik cocuk;
-        public Transform dusunceBalonu;
 
         [Header("Bölüm tamam")]
         public RectTransform bitisEkrani;
         public Image karartma;
         public RectTransform bitisPaneli;
+        public TMP_Text bitisYazisi;
         public RectTransform[] yildizlar;
         public RectTransform odul;
+        public TMP_Text odulMiktar;
         public KeceDugme devamDugmesi, tekrarDugmesi, evDugmesi;
         public KeceKonfeti konfeti;
 
-        int bolum = 1, yildiz = 7, ipucu = 2;
-        Vector3 balonOlcek;
+        [Header("Kaza")]
+        public RectTransform kazaEkrani;
+        public Image kazaKarartma;
+        public RectTransform kazaPaneli;
+        public TMP_Text kazaYazisi;
+        public KeceDugme kazaTekrarDugmesi, kazaEvDugmesi;
+
+        const int EnCokCan = 5;
+        int bolumNo, yildiz, ipucu = 3, can = EnCokCan;
+        static readonly Color KararmaRengi = new(0.16f, 0.10f, 0.07f, 0f);
+
+        BolumVerisi Veri
+        {
+            get
+            {
+                var l = BolumListesi.Ornek;
+                return l != null && l.bolumler.Length > 0 ? l.bolumler[Mathf.Clamp(bolumNo, 0, l.bolumler.Length - 1)] : null;
+            }
+        }
 
         void Start()
         {
-            balonOlcek = dusunceBalonu.localScale;
-            oynaDugmesi.tiklandi.AddListener(BolumeGec);
+            oynaDugmesi.tiklandi.AddListener(() => BolumeGec(true));
             bolumlerDugmesi.tiklandi.AddListener(() => Salla(bolumlerDugmesi.transform));
             ayarlarDugmesi.tiklandi.AddListener(() => Salla(ayarlarDugmesi.transform));
-            durdurDugmesi.tiklandi.AddListener(() => { BolumuKapat(); AnaEkranaDon(); });
+            durdurDugmesi.tiklandi.AddListener(() => { yonetici.Durdur(); BolumuKapat(); AnaEkranaDon(); });
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
-            devamDugmesi.tiklandi.AddListener(() => { BitisiKapat(); bolum++; AnaEkranaDon(); });
+            devamDugmesi.tiklandi.AddListener(Devam);
             evDugmesi.tiklandi.AddListener(() => { BitisiKapat(); AnaEkranaDon(); });
-            tekrarDugmesi.tiklandi.AddListener(() => { BitisiKapat(); BolumeGec(); });
-            vazo.yerlesti.AddListener(BolumBitti);
-            vazo.yanlisBirakildi.AddListener(() => Tween.PunchLocalRotation(cocuk.transform, new Vector3(0, 0, 12), 0.6f, 5));
+            tekrarDugmesi.tiklandi.AddListener(() => { BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
+            kazaTekrarDugmesi.tiklandi.AddListener(() => { KazaKapat(); YenidenDene(); });
+            kazaEvDugmesi.tiklandi.AddListener(() => { KazaKapat(); BolumuKapat(); AnaEkranaDon(); });
+            yonetici.Basarildi += BolumBitti;
+            yonetici.KazaOldu += KazaGoster;
 
             bolumEkrani.gameObject.SetActive(false);
             bitisEkrani.gameObject.SetActive(false);
-            dusunceBalonu.gameObject.SetActive(false);
+            kazaEkrani.gameObject.SetActive(false);
             AnaEkranaDon(ilk: true);
+        }
+
+        void OnDestroy()
+        {
+            if (yonetici == null) return;
+            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster;
         }
 
         // ---------------- Ana ekran ----------------
         void AnaEkranaDon(bool ilk = false)
         {
-            anaKamera.Priority = 20; bolumKamera.Priority = 10;
             if (evKamerasi != null) { evKamerasi.kontrol = false; evKamerasi.gezin = true; }
             if (!ilk && kameraFiltresi != null) kameraFiltresi.Parazit();
-            vazo.Sifirla();
-            dusunceBalonu.gameObject.SetActive(false);
-            oynaAltYazi.text = Dil.F("ana.bolum", "Bölüm {0}", bolum);
+            if (Veri != null) yonetici.Kur(Veri); // canlı oda: sıradaki bölümün odası, çocuk boşta
+            oynaAltYazi.text = Dil.F("ana.bolum", "Bölüm {0}", bolumNo + 1);
             yildizSayisi.text = yildiz.ToString();
+            KalpleriGoster();
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
         }
 
-        void BolumeGec()
+        void KalpleriGoster()
         {
+            for (int i = 0; i < kalpler.Length; i++) kalpler[i].color = new Color(1, 1, 1, i < can ? 1f : 0.35f);
+            if (canSayisi != null) canSayisi.text = can.ToString();
+        }
+
+        /// Ana ekrandan ya da "Tekrar"dan bölüme giriş (yeni deneme: kaza sayısı sıfırlanır).
+        void BolumeGec(bool yeniDeneme)
+        {
+            var v = Veri; if (v == null) return;
             Dokunma.Kilitli = true;
-            Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            anaKamera.Priority = 10; bolumKamera.Priority = 20;
+            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
-            bolumYazisi.text = Dil.F("oyun.bolum", "Bölüm {0}", bolum);
+            if (yeniDeneme) yonetici.kazaSayisi = 0;
+            bolumYazisi.text = Dil.F("oyun.bolum", "Bölüm {0}", bolumNo + 1);
+            gorevYazisi.text = v.gorev.ToString();
+            if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
             ipucuSayisi.text = ipucu.ToString();
-            Tween.Delay(0.85f, () =>
+            KalpleriGoster();
+            Tween.Delay(this, 0.85f, t =>
             {
-                bolumEkrani.gameObject.SetActive(true);
-                Getir(bolumEkrani, 0f);
-                dusunceBalonu.gameObject.SetActive(true);
-                dusunceBalonu.localScale = Vector3.zero;
-                Tween.Scale(dusunceBalonu, balonOlcek, 0.5f, Ease.OutBack, startDelay: 0.3f);
-                vazo.Sifirla(); vazo.Suruklenebilir = true;
+                t.bolumEkrani.gameObject.SetActive(true);
+                Getir(t.bolumEkrani, 0f);
+                t.yonetici.Baslat();
                 Dokunma.Kilitli = false;
             });
         }
 
+        /// Kazadan sonra aynı bölüm baştan (kaza sayısı korunur: yıldızı etkiler).
+        void YenidenDene()
+        {
+            Dokunma.Kilitli = true;
+            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.35f);
+            yonetici.Kur(Veri);
+            Tween.Delay(this, 0.45f, t => { t.yonetici.Baslat(); Dokunma.Kilitli = false; });
+        }
+
         void BolumuKapat()
         {
-            vazo.Sifirla();
-            dusunceBalonu.gameObject.SetActive(false);
-            Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
+            if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
         }
 
         void IpucuVer()
         {
-            if (ipucu <= 0) { Salla(ipucuDugmesi.transform); return; }
+            if (ipucu <= 0 || !yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); return; }
             ipucu--; ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
-            vazo.Vurgu(true);
+            Ses.Cal(Ses.Tur.Tik);
+        }
+
+        // ---------------- Kaza ----------------
+        void KazaGoster(Kaza k)
+        {
+            Dokunma.Kilitli = true;
+            if (canSistemi && can > 0) can--;
+            KalpleriGoster();
+            if (canSayisi != null) Tween.PunchScale(canSayisi.transform.parent, Vector3.one * 0.3f, 0.4f, 8);
+            kazaYazisi.text = k.yazi.ToString();
+            kazaEkrani.gameObject.SetActive(true);
+            Tween.Custom(this, 0f, 0.5f, 0.3f, (t, a) => t.kazaKarartma.color = KararmaRengi + new Color(0, 0, 0, a));
+            kazaPaneli.localScale = Vector3.zero;
+            kazaPaneli.localEulerAngles = new Vector3(0, 0, -8);
+            Sequence.Create()
+                .Chain(Tween.Scale(kazaPaneli, Vector3.one, 0.45f, Ease.OutBack))
+                .Group(Tween.LocalEulerAngles(kazaPaneli, new Vector3(0, 0, -8), new Vector3(0, 0, 2), 0.45f, Ease.OutBack))
+                .ChainCallback(() => Dokunma.Kilitli = false);
+            Ses.Cal(Ses.Tur.Kaza);
+        }
+
+        void KazaKapat()
+        {
+            Tween.Custom(this, 0.5f, 0f, 0.25f, (t, a) => t.kazaKarartma.color = KararmaRengi + new Color(0, 0, 0, a));
+            Tween.Scale(kazaPaneli, Vector3.zero, 0.25f, Ease.InBack).OnComplete(this, t => t.kazaEkrani.gameObject.SetActive(false));
         }
 
         // ---------------- Bölüm tamam ----------------
-        void BolumBitti()
+        void BolumBitti(int kazanilan)
         {
             Dokunma.Kilitli = true;
-            vazo.Vurgu(false);
-            cocuk.Zipla(0.45f);
-            Tween.ShakeLocalPosition(dunyaKok, new Vector3(0.1f, 0.1f, 0), 0.35f, 14);
-            if (dusunceBalonu.gameObject.activeInHierarchy) Tween.Scale(dusunceBalonu, Vector3.zero, 0.25f, Ease.InBack);
+            Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.06f, 0.06f, 0), 0.3f, 12);
             Ses.Cal(Ses.Tur.Basari);
-            Tween.Delay(0.8f, BitisiGoster);
+            Tween.Delay(this, 0.9f, t => t.BitisiGoster(kazanilan));
         }
 
-        void BitisiGoster()
+        void BitisiGoster(int kazanilan)
         {
-            Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
+            BolumuKapat();
+            var v = Veri;
+            if (bitisYazisi != null && v != null) bitisYazisi.text = v.bitisYazisi.ToString();
             bitisEkrani.gameObject.SetActive(true);
-            Tween.Custom(0f, 0.55f, 0.35f, a => karartma.color = new Color(0.16f, 0.10f, 0.07f, a));
+            Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a));
 
             bitisPaneli.localScale = Vector3.one;
             Vector2 yer = Vector2.zero;
             bitisPaneli.anchoredPosition = yer + Vector2.down * 2400f;
             var sira = Sequence.Create().Chain(Tween.UIAnchoredPosition(bitisPaneli, yer, 0.6f, Ease.OutBack));
-            foreach (var y in yildizlar) y.localScale = Vector3.zero;
-            float t = 0.55f;
+            var ay = ArayuzAyarlari.Ornek;
+            float t0 = 0.55f;
             for (int i = 0; i < yildizlar.Length; i++)
             {
-                var y = yildizlar[i]; int no = i;
+                var y = yildizlar[i]; int no = i; bool kazandi = i < kazanilan;
+                var yuz = y.Find("Yuz")?.GetComponent<Image>();
+                if (yuz != null) yuz.color = kazandi ? ay.yildizSari : new Color(0.86f, 0.80f, 0.72f);
+                y.localScale = Vector3.zero;
                 float z = y.localEulerAngles.z;
-                sira.Insert(t, Tween.Scale(y, Vector3.one, 0.45f, Ease.OutBack));
-                sira.Insert(t, Tween.LocalEulerAngles(y, new Vector3(0, 0, z - 160), new Vector3(0, 0, z), 0.45f, Ease.OutCubic));
-                sira.InsertCallback(t + 0.4f, () =>
-                {
-                    Ses.Cal(Ses.Tur.Yildiz, 1f, 1f + no * 0.12f);
-                    Tween.PunchScale(bitisPaneli, Vector3.one * 0.03f, 0.25f, 10);
-                });
-                t += 0.3f;
+                sira.Insert(t0, Tween.Scale(y, kazandi ? Vector3.one : Vector3.one * 0.85f, 0.45f, Ease.OutBack));
+                sira.Insert(t0, Tween.LocalEulerAngles(y, new Vector3(0, 0, z - 160), new Vector3(0, 0, z), 0.45f, Ease.OutCubic));
+                if (kazandi)
+                    sira.InsertCallback(t0 + 0.4f, () =>
+                    {
+                        Ses.Cal(Ses.Tur.Yildiz, 1f, 1f + no * 0.12f);
+                        Tween.PunchScale(bitisPaneli, Vector3.one * 0.03f, 0.25f, 10);
+                    });
+                t0 += 0.3f;
             }
+            if (odulMiktar != null) odulMiktar.text = "+" + kazanilan;
             odul.localScale = Vector3.zero;
-            sira.Insert(t + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
-            sira.InsertCallback(t + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += 3; });
+            sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
+            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += kazanilan; });
             sira.InsertCallback(0.5f, () => konfeti.Patlat());
             sira.ChainCallback(() => Dokunma.Kilitli = false);
         }
 
         void BitisiKapat()
         {
-            Tween.Custom(0.55f, 0f, 0.3f, a => karartma.color = new Color(0.16f, 0.10f, 0.07f, a));
-            Tween.Scale(bitisPaneli, Vector3.zero, 0.28f, Ease.InBack).OnComplete(() => bitisEkrani.gameObject.SetActive(false));
+            Tween.Custom(this, 0.55f, 0f, 0.3f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a));
+            Tween.Scale(bitisPaneli, Vector3.zero, 0.28f, Ease.InBack).OnComplete(this, t => t.bitisEkrani.gameObject.SetActive(false));
+        }
+
+        void Devam()
+        {
+            BitisiKapat();
+            var l = BolumListesi.Ornek;
+            bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
+            bolumNo = son ? 0 : bolumNo + 1;
+            if (son) { AnaEkranaDon(); return; }
+            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
+            yonetici.Kur(Veri);
+            BolumeGec(true);
         }
 
         static void Salla(Transform t) => Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8);

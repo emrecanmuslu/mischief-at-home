@@ -17,14 +17,10 @@ namespace Yaramaz.Editor
     /// Deneme sahnesini baştan kurar: yazı tipleri, malzemeler, arayüz ayarları, oda, kameralar ve üç ekran.
     /// Menü: Yaramaz → Sahneyi Kur. Tekrar çalıştırılabilir (sahneyi yeniden üretir).
     /// </summary>
-    public static class SahneKurucu
+    public static partial class SahneKurucu
     {
         const string Kok = "Assets/_Oyun";
-        const string SahneYolu = Kok + "/Sahneler/Oyun.unity";
-        const string EvSahneYolu = Kok + "/Sahneler/Oyun_EvKamerasi.unity";
-
-        /// Maket: odaya dışarıdan, yukarıdan, perspektifsiz (kesit oda). EvKamerasi: tavan köşesinde perspektif ev kamerası.
-        public enum Kip { Maket, EvKamerasi }
+        const string SahneYolu = Kok + "/Sahneler/Oyun_EvKamerasi.unity";
 
         [MenuItem("Yaramaz/1 · Hazırlık (TMP, yazı tipi, malzeme)")]
         public static void Hazirlik()
@@ -39,6 +35,7 @@ namespace Yaramaz.Editor
             var ay = AssetDatabase.LoadAssetAtPath<ArayuzAyarlari>(Kok + "/Resources/ArayuzAyarlari.asset");
             if (ay == null) { ay = ScriptableObject.CreateInstance<ArayuzAyarlari>(); AssetDatabase.CreateAsset(ay, Kok + "/Resources/ArayuzAyarlari.asset"); }
             else EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(ScriptableObject.CreateInstance<ArayuzAyarlari>()), ay); // palet hep koddaki değerler
+            ay.name = "ArayuzAyarlari";
             ay.plastik = Lit("Plastik", Color.white, 0.78f, 0f);
             ay.ahsap = Lit("Ahsap", Color.white, 0.35f, 0f);
             ay.duzRenk = Lit("Mat", Color.white, 0.2f, 0f);
@@ -47,6 +44,7 @@ namespace Yaramaz.Editor
             ay.duzSaydam = SaydamEs("MatSaydam", ay.duzRenk);
             ay.baslikYazi = YaziTipi("Baloo2-ExtraBold", "Baloo");          // Lilita One'da Ğ İ Ş yok
             ay.govdeYazi = YaziTipi("Baloo2-SemiBold", "BalooOrta");
+            ay.izMalzemesi = IzMalzemesi();
             EditorUtility.SetDirty(ay);
             SpriteAyarla("Kece", 104, false, false); SpriteAyarla("Dikis", 104, false, false);
             SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Kose", 0, false, true); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, true);
@@ -59,17 +57,12 @@ namespace Yaramaz.Editor
         }
 
         // ------------------------------------------------------------------
-        [MenuItem("Yaramaz/2 · Sahneyi Kur (Maket)")]
-        public static void SahneyiKur() => SahneyiKur(Kip.Maket);
-
-        [MenuItem("Yaramaz/3 · Sahneyi Kur (Ev Kamerası)")]
-        public static void EvKamerasiKur() => SahneyiKur(Kip.EvKamerasi);
-
-        public static void SahneyiKur(Kip kip)
+        [MenuItem("Yaramaz/2 · Sahneyi Kur")]
+        public static void SahneyiKur()
         {
-            bool ev = kip == Kip.EvKamerasi;
             var ay = ArayuzAyarlari.Ornek;
             if (ay == null || ay.baslikYazi == null) { Hazirlik(); ay = ArayuzAyarlari.Ornek; }
+            IcerikKur(); // ortak prefablar + bölüm verileri
 
             var sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -83,52 +76,36 @@ namespace Yaramaz.Editor
             isik.shadows = LightShadows.Soft; isik.shadowStrength = 0.55f;
             isik.transform.rotation = Quaternion.Euler(48, -28, 0);
 
-            // ---- Dünya
+            // ---- Dünya: bölüm kökü (oda + eşyalar bölüm verisinden kurulur) ve çocuk
             var dunya = new GameObject("Dunya").transform;
-            var oda = Oda(dunya, ev, out var vazo, out var raf, out var cocuk, out var balon);
+            var bolumKok = Bos("BolumKok", dunya, Vector3.zero, 0);
+            var cocukG = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("Karakter/Cocuk"));
+            cocukG.transform.SetParent(dunya, false);
+            var cocuk = cocukG.GetComponent<Cocuk>();
 
-            // ---- Kameralar
+            // ---- Kamera: tavan köşesine asılı ev kamerası (perspektif)
             var anaKam = new GameObject("AnaKamera") { tag = "MainCamera" }.AddComponent<Camera>();
-            anaKam.orthographic = true; anaKam.orthographicSize = 9; anaKam.nearClipPlane = 0.1f; anaKam.farClipPlane = 200;
+            anaKam.nearClipPlane = 0.05f; anaKam.farClipPlane = 60; anaKam.fieldOfView = 70f;
             anaKam.clearFlags = CameraClearFlags.SolidColor; anaKam.backgroundColor = new Color(0.937f, 0.890f, 0.812f);
             anaKam.gameObject.AddComponent<AudioListener>();
             var beyin = anaKam.gameObject.AddComponent<CinemachineBrain>();
             beyin.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 0.9f);
             var anaVeri = anaKam.GetUniversalAdditionalCameraData();
-            anaVeri.renderPostProcessing = ev; anaVeri.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
-
-            CinemachineCamera cmAna, cmBolum; EvKamerasi evKam = null;
-            if (!ev)
-            {
-                Vector3 odaMerkez = new(0, 0.8f, 0);
-                cmAna = CmKamera("CM_AnaEkran", odaMerkez + new Vector3(0.2f, -0.3f, 0.2f), 8.6f, 20);
-                cmBolum = CmKamera("CM_Bolum", odaMerkez + new Vector3(0.6f, 0.1f, 0.1f), 6.2f, 10);
-                // ---- Arka plan: puantiyeli duvar kâğıdı (dünya kamerasının en arkasında)
-                var arka = TuvalKur("Arkaplan", RenderMode.ScreenSpaceCamera, -10);
-                var arkaTuval = arka.GetComponent<Canvas>(); arkaTuval.worldCamera = anaKam; arkaTuval.planeDistance = 190f;
-                var duvarKagidi = Resim(arka.transform, "DuvarKagidi", Sprite_("Puantiye"), Color.white, Vector2.zero, Vector2.zero);
-                Doldur(duvarKagidi.rectTransform); duvarKagidi.type = Image.Type.Tiled; duvarKagidi.pixelsPerUnitMultiplier = 0.75f; duvarKagidi.raycastTarget = false;
-            }
-            else
-            {
-                // tavan köşesine asılı ev kamerası (perspektif); ana ekran ve bölüm aynı kamerayı kullanır
-                anaKam.orthographic = false; anaKam.nearClipPlane = 0.05f; anaKam.fieldOfView = 70f;
-                var cm = new GameObject("CM_EvKamerasi").AddComponent<CinemachineCamera>();
-                cm.transform.position = new Vector3(-3.15f, 3.7f, -3.15f);
-                var lens = cm.Lens; lens.ModeOverride = LensSettings.OverrideModes.Perspective; lens.FieldOfView = 74f; lens.NearClipPlane = 0.05f; lens.FarClipPlane = 60f; cm.Lens = lens;
-                cm.Priority = 20;
-                cmAna = cmBolum = cm;
-                evKam = cm.gameObject.AddComponent<EvKamerasi>(); evKam.cm = cm;
-                // hafif kamera görüntüsü: balık gözü, köşe kararması, ince kumlanma (renk ayarı yok)
-                var hacim = new GameObject("KameraEfekti").AddComponent<Volume>(); hacim.isGlobal = true;
-                var profil = ScriptableObject.CreateInstance<VolumeProfile>();
-                var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.28f); bal.scale.Override(1.06f);
-                var vin = profil.Add<Vignette>(); vin.intensity.Override(0.32f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
-                var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.22f); gr.response.Override(0.6f);
-                AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
-                AssetDatabase.CreateAsset(profil, Kok + "/Sahneler/KameraEfekti.asset");
-                hacim.sharedProfile = profil;
-            }
+            anaVeri.renderPostProcessing = true; anaVeri.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            var cm = new GameObject("CM_EvKamerasi").AddComponent<CinemachineCamera>();
+            cm.transform.position = new Vector3(-3.15f, 3.7f, -3.15f);
+            var lens = cm.Lens; lens.ModeOverride = LensSettings.OverrideModes.Perspective; lens.FieldOfView = 74f; lens.NearClipPlane = 0.05f; lens.FarClipPlane = 60f; cm.Lens = lens;
+            cm.Priority = 20;
+            var evKam = cm.gameObject.AddComponent<EvKamerasi>(); evKam.cm = cm;
+            // kamera görüntüsü: balık gözü, kahve köşe kararması, ince kumlanma (renk ayarı yok)
+            var hacim = new GameObject("KameraEfekti").AddComponent<Volume>(); hacim.isGlobal = true;
+            var profil = ScriptableObject.CreateInstance<VolumeProfile>();
+            var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.28f); bal.scale.Override(1.06f);
+            var vin = profil.Add<Vignette>(); vin.intensity.Override(0.32f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
+            var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.22f); gr.response.Override(0.6f);
+            AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
+            AssetDatabase.CreateAsset(profil, Kok + "/Sahneler/KameraEfekti.asset");
+            hacim.sharedProfile = profil;
 
             // ---- Arayüz tuvali
             var tuval = TuvalKur("Arayuz", RenderMode.ScreenSpaceOverlay, 10);
@@ -136,12 +113,14 @@ namespace Yaramaz.Editor
             var anaEkran = Bos2("AnaEkran", guvenli); Doldur(anaEkran);
             var bolumEkrani = Bos2("BolumEkrani", guvenli); Doldur(bolumEkrani);
             var bitisEkrani = Bos2("BitisEkrani", tuval.transform); Doldur(bitisEkrani);
+            var kazaEkrani = Bos2("KazaEkrani", tuval.transform); Doldur(kazaEkrani);
             var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Color beyaz = Color.white;
 
             // ===== ANA EKRAN (tur1 · C) =====
             var kalpler = Kece(anaEkran, "Kalpler", ay.kiremit, new Vector2(350, 100), UstSol, new Vector2(36 + 175, -30 - 50), 50);
-            for (int i = 0; i < 5; i++) Simge(kalpler, "Kalp" + i, "kalp", 54, new Vector2(-116 + i * 58, 2), i < 4 ? beyaz : new Color(1, 1, 1, 0.35f));
+            var kalpResim = new Image[5];
+            for (int i = 0; i < 5; i++) kalpResim[i] = Simge(kalpler, "Kalp" + i, "kalp", 54, new Vector2(-116 + i * 58, 2), beyaz);
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
             Simge(yildizR, "Yildiz", "yildiz", 58, new Vector2(-48, 2), ay.yildizSari);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
@@ -164,11 +143,11 @@ namespace Yaramaz.Editor
             var bolumYazi = Yazi(bolumR, "Yazi", null, "Bölüm 1", 52, beyaz, true, Vector2.zero, new Vector2(260, 80));
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
             Simge(canR, "Kalp", "kalp", 54, new Vector2(-36, 2), beyaz);
-            Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
+            var canSayi = Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
             var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(640, 110), UstOrta, new Vector2(0, -318), 40);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            Simge(hedef, "Vazo", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
-            Yazi(hedef, "Gorev", "oyun.gorev.vazo", "Vazoyu rafa kaldır!", 50, ay.yaziKahve, true, new Vector2(30, 0), new Vector2(500, 80));
+            var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
+            var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 50, ay.yaziKahve, true, new Vector2(30, 0), new Vector2(500, 80));
             var tepsi = Kece(bolumEkrani, "Tepsi", ay.tepsi, new Vector2(760, 190), AltSol, new Vector2(42 + 380, 150), 60);
             for (int i = 0; i < 3; i++)
             {
@@ -198,10 +177,10 @@ namespace Yaramaz.Editor
                 Simge(y, "Yuz", "yildiz", b * 0.9f, new Vector2(0, 4), ay.yildizSari);
                 yildizlar[i] = y;
             }
-            Yazi(panel, "Aciklama", "bitis.vazo", "Vazo kurtarıldı!", 58, ay.yaziKahve, true, new Vector2(0, 90), new Vector2(700, 80));
+            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 58, ay.yaziKahve, true, new Vector2(0, 90), new Vector2(700, 80));
             var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -30), 52);
             Simge(odul, "Yildiz", "yildiz", 60, new Vector2(-56, 2), ay.yildizSari);
-            Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
+            var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
             var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -230), 95);
             Yazi(devam, "Yazi", "bitis.devam", "DEVAM", 92, beyaz, true, new Vector2(0, 4), new Vector2(500, 120));
             var devamD = DugmeYap(devam, true);
@@ -210,132 +189,44 @@ namespace Yaramaz.Editor
             var konfetiT = Bos2("Konfeti", bitisEkrani); konfetiT.anchoredPosition = new Vector2(0, -100);
             var konfeti = konfetiT.gameObject.AddComponent<KeceKonfeti>();
 
+            // ===== KAZA (komik kaza sonrası: Eyvah! + tekrar dene) =====
+            var kazaKarartma = Resim(kazaEkrani, "Karartma", null, new Color(0.16f, 0.10f, 0.07f, 0f), Vector2.zero, Vector2.zero);
+            Doldur(kazaKarartma.rectTransform); kazaKarartma.raycastTarget = true;
+            var kazaPanel = Kece(kazaEkrani, "Panel", ay.krem, new Vector2(820, 720), Orta, new Vector2(0, 40), 70);
+            DikisRengi(kazaPanel, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var kazaSerit = Kece(kazaPanel, "Serit", ay.kiremit, new Vector2(640, 160), Orta, new Vector2(0, 360), 80);
+            Yazi(kazaSerit, "Yazi", "kaza.baslik", "Eyvah!", 100, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
+            var kazaYazi = Yazi(kazaPanel, "Aciklama", null, "Vazo top oldu: gol!", 60, ay.yaziKahve, true, new Vector2(0, 130), new Vector2(680, 200));
+            kazaYazi.textWrappingMode = TextWrappingModes.Normal; kazaYazi.fontSizeMin = 40;
+            var kazaTekrar = Kece(kazaPanel, "TekrarDugmesi", ay.turuncu, new Vector2(600, 180), Orta, new Vector2(0, -120), 90);
+            Simge(kazaTekrar, "Simge", "tekrar", 80, new Vector2(-190, 0), beyaz);
+            Yazi(kazaTekrar, "Yazi", "kaza.tekrar", "Tekrar dene", 74, beyaz, true, new Vector2(50, 4), new Vector2(400, 110));
+            var kazaTekrarD = DugmeYap(kazaTekrar, true);
+            var kazaEv = YuvarlakDugme(kazaPanel, "EvDugmesi", ay.mor, "ev", 140, Orta, new Vector2(0, -330));
+
             // ---- Sistem
             var sistem = new GameObject("Sistem");
             var dok = sistem.AddComponent<Dokunma>();
             dok.dunyaKamera = anaKam; dok.evKamerasi = evKam;
+            var yon = sistem.AddComponent<BolumYoneticisi>(); yon.bolumKok = bolumKok; yon.cocuk = cocuk;
             var akis = sistem.AddComponent<OyunAkisi>();
-            akis.anaKamera = cmAna; akis.bolumKamera = cmBolum; akis.dunyaKok = dunya;
-            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi;
+            akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur();
+            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
             akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
-            akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
-            akis.vazo = vazo; akis.cocuk = cocuk; akis.dusunceBalonu = balon;
-            akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel;
-            akis.yildizlar = yildizlar; akis.odul = odul; akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti;
-            vazo.kamera = anaKam; vazo.hedef = raf;
-            akis.evKamerasi = evKam;
-            if (ev)
-            {
-                akis.kameraFiltresi = FiltreKur();
-                var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam;
-                sd.hedefler = new[] { vazo.transform, cocuk.bas };
-            }
-            balon.GetComponent<KamerayaBak>().kamera = anaKam;
+            akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
+            akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
+            akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi;
+            akis.yildizlar = yildizlar; akis.odul = odul; akis.odulMiktar = odulMiktar;
+            akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti;
+            akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;
+            akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv;
+            var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
 
-            // son işleme yok: keçe/karton görünümü düz renk ister, mobilde de hafif kalır
 
-            EditorSceneManager.SaveScene(sahne, ev ? EvSahneYolu : SahneYolu);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ev ? EvSahneYolu : SahneYolu, true) };
+            EditorSceneManager.SaveScene(sahne, SahneYolu);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
             DikeyEkran();
             Debug.Log("[Kurucu] Sahne kuruldu: " + SahneYolu);
-        }
-
-        // ------------------------------------------------------------------ oda
-        static Transform Oda(Transform dunya, bool dortDuvar, out SurukleEsya vazo, out Transform raf, out Canlilik cocuk, out Transform balon)
-        {
-            Color zemin = new(0.86f, 0.62f, 0.42f), duvarA = new(0.96f, 0.86f, 0.72f), duvarB = new(0.90f, 0.78f, 0.66f);
-            Color halı = new(0.36f, 0.62f, 0.72f), mobilya = new(0.70f, 0.45f, 0.28f), koyu = new(0.52f, 0.32f, 0.20f);
-            var oda = Bos("Oda", dunya, Vector3.zero, 0);
-            Kutu(oda, "Zemin", new Vector3(7, 0.3f, 7), 0.02f, Kutu3B.Malzeme.Duz, zemin, new Vector3(0, -0.15f, 0), true);
-            Kutu(oda, "Hali", new Vector3(3.6f, 0.06f, 2.6f), 0.4f, Kutu3B.Malzeme.Duz, halı, new Vector3(0.3f, 0.03f, 0.4f), true);
-            Kutu(oda, "DuvarSag", new Vector3(0.3f, 4.2f, 7.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(3.65f, 2.1f, 0.15f), true);
-            Kutu(oda, "DuvarArka", new Vector3(7f, 4.2f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarB, new Vector3(0f, 2.1f, 3.65f), true);
-            if (dortDuvar)
-            {
-                // kameranın bulunduğu köşedeki iki duvar ve tavan: gölge vermez (oda içi kararmasın)
-                Kutu(oda, "DuvarSol", new Vector3(0.3f, 4.2f, 7.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarB, new Vector3(-3.65f, 2.1f, -0.15f), false);
-                Kutu(oda, "DuvarOn", new Vector3(7f, 4.2f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(0f, 2.1f, -3.65f), false);
-                Kutu(oda, "Tavan", new Vector3(7.6f, 0.2f, 7.6f), 0.02f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.94f, 0.88f), new Vector3(0f, 4.3f, 0f), false);
-                Kutu(oda, "Kapi", new Vector3(1.1f, 2.2f, 0.08f), 0.06f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.40f, 0.26f), new Vector3(1.6f, 1.1f, -3.48f), false);
-                Kutu(oda, "KapiKolu", new Vector3(0.08f, 0.08f, 0.1f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(1.2f, 1.05f, -3.42f), false);
-            }
-            Kutu(oda, "Supurgelik", new Vector3(7f, 0.25f, 0.34f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.12f, 3.6f), true);
-            Kutu(oda, "Pencere", new Vector3(1.8f, 1.5f, 0.1f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(-0.9f, 2.4f, 3.48f), false);
-            Kutu(oda, "PencereCerceve", new Vector3(2.0f, 1.7f, 0.06f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(-0.9f, 2.4f, 3.52f), false);
-
-            // Raf (sağ duvarda, yüksekte): hedef
-            var rafT = Bos("Raf", oda, new Vector3(3.25f, 2.3f, 0.6f), 0);
-            Kutu(rafT, "Tahta", new Vector3(0.6f, 0.12f, 1.8f), 0.15f, Kutu3B.Malzeme.Duz, mobilya, Vector3.zero, true);
-            Kutu(rafT, "Ayak1", new Vector3(0.45f, 0.3f, 0.08f), 0.2f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0.1f, -0.2f, -0.7f), true);
-            Kutu(rafT, "Ayak2", new Vector3(0.45f, 0.3f, 0.08f), 0.2f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0.1f, -0.2f, 0.7f), true);
-            Kutu(rafT, "Kitap1", new Vector3(0.3f, 0.42f, 0.12f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.85f, 0.35f, 0.30f), new Vector3(0, 0.27f, 0.62f), true);
-            Kutu(rafT, "Kitap2", new Vector3(0.3f, 0.36f, 0.12f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.55f, 0.80f), new Vector3(0, 0.24f, 0.48f), true);
-            raf = Bos("VazoYeri", rafT, new Vector3(0, 0.06f, -0.2f), 0);
-            var isaret = Kutu(raf, "Isaret", new Vector3(0.42f, 0.02f, 0.42f), 0.5f, Kutu3B.Malzeme.Duz, new Color(1f, 1f, 1f), new Vector3(0, 0.01f, 0), false);
-
-            // Masa + vazo
-            var masa = Bos("Masa", oda, new Vector3(1.1f, 0, -0.4f), 0);
-            Kutu(masa, "Ust", new Vector3(1.7f, 0.14f, 1.1f), 0.2f, Kutu3B.Malzeme.Duz, mobilya, new Vector3(0, 0.95f, 0), true);
-            foreach (var (x, z) in new[] { (-0.7f, -0.42f), (0.7f, -0.42f), (-0.7f, 0.42f), (0.7f, 0.42f) })
-                Kutu(masa, "Ayak", new Vector3(0.12f, 0.9f, 0.12f), 0.3f, Kutu3B.Malzeme.Duz, koyu, new Vector3(x, 0.45f, z), true);
-            var vazoT = Bos("Vazo", dunya, new Vector3(1.3f, 1.02f, -0.4f), 0);
-            var vprof = new[] { new Vector2(0, 0), new Vector2(0.16f, 0), new Vector2(0.2f, 0.12f), new Vector2(0.22f, 0.3f), new Vector2(0.17f, 0.5f), new Vector2(0.09f, 0.62f), new Vector2(0.1f, 0.72f), new Vector2(0.14f, 0.78f), new Vector2(0.1f, 0.78f), new Vector2(0.07f, 0.7f) };
-            var vg = Bos("Govde", vazoT, Vector3.zero, 0).gameObject;
-            vg.AddComponent<MeshFilter>(); vg.AddComponent<MeshRenderer>();
-            var vc = vg.AddComponent<Canak3B>(); vc.profil = vprof; vc.renk = new Color(0.30f, 0.56f, 0.88f); vc.Kur();
-            var cicek = Kutu(vazoT, "Cicek", new Vector3(0.22f, 0.22f, 0.22f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.45f, 0.55f), new Vector3(0, 0.95f, 0), true);
-            Kutu(vazoT, "Sap", new Vector3(0.04f, 0.3f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.62f, 0.30f), new Vector3(0, 0.75f, 0), true);
-            var col = vazoT.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.5f, 0); col.height = 1.2f; col.radius = 0.38f;
-            vazo = vazoT.gameObject.AddComponent<SurukleEsya>();
-            // bırakılacağı yeri gösteren yumuşak gölge
-            var iz = GameObject.CreatePrimitive(PrimitiveType.Quad); iz.name = "VazoIzi";
-            Object.DestroyImmediate(iz.GetComponent<Collider>());
-            iz.transform.SetParent(dunya, false); iz.transform.rotation = Quaternion.Euler(90, 0, 0); iz.transform.localScale = Vector3.one * 0.8f;
-            var izr = iz.GetComponent<MeshRenderer>(); izr.sharedMaterial = IzMalzemesi(); izr.shadowCastingMode = ShadowCastingMode.Off; izr.receiveShadows = false;
-            vazo.izGolgesi = iz.transform;
-
-            // Kanepe
-            var kanepe = Bos("Kanepe", oda, new Vector3(-1.4f, 0, 2.7f), 0);
-            Kutu(kanepe, "Oturak", new Vector3(2.4f, 0.5f, 0.9f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.88f, 0.48f, 0.38f), new Vector3(0, 0.35f, 0), true);
-            Kutu(kanepe, "Arka", new Vector3(2.4f, 0.9f, 0.3f), 0.35f, Kutu3B.Malzeme.Duz, new Color(0.82f, 0.42f, 0.33f), new Vector3(0, 0.8f, 0.35f), true);
-            Kutu(kanepe, "KolSol", new Vector3(0.3f, 0.7f, 0.9f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.82f, 0.42f, 0.33f), new Vector3(-1.2f, 0.5f, 0), true);
-            Kutu(kanepe, "KolSag", new Vector3(0.3f, 0.7f, 0.9f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.82f, 0.42f, 0.33f), new Vector3(1.2f, 0.5f, 0), true);
-            // Oyuncak küpler
-            Kutu(oda, "Kup1", new Vector3(0.35f, 0.35f, 0.35f), 0.2f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.71f, 0.18f), new Vector3(-0.6f, 0.18f, -1.6f), true);
-            Kutu(oda, "Kup2", new Vector3(0.3f, 0.3f, 0.3f), 0.2f, Kutu3B.Malzeme.Plastik, new Color(0.30f, 0.75f, 0.63f), new Vector3(-0.2f, 0.15f, -1.9f), true).transform.localEulerAngles = new Vector3(0, 25, 0);
-
-            // Çocuk (yer tutucu: Mixamo modeli sonra)
-            var c = Bos("Cocuk", dunya, new Vector3(0.1f, 0, -0.9f), 0);
-            c.localEulerAngles = new Vector3(0, 15, 0);
-            Kutu(c, "Bacaklar", new Vector3(0.36f, 0.4f, 0.24f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.25f, 0.35f, 0.60f), new Vector3(0, 0.2f, 0), true);
-            Kutu(c, "Govde", new Vector3(0.46f, 0.5f, 0.32f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.33f, 0.26f), new Vector3(0, 0.62f, 0), true);
-            var bas = Bos("Bas", c, new Vector3(0, 0.88f, 0), 0);
-            Kutu(bas, "Yuz", new Vector3(0.5f, 0.48f, 0.46f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.66f), new Vector3(0, 0.24f, 0), true);
-            Kutu(bas, "Sac", new Vector3(0.54f, 0.22f, 0.5f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.45f, 0.26f, 0.14f), new Vector3(0, 0.44f, 0.03f), true);
-            Kutu(bas, "Goz1", new Vector3(0.07f, 0.09f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.12f, 0.08f, 0.06f), new Vector3(-0.1f, 0.27f, -0.23f), false);
-            Kutu(bas, "Goz2", new Vector3(0.07f, 0.09f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.12f, 0.08f, 0.06f), new Vector3(0.1f, 0.27f, -0.23f), false);
-            Kutu(bas, "Agiz", new Vector3(0.16f, 0.04f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.62f, 0.20f, 0.18f), new Vector3(0, 0.14f, -0.23f), false);
-            cocuk = c.gameObject.AddComponent<Canlilik>(); cocuk.bas = bas; cocuk.zipla = 0.05f; cocuk.sallan = 5f;
-
-            // Düşünce balonu (çocuğun aklındaki yaramazlık: vazo)
-            balon = Bos("DusunceBalonu", c, new Vector3(-0.75f, 2.25f, 0.2f), 0);
-            balon.gameObject.AddComponent<KamerayaBak>();
-            Kutu(balon, "Bulut", new Vector3(0.9f, 0.7f, 0.2f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, Vector3.zero, false);
-            Kutu(balon, "Kabarcik1", new Vector3(0.18f, 0.18f, 0.12f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0.34f, -0.45f, 0), false);
-            Kutu(balon, "Kabarcik2", new Vector3(0.1f, 0.1f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0.46f, -0.62f, 0), false);
-            var mini = Bos("MiniVazo", balon, new Vector3(-0.12f, -0.22f, -0.12f), 0);
-            mini.localScale = Vector3.one * 0.55f;
-            mini.gameObject.AddComponent<MeshFilter>(); mini.gameObject.AddComponent<MeshRenderer>();
-            var mc = mini.gameObject.AddComponent<Canak3B>(); mc.profil = vprof; mc.golgeVer = false; mc.Kur();
-            var unlem = Kutu(balon, "Unlem", new Vector3(0.09f, 0.3f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0.22f, 0.06f, -0.12f), false);
-            Kutu(balon, "UnlemNokta", new Vector3(0.09f, 0.09f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0.22f, -0.18f, -0.12f), false);
-            // yüzey takibi için oda parçalarına çarpıştırıcı (vazo bunların üstünde/önünde durur)
-            foreach (var k in oda.GetComponentsInChildren<Kutu3B>())
-            {
-                if (k.name == "Isaret" || k.name.StartsWith("Pencere")) continue;
-                k.carpisma = true; k.Kur();
-            }
-            return oda;
         }
 
         static Material SaydamEs(string ad, Material asil)
@@ -414,17 +305,6 @@ namespace Yaramaz.Editor
         }
 
         // ------------------------------------------------------------------ yardımcılar
-        static CinemachineCamera CmKamera(string ad, Vector3 hedef, float boy, int oncelik)
-        {
-            var cm = new GameObject(ad).AddComponent<CinemachineCamera>();
-            var aci = Quaternion.Euler(32, 45, 0);
-            cm.transform.SetPositionAndRotation(hedef - aci * Vector3.forward * 40f, aci);
-            var lens = cm.Lens; lens.OrthographicSize = boy; lens.NearClipPlane = 0.1f; lens.FarClipPlane = 200f; lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
-            cm.Lens = lens;
-            cm.Priority = oncelik;
-            return cm;
-        }
-
         static Transform Bos(string ad, Transform ust, Vector3 yer, int katman)
         {
             var t = new GameObject(ad).transform;

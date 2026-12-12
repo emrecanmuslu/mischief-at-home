@@ -12,6 +12,8 @@ namespace Yaramaz
     {
         public Camera kamera;
         public Transform[] hedefler;
+        /// Şu an parmakla tutulan eşya (o da hedef sayılır).
+        public static Transform Tutulan;
         [Range(0.05f, 1f)] public float saydamlik = 0.28f;
         public LayerMask katman = ~0;
 
@@ -44,8 +46,9 @@ namespace Yaramaz
         {
             foreach (var d in durumlar.Values) d.istenen = false;
             Vector3 k = kamera.transform.position;
-            foreach (var h in hedefler)
+            for (int hi = 0; hi <= hedefler.Length; hi++)
             {
+                var h = hi < hedefler.Length ? hedefler[hi] : Tutulan;
                 if (h == null || !h.gameObject.activeInHierarchy) continue;
                 Vector3 yon = h.position - k; float mesafe = yon.magnitude - 0.35f;
                 if (mesafe <= 0) continue;

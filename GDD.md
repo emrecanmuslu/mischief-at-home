@@ -42,6 +42,17 @@
 - **Zamanlı ("acil", az sayıda):** çocuk hedefe gerçek zamanlı ve yavaşça ilerler. Ekranda süre çubuğu ya da çocuğun hedefe yaklaşması görünür. Gerilim ve komedi için kullanılır.
 - **Zincirleme (bazı bölümler; kullanıcı önerisi 2026-12-13):** oyuncunun her hamlesi yeni bir durum ve yeni seçenekler doğurur. Çocuk bir yaramazlıktan engellenince bir sonrakine yönelir (vazo rafa kalkınca sandalyeyi rafa çeker, sandalye alınınca kitaplarla basamak yapar…). Seçenekler dallanabilir: yanlış ama işe yarayan bir seçim de zinciri başka bir yola sokar, sonunda farklı (komik) bir sona varır. Yıldızlar en temiz zinciri bulana verilir. Çözüm yine deterministiktir; ayrıntılar (dal sayısı, kaç farklı son) bölüm tasarımında netleşir.
 
+### Bölüm yapısı (teknik, adım 5 — 2026-12-13)
+
+- **Bölüm verisi** (`BolumVerisi`, `Resources/Bolumler/`): oda prefabı, yerleşimler (ortak prefab + konum + kimlik), çocuğun başlangıcı, **durumlar** ve **kazalar**. Bölüm sırası `Resources/BolumListesi`.
+- **Durum:** çocuğun o anki niyeti (balondaki simge) ve yöneldiği nesne. Sıralı durumda çocuk hedefe gider, uzanıp bekler. Zamanlı durumda hedefe verilen sürede varır, varınca kaza olur.
+- **Geçiş:** oyuncunun hamlesi (bir eşyayı bir yere koymak, bir şeye dokunmak) bir sonuca bağlanır: sonraki durum (zincir), başarı ya da kaza. Bir durumda birden çok geçiş olabilir; böylece zincirleme ve dallanan bölümler aynı yapıyla yazılır.
+- **Yuva:** eşyanın konabileceği yer. Nokta yuvada eşya tam yerine oturur (raf); serbest yuvada bırakıldığı yerde kalır (yer, kanepe). Hiçbir yuvaya uymayan bırakış eşyayı geldiği yere döndürür, ceza yoktur.
+- **Kaza:** çocuk koşar, zıplar, eşya fırlayıp keçe parçalarına ayrılır, ekran sarsılır, "Eyvah!" kartı gelir: **Tekrar dene** ya da **Ev**. Can sistemi kapalıyken can gitmez.
+- **Yıldız:** çözmek 1 + ipucusuz 1 + bu bölümde kazasız 1; gizli/alternatif çözüm +1 (en çok 3).
+- **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
+- **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
+
 ### Etkileşimler
 
 | Etkileşim | Ne yapar | Örnek |
@@ -209,7 +220,7 @@ Kopyalanmaz, yalnız ilke alınır:
 | 2 | — | |
 | 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak keçe yama/düğme, yazı tipleri, geçişler, deneme akışı; ev kamerası (tavan köşesi, parmakla çevirme, saydamlaşma, Keçe gözetleyici filtresi) — kullanıcı onayladı 2026-12-13. Dil tablosu adım 4'e kaldı | ✅ |
 | 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
-| 5 | ⏳ Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme | |
+| 5 | ⏳ Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme — kuruldu (durum/geçiş ağı, yuvalar, kaza ekranı, kademeli ipucu, ortak prefablar, Bölüm 1 veriye taşındı), kullanıcı testi bekliyor | |
 | 6 | Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) | |
 | 7 | Varlık seçimi: oda, eşya, aile modelleri, Mixamo animasyonları | |
 | 8 | Bölüm 4–10, envanter ve birleştirme, zamanlı bölüm | |

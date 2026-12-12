@@ -13,9 +13,13 @@ namespace Yaramaz
         void Birak(Vector2 ekran);
     }
 
+    /// <summary>Dünyada dokunulan eşya (aç/kapa vb.).</summary>
+    public interface IDokunulur { void Dokun(); }
+
     /// <summary>
     /// Dünyaya dokunma (fare ve parmak). Arayüz (UGUI) olayları EventSystem'den gelir; parmak arayüzdeyse dünyaya geçmez.
-    /// Eşyaya dokununca eşya taşınır (ekran kenarında kamera o yöne döner); boş yere dokununca kamera çevrilir.
+    /// Eşyaya dokununca eşya taşınır (ekran kenarında kamera o yöne döner); dokunulan eşyaya kısa dokunuş onu çalıştırır;
+    /// boş yere dokununca kamera çevrilir.
     /// </summary>
     public class Dokunma : MonoBehaviour
     {
@@ -29,7 +33,8 @@ namespace Yaramaz
         /// Geçiş animasyonlarında dokunmayı kapatır (arayüz düğmeleri de dinler).
         public static bool Kilitli;
 
-        ISuruklenir suruklenen; bool cevriliyor; Vector2 sonYer;
+        ISuruklenir suruklenen; IDokunulur dokunulacak; bool cevriliyor; Vector2 sonYer, basYer;
+        const float DokunusPayi = 24f; // piksel: bundan az kayan basış dokunuş sayılır
 
         void Update()
         {
@@ -37,12 +42,15 @@ namespace Yaramaz
             Vector2 yer = p.position.ReadValue();
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
-                ISuruklenir s = null;
+                ISuruklenir s = null; dokunulacak = null;
                 if (Physics.Raycast(dunyaKamera.ScreenPointToRay(yer), out var h, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide))
+                {
                     s = h.collider.GetComponentInParent<ISuruklenir>();
-                if (s != null && s.Suruklenebilir) { suruklenen = s; s.Basla(yer); }
+                    dokunulacak = h.collider.GetComponentInParent<IDokunulur>();
+                }
+                if (s != null && s.Suruklenebilir) { suruklenen = s; dokunulacak = null; s.Basla(yer); }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
-                sonYer = yer;
+                sonYer = basYer = yer;
             }
             if (p.press.isPressed)
             {
@@ -58,6 +66,8 @@ namespace Yaramaz
             {
                 if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); }
                 if (cevriliyor) { cevriliyor = false; evKamerasi.Birak(); }
+                if (dokunulacak != null && !Kilitli && (yer - basYer).magnitude < DokunusPayi) dokunulacak.Dokun();
+                dokunulacak = null;
             }
         }
 

@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Bölüm verisinin adıyla bulduğu dünya nesnesi (eşya, yuva, mobilya). Kimlik prefabda yazılıdır,
+    /// bölüm yerleşiminde değiştirilebilir. Etkin olanlar kimliğe göre kayıtlıdır (Find yok).
+    /// </summary>
+    public class Etkilesimli : MonoBehaviour
+    {
+        public string kimlik;
+
+        static readonly Dictionary<string, Etkilesimli> kayit = new();
+
+        protected virtual void OnEnable() => Kaydet();
+        protected virtual void OnDisable() => KayittanCik();
+
+        void Kaydet() { if (!string.IsNullOrEmpty(kimlik)) kayit[kimlik] = this; }
+        void KayittanCik() { if (!string.IsNullOrEmpty(kimlik) && kayit.TryGetValue(kimlik, out var e) && e == this) kayit.Remove(kimlik); }
+
+        public void KimlikAyarla(string yeni)
+        {
+            if (string.IsNullOrEmpty(yeni) || yeni == kimlik) return;
+            KayittanCik(); kimlik = yeni; if (isActiveAndEnabled) Kaydet();
+        }
+
+        public static Etkilesimli Bul(string k) => !string.IsNullOrEmpty(k) && kayit.TryGetValue(k, out var e) ? e : null;
+
+        /// İpucu parlaması.
+        public virtual void Vurgu(bool acik) { }
+
+        /// Çocuğun bu nesneye uzanmak için duracağı yer (yerde, nesnenin çocuğa bakan yanında).
+        public virtual Vector3 Yaklasma(Vector3 kimden, float mesafe)
+        {
+            var p = transform.position; var d = kimden - p; d.y = 0;
+            if (d.sqrMagnitude < 0.0001f) d = Vector3.back;
+            return new Vector3(p.x, 0, p.z) + d.normalized * mesafe;
+        }
+    }
+}
