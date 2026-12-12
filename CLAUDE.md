@@ -1,6 +1,6 @@
 # Mischief at Home — Proje Talimatları
 
-Dikey ekranlı, izometrik 3D, bölüm bazlı mobil bulmaca oyunu. Çocuk bir yaramazlığa hazırlanır, oyuncu görünmez bir el olarak eşyalarla felaketi önler.
+Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki ev kamerasından görülür. Çocuk bir yaramazlığa hazırlanır, oyuncu görünmez bir el olarak eşyalarla felaketi önler.
 
 ## Önce oku
 - **`GDD.md`**: bütün tasarım kararlarının tek kaynağı. Yeni karar alınınca GDD güncellenir.
@@ -49,3 +49,4 @@ Dikey ekranlı, izometrik 3D, bölüm bazlı mobil bulmaca oyunu. Çocuk bir yar
 - Seçenekler kullanıcıya sunulur, seçimi kullanıcı yapar.
 - Tarz: stilize sevimli aile, sade low-poly oda ve eşyalar, pastel ortam, etkileşimli eşyalar canlı renkte.
 - Arayüzde hiçbir yazı panel dışına taşmaz.
+- **Modeller yeniden kullanılır** (kullanıcı kuralı 2026-12-13): projeye giren her model (eşya, mobilya, karakter, oda parçası) bir kez hazırlanır ve **prefab** olarak ortak kütüphanede durur (`Assets/_Oyun/Prefablar/<Tür>/`). Bölümler ve sahneler bu prefabları yerleştirir; aynı modelin kopyası, sahneye özel düzenlenmiş eşi ya da bölüm başına ayrı hazırlığı yapılmaz. Bölüme özgü fark (renk, konum, davranış) bölüm verisinde ya da bileşen ayarında tutulur.
