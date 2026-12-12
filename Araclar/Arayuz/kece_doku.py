@@ -103,6 +103,26 @@ bant = np.repeat(rng.random((P2 // 8, 1)), 8, axis=0) * 0.35
 deg = np.clip(kar * 0.8 + tarama + bant, 0, 1)
 Image.fromarray((np.dstack([deg, deg, deg, np.full((P2, P2), 1.0)]) * 255).astype(np.uint8), "RGBA").save(os.path.join(cikis, "Parazit.png"))
 
+# --- Kose (ev kamerası köşe çerçevesi: krem kalın L, yuvarlak dış köşe, altında kahve gölge; sol-üst yönlü)
+SS, KB, KT, KR, KG = 4, 200, 26, 58, 8
+n = KB * SS
+yy, xx = np.mgrid[0:n, 0:n] / SS
+def L(ox, oy):
+    x, y = xx - ox, yy - oy
+    d = np.hypot(x - KR, y - KR)
+    kose = (x < KR) & (y < KR) & (d <= KR) & (d >= KR - KT)
+    kol = ((x >= 0) & (x < KT) & (y >= KR) & (y < KB - KG)) | ((y >= 0) & (y < KT) & (x >= KR) & (x < KB - KG))
+    return (kose | kol).astype(float)
+govde, golge = L(0, 0), L(0, KG)
+a = np.clip(govde + golge * 0.35 * (1 - govde), 0, 1)
+renk = np.where(govde[..., None] > 0, np.array([251, 243, 228]), np.array([70, 40, 20]))
+img = Image.fromarray(np.dstack([renk, a * 255]).astype(np.uint8), "RGBA").resize((KB, KB), Image.LANCZOS)
+img.save(os.path.join(cikis, "Kose.png"))
+
+# --- Tarama (yumuşak yatay tarama çizgisi, döşenir: 2 dolu + 4 boş satır)
+t = np.zeros((6, 4, 4), np.uint8); t[:2] = 255
+Image.fromarray(t, "RGBA").save(os.path.join(cikis, "Tarama.png"))
+
 # --- Simgeler
 veri = json.loads(json.loads(open(sys.argv[1], encoding="utf-8").read()))
 for ad, url in veri.items():

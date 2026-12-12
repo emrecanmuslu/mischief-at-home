@@ -49,7 +49,7 @@ namespace Yaramaz.Editor
             ay.govdeYazi = YaziTipi("Baloo2-SemiBold", "BalooOrta");
             EditorUtility.SetDirty(ay);
             SpriteAyarla("Kece", 104, false, false); SpriteAyarla("Dikis", 104, false, false);
-            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Puantiye", 0, true, true);
+            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Kose", 0, false, true); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, true);
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Kok + "/Arayuz/Doku/Simgeler" }))
                 SpriteAyarlaYol(AssetDatabase.GUIDToAssetPath(g));
             DokuAyarla("Parazit");
@@ -123,7 +123,7 @@ namespace Yaramaz.Editor
                 var hacim = new GameObject("KameraEfekti").AddComponent<Volume>(); hacim.isGlobal = true;
                 var profil = ScriptableObject.CreateInstance<VolumeProfile>();
                 var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.28f); bal.scale.Override(1.06f);
-                var vin = profil.Add<Vignette>(); vin.intensity.Override(0.3f); vin.smoothness.Override(0.45f); vin.color.Override(new Color(0.12f, 0.08f, 0.05f));
+                var vin = profil.Add<Vignette>(); vin.intensity.Override(0.32f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
                 var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.22f); gr.response.Override(0.6f);
                 AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
                 AssetDatabase.CreateAsset(profil, Kok + "/Sahneler/KameraEfekti.asset");
@@ -145,7 +145,7 @@ namespace Yaramaz.Editor
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
             Simge(yildizR, "Yildiz", "yildiz", 58, new Vector2(-48, 2), ay.yildizSari);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
-            var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 260), UstOrta, new Vector2(0, -365), 66);
+            var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 260), UstOrta, new Vector2(0, -405), 66);
             logo.GetComponent<Kece>().dikis = true; DikisRengi(logo, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             Yazi(logo, "Ad", null, "Mischief", 132, new Color(0.42f, 0.29f, 0.23f), true, new Vector2(0, 30), new Vector2(740, 140));
             Yazi(logo, "Alt", null, "at Home", 70, ay.turuncu, true, new Vector2(0, -72), new Vector2(600, 80));
@@ -165,7 +165,7 @@ namespace Yaramaz.Editor
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
             Simge(canR, "Kalp", "kalp", 54, new Vector2(-36, 2), beyaz);
             Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
-            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(640, 110), UstOrta, new Vector2(0, -262), 40);
+            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(640, 110), UstOrta, new Vector2(0, -318), 40);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             Simge(hedef, "Vazo", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
             Yazi(hedef, "Gorev", "oyun.gorev.vazo", "Vazoyu rafa kaldır!", 50, ay.yaziKahve, true, new Vector2(30, 0), new Vector2(500, 80));
@@ -356,34 +356,38 @@ namespace Yaramaz.Editor
         /// Ev kamerası süsleri: köşe çerçevesi, ● KAYIT, saat, kamera adı, parazit (keçe arayüzün altında).
         static KameraFiltresi FiltreKur()
         {
+            // "Keçe gözetleyici" (tasarım E): sıcak ton, yumuşak tarama, dikişli keçe köşeler ve rozetler
             var ay = ArayuzAyarlari.Ornek;
             var tuval = TuvalKur("KameraFiltresi", RenderMode.ScreenSpaceOverlay, 5);
             tuval.GetComponent<GraphicRaycaster>().enabled = false;
+            var ton = Resim(tuval.transform, "SicakTon", null, new Color(1f, 0.74f, 0.48f, 0.09f), Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
+            var tr = Bos2("Tarama", tuval.transform); Doldur(tr);
+            var tarama = tr.gameObject.AddComponent<RawImage>(); tarama.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Tarama.png");
+            tarama.color = new Color(0.27f, 0.16f, 0.08f, 0.10f); tarama.raycastTarget = false;
             var g = Bos2("Guvenli", tuval.transform); Doldur(g); g.gameObject.AddComponent<GuvenliAlan>();
-            Color cizgi = new(1f, 1f, 1f, 0.8f);
-            const float uzun = 64, ince = 7, yan = 26, ust = -158, alt = 262;
-            foreach (var (capa, sx, sy, y) in new[] { (UstSol, 1, -1, ust), (UstSag, -1, -1, ust), (AltSol, 1, 1, alt), (AltSag, -1, 1, alt) })
+            const float kb = 150, yan = 24, ust = -146, alt = 250;
+            foreach (var (capa, sx, sy, y) in new[] { (UstSol, 1, 1, ust), (UstSag, -1, 1, ust), (AltSol, 1, -1, alt), (AltSag, -1, -1, alt) })
             {
-                var k = Bos2("Kose", g); Yerlestir(k, capa, new Vector2(sx * yan, y), Vector2.zero);
-                var a = Resim(k, "Yatay", null, cizgi, new Vector2(sx * uzun / 2f, 0), new Vector2(uzun, ince));
-                var b = Resim(k, "Dikey", null, cizgi, new Vector2(0, sy * uzun / 2f), new Vector2(ince, uzun));
+                var k = Resim(g, "Kose", Sprite_("Kose"), Color.white, Vector2.zero, new Vector2(kb, kb));
+                var rt = k.rectTransform; rt.anchorMin = rt.anchorMax = capa; rt.pivot = new Vector2(0, 1);
+                rt.anchoredPosition = new Vector2(sx * yan, y); rt.localScale = new Vector3(sx, sy, 1);
             }
             var f = g.gameObject.AddComponent<KameraFiltresi>();
-            var nokta = Resim(g, "KayitNoktasi", Sprite_("Kece"), new Color(0.9f, 0.18f, 0.14f), Vector2.zero, new Vector2(26, 26));
-            Yerlestir(nokta.rectTransform, UstSol, new Vector2(yan + 34, ust - 38), new Vector2(26, 26));
-            var kayit = Yazi(g, "Kayit", "kamera.kayit", "KAYIT", 30, cizgi, true, Vector2.zero, new Vector2(140, 44));
-            Yerlestir(kayit.rectTransform, UstSol, new Vector2(yan + 120, ust - 38), new Vector2(140, 48));
-            kayit.alignment = TextAlignmentOptions.Left;
-            var saat = Yazi(g, "Saat", null, "14:32", 30, cizgi, false, Vector2.zero, new Vector2(120, 44));
-            Yerlestir(saat.rectTransform, UstSol, new Vector2(yan + 230, ust - 38), new Vector2(110, 48));
-            saat.alignment = TextAlignmentOptions.Left;
-            var ad = Yazi(g, "KameraAdi", "kamera.salon1", "SALON · KAM 1", 30, cizgi, true, Vector2.zero, new Vector2(300, 44));
-            Yerlestir(ad.rectTransform, UstSag, new Vector2(-yan - 160, ust - 38), new Vector2(290, 48));
-            ad.alignment = TextAlignmentOptions.Right;
+            Color beyaz = Color.white, dikis = new(1, 1, 1, 0.7f);
+            const float rozY = -214, rozB = 66;
+            var kayitR = Kece(g, "KayitRozeti", ay.kahve, new Vector2(300, rozB), UstSol, new Vector2(64 + 150, rozY), rozB / 2f);
+            kayitR.GetComponent<Kece>().dikis = true; DikisRengi(kayitR, dikis);
+            var nokta = Resim(kayitR, "KayitNoktasi", Sprite_("Kece"), new Color(0.88f, 0.31f, 0.23f), new Vector2(-108, 0), new Vector2(26, 26));
+            nokta.type = Image.Type.Sliced; nokta.pixelsPerUnitMultiplier = 96f / 13f;
+            var kayit = Yazi(kayitR, "Kayit", "kamera.kayit", "KAYIT", 34, beyaz, true, new Vector2(-30, 2), new Vector2(120, 50));
+            var saat = Yazi(kayitR, "Saat", null, "14:32", 34, beyaz, true, new Vector2(80, 2), new Vector2(100, 50));
+            var adR = Kece(g, "KameraRozeti", ay.camgobegi, new Vector2(330, rozB), UstSag, new Vector2(-64 - 165, rozY), rozB / 2f);
+            adR.GetComponent<Kece>().dikis = true; DikisRengi(adR, dikis);
+            var ad = Yazi(adR, "KameraAdi", "kamera.salon1", "SALON · KAM 1", 34, beyaz, true, new Vector2(0, 2), new Vector2(290, 50));
             var pz = Bos2("Parazit", tuval.transform); Doldur(pz);
             var raw = pz.gameObject.AddComponent<RawImage>(); raw.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Parazit.png");
             raw.color = new Color(1, 1, 1, 0.8f); raw.raycastTarget = false;
-            f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw;
+            f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw; f.tarama = tarama;
             return f;
         }
 

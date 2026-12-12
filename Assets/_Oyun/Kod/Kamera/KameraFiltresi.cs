@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Yaramaz
 {
     /// <summary>
-    /// Ev kamerası görüntüsünün ince süsleri: yanıp sönen ● KAYIT, saat, kamera adı ve geçişlerde kısa parazit.
+    /// Ev kamerası görüntüsünün süsleri (keçe gözetleyici): keçe köşeler, yanıp sönen ● KAYIT, saat, kamera adı rozeti, tarama çizgisi, sıcak ton ve geçişlerde kısa parazit.
     /// Saat dakikada bir, parazit yalnız oynarken güncellenir.
     /// </summary>
     public class KameraFiltresi : MonoBehaviour
@@ -15,6 +15,9 @@ namespace Yaramaz
         public TMP_Text saat;
         public TMP_Text kameraAdi;
         public RawImage parazit;
+        [Tooltip("Yatay tarama çizgileri (döşenir)")]
+        public RawImage tarama;
+        public float taramaAdim = 20f;
 
         float parazitSure, saatSayac;
 
@@ -22,10 +25,20 @@ namespace Yaramaz
         {
             if (kayitNoktasi != null) Tween.Alpha(kayitNoktasi, 1f, 0.15f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo);
             SaatYaz();
+            TaramaDose();
             if (parazit != null) parazit.gameObject.SetActive(false);
         }
 
         void OnDisable() { if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
+
+        void TaramaDose()
+        {
+            if (tarama == null) return;
+            var r = tarama.rectTransform.rect;
+            tarama.uvRect = new Rect(0, 0, Mathf.Max(1, r.width / taramaAdim), Mathf.Max(1, r.height / taramaAdim));
+        }
+
+        void OnRectTransformDimensionsChange() { if (isActiveAndEnabled) TaramaDose(); }
 
         void SaatYaz() { if (saat != null) saat.text = System.DateTime.Now.ToString("HH:mm"); }
 
