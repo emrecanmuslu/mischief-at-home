@@ -162,14 +162,14 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 ## 12a. Arayüz (UI/UX) — karar 2026-12-13
 
 - **İlke:** oyun mağazada yayınlanacakmış gibi ticari kalitede arayüzle geliştirilir; arayüz oyunun ilk izlenimidir (kullanıcı kararı).
-- **Seçilen dil: "Tahta oyuncak"** (taslak: `Tasarim/UI_Taslaklar/tur2.html`, satır B):
-  - Logo harfleri boyalı **tahta oyuncak küpler** (her harf ayrı renk, hafif eğik); "at Home" beyaz, koyu kahve kenarlı tombul yazı.
-  - Paneller ve sayaçlar **ahşap damarlı**, koyu kahve (#5a2f12) kalın kenarlı; zemin sıcak bal rengi geçiş, arkada yavaşça dönen ışık hüzmeleri.
-  - Düğmeler **tombul, parlak, basılabilir 3B**: üstte parlama, altta kalın gölge kenarı, beyaz yazı koyu kenarlı. Ana eylem yeşil ("Oyna", "Devam"), yardımcılar mavi/turuncu yuvarlak.
-  - Yazı tipleri: **Lilita One** (başlık, düğme) + **Baloo 2** (gövde) — ikisi de OFL, Türkçe harfli.
-- **Hareket ve his:** "Oyna" nabız atar ve parlama süpürmesi geçer; parıltılar; logo hafifçe yüzer; kalp simgesi atar. Bölüm sonunda yıldızlar sırayla zıplayarak gelir, ödül sayacı fırlar, konfeti yağar. Düğmeye basınca içe gömülme + yaylanma.
-- **Ekranlar (ilk sürüm):** açılış/yükleme, ana menü (arkada canlı 3B oda), bölüm içi arayüz (duraklat, bölüm şeridi, can, hedef kartı, envanter tepsisi, ipucu), bölüm tamam, kaza (yanlış hamle), duraklat menüsü. Ayarlar en az ses/müzik/titreşim/dil ile.
-- **Sayaçlar:** can (kalp) ve oyun içi para (altın) üstte, yanında "+" düğmesi.
+- **Şablon: en çok kazanan mobil bulmacaların iskeleti + bizim 3B evimiz** (Royal Match / Homescapes yapısı; kullanıcı "sana bırakıyorum" dedi):
+  - **Ana ekran = ailenin 3B evi.** Kamera bir odada; çocuk ortalıkta yaramazlık peşinde dolaşır. Menü ayrı bir liste değil, oyunun dünyası.
+  - **Altta tek, kocaman "Bölüm X" düğmesi** (nabız atar). Bölüm haritası arka planda/ikincil.
+  - **Üstte sayaçlar:** can ve altın, yanlarında "+". Köşede ayarlar.
+  - **İleride ev meta katmanı:** yıldızlarla odalar açılır/güzelleşir (deneme sürümünde yok; yapı buna hazır kurulur). Alt sekmeler (mağaza vb.) oyun büyüdükçe.
+  - **Bölüm içi sade, bölüm sonu coşkulu:** yıldızlar, kalp, altın gerçek 3B nesneler; konfeti, sarsıntı, yaylanma.
+- **Görsel dil:** tombul, parlak, basılabilir 3B görünümlü düğmeler; sıcak ev renkleri. Yazı tipleri **Lilita One** (başlık/düğme) + **Baloo 2** (gövde), OFL.
+- **Taslaklar:** `Tasarim/UI_Taslaklar/` (tur1 düz, tur2 3B görünümlü, tur3_3b tarayıcıda gerçek 3B denemesi). Referanslar: Royal Match, Homescapes, Hitman GO, A Little to the Left, Monument Valley.
 
 ## 13. İlk açılış
 
@@ -199,9 +199,9 @@ Kopyalanmaz, yalnız ilke alınır:
 | Adım | İş | Durum |
 |---|---|---|
 | 0 | Temiz proje, GDD, CLAUDE.md, Git | ✅ |
-| 1 | Arayüz dili (HTML taslaklar) → "Tahta oyuncak" seçildi | ✅ |
-| 2 | Kalan ekranların taslakları (açılış, bölüm haritası, duraklat, kaza, ayarlar) | ⏳ |
-| 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak 3B düğme/panel/şerit, yazı tipleri, geçişler, dil tablosu | |
+| 1 | Arayüz şablonu (taslaklar + referanslar) → Royal Match iskeleti + 3B ev | ✅ |
+| 2 | — | |
+| 3 | ⏳ Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak 3B düğme/panel/şerit, yazı tipleri, geçişler, dil tablosu | |
 | 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
 | 5 | Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme | |
 | 6 | Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) | |
