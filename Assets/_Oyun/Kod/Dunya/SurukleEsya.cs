@@ -5,15 +5,15 @@ using UnityEngine.Events;
 namespace Yaramaz
 {
     /// <summary>
-    /// Parmakla sürüklenip bir hedefe (raf vb.) bırakılan eşya. Hedefe ekranda yakınsa ona doğru çekilir (mıknatıs).
+    /// Parmakla sürüklenip bir hedefe (raf vb.) bırakılan eşya. Sürüklerken hiçbir yere yapışmaz; bırakıldığı anda hedefin yakınındaysa yerine oturur.
     /// Yanlış yere bırakılırsa yerine sallanarak döner.
     /// </summary>
     public class SurukleEsya : MonoBehaviour, ISuruklenir
     {
         public Camera kamera;
         public Transform hedef;
-        [Tooltip("Hedefe ekranda bu kadar yakınsa yakalanır (arayüz birimi, ekran genişliği 1080)")]
-        public float yakalama = 150f;
+        [Tooltip("Bırakıldığı anda hedefe ekranda bu kadar yakınsa yerine oturur (arayüz birimi, ekran genişliği 1080)")]
+        public float yakalama = 120f;
         [Tooltip("Sürüklerken eşyanın yerden yüksekliği")]
         public float kaldirma = 1.4f;
         public UnityEvent yerlesti = new();
@@ -55,7 +55,7 @@ namespace Yaramaz
             var r = kamera.ScreenPointToRay(ekran);
             var duzlem = new Plane(Vector3.up, new Vector3(0, kaldirma, 0));
             if (!duzlem.Raycast(r, out float d)) return;
-            Vector3 hedefYer = HedefeYakin(ekran) ? hedef.position + Vector3.up * 0.25f : r.GetPoint(d);
+            Vector3 hedefYer = r.GetPoint(d); // sürüklerken yapışma yok: oyuncu yeri kendisi bulmalı
             transform.position = Vector3.Lerp(transform.position, hedefYer, 1f - Mathf.Exp(-18f * Time.deltaTime));
             Vector3 hiz = (transform.position - onceki) / Mathf.Max(Time.deltaTime, 0.001f); onceki = transform.position;
             Vector3 sag = kamera.transform.right;
