@@ -14,7 +14,8 @@ Dikey ekranlı, izometrik 3D, bölüm bazlı mobil bulmaca oyunu. Çocuk bir yar
 - Kullanıcı kod yazmıyor; tasarımcı ve testçi o. Her mesaj, ara notlar ve iş sonu özetleri dahil, **Türkçe** yazılır.
 - Kararlar soru-cevapla alınır (AskUserQuestion). Soru kendi başına anlaşılır yazılır, önerilen seçenek başta olur.
 - İş küçük, oynanabilir adımlara bölünür. Her tamamlanan adımda **yerel Git commit** atılır. Uzak depo yok.
-- Paket ya da araç kurmadan, güncellemeden, kaldırmadan önce onay alınır.
+- **Yardımcı paket serbest** (kullanıcı kuralı 2026-12-13): kod tekrarını önleyen, işi hızlandıran her türlü yardımcı paket kullanılabilir. Şartlar: ücretsiz, ticari kullanıma açık lisans (MIT, Apache, Unity resmi, Asset Store ücretsiz), mobilde hafif. Her seferinde sorulmaz; ne eklendiği iş sonunda söylenir ve `Tasarim/Paketler.md`'ye yazılır. Ücretli ya da lisansı belirsiz paket için önce onay alınır.
+- Tekerleği yeniden icat etme: bir ihtiyaç için önce projede, sonra hazır pakette çözüm aranır; yoksa yazılır.
 - Gizli bilgi (API anahtarı vb.) asla commit edilmez.
 - Bir mekanik değişince ona bağlı yerler de güncellenir: GDD, ipucu, eğitim, metinler, bölüm verisi.
 
