@@ -155,6 +155,7 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
     - metin anahtarları
   - Bölümler için ayrı sahne kurulmaz.
 - **Etkileşim sistemi:** dokun, sürükle, birleştir, envanter. Ortak bileşenler kullanılır; bölüm verisiyle bağlanır.
+- **Sürükleme kuralı (kullanıcı kararı 2026-12-13):** yüzey takibi — tutulan eşya parmağın altındaki yüzeyin üstünde durur (yer, masa, raf); duvara gelince duvarın önünde o yükseklikte havada kalır; odadan çıkmaz. Altındaki gölge "bırakınca buraya konur" der. Sürüklerken hiçbir yere yapışmaz; yalnız bırakıldığı anda konacağı yer doğruysa oturur, değilse eski yerine döner (oyuncu yeri kendisi bulur).
 - **Çocuk davranışı:** adım tabanlı, deterministik durum makinesi. Zamanlı bölümde hareket süresi veriyle belirlenir.
 - **Performans:** düşük-orta telefon. Az ışık, birleştirilmiş statik oda, sınırlı animasyon, gereksiz her-kare güncellemesi yok.
 - **Ses:** dünya sesleri kaynağından (3B, izometrik kamerada hafif), arayüz ve müzik 2B.

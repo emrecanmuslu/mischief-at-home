@@ -234,6 +234,12 @@ namespace Yaramaz.Editor
             Kutu(vazoT, "Sap", new Vector3(0.04f, 0.3f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.62f, 0.30f), new Vector3(0, 0.75f, 0), true);
             var col = vazoT.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.5f, 0); col.height = 1.2f; col.radius = 0.38f;
             vazo = vazoT.gameObject.AddComponent<SurukleEsya>();
+            // bırakılacağı yeri gösteren yumuşak gölge
+            var iz = GameObject.CreatePrimitive(PrimitiveType.Quad); iz.name = "VazoIzi";
+            Object.DestroyImmediate(iz.GetComponent<Collider>());
+            iz.transform.SetParent(dunya, false); iz.transform.rotation = Quaternion.Euler(90, 0, 0); iz.transform.localScale = Vector3.one * 0.8f;
+            var izr = iz.GetComponent<MeshRenderer>(); izr.sharedMaterial = IzMalzemesi(); izr.shadowCastingMode = ShadowCastingMode.Off; izr.receiveShadows = false;
+            vazo.izGolgesi = iz.transform;
 
             // Kanepe
             var kanepe = Bos("Kanepe", oda, new Vector3(-1.4f, 0, 2.7f), 0);
@@ -270,7 +276,27 @@ namespace Yaramaz.Editor
             var mc = mini.gameObject.AddComponent<Canak3B>(); mc.profil = vprof; mc.golgeVer = false; mc.Kur();
             var unlem = Kutu(balon, "Unlem", new Vector3(0.09f, 0.3f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0.22f, 0.06f, -0.12f), false);
             Kutu(balon, "UnlemNokta", new Vector3(0.09f, 0.09f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0.22f, -0.18f, -0.12f), false);
+            // yüzey takibi için oda parçalarına çarpıştırıcı (vazo bunların üstünde/önünde durur)
+            foreach (var k in oda.GetComponentsInChildren<Kutu3B>())
+            {
+                if (k.name == "Isaret" || k.name.StartsWith("Pencere")) continue;
+                k.carpisma = true; k.Kur();
+            }
             return oda;
+        }
+
+        static Material IzMalzemesi()
+        {
+            string yol = $"{Kok}/Malzemeler/IzGolgesi.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, yol); }
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Golge.png"));
+            m.SetColor("_BaseColor", new Color(0.25f, 0.13f, 0.06f, 0.55f));
+            m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ------------------------------------------------------------------ yardımcılar
