@@ -11,19 +11,23 @@ namespace Yaramaz
     /// Geçiş reklamı: 4. seviyeden önce yok, en az 3 seviye ve 2 dakika arayla, yalnız bitiş ekranından sonraki geçişte;
     /// çözüm anını hiç bölmez. Hedef kitle 13 yaş ve üstü (çocuk etiketi konmaz). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
     /// "Reklamları kaldır" satın alındıysa (Magaza) geçiş reklamı gösterilmez; ödüllü reklam isteğe bağlı kalır.
-    /// Reklam birimleri şimdilik Google'ın TEST kimlikleri: yayın öncesi AdMob hesabındaki gerçek kimliklerle değiştirilir
-    /// (Tasarim/Yayin_Listesi.md). Update yok; olaylar Unity ana iş parçacığında gelir.
+    /// Gerçek AdMob birimleri yalnız yayın (Development Build kapalı) derlemesinde; öbür durumda Google'ın test birimleri.
+    /// Update yok; olaylar Unity ana iş parçacığına alınır.
     /// </summary>
     public static class Reklam
     {
-        // ---- TEST kimlikleri (Google'ın herkese açık örnekleri). Yayın öncesi kendi AdMob birimlerinle değiştir. ----
+        // AdMob birimleri (hesap: Mekansuz, 2026-12-13). Geliştirme derlemesinde ve editörde Google'ın TEST birimleri
+        // kullanılır (kendi reklamına tıklamak hesabı kapattırabilir); yalnız yayın derlemesinde gerçek birimler.
 #if UNITY_IOS
-        const string OdulluBirim = "ca-app-pub-3940256099942544/1712485313";
-        const string GecisBirim = "ca-app-pub-3940256099942544/4411468910";
+        const string OdulluGercek = "ca-app-pub-2269501677957979/6238889991", GecisGercek = "ca-app-pub-2269501677957979/4652290240";
+        const string OdulluTest = "ca-app-pub-3940256099942544/1712485313", GecisTest = "ca-app-pub-3940256099942544/4411468910";
 #else
-        const string OdulluBirim = "ca-app-pub-3940256099942544/5224354917";
-        const string GecisBirim = "ca-app-pub-3940256099942544/1033173712";
+        const string OdulluGercek = "ca-app-pub-2269501677957979/6294730314", GecisGercek = "ca-app-pub-2269501677957979/7278453585";
+        const string OdulluTest = "ca-app-pub-3940256099942544/5224354917", GecisTest = "ca-app-pub-3940256099942544/1033173712";
 #endif
+        static bool Deneme => Debug.isDebugBuild;
+        static string OdulluBirim => Deneme ? OdulluTest : OdulluGercek;
+        static string GecisBirim => Deneme ? GecisTest : GecisGercek;
         const int GecisIlkSeviye = 4, GecisSeviyeAraligi = 3;
         const float GecisSureAraligi = 120f;
 
