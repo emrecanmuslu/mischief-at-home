@@ -264,7 +264,7 @@ namespace Yaramaz.Editor
             b.yerlesimler = new[]
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
-                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(2.35f, 1.46f, 0.42f) },
+                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(2.35f, 1.46f, 0.33f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.5f, 0, -0.2f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },

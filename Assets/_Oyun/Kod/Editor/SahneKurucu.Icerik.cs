@@ -98,28 +98,32 @@ namespace Yaramaz.Editor
 
         static void RafKur()
         {
+            // Düz duvar rafı (kullanıcı 2026-12-13: eski KayKit rafının yan çıkıntıları vazoya yer bırakmıyordu).
+            // Tek tahta 0,8 x 0,28 m, kenarı yok; dayanaklar tahtanın ALTINDA, duvara bitişik. Arkası +x (sağ duvar), kök tahtanın ortası.
+            // Tahtanın üstü kökten 0,06 m yukarıda; kitaplar bir uçta, kalan ~0,45 m vazoya boş.
             var raf = new GameObject("Raf").transform;
-            // KayKit duvar rafı 0,6 x 0,3 m; uzun kenarı z boyunca, arkası +x (sağ duvar)
-            var rm = MobilyaModeli(raf, "DuvarRafi", Vector3.zero, 90);
-            if (rm != null)
+            Kutu(raf, "Tahta", new Vector3(0.28f, 0.04f, 0.8f), 0.15f, Kutu3B.Malzeme.Duz, Mobilya, new Vector3(0f, 0.04f, 0f), true);
+            foreach (float z in new[] { -0.28f, 0.28f })
             {
-                MobilyaModeli(raf, "Kitaplar", new Vector3(0.02f, 0, 0.13f), 90).localPosition += Vector3.up * (UstYuzey(rm, new Vector3(0, 0, 0.13f), 0.01f) + 0.1f);
-                float ust = UstYuzey(rm, Vector3.zero, 0.06f);
-                var ry = Ekle<Yuva>(raf, "EsyaYeri", new Vector3(0, ust, -0.08f));
-                ry.kimlik = "raf"; ry.kalici = true; ry.yaricap = 0.22f;
-                ry.isaret = Kutu(ry.transform, "Isaret", new Vector3(0.18f, 0.008f, 0.18f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.84f, 0.42f), new Vector3(0, 0.004f, 0), false).transform;
-                Kaydet(raf, "Mobilya/Raf");
-                return;
+                Kutu(raf, "Dayanak", new Vector3(0.03f, 0.13f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.125f, -0.045f, z), true);
+                Kutu(raf, "DayanakKol", new Vector3(0.2f, 0.025f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.04f, 0.0075f, z), true);
             }
-            Kutu(raf, "Tahta", new Vector3(0.26f, 0.04f, 1.0f), 0.15f, Kutu3B.Malzeme.Duz, Mobilya, Vector3.zero, true);
-            Kutu(raf, "Ayak1", new Vector3(0.2f, 0.14f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.03f, -0.09f, -0.38f), true);
-            Kutu(raf, "Ayak2", new Vector3(0.2f, 0.14f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.03f, -0.09f, 0.38f), true);
-            Kutu(raf, "Kitap1", new Vector3(0.17f, 0.24f, 0.05f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.85f, 0.35f, 0.30f), new Vector3(0, 0.14f, 0.40f), true);
-            Kutu(raf, "Kitap2", new Vector3(0.17f, 0.21f, 0.05f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.55f, 0.80f), new Vector3(0, 0.125f, 0.34f), true);
             Carpisma(raf);
-            var y = Ekle<Yuva>(raf, "EsyaYeri", new Vector3(0, 0.02f, -0.15f));
-            y.kimlik = "raf"; y.kalici = true; y.yaricap = 0.3f;
-            y.isaret = Kutu(y.transform, "Isaret", new Vector3(0.2f, 0.01f, 0.2f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.84f, 0.42f), new Vector3(0, 0.01f, 0), false).transform;
+            var kitap = MobilyaModeli(raf, "Kitaplar", new Vector3(0.02f, 0f, 0.24f), 90);
+            if (kitap != null)
+            {
+                float alt = float.MaxValue;
+                foreach (var r in kitap.GetComponentsInChildren<Renderer>()) alt = Mathf.Min(alt, r.bounds.min.y);
+                if (alt < float.MaxValue) kitap.position += Vector3.up * (raf.position.y + 0.06f - alt);
+            }
+            else
+            {
+                Kutu(raf, "Kitap1", new Vector3(0.17f, 0.24f, 0.05f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.85f, 0.35f, 0.30f), new Vector3(0, 0.18f, 0.34f), true);
+                Kutu(raf, "Kitap2", new Vector3(0.17f, 0.21f, 0.05f), 0.15f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.55f, 0.80f), new Vector3(0, 0.165f, 0.28f), true);
+            }
+            var y = Ekle<Yuva>(raf, "EsyaYeri", new Vector3(0f, 0.06f, -0.17f));
+            y.kimlik = "raf"; y.kalici = true; y.yaricap = 0.24f;
+            y.isaret = Kutu(y.transform, "Isaret", new Vector3(0.18f, 0.008f, 0.18f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.84f, 0.42f), new Vector3(0, 0.004f, 0), false).transform;
             Kaydet(raf, "Mobilya/Raf");
         }
 

@@ -124,7 +124,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Ayaklı lamba | 1,64 m | süs, sol arka köşe |
 | Çekmeceli dolap | 1,02 × 0,5 m, yükseklik 0,91 m | süs, sağ duvar |
 | Tablo | 1,0 × 0,6 m, ortası 1,45 m | kanepenin üstünde |
-| Duvar rafı | 0,6 × 0,3 m, raf yüzeyi ~1,46 m | KayKit; üstünde kitaplar (0,31 m); çocuk yetişemez (güvenli yer) |
+| Duvar rafı | 0,8 × 0,28 m düz tahta, raf yüzeyi ~1,46 m | Kenarsız tek tahta, dayanaklar altta (eski KayKit rafının yan çıkıntıları vazoya yer bırakmıyordu, 2026-12-13); bir ucunda KayKit kitaplar (0,31 m), kalan ~0,45 m boş; çocuk yetişemez (güvenli yer) |
 | Saksıda kaktüs | 0,28 m | henüz yerleştirilmedi (prefab hazır) |
 | Vazo | 0,35 m (çiçekle ~0,48 m) | tutma alanı biraz geniş (parmak ıskalamasın) |
 | Oyuncak küp | 0,18 m | |
