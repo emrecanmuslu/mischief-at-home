@@ -7,6 +7,8 @@ namespace Yaramaz
     /// <summary>
     /// Evcil hayvan (kedi): boşta kuyruk sallar; ürkünce tüyleri kabarır, zıplar ve kaçar.
     /// Yerde yol bularak koşar; hedef yüksekteyse (yatak) son adımda üstüne sıçrar.
+    /// Oyuncak peşinde (2026-12-13): oyuncu bir oyuncağı (yumak, fare) bir yere koyunca kedi ona koşar; oyuncak yüksekteyse
+    /// sıçrar (tek sıçrayışta en çok 'sicrama' m; daha yükseğe ara basamaktan, ör. kedi kulesinin alt katı), varınca patiyle oynar.
     /// Hareketler tween (Update yok); Animator durumları: Bosta, Yuru (koşarken hızlanır). Yüzü yerel +z yönündedir.
     /// </summary>
     public class Hayvan : Etkilesimli
@@ -16,6 +18,10 @@ namespace Yaramaz
         public float hiz = 2.6f;
         [Tooltip("Gövde (kabarma için ölçeklenir)")]
         public Transform govde;
+        [Tooltip("Peşinden koştuğu oyuncaklar (kimlik)")]
+        public string[] oyuncaklar = { "yumak", "fare" };
+        [Tooltip("Tek sıçrayışta çıkabildiği yükseklik (metre)")]
+        public float sicrama = 0.9f;
 
         static readonly int Bosta = Animator.StringToHash("Bosta"), Yuru = Animator.StringToHash("Yuru");
         Sequence hareket; readonly List<Vector3> noktalar = new();
@@ -74,6 +80,111 @@ namespace Yaramaz
             return hareket;
         }
 
-        protected override void OnDisable() { base.OnDisable(); hareket.Stop(); }
+        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; hareket.Stop(); }
+
+        void OlayGeldi(Olay o)
+        {
+            if (o.tur != OlayTuru.Konuldu || System.Array.IndexOf(oyuncaklar, o.esya) < 0) return;
+            var e = Etkilesimli.Bul(o.esya);
+            if (e != null && e.gameObject.activeInHierarchy) Kovala(e.transform);
+        }
+
+        /// Oyuncağa koşar; yüksekteyse dibinden (gerekirse ara basamaktan) sıçrar; varınca patiyle oynar.
+        public Sequence Kovala(Transform oyuncak)
+        {
+            hareket.Stop();
+            var o = oyuncak.position;
+            var bas = transform.position;
+            var yon = bas - o; yon.y = 0; if (yon.sqrMagnitude < 0.0001f) yon = Vector3.back; yon.Normalize();
+            // oyuncağın yanında durur (içine girmez); durduğu yüzeyin yüksekliği aşağı ışınla bulunur
+            var dur = o + yon * 0.2f;
+            dur.y = Yuzey(dur, o.y + 0.3f);
+            bool yuksek = dur.y > 0.15f;
+            var zemin = yuksek ? new Vector3(o.x, 0, o.z) + yon * 0.45f : new Vector3(dur.x, 0, dur.z);
+            float uzunluk = YolBulucu.Bul(bas, zemin, noktalar);
+            hareket = Sequence.Create();
+            var onceki = bas;
+            foreach (var n in noktalar)
+            {
+                var d = n - onceki; d.y = 0; float m = d.magnitude;
+                if (m < 0.01f) continue;
+                hareket.Chain(Tween.Position(transform, n, m / hiz, Ease.Linear))
+                       .Group(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.15f, Ease.OutQuad));
+                onceki = n;
+            }
+            if (yuksek)
+            {
+                // çok yüksekse önce ara basamağa
+                if (dur.y - onceki.y > sicrama)
+                {
+                    KediBasamagi ara = null; float enIyi = float.MaxValue;
+                    foreach (var b in KediBasamagi.Etkinler)
+                    {
+                        var bp = b.transform.position; var y = bp - o; y.y = 0;
+                        if (bp.y - onceki.y > sicrama || dur.y - bp.y > sicrama || y.magnitude > 0.9f) continue;
+                        if (y.magnitude < enIyi) { enIyi = y.magnitude; ara = b; }
+                    }
+                    if (ara != null) { Sicra(onceki, ara.transform.position); onceki = ara.transform.position; }
+                }
+                Sicra(onceki, dur);
+                onceki = dur;
+            }
+            else if (noktalar.Count == 0) hareket.Chain(Tween.Delay(0.05f));
+            // patiyle oynar: oyuncağa döner, hafifçe atılır, miyavlar
+            var bak = o - onceki; bak.y = 0;
+            if (bak.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.15f, Ease.OutQuad));
+            Oynat(Yuru, uzunluk > 0.05f || yuksek ? 2.2f : 1f);
+            hareket.ChainCallback(this, h =>
+            {
+                h.Oynat(Bosta, 1f);
+                Tween.PunchLocalPosition(h.transform, h.transform.forward * 0.06f + Vector3.up * 0.04f, 0.35f, 2);
+                Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f);
+                // yerdeyse oyuncağı patiyle hafifçe iter
+                if (!yuksek && oyuncak != null && oyuncak.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
+                    rb.AddForce((h.transform.forward + Vector3.up * 0.3f) * 0.25f, ForceMode.VelocityChange);
+            });
+            return hareket;
+        }
+
+        /// Sıçrayış: çömelir (gövde basılır), kavisle uçar (gerilir), konunca yaylanır. Poz aynı kalır; his ölçekten gelir.
+        void Sicra(Vector3 a, Vector3 b)
+        {
+            var d = b - a; d.y = 0;
+            float yuk = Mathf.Max(a.y, b.y) + 0.22f;
+            float sure = 0.3f + Mathf.Abs(b.y - a.y) * 0.25f;
+            if (d.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.12f, Ease.OutQuad));
+            if (govde != null)
+                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.08f, govdeOlcek.y * 0.82f, govdeOlcek.z), 0.12f, Ease.OutQuad));
+            hareket.Chain(Tween.Custom(this, 0f, 1f, sure, (h, t) =>
+            {
+                // ikinci dereceden eğri: a → tepe (yuk) → b
+                var p = Vector3.Lerp(a, b, t);
+                float u = 1f - t;
+                p.y = u * u * a.y + 2f * u * t * (2f * yuk - 0.5f * (a.y + b.y)) + t * t * b.y;
+                h.transform.position = p;
+            }));
+            if (govde != null)
+            {
+                hareket.Group(Tween.Scale(govde, new Vector3(govdeOlcek.x * 0.95f, govdeOlcek.y * 1.12f, govdeOlcek.z * 1.05f), sure * 0.5f, Ease.OutQuad));
+                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.1f, govdeOlcek.y * 0.85f, govdeOlcek.z), 0.06f, Ease.OutQuad));
+                hareket.Chain(Tween.Scale(govde, govdeOlcek, 0.25f, Ease.OutBack));
+            }
+            hareket.ChainCallback(this, h => Ses.Cal3B(Ses.Tur.Adim, h.transform.position, 0.35f, 1.4f, 6f));
+        }
+
+        /// Noktanın altındaki yüzeyin yüksekliği (tetikleyici ve oyuncaklar yok sayılır).
+        static float Yuzey(Vector3 p, float ustten)
+        {
+            var hits = Physics.RaycastAll(new Vector3(p.x, ustten, p.z), Vector3.down, ustten + 0.5f, ~0, QueryTriggerInteraction.Ignore);
+            float en = 0f; float enYakin = float.MaxValue;
+            foreach (var h in hits)
+            {
+                if (h.rigidbody != null && !h.rigidbody.isKinematic) continue; // oyuncak, eşya
+                if (h.collider.GetComponentInParent<Hayvan>() != null || h.collider.GetComponentInParent<Cocuk>() != null) continue;
+                if (h.distance < enYakin) { enYakin = h.distance; en = h.point.y; }
+            }
+            return en;
+        }
     }
 }

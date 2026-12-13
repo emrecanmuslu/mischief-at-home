@@ -51,30 +51,37 @@
 - **Kaza:** çocuk koşar, zıplar, eşya fırlayıp keçe parçalarına ayrılır, ekran sarsılır, "Eyvah!" kartı gelir: **Tekrar dene** ya da **Ev**. Can sistemi kapalıyken can gitmez.
 - **Yıldız:** çözmek 1 + ipucusuz 1 + **Temiz ev** 1 (bu denemede kaza da kırık da yok); gizli/alternatif çözüm +1 (en çok 3). Bitiş panosunda Temiz ev satırı: "Ev pırıl pırıl!" ya da "Kırılan eşya: N".
 - **Kırılma (kullanıcı kararı 2026-12-13):** çözümle ilgisiz eşya kırılırsa (ör. Bölüm 2'de raftaki süs vazo) bölüm bitmez; oda kısa sarsılır, Temiz ev yıldızı gider. Çocuğun hedefi ya da o durumdaki bir geçişin eşyası kırılırsa kaza olur (hedefi kırarak çocuğu vazgeçirmek hile sayılır).
-- **Yanlış yer (kullanıcı kararı 2026-12-13):** eşyayı yanlış yere koymak anında kaza değildir. Çocuğun balonu sallanır, çocuk hedefin yeni yerine yönelir; oyuncu eşyayı oradan alıp düzeltebilir. Düzeltmezse çocuk varınca ya da geri sayım bitince o yere özgü komik kaza olur. Bir durumun geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) çocuk o duruma gelince hemen sonuç gelir.
+- **Yanlış yer (kullanıcı kararı 2026-12-13):** eşyayı yanlış yere koymak anında kaza değildir. Çocuğun balonu sallanır, çocuk hedefin yeni yerine yönelir; oyuncu eşyayı oradan alıp düzeltebilir. Düzeltmezse çocuk varınca o yere özgü komik kaza olur; donmadayken yanlış yer sonucu hemen oynar (bkz. Donma). Bir durumun geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) çocuk o duruma gelince hemen sonuç gelir.
 - **Her küçük eşya hareket eder;** büyük mobilya (masa, kanepe, dolap) yerinde kalır, çocuğun yolu kapatılamaz.
 - **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
 - **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar. Etkileşimli eşyalar sırayla kısaca parlar.
-- **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık) ve geri sayım rakamı.
+- **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık).
 - **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan zıplayıp önüne (kameraya doğru) yan yana düşer ve alınana kadar parlar (2026-12-13: uzaktan küçük görünüyor, kutu duvarı arkasında kalıyordu).
 - **Parmak mıknatısı (2026-12-13):** parmak bir eşyaya tam değmese de ~9 mm çevresindeki en yakın sürüklenebilir eşya tutulur. Telefonda tutulan eşya parmağın ~12 mm üstünde taşınır (parmak eşyayı kapatmasın), konacağı yeri gösteren gölge altında kalır.
 - **Bölüm tasarım kuralları (2026-12-13):** duvar etkileşimleri (priz, kapı, raf, tablo) yalnız kameranın gördüğü duvarlara (sağ +x, arka +z) konur; masa/dolap üstü serbest. Çözüm için gereken her eşya açılış görüntüsünde ya da en çok bir kamera çevirişiyle görünür. Her bölümde bir doğru çözüm, en az bir makul ama yanlış seçenek ve bir gizli çözüm; 2–4 çözümü değiştirmeyen fizik oyuncağı (yastık, top, kumanda) önerilir.
-- **Yakınlaştırma (kullanıcı 2026-12-13):** bölüm içinde hafif yakınlaştırma 1,0x–2,0x (görüş açısı daralır, kamera yerinde kalır, yumuşak). Unity'de fare tekerleği (bir çentik %10), telefonda iki parmak kıstırma (iki parmak varken çevirme/sürükleme durur). Sağ üstte can rozetinin altında küçük "1,2x" göstergesi; dokununca 1x'e döner. Bölüm başında 1x.
+- **Yakınlaştırma (kullanıcı 2026-12-13):** bölüm içinde hafif yakınlaştırma 1,0x–2,0x (görüş açısı daralır, kamera yerinde kalır, yumuşak). Unity'de fare tekerleği (bir çentik %10), telefonda iki parmak kıstırma (iki parmak varken çevirme/sürükleme durur). Sağ altta ipucu düğmesinin üstündeki boşlukta küçük "1.2x" göstergesi (hiçbir arayüzün üstüne binmez); dokununca 1x'e döner. Bölüm başında 1x.
 - **Bölüm sırası (2026-12-13):** vazo → kedi (tek adım) → priz (dokunma + kilitli kutu + zincir); zorluk adım adım artar.
 - **Duvar yuvası:** duvardaki hedef (priz). Eşya önüne yavaşça bırakılınca duvara oturur.
-- **Hayvanlar:** kedi gibi hayvanlar duruma bağlı kaçar (ör. yatağa sıçrar); kaza anında tüyleri kabarır, tıslar.
+- **Hayvanlar:** kedi oyuncak peşindedir (bkz. Kedi); kaza anında tüyleri kabarır, tıslar.
 
-### Ağır çekim ve geri sayım (kullanıcı önerisi 2026-12-13)
+### Donma (kullanıcı kararı 2026-12-13: süre yok; eski ağır çekim + 5'ten geri sayımın yerine)
 
-- Bazı durumlarda çocuk hedefe koşar; hedefe yaklaşınca (≈1,1–1,5 m) **zaman yavaşlar**, ekran solar ve kenarları kararır, balonda **5'ten geri sayım** başlar. Sayım gerçek saniyeyle akar; zaman ölçeği, çocuk tam sayım bitince varacak biçimde hesaplanır.
-- Oyuncu bu sürede eşyayı tutup taşıyabilir (tutulan eşya ağır çekimden etkilenmez, parmağı izler).
-- **Kamera** ağır çekimden etkilenmez, normal hızda döner (kullanıcı kararı 2026-12-13).
-- **Eşya bırakılınca** (2026-12-13 düzeltme): sayım **hiç durmaz**. Bırakılan eşya bu durumla ilgisizse hiçbir şey değişmez, çocuk onu izlemez. İlgiliyse (hedefin kendisi ya da bir geçişin eşyası) eşya doğal hızla yerine otursun diye zaman en çok ~1,2 sn normale döner; çocuk bu arada ağır çekimde koşmayı sürdürür. Sonuç yoksa ağır çekim sürer; hedef yer değiştirdiyse çocuk ona yönelir.
-- Çocuk ağır çekimde **iki kolu omuz hizasında dümdüz öne uzanık** ("zombi" kolu) koşar: kodla üretilen sabit kas pozu, yalnız kollara maskeli katman (kullanıcı 2026-12-13). Varış animasyonu (şu an olduğu yerde zıplama) sonra değişecek.
-- **Sayım biterse** ağır çekim birden kalkar, çocuk hedefe dalar: kaza (vazo kırılır, kedi kuyruğu çekilir).
-- Sesler ağır çekimde pesleşir; giriş için alçalan ses, her rakamda tık.
+- Gerekçe: odayı incelemek gerekiyor, sayaçla vakit yetmiyordu.
+- Çocuk hedefe yaklaşınca (≈1,1–1,3 m) **hamlesinin ortasında donar**: ekran solar, kenarlar kararır, iki kolu "zombi" gibi öne uzanık kalır. **Sayaç yok**; oyuncu odayı istediği kadar çevirir, yakınlaştırır, eşyaları dener.
+- Dünya donmaz: fizik, eşyalar ve hayvanlar normal akar; yalnız çocuk durur.
+- **Sonucu olan hamle** gelince donma çözülür ve sonuç oynar: doğru yer → başarı ya da sonraki durum; yanlış yer → çocuk çözülür, hayvanın tepkisi için kısa bekleme, sonra o yere özgü kaza. Sonucu olmayan eşyaları oynatmak donmayı bozmaz.
+- Donmadan önce (çocuk yürürken) yanlış yere konan eşya düzeltilebilir; düzeltilmezse çocuk varınca kaza olur.
+- Çocuk koşarken iki kolu omuz hizasında öne uzanık ("zombi" kolu; kodla üretilen kas pozu, kollara maskeli katman). Varış animasyonu sonra değişecek.
+
+### Kedi: oyuncak peşinde (kullanıcı kararı 2026-12-13)
+
+- Kedi bölüm mekaniğinin parçasıdır. Oyuncu bir **oyuncağı** (yün yumağı, ipli fare) bir yere koyunca kedi ona **koşar**; oyuncak yüksekteyse dibinden **sıçrar**. Tek sıçrayışta en çok 0,9 m çıkar; daha yükseğe **ara basamaktan** (ör. kedi kulesinin alt katı) iki sıçrayışla çıkar.
+- Sıçrayış hissi: çömelme (gövde basılır) → kavisli uçuş (gerilir) → konuşta yaylanma + yumuşak pati sesi. Poz animasyonu yok (model yalnız yürüme/boşta); his ölçek ve kavisten gelir.
+- Varınca oyuncağa döner, patiyle hafifçe atılır, miyavlar; yerdeyse oyuncağı hafifçe iter.
+- Kaza anında tıslar, tüyleri kabarır, birkaç tüy uçuşur (kırılma efekti/çatırtı yok).
+- Çocuk kediyi izler: kedi çocuğun yetişebildiği yere (yer, halı, yatak, komodin) giderse kaza; yetişemediği yere (kedi kulesinin tepesi 1,5 m; çocuk uzanınca ~1,25 m) giderse çocuk aşağıda el sallar, başarı.
 
 ### Gerçek fizik (kullanıcı kararı 2026-12-13)
 
@@ -149,6 +156,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Komodin | 0,45 m küp | KayKit; üstünde masa lambası (0,39 m, kırılabilir) ve yün yumağı |
 | Yün yumağı | çap 15 cm (kalın yumak) | yuvarlanır |
 | Oyuncak sandığı | 0,5 × 0,32 m, yükseklik 0,32 m | içinde peluş oyuncak fare (18 cm) |
+| Kedi tırmalama kulesi | 1,5 m; alt kat 0,72 m, minderli tepe 1,5 m | çocuk odası arka duvar; tepesi kedinin güvenli yeri |
 | Kedi | 0,55 m (kuyruk dahil), boy 0,4 m | Toon Cat (Omabuarts, CC-BY); yürüme + boşta (kuyruk sallama, nefes) |
 
 - **Anne ve baba:** arka planda meşgul. Yalnız bazı bölümlerde görünür.
@@ -161,8 +169,8 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 
 | # | Oda | Yaramazlık | Örnek çözüm | Tür | Öğrettiği |
 |---|---|---|---|---|---|
-| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (ağır çekim + geri sayım) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
-| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (ağır çekim + geri sayım) | Komodindeki yumağı halıdan uzağa yuvarla: kedi yatağa kaçar, çocuk yumağa koşar. Yanlış: yumak halıya (kedinin dibine) ya da yatağa. Gizli: oyuncak sandığını aç, fareyi yere bırak | Sıralı | Fırlatma, dikkat dağıtma |
+| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (yaklaşınca donar) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
+| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (yaklaşınca donar) | Komodindeki yumağı kedi kulesinin tepesine koy: kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez. Yanlış: yer (kedi yumağa, çocuk kediye atlar), halı, yatak (trambolin), komodin (kedi sıçrar, lamba devrilir). Gizli: oyuncak sandığını aç, ipli fareyi yere koy → çocukla kedi fareyle birlikte oynar | Sıralı | Hayvanı yönlendirme |
 | 3 | Salon | Elinde çatalla prize gidiyor; iki priz var | Dolaptaki kutuya dokun, kapağı aç; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış: öbür prizi kapatıp çocuğun gittiği prizi açık bırakmak → çocuk varınca sigorta atar, ev kararır (ikisi de çocuk varmadan kapatılırsa başarı). Gizli: oyuncak ayıyı yere indir, çocuk çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
@@ -295,7 +303,7 @@ Kopyalanmaz, yalnız ilke alınır:
 | 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak keçe yama/düğme, yazı tipleri, geçişler, deneme akışı; ev kamerası (tavan köşesi, parmakla çevirme, saydamlaşma, Keçe gözetleyici filtresi) — kullanıcı onayladı 2026-12-13. Dil tablosu adım 4'e kaldı | ✅ |
 | 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
 | 5 | Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme — kuruldu (durum/geçiş ağı, yuvalar, kaza ekranı, kademeli ipucu, ortak prefablar, Bölüm 1 veriye taşındı), kullanıcı testi bekliyor | |
-| 6 | ⏳ Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) — kuruldu 2026-12-13 (ağır çekim, priz zinciri, kedi, kayıt), kullanıcı testi bekliyor | |
+| 6 | ⏳ Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) — kuruldu 2026-12-13 (donma, priz zinciri, oyuncak peşindeki kedi, kayıt), kullanıcı testi bekliyor | |
 | 7 | Varlık seçimi: oda, eşya, aile modelleri, Mixamo animasyonları | |
 | 8 | Bölüm 4–10, envanter ve birleştirme, zamanlı bölüm | |
 | 9 | İpucu, bölüm haritası, yerel kayıt, can sistemi (kapalı) | |

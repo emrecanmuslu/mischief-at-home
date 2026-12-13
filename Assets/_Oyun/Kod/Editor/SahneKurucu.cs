@@ -148,10 +148,10 @@ namespace Yaramaz.Editor
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
             Simge(canR, "Kalp", "kalp", 54, new Vector2(-36, 2), beyaz);
             var canSayi = Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
-            // yakınlaştırma göstergesi (can rozetinin altında): 1,0x–2,0x; dokununca 1x'e döner
-            var zoomR = Kece(bolumEkrani, "Zoom", new Color(0.38f, 0.25f, 0.15f, 0.55f), new Vector2(150, 68), UstSag, new Vector2(-36 - 95, -180), 34);
+            // yakınlaştırma göstergesi: sağ altta ipucu düğmesinin üstündeki boşlukta (hiçbir arayüzün üstüne binmez); dokununca 1x'e döner
+            var zoomR = Kece(bolumEkrani, "Zoom", new Color(0.38f, 0.25f, 0.15f, 0.55f), new Vector2(130, 60), AltSag, new Vector2(-42 - 93, 305), 30);
             var zk = zoomR.GetComponent<Kece>(); zk.dikis = false; zk.Kur();
-            var zoomYazi = Yazi(zoomR, "Yazi", null, "1,0x", 40, beyaz, true, Vector2.zero, new Vector2(130, 56));
+            var zoomYazi = Yazi(zoomR, "Yazi", null, "1.0x", 36, beyaz, true, Vector2.zero, new Vector2(116, 50));
             var zoomD = DugmeYap(zoomR, false);
             var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(640, 110), UstOrta, new Vector2(0, -318), 40);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));

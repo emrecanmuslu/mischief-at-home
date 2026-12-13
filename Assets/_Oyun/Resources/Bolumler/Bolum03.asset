@@ -41,13 +41,19 @@ MonoBehaviour:
     kilitli: 0
   - prefab: {fileID: 8399084829880254481, guid: c070a5ce38f687d449b958d08ce7075c, type: 3}
     kimlik: 
-    konum: {x: 1.76, y: 0.45, z: -0.36}
+    konum: {x: 1.78, y: 0.45, z: -0.38}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
   - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
     kimlik: 
     konum: {x: -0.3, y: 0.002, z: 0.8}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 5438973329936745075, guid: fa214a42bdb8f1d4b8d18d59a765c56f, type: 3}
+    kimlik: 
+    konum: {x: 0.22, y: 0, z: 1.7}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -59,7 +65,7 @@ MonoBehaviour:
     kilitli: 0
   - prefab: {fileID: 8450906045661198084, guid: 9b85c7bcf721f594f864a65d608db87e, type: 3}
     kimlik: 
-    konum: {x: 0.6, y: 1.5, z: 1.97}
+    konum: {x: 1.05, y: 1.5, z: 1.97}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -83,7 +89,7 @@ MonoBehaviour:
     kilitli: 1
   - prefab: {fileID: 4228043770718174703, guid: 07b0b0d26764a4d41a432e96ea72da94, type: 3}
     kimlik: 
-    konum: {x: 1.6, y: 0.53, z: -0.63}
+    konum: {x: 1.6, y: 0.53, z: -0.66}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -112,22 +118,50 @@ MonoBehaviour:
     kosar: 0
     hizCarpani: 0.6
     varinca: 0
-    agirCekim: 5
+    agirCekim: 1
     agirCekimMesafe: 1.1
     hayvan: 
     hayvanHedef: 
     sure: 0
-    sureDolunca: kuyruk
+    sureDolunca: 
     gecisler:
     - olay: 0
       esya: yumak
-      yer: yer
+      yer: kule
       sonuc: 0
-      sonraki: yumak
+      sonraki: kule
       kaza: 
       gizli: 0
     - olay: 0
+      esya: fare
+      yer: kule
+      sonuc: 0
+      sonraki: kule
+      kaza: 
+      gizli: 0
+    - olay: 0
+      esya: fare
+      yer: yer
+      sonuc: 0
+      sonraki: fare
+      kaza: 
+      gizli: 1
+    - olay: 0
       esya: yumak
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: yerde
+      gizli: 0
+    - olay: 0
+      esya: yumak
+      yer: hali
+      sonuc: 2
+      sonraki: 
+      kaza: hali
+      gizli: 0
+    - olay: 0
+      esya: fare
       yer: hali
       sonuc: 2
       sonraki: 
@@ -142,32 +176,39 @@ MonoBehaviour:
       gizli: 0
     - olay: 0
       esya: fare
-      yer: yer
-      sonuc: 0
-      sonraki: fare
-      kaza: 
-      gizli: 1
-    - olay: 0
-      esya: fare
-      yer: hali
+      yer: yatak
       sonuc: 2
       sonraki: 
-      kaza: hali
+      kaza: yatak
+      gizli: 0
+    - olay: 0
+      esya: yumak
+      yer: komodin
+      sonuc: 2
+      sonraki: 
+      kaza: komodin
+      gizli: 0
+    - olay: 0
+      esya: fare
+      yer: komodin
+      sonuc: 2
+      sonraki: 
+      kaza: komodin
       gizli: 0
     ipucuEsya: yumak
-    ipucuYer: uzakYer
-  - kimlik: yumak
-    niyetSimge: {fileID: 21300000, guid: c6b65c9e99de0dd41a50d8680ebfbe30, type: 3}
-    niyetRenk: {r: 0.88, g: 0.3, b: 0.34, a: 1}
-    hedef: yumak
-    yaklasma: 0.3
+    ipucuYer: kule
+  - kimlik: kule
+    niyetSimge: {fileID: 21300000, guid: 8ea69a25c1e814c4ab3f105eefa2ee6a, type: 3}
+    niyetRenk: {r: 0.95, g: 0.58, b: 0.25, a: 1}
+    hedef: kuleAlti
+    yaklasma: 0.5
     kosar: 1
     hizCarpani: 1
     varinca: 1
     agirCekim: 0
     agirCekimMesafe: 1.4
-    hayvan: kedi
-    hayvanHedef: yatak
+    hayvan: 
+    hayvanHedef: 
     sure: 0
     sureDolunca: 
     gecisler: []
@@ -177,25 +218,25 @@ MonoBehaviour:
     niyetSimge: {fileID: 21300000, guid: c6b65c9e99de0dd41a50d8680ebfbe30, type: 3}
     niyetRenk: {r: 0.62, g: 0.62, b: 0.66, a: 1}
     hedef: fare
-    yaklasma: 0.3
+    yaklasma: 0.35
     kosar: 1
     hizCarpani: 1
     varinca: 1
     agirCekim: 0
     agirCekimMesafe: 1.4
-    hayvan: kedi
-    hayvanHedef: yatak
+    hayvan: 
+    hayvanHedef: 
     sure: 0
     sureDolunca: 
     gecisler: []
     ipucuEsya: 
     ipucuYer: 
   kazalar:
-  - kimlik: kuyruk
+  - kimlik: yerde
     yazi:
-      anahtar: kaza.kuyruk
-      turkce: "Miyav! Kedi f\u0131rlad\u0131, \xE7ocu\u011Fun elinde bir tutam t\xFCy
-        kald\u0131."
+      anahtar: kaza.yerde
+      turkce: "Kedi yuma\u011Fa, \xE7ocuk kediye atlad\u0131: \xFC\xE7\xFC birden
+        yumak oldu!"
     kirilan: 
     nereye: kedi
     yaklasma: 0.3
@@ -216,4 +257,13 @@ MonoBehaviour:
     kirilan: 
     nereye: yatakKenari
     yaklasma: 0.7
+    efekt: 2
+  - kimlik: komodin
+    yazi:
+      anahtar: kaza.komodin
+      turkce: "Kedi komodine s\u0131\xE7rad\u0131, \xE7ocuk da uzand\u0131: lamba
+        yere!"
+    kirilan: lamba
+    nereye: komodin
+    yaklasma: 0.45
     efekt: 2

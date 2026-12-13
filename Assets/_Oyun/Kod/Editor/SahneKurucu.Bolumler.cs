@@ -17,12 +17,19 @@ namespace Yaramaz.Editor
         static void YeniPrefablariKur()
         {
             PrizKur(); PrizKapagiKur(); KapakKutusuKur(); CatalKur(); AyiKur();
-            YastikEsyaKur(); KumandaKur(); MasaLambasiEsyaKur();
+            YastikEsyaKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
             foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
             {
                 var k = new GameObject(ad).transform;
-                if (MobilyaModeli(k, ad, Vector3.zero, 0) == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                var m = MobilyaModeli(k, ad, Vector3.zero, 0);
+                if (m == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                if (ad == "KucukDolap")
+                {
+                    // komodinin üstü: serbest yuva (kedi sıçrar, çocuk uzanır)
+                    float ust = UstYuzey(m, Vector3.zero, 0.1f);
+                    var y = Ekle<Yuva>(k, "Ust", new Vector3(0, ust, 0)); y.kimlik = "komodin"; y.serbest = true; y.alan = new Vector2(0.2f, 0.2f);
+                }
                 Kaydet(k, "Mobilya/" + ad);
             }
         }
@@ -183,11 +190,33 @@ namespace Yaramaz.Editor
         /// Masa lambası (39 cm, seramik ayak): taşınabilir, sert düşerse kırılır (hasar: Temiz ev yıldızı gider).
         static void MasaLambasiEsyaKur()
         {
-            var k = ModelliEsya("MasaLambasi", "MasaLambasiEsya", 0f, new Vector3(0, 0.19f, 0), new Vector3(0.3f, 0.38f, 0.3f), FizikMalzemesi("Seramik", 0.08f, 0.6f), 0.9f, 0.26f);
+            var k = ModelliEsya("MasaLambasi", "MasaLambasiEsya", 0f, new Vector3(0, 0.19f, 0), new Vector3(0.22f, 0.38f, 0.22f), FizikMalzemesi("Seramik", 0.08f, 0.6f), 0.9f, 0.26f);
             if (k == null) return;
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "lamba"; s.kirilgan = true; s.yaricap = 0.17f; s.boy = 0.39f; s.izBoyu = 0.36f; s.kaldirma = 0.06f;
             s.parcaRengi = new Color(0.96f, 0.86f, 0.62f);
             Kaydet(k, "Esya/MasaLambasi");
+        }
+
+        /// Kedi tırmalama kulesi (1,5 m): halı kaplı taban, sisal direkler, 0,72 m'de alt kat, 1,45 m'de minderli tepe.
+        /// Tepe serbest yuva "kule": kedi alt kattan sıçrayarak çıkar, çocuk (uzanınca ~1,25 m) yetişemez. Kök "kuleAlti" (çocuk dibine gelir).
+        static void KediKulesiKur()
+        {
+            var k = new GameObject("KediKulesi").transform;
+            Color hali = new(0.56f, 0.45f, 0.38f), sisal = new(0.80f, 0.68f, 0.48f), minder = new(0.66f, 0.30f, 0.24f);
+            Kutu(k, "Taban", new Vector3(0.55f, 0.05f, 0.5f), 0.15f, Kutu3B.Malzeme.Duz, hali, new Vector3(0, 0.025f, 0), true);
+            Kutu(k, "Direk1", new Vector3(0.11f, 0.67f, 0.11f), 0.45f, Kutu3B.Malzeme.Duz, sisal, new Vector3(-0.12f, 0.385f, 0.05f), true);
+            Kutu(k, "AltKat", new Vector3(0.36f, 0.04f, 0.36f), 0.2f, Kutu3B.Malzeme.Duz, hali, new Vector3(-0.12f, 0.72f, 0.02f), true);
+            Kutu(k, "Direk2", new Vector3(0.11f, 1.4f, 0.11f), 0.45f, Kutu3B.Malzeme.Duz, sisal, new Vector3(0.14f, 0.75f, 0.12f), true);
+            Kutu(k, "Tepe", new Vector3(0.42f, 0.05f, 0.4f), 0.2f, Kutu3B.Malzeme.Duz, hali, new Vector3(0.08f, 1.425f, 0.05f), true);
+            Kutu(k, "Minder", new Vector3(0.36f, 0.05f, 0.34f), 0.5f, Kutu3B.Malzeme.Duz, minder, new Vector3(0.08f, 1.475f, 0.05f), true);
+            // alt kattan sarkan ipli ponpon (oyuncak, süs)
+            Kutu(k, "Ip", new Vector3(0.008f, 0.16f, 0.008f), 0.5f, Kutu3B.Malzeme.Duz, sisal, new Vector3(-0.24f, 0.62f, -0.1f), false);
+            Kutu(k, "Ponpon", new Vector3(0.05f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.85f, 0.62f, 0.25f), new Vector3(-0.24f, 0.53f, -0.1f), false);
+            Carpisma(k, "Ip", "Ponpon");
+            k.gameObject.AddComponent<Etkilesimli>().kimlik = "kuleAlti";
+            var ara = Bos("AltKatUstu", k, new Vector3(-0.14f, 0.74f, -0.02f), 0); ara.gameObject.AddComponent<KediBasamagi>();
+            var y = Ekle<Yuva>(k, "TepeYeri", new Vector3(0.08f, 1.5f, 0.05f)); y.kimlik = "kule"; y.serbest = true; y.alan = new Vector2(0.17f, 0.16f);
+            Kaydet(k, "Mobilya/KediKulesi");
         }
 
         // ---------------- çocuk odası ----------------
@@ -214,7 +243,6 @@ namespace Yaramaz.Editor
                 Kutu(oda, "Yildiz" + i, new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.35f), new Vector3(1.99f, 1.4f + (i % 2) * 0.35f, -0.25f + i * 0.3f), false).transform.localEulerAngles = new Vector3(0, 90, 45);
             Carpisma(oda, "Pencere", "Yildiz");
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2f, 2f);
-            Ekle<Etkilesimli>(oda, "UzakYer", new Vector3(0.3f, 0, -0.3f)).kimlik = "uzakYer"; // ipucu: halıdan uzak boş yer (ekranın ortasında okunur)
             Kaydet(oda, "Oda/CocukOdasi");
         }
 
@@ -381,8 +409,11 @@ namespace Yaramaz.Editor
 
         // ---------------- Bölüm 3: kedi ----------------
         /// Bölüm 3 (Çocuk odası): çocuk halıda uyuklayan kediye sinsice yaklaşıyor (kuyruğunu çekecek).
-        /// Ağır çekim: yaklaşınca zaman yavaşlar, geri sayım. Doğru: yumağı halıdan uzağa yuvarla → kedi yatağa kaçar, çocuk yumağa koşar.
-        /// Yanlış: yumağı halıya (kedinin dibine) ya da yatağa atmak. Gizli: oyuncak sandığından fareyi çıkarıp yere bırakmak.
+        /// Kedi bölümü (2026-12-13 yeniden kurgu; sırada 2.): çocuk halıdaki kediye sokuluyor; yaklaşınca donar (süre yok).
+        /// Kedi oyuncak peşindedir: konan yumağa/fareye koşar, yüksekteyse sıçrar. Çocuk kediyi izler.
+        /// Doğru: yumağı kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez, el sallar.
+        /// Yanlış: yer (kedi yumağa, çocuk kediye: yumak oldular), halı, yatak (trambolin), komodin (kedi sıçrar, lamba devrilir).
+        /// Gizli: oyuncak sandığını aç, ipli fareyi yere koy → çocuk fareyi çeker, kedi peşinde: birlikte oynarlar.
         static void Bolum03(BolumVerisi b)
         {
             var kedi = Sprite_("Simgeler/kedi");
@@ -396,51 +427,58 @@ namespace Yaramaz.Editor
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = new Vector3(1.38f, 0, 0.88f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
-                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.76f, 0.45f, -0.36f) }, // kırılabilir: yumağı alırken devirme riski
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -0.38f) }, // kırılabilir
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.8f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(0.22f, 0, 1.7f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(0.6f, 1.5f, 1.97f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(1.05f, 1.5f, 1.97f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Yastik"), konum = new Vector3(1.4f, 0.55f, 1.55f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/OyuncakKutusu"), konum = new Vector3(-1.55f, 0, 1.55f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Fare"), konum = new Vector3(-1.55f, 0.04f, 1.55f), aci = 35, kilitli = true },
-                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.63f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.66f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.9f, 0.09f, -1.0f), aci = 20 },
                 new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(-0.25f, 0.01f, 0.85f), aci = 100 },
             };
-            b.cocukYeri = new Vector3(-1.2f, 0, -0.6f); b.cocukAci = 30f; // kameradan uzak, ekranda okunur
+            b.cocukYeri = new Vector3(-1.2f, 0, -0.6f); b.cocukAci = 30f;
             b.ilkDurum = "kedi";
             b.durumlar = new[]
             {
                 new Durum
                 {
                     kimlik = "kedi", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.42f, hizCarpani = 0.6f,
-                    agirCekim = 5f, agirCekimMesafe = 1.1f, sureDolunca = "kuyruk",
+                    agirCekim = 1f, agirCekimMesafe = 1.1f,
                     gecisler = new[]
                     {
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yer", sonuc = Sonuc.SonrakiDurum, sonraki = "yumak" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "kule" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "kule" },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "yer", sonuc = Sonuc.SonrakiDurum, sonraki = "fare", gizli = true },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yer", sonuc = Sonuc.Kaza, kaza = "yerde" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali" },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin" },
                     },
-                    ipucuEsya = "yumak", ipucuYer = "uzakYer",
+                    ipucuEsya = "yumak", ipucuYer = "kule",
                 },
                 new Durum
                 {
-                    kimlik = "yumak", niyetSimge = Sprite_("Simgeler/yumak"), niyetRenk = YumakRengi, hedef = "yumak", yaklasma = 0.3f, kosar = true,
-                    varinca = Varis.Basari, hayvan = "kedi", hayvanHedef = "yatak", gecisler = new Gecis[0],
+                    kimlik = "kule", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kuleAlti", yaklasma = 0.5f, kosar = true,
+                    varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
                 new Durum
                 {
-                    kimlik = "fare", niyetSimge = Sprite_("Simgeler/yumak"), niyetRenk = new Color(0.62f, 0.62f, 0.66f), hedef = "fare", yaklasma = 0.3f, kosar = true,
-                    varinca = Varis.Basari, hayvan = "kedi", hayvanHedef = "yatak", gecisler = new Gecis[0],
+                    kimlik = "fare", niyetSimge = Sprite_("Simgeler/yumak"), niyetRenk = new Color(0.62f, 0.62f, 0.66f), hedef = "fare", yaklasma = 0.35f, kosar = true,
+                    varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "kuyruk", yazi = new Metin("kaza.kuyruk", "Miyav! Kedi fırladı, çocuğun elinde bir tutam tüy kaldı."), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "yerde", yazi = new Metin("kaza.yerde", "Kedi yumağa, çocuk kediye atladı: üçü birden yumak oldu!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "hali", yazi = new Metin("kaza.hali", "Yumak, kedi ve çocuk birbirine dolandı!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "yatak", yazi = new Metin("kaza.yatak", "Kedi yorganın altına daldı, çocuk da peşinden: yatak savaş alanı!"), nereye = "yatakKenari", yaklasma = 0.7f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "komodin", yazi = new Metin("kaza.komodin", "Kedi komodine sıçradı, çocuk da uzandı: lamba yere!"), kirilan = "lamba", nereye = "komodin", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir },
             };
         }
     }

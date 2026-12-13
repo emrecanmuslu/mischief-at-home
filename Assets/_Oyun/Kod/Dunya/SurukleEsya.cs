@@ -264,6 +264,9 @@ namespace Yaramaz
             if (kirik || tutuluyor || korumaSure > 0f) return;
             float hiz = c.relativeVelocity.magnitude;
             if (kirilinca != null && hiz > 1f) { Kir(); return; }
+            // kırılma yalnız düşüş/fırlatma çarpmasıyla: elde tutulan eşyanın ya da çocuğun (kinematik) itmesi kırmaz, yalnız iter
+            bool itildi = c.rigidbody != null && (c.rigidbody.isKinematic || (c.rigidbody.TryGetComponent<SurukleEsya>(out var diger) && diger.tutuluyor));
+            if (itildi) hiz = Mathf.Min(hiz, 1f);
             if (kirilgan && hiz > kirilmaHizi) { Kir(); return; }
             if (hiz > 1.2f) Tween.PunchScale(transform, basOlcek * Mathf.Min(0.15f, hiz * 0.03f), 0.2f, 6);
             // çarpma sesi: hıza göre gürlük; sık tekrarlamasın

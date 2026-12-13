@@ -52,7 +52,7 @@ namespace Yaramaz
         float gunesGucu; Color ortamUst, ortamOrta, ortamAlt; bool isikKayitli;
 
         void Awake() { IsigiKaydet(); SurukleEsya.Birakildi += EsyaBirakildi; }
-        void OnDestroy() { Olaylar.Oldu -= OlayGeldi; SurukleEsya.Birakildi -= EsyaBirakildi; Zaman.Normal(); yolVerisi.Remove(); }
+        void OnDestroy() { Olaylar.Oldu -= OlayGeldi; SurukleEsya.Birakildi -= EsyaBirakildi; yolVerisi.Remove(); }
 
         void IsigiKaydet()
         {
@@ -223,7 +223,6 @@ namespace Yaramaz
             cocuk.Yuru(nokta, d.sure, d.kosar, d.hizCarpani).ChainCallback(() =>
             {
                 if (!aktif || durum != d) return;
-                if (agirAktif) return; // ağır çekimde varış geri sayımla belirlenir
                 cocuk.Uzan(h.transform.position);
                 Vardi(d);
             });
@@ -254,14 +253,17 @@ namespace Yaramaz
                 Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.KazaYap(d.sureDolunca); });
         }
 
-        // ---------------- ağır çekim ----------------
+        // ---------------- donma (kullanıcı kararı 2026-12-13: süre yok) ----------------
+        // Çocuk hedefe yaklaşınca hamlesinin ortasında donar; sayaç yok, oyuncu odayı istediği kadar inceler.
+        // Dünya (fizik, hayvanlar) normal akar; yalnız çocuk durur. Sonuç doğuran hamle (doğru ya da yanlış yer) gelince çözülür;
+        // sonucu olmayan eşyaları oynatmak donmayı bozmaz.
         bool izle, agirAktif, duraklat; Durum izlenen; Vector3 izNokta;
-        float geriSayim, agirOlcek = 1f, bekleSure; int sonSayi; Tween efektTw; SurukleEsya bekleyen;
+        float bekleSure; Tween efektTw; SurukleEsya bekleyen;
 
         void AgirIzle(Durum d, Vector3 nokta)
         {
             izle = true; agirAktif = false; duraklat = false;
-            izlenen = d; izNokta = nokta; geriSayim = d.agirCekim; sonSayi = -1;
+            izlenen = d; izNokta = nokta;
         }
 
         void Update()
@@ -274,36 +276,18 @@ namespace Yaramaz
                 if (f.magnitude <= izlenen.agirCekimMesafe) AgirBasla();
                 return;
             }
-            if (duraklat)
-            {
-                // bırakılan eşya duruluyor: zaman normal ama çocuk ağır çekimde sürer, sayım işlemeye devam eder
-                bekleSure -= Time.unscaledDeltaTime;
-                if (bekleSure <= 0f || bekleyen == null || !bekleyen.Yerlesiyor) AgirSur(izlenen);
-                if (!izle) return; // AgirSur sayımı bitirmiş olabilir
-            }
-            geriSayim -= Time.unscaledDeltaTime;
-            int n = Mathf.CeilToInt(geriSayim);
-            if (n != sonSayi && n > 0) { sonSayi = n; cocuk.GeriSayim(n); Ses.Cal(Ses.Tur.GeriSayim, 0.8f, n <= 1 ? 1.2f : 1f); }
-            if (geriSayim <= 0f) SureDoldu();
+            if (!duraklat) return;
+            bekleSure -= Time.unscaledDeltaTime;
+            if (bekleSure <= 0f || bekleyen == null || !bekleyen.Yerlesiyor) Duruldu();
         }
 
         void AgirBasla()
         {
             agirAktif = true;
-            ZamaniAyarla(0.35f);
-            Efekt(1f);
+            cocuk.HareketHizi(0f);
             cocuk.KollariUzat(true);
+            Efekt(1f);
             Ses.Cal(Ses.Tur.AgirCekim, 0.9f);
-        }
-
-        /// Çocuk, geri sayım bittiğinde tam hedefe varacak kadar yavaşlar.
-        void ZamaniAyarla(float gecis)
-        {
-            var d = izlenen;
-            float hizM = (d.kosar ? cocuk.kosu : cocuk.hiz) * d.hizCarpani;
-            float kalan = cocuk.KalanYol(izNokta);
-            agirOlcek = Mathf.Clamp(kalan / Mathf.Max(0.1f, hizM) / Mathf.Max(0.5f, geriSayim), 0.04f, 0.5f);
-            Zaman.Ayarla(agirOlcek, gecis);
         }
 
         /// Bırakılan eşya bu durumun bir sonucunu doğurabilir mi (hedefin kendisi ya da bir geçişin eşyası)?
@@ -316,53 +300,30 @@ namespace Yaramaz
             return false;
         }
 
-        /// Oyuncu ağır çekimde bir eşyayı bıraktı. İlgisiz eşyaysa hiçbir şey değişmez (sayım ve ağır çekim sürer).
-        /// İlgiliyse eşya doğal hızla yerine otursun diye zaman kısa süre normale döner; çocuk ise ağır çekimde koşmayı sürdürür,
-        /// geri sayım durmaz. Eşya durulunca (sonuç yoksa) ağır çekim kaldığı yerden devam eder.
+        /// Donmadayken ilgili eşya bırakıldı: duruluncaya dek beklenir (sonuç doğarsa geçiş zaten uygulanır).
         void EsyaBirakildi(SurukleEsya e)
         {
             if (!agirAktif || !Ilgili(e)) return;
-            bekleyen = e; bekleSure = 1.2f;
-            if (duraklat) return;
-            duraklat = true;
-            Zaman.Normal(0.12f);
-            cocuk.HareketHizi(agirOlcek);
-            Efekt(0.6f);
+            bekleyen = e; bekleSure = 1.2f; duraklat = true;
         }
 
-        /// Bırakılan eşya bir sonuç doğurmadı: ağır çekim sürer; hedef yer değiştirdiyse çocuk ona yönelir.
-        void AgirSur(Durum d)
+        /// Bırakılan eşya durdu ve başarı/sonraki durum doğurmadı. Yanlış yere konduysa (bekleyen kaza) çocuk çözülür,
+        /// hayvan oyuncağa koşacak kadar beklenir ve kaza oynar; değilse donma sürer.
+        void Duruldu()
         {
             duraklat = false; bekleyen = null;
-            cocuk.HareketHizi(1f);
-            var h = Etkilesimli.Bul(d.hedef);
-            if (h == null || !h.gameObject.activeInHierarchy) { SureDoldu(); return; }
-            var yeni = h.Yaklasma(cocuk.transform.position, d.yaklasma);
-            if ((yeni - izNokta).sqrMagnitude > 0.25f * 0.25f || !cocuk.Yuruyor)
-            {
-                izNokta = yeni;
-                cocuk.Yuru(izNokta, 0f, d.kosar, d.hizCarpani);
-                cocuk.KollariUzat(true, 0.15f);
-            }
-            ZamaniAyarla(0.2f);
-            Efekt(1f);
-        }
-
-        void SureDoldu()
-        {
-            var d = izlenen;
-            AgirBitir(hemen: true);
-            var k = !string.IsNullOrEmpty(bekleyenKaza) ? bekleyenKaza : d.sureDolunca;
-            if (aktif && durum == d && !string.IsNullOrEmpty(k)) KazaYap(k);
+            if (string.IsNullOrEmpty(bekleyenKaza)) return;
+            var d = izlenen; var k = bekleyenKaza;
+            AgirBitir();
+            cocuk.Dur();
+            Tween.Delay(this, 0.9f, t => { if (t.aktif && t.durum == d) t.KazaYap(k); });
         }
 
         void AgirBitir(bool hemen = false)
         {
             if (!izle && !agirAktif) return;
-            bool vardi = agirAktif;
-            if (duraklat) cocuk.HareketHizi(1f);
+            if (agirAktif) cocuk.HareketHizi(1f);
             izle = agirAktif = duraklat = false; izlenen = null; bekleyen = null;
-            if (vardi) { Zaman.Normal(hemen ? 0f : 0.25f); cocuk.GeriSayim(0); }
             Efekt(0f, hemen);
         }
 
@@ -387,6 +348,7 @@ namespace Yaramaz
                         // yanlış yer: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
                         bekleyenKaza = g.kaza; bekleyenEsya = o.esya;
                         cocuk.BalonSalla();
+                        if (agirAktif) { duraklat = true; bekleyen = null; } // donmadaysa sonuç hemen oynar
                         HedefYerDegisti(o);
                         return;
                     }
@@ -398,7 +360,7 @@ namespace Yaramaz
             if (o.tur == OlayTuru.Kirildi) Kirildi(o.esya);
         }
 
-        /// Çocuğun hedefi başka yere kondu: ağır çekim öncesiyse çocuk yeni yerine yönelir (ağır çekimde AgirSur yapar).
+        /// Çocuğun hedefi başka yere kondu: ağır çekim öncesiyse çocuk yeni yerine yönelir (donmadayken bekler).
         void HedefYerDegisti(Olay o)
         {
             if (durum == null || o.esya != durum.hedef || agirAktif) return;
@@ -482,7 +444,7 @@ namespace Yaramaz
                     else
                     {
                         // kırılacak eşya yoksa toz kalkar; eşya zaten kırıldıysa yalnız kıkırdar
-                        if (string.IsNullOrEmpty(k.kirilan)) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
+                        if (string.IsNullOrEmpty(k.kirilan) && k.efekt == KazaEfekti.Yok) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
                         t.KazaSonu(k);
                     }
                 });
@@ -508,8 +470,12 @@ namespace Yaramaz
                         break;
                     }
                 case KazaEfekti.KediKabarir:
-                    foreach (var hv in bolumKok.GetComponentsInChildren<Hayvan>()) hv.Kabar();
-                    Parcacik.Sac(cocuk.transform.position + Vector3.up * 0.3f, new Color(0.93f, 0.55f, 0.30f), 14, 0.7f);
+                    // kırılma yok: kedi tıslar, tüyleri kabarır, birkaç tüy uçuşur (çatırtı/keçe parçası değil)
+                    foreach (var hv in bolumKok.GetComponentsInChildren<Hayvan>())
+                    {
+                        hv.Kabar();
+                        Parcacik.Sac(hv.transform.position + Vector3.up * 0.25f, new Color(0.93f, 0.55f, 0.30f), 5, 0.35f);
+                    }
                     break;
             }
         }

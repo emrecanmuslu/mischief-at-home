@@ -333,7 +333,7 @@ namespace Yaramaz.Editor
         }
 
         /// Bölüm 1 (Salon): çocuk masadaki vazoya koşuyor. Doğru: vazoyu rafa kaldır.
-        /// Ağır çekim: çocuk vazoya yaklaşınca zaman yavaşlar, balonda 5'ten geri sayım; süre dolunca vazoya çarpar.
+        /// Donma: çocuk vazoya yaklaşınca hamlesinin ortasında donar (süre yok); oyuncu hamle yapınca sonuç oynar.
         /// Yanlış ama denenebilir: kanepeye koy (kanepe trambolin olur), yere koy (vazo top olur).
         static void Bolum01(BolumVerisi b)
         {
@@ -369,7 +369,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     kimlik = "vazo", niyetSimge = vazoSimge, niyetRenk = VazoMavi, hedef = "vazo", yaklasma = 0.5f, kosar = true,
-                    agirCekim = 5f, agirCekimMesafe = 1.3f, sureDolunca = "kirildi",
+                    agirCekim = 1f, agirCekimMesafe = 1.3f,
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "raf", sonuc = Sonuc.Basari },
