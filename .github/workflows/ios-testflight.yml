@@ -75,6 +75,14 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests || python3 -m pip install --quiet pyjwt cryptography requests
           python3 Araclar/CI/asc_certs.py --revoke-all || echo "::warning::sertifika temizliği atlandı"
 
+      - name: Sürüm ve derleme numarası (Info.plist)
+        working-directory: ${{ runner.temp }}/ios
+        # Unity Info.plist'e sabit CFBundleVersion yazıyor; xcodebuild ayarı onu ezmiyor (2. yükleme "1 zaten var" diye reddedildi)
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(( ${{ github.run_number }} + 1 ))" Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ inputs.surum }}" Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Info.plist
+
       - name: Archive (bulutta imza)
         working-directory: ${{ runner.temp }}/ios
         run: >
