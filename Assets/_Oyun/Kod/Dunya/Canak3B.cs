@@ -17,7 +17,9 @@ namespace Yaramaz
         int imza;
 
         void OnEnable() { Kur(); }
+#if UNITY_EDITOR
         void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); }
+#endif
         int Imza() { int h = System.HashCode.Combine(dilim, renk, golgeVer); foreach (var p in profil) h = System.HashCode.Combine(h, p); return h; }
 
         public void Kur()

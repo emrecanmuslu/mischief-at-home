@@ -40,7 +40,7 @@ namespace Yaramaz
                 Uygula(d);
                 if (!d.istenen && d.a >= 1f) silinecek.Add(d.r);
             }
-            foreach (var r in silinecek) { var d = durumlar[r]; if (d.r == null) { durumlar.Remove(r); continue; } d.r.sharedMaterial = d.asil; Boya(d.r, d.renk); durumlar.Remove(r); }
+            foreach (var r in silinecek) { var d = durumlar[r]; if (d.r == null) { durumlar.Remove(r); continue; } d.r.sharedMaterial = d.asil; d.r.SetPropertyBlock(null); durumlar.Remove(r); } // asıl (renk eşi) malzeme rengi taşır
         }
 
         void Tara()
@@ -61,9 +61,11 @@ namespace Yaramaz
                     var r = c.GetComponent<Renderer>(); if (r == null) continue;
                     if (!durumlar.TryGetValue(r, out var d))
                     {
-                        var saydam = SaydamEsi(r.sharedMaterial); if (saydam == null) continue;
+                        var saydam = SaydamEsi(Parca.Esas(r.sharedMaterial)); if (saydam == null) continue;
                         var kutu = c.GetComponent<Kutu3B>();
-                        d = new Durum { r = r, asil = r.sharedMaterial, renk = kutu != null ? kutu.renk : Color.white };
+                        var asil = r.sharedMaterial;
+                        var renk = kutu != null ? kutu.renk : asil.HasProperty(BaseColor) ? asil.GetColor(BaseColor) : Color.white;
+                        d = new Durum { r = r, asil = asil, renk = renk };
                         r.sharedMaterial = saydam;
                         durumlar[r] = d;
                     }

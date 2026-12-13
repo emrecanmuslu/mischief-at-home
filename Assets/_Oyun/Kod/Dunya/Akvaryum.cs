@@ -109,7 +109,7 @@ namespace Yaramaz
             if (su == null) return;
             renkTw.Stop();
             var bas = su.renk;
-            renkTw = Tween.Custom(this, 0f, 1f, sure, (a, t) => a.su.RenkAyarla(Color.Lerp(bas, hedef, t)));
+            renkTw = Tween.Custom(this, 0f, 1f, sure, (a, t) => a.su.RenkCanli(Color.Lerp(bas, hedef, t)));
         }
 
         /// Yem serpilir: taneler yüzeyden süzülerek iner, balıklar yüzeye çıkıp yer, sonra yüzmeye döner.

@@ -14,6 +14,8 @@
 
 - Oynanış düzeltmeleri: dünya hafızası, erken doğru eşya = şaşkınlık (S4, S6, S7), ipucu adım listesi + kapalı kap parlar (S3, S6, S9, S10), S6'da tabureyi yükseğe kaldırmak çözüm, S9 vana kapalı kalır ve erken hamleler sayılır, dokunma kazaları da bekler. Unity Localization paketi kaldırıldı.
 
+- Performans: renkler paylaşılan malzeme eşleriyle (SRP Batcher uyumlu, MaterialPropertyBlock yok; akan renkler hariç), editör Update'leri oyunda yok, eşyalar dururken ucuz çarpışma kipi (tutulurken/fırlarken sürekli), mobil URP: gölge mesafesi 12 m, HDR kapalı.
+
 ## Kullanıcıda bekleyen
 - **Gizlilik sayfası:** GitHub Pages; metin hazırlanacak, yayına alma onayı kullanıcıda. Oyundaki adres: `Ayarlar.GizlilikAdresi`.
 - **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
@@ -24,5 +26,4 @@
 ## Sırada (Claude)
 - Hedef API (Android 35/36) kurulu SDK'ya göre sabitlenmeli.
 - Mağaza materyali: ekran görüntüleri, öne çıkan görsel, kısa/uzun açıklama (TR+EN).
-- Performans: Kutu3B renkleri vertex color + statik birleştirme (SRP Batcher), ExecuteAlways Update'leri yalnız editörde, sürükleme çarpışma kipi, URP mobil gölge mesafesi 12 m ve HDR kapalı.
 - Dünya 1'in 40 seviyesi (`Tasarim/Dunya1_Plani.md`).

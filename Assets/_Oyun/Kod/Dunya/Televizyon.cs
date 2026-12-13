@@ -18,7 +18,7 @@ namespace Yaramaz
         void Awake() => Boya(kapaliRenk);
         protected override void OnDisable() { base.OnDisable(); dongu.Stop(); }
 
-        void Boya(Color r) { if (ekran != null) ekran.RenkAyarla(r); }
+        void Boya(Color r) { if (ekran != null) ekran.RenkCanli(r); }
 
         public void Ac()
         {

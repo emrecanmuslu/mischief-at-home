@@ -29,7 +29,9 @@ namespace Yaramaz
 
         void OnEnable() { Kur(); }
         void OnRectTransformDimensionsChange() { if (isActiveAndEnabled) Uygula(); }
+#if UNITY_EDITOR
         void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); }
+#endif
         int Imza() => System.HashCode.Combine(renk, yaricap, dikis, golge, golgeKayma);
 
         public void Kur()

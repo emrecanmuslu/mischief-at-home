@@ -76,7 +76,7 @@ namespace Yaramaz
             if (kamera == null) kamera = Camera.main;
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            rb.collisionDetectionMode = CollisionDetectionMode.Discrete; // performans: hızlı hareket anında (tutma, fırlatma, hoplama) sürekli kip
             dikAci = transform.rotation; basOlcek = transform.localScale;
             carpistiricilar = GetComponentsInChildren<Collider>();
             katmanlar = new int[carpistiricilar.Length];
@@ -122,7 +122,7 @@ namespace Yaramaz
             if (transform.parent != ilkEbeveyn) { transform.SetParent(ilkEbeveyn, true); rb.position = transform.position; rb.interpolation = RigidbodyInterpolation.Interpolate; } // çekmeceden çıkar
             Vurgu(false); oturma.Stop();
             tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
-            rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
+            rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
             Katman(true);
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
             tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false;
@@ -308,7 +308,7 @@ namespace Yaramaz
             {
                 bool durgun = rb.linearVelocity.sqrMagnitude < 0.01f && rb.angularVelocity.sqrMagnitude < 0.05f;
                 durgunSure = durgun ? durgunSure + dt : 0f;
-                if (durgunSure > 0.25f || rb.IsSleeping()) { yerlesmeBekle = false; Yerlesti(); }
+                if (durgunSure > 0.25f || rb.IsSleeping()) { yerlesmeBekle = false; Hizli(false); Yerlesti(); }
             }
         }
 
@@ -447,11 +447,14 @@ namespace Yaramaz
         }
 
         /// Kutudan çıkış: eşya kavisle zıplayıp verilen noktaya düşer (fizikle iner), sonra alınana dek parlar.
+        /// Çarpışma kipi: hızlıyken (elde, fırlarken) ince duvarın içinden geçmesin; durunca ucuz kipe döner.
+        void Hizli(bool h) => rb.collisionDetectionMode = h ? CollisionDetectionMode.ContinuousSpeculative : CollisionDetectionMode.Discrete;
+
         public void Hopla(Vector3 hedef, float sure = 0.5f)
         {
             oturma.Stop();
             if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
-            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp();
+            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp(); Hizli(true);
             var d = hedef - rb.position;
             rb.linearVelocity = (d - 0.5f * Physics.gravity * yercekimi * sure * sure) / sure; // balistik: sure sonunda hedefte
             rb.angularVelocity = Random.onUnitSphere * 2f;
@@ -465,7 +468,7 @@ namespace Yaramaz
             acik = false; Vurgu(false); oturma.Stop();
             if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
             kirilinca = kirildi;
-            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp();
+            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp(); Hizli(true);
             rb.linearVelocity = hiz; rb.angularVelocity = Random.onUnitSphere * 6f;
             korumaSure = 0.15f;
             Tween.Delay(this, 1.5f, t => { if (!t.kirik) t.Kir(); });

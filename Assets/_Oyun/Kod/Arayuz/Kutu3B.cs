@@ -22,7 +22,9 @@ namespace Yaramaz
         int imza;
 
         void OnEnable() { Kur(); }
-        void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); }
+#if UNITY_EDITOR
+        void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); } // yalnız editörde (oyunda yüzlerce kutu her kare çağrılmasın)
+#endif
         int Imza() => System.HashCode.Combine(boyut, kose, malzeme, ozelMalzeme, renk, golgeVer, carpisma);
 
         public void Kur()
@@ -46,5 +48,8 @@ namespace Yaramaz
         }
 
         public void RenkAyarla(Color c) { renk = c; imza = Imza(); Parca.Boya(GetComponent<MeshRenderer>(), c); }
+
+        /// Tween ile akan renk (her karede farklı): malzeme üretmeden boyar.
+        public void RenkCanli(Color c) { Parca.CanliBoya(GetComponent<MeshRenderer>(), c); }
     }
 }
