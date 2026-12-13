@@ -76,3 +76,17 @@ d.polygon(p((64, 96), (86, 96), (70, 228), (46, 228)), fill=255)                
 d.polygon(p((170, 96), (192, 96), (210, 228), (186, 228)), fill=255)                 # sağ bacak
 d.rounded_rectangle([66 * S, 158 * S, 190 * S, 176 * S], radius=8 * S, fill=255)  # basamak
 kaydet(im, "tabure")
+
+im, d = yeni()  # muzik (çift sekizlik nota: mola ekranı müzik anahtarı)
+d.ellipse([34 * S, 160 * S, 104 * S, 214 * S], fill=255); d.ellipse([146 * S, 136 * S, 216 * S, 190 * S], fill=255)
+d.rectangle([88 * S, 56 * S, 104 * S, 190 * S], fill=255); d.rectangle([200 * S, 32 * S, 216 * S, 166 * S], fill=255)
+d.polygon(p((88, 56), (216, 32), (216, 70), (88, 94)), fill=255)
+kaydet(im, "muzik")
+
+im, d = yeni()  # el (açık avuç: "Ver!" rozeti)
+d.rounded_rectangle([62 * S, 110 * S, 194 * S, 232 * S], radius=40 * S, fill=255)           # avuç
+for x, ust in ((66, 58), (100, 30), (134, 26), (168, 46)):                                 # dört parmak
+    d.rounded_rectangle([x * S, ust * S, (x + 28) * S, 150 * S], radius=14 * S, fill=255)
+d.polygon(p((62, 168), (24, 118), (40, 102), (88, 140)), fill=255)                          # başparmak
+d.ellipse([18 * S, 98 * S, 48 * S, 128 * S], fill=255)
+kaydet(im, "el")

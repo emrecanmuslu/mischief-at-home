@@ -16,32 +16,73 @@ namespace Yaramaz.Editor
         static void PanellerKur(Transform tuval, OyunAkisi akis)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil", "titresim" })
+            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil", "titresim", "muzik", "el" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
             }
 
+            // ===== "VER!" ROZETİ (çocuğa verme anı, kullanıcı seçimi 2026-12-13) =====
+            var verKok = Bos2("VerRozeti", tuval); Doldur(verKok);
+            var verRozet = Kece(verKok, "Rozet", ay.turuncu, new Vector2(340, 150), Orta, Vector2.zero, 75);
+            var kuyruk = Kece(verRozet, "Kuyruk", ay.turuncu, new Vector2(56, 56), Orta, new Vector2(-120, -62), 12);
+            var kuk = kuyruk.GetComponent<Kece>(); kuk.dikis = false; kuk.golge = false; kuk.Kur();
+            kuyruk.localEulerAngles = new Vector3(0, 0, 45f); kuyruk.SetAsFirstSibling();
+            var verEl = Simge(verRozet, "El", "el", 92, new Vector2(-92, -38), beyaz).rectTransform;
+            verEl.pivot = new Vector2(0.5f, 0.1f); // bilekten sallansın
+            var verYazi = Yazi(verRozet, "Yazi", null, "Ver!", 66, beyaz, true, new Vector2(52, 4), new Vector2(190, 110)); verYazi.fontSizeMin = 34;
+            var verYildiz = new Image[6];
+            for (int i = 0; i < verYildiz.Length; i++) { verYildiz[i] = Simge(verRozet, "Yildiz" + i, "yildiz", 54, Vector2.zero, ay.yildizSari); verYildiz[i].raycastTarget = false; verYildiz[i].gameObject.SetActive(false); }
+            foreach (var g in verRozet.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+            var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz;
+
             // ===== DURAKLATMA =====
             var dur = Bos2("DuraklatEkrani", tuval); Doldur(dur);
             var durKar = Karartma(dur);
-            var durPanel = Kece(dur, "Panel", ay.krem, new Vector2(820, 860), Orta, new Vector2(0, 20), 70);
+            // Mola (kullanıcı seçimi 2026-12-13, tur4: ortada keçe pano, içerik alt çekmece gibi): büyük DEVAM, üç kare düğme
+            // (Baştan, Harita, Ayarlar), Ses ve Müzik için yazılı açma-kapama anahtarı
+            var durPanel = Kece(dur, "Panel", ay.krem, new Vector2(840, 960), Orta, new Vector2(0, 0), 70);
             DikisRengi(durPanel, PanoDikis);
-            var durSerit = Kece(durPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 430), 80);
-            Yazi(durSerit, "Yazi", "duraklat.baslik", "Mola", 100, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
-            var devam = Kece(durPanel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, 170), 95);
-            Simge(devam, "Simge", "oynat", 78, new Vector2(-200, 0), beyaz);
-            Yazi(devam, "Yazi", "duraklat.devam", "DEVAM", 92, beyaz, true, new Vector2(40, 4), new Vector2(420, 120));
+            var durSerit = Kece(durPanel, "Serit", ay.mor, new Vector2(600, 150), Orta, new Vector2(0, 480), 75);
+            Yazi(durSerit, "Yazi", "duraklat.baslik", "Mola", 96, beyaz, true, new Vector2(0, 4), new Vector2(540, 120));
+            var devam = Kece(durPanel, "DevamDugmesi", ay.turuncu, new Vector2(720, 190), Orta, new Vector2(0, 290), 95);
+            Simge(devam, "Simge", "oynat", 80, new Vector2(-240, 0), beyaz);
+            Yazi(devam, "Yazi", "duraklat.devam", "DEVAM", 92, beyaz, true, new Vector2(50, 4), new Vector2(460, 120));
             var devamD = DugmeYap(devam, true);
-            var bastan = YuvarlakDugme(durPanel, "BastanDugmesi", ay.camgobegi, "tekrar", 170, Orta, new Vector2(-220, -110));
-            var haritaD = YuvarlakDugme(durPanel, "HaritaDugmesi", ay.mor, "harita", 170, Orta, new Vector2(0, -110));
-            var sesD = YuvarlakDugme(durPanel, "SesDugmesi", ay.hardal, "ses", 170, Orta, new Vector2(220, -110));
-            Yazi(bastan.transform, "Ad", "duraklat.bastan", "Baştan", 40, ay.yaziKahve, false, new Vector2(0, -125), new Vector2(230, 50));
-            Yazi(haritaD.transform, "Ad", "duraklat.harita", "Harita", 40, ay.yaziKahve, false, new Vector2(0, -125), new Vector2(230, 50));
-            Yazi(sesD.transform, "Ad", "duraklat.ses", "Ses", 40, ay.yaziKahve, false, new Vector2(0, -125), new Vector2(230, 50));
+            RectTransform Kare(string ad, Color renk, string simge, float x)
+            {
+                var k = Kece(durPanel, ad, renk, new Vector2(220, 210), Orta, new Vector2(x, 60), 44);
+                Simge(k, "Simge", simge, 92, new Vector2(0, 30), beyaz);
+                return k;
+            }
+            var bastanK = Kare("BastanDugmesi", ay.camgobegi, "tekrar", -246);
+            var haritaK = Kare("HaritaDugmesi", ay.hardal, "harita", 0);
+            var ayarK = Kare("AyarlarDugmesi", ay.mor, "cark", 246);
+            Yazi(bastanK, "Ad", "duraklat.bastan", "Baştan", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
+            Yazi(haritaK, "Ad", "duraklat.harita", "Harita", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
+            Yazi(ayarK, "Ad", "duraklat.ayarlar", "Ayarlar", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
+            var bastan = DugmeYap(bastanK, false); var haritaD = DugmeYap(haritaK, false); var durAyar = DugmeYap(ayarK, false);
+            (KeceDugme, Image, RectTransform, RectTransform) Anahtar(string ad, string simge, float y)
+            {
+                var sat = Kece(durPanel, ad, new Color(0.54f, 0.42f, 0.33f, 0.14f), new Vector2(720, 120), Orta, new Vector2(0, y), 40);
+                var sk = sat.GetComponent<Kece>(); sk.dikis = false; sk.golge = false; sk.Kur();
+                Simge(sat, "Simge", simge, 64, new Vector2(-300, 0), ay.kahve);
+                var yol = Kece(sat, "Yol", ay.camgobegi, new Vector2(150, 80), Orta, new Vector2(250, 0), 40);
+                var yk = yol.GetComponent<Kece>(); yk.dikis = false; yk.golgeKayma = 3; yk.Kur();
+                var top = Kece(yol, "Top", beyaz, new Vector2(64, 64), Orta, new Vector2(35, 0), 32);
+                var tk = top.GetComponent<Kece>(); tk.dikis = false; tk.golgeKayma = 3; tk.Kur();
+                return (DugmeYap(sat, false), yol.Find("Govde").GetComponent<Image>(), top, sat);
+            }
+            var (sesD, sesYol, sesTop, sesSat) = Anahtar("SesDugmesi", "ses", -160);
+            var (muzikD, muzikYol, muzikTop, muzikSat) = Anahtar("MuzikDugmesi", "muzik", -290);
+            var sesYz = Yazi(sesSat, "Yazi", "duraklat.ses", "Ses", 52, ay.yaziKahve, true, new Vector2(-70, 2), new Vector2(360, 90));
+            var muzikYz = Yazi(muzikSat, "Yazi", "duraklat.muzik", "Müzik", 52, ay.yaziKahve, true, new Vector2(-70, 2), new Vector2(360, 90));
+            foreach (var m in new[] { sesYz, muzikYz }) { m.alignment = TextAlignmentOptions.Left; m.fontSizeMin = 30; }
             akis.duraklatEkrani = dur; akis.duraklatKarartma = durKar; akis.duraklatPaneli = durPanel;
             akis.devamEtDugmesi = devamD; akis.bastanDugmesi = bastan; akis.haritaDugmesi = haritaD; akis.durSesDugmesi = sesD;
-            akis.durSesSimge = sesD.transform.Find("Simge").GetComponent<Image>(); akis.sessizSimge = Sprite_("Simgeler/sessiz");
+            akis.durAyarlarDugmesi = durAyar; akis.durMuzikDugmesi = muzikD;
+            akis.durSesYol = sesYol; akis.durSesTop = sesTop; akis.durMuzikYol = muzikYol; akis.durMuzikTop = muzikTop;
+            akis.sessizSimge = Sprite_("Simgeler/sessiz");
 
             // ===== AYARLAR =====
             var ayr = Bos2("AyarlarEkrani", tuval); Doldur(ayr);
@@ -51,18 +92,20 @@ namespace Yaramaz.Editor
             var ayrSerit = Kece(ayrPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 900), 80);
             Yazi(ayrSerit, "Yazi", "ayarlar.baslik", "Ayarlar", 96, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
             var kapat = YuvarlakDugme(ayrPanel, "KapatDugmesi", ay.kiremit, "kapat", 130, Orta, new Vector2(390, 860));
-            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 660);
-            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 370);
-            var (titresim, titresimY, _) = SatirDugme(ayrPanel, "TitresimSatiri", ay.mor, "titresim", "Titreşim: Açık", 515);
-            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 225);
+            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 740);
+            var (muzik, muzikY, _) = SatirDugme(ayrPanel, "MuzikSatiri", ay.turuncu, "muzik", "Müzik: Açık", 600);
+            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 320);
+            var (titresim, titresimY, _) = SatirDugme(ayrPanel, "TitresimSatiri", ay.mor, "titresim", "Titreşim: Açık", 460);
+            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 180);
             // satın alma (2026-12-13): reklamları kaldır + geri yükle (Apple şartı)
-            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", 80);
-            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", -65, "ayarlar.geriYukle");
-            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -210, "ayarlar.emek");
-            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -355, "ayarlar.gizlilik");
-            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -500);
+            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", 40);
+            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", -100, "ayarlar.geriYukle");
+            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -240, "ayarlar.emek");
+            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -380, "ayarlar.gizlilik");
+            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -520);
             var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -640), new Vector2(600, 50));
             var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -700), new Vector2(600, 56));
+            akis.ayarMuzikDugmesi = muzik; akis.ayarMuzikYazi = muzikY;
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
@@ -114,7 +157,7 @@ namespace Yaramaz.Editor
         /// Ayarlar satırı: geniş keçe düğme, solda simge, ortada yazı.
         static (KeceDugme, TMP_Text, Image) SatirDugme(RectTransform panel, string ad, Color renk, string simge, string yazi, float y, string anahtar = null)
         {
-            var t = Kece(panel, ad, renk, new Vector2(700, 150), Orta, new Vector2(0, y), 75);
+            var t = Kece(panel, ad, renk, new Vector2(700, 128), Orta, new Vector2(0, y), 64); // 10 satır sığsın (müzik eklendi 2026-12-13)
             var s = Simge(t, "Simge", simge, 74, new Vector2(-270, 0), Color.white);
             var m = Yazi(t, "Yazi", anahtar, yazi, 52, Color.white, true, new Vector2(50, 2), new Vector2(520, 100));
             m.fontSizeMin = 30;

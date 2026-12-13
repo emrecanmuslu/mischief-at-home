@@ -1,0 +1,88 @@
+using PrimeTween;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// "Ver!" keçe rozeti (kullanıcı seçimi 2026-12-13, tur4 "Çocuğa verme" B): tutulan eşya çocuğun üstüne gelince çocuğun
+    /// başının yanında konuşma balonu biçiminde yaylanarak açılır (sallanan açık el + "Ver!"); bırakınca "Aldı!" olur,
+    /// yıldızlar saçılır ve kapanır. Ekran uzayında, yalnız görünürken her kare çocuğun başını izler.
+    /// </summary>
+    public class VerRozeti : MonoBehaviour
+    {
+        public static VerRozeti Ornek { get; private set; }
+        public RectTransform rozet;
+        public TMP_Text yazi;
+        public RectTransform el;
+        public Image[] yildizlar;
+
+        Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik;
+
+        void Awake() { Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().transform; rozet.gameObject.SetActive(false); }
+        void OnDestroy() { if (Ornek == this) Ornek = null; }
+
+        /// Çocuğun başı (ya da kökü) üstünde gösterir.
+        public void Goster(Transform bas)
+        {
+            hedef = bas; kam = Camera.main;
+            if (acik) return;
+            acik = true;
+            yazi.text = Dil.T("ver.ver", "Ver!");
+            foreach (var y in yildizlar) y.gameObject.SetActive(false);
+            rozet.gameObject.SetActive(true); Tween.StopAll(rozet); Izle();
+            rozet.localScale = Vector3.zero;
+            Tween.Scale(rozet, Vector3.one, 0.32f, Ease.OutBack, useUnscaledTime: true);
+            elTw.Stop();
+            el.localEulerAngles = Vector3.zero;
+            elTw = Sequence.Create(-1, useUnscaledTime: true)
+                .Chain(Tween.LocalEulerAngles(el, Vector3.zero, new Vector3(0, 0, 16), 0.22f, Ease.InOutSine, useUnscaledTime: true))
+                .Chain(Tween.LocalEulerAngles(el, new Vector3(0, 0, 16), new Vector3(0, 0, -12), 0.3f, Ease.InOutSine, useUnscaledTime: true))
+                .Chain(Tween.LocalEulerAngles(el, new Vector3(0, 0, -12), Vector3.zero, 0.22f, Ease.InOutSine, useUnscaledTime: true));
+        }
+
+        /// Eşya çocuktan uzaklaştı: söner.
+        public void Gizle()
+        {
+            if (!acik) return;
+            acik = false; elTw.Stop(); Tween.StopAll(rozet);
+            Tween.Scale(rozet, Vector3.zero, 0.18f, Ease.InBack, useUnscaledTime: true).OnComplete(this, t => t.rozet.gameObject.SetActive(false));
+        }
+
+        /// Bırakıldı, çocuk aldı: "Aldı!", yıldız saçılır, kapanır.
+        public void Aldi()
+        {
+            if (!acik) return;
+            acik = false; elTw.Stop(); Tween.StopAll(rozet);
+            yazi.text = Dil.T("ver.aldi", "Aldı!");
+            Tween.PunchScale(rozet, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true);
+            for (int i = 0; i < yildizlar.Length; i++)
+            {
+                var y = yildizlar[i].rectTransform; y.gameObject.SetActive(true);
+                float a = (i / (float)yildizlar.Length) * Mathf.PI * 2f + 0.4f;
+                y.anchoredPosition = Vector2.zero; y.localScale = Vector3.one * 0.4f;
+                Tween.UIAnchoredPosition(y, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 190f, 0.55f, Ease.OutCubic, useUnscaledTime: true);
+                Tween.Scale(y, Vector3.one, 0.25f, Ease.OutBack, useUnscaledTime: true);
+                Tween.Alpha(yildizlar[i], 1f, 0f, 0.3f, startDelay: 0.35f, useUnscaledTime: true);
+            }
+            Tween.Scale(rozet, Vector3.zero, 0.2f, Ease.InBack, startDelay: 0.7f, useUnscaledTime: true).OnComplete(this, t => t.rozet.gameObject.SetActive(false));
+        }
+
+        void LateUpdate() { if (rozet.gameObject.activeSelf) Izle(); }
+
+        void Izle()
+        {
+            if (hedef == null || kam == null) return;
+            var ek = kam.WorldToScreenPoint(hedef.position + Vector3.up * 0.25f);
+            if (ek.z < 0f) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(tuval, ek, null, out var yer);
+            // başın sağ üstünde; ekran kenarından taşmaz
+            yer += new Vector2(170f, 70f);
+            var r = tuval.rect; var b = rozet.sizeDelta * 0.5f;
+            yer.x = Mathf.Clamp(yer.x, r.xMin + b.x + 20f, r.xMax - b.x - 20f);
+            yer.y = Mathf.Clamp(yer.y, r.yMin + b.y + 200f, r.yMax - b.y - 260f);
+            rozet.anchoredPosition = yer;
+        }
+    }
+}

@@ -74,6 +74,9 @@ namespace Yaramaz
         public Image duraklatKarartma;
         public RectTransform duraklatPaneli;
         public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi;
+        [Tooltip("Mola: Ayarlar kısa yolu, müzik anahtarı ve anahtarların yol/top parçaları")]
+        public KeceDugme durAyarlarDugmesi, durMuzikDugmesi, ayarMuzikDugmesi; public TMP_Text ayarMuzikYazi;
+        public Image durSesYol, durMuzikYol; public RectTransform durSesTop, durMuzikTop;
         public Image durSesSimge;
 
         [Header("Ayarlar")]
@@ -229,6 +232,7 @@ namespace Yaramaz
         void MenuGoster(bool menu)
         {
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
+            Muzik.Menu(menu);
             if (dunyaKamera != null)
             {
                 // kamera kapatılmaz ("No cameras rendering" + temizlenmeyen ekran): menüde hiçbir katmanı çizmez, gölge/son işlem yükü de olmaz
@@ -494,7 +498,7 @@ namespace Yaramaz
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
             odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
             sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
-            sira.InsertCallback(0.5f, () => konfeti.Patlat());
+            sira.InsertCallback(0.5f, () => { konfeti.Patlat(); Ses.Cal(Ses.Tur.Konfeti, 0.75f); Ses.Cal(Ses.Tur.Isilti, 0.65f); }); // kullanıcı seçimi 2026-12-13: parti düdüğü + ışıltı
             sira.ChainCallback(() => Dokunma.Kilitli = false);
         }
 
@@ -533,6 +537,9 @@ namespace Yaramaz
                 bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Kur(Veri); BolumeGec(true); });
                 haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
                 durSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
+                if (ayarMuzikDugmesi != null) ayarMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
+                if (durMuzikDugmesi != null) durMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
+                if (durAyarlarDugmesi != null) durAyarlarDugmesi.tiklandi.AddListener(AyarlariAc);
             }
             if (ayarlarEkrani != null)
             {
@@ -563,6 +570,9 @@ namespace Yaramaz
             if (ayarSesYazi != null) ayarSesYazi.text = Ayarlar.Ses ? Dil.T("ayarlar.sesAcik", "Ses: Açık") : Dil.T("ayarlar.sesKapali", "Ses: Kapalı");
             if (ayarSesSimge != null && acik != null) ayarSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
             if (durSesSimge != null && acik != null) durSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
+            if (ayarMuzikYazi != null) ayarMuzikYazi.text = Ayarlar.Muzik ? Dil.T("ayarlar.muzikAcik", "Müzik: Açık") : Dil.T("ayarlar.muzikKapali", "Müzik: Kapalı");
+            AnahtarGoster(durSesYol, durSesTop, Ayarlar.Ses);
+            AnahtarGoster(durMuzikYol, durMuzikTop, Ayarlar.Muzik);
             if (ayarDilYazi != null) ayarDilYazi.text = Dil.Turkce ? "Dil: Türkçe" : "Language: English"; // her dil kendi adıyla
             if (ayarReklamsizYazi != null)
                 ayarReklamsizYazi.text = Magaza.Reklamsiz ? Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")
@@ -583,6 +593,20 @@ namespace Yaramaz
 
         Sprite sesAcikS, sesKapaliS;
         /// Ses simgeleri: düğmeye kurulumda "ses" konur; ilk çağrıda o ve "sessiz" simgesi saklanır.
+        /// Mola anahtarı: açıkken çamgöbeği yol, top sağda; kapalıyken soluk kahve, top solda (yumuşak kayar).
+        void AnahtarGoster(Image yol, RectTransform top, bool acik)
+        {
+            if (yol == null || top == null) return;
+            var ay = ArayuzAyarlari.Ornek;
+            var renk = acik ? (ay != null ? ay.camgobegi : Color.cyan) : new Color(0.70f, 0.62f, 0.55f);
+            Tween.StopAll(top);
+            Tween.UIAnchoredPositionX(top, acik ? 35f : -35f, 0.18f, Ease.OutQuad, useUnscaledTime: true);
+            var k = yol.GetComponentInParent<Kece>(); if (k == null) return;
+            var bas = yol.color;
+            Tween.StopAll(yol);
+            Tween.Custom(yol, 0f, 1f, 0.18f, (im, t) => k.RenkAyarla(Color.Lerp(bas, renk, t)), useUnscaledTime: true);
+        }
+
         Sprite SimgeBul(bool acik)
         {
             if (sesAcikS == null && ayarSesSimge != null) sesAcikS = ayarSesSimge.sprite;
@@ -747,7 +771,9 @@ namespace Yaramaz
                 B(Dil.T("emek.animasyon", "Animasyonlar")) + "Mixamo (Adobe)\n\n" +
                 B(Dil.T("emek.ses", "Sesler")) + "Kenney: Impact, Interface, RPG, Digital Audio (CC0)\n" +
                 Dil.T("emek.kikirdama", "Çocuk kıkırdaması") + ": wolfdoctor (CC BY 4.0, Freesound)\n" +
-                Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n\n" +
+                Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n" +
+                Dil.T("emek.konfeti", "Kutlama sesleri") + ": audiosmedia, Qvantor (CC0, Freesound)\n\n" +
+                B(Dil.T("emek.muzik", "Müzik")) + "\"Curious Critters\" · Matthew Pablo, www.matthewpablo.com (CC BY 3.0, OpenGameArt)\n\n" +
                 B(Dil.T("emek.arac", "Araçlar")) + "Unity · PrimeTween\n";
         }
 

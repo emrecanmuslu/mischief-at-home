@@ -13,4 +13,6 @@ Oyunda kullanılan dış varlıklar (CC0, CC-BY, Mixamo, OFL fontlar) burada lis
 | Çocuk odası mobilyaları: yatak, oval halı, komodin, masa lambası, yastık, sandalye, küçük tablo (Furniture Bits) | [KayKit](https://kaylousberg.itch.io/furniture-bits) | Kay Lousberg | CC0 1.0 |
 | Sesler: RPG Audio (kapak, tık), Digital Audio (kıvılcım, ağır çekim) | [Kenney](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 (`Assets/_Oyun/Resources/Sesler/Kenney_RPG_LICENSE.txt`, `Kenney_Digital_LICENSE.txt`) |
 | Sesler: kedi miyavlaması (412017, 795848, 110011), kedi tıslaması (146963) | [Freesound](https://freesound.org) | RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo | CC0 1.0 (atıf gerekmez, teşekkür için) |
+| Ses: kutlama (parti düdüğü #170583, "Sparkle Burst" #880771) | [Freesound](https://freesound.org) | audiosmedia, Qvantor | CC0 1.0 |
+| Müzik: ana menü "Curious Critters" (seslik düzeyi eşitlendi, ogg) | [OpenGameArt](https://opengameart.org/content/curious-critters) | Matthew Pablo (www.matthewpablo.com) | CC BY 3.0 |
 | Ses: çocuk kıkırdaması ("Child Giggle"; ilk kıkırdama kesildi, yükseltildi, tek kanal) | [Freesound #578761](https://freesound.org/people/wolfdoctor/sounds/578761/) | wolfdoctor | CC BY 4.0 |

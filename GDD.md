@@ -301,6 +301,13 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 
 ## 12a. Arayüz (UI/UX) — karar 2026-12-13
 
+**Telefon testi sonrası tasarım seçimleri (2026-12-14, taslaklar `Tasarim/UI_Taslaklar/tur4/`):**
+- **Ana menü — "Pano ve pencere":** üstte keçe logo panosu, altında uygulama ikonundaki odaya açılan dikişli pencere (logo ile OYNA arasını doldurur, resim kırpılarak kaplar; "SALON · KAM 1" rozeti), altta nabız atan OYNA, yuvarlak Bölümler ve Ayarlar.
+- **Mola:** ortada keçe pano, içerik alt çekmece düzeninde: büyük DEVAM; Baştan, Harita, Ayarlar kare düğmeleri; Ses ve Müzik için yazılı açma-kapama anahtarı.
+- **Çocuğa verme — "Ver!" rozeti:** eşya çocuğun üstüne gelince başının yanında konuşma balonu biçiminde turuncu keçe rozet açılır (sallanan açık el + "Ver!"); bırakınca "Aldı!" olur, yıldız saçılır.
+- **Seviye haritası:** "Dikişli patika" seçildi; oda adları kalkacak, grup yıldızları üstte; çevresi çeşitlendirilecek (türevler `tur5/`, seçim bekliyor).
+- **Ses:** ana menü ve haritada müzik ("Curious Critters", Matthew Pablo, CC BY 3.0), bölüme girince yumuşakça susar; Ayarlar ve Mola'da Müzik anahtarı. Kazanınca konfetiyle parti düdüğü + ışıltı çınlaması.
+
 - **İlke:** oyun mağazada yayınlanacakmış gibi ticari kalitede arayüzle geliştirilir; arayüz oyunun ilk izlenimidir (kullanıcı kararı).
 - **Şablon: en çok kazanan mobil bulmacaların iskeleti + bizim 3B evimiz** (Royal Match / Homescapes yapısı; kullanıcı "sana bırakıyorum" dedi):
   - **Ana ekran = ailenin 3B evi.** Kamera bir odada; çocuk ortalıkta yaramazlık peşinde dolaşır. Menü ayrı bir liste değil, oyunun dünyası.

@@ -130,15 +130,16 @@ namespace Yaramaz.Editor
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
             Simge(yildizR, "Yildiz", "yildiz", 58, new Vector2(-48, 2), ay.yildizSari);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
-            var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 260), UstOrta, new Vector2(0, -405), 66);
+            // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
+            var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 240), UstOrta, new Vector2(0, -275), 66);
             logo.GetComponent<Kece>().dikis = true; DikisRengi(logo, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            Yazi(logo, "Ad", null, "Mischief", 132, new Color(0.42f, 0.29f, 0.23f), true, new Vector2(0, 30), new Vector2(740, 140));
-            Yazi(logo, "Alt", null, "at Home", 70, ay.turuncu, true, new Vector2(0, -72), new Vector2(600, 80));
+            Yazi(logo, "Ad", null, "Mischief", 124, new Color(0.42f, 0.29f, 0.23f), true, new Vector2(0, 28), new Vector2(740, 130));
+            Yazi(logo, "Alt", null, "at Home", 66, ay.turuncu, true, new Vector2(0, -66), new Vector2(600, 76));
+            PencereKur(anaEkran);
             var oyna = Kece(anaEkran, "OynaDugmesi", ay.turuncu, new Vector2(760, 230), AltOrta, new Vector2(0, 430), 115);
             Yazi(oyna, "Yazi", "ana.oyna", "OYNA", 110, beyaz, true, new Vector2(0, 22), new Vector2(600, 120));
             var oynaAlt = Yazi(oyna, "Alt", null, "Seviye 1", 48, new Color(1, 1, 1, 0.92f), false, new Vector2(0, -60), new Vector2(500, 60));
             var oynaD = DugmeYap(oyna, true);
-            AnaSusKur(anaEkran);
             var bolumler = YuvarlakDugme(anaEkran, "BolumlerDugmesi", ay.camgobegi, "harita", 186, AltOrta, new Vector2(-135, 205));
             var ayarlar = YuvarlakDugme(anaEkran, "AyarlarDugmesi", ay.mor, "cark", 186, AltOrta, new Vector2(135, 205));
             Yazi(bolumler.transform, "Ad", "ana.bolumler", "Bölümler", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
@@ -417,6 +418,31 @@ namespace Yaramaz.Editor
             var t = Bos2(ad, ust); Yerlestir(t, Orta, yer, boyut);
             var im = t.gameObject.AddComponent<Image>(); im.sprite = s; im.color = renk; im.raycastTarget = false;
             return im;
+        }
+
+        /// Ana menü penceresi: krem keçe çerçeve içinde uygulama ikonundaki oda resmi (ortası, çerçevesi kırpılmış), dikiş,
+        /// sol altta "SALON · KAM 1" kamera rozeti (yanıp sönen kayıt noktası KameraFiltresi'ndeki gibi değil, sabit).
+        static void PencereKur(RectTransform anaEkran)
+        {
+            var ay = ArayuzAyarlari.Ornek;
+            // logo ile OYNA arasını doldurur (uzun ekranlarda boşluk kalmasın): üstten 420, alttan 590 piksel pay
+            var cer = Kece(anaEkran, "Pencere", ay.krem, new Vector2(960, 760), UstOrta, Vector2.zero, 70);
+            cer.anchorMin = new Vector2(0.5f, 0f); cer.anchorMax = new Vector2(0.5f, 1f);
+            cer.offsetMin = new Vector2(-480f, 590f); cer.offsetMax = new Vector2(480f, -420f);
+            DikisRengi(cer, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var r = Bos2("Resim", cer); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(40, 40); r.offsetMax = new Vector2(-40, -40);
+            var ri = r.gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
+            ri.texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Kok + "/Arayuz/Ikon/Ikon_1024.png");
+            var kr = r.gameObject.AddComponent<KapsaResim>(); kr.odak = new Vector2(0.5f, 0.52f); kr.yakin = 1.22f; // keçe çerçeve kırpılır
+            var ic = Kece(cer, "IcDikis", new Color(1, 1, 1, 0f), new Vector2(856, 656), Orta, Vector2.zero, 40);
+            ic.anchorMin = Vector2.zero; ic.anchorMax = Vector2.one; ic.offsetMin = new Vector2(52, 52); ic.offsetMax = new Vector2(-52, -52);
+            var ick = ic.GetComponent<Kece>(); ick.golge = false; ick.Kur(); DikisRengi(ic, new Color(1, 1, 1, 0.75f));
+            foreach (var g in ic.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            var roz = Kece(cer, "KameraRozeti", ay.camgobegi, new Vector2(330, 74), AltSol, new Vector2(62 + 165, 58 + 37), 37);
+            var rk = roz.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 4; rk.Kur();
+            var nokta = Kece(roz, "Kayit", ay.kiremit, new Vector2(24, 24), Orta, new Vector2(-132, 0), 12);
+            var nk = nokta.GetComponent<Kece>(); nk.dikis = false; nk.golge = false; nk.Kur();
+            Yazi(roz, "Yazi", "ana.kamera", "SALON · KAM 1", 36, Color.white, true, new Vector2(16, 2), new Vector2(260, 60)).fontSizeMin = 22;
         }
 
         static Image Simge(Transform ust, string ad, string dosya, float boy, Vector2 yer, Color renk)

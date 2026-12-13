@@ -210,6 +210,7 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.2f, 6f);
                 Titresim.Cal(Titresim.Tur.Secim);
                 if (cocukRef != null) { cocukRef.BalonSalla(); if (!cocukRef.KollarAcik) { cocukRef.KollariUzat(true, 0.2f); kollariBizActi = true; } }
+                if (VerRozeti.Ornek != null && cocukRef != null) VerRozeti.Ornek.Goster(cocukRef.bas != null ? cocukRef.bas : cocukRef.transform);
             }
             else KollariIndir();
         }
@@ -218,6 +219,7 @@ namespace Yaramaz
         {
             if (kollariBizActi && cocukRef != null) cocukRef.KollariUzat(false, 0.25f);
             kollariBizActi = false;
+            if (VerRozeti.Ornek != null) VerRozeti.Ornek.Gizle();
         }
 
         public void Birak(Vector2 ekran)
@@ -234,7 +236,9 @@ namespace Yaramaz
             // çocuğun üstünde bırakıldı: kilitteki anahtar gibi önüne süzülüp iner, "çocuğa verildi" sayılır
             if (cocukUstunde)
             {
-                cocukUstunde = false; KollariIndir();
+                cocukUstunde = false;
+                if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi();
+                KollariIndir();
                 hedef = verNokta + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
                 return;
             }

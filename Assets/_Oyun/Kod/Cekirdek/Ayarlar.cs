@@ -9,12 +9,14 @@ namespace Yaramaz
     /// </summary>
     public static class Ayarlar
     {
-        const string AnSes = "ayar.ses", AnEfekt = "ayar.efektAzalt", AnTitresim = "ayar.titresim";
+        const string AnSes = "ayar.ses", AnEfekt = "ayar.efektAzalt", AnTitresim = "ayar.titresim", AnMuzik = "ayar.muzik";
         /// Gizlilik politikası adresi (GitHub Pages; boşsa Ayarlar'daki bağlantı gizlenir).
         public const string GizlilikAdresi = "https://emrecanmuslu.github.io/mischief-at-home-gizlilik/";
 
         public static bool Ses { get; private set; } = true;
         public static bool EfektAzalt { get; private set; }
+        /// Menü müziği açık mı (varsayılan açık).
+        public static bool Muzik { get; private set; } = true;
         /// Dokunsal tepki (titreşim) açık mı (varsayılan açık).
         public static bool Titresim { get; private set; } = true;
         /// Sarsıntı çarpanı (efekt azaltılınca 0).
@@ -26,6 +28,7 @@ namespace Yaramaz
             Ses = PlayerPrefs.GetInt(AnSes, 1) == 1;
             EfektAzalt = PlayerPrefs.GetInt(AnEfekt, 0) == 1;
             Titresim = PlayerPrefs.GetInt(AnTitresim, 1) == 1;
+            Muzik = PlayerPrefs.GetInt(AnMuzik, 1) == 1;
             Uygula();
         }
 
@@ -34,6 +37,8 @@ namespace Yaramaz
 
         public static void TitresimAyarla(bool acik) { Titresim = acik; PlayerPrefs.SetInt(AnTitresim, acik ? 1 : 0); PlayerPrefs.Save(); Uygula(); if (acik) Yaramaz.Titresim.Cal(Yaramaz.Titresim.Tur.Orta); }
 
+        public static void MuzikAyarla(bool acik) { Muzik = acik; PlayerPrefs.SetInt(AnMuzik, acik ? 1 : 0); PlayerPrefs.Save(); Uygula(); }
+
         static void Uygula()
         {
             AudioListener.volume = Ses ? 1f : 0f;
@@ -41,6 +46,6 @@ namespace Yaramaz
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { Degisti = null; Ses = true; EfektAzalt = false; Titresim = true; } // editörde alan yenilemesi kapalıyken oturumlar arası taşınmasın
+        static void Sifirla() { Degisti = null; Ses = true; EfektAzalt = false; Titresim = true; Muzik = true; } // editörde alan yenilemesi kapalıyken oturumlar arası taşınmasın
     }
 }
