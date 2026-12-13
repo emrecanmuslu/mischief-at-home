@@ -16,7 +16,7 @@ namespace Yaramaz.Editor
         static void PanellerKur(Transform tuval, OyunAkisi akis)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat" })
+            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -46,22 +46,23 @@ namespace Yaramaz.Editor
             // ===== AYARLAR =====
             var ayr = Bos2("AyarlarEkrani", tuval); Doldur(ayr);
             var ayrKar = Karartma(ayr);
-            var ayrPanel = Kece(ayr, "Panel", ay.krem, new Vector2(860, 1380), Orta, new Vector2(0, 0), 70);
+            var ayrPanel = Kece(ayr, "Panel", ay.krem, new Vector2(860, 1560), Orta, new Vector2(0, 0), 70);
             DikisRengi(ayrPanel, PanoDikis);
-            var ayrSerit = Kece(ayrPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 690), 80);
+            var ayrSerit = Kece(ayrPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 780), 80);
             Yazi(ayrSerit, "Yazi", "ayarlar.baslik", "Ayarlar", 96, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
-            var kapat = YuvarlakDugme(ayrPanel, "KapatDugmesi", ay.kiremit, "kapat", 130, Orta, new Vector2(390, 650));
-            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 430);
-            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 250);
-            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", 70, "ayarlar.emek");
-            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -110, "ayarlar.gizlilik");
-            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -290);
-            var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -470), new Vector2(600, 50));
-            var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -530), new Vector2(600, 56));
+            var kapat = YuvarlakDugme(ayrPanel, "KapatDugmesi", ay.kiremit, "kapat", 130, Orta, new Vector2(390, 740));
+            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 540);
+            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 370);
+            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 200);
+            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", 30, "ayarlar.emek");
+            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -140, "ayarlar.gizlilik");
+            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -310);
+            var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -500), new Vector2(600, 50));
+            var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -560), new Vector2(600, 56));
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarSifirlaDugmesi = sifirla; akis.ayarSifirlaYazi = sifirlaY;
-            akis.surumYazisi = surum;
+            akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;
 
             // ===== EMEĞİ GEÇENLER =====
             var emk = Bos2("EmekEkrani", tuval); Doldur(emk);

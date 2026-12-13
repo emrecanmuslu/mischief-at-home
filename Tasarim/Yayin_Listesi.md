@@ -9,6 +9,9 @@
 - Hata düzeltmeleri: saydamlaştırıcı yeniden kurulumda bozulmuyor, temizlikte köpük patlamıyor, yol haritası verisi birikmiyor, çift başlatma yok.
 - Yıldız kaydı seviye kimliğine bağlı (seviye sırası değişince kaymaz).
 
+- Uygulama ikonu: oyunun çocuğu + vazo balonu, turuncu keçe (`Assets/_Oyun/Arayuz/Ikon/`, üretici `Araclar/Ikon/ikon_yap.py`); Android uyarlanabilir/yuvarlak/eski ve iOS ikonları bağlı.
+- Dil: Türkçe + İngilizce tablo (139 metin), cihaz diline göre seçim, Ayarlar'da Dil satırı.
+
 ## Kullanıcıda bekleyen
 - **Gizlilik sayfası:** GitHub Pages; metin hazırlanacak, yayına alma onayı kullanıcıda. Oyundaki adres: `Ayarlar.GizlilikAdresi`.
 - **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
@@ -17,8 +20,6 @@
 - **Yaş/hedef kitle:** 13+ (GDD); mağaza metni çocuklara seslenmesin.
 
 ## Sırada (Claude)
-- Uygulama ikonu (1024 kaynak, Android uyarlanabilir, iOS).
-- Dil tablosu: Türkçe + İngilizce (kullanıcı kararı), cihaz diline göre seçim; Ayarlar'a Dil satırı.
 - Hedef API (Android 35/36) kurulu SDK'ya göre sabitlenmeli.
 - Mağaza materyali: ekran görüntüleri, öne çıkan görsel, kısa/uzun açıklama (TR+EN).
 - Oynanış düzeltmeleri (seviye denetimi): ipucu adım listesi, dünya durumu hafızası, erken doğru eşya = şaşkınlık, S6 taburesi, S9 vana/tabure kırılmaları, dokunma kazaları da beklesin.

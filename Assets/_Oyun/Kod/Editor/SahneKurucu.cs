@@ -484,7 +484,7 @@ namespace Yaramaz.Editor
             AssetDatabase.CreateAsset(fa, yol);
             fa.atlasTextures[0].name = ad + "_Atlas"; AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
             fa.material.name = ad + "_Malzeme"; AssetDatabase.AddObjectToAsset(fa.material, fa);
-            const string tr = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZabcçdefgğhıijklmnoöprsştuüvyz0123456789!?+-.,:%'";
+            const string tr = "ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZabcçdefgğhıijklmnoöpqrsştuüvwxyz0123456789!?+-.,:%'\"()/&…·"; // Türkçe + İngilizce
             if (!fa.TryAddCharacters(tr, out string eksik) && !string.IsNullOrEmpty(eksik)) Debug.LogWarning($"[Kurucu] {ad}: eksik harf {eksik}");
             EditorUtility.SetDirty(fa);
             return fa;

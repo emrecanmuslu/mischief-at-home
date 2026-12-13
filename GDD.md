@@ -255,7 +255,7 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 ## 11. Dil
 
 - Ekranda görünen bütün metinler dil tablosundan gelir; kod içine metin gömülmez.
-- Geliştirme Türkçe ilerler; İngilizce ve öbür diller sonra eklenir.
+- **Diller (kullanıcı kararı 2026-12-13): Türkçe + İngilizce.** İlk açılışta cihaz Türkçeyse Türkçe, değilse İngilizce; Ayarlar'da Dil satırı. Tablo `Assets/_Oyun/Resources/Dil/Arayuz.csv` (anahtar, tr, en), kendi küçük sistemimiz (`Dil.cs`; Unity Localization kullanılmıyor). Koddan güncelleme: `python -I Araclar/Dil/dil_cikar.py`; İngilizce: `Araclar/Dil/en_ceviri.py`. İngilizcede çocuk cinsiyetsiz anılır ("the kid"). Öbür diller sonra.
 - Oyunda yazı az tutulur, anlatım görseldir (düşünce balonu, ikon, yüz ifadesi).
 - Arayüz uzun metne uyar, taşma olmaz.
 

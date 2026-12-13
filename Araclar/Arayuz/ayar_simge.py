@@ -49,3 +49,12 @@ for a, b in (((64, 64), (192, 192)), ((192, 64), (64, 192))):
     d.line(p(a, b), fill=255, width=34 * S)
 for x, y in ((64, 64), (192, 192), (192, 64), (64, 192)): d.ellipse([(x - 17) * S, (y - 17) * S, (x + 17) * S, (y + 17) * S], fill=255)
 kaydet(im, "kapat")
+
+im, d = yeni()  # dil (dünya küresi)
+d.ellipse([24 * S, 24 * S, 232 * S, 232 * S], fill=255)
+d.ellipse([40 * S, 40 * S, 216 * S, 216 * S], fill=0)
+d.ellipse([88 * S, 28 * S, 168 * S, 228 * S], fill=255); d.ellipse([102 * S, 42 * S, 154 * S, 214 * S], fill=0)
+d.rectangle([121 * S, 30 * S, 135 * S, 226 * S], fill=255)
+d.rectangle([30 * S, 121 * S, 226 * S, 135 * S], fill=255)
+d.rectangle([48 * S, 74 * S, 208 * S, 86 * S], fill=255); d.rectangle([48 * S, 170 * S, 208 * S, 182 * S], fill=255)
+kaydet(im, "dil")

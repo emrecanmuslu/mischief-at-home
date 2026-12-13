@@ -78,6 +78,8 @@ namespace Yaramaz
         public RectTransform ayarlarEkrani;
         public Image ayarlarKarartma;
         public RectTransform ayarlarPaneli;
+        public KeceDugme ayarDilDugmesi;
+        public TMP_Text ayarDilYazi;
         public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi, ayarSifirlaDugmesi;
         public TMP_Text ayarSesYazi, ayarEfektYazi, ayarSifirlaYazi, surumYazisi;
         public Image ayarSesSimge;
@@ -207,7 +209,7 @@ namespace Yaramaz
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
-            Ayarlar.Degisti -= AyarYazilari;
+            Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti;
             Time.timeScale = 1f;
         }
 
@@ -488,13 +490,14 @@ namespace Yaramaz
                 ayarSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
                 ayarEfektDugmesi.tiklandi.AddListener(() => Ayarlar.EfektAyarla(!Ayarlar.EfektAzalt));
                 ayarEmekDugmesi.tiklandi.AddListener(EmekAc);
+                if (ayarDilDugmesi != null) ayarDilDugmesi.tiklandi.AddListener(() => Dil.Ayarla(Dil.Turkce ? "en" : "tr"));
                 ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
                 ayarGizlilikDugmesi.tiklandi.AddListener(() => Application.OpenURL(Ayarlar.GizlilikAdresi));
                 ayarSifirlaDugmesi.tiklandi.AddListener(Sifirla);
                 if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             }
             if (emekEkrani != null) emekKapatDugmesi.tiklandi.AddListener(EmekKapat);
-            Ayarlar.Degisti += AyarYazilari; AyarYazilari();
+            Ayarlar.Degisti += AyarYazilari; Dil.Degisti += DilDegisti; AyarYazilari();
         }
 
         void AyarYazilari()
@@ -503,7 +506,18 @@ namespace Yaramaz
             if (ayarSesYazi != null) ayarSesYazi.text = Ayarlar.Ses ? Dil.T("ayarlar.sesAcik", "Ses: Açık") : Dil.T("ayarlar.sesKapali", "Ses: Kapalı");
             if (ayarSesSimge != null && acik != null) ayarSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
             if (durSesSimge != null && acik != null) durSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
+            if (ayarDilYazi != null) ayarDilYazi.text = Dil.Turkce ? "Dil: Türkçe" : "Language: English"; // her dil kendi adıyla
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
+        }
+
+        /// Dil değişti: kodla yazılan ekran metinleri yenilenir (sabit yazılar DilYazi ile kendini yeniler).
+        void DilDegisti()
+        {
+            AyarYazilari(); SifirlaYazisi();
+            if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
+            oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
+            ZoomGoster(evKamerasi != null ? evKamerasi.Zoom : 1f);
+            if (Acik(emekEkrani) && emekYazi != null) emekYazi.text = EmekMetni();
         }
 
         Sprite sesAcikS, sesKapaliS;

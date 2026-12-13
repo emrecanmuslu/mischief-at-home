@@ -44,7 +44,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
   - Gereksiz Update, animasyon ve fizik yok.
   - Sık sorgular önbelleğe alınır.
 - Dünya sesleri kaynağından gelir (3B); arayüz sesleri ve müzik 2B.
-- **Dil:** ekranda görünen her metin dil tablosundan gelir, koda metin gömülmez. Geliştirme Türkçe ilerler; öbür diller sonra eklenir.
+- **Dil:** ekranda görünen her metin `Dil.T("anahtar", "Türkçe")` / `Dil.F(...)` / `Metin("anahtar", "Türkçe")` ile yazılır, koda çıplak metin gömülmez. Diller: Türkçe + İngilizce. Yeni metin eklenince `python -I Araclar/Dil/dil_cikar.py` çalıştırılır, İngilizcesi `Araclar/Dil/en_ceviri.py` içine yazılıp o da çalıştırılır (CSV utf-8-sig).
 - MCP for Unity (CoplayDev) bu projede de kurulu. Unity açıkken **Window → MCP for Unity → Start Server**.
 
 ## Varlıklar
