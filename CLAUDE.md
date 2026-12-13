@@ -23,6 +23,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 - Dikey ekran, tek elle oynanış. Dokunma ve sürükleme var; joystick ya da serbest dolaşım yok.
 - Problem ilk bakışta anlaşılır. Yazı az, anlatım görsel (düşünce balonu, ikon, yüz ifadesi).
 - Çocuğun kritik davranışları deterministiktir; yalnız süs hareketleri rastgeledir.
+- **Gerçek fizik** (kullanıcı kuralı 2026-12-13): her nesne katıdır, içinden geçilmez. Küçük eşya ve oyuncaklar gerçek fizikle (Rigidbody) hareket eder; büyük mobilya sabit ama katıdır. Yeni eşya eklerken fiziği de kurulur: kütle, çarpıştırıcı, sekme, kırılganlık, gerekirse özel davranış (balon süzülür).
 - Yanlış hamle komik ve sevimli bir kazadır. Şiddet yok, çocuk asla gerçekten incinmez.
 - Her mekanik planında şunlar ayrı ayrı düşünülür:
   - amaç ve oyuncu kararı

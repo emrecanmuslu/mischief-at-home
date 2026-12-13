@@ -4,39 +4,66 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Parmakla sürüklenen eşya. Yüzey takibi: eşya parmağın altındaki yüzeyin üstünde durur (yer, masa, raf);
-    /// duvara gelince duvarın önünde o yükseklikte havada kalır, odadan çıkmaz. Altındaki iz gölgesi
-    /// "bırakınca buraya konur" der. Sürüklerken hiçbir yere yapışmaz; bırakınca altındaki yer bir yuvaysa
-    /// oraya konur ve "Konuldu" yayınlanır, değilse sallanarak geldiği yere döner.
+    /// Gerçek fizikli, parmakla tutulan eşya (vazo, küp, top, balon).
+    /// Tutarken: yerçekimi kapanır, eşya parmağın altındaki yüzeyin üstüne hızla çekilir (yüzey takibi);
+    /// fizikle hareket ettiği için yoldaki eşyaları iter, duvardan geçmez. Altındaki iz gölgesi düşeceği yeri gösterir.
+    /// Bırakınca: gerçekten düşer; parmağın hızı eşyaya geçer (fırlatma); kısa dokunuş hoplatır.
+    /// Nokta yuvanın (raf) üstünde bırakılırsa hafifçe ortalanıp iner. Durunca bulunduğu yuvaya "Konuldu" yayınlanır.
+    /// Kırılgan eşya sert çarpınca kırılır ("Kirildi").
     /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
     public class SurukleEsya : Etkilesimli, ISuruklenir
     {
         public Camera kamera;
         [Tooltip("Tutarken yüzeyden ne kadar kalkık durur (metre)")]
         public float kaldirma = 0.12f;
-        [Tooltip("Eşyanın yarıçapı ve boyu (duvara gömülmesin, havada asılı kalsın diye)")]
+        [Tooltip("Eşyanın yarıçapı ve boyu (duvar önünde asılı kalırken)")]
         public float yaricap = 0.24f, boy = 0.8f;
         [Tooltip("Oda sınırı (iç duvar yüzeyleri, metre): x en az/en çok, z en az/en çok")]
         public Vector4 odaSiniri = new(-3.5f, 3.5f, -3.5f, 3.5f);
         public LayerMask yuzeyKatmani = ~0;
         [Tooltip("İz gölgesinin boyu (metre)")]
         public float izBoyu = 0.8f;
+
+        [Header("Fizik")]
+        [Tooltip("1 = normal; balon gibi hafif eşyada küçük, eksi değer yükselir")]
+        public float yercekimi = 1f;
+        [Tooltip("Fırlatma hızının üst sınırı (metre/sn)")]
+        public float enCokFirlatma = 9f;
+        [Tooltip("Kısa dokunuşta hoplama hızı (metre/sn)")]
+        public float hoplama = 2.6f;
+        [Tooltip("Sert çarpınca kırılır")]
+        public bool kirilgan;
+        [Tooltip("Kırılma için çarpma hızı (metre/sn)")]
+        public float kirilmaHizi = 3.6f;
         [Tooltip("Kırılınca saçılan parçaların rengi")]
         public Color parcaRengi = new(0.30f, 0.56f, 0.88f);
 
         /// Bölüm oynanırken açık.
-        public bool Suruklenebilir { get => acik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
+        public bool Suruklenebilir { get => acik && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
         public Yuva Bulundugu => bulundugu;
+        public Rigidbody Govde => rb;
+        public bool Tutuluyor => tutuluyor;
 
-        bool acik; Yuva bulundugu; Sequence anim; Tween vurus;
-        Vector3 sonYer; Quaternion basAci; Vector3 basOlcek; Tween vurguTw; Vector3 onceki;
-        Collider[] carpistiricilar; Transform iz; Vector3 izOlcek;
+        const int TutulanKatman = 2; // Ignore Raycast: tutulan eşya ışınları kesmesin ama çarpışsın
+        Rigidbody rb; Collider[] carpistiricilar; int[] katmanlar;
+        bool acik, tutuluyor, yerlesmeBekle, kirik; Yuva bulundugu;
+        Vector3 hedef, parmakHizi, oncekiHedef; Quaternion dikAci;
+        float tutmaBaslangic, durgunSure, birakmaGecikme, korumaSure; Vector2 basEkran; float enUzak;
+        Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek;
+        System.Action kirilinca;
 
         void Awake()
         {
             if (kamera == null) kamera = Camera.main;
-            sonYer = transform.position; basAci = transform.rotation; basOlcek = transform.localScale;
+            rb = GetComponent<Rigidbody>();
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            dikAci = transform.rotation; basOlcek = transform.localScale;
             carpistiricilar = GetComponentsInChildren<Collider>();
+            katmanlar = new int[carpistiricilar.Length];
+            for (int i = 0; i < carpistiricilar.Length; i++) katmanlar[i] = carpistiricilar[i].gameObject.layer;
+            korumaSure = 0.5f; // açılışta yere otururken kırılmasın
             IzKur();
         }
 
@@ -46,7 +73,7 @@ namespace Yaramaz
         {
             var ay = ArayuzAyarlari.Ornek; if (ay == null || ay.izMalzemesi == null) return;
             var g = GameObject.CreatePrimitive(PrimitiveType.Quad); g.name = name + "_Iz";
-            Destroy(g.GetComponent<Collider>());
+            DestroyImmediate(g.GetComponent<Collider>()); // hemen: iz eşyayı itmesin, ışınları kesmesin
             iz = g.transform; iz.SetParent(transform.parent, false); iz.rotation = Quaternion.Euler(90, 0, 0);
             izOlcek = Vector3.one * izBoyu; iz.localScale = izOlcek;
             var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = ay.izMalzemesi;
@@ -60,26 +87,34 @@ namespace Yaramaz
             if (acikMi) vurguTw = Tween.Scale(transform, basOlcek * 1.12f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
-        void CarpismaAc(bool a) { if (carpistiricilar != null) foreach (var c in carpistiricilar) c.enabled = a; }
-        void IzGoster(bool a) { if (iz != null) iz.gameObject.SetActive(a); }
+        void Katman(bool tutulan)
+        {
+            for (int i = 0; i < carpistiricilar.Length; i++)
+                if (carpistiricilar[i] != null) carpistiricilar[i].gameObject.layer = tutulan ? TutulanKatman : katmanlar[i];
+        }
 
+        // ---------------- tutma ----------------
         public void Basla(Vector2 ekran)
         {
-            Vurgu(false); anim.Stop(); vurus.Stop();
-            transform.localScale = basOlcek;
-            vurus = Tween.PunchScale(transform, basOlcek * 0.25f, 0.3f, 6);
-            onceki = transform.position;
-            CarpismaAc(false); // kendi gövdesi ışını kesmesin
-            IzGoster(true);
+            Vurgu(false); oturma.Stop();
+            tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
+            rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
+            Katman(true);
+            hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero;
+            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f;
+            if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
+            if (iz != null) iz.gameObject.SetActive(true);
             Saydamlastirici.Tutulan = transform;
+            Tween.PunchScale(transform, basOlcek * 0.2f, 0.25f, 6);
             Ses.Cal(Ses.Tur.Sur);
         }
 
         public void Surukle(Vector2 ekran)
         {
+            enUzak = Mathf.Max(enUzak, (ekran - basEkran).magnitude);
             var r = kamera.ScreenPointToRay(ekran);
             Vector3 p; bool bulundu = true;
-            if (Physics.Raycast(r, out var h, 300f, yuzeyKatmani, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(r, out var h, 300f, yuzeyKatmani & ~(1 << TutulanKatman), QueryTriggerInteraction.Ignore))
             {
                 if (h.normal.y > 0.6f) p = h.point; // üst yüzey: yer, masa, raf
                 else
@@ -91,98 +126,148 @@ namespace Yaramaz
             }
             else
             {
-                // parmak odanın dışında (boşlukta): bulunduğu yükseklikte izler
-                float y0 = transform.position.y - kaldirma;
+                float y0 = hedef.y - kaldirma;
                 var duzlem = new Plane(Vector3.up, new Vector3(0, y0, 0));
                 bulundu = duzlem.Raycast(r, out float d);
-                p = bulundu ? r.GetPoint(d) : transform.position;
-                p.y = y0;
+                p = bulundu ? r.GetPoint(d) : hedef; p.y = y0;
             }
-            if (bulundu)
-            {
-                p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
-                p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
-                p.y += kaldirma;
-                transform.position = Vector3.Lerp(transform.position, p, 1f - Mathf.Exp(-18f * Time.deltaTime));
-            }
-            Vector3 hiz = (transform.position - onceki) / Mathf.Max(Time.deltaTime, 0.001f); onceki = transform.position;
-            float egim = Mathf.Clamp(Vector3.Dot(hiz, kamera.transform.right) * -4f, -25f, 25f);
-            transform.rotation = Quaternion.Slerp(transform.rotation, basAci * Quaternion.AngleAxis(egim, kamera.transform.forward), 1f - Mathf.Exp(-12f * Time.deltaTime));
-            IzGuncelle();
-        }
-
-        /// Eşyanın tam altındaki yüzey: bırakınca buraya konar.
-        bool KonacagiYer(out Vector3 yer)
-        {
-            if (Physics.Raycast(transform.position + Vector3.up * 0.05f, Vector3.down, out var h, 20f, yuzeyKatmani, QueryTriggerInteraction.Ignore))
-            { yer = h.point; return true; }
-            yer = new Vector3(transform.position.x, 0, transform.position.z); return false;
-        }
-
-        void IzGuncelle()
-        {
-            if (iz == null) return;
-            KonacagiYer(out var y);
-            iz.position = y + Vector3.up * 0.012f;
-            float yukseklik = transform.position.y - y.y;
-            iz.localScale = izOlcek * Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(yukseklik / 2f)); // yükseldikçe küçülür
+            if (!bulundu) return;
+            p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
+            p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
+            p.y += kaldirma;
+            hedef = p;
         }
 
         public void Birak(Vector2 ekran)
         {
-            KonacagiYer(out var yer);
-            IzGoster(false);
+            if (!tutuluyor) return;
+            if (iz != null) iz.gameObject.SetActive(false);
             Saydamlastirici.Tutulan = null;
-            // geldiği yere geri bırakmak: sessizce yerine oturur
-            bool ayniYer = new Vector2(yer.x - sonYer.x, yer.z - sonYer.z).magnitude < 0.35f && Mathf.Abs(yer.y - sonYer.y) < 0.2f;
-            if (ayniYer) { Otur(sonYer, false); return; }
-            var yuva = Yuva.Bul(this, yer, out var oturma);
-            if (yuva != null)
+            bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
+            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal(Ses.Tur.Tik); return; }
+            // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
+            KonacagiYer(out var yer);
+            var y = Yuva.Bul(this, yer, out _);
+            if (y != null && !y.serbest && parmakHizi.magnitude < 3f)
             {
-                var eski = bulundugu;
-                if (eski != null && eski != yuva) eski.dolu = null;
-                bulundugu = yuva; yuva.dolu = this; sonYer = oturma;
-                Otur(oturma, true);
-                Ses.Cal(Ses.Tur.Birak);
-                Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, yuva.kimlik);
+                hedef = y.transform.position + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
                 return;
             }
-            anim = Sequence.Create()
-                .Chain(Tween.Position(transform, sonYer, 0.4f, Ease.OutQuad))
-                .Group(Tween.Rotation(transform, basAci, 0.4f, Ease.OutQuad))
-                .Chain(Tween.PunchLocalRotation(transform, new Vector3(0, 0, 14), 0.5f, 7))
-                .ChainCallback(() => CarpismaAc(true));
+            Serbest();
+            rb.linearVelocity = Vector3.ClampMagnitude(parmakHizi, enCokFirlatma);
         }
 
-        void Otur(Vector3 nokta, bool ezil)
+        void Serbest()
         {
-            vurus.Stop();
-            var s = anim = Sequence.Create()
-                .Chain(Tween.Position(transform, nokta, 0.28f, Ease.OutBack))
-                .Group(Tween.Rotation(transform, basAci, 0.28f, Ease.OutBack));
-            if (ezil)
-                s.Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.15f, basOlcek.y * 0.85f, basOlcek.z * 1.15f), 0.08f, Ease.OutQuad))
-                 .Chain(Tween.Scale(transform, basOlcek, 0.35f, Ease.OutElastic));
-            s.ChainCallback(() => CarpismaAc(true));
+            tutuluyor = false; birakmaGecikme = 0f;
+            Katman(false);
+            rb.useGravity = true;
+            yerlesmeBekle = true; durgunSure = 0f;
         }
 
-        /// Komik kaza: eşya havaya fırlar ve parçalara ayrılır.
-        public Sequence Kir(Vector3 itme)
+        void FixedUpdate()
         {
-            acik = false; Vurgu(false); anim.Stop(); vurus.Stop();
-            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
-            var tepe = transform.position + itme + Vector3.up * 1.1f;
-            var yer = new Vector3(tepe.x, 0.05f, tepe.z);
-            return anim = Sequence.Create()
-                .Chain(Tween.Position(transform, tepe, 0.35f, Ease.OutQuad))
-                .Group(Tween.EulerAngles(transform, transform.eulerAngles, transform.eulerAngles + new Vector3(220, 90, 140), 0.7f))
-                .Chain(Tween.Position(transform, yer, 0.32f, Ease.InQuad))
-                .ChainCallback(() =>
+            float dt = Time.fixedDeltaTime;
+            if (korumaSure > 0f) korumaSure -= dt;
+            if (tutuluyor)
+            {
+                // parmak hızı (fırlatma için, yumuşatılmış)
+                parmakHizi = Vector3.Lerp(parmakHizi, (hedef - oncekiHedef) / dt, 0.35f); oncekiHedef = hedef;
+                var fark = hedef - rb.position;
+                rb.linearVelocity = Vector3.ClampMagnitude(fark * 16f, 14f);
+                var yatik = birakmaGecikme > 0f ? Vector3.zero : Vector3.Cross(Vector3.up, rb.linearVelocity); // giderken hafif yatma; inerken dik
+                var istenen = yatik.sqrMagnitude > 0.0001f
+                    ? Quaternion.AngleAxis(Mathf.Clamp(yatik.magnitude * 5f, 0, 20f), yatik.normalized) * dikAci : dikAci;
+                rb.MoveRotation(Quaternion.Slerp(rb.rotation, istenen, 1f - Mathf.Exp(-12f * dt)));
+                rb.angularVelocity = Vector3.zero;
+                if (iz != null) IzGuncelle();
+                if (birakmaGecikme > 0f)
                 {
-                    Parcacik.Sac(yer + Vector3.up * 0.2f, parcaRengi, 14);
-                    Ses.Cal(Ses.Tur.Kaza);
-                    gameObject.SetActive(false);
-                });
+                    birakmaGecikme -= dt;
+                    if (birakmaGecikme <= 0f) { Serbest(); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.MoveRotation(dikAci); }
+                }
+                return;
+            }
+            if (yercekimi != 1f && rb.useGravity && !rb.isKinematic) rb.AddForce(Physics.gravity * (yercekimi - 1f), ForceMode.Acceleration);
+            if (yerlesmeBekle)
+            {
+                bool durgun = rb.linearVelocity.sqrMagnitude < 0.01f && rb.angularVelocity.sqrMagnitude < 0.05f;
+                durgunSure = durgun ? durgunSure + dt : 0f;
+                if (durgunSure > 0.25f || rb.IsSleeping()) { yerlesmeBekle = false; Yerlesti(); }
+            }
+        }
+
+        bool KonacagiYer(out Vector3 yer)
+        {
+            if (Physics.Raycast(rb.position + Vector3.up * 0.05f, Vector3.down, out var h, 20f, yuzeyKatmani & ~(1 << TutulanKatman), QueryTriggerInteraction.Ignore))
+            { yer = h.point; return true; }
+            yer = new Vector3(rb.position.x, 0, rb.position.z); return false;
+        }
+
+        void IzGuncelle()
+        {
+            KonacagiYer(out var y);
+            iz.position = y + Vector3.up * 0.012f;
+            float yukseklik = rb.position.y - y.y;
+            iz.localScale = izOlcek * Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(yukseklik / 2f));
+        }
+
+        /// Eşya durdu: hangi yuvadaysa oraya kondu sayılır.
+        void Yerlesti()
+        {
+            if (kirik) return;
+            var y = Yuva.Bul(this, rb.position, out var oturmaNoktasi);
+            if (y == null) return; // masa vb.: yalnız durur
+            bulundugu = y; y.dolu = this;
+            if (!y.serbest)
+            {
+                // nokta yuva: dik ve tam yerine oturur
+                rb.isKinematic = true;
+                oturma = Sequence.Create()
+                    .Chain(Tween.Position(transform, rb.position, oturmaNoktasi, 0.2f, Ease.OutQuad))
+                    .Group(Tween.Rotation(transform, dikAci, 0.2f, Ease.OutQuad))
+                    .Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.12f, basOlcek.y * 0.88f, basOlcek.z * 1.12f), 0.08f, Ease.OutQuad))
+                    .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
+                    .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
+                Ses.Cal(Ses.Tur.Birak);
+            }
+            Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
+        }
+
+        void OnCollisionEnter(Collision c)
+        {
+            if (kirik || tutuluyor || korumaSure > 0f) return;
+            float hiz = c.relativeVelocity.magnitude;
+            if (kirilinca != null && hiz > 1f) { Kir(); return; }
+            if (kirilgan && hiz > kirilmaHizi) { Kir(); return; }
+            if (hiz > 1.2f) Tween.PunchScale(transform, basOlcek * Mathf.Min(0.15f, hiz * 0.03f), 0.2f, 6);
+        }
+
+        /// Kaza: eşyayı fırlatır; ilk sert çarpışmada (en geç 1,5 sn sonra) kırılır.
+        public void Firlat(Vector3 hiz, System.Action kirildi)
+        {
+            acik = false; Vurgu(false); oturma.Stop();
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            kirilinca = kirildi;
+            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp();
+            rb.linearVelocity = hiz; rb.angularVelocity = Random.onUnitSphere * 6f;
+            korumaSure = 0.15f;
+            Tween.Delay(this, 1.5f, t => { if (!t.kirik) t.Kir(); });
+        }
+
+        /// Keçe parçalarına ayrılır; "Kirildi" yayınlanır.
+        public void Kir()
+        {
+            if (kirik) return;
+            kirik = true; acik = false; tutuluyor = false;
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            if (iz != null) iz.gameObject.SetActive(false);
+            if (Saydamlastirici.Tutulan == transform) Saydamlastirici.Tutulan = null;
+            Parcacik.Sac(transform.position + Vector3.up * 0.2f, parcaRengi, 14);
+            Ses.Cal(Ses.Tur.Kaza);
+            gameObject.SetActive(false);
+            var k = kirilinca; kirilinca = null;
+            if (k != null) k(); else Olaylar.Yayinla(OlayTuru.Kirildi, kimlik);
         }
     }
 }

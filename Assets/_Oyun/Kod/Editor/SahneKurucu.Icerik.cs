@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -42,6 +43,25 @@ namespace Yaramaz.Editor
                 if (System.Array.Exists(haric, h => k.name.StartsWith(h))) continue;
                 k.carpisma = true; k.Kur();
             }
+        }
+
+        /// Serbest eşya gövdesi; yol haritasına engel sayılmaz (çocuk onu iter).
+        static Rigidbody Govde(Transform t, float kutle)
+        {
+            var rb = t.gameObject.AddComponent<Rigidbody>(); rb.mass = kutle; rb.linearDamping = 0.1f; rb.angularDamping = 0.6f;
+            t.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            return rb;
+        }
+
+        static PhysicsMaterial FizikMalzemesi(string ad, float sekme, float surtunme)
+        {
+            string yol = $"{Kok}/Malzemeler/Fizik_{ad}.physicMaterial";
+            var m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(yol);
+            if (m == null) { m = new PhysicsMaterial(ad); AssetDatabase.CreateAsset(m, yol); }
+            m.bounciness = sekme; m.dynamicFriction = surtunme; m.staticFriction = surtunme + 0.1f;
+            m.bounceCombine = PhysicsMaterialCombine.Maximum;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static T Ekle<T>(Transform kok, string ad, Vector3 yer) where T : Component => Bos(ad, kok, yer, 0).gameObject.AddComponent<T>();
@@ -126,8 +146,11 @@ namespace Yaramaz.Editor
             var c = g.AddComponent<Canak3B>(); c.profil = VazoProfili; c.renk = VazoMavi; c.Kur();
             Kutu(v, "Cicek", new Vector3(0.22f, 0.22f, 0.22f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.45f, 0.55f), new Vector3(0, 0.95f, 0), true);
             Kutu(v, "Sap", new Vector3(0.04f, 0.3f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.62f, 0.30f), new Vector3(0, 0.75f, 0), true);
-            var col = v.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.5f, 0); col.height = 1.2f; col.radius = 0.38f;
-            var s = v.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "vazo"; s.parcaRengi = VazoMavi;
+            var col = v.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.48f, 0); col.height = 0.96f; col.radius = 0.2f;
+            col.sharedMaterial = FizikMalzemesi("Seramik", 0.08f, 0.6f);
+            var tutamak = v.gameObject.AddComponent<SphereCollider>(); tutamak.isTrigger = true; tutamak.center = new Vector3(0, 0.5f, 0); tutamak.radius = 0.45f; // kolay tutulsun
+            Govde(v, 1.2f);
+            var s = v.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "vazo"; s.parcaRengi = VazoMavi; s.kirilgan = true;
             Kaydet(v, "Esya/Vazo");
         }
 
@@ -136,6 +159,10 @@ namespace Yaramaz.Editor
             var k = new GameObject("Kup", typeof(MeshFilter), typeof(MeshRenderer));
             var kb = k.AddComponent<Kutu3B>(); kb.boyut = Vector3.one * 0.35f; kb.kose = 0.2f; kb.malzeme = Kutu3B.Malzeme.Plastik;
             kb.renk = new Color(1f, 0.71f, 0.18f); kb.golgeVer = true; kb.carpisma = true; kb.Kur();
+            k.GetComponent<BoxCollider>().sharedMaterial = FizikMalzemesi("Plastik", 0.35f, 0.5f);
+            var tutamak = k.AddComponent<SphereCollider>(); tutamak.isTrigger = true; tutamak.radius = 0.32f;
+            Govde(k.transform, 0.3f);
+            var s = k.AddComponent<SurukleEsya>(); s.kimlik = "kup"; s.yaricap = 0.18f; s.boy = 0.35f; s.izBoyu = 0.55f; s.parcaRengi = kb.renk;
             Kaydet(k.transform, "Oyuncak/Kup");
         }
 
@@ -172,6 +199,10 @@ namespace Yaramaz.Editor
             soru.font = ay.baslikYazi; soru.text = "?"; soru.fontSize = 6; soru.color = new Color(0.49f, 0.42f, 0.66f);
             soru.alignment = TextAlignmentOptions.Center; soru.rectTransform.sizeDelta = new Vector2(0.8f, 0.7f);
 
+            // kinematik gövde: eşyalar içinden geçmez, çocuk yürürken onları iter (Ignore Raycast: eşya başına konmasın)
+            var crb = kok.gameObject.AddComponent<Rigidbody>(); crb.isKinematic = true; crb.interpolation = RigidbodyInterpolation.Interpolate;
+            var ccol = kok.gameObject.AddComponent<CapsuleCollider>(); ccol.center = new Vector3(0, 0.62f, 0); ccol.height = 1.25f; ccol.radius = 0.26f;
+            kok.gameObject.layer = 2;
             cocuk.beden = can; cocuk.bas = bas; cocuk.balon = balon; cocuk.balonSimge = simge; cocuk.unlem = unlem.gameObject; cocuk.soru = soru.gameObject;
             Kaydet(kok, "Karakter/Cocuk");
         }
@@ -208,8 +239,8 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(1.1f, 0, -0.4f) },
                 new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(0.6f, 1.02f, -0.35f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-1.4f, 0, 2.7f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), konum = new Vector3(-0.6f, 0.18f, -1.6f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), konum = new Vector3(-0.2f, 0.18f, -2.0f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.6f, 0.18f, -1.6f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.2f, 0.18f, -2.0f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };
             b.cocukYeri = new Vector3(-0.7f, 0, 0.7f); b.cocukAci = 34f;
             b.ilkDurum = "vazo";
@@ -231,6 +262,7 @@ namespace Yaramaz.Editor
             {
                 new Kaza { kimlik = "kanepe", yazi = new Metin("kaza.kanepe", "Kanepe trambolin oldu, vazo uçtu!"), kirilan = "vazo", nereye = "kanepe", yaklasma = 0.8f },
                 new Kaza { kimlik = "yer", yazi = new Metin("kaza.yer", "Vazo top oldu: gol!"), kirilan = "vazo", yaklasma = 0.5f },
+                new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.kirildi", "Çat! Vazo paramparça oldu."), kirilan = "vazo" },
             };
         }
     }

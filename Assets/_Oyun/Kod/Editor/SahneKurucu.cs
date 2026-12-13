@@ -79,6 +79,10 @@ namespace Yaramaz.Editor
             // ---- Dünya: bölüm kökü (oda + eşyalar bölüm verisinden kurulur) ve çocuk
             var dunya = new GameObject("Dunya").transform;
             var bolumKok = Bos("BolumKok", dunya, Vector3.zero, 0);
+            var yolHaritasi = bolumKok.gameObject.AddComponent<Unity.AI.Navigation.NavMeshSurface>();
+            yolHaritasi.collectObjects = Unity.AI.Navigation.CollectObjects.Children;
+            yolHaritasi.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            yolHaritasi.layerMask = ~(1 << 2);
             var cocukG = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("Karakter/Cocuk"));
             cocukG.transform.SetParent(dunya, false);
             var cocuk = cocukG.GetComponent<Cocuk>();
@@ -208,7 +212,7 @@ namespace Yaramaz.Editor
             var sistem = new GameObject("Sistem");
             var dok = sistem.AddComponent<Dokunma>();
             dok.dunyaKamera = anaKam; dok.evKamerasi = evKam;
-            var yon = sistem.AddComponent<BolumYoneticisi>(); yon.bolumKok = bolumKok; yon.cocuk = cocuk;
+            var yon = sistem.AddComponent<BolumYoneticisi>(); yon.bolumKok = bolumKok; yon.cocuk = cocuk; yon.yolHaritasi = yolHaritasi;
             var akis = sistem.AddComponent<OyunAkisi>();
             akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur();
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;

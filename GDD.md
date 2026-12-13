@@ -53,6 +53,17 @@
 - **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 
+### Gerçek fizik (kullanıcı kararı 2026-12-13)
+
+- Sahnedeki her nesnenin katı bir gövdesi var; hiçbir şeyin içinden geçilemez.
+- **Büyük mobilya** (masa, kanepe, raf) sabit ama katı. **Küçük eşya ve oyuncaklar** (vazo, küp, top, balon, yastık) gerçek fizikle hareket eder: itilir, düşer, yuvarlanır, seker. Balon gibi hafif eşyalar süzülür.
+- **Tutma:** tutulan eşya fizikle taşınır; yoldaki eşyaları iter, duvardan geçmez.
+- **Bırakma:** eşya gerçekten düşer. Nokta yuvanın (raf) üstünde bırakılırsa hafifçe ortalanıp oraya iner. Bırakıldığı yerde kalır, eski yerine dönmez.
+- **Fırlatma:** parmağın hızı eşyaya geçer; hızlı bırakılan eşya fırlar. Kısa dokunuş eşyayı hoplatır (balon havalanıp geri süzülür).
+- **Kırılgan eşya** (vazo, tabak) sert çarpınca kırılır; bu bir kazadır.
+- **Çocuk** büyük mobilyanın etrafından dolaşır (yol bulma), yolundaki küçük eşyaları tekmeler.
+- Bulmaca yine öğrenilebilir kalır: çözümü belirleyen şey eşyanın nereye konduğudur; fizik bunu yalnız doğal ve eğlenceli kılar.
+
 ### Etkileşimler
 
 | Etkileşim | Ne yapar | Örnek |

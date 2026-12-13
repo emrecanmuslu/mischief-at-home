@@ -12,4 +12,5 @@ Kod tekrarını önleyen, işi hızlandıran yardımcı paketler. Ücretsiz ve t
 | Localization | Çok dilli metin tabloları | Unity | Unity | Kurulu |
 | TextMeshPro (uGUI içinde) | Keskin, kenarlı, gölgeli yazı | Unity | Unity | Kurulu |
 | Nice Vibrations | Telefon titreşimi (haptik his) | MIT | GitHub Lofelt | Sonra |
+| AI Navigation | Çocuğun mobilyanın etrafından yol bulması (NavMeshSurface, yol sorgusu) | Unity | Unity | Kurulu |
 | NaughtyAttributes | Inspector kolaylıkları (bölüm verisi düzenleme) | MIT | GitHub dbrizov | Kurulu |

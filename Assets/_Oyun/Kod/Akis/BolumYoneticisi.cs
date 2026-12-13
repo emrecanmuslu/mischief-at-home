@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using PrimeTween;
+using Unity.AI.Navigation;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Yaramaz
 {
@@ -13,6 +15,8 @@ namespace Yaramaz
     public class BolumYoneticisi : MonoBehaviour
     {
         public Transform bolumKok;
+        [Tooltip("Çocuğun yol haritası (bölüm kurulunca yeniden çıkarılır)")]
+        public NavMeshSurface yolHaritasi;
         public Cocuk cocuk;
         [Tooltip("Kazada çocuğun koşma hızı (metre/sn)")]
         public float kazaHizi = 2.4f;
@@ -50,8 +54,26 @@ namespace Yaramaz
                 if (y.renk.a > 0f && g.TryGetComponent<Kutu3B>(out var k)) k.RenkAyarla(new Color(y.renk.r, y.renk.g, y.renk.b, 1f));
             }
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
+            YolHaritasiKur();
             cocuk.Yerles(v.cocukYeri, v.cocukAci);
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
+        }
+
+        static int ajanTuru = -1;
+
+        /// Çocuk boyunda yol haritası: büyük mobilya engel, serbest eşyalar sayılmaz (çocuk onları iter).
+        void YolHaritasiKur()
+        {
+            if (yolHaritasi == null) return;
+            if (ajanTuru < 0)
+            {
+                var a = NavMesh.CreateSettings();
+                a.agentRadius = 0.28f; a.agentHeight = 1.2f; a.agentClimb = 0.12f; a.agentSlope = 30f;
+                ajanTuru = a.agentTypeID;
+            }
+            Cocuk.AjanTuru = ajanTuru;
+            yolHaritasi.agentTypeID = ajanTuru;
+            yolHaritasi.BuildNavMesh();
         }
 
         void Temizle()
@@ -111,6 +133,8 @@ namespace Yaramaz
             if (!aktif || durum == null) return;
             foreach (var g in durum.gecisler)
                 if (g.olay == o.tur && Uyar(g.esya, o.esya) && Uyar(g.yer, o.yer)) { Uygula(g); return; }
+            // tanımsız kırılma (oyuncu kırılgan eşyayı düşürdü/fırlattı): bölümün "kirildi" kazası
+            if (o.tur == OlayTuru.Kirildi && Veri.KazaBul("kirildi") != null) KazaYap("kirildi");
         }
 
         static bool Uyar(string beklenen, string gelen) => string.IsNullOrEmpty(beklenen) || beklenen == gelen;
@@ -167,12 +191,12 @@ namespace Yaramaz
                     if (kirilan != null && kirilan.gameObject.activeInHierarchy)
                     {
                         var it = kirilan.transform.position - c.position; it.y = 0;
-                        kirilan.Kir(it.normalized * 0.9f).ChainCallback(() => t.KazaSonu(k));
+                        kirilan.Firlat(it.normalized * 2.2f + Vector3.up * 4.2f, () => t.KazaSonu(k));
                     }
                     else
                     {
-                        Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f);
-                        Ses.Cal(Ses.Tur.Kaza);
+                        // kırılacak eşya yoksa toz kalkar; eşya zaten kırıldıysa yalnız kıkırdar
+                        if (string.IsNullOrEmpty(k.kirilan)) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal(Ses.Tur.Kaza); }
                         t.KazaSonu(k);
                     }
                 });

@@ -1,12 +1,15 @@
+using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Yaramaz
 {
     /// <summary>
     /// Yaramaz çocuk: niyetini düşünce balonuyla gösterir, hedefe yürür, uzanır, şaşırır, kıkırdar.
     /// Kök yürür ve döner; "Beden" boşta sallanır (Canlilik). Yüzü yerel -z yönündedir.
-    /// Update yok; her hareket bir tween.
+    /// Yol bulma: mobilyanın etrafından dolaşır (NavMesh yolu, köşe köşe tween). Gövdesi kinematik:
+    /// eşyalar içinden geçemez; yürürken çarptığı küçük eşyayı tekmeler. Update yok; her hareket bir tween.
     /// </summary>
     public class Cocuk : MonoBehaviour
     {
@@ -19,8 +22,13 @@ namespace Yaramaz
         public float hiz = 1.1f;
         [Tooltip("Balondaki simgenin boyu (metre)")]
         public float simgeBoyu = 0.42f;
+        [Tooltip("Yürürken çarptığı eşyaya verdiği tekme (metre/sn)")]
+        public float tekme = 2.2f;
 
         Vector3 balonOlcek; Sequence hareket; Tween uzanma, donus;
+        NavMeshPath yol; readonly List<Vector3> noktalar = new();
+        /// Çocuk boyundaki yol haritasının ajan türü (bölüm yöneticisi ayarlar).
+        public static int AjanTuru;
 
         void Awake()
         {
@@ -87,13 +95,49 @@ namespace Yaramaz
         public Sequence Yuru(Vector3 hedef, float sure = 0f)
         {
             Dur();
-            hedef.y = transform.position.y;
-            float m = Vector3.Distance(transform.position, hedef);
-            if (sure <= 0f) sure = Mathf.Max(0.2f, m / hiz);
-            hareket = Sequence.Create()
-                .Chain(Tween.Rotation(transform, Yuzu(hedef), 0.25f, Ease.OutQuad))
-                .Chain(Tween.Position(transform, hedef, sure, m > 1.5f ? Ease.InOutSine : Ease.Linear));
+            var bas = transform.position;
+            Yol(bas, hedef);
+            float uzunluk = 0f; var onceki = bas;
+            foreach (var n in noktalar) { uzunluk += Vector3.Distance(onceki, n); onceki = n; }
+            if (sure <= 0f) sure = Mathf.Max(0.2f, uzunluk / hiz);
+            hareket = Sequence.Create();
+            onceki = bas;
+            if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
+            foreach (var n in noktalar)
+            {
+                var d = n - onceki; d.y = 0; float m = d.magnitude;
+                if (m < 0.01f) continue;
+                hareket.Chain(Tween.Position(transform, n, sure * m / uzunluk, Ease.Linear))
+                       .Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
+                onceki = n;
+            }
             return hareket;
+        }
+
+        /// Yerdeki yolu bulur (mobilyanın etrafından); bulamazsa düz gider.
+        void Yol(Vector3 bas, Vector3 hedef)
+        {
+            noktalar.Clear();
+            yol ??= new NavMeshPath();
+            var suzgec = new NavMeshQueryFilter { agentTypeID = AjanTuru, areaMask = NavMesh.AllAreas };
+            if (NavMesh.SamplePosition(hedef, out var hh, 1.5f, suzgec)) hedef = hh.position;
+            Vector3 b0 = NavMesh.SamplePosition(bas, out var bb, 1.5f, suzgec) ? bb.position : bas;
+            if (NavMesh.CalculatePath(b0, hedef, suzgec, yol) && yol.status != NavMeshPathStatus.PathInvalid && yol.corners.Length > 1)
+                for (int i = 1; i < yol.corners.Length; i++) noktalar.Add(new Vector3(yol.corners[i].x, bas.y, yol.corners[i].z));
+            else noktalar.Add(new Vector3(hedef.x, bas.y, hedef.z));
+        }
+
+        /// Yürürken çarptığı serbest eşyayı tekmeler (tutulanı değil).
+        void OnCollisionEnter(Collision c)
+        {
+            if (!hareket.isAlive) return;
+            var r = c.rigidbody; if (r == null || r.isKinematic) return;
+            if (r.TryGetComponent<SurukleEsya>(out var e) && e.Tutuluyor) return;
+            var ileri = -transform.forward;
+            r.AddForce(ileri * tekme + Vector3.up * tekme * 0.6f, ForceMode.VelocityChange);
+            r.AddTorque(Random.onUnitSphere * 4f, ForceMode.VelocityChange);
+            Tween.PunchLocalRotation(bas, new Vector3(0, 0, 10), 0.3f, 6);
+            Ses.Cal(Ses.Tur.Firlat);
         }
 
         /// Hedefe uzanır (öne eğilip geri gelir, döngü).

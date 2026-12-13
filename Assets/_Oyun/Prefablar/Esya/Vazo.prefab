@@ -237,6 +237,9 @@ GameObject:
   m_Component:
   - component: {fileID: 5239464614810400879}
   - component: {fileID: 839403187213062643}
+  - component: {fileID: 3499724792442946331}
+  - component: {fileID: 2497531773376358320}
+  - component: {fileID: 2630303300635477530}
   - component: {fileID: 2840723777401208955}
   m_Layer: 0
   m_Name: Vazo
@@ -270,7 +273,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5124220392580156133}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: 8c1822e98ddaed54696a2ab8086da03d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -282,10 +285,78 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.38
-  m_Height: 1.2
+  m_Radius: 0.2
+  m_Height: 0.96
   m_Direction: 1
+  m_Center: {x: 0, y: 0.48, z: 0}
+--- !u!135 &3499724792442946331
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5124220392580156133}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.45
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!54 &2497531773376358320
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5124220392580156133}
+  serializedVersion: 5
+  m_Mass: 1.2
+  m_LinearDamping: 0.1
+  m_AngularDamping: 0.6
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &2630303300635477530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5124220392580156133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!114 &2840723777401208955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,6 +379,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   izBoyu: 0.8
+  yercekimi: 1
+  enCokFirlatma: 9
+  hoplama: 2.6
+  kirilgan: 1
+  kirilmaHizi: 3.6
   parcaRengi: {r: 0.3, g: 0.56, b: 0.88, a: 1}
 --- !u!1 &5346879823871349289
 GameObject:

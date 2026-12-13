@@ -2,7 +2,7 @@ using System;
 
 namespace Yaramaz
 {
-    public enum OlayTuru { Konuldu, Alindi, Dokunuldu }
+    public enum OlayTuru { Konuldu, Alindi, Dokunuldu, Kirildi }
 
     /// <summary>Oyuncunun dünyadaki bir hamlesi: hangi eşya, nereye / neye.</summary>
     public struct Olay

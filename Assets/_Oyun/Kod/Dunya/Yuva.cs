@@ -36,7 +36,7 @@ namespace Yaramaz
         public bool Uygun(SurukleEsya e, Vector3 yer, out Vector3 oturma)
         {
             oturma = yer;
-            if (!Kabul(e.kimlik) || (dolu != null && dolu != e)) return false;
+            if (!Kabul(e.kimlik) || (!serbest && dolu != null && dolu != e)) return false;
             var p = transform.position;
             if (Mathf.Abs(yer.y - p.y) > 0.25f) return false;
             if (serbest)
@@ -52,6 +52,7 @@ namespace Yaramaz
         public static Yuva Bul(SurukleEsya e, Vector3 yer, out Vector3 oturma)
         {
             Yuva en = null; oturma = yer; bool enSerbest = true;
+            if (e == null) return null;
             foreach (var y in Hepsi)
             {
                 if (!y.Uygun(e, yer, out var o)) continue;
