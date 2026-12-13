@@ -21,7 +21,7 @@
 | Zaman | **Karışık:** çoğu bölüm sıralıdır, çocuk ancak oyuncu bir şey yapınca ilerler. Bazı "acil" bölümler zamanlıdır. |
 | Yanlış hamle | Komik kaza ve **can sistemi** (bölüm 7). |
 | Hedef kitle | Geniş kitle, **13+**. Tema çocuk ama oyun "çocuklar için" pazarlanmaz. |
-| Görsel | Stilize, sevimli aile; sade low-poly oda ve eşyalar; pastel ortam; etkileşimli eşyalar daha canlı renkte; izometrik kamera. |
+| Görsel | Stilize, sevimli aile; sade low-poly oda ve eşyalar; pastel ortam; etkileşimli eşyalar daha canlı renkte; izometrik kamera. Duvar tabloları ve pencere ardındaki manzaralar pastel boya çizim (2026-12-13); pencerelerde kayıt, korniş ve perde. |
 | Varlıklar | Ücretsiz paketler (CC0/CC-BY, ticari kullanıma açık: Quaternius, Kenney, Poly Pizza…) ve Blender. Animasyonlar Mixamo. |
 | Dil | Altyapı baştan çok dilli. Geliştirme **Türkçe** ilerler; öbür diller sonra Türkçe üzerinden eklenir. |
 | İlk hedef | **10 bölümlük deneme sürümü.** Mağaza çıkışı değil, eğlenceli mi diye sınamak için. |

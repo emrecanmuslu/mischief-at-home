@@ -25,6 +25,7 @@ namespace Yaramaz.Editor
                 var k = new GameObject(ad).transform;
                 var m = MobilyaModeli(k, ad, Vector3.zero, 0);
                 if (m == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                if (ad == "KucukTablo") Resim(k, "Tablo_Cocuk", new Vector3(0, 0, -0.077f), new Vector2(0.132f, 0.182f), true);
                 if (ad == "KucukDolap")
                 {
                     // komodinin üstü: serbest yuva (kedi sıçrar, çocuk uzanır)
@@ -250,6 +251,7 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 5; i++)
                 Kutu(oda, "Yildiz" + i, new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.35f), new Vector3(1.99f, 1.4f + (i % 2) * 0.35f, -0.25f + i * 0.3f), false).transform.localEulerAngles = new Vector3(0, 90, 45);
             Carpisma(oda, "Pencere", "Yildiz");
+            PencereSusu(oda, "Pencere_Cocuk", new Vector3(-0.7f, 1.55f, 1.94f), new Vector2(1.1f, 1.1f), new Color(0.47f, 0.62f, 0.68f));
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2f, 2f);
             Kaydet(oda, "Oda/CocukOdasi");
         }

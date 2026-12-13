@@ -90,6 +90,7 @@ namespace Yaramaz.Editor
             Kutu(oda, "Pencere", new Vector3(1.4f, 1.2f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(1.5f, 1.5f, 2.48f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.54f, 1.34f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.5f, 1.5f, 2.51f), false);
             Carpisma(oda, "Pencere");
+            PencereSusu(oda, "Pencere_Salon", new Vector3(1.5f, 1.5f, 2.44f), new Vector2(1.4f, 1.2f), new Color(0.76f, 0.47f, 0.36f));
             // yer: eşya bırakıldığı yerde kalır
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2.4f, 2.4f);
             Kaydet(oda, "Oda/Salon");
@@ -174,6 +175,7 @@ namespace Yaramaz.Editor
                 var mm = MobilyaModeli(k, ad, Vector3.zero, 0);
                 if (mm == null) { Object.DestroyImmediate(k.gameObject); continue; }
                 MinderleriSil(mm, ad); // koltuğun minderi ayrı eşya (Esya/KoltukMinderi)
+                if (ad == "Tablo") Resim(k, "Tablo_Salon", new Vector3(0, 0, -0.077f), new Vector2(0.882f, 0.482f), true);
                 Kaydet(k, "Mobilya/" + ad);
             }
             DolapSaksisizKur();

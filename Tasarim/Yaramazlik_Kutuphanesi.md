@@ -110,7 +110,7 @@ Oda yalnız "eşyayı doğru yere taşı" değildir; oyuncu arar, kurcalar, bulu
 - *Seslen:* anneye dokunup çocuğa sürükle → anne "Dur!" der, çocuk 2 sn donar (bir kez; zaman kazandırır).
 Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri itmeden dolaşır; tek oyunlu zamanlı bölüm türü ("Yarış"). İlk bölümde yalnız dokun-git, sonra joystick seçeneği.
 
-**Sahne süsü (kullanıcı isteği 2026-12-13, bekliyor):** duvardaki boş resim çerçevelerine basit çizimler (çocuk çizimi, manzara, aile); pencerelerin arkasına basit çizim dış manzara (gökyüzü, ağaç, ev); bazı odalarda perde.
+**Sahne süsü (kullanıcı isteği 2026-12-13, yapıldı):** tarz **pastel boya** (kullanıcı seçimi; sade ve suluboya da denendi). Salon tablosu: tepeler, ev, ağaçlar, güneş. Salon penceresi: komşu ev, ağaçlar, tahta çit. Çocuk odası küçük tablosu: çocuğun kedi resmi (kalp, güneş). Çocuk odası penceresi: uçurtma, kuşlar, ağaç. Pencerelerde artı kayıt, korniş ve iki yanda kıvrımlı perde (salon kiremit, çocuk odası gri mavi). Çizimler `Araclar/Sus/sus_ciz.py` ile üretilir (yeni oda/manzara oraya eklenir), sahneye `SahneKurucu.Sus.cs` koyar. Resim/manzara dörtgeni -z'den bakınca aynalı görünür: x ölçeği eksi.
 
 **Seçilenler (kullanıcı onayı 2026-12-13):**
 - Priz (B3): çekmeceler + minderler (arama), sigorta kutusu paneli (şalter = ters köşe çözüm, ev kararır), kaşıkla takas (çocuğa ver), kilitli çekmece + anahtar minder altında.
