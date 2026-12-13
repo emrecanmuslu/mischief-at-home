@@ -67,8 +67,31 @@ namespace Yaramaz
             }
         }
 
+        // ---------------- yerel kayıt (bölüm, en iyi yıldızlar) ----------------
+        const string KayitBolum = "kayit.bolum", KayitYildiz = "kayit.yildiz.";
+
+        void KayitYukle()
+        {
+            var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;
+            bolumNo = Mathf.Clamp(PlayerPrefs.GetInt(KayitBolum, 0), 0, Mathf.Max(0, n - 1));
+            yildiz = 0;
+            for (int i = 0; i < n; i++) yildiz += PlayerPrefs.GetInt(KayitYildiz + i, 0);
+        }
+
+        /// Bölüm bitti: en iyi yıldızı sakla; toplamda yalnız iyileşme sayılır. Kazanılan yeni yıldız sayısını döndürür.
+        int KayitYildizYaz(int no, int kazanilan)
+        {
+            int eski = PlayerPrefs.GetInt(KayitYildiz + no, 0);
+            if (kazanilan <= eski) return 0;
+            PlayerPrefs.SetInt(KayitYildiz + no, kazanilan); PlayerPrefs.Save();
+            return kazanilan - eski;
+        }
+
+        void KayitBolumYaz() { PlayerPrefs.SetInt(KayitBolum, bolumNo); PlayerPrefs.Save(); }
+
         void Start()
         {
+            KayitYukle();
             oynaDugmesi.tiklandi.AddListener(() => BolumeGec(true));
             bolumlerDugmesi.tiklandi.AddListener(() => Salla(bolumlerDugmesi.transform));
             ayarlarDugmesi.tiklandi.AddListener(() => Salla(ayarlarDugmesi.transform));
@@ -226,7 +249,9 @@ namespace Yaramaz
             if (odulMiktar != null) odulMiktar.text = "+" + kazanilan;
             odul.localScale = Vector3.zero;
             sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
-            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += kazanilan; });
+            int yeni = KayitYildizYaz(bolumNo, kazanilan);
+            if (odulMiktar != null) odulMiktar.text = "+" + yeni;
+            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
             sira.InsertCallback(0.5f, () => konfeti.Patlat());
             sira.ChainCallback(() => Dokunma.Kilitli = false);
         }
@@ -243,6 +268,7 @@ namespace Yaramaz
             var l = BolumListesi.Ornek;
             bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
             bolumNo = son ? 0 : bolumNo + 1;
+            KayitBolumYaz();
             if (son) { AnaEkranaDon(); return; }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
             yonetici.Kur(Veri);

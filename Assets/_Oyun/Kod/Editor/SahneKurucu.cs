@@ -47,7 +47,7 @@ namespace Yaramaz.Editor
             ay.izMalzemesi = IzMalzemesi();
             EditorUtility.SetDirty(ay);
             SpriteAyarla("Kece", 104, false, false); SpriteAyarla("Dikis", 104, false, false);
-            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Kose", 0, false, true); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, true);
+            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Balon", 0, false, true, 1120); SpriteAyarla("Halka", 0, false, true, 512); SpriteAyarla("Kose", 0, false, true); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, true);
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Kok + "/Arayuz/Doku/Simgeler" }))
                 SpriteAyarlaYol(AssetDatabase.GUIDToAssetPath(g));
             DokuAyarla("Parazit");
@@ -213,8 +213,9 @@ namespace Yaramaz.Editor
             var dok = sistem.AddComponent<Dokunma>();
             dok.dunyaKamera = anaKam; dok.evKamerasi = evKam;
             var yon = sistem.AddComponent<BolumYoneticisi>(); yon.bolumKok = bolumKok; yon.cocuk = cocuk; yon.yolHaritasi = yolHaritasi;
+            yon.evKamerasi = evKam; yon.gunes = isik; yon.agirCekimEfekti = AgirCekimEfektiKur();
             var akis = sistem.AddComponent<OyunAkisi>();
-            akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur();
+            akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur(); yon.kameraFiltresi = akis.kameraFiltresi;
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
             akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
@@ -231,6 +232,20 @@ namespace Yaramaz.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
             DikeyEkran();
             Debug.Log("[Kurucu] Sahne kuruldu: " + SahneYolu);
+        }
+
+        /// Ağır çekim görüntüsü: renk solar, kenar kararır, hafif sıcak ton (ağırlık 0 → kapalı).
+        static Volume AgirCekimEfektiKur()
+        {
+            var v = new GameObject("AgirCekimEfekti").AddComponent<Volume>(); v.isGlobal = true; v.priority = 5; v.weight = 0f;
+            var p = ScriptableObject.CreateInstance<VolumeProfile>();
+            var ca = p.Add<ColorAdjustments>(); ca.saturation.Override(-45f); ca.contrast.Override(12f); ca.colorFilter.Override(new Color(1f, 0.93f, 0.84f));
+            var vi = p.Add<Vignette>(); vi.intensity.Override(0.5f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.18f, 0.08f, 0.04f));
+            var cr = p.Add<ChromaticAberration>(); cr.intensity.Override(0.35f);
+            AssetDatabase.DeleteAsset(Kok + "/Sahneler/AgirCekimEfekti.asset");
+            AssetDatabase.CreateAsset(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
+            v.sharedProfile = p;
+            return v;
         }
 
         static Material SaydamEs(string ad, Material asil)
@@ -415,13 +430,13 @@ namespace Yaramaz.Editor
 
         static Sprite Sprite_(string ad) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/{ad}.png");
 
-        static void SpriteAyarla(string ad, float kenar, bool dose, bool mip)
+        static void SpriteAyarla(string ad, float kenar, bool dose, bool mip, float ppu = 100)
         {
             string yol = $"{Kok}/Arayuz/Doku/{ad}.png";
             var ti = (TextureImporter)AssetImporter.GetAtPath(yol);
             if (ti == null) { Debug.LogWarning("[Kurucu] doku yok: " + yol); return; }
             ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single;
-            ti.spritePixelsPerUnit = 100; ti.mipmapEnabled = mip; ti.alphaIsTransparency = true;
+            ti.spritePixelsPerUnit = ppu; ti.mipmapEnabled = mip; ti.alphaIsTransparency = true;
             ti.wrapMode = dose ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
             var ayar = new TextureImporterSettings(); ti.ReadTextureSettings(ayar); ayar.spriteMeshType = SpriteMeshType.FullRect; ti.SetTextureSettings(ayar);

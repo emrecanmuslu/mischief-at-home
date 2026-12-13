@@ -40,7 +40,11 @@ namespace Yaramaz
         public Color parcaRengi = new(0.30f, 0.56f, 0.88f);
 
         /// Bölüm oynanırken açık.
-        public bool Suruklenebilir { get => acik && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
+        public bool Suruklenebilir { get => acik && !kilitli && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
+        /// Oyuncu bir eşyayı bıraktı (ağır çekim bunu dinler).
+        public static event System.Action<SurukleEsya> Birakildi;
+        /// Kapalı kutunun içinde: kutu açılınca serbest kalır.
+        [System.NonSerialized] public bool kilitli;
         public Yuva Bulundugu => bulundugu;
         public Rigidbody Govde => rb;
         public bool Tutuluyor => tutuluyor;
@@ -141,13 +145,15 @@ namespace Yaramaz
         public void Birak(Vector2 ekran)
         {
             if (!tutuluyor) return;
+            Birakildi?.Invoke(this);
             if (iz != null) iz.gameObject.SetActive(false);
             Saydamlastirici.Tutulan = null;
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); return; }
             // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
             KonacagiYer(out var yer);
-            var y = Yuva.Bul(this, yer, out _);
+            var y = Yuva.Bul(this, yer, out var oturmaYeri);
+            if (y != null && y.duvar && parmakHizi.magnitude < 3f) { Serbest(); yerlesmeBekle = false; Oturt(y, oturmaYeri); return; }
             if (y != null && !y.serbest && parmakHizi.magnitude < 3f)
             {
                 hedef = y.transform.position + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
@@ -172,9 +178,11 @@ namespace Yaramaz
             if (tutuluyor)
             {
                 // parmak hızı (fırlatma için, yumuşatılmış)
-                parmakHizi = Vector3.Lerp(parmakHizi, (hedef - oncekiHedef) / dt, 0.35f); oncekiHedef = hedef;
+                // ağır çekimde parmak gerçek zamanla hareket eder: tutulan eşya zamandan etkilenmesin
+                float zo = Mathf.Max(0.02f, Zaman.Olcek);
+                parmakHizi = Vector3.Lerp(parmakHizi, (hedef - oncekiHedef) / dt * zo, 0.35f); oncekiHedef = hedef;
                 var fark = hedef - rb.position;
-                rb.linearVelocity = Vector3.ClampMagnitude(fark * 16f, 14f);
+                rb.linearVelocity = Vector3.ClampMagnitude(fark * 16f, 14f) / zo;
                 var yatik = birakmaGecikme > 0f ? Vector3.zero : Vector3.Cross(Vector3.up, rb.linearVelocity); // giderken hafif yatma; inerken dik
                 var istenen = yatik.sqrMagnitude > 0.0001f
                     ? Quaternion.AngleAxis(Mathf.Clamp(yatik.magnitude * 5f, 0, 20f), yatik.normalized) * dikAci : dikAci;
@@ -183,7 +191,7 @@ namespace Yaramaz
                 if (iz != null) IzGuncelle();
                 if (birakmaGecikme > 0f)
                 {
-                    birakmaGecikme -= dt;
+                    birakmaGecikme -= dt / Mathf.Max(0.02f, Zaman.Olcek);
                     if (birakmaGecikme <= 0f) { Serbest(); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.MoveRotation(dikAci); }
                 }
                 return;
@@ -218,14 +226,20 @@ namespace Yaramaz
             if (kirik) return;
             var y = Yuva.Bul(this, rb.position, out var oturmaNoktasi);
             if (y == null) return; // masa vb.: yalnız durur
+            Oturt(y, oturmaNoktasi);
+        }
+
+        void Oturt(Yuva y, Vector3 oturmaNoktasi)
+        {
             bulundugu = y; y.dolu = this;
             if (!y.serbest)
             {
-                // nokta yuva: dik ve tam yerine oturur
+                // nokta yuva: dik ve tam yerine oturur (duvar yuvası kendi yönünü verir)
                 rb.isKinematic = true;
+                var aci = y.duvar ? y.transform.rotation : dikAci;
                 oturma = Sequence.Create()
                     .Chain(Tween.Position(transform, rb.position, oturmaNoktasi, 0.2f, Ease.OutQuad))
-                    .Group(Tween.Rotation(transform, dikAci, 0.2f, Ease.OutQuad))
+                    .Group(Tween.Rotation(transform, aci, 0.2f, Ease.OutQuad))
                     .Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.12f, basOlcek.y * 0.88f, basOlcek.z * 1.12f), 0.08f, Ease.OutQuad))
                     .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });

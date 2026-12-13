@@ -14,6 +14,14 @@ LISTE = {  # KayKit adı: (oyundaki ad, tek oran, z ek oranı)
     'pictureframe_large_B': ('Tablo', 0.50, 1.0),
     'cactus_small_A': ('Kaktus', 0.50, 1.0),
     'book_set': ('Kitaplar', 0.40, 1.0),
+    # çocuk odası (Bölüm 3)
+    'bed_single_A': ('Yatak', 0.70, 1.0),
+    'rug_oval_A': ('OvalHali', 0.60, 0.3),
+    'cabinet_small': ('KucukDolap', 0.45, 1.0),
+    'lamp_table': ('MasaLambasi', 0.38, 1.0),
+    'pillow_A': ('Yastik', 0.55, 1.0),
+    'chair_A': ('Sandalye', 0.68, 1.0),
+    'pictureframe_small_A': ('KucukTablo', 0.50, 1.0),
 }
 for kay, (ad, k, kz) in LISTE.items():
     bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -20,7 +20,7 @@ namespace Yaramaz.Editor
         {
             Klasor(PrefabKok); foreach (var t in new[] { "Oda", "Mobilya", "Esya", "Oyuncak", "Karakter" }) Klasor($"{PrefabKok}/{t}");
             Klasor(Kok + "/Resources/Bolumler");
-            SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur();
+            SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur(); YeniPrefablariKur();
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
@@ -226,28 +226,32 @@ namespace Yaramaz.Editor
             Kutu(bas, "Agiz", new Vector3(0.16f, 0.04f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.62f, 0.20f, 0.18f), new Vector3(0, 0.14f, -0.23f), false);
             can = beden.gameObject.AddComponent<Canlilik>(); can.bas = bas; can.zipla = 0.05f; can.sallan = 5f;
             }
-            float balonY = anim != null ? 1.85f : 2.3f;
+            float balonY = anim != null ? 1.42f : 1.9f;
 
-            // düşünce balonu: niyet simgesi + ünlem; planı bozulunca "?"
-            var balon = Bos("DusunceBalonu", kok, new Vector3(-0.75f, balonY, 0.2f), 0);
-            var bak = balon.gameObject.AddComponent<KamerayaBak>(); bak.takip = kok; bak.ofset = new Vector2(0.62f, balonY); balon.localScale = Vector3.one * 0.82f;
-            Kutu(balon, "Bulut", new Vector3(0.9f, 0.7f, 0.2f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, Vector3.zero, false);
-            Kutu(balon, "Kabarcik1", new Vector3(0.18f, 0.18f, 0.12f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(-0.36f, -0.45f, 0), false);
-            Kutu(balon, "Kabarcik2", new Vector3(0.1f, 0.1f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(-0.5f, -0.62f, 0), false);
-            var simge = Ekle<SpriteRenderer>(balon, "Simge", new Vector3(-0.1f, 0f, -0.13f));
-            simge.sprite = Sprite_("Simgeler/vazo"); simge.color = VazoMavi; simge.shadowCastingMode = ShadowCastingMode.Off;
-            var unlem = Bos("Unlem", balon, new Vector3(0.22f, 0f, -0.12f), 0);
-            Kutu(unlem, "Cizgi", new Vector3(0.09f, 0.3f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0, 0.06f, 0), false);
-            Kutu(unlem, "Nokta", new Vector3(0.09f, 0.09f, 0.08f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.93f, 0.27f, 0.23f), new Vector3(0, -0.18f, 0), false);
-            var soru = Ekle<TextMeshPro>(balon, "Soru", new Vector3(0f, 0.02f, -0.13f));
-            soru.font = ay.baslikYazi; soru.text = "?"; soru.fontSize = 6; soru.color = new Color(0.49f, 0.42f, 0.66f);
-            soru.alignment = TextAlignmentOptions.Center; soru.rectTransform.sizeDelta = new Vector2(0.8f, 0.7f);
+            // keçe düşünce balonu (0,5 m; kameraya döner, çocuğun başının sağ üstünde): niyet simgesi + "!", planı bozulunca "?", ağır çekimde geri sayım
+            var balon = Bos("DusunceBalonu", kok, new Vector3(0, balonY, 0), 0);
+            var bak = balon.gameObject.AddComponent<KamerayaBak>(); bak.takip = kok; bak.ofset = new Vector2(0.36f, balonY);
+            var bulut = Ekle<SpriteRenderer>(balon, "Bulut", Vector3.zero);
+            bulut.sprite = Sprite_("Balon"); bulut.sortingOrder = 50; bulut.shadowCastingMode = ShadowCastingMode.Off;
+            var simge = Ekle<SpriteRenderer>(balon, "Simge", new Vector3(0, 0.058f, -0.004f));
+            simge.sprite = Sprite_("Simgeler/vazo"); simge.color = VazoMavi; simge.sortingOrder = 51; simge.shadowCastingMode = ShadowCastingMode.Off;
+            TextMeshPro BalonYazi(string ad, string metin, Vector3 yer, float boy, Color renk)
+            {
+                var t = Ekle<TextMeshPro>(balon, ad, yer);
+                t.font = ay.baslikYazi; t.text = metin; t.fontSize = boy; t.color = renk; t.sortingOrder = 52;
+                t.alignment = TextAlignmentOptions.Center; t.rectTransform.sizeDelta = new Vector2(0.4f, 0.26f);
+                return t;
+            }
+            var unlem = BalonYazi("Unlem", "!", new Vector3(0.16f, 0.07f, -0.005f), 2.2f, new Color(0.88f, 0.31f, 0.23f));
+            var soru = BalonYazi("Soru", "?", new Vector3(0, 0.06f, -0.005f), 2.6f, new Color(0.49f, 0.42f, 0.66f));
+            var sayac = BalonYazi("Sayac", "3", new Vector3(0, 0.058f, -0.005f), 2.8f, new Color(0.42f, 0.29f, 0.23f));
 
             // kinematik gövde: eşyalar içinden geçmez, çocuk yürürken onları iter (Ignore Raycast: eşya başına konmasın)
             var crb = kok.gameObject.AddComponent<Rigidbody>(); crb.isKinematic = true; crb.interpolation = RigidbodyInterpolation.Interpolate;
             var ccol = kok.gameObject.AddComponent<CapsuleCollider>(); ccol.center = new Vector3(0, 0.53f, 0); ccol.height = anim != null ? 1.06f : 1.25f; ccol.radius = 0.24f;
             kok.gameObject.layer = 2;
-            cocuk.beden = can; cocuk.animator = anim; cocuk.bas = bas; cocuk.balon = balon; cocuk.balonSimge = simge; cocuk.unlem = unlem.gameObject; cocuk.soru = soru.gameObject;
+            cocuk.beden = can; cocuk.animator = anim; cocuk.bas = bas; cocuk.balon = balon; cocuk.balonSimge = simge; cocuk.unlem = unlem; cocuk.soru = soru; cocuk.sayac = sayac;
+            cocuk.el = anim != null ? anim.GetBoneTransform(HumanBodyBones.RightHand) : beden;
             Kaydet(kok, "Karakter/Cocuk");
         }
 
@@ -263,40 +267,48 @@ namespace Yaramaz.Editor
         {
             var b1 = Varlik<BolumVerisi>(Kok + "/Resources/Bolumler/Bolum01.asset");
             Bolum01(b1); EditorUtility.SetDirty(b1);
+            var b2 = Varlik<BolumVerisi>(Kok + "/Resources/Bolumler/Bolum02.asset");
+            Bolum02(b2); EditorUtility.SetDirty(b2);
+            var b3 = Varlik<BolumVerisi>(Kok + "/Resources/Bolumler/Bolum03.asset");
+            Bolum03(b3); EditorUtility.SetDirty(b3);
             var liste = Varlik<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
-            liste.bolumler = new[] { b1 }; EditorUtility.SetDirty(liste);
+            liste.bolumler = new[] { b1, b2, b3 }; EditorUtility.SetDirty(liste);
         }
 
-        /// Bölüm 1 (Salon): çocuk masadaki vazoya uzanıyor. Doğru: vazoyu rafa kaldır.
+        /// Bölüm 1 (Salon): çocuk masadaki vazoya koşuyor. Doğru: vazoyu rafa kaldır.
+        /// Ağır çekim: çocuk vazoya yaklaşınca zaman yavaşlar, balonda 5'ten geri sayım; süre dolunca vazoya çarpar.
         /// Yanlış ama denenebilir: kanepeye koy (kanepe trambolin olur), yere koy (vazo top olur).
         static void Bolum01(BolumVerisi b)
         {
             var vazoSimge = Sprite_("Simgeler/vazo");
             b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("oyun.gorev.vazo", "Vazoyu rafa kaldır!");
+            b.gorev = new Metin("oyun.gorev.vazo", "Çocuk vazoya gözünü dikti!");
             b.gorevSimge = vazoSimge;
             b.bitisYazisi = new Metin("bitis.vazo", "Vazo kurtarıldı!");
             b.oda = Prefab("Oda/Salon");
+            b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri;
+            b.cocukElinde = null;
             b.yerlesimler = new[]
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.5f, 0, -0.2f) },
-                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(0.5f, 0.725f, -0.2f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.9f, 0, -0.6f) },
+                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(0.9f, 0.725f, -0.6f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.1f, 0, 2.1f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Dolap"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.5f, 0.09f, -1.1f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.42f, 0.09f, 0.3f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.25f, 0.09f, -1.35f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };
-            b.cocukYeri = new Vector3(-0.6f, 0, 0.5f); b.cocukAci = 34f;
+            b.cocukYeri = new Vector3(0.05f, 0, 1.05f); b.cocukAci = 150f;
             b.ilkDurum = "vazo";
             b.durumlar = new[]
             {
                 new Durum
                 {
-                    kimlik = "vazo", niyetSimge = vazoSimge, niyetRenk = VazoMavi, hedef = "vazo", yaklasma = 0.5f,
+                    kimlik = "vazo", niyetSimge = vazoSimge, niyetRenk = VazoMavi, hedef = "vazo", yaklasma = 0.5f, kosar = true,
+                    agirCekim = 5f, agirCekimMesafe = 1.3f, sureDolunca = "kirildi",
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "raf", sonuc = Sonuc.Basari },

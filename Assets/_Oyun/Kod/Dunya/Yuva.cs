@@ -19,6 +19,8 @@ namespace Yaramaz
         public Vector2 alan = new(1, 1);
         [Tooltip("Buraya konan eşya bir daha alınamaz")]
         public bool kalici;
+        [Tooltip("Duvardaki yuva (priz): eşyanın kendisi bu yarıçap içine getirilince oturur; yuvanın yönünü alır")]
+        public bool duvar;
         [Tooltip("İpucunda parlayan işaret (yoksa gizli)")]
         public Transform isaret;
 
@@ -38,6 +40,7 @@ namespace Yaramaz
             oturma = yer;
             if (!Kabul(e.kimlik) || (!serbest && dolu != null && dolu != e)) return false;
             var p = transform.position;
+            if (duvar) { oturma = p; return Vector3.Distance(e.transform.position, p) < yaricap; }
             if (Mathf.Abs(yer.y - p.y) > 0.25f) return false;
             if (serbest)
             {
@@ -51,14 +54,21 @@ namespace Yaramaz
         /// Bırakılan noktaya en uygun yuva: nokta yuvalar serbestlerden önce gelir.
         public static Yuva Bul(SurukleEsya e, Vector3 yer, out Vector3 oturma)
         {
-            Yuva en = null; oturma = yer; bool enSerbest = true;
+            // nokta yuvalar serbestlerden önce; serbestler arasında küçük alan (halı) büyükten (yer) önce
+            Yuva en = null; oturma = yer;
             if (e == null) return null;
             foreach (var y in Hepsi)
             {
                 if (!y.Uygun(e, yer, out var o)) continue;
-                if (en == null || (enSerbest && !y.serbest)) { en = y; oturma = o; enSerbest = y.serbest; }
+                if (en == null || Once(y, en)) { en = y; oturma = o; }
             }
             return en;
+        }
+
+        static bool Once(Yuva a, Yuva b)
+        {
+            if (a.serbest != b.serbest) return !a.serbest;
+            return a.serbest && a.alan.x * a.alan.y < b.alan.x * b.alan.y;
         }
 
         public override void Vurgu(bool acik)

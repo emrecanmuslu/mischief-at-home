@@ -74,6 +74,65 @@ namespace Yaramaz.Editor
             return enUst == float.MinValue ? nokta.y : enUst;
         }
 
+        // ---------------- kedi (Toon Cat FREE, Omabuarts, CC-BY; Araclar/Blender/kedi) ----------------
+        const string KediKlasor = Kok + "/Modeller/Kedi";
+
+        /// Kedi modelini koyar (yoksa null): Generic iskelet, Bosta + Yuru döngüleri, dokulu malzeme.
+        static Animator KediModeli(Transform ust)
+        {
+            string fbx = KediKlasor + "/Kedi.fbx";
+            var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
+            if (imp == null) return null;
+            // malzeme
+            string myol = KediKlasor + "/Kedi.mat";
+            var mal = AssetDatabase.LoadAssetAtPath<Material>(myol);
+            if (mal == null) { mal = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mal, myol); }
+            mal.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(KediKlasor + "/Kedi_doku.jpg"));
+            mal.SetColor("_BaseColor", Color.white); mal.SetFloat("_Smoothness", 0.25f);
+            EditorUtility.SetDirty(mal);
+            // içe aktarma: Generic, döngüler
+            imp.animationType = ModelImporterAnimationType.Generic;
+            imp.importCameras = false; imp.importLights = false; imp.bakeAxisConversion = true;
+            imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            foreach (var kv in imp.GetExternalObjectMap()) if (kv.Key.type == typeof(Material)) imp.RemoveRemap(kv.Key);
+            imp.SaveAndReimport();
+            foreach (var mad in MalzemeAdlari(fbx)) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), mad), mal);
+            var klipler = imp.defaultClipAnimations;
+            foreach (var k in klipler)
+            {
+                k.name = k.takeName.Contains("Bosta") ? "Bosta" : k.takeName.Contains("Yuru") ? "Yuru" : k.takeName;
+                k.loopTime = true;
+            }
+            imp.clipAnimations = klipler;
+            imp.SaveAndReimport();
+            // denetleyici
+            string cyol = KediKlasor + "/Kedi.controller";
+            AssetDatabase.DeleteAsset(cyol);
+            var c = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(cyol);
+            var sm = c.layers[0].stateMachine;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx))
+                if (o is AnimationClip ac && !ac.name.StartsWith("__preview"))
+                {
+                    var st = sm.AddState(ac.name); st.motion = ac;
+                    if (ac.name == "Bosta") sm.defaultState = st;
+                }
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            // FBX ekseni: model dik geliyor → ara düğümle yatır (baş +z), yere oturt, pivotu gövde ortasına al
+            var yon = new GameObject("Yon").transform; yon.SetParent(ust, false);
+            yon.localRotation = Quaternion.Euler(-90, 180, 0); yon.localPosition = new Vector3(0, 0.11f, -0.29f);
+            g.name = "Model"; g.transform.SetParent(yon, false);
+            if (!g.TryGetComponent<Animator>(out var an)) an = g.AddComponent<Animator>();
+            an.runtimeAnimatorController = c; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mal;
+            return an;
+        }
+
+        static System.Collections.Generic.IEnumerable<string> MalzemeAdlari(string fbx)
+        {
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx)) if (o is Material m) yield return m.name;
+        }
+
         /// Çocuk modelini (Cocuk.fbx) Animator ve malzemeleriyle verilen kökün altına koyar; yoksa null.
         static Animator CocukModeli(Transform ust)
         {

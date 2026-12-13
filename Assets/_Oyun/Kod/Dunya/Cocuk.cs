@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using PrimeTween;
+using TMPro;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Yaramaz
 {
     /// <summary>
-    /// Yaramaz çocuk: niyetini düşünce balonuyla gösterir, hedefe yürür, uzanır, şaşırır, kıkırdar.
+    /// Yaramaz çocuk: niyetini keçe düşünce balonuyla gösterir, hedefe yürür/koşar, uzanır, şaşırır, kıkırdar.
     /// Kök yürür ve döner. Gerçek modelde hareketler Animator durumlarıyla oynar (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin);
     /// yer tutucu bedende Canlilik tweenleri kullanılır. Yüzü yerel -z yönündedir.
-    /// Yol bulma: mobilyanın etrafından dolaşır (NavMesh yolu, köşe köşe tween). Gövdesi kinematik:
+    /// Yol bulma: mobilyanın etrafından dolaşır (YolBulucu, köşe köşe tween). Gövdesi kinematik:
     /// eşyalar içinden geçemez; yürürken çarptığı küçük eşyayı tekmeler. Update yok; her hareket bir tween.
+    /// Ağır çekimde balon geri sayımı gösterir. Elinde bir şey tutabilir (çatal); başarıda yere bırakır.
     /// </summary>
     public class Cocuk : MonoBehaviour
     {
@@ -18,20 +19,27 @@ namespace Yaramaz
         [Tooltip("Gerçek model: hareket durumları (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin)")]
         public Animator animator;
         public Transform bas;
+        [Tooltip("Elinde tuttuğu şeyin bağlandığı kemik (sağ el)")]
+        public Transform el;
         [Tooltip("Bu hızın üstünde koşar (metre/sn)")]
         public float kosmaHizi = 1.6f;
+        [Header("Balon")]
         public Transform balon;
         public SpriteRenderer balonSimge;
-        public GameObject unlem, soru;
+        public TMP_Text unlem, soru, sayac;
+        [Tooltip("Balondaki simgenin boyu (metre)")]
+        public float simgeBoyu = 0.2f;
+        [Header("Hareket")]
         [Tooltip("Yürüme hızı (metre/sn)")]
         public float hiz = 1.1f;
-        [Tooltip("Balondaki simgenin boyu (metre)")]
-        public float simgeBoyu = 0.42f;
+        [Tooltip("Koşma hızı (metre/sn)")]
+        public float kosu = 2.3f;
         [Tooltip("Yürürken çarptığı eşyaya verdiği tekme (metre/sn)")]
         public float tekme = 2.2f;
 
         Vector3 balonOlcek; Sequence hareket; Tween uzanma, donus;
-        NavMeshPath yol; readonly List<Vector3> noktalar = new();
+        readonly List<Vector3> noktalar = new();
+        GameObject elindeki;
         /// Çocuk boyundaki yol haritasının ajan türü (bölüm yöneticisi ayarlar).
         public static int AjanTuru;
 
@@ -39,7 +47,7 @@ namespace Yaramaz
         {
             balonOlcek = balon.localScale;
             balon.gameObject.SetActive(false);
-            if (soru != null) soru.SetActive(false);
+            BalonIcerik(simge: false, unlemVar: false, soruVar: false, sayacVar: false);
         }
 
         public void Yerles(Vector3 p, float aci)
@@ -47,6 +55,7 @@ namespace Yaramaz
             Dur();
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, aci, 0));
             BalonGizle(true);
+            ElindekiniAt(hemen: true);
         }
 
         /// Her hareketi keser, bedeni boşta sallanmaya döndürür.
@@ -56,6 +65,8 @@ namespace Yaramaz
             if (beden != null) beden.Sifirla();
             Oynat("Bosta");
         }
+
+        public bool Yuruyor => hareket.isAlive;
 
         static readonly int[] Durumlar = { Animator.StringToHash("Bosta"), Animator.StringToHash("Yuru"), Animator.StringToHash("Kos"), Animator.StringToHash("Uzan"), Animator.StringToHash("Zipla"), Animator.StringToHash("Kikir"), Animator.StringToHash("Saskin") };
         static int Durum(string ad) => ad switch { "Bosta" => Durumlar[0], "Yuru" => Durumlar[1], "Kos" => Durumlar[2], "Uzan" => Durumlar[3], "Zipla" => Durumlar[4], "Kikir" => Durumlar[5], _ => Durumlar[6] };
@@ -77,17 +88,52 @@ namespace Yaramaz
             if (beden != null) beden.Zipla(boy);
         }
 
+        // ---------------- elinde ----------------
+        /// Eline bir şey alır (görsel; fizik yok).
+        public void Tut(GameObject prefab)
+        {
+            ElindekiniAt(hemen: true);
+            if (prefab == null) return;
+            var ust = el != null ? el : transform;
+            elindeki = Instantiate(prefab, ust, false);
+            elindeki.transform.localPosition = Vector3.zero; elindeki.transform.localRotation = Quaternion.identity;
+            // kemik ölçeği ne olursa olsun gerçek boyunda kalsın
+            var s = ust.lossyScale; elindeki.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
+            foreach (var c in elindeki.GetComponentsInChildren<Collider>()) c.enabled = false;
+        }
+
+        /// Elindekini bırakır: yere düşer (hemen: siler).
+        public void ElindekiniAt(bool hemen = false)
+        {
+            if (elindeki == null) return;
+            var g = elindeki; elindeki = null;
+            if (hemen) { Destroy(g); return; }
+            g.transform.SetParent(transform.parent, true);
+            var olcek = g.transform.lossyScale; g.transform.localScale = olcek;
+            foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = true;
+            if (!g.TryGetComponent<Rigidbody>(out var rb)) rb = g.AddComponent<Rigidbody>();
+            rb.isKinematic = false; rb.mass = 0.05f;
+            rb.linearVelocity = -transform.forward * 0.6f + Vector3.up * 0.8f; rb.angularVelocity = Random.onUnitSphere * 5f;
+            Tween.Delay(g, 2.5f, o => { if (o != null) Destroy(o); });
+        }
+
         // ---------------- balon ----------------
+        void BalonIcerik(bool simge, bool unlemVar, bool soruVar, bool sayacVar)
+        {
+            if (balonSimge != null) balonSimge.gameObject.SetActive(simge);
+            if (unlem != null) unlem.gameObject.SetActive(unlemVar);
+            if (soru != null) soru.gameObject.SetActive(soruVar);
+            if (sayac != null) sayac.gameObject.SetActive(sayacVar);
+        }
+
         public void Niyet(Sprite simge, Color renk)
         {
             if (balonSimge != null)
             {
                 balonSimge.sprite = simge; balonSimge.color = renk;
-                balonSimge.gameObject.SetActive(simge != null);
-                if (simge != null) balonSimge.transform.localScale = Vector3.one * (simgeBoyu / Mathf.Max(0.01f, simge.bounds.size.y));
+                if (simge != null) balonSimge.transform.localScale = Vector3.one * (simgeBoyu / Mathf.Max(0.01f, simge.bounds.size.y) / balonOlcek.y);
             }
-            if (unlem != null) unlem.SetActive(true);
-            if (soru != null) soru.SetActive(false);
+            BalonIcerik(simge: simge != null, unlemVar: true, soruVar: false, sayacVar: false);
             BalonAc();
         }
 
@@ -95,18 +141,32 @@ namespace Yaramaz
         {
             Tween.StopAll(balon);
             balon.gameObject.SetActive(true); balon.localScale = Vector3.zero;
-            Tween.Scale(balon, balonOlcek, 0.45f, Ease.OutBack);
+            Tween.Scale(balon, balonOlcek, 0.4f, Ease.OutBack, useUnscaledTime: true);
         }
 
         public void BalonGizle(bool hemen = false)
         {
             Tween.StopAll(balon);
             if (hemen || !balon.gameObject.activeSelf) { balon.gameObject.SetActive(false); return; }
-            Tween.Scale(balon, Vector3.zero, 0.25f, Ease.InBack).OnComplete(() => balon.gameObject.SetActive(false));
+            Tween.Scale(balon, Vector3.zero, 0.22f, Ease.InBack, useUnscaledTime: true).OnComplete(() => balon.gameObject.SetActive(false));
         }
 
         /// İpucu: balon dikkat çeksin diye zıplar.
-        public void BalonSalla() { if (balon.gameObject.activeSelf) Tween.PunchScale(balon, balonOlcek * 0.3f, 0.5f, 8); }
+        public void BalonSalla() { if (balon.gameObject.activeSelf) Tween.PunchScale(balon, balonOlcek * 0.3f, 0.5f, 8, useUnscaledTime: true); }
+
+        /// Ağır çekim geri sayımı: balonda büyük rakam (0: gizle, simgeye dön).
+        public void GeriSayim(int n)
+        {
+            if (sayac == null) return;
+            if (n <= 0) { BalonIcerik(simge: balonSimge != null && balonSimge.sprite != null, unlemVar: true, soruVar: false, sayacVar: false); return; }
+            if (!balon.gameObject.activeSelf) BalonAc();
+            BalonIcerik(simge: false, unlemVar: false, soruVar: false, sayacVar: true);
+            sayac.text = n.ToString();
+            sayac.color = n <= 1 ? new Color(0.88f, 0.27f, 0.20f) : new Color(0.42f, 0.29f, 0.23f);
+            Tween.StopAll(sayac.transform); sayac.transform.localScale = Vector3.one;
+            Tween.PunchScale(sayac.transform, Vector3.one * 0.45f, 0.35f, 4, useUnscaledTime: true);
+            Tween.PunchScale(balon, balonOlcek * 0.12f, 0.3f, 6, useUnscaledTime: true);
+        }
 
         // ---------------- hareket ----------------
         Quaternion Yuzu(Vector3 nokta)
@@ -117,17 +177,15 @@ namespace Yaramaz
 
         public void BakDon(Vector3 nokta) { donus.Stop(); donus = Tween.Rotation(transform, Yuzu(nokta), 0.3f, Ease.OutQuad); }
 
-        /// Hedefe yürür; süre 0 ise normal hızla. Bitince geriye dönen dizi tamamlanır.
-        public Sequence Yuru(Vector3 hedef, float sure = 0f)
+        /// Hedefe yürür; süre 0 ise normal hızla (kosarak: koşu hızıyla). Bitince geriye dönen dizi tamamlanır.
+        public Sequence Yuru(Vector3 hedef, float sure = 0f, bool kosarak = false, float hizCarpani = 1f)
         {
             Dur();
             var bas = transform.position;
-            Yol(bas, hedef);
-            float uzunluk = 0f; var onceki = bas;
-            foreach (var n in noktalar) { uzunluk += Vector3.Distance(onceki, n); onceki = n; }
-            if (sure <= 0f) sure = Mathf.Max(0.2f, uzunluk / hiz);
+            float uzunluk = YolBulucu.Bul(bas, hedef, noktalar);
+            if (sure <= 0f) sure = Mathf.Max(0.2f, uzunluk / ((kosarak ? kosu : hiz) * hizCarpani));
             hareket = Sequence.Create();
-            onceki = bas;
+            var onceki = bas;
             if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
             foreach (var n in noktalar)
             {
@@ -137,34 +195,26 @@ namespace Yaramaz
                        .Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
                 onceki = n;
             }
-            bool kosu = uzunluk / sure > kosmaHizi;
-            Oynat(kosu ? "Kos" : "Yuru");
+            bool kos = uzunluk / sure > kosmaHizi;
+            Oynat(kos ? "Kos" : "Yuru");
+            if (animator != null && !kos) animator.speed = Mathf.Clamp(hizCarpani, 0.6f, 1.3f); // sokulurken ağır adım
             // ayak sesleri: yürüyüşte 0,42 sn, koşuda 0,3 sn arayla, çocuğun ayağından (3B)
-            sonAdim = 0f; adimArasi = kosu ? 0.3f : 0.42f;
+            sonAdim = 0f; adimArasi = kos ? 0.3f : 0.42f / Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
+            adimSes = kos ? 0.55f : 0.4f * Mathf.Clamp01(hizCarpani);
             hareket.Insert(0f, Tween.Custom(this, 0f, sure, sure, (c, v) => c.AdimSay(v)));
-            hareket.ChainCallback(this, c => c.Oynat("Bosta"));
+            hareket.ChainCallback(this, c => { if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
             return hareket;
         }
 
-        float sonAdim, adimArasi = 0.42f;
+        /// Kalan yol (metre, düz çizgi değil köşelerle).
+        public float KalanYol(Vector3 hedef) => YolBulucu.Bul(transform.position, hedef, noktalar);
+
+        float sonAdim, adimArasi = 0.42f, adimSes = 0.4f;
         void AdimSay(float v)
         {
             if (v - sonAdim < adimArasi) return;
             sonAdim = v;
-            Ses.Cal3B(Ses.Tur.Adim, transform.position, adimArasi < 0.35f ? 0.55f : 0.4f, 1.15f, 9f);
-        }
-
-        /// Yerdeki yolu bulur (mobilyanın etrafından); bulamazsa düz gider.
-        void Yol(Vector3 bas, Vector3 hedef)
-        {
-            noktalar.Clear();
-            yol ??= new NavMeshPath();
-            var suzgec = new NavMeshQueryFilter { agentTypeID = AjanTuru, areaMask = NavMesh.AllAreas };
-            if (NavMesh.SamplePosition(hedef, out var hh, 1.5f, suzgec)) hedef = hh.position;
-            Vector3 b0 = NavMesh.SamplePosition(bas, out var bb, 1.5f, suzgec) ? bb.position : bas;
-            if (NavMesh.CalculatePath(b0, hedef, suzgec, yol) && yol.status != NavMeshPathStatus.PathInvalid && yol.corners.Length > 1)
-                for (int i = 1; i < yol.corners.Length; i++) noktalar.Add(new Vector3(yol.corners[i].x, bas.y, yol.corners[i].z));
-            else noktalar.Add(new Vector3(hedef.x, bas.y, hedef.z));
+            Ses.Cal3B(Ses.Tur.Adim, transform.position, adimSes, 1.15f, 9f);
         }
 
         /// Yürürken çarptığı serbest eşyayı tekmeler (tutulanı değil).
@@ -190,16 +240,23 @@ namespace Yaramaz
             uzanma = Tween.LocalEulerAngles(beden.transform, Vector3.zero, new Vector3(-16f, 0, 0), 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
-        /// Planı bozulunca: "?" balonu, küçük zıplama.
+        /// Planı bozulunca: "?" balonu, şaşırma.
         public void Saskin()
         {
             Dur();
-            if (unlem != null) unlem.SetActive(false);
-            if (balonSimge != null) balonSimge.gameObject.SetActive(false);
-            if (soru != null) soru.SetActive(true);
-            if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8);
+            BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
+            if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
             if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
             Ses.Cal(Ses.Tur.Tik); // arayüz bildirimi (balon)
+        }
+
+        /// Yaramazlığa niyetlenir: hedefe bakar, kıkırdar (balon açık kalır).
+        public void Niyetlen(Vector3 hedef)
+        {
+            Dur();
+            BakDon(hedef);
+            if (animator != null) Oynat("Kikir", 0.15f); else beden.Zipla(0.3f);
+            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.8f, 1.05f, 12f);
         }
 
         /// Sevinç / kaza sonrası kıkırdama.
@@ -207,6 +264,7 @@ namespace Yaramaz
         {
             Dur();
             BalonGizle();
+            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
             if (animator != null) { Oynat("Kikir", 0.15f); return; }
             beden.Zipla(0.4f);
             Tween.Delay(beden, 0.7f, b => b.Zipla(0.25f));

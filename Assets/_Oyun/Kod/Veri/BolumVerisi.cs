@@ -5,6 +5,10 @@ namespace Yaramaz
 {
     public enum BolumTuru { Sirali, Zamanli, Zincirleme }
     public enum Sonuc { SonrakiDurum, Basari, Kaza }
+    /// Çocuk hedefine varınca ne olur: bekler (uzanır), bölüm biter ya da kaza olur.
+    public enum Varis { Bekle, Basari, Kaza }
+    /// Kazaya eşlik eden özel görüntü.
+    public enum KazaEfekti { Yok, Sigorta, KediKabarir }
 
     /// <summary>
     /// Bir bölümün tamamı: oda, yerleşim (ortak prefablar), çocuğun durumları ve oyuncu hamlelerinin sonuçları.
@@ -23,9 +27,16 @@ namespace Yaramaz
 
         [Header("Oda ve yerleşim")]
         public GameObject oda;
+        [Tooltip("Ev kamerasının asılı olduğu tavan köşesi ve ekrandaki adı")]
+        public Vector3 kameraYeri = new(-2.3f, 2.5f, -2.3f);
+        public Metin kameraAdi;
+        [Tooltip("Odanın iç duvar yüzeyleri (x en az/en çok, z en az/en çok), metre: eşyalar dışarı çıkamaz")]
+        public Vector4 odaSiniri = new(-2.5f, 2.5f, -2.5f, 2.5f);
         public Yerlesim[] yerlesimler;
         public Vector3 cocukYeri;
         public float cocukAci;
+        [Tooltip("Çocuğun elinde tuttuğu (çatal vb.); başarıda yere bırakır")]
+        public GameObject cocukElinde;
 
         [Header("Akış")]
         public string ilkDurum;
@@ -56,6 +67,8 @@ namespace Yaramaz
         public float aci;
         [Tooltip("Alfa 0 = prefab rengi")]
         public Color renk = new(1, 1, 1, 0);
+        [Tooltip("Başta alınamaz (kapalı kutunun içinde); kutu açılınca serbest kalır")]
+        public bool kilitli;
     }
 
     [Serializable]
@@ -69,6 +82,21 @@ namespace Yaramaz
         public string hedef;
         [Tooltip("Hedefe ne kadar yakında durur (metre)")]
         public float yaklasma = 0.75f;
+        [Tooltip("Koşarak gider (yoksa yürür)")]
+        public bool kosar;
+        [Tooltip("Yürüme hızı çarpanı (sessizce sokulma için <1)")]
+        public float hizCarpani = 1f;
+        [Tooltip("Hedefe varınca: bekler, bölüm biter ya da 'sureDolunca' kazası olur")]
+        public Varis varinca;
+        [Header("Ağır çekim (son an)")]
+        [Tooltip(">0: çocuk hedefe yaklaşınca zaman yavaşlar, başının üstünde bu kadar saniyelik geri sayım çıkar; süre dolunca 'sureDolunca' kazası")]
+        public float agirCekim;
+        [Tooltip("Ağır çekimin başladığı uzaklık (metre)")]
+        public float agirCekimMesafe = 1.4f;
+        [Header("Durum başlarken")]
+        [Tooltip("Hareket eden hayvan (kimlik) ve gideceği yer (kimlik)")]
+        public string hayvan;
+        public string hayvanHedef;
         [Header("Zamanlı")]
         [Tooltip("0: normal hızla gider ve bekler. >0: hedefe bu sürede varır, varınca 'sureDolunca' kazası olur")]
         public float sure;
@@ -104,5 +132,6 @@ namespace Yaramaz
         public string nereye;
         [Tooltip("O nesneye ne kadar yaklaşır (metre)")]
         public float yaklasma = 0.55f;
+        public KazaEfekti efekt;
     }
 }

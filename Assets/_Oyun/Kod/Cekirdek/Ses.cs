@@ -10,7 +10,7 @@ namespace Yaramaz
     /// </summary>
     public static class Ses
     {
-        public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim }
+        public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim, Kikir, Kedi, KediTisla, Sigorta, AgirCekim, GeriSayim, Kapak }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
@@ -59,7 +59,7 @@ namespace Yaramaz
             }
             siradaki = (siradaki + 1) % HavuzBoyu;
             s.transform.position = konum; s.maxDistance = erisim;
-            s.pitch = perde * Random.Range(0.93f, 1.07f);
+            s.pitch = perde * Random.Range(0.93f, 1.07f) * Mathf.Lerp(0.55f, 1f, Time.timeScale); // ağır çekimde ses kalınlaşır
             s.PlayOneShot(k, ses);
         }
     }

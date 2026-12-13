@@ -66,6 +66,23 @@ namespace Yaramaz
 
         public void Ortala() { hizYaw = hizPitch = 0; }
 
+        /// Bölüm başında kamerayı verilen noktaların ortasına çevirir (çocuk ile hedefi aynı karede gösterir); gezinme sınırı da oraya taşınır.
+        public void Odakla(params Vector3[] noktalar)
+        {
+            if (noktalar == null || noktalar.Length == 0) return;
+            Vector3 k = transform.position; float sx = 0, sz = 0, sp = 0;
+            foreach (var n in noktalar)
+            {
+                var d = n - k; float yatay = new Vector2(d.x, d.z).magnitude;
+                var y = new Vector2(d.x, d.z).normalized; sx += y.x; sz += y.y;
+                sp += Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg;
+            }
+            merkezYaw = Mathf.Atan2(sx, sz) * Mathf.Rad2Deg;
+            merkezPitch = Mathf.Clamp(sp / noktalar.Length, pitchAralik.x + 4f, pitchAralik.y - 6f);
+            yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0;
+            Uygula();
+        }
+
         static float Orta(Vector2 a) => (a.x + a.y) / 2f;
         static float Direnc(float sapma, float aralik, float yon)
         {
