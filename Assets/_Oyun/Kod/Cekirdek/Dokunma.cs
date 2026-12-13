@@ -52,7 +52,12 @@ namespace Yaramaz
                 // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
                 // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
                 if ((s == null || !s.Suruklenebilir) && (dokunulacak == null || dokunulacak is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulacak = null; } }
-                if (s != null && s.Suruklenebilir) { suruklenen = s; dokunulacak = null; s.Basla(yer); }
+                if (s != null && s.Suruklenebilir)
+                {
+                    // aynı eşya dokunulabiliyorsa (kumanda: tutup taşınır, kısa dokunuşta kullanılır) dokunuş da beklenir
+                    bool ayni = dokunulacak is Component dk && s is Component sk && dk.gameObject == sk.gameObject;
+                    suruklenen = s; if (!ayni) dokunulacak = null; s.Basla(yer);
+                }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
                 sonYer = basYer = yer;
             }

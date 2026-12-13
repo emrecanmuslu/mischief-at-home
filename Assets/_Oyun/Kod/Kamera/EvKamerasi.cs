@@ -125,6 +125,17 @@ namespace Yaramaz
             Uygula();
         }
 
+        /// Yakın görünüm (2026-12-13, keşif katmanı): kamerayı bir noktaya çevirip yakınlaştırır (sigorta kutusu, not, tuş takımı).
+        /// Oyuncu elle çevirmiş sayılır: çocuk takibi bir süre karışmaz.
+        public void YakinBak(Vector3 nokta, float zoom = 2f)
+        {
+            var d = nokta - transform.position; float yatay = new Vector2(d.x, d.z).magnitude;
+            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            pitch = Mathf.Clamp(Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg, pitchAralik.x, pitchAralik.y);
+            hizYaw = hizPitch = 0; tutuluyor = false; sonElle = Time.unscaledTime;
+            ZoomAyarla(zoom);
+        }
+
         /// Sonuç anında çocuğu ortalar (başarı/kaza); bölüm başı/sonunda kapatılır.
         public void SonucOdak(bool ac)
         {

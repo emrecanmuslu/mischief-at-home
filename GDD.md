@@ -110,6 +110,14 @@
 | Sürükle | Eşyayı taşı | Vazoyu yüksek rafa koymak |
 | Birleştir | İki eşyayı birleştir | Bant + priz kapağı |
 | Envanter | Eşyayı al, sonra uygun yerde kullan | Kurabiyeyi alıp köpeğe vermek |
+| Aç/ara (dokun) | Çekmece kayar, dolap/sigorta kapağı menteşeden döner; içindekiler kapalıyken alınamaz, çekmeceyle birlikte kayar | Kilitli çekmecede priz kapakları |
+| Kaldır (sürükle) | Yastık/minder kaldırılır, altında bir şey çıkar | Yastık altında anahtar, kumanda |
+| Anahtar → kilit | Anahtar kilit deliğine sürüklenir, döner, kilit açılır ve kapak/çekmece kendiliğinden açılır; kilitliyken dokunmak takırdatır, kilit halkası parlar | Oyuncak sandığı |
+| Birleştir (pil) | Pil kumandanın pil yerine bırakılınca içine girer; pilsiz kumanda boş tıklar | Pil + kumanda → TV |
+| Yakın görünüm | Küçük düğmeli kutu (sigorta) açılınca kamera dönüp 2x yakınlaşır | Ana şalter |
+| Yarı doğru çözüm | Çözer ama bedeli var: ev kararır, Temiz ev yıldızı gider, bitişte "Ev karanlıkta kaldı!" | Şalteri indirmek |
+
+**Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13):** her bölümde en az bir arama ve mümkünse bir bulmaca adımı; mantık çerçevesi içinde (bir şey neden kilitli/saklı, cevabı olmalı). Fikir havuzu: `Tasarim/Yaramazlik_Kutuphanesi.md` bölüm 6. Mobilyalar şimdilik oyunun ahşap kutu tarzıyla kodla kurulu (KayKit'te ayrı çekmeceli/kapaklı model yok).
 
 Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynanarak öğretilir; uzun eğitim ekranı yoktur.
 
@@ -177,14 +185,14 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 
 | # | Oda | Yaramazlık | Örnek çözüm | Tür | Öğrettiği |
 |---|---|---|---|---|---|
-| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (yaklaşınca 20 sn ağır çekim) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
-| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (yaklaşınca 20 sn ağır çekim) | Kural: kedi oyuncağın peşinden, çocuk kedinin peşinden gider. Doğru: yumağı (ya da fareyi) kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez. Yanlış (hemen kaza): yer, halı, yatak, komodin (lamba devrilir), sandalye/alt kat, çocuğun dibi. Gizli: oyuncak sandığını aç, havada süzülen ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde: kuyruk çekmek yerine birlikte oynarlar | Sıralı | Hayvanı yönlendirme |
-| 3 | Salon | Elinde çatalla prize gidiyor; iki priz var (yaklaşınca 20 sn ağır çekim) | Dolaptaki kutuya dokun, havaya fırlayan kapakları al; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış (hemen kaza): önce öbür prizi kapatmak → çocuk kendi prizine koşar, sigorta atar, ev kararır. Gizli: oyuncak ayıyı yere indir ya da doğrudan çocuğa ver (koltukta yer değiştirmek ya da yerine geri koymak sayılmaz) → çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
+| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (yaklaşınca 20 sn ağır çekim) | Vazoyu yüksek rafa sürükle ya da kapaklı dolaba koyup kapağı kapat (çocuk kilidi). Yanlış: kanepe, yer, dolabın üstü (çocuk uzanıp yetişir), açık dolap (kapatmazsan çocuk gidip alır). Gizli: yastığın altındaki kumandaya TV sehpası çekmecesindeki pili tak, kumandaya dokun → TV açılır, çocuk çizgi filme koşar | Sıralı | Sürükleme |
+| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (yaklaşınca 20 sn ağır çekim) | Kural: kedi oyuncağın peşinden, çocuk kedinin peşinden gider. Doğru: yumağı (ya da fareyi) kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez. Yanlış (hemen kaza): yer, halı, yatak, komodin (lamba devrilir), sandalye/alt kat, çocuğun dibi. Gizli: oyuncak sandığı kilitli; anahtar yatağın yastığının altında → sandığı aç, havada süzülen ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde: kuyruk çekmek yerine birlikte oynarlar | Sıralı | Hayvanı yönlendirme |
+| 3 | Salon | Elinde çatalla prize gidiyor; iki priz var (yaklaşınca 20 sn ağır çekim) | Priz kapakları çekmeceli dolabın kilitli üst çekmecesinde; anahtar kanepe yastığının altında (öbür yastığın altı boş). Anahtarı kilide sürükle, çekmece açılır, kapakları al; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış (hemen kaza): önce öbür prizi kapatmak → çocuk kendi prizine koşar, sigorta atar, ev kararır. Gizli: oyuncak ayıyı yere indir ya da doğrudan çocuğa ver (koltukta yer değiştirmek ya da yerine geri koymak sayılmaz) → çatalı bırakıp ayıya sarılır; ya da orta çekmecedeki plastik kaşığı çocuğa ver (takas). Ters köşe (yarı doğru): sigorta kutusunu aç, ana şalteri indir → elektrik yok, ama ev kararır (Temiz ev yıldızı gider) | Zincirleme | Dokunma + sürükleme + sıra |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
 | 6 | Banyo | Babanın tıraş köpüğünü sıkacak | Köpüğü dolaba kaldır, yerine baloncuk şişesi ver | Sıralı | Birleştirme/değiştirme |
 | 7 | Bahçe | Çamurdan halıya koşacak | Hortumu aç, çocuk su oyununa dalsın; paspası kapıya koy | Sıralı, 2 adım | Çok adımlı |
-| 8 | Salon | Televizyon kumandasını akvaryuma atacak | Kumandayı al, televizyonu çizgi filme aç | Zamanlı | Dokunma + envanter |
+| 8 | Salon | Televizyon kumandasını akvaryuma atacak | Kumandayı al, televizyonu çizgi filme aç (not 2026-12-13: TV + kumanda artık Bölüm 1'in gizli çözümü; bu bölüm yeniden düşünülecek) | Zamanlı | Dokunma + envanter |
 | 9 | Çocuk odası | Kardeşin kulesini yıkacak | Yastıkları diz, sonra çocuğa kendi bloklarını ver | Sıralı, 3 adım | Bileşik |
 | 10 | Bütün ev (final) | Gizlice kurabiye kavanozuna ulaşma planı | Üç odada sırayla planı boz | Karışık | Final |
 

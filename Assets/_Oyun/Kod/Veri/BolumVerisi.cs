@@ -121,6 +121,8 @@ namespace Yaramaz
         public bool gizli;
         [Tooltip("Kaza beklemeden olur (düzeltme payı yok): ör. yanlış prizi kapatınca çocuk kendi prizine koşar (2026-12-13)")]
         public bool hemen;
+        [Tooltip("Yarı doğru çözüm (2026-12-13): çözer ama evin elektriği kesilir (şalter); ev kararır, Temiz ev yıldızı gider")]
+        public bool karartir;
     }
 
     [Serializable]

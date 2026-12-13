@@ -41,6 +41,8 @@ namespace Yaramaz
         [NonSerialized] public int kazaSayisi;
         /// Bu denemede kırılan (çözümle ilgisiz) eşya sayısı: "Temiz ev" yıldızını götürür, bölümü bitirmez.
         public int HasarSayisi { get; private set; }
+        /// Yarı doğru çözümün bedeli (şalteri indirip evi karartmak): Temiz ev yıldızı gider.
+        public bool Bedel { get; private set; }
         /// Yanlış yere konan eşyanın kazası: hemen olmaz, çocuk varınca / sayaç bitince olur (2026-12-13).
         string bekleyenKaza, bekleyenEsya;
 
@@ -60,6 +62,14 @@ namespace Yaramaz
             isikKayitli = true;
             gunesGucu = gunes != null ? gunes.intensity : 1f;
             ortamUst = RenderSettings.ambientSkyColor; ortamOrta = RenderSettings.ambientEquatorColor; ortamAlt = RenderSettings.ambientGroundColor;
+        }
+
+        /// Ev kararır (sigorta attı ya da şalter indi): güneş ve ortam ışığı kısılır; bölüm yeniden kurulunca açılır.
+        void Karart()
+        {
+            if (gunes != null) Tween.LightIntensity(gunes, 0.08f, 0.15f);
+            var k2 = 0.28f;
+            RenderSettings.ambientSkyColor = ortamUst * k2; RenderSettings.ambientEquatorColor = ortamOrta * k2; RenderSettings.ambientGroundColor = ortamAlt * k2;
         }
 
         void IsigiAc()
@@ -105,7 +115,7 @@ namespace Yaramaz
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
-            HasarSayisi = 0; bekleyenKaza = bekleyenEsya = null;
+            HasarSayisi = 0; Bedel = false; bekleyenKaza = bekleyenEsya = null;
         }
 
         static NavMeshBuildSettings? ajanAyari;
@@ -394,6 +404,7 @@ namespace Yaramaz
         void Uygula(Gecis g)
         {
             if (g.gizli) gizli = true;
+            if (g.karartir) { Bedel = true; Karart(); }
             IpucuKapat();
             AgirBitir();
             switch (g.sonuc)
@@ -420,7 +431,7 @@ namespace Yaramaz
         {
             int y = 1;
             if (!ipucuKullanildi) y++;
-            if (kazaSayisi == 0 && HasarSayisi == 0) y++; // Temiz ev: kaza yok, kırık yok
+            if (kazaSayisi == 0 && HasarSayisi == 0 && !Bedel) y++; // Temiz ev: kaza yok, kırık yok, ev karanlıkta değil
             if (gizli) y++;
             return Mathf.Clamp(y, 1, 3);
         }
@@ -472,12 +483,7 @@ namespace Yaramaz
                         var p = hedef != null ? hedef.transform.position : cocuk.transform.position + Vector3.up * 0.4f;
                         Parcacik.Sac(p, new Color(1f, 0.86f, 0.35f), 10, 0.5f);
                         Ses.Cal3B(Ses.Tur.Sigorta, p, 1f, 1f, 18f);
-                        Tween.Delay(this, 0.25f, t =>
-                        {
-                            if (t.gunes != null) Tween.LightIntensity(t.gunes, 0.08f, 0.15f);
-                            var k2 = 0.28f;
-                            RenderSettings.ambientSkyColor = t.ortamUst * k2; RenderSettings.ambientEquatorColor = t.ortamOrta * k2; RenderSettings.ambientGroundColor = t.ortamAlt * k2;
-                        });
+                        Tween.Delay(this, 0.25f, t => t.Karart());
                         break;
                     }
                 case KazaEfekti.KediKabarir:

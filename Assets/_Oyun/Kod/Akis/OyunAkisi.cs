@@ -247,8 +247,9 @@ namespace Yaramaz
             if (faturaYazisi != null)
             {
                 int h = yonetici.HasarSayisi;
-                faturaYazisi.text = h == 0 ? Dil.T("bitis.temiz", "Ev pırıl pırıl!") : Dil.F("bitis.hasar", "Kırılan eşya: {0}", h);
-                faturaYazisi.color = h == 0 ? new Color(0.30f, 0.52f, 0.36f) : new Color(0.78f, 0.25f, 0.16f);
+                faturaYazisi.text = h > 0 ? Dil.F("bitis.hasar", "Kırılan eşya: {0}", h)
+                    : yonetici.Bedel ? Dil.T("bitis.karanlik", "Ev karanlıkta kaldı!") : Dil.T("bitis.temiz", "Ev pırıl pırıl!");
+                faturaYazisi.color = h == 0 && !yonetici.Bedel ? new Color(0.30f, 0.52f, 0.36f) : new Color(0.78f, 0.25f, 0.16f);
             }
             bitisEkrani.gameObject.SetActive(true);
             Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a));

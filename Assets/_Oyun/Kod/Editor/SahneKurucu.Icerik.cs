@@ -356,12 +356,16 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.1f, 0, 2.1f) },
-                new Yerlesim { prefab = Prefab("Mobilya/DolapSaksisiz"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
+                // kapaklı dolap (2026-12-13): vazoyu içine koyup kapağı kapatmak da doğru çözüm; üstü (0,95 m) çocuğun yetiştiği yer
+                new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
-                // çözümü değiştirmeyen fizik eşyaları: kanepede iki yastık, masada kumanda
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.15f, 0.43f, 2.05f), aci = 12 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.05f, 0.43f, 2.05f), aci = -10 },
-                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(0.62f, 0.725f, -0.78f), aci = 35 },
+                // televizyon (arka duvar, kanepe ile koltuk arası); sehpa çekmecesinde pil
+                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(0.98f, 0, 2.27f) },
+                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(1.08f, 0.13f, 2.24f), aci = 80 },
+                // kanepede iki yastık; kumanda yastık2'nin altında (koltuk arasına kaçmış)
+                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(-0.05f, 0.45f, 1.95f), aci = 70 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.15f, 0.45f, 2.0f), aci = 12 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.05f, 0.5f, 1.97f), aci = -10 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.42f, 0.09f, 0.3f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.25f, 0.09f, -1.35f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };
@@ -384,8 +388,18 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "yuksek", sonuc = Sonuc.Basari },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "alcak", sonuc = Sonuc.Kaza, kaza = "alcak" },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "alcak", hemen = true },
+                        // ikinci doğru çözüm: vazo kapaklı dolabın içinde, kapak kapalı (çocuk kilidi)
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "dolapKapali", sonuc = Sonuc.Basari },
+                        // gizli: minder altındaki kumandaya sehpa çekmecesindeki pili tak, kumandaya dokun → TV açılır, çocuk çizgi filme koşar
+                        new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "cizgifilm", gizli = true },
                     },
                     ipucuEsya = "vazo", ipucuYer = "raf",
+                },
+                new Durum
+                {
+                    // çizgi film: çocuk TV'nin önüne koşar, oturur; vazo unutuldu
+                    kimlik = "cizgifilm", niyetSimge = Sprite_("Simgeler/kalp"), niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "tv", yaklasma = 1.0f, kosar = true,
+                    varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]

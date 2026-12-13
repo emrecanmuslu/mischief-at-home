@@ -69,7 +69,7 @@ namespace Yaramaz
 
         void Awake()
         {
-            ilkKonum = transform.position;
+            ilkKonum = transform.position; ilkEbeveyn = transform.parent;
             if (kamera == null) kamera = Camera.main;
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -115,6 +115,7 @@ namespace Yaramaz
         public void Basla(Vector2 ekran)
         {
             havaTw.Stop();
+            if (transform.parent != ilkEbeveyn) { transform.SetParent(ilkEbeveyn, true); rb.position = transform.position; rb.interpolation = RigidbodyInterpolation.Interpolate; } // çekmeceden çıkar
             Vurgu(false); oturma.Stop();
             tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
@@ -268,7 +269,26 @@ namespace Yaramaz
         }
 
         /// Bölüm başındaki yeri (bu kadar yakına geri bırakılırsa hamle sayılmaz).
-        Vector3 ilkKonum; const float YerindePayi = 0.3f;
+        Vector3 ilkKonum; const float YerindePayi = 0.3f; Transform ilkEbeveyn;
+
+        public bool kirikMi => kirik;
+
+        /// Kapanan çekmece/dolap içinde: alınamaz, fizik durur; çekmecedeyse onunla birlikte kayar.
+        public void Sakla(Transform ebeveyn)
+        {
+            if (tutuluyor) return;
+            oturma.Stop(); havaTw.Stop(); yerlesmeBekle = false;
+            kilitli = true; rb.isKinematic = true;
+            // ebeveynle (çekmece) kayarken gövde ara değerlemesi eşyayı eski yerinde tutmasın
+            if (ebeveyn != null) { rb.interpolation = RigidbodyInterpolation.None; transform.SetParent(ebeveyn, true); }
+        }
+
+        /// Çekmece/dolap açıldı: eşya alınabilir (çekmecede yerinde, kinematik durur; tutulunca çıkar).
+        public void Cikar()
+        {
+            kilitli = false;
+            if (transform.parent == ilkEbeveyn && (bulundugu == null || !bulundugu.kalici)) rb.isKinematic = false;
+        }
 
         void Oturt(Yuva y, Vector3 oturmaNoktasi, bool yayinla = true)
         {

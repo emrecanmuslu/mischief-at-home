@@ -19,6 +19,7 @@ namespace Yaramaz.Editor
             PrizKur(); PrizKapagiKur(); KapakKutusuKur(); CatalKur(); AyiKur();
             YastikEsyaKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
+            KesifPrefablariKur();
             foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
             {
                 var k = new GameObject(ad).transform;
@@ -185,6 +186,10 @@ namespace Yaramaz.Editor
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.02f, 0); tut.radius = 0.12f;
             Govde(k, 0.12f);
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "kumanda"; s.yaricap = 0.06f; s.boy = 0.03f; s.izBoyu = 0.2f; s.kaldirma = 0.05f; s.parcaRengi = govde;
+            // pil kapağı (arka uçta, açık): pil buraya bırakılınca içine girer; pilsiz kumanda çalışmaz (birleştirme, 2026-12-13)
+            Kutu(k, "PilKapagi", new Vector3(0.036f, 0.004f, 0.05f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.12f, 0.12f, 0.14f), new Vector3(0, 0.0225f, 0.05f), false);
+            var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.025f, 0.05f)); py.kimlik = "kumandaPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" };
+            k.gameObject.AddComponent<Kumanda>().pilYuva = py;
             Buyut(k, 1.25f, 0.15f); // 21 cm (büyük tuşlu kumanda)
             Kaydet(k, "Esya/Kumanda");
         }
@@ -329,6 +334,8 @@ namespace Yaramaz.Editor
             var kc = kapali.gameObject.AddComponent<BoxCollider>(); kc.size = new Vector3(0.52f, 0.04f, 0.34f);
             var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "oyuncakKutusu"; d.tekSefer = true; d.icindekiler = new[] { "fare" };
             d.kapaliGorunum = kapali.gameObject; d.acikGorunum = acikM.gameObject;
+            // oyuncak sandığı kilitli (2026-12-13): anahtar yatağın yastığının altında; ön yüzde pirinç kilit
+            KilitTak(k.gameObject, k, new Vector3(0, 0.24f, -0.162f), "sandikKilit");
             Kaydet(k, "Oyuncak/OyuncakKutusu");
         }
 
@@ -348,9 +355,11 @@ namespace Yaramaz.Editor
         }
 
         // ---------------- Bölüm 2: priz ----------------
-        /// Bölüm 2 (Salon): çocuk elinde çatalla prize gidiyor. Dolabın üstündeki kutuya dokun, kapağı prize tak.
+        /// Bölüm 2 (Salon): çocuk elinde çatalla prize gidiyor. Priz kapakları çekmeceli dolabın kilitli üst çekmecesinde;
+        /// anahtar kanepe yastığının altında (keşif katmanı, 2026-12-13): yastığı kaldır, anahtarı kilide sürükle, çekmece açılır, kapağı prize tak.
         /// Zincir: ilk priz kapanınca çocuk öbür prize yönelir. Yanlış: önce öbür prizi kapatmak (çocuk açık olana gider → sigorta atar).
-        /// Gizli: oyuncak ayıyı yere indirmek (çocuk çatalı bırakıp ayıya sarılır).
+        /// Gizli: oyuncak ayıyı yere indirmek ya da orta çekmecedeki plastik kaşığı çocuğa vermek (takas).
+        /// Ters köşe (yarı doğru): sigorta kutusunu aç, ana şalteri indir → prizler tehlikesiz ama ev kararır (Temiz ev yıldızı gider).
         static void Bolum02(BolumVerisi b)
         {
             var priz = Sprite_("Simgeler/priz");
@@ -368,15 +377,21 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.8f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.17f, 0, 2.1f) },
-                new Yerlesim { prefab = Prefab("Mobilya/DolapSaksisiz"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
+                // çekmeceli dolap (2026-12-13, keşif): üst çekmece kilitli (priz kapakları), ortada plastik kaşık, alt boş
+                new Yerlesim { prefab = Prefab("Mobilya/CekmeceliDolap"), konum = new Vector3(2.27f, 0, -1.3f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.27f, 0.6f, -1.2f) },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.27f, 0.6f, -1.4f) },
+                new Yerlesim { prefab = Prefab("Esya/Kasik"), konum = new Vector3(2.27f, 0.36f, -1.3f), aci = 70 },
+                // sigorta kutusu dolabın üstünde, duvarda (1,55 m: çocuk yetişemez)
+                new Yerlesim { prefab = Prefab("Esya/SigortaKutusu"), konum = new Vector3(2.44f, 1.55f, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
+                // kanepe yastıkları: anahtar yastık1'in altında, yastık2'nin altı boş
+                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(-1.3f, 0.45f, 1.95f), aci = 30 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.3f, 0.5f, 1.97f), aci = 12 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.3f, 0.45f, 2.0f), aci = -10 },
                 // prizler yalnız kameranın gördüğü duvarlarda (sağ ve arka; kural 2026-12-13): sağda rafın altı, arkada kanepe ile koltuk arası (kanepe sola alındı: priz kameradan görünsün)
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizA", konum = new Vector3(2.49f, 0.3f, 0.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.95f, 0.3f, 2.49f), aci = 0 },
-                // kutu dolabın üstünde, saksının yerinde (dolap üstü y 0,5)
-                new Yerlesim { prefab = Prefab("Esya/KapakKutusu"), konum = new Vector3(2.24f, 0.5f, -1.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.19f, 0.56f, -1.6f), aci = 0, kilitli = true },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.29f, 0.56f, -1.6f), aci = 0, kilitli = true },
                 new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.78f, 0.45f, 1.5f), aci = 47 }, // yüzü kameraya: uzaktan ayı olduğu seçilsin
             };
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
@@ -385,6 +400,10 @@ namespace Yaramaz.Editor
             // gizli: ayıyı çocuğun yoluna, yere indir ya da doğrudan çocuğa ver → çatalı bırakıp ayıya sarılır.
             // Ayıyı alıp yerine (ya da başka bir koltuğa) koymak çocuğun dikkatini çekmez (kullanıcı 2026-12-13)
             Gecis Ayi(string yer) => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = yer, sonuc = Sonuc.Basari, gizli = true };
+            // gizli takas: çekmecedeki plastik kaşığı çocuğa ver → çatalı bırakır, kaşıkla oynar (kaşık prize girmez)
+            var kasik = new Gecis { olay = OlayTuru.Konuldu, esya = "kasik", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true };
+            // ters köşe (yarı doğru): sigorta kutusunda ana şalteri indir → prizlerde elektrik yok; ama ev kararır, Temiz ev yıldızı gider
+            var salter = new Gecis { olay = OlayTuru.Dokunuldu, esya = "salter", yer = "kapali", sonuc = Sonuc.Basari, karartir = true };
             b.durumlar = new[]
             {
                 new Durum
@@ -396,15 +415,15 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.SonrakiDurum, sonraki = "prizB" },
                         // yanlış sıra: öbür priz kapanınca çocuk "benimki de kapanacak!" diye kendi prizine koşar — hemen kaza
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Kaza, kaza = "sigortaHizli", hemen = true },
-                        Ayi("yer"), Ayi("cocuk"),
+                        Ayi("yer"), Ayi("cocuk"), kasik, salter,
                     },
-                    ipucuEsya = "kapakKutusu", ipucuYer = "prizA",
+                    ipucuEsya = "anahtar", ipucuYer = "kilit",
                 },
                 new Durum
                 {
                     kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
-                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk") },
+                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk"), kasik, salter },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
                 },
             };
@@ -442,7 +461,9 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(0.22f, 0, 1.7f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(1.05f, 1.5f, 1.97f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Yastik"), konum = new Vector3(1.4f, 0.55f, 1.55f) },
+                // yatağın yastığı kaldırılabilir; altında oyuncak sandığının anahtarı (2026-12-13)
+                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(1.4f, 0.56f, 1.55f), aci = 60 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yatakYastigi", konum = new Vector3(1.4f, 0.62f, 1.58f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/OyuncakKutusu"), konum = new Vector3(-1.55f, 0, 1.55f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Fare"), konum = new Vector3(-1.55f, 0.04f, 1.55f), aci = 35, kilitli = true },
                 new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.66f) },

@@ -19,12 +19,23 @@ namespace Yaramaz
         public float cikisMesafe = 0.16f;
         [Tooltip("Düşen eşyalar arası yan aralık (metre)")]
         public float cikisAraligi = 0.12f;
-        Vector3 olcek; Tween vurguTw;
+        Vector3 olcek; Tween vurguTw; Kilit kilit;
 
-        void Awake() { olcek = transform.localScale; Gorunum(); }
+        void Awake()
+        {
+            olcek = transform.localScale; Gorunum();
+            kilit = GetComponent<Kilit>();
+            if (kilit != null) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
+        }
 
         public void Dokun()
         {
+            if (kilit != null && kilit.kapali && !acik)
+            {
+                kilit.Takirda(kapaliGorunum != null ? kapaliGorunum.transform : transform);
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "kilitli");
+                return;
+            }
             if (tekSefer && acik) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
             acik = !acik; Gorunum();
             if (acik && icindekiler != null) Bosalt();
