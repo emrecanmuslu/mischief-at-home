@@ -83,6 +83,16 @@ namespace Yaramaz
             Uygula();
         }
 
+        /// Odak açısına (merkez) döner: ani ise hemen, değilse motor gecikmesiyle yumuşakça çevrilir.
+        /// Ana ekrandaki gezinmeden bölüme geçerken kullanılır (kamera gezindiği yerde kalmasın).
+        public void MerkezeDon(bool ani = false)
+        {
+            yaw = merkezYaw; pitch = merkezPitch; hizYaw = hizPitch = 0; gezinZaman = 0; tutuluyor = false;
+            if (!ani) return;
+            gYaw = yaw; gPitch = pitch; gHizYaw = gHizPitch = 0; gYatma = 0;
+            Uygula();
+        }
+
         static float Orta(Vector2 a) => (a.x + a.y) / 2f;
         static float Direnc(float sapma, float aralik, float yon)
         {

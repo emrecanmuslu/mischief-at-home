@@ -142,7 +142,8 @@ namespace Yaramaz
             var v = Veri; if (v == null) return;
             Dokunma.Kilitli = true;
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; }
+            // ana ekranda gezinen kamera bölümün odağına (çocuk + hedef) yumuşakça döner
+            if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (yeniDeneme) yonetici.kazaSayisi = 0;
             bolumYazisi.text = Dil.F("oyun.bolum", "Bölüm {0}", bolumNo + 1);
