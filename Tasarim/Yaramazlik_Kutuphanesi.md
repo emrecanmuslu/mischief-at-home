@@ -91,7 +91,21 @@ Oda yalnız "eşyayı doğru yere taşı" değildir; oyuncu arar, kurcalar, bulu
 
 **Kurallar:** aranan her yerde bir şey çıkmaz (boş çekmece de olur; boşluk da bilgi). Bulunan eşya ancak kullanılacak yerde işe yarar; yanlış kullanım komik sonuç verebilir. Kod/ipucu açılış görüntüsünde ya da tek çevirmeyle bulunabilir olmalı. Dil bağımsız ipuçları (sayı, renk, simge) tercih edilir: oyun 11 dilde.
 
-**Bekleyen öneriler (kullanıcıya sunuldu 2026-12-13):** bkz. sohbet; seçilenler bölüm tablosuna (GDD 8) işlenir.
+**Mantık çerçevesi (kullanıcı uyarısı 2026-12-13):** bulmaca gerçek bir evde akla yatmalı. Bir şey neden kilitli, neden saklı, neden oradaki? Cevabı yoksa konmaz. Kilit ve kod ancak gerçekten kilitlenen şeylerde olur: ilaç dolabı, çakmak/kibrit çekmecesi, temizlik malzemesi dolabı, bebek güvenlik kapısı, sigorta kutusu kapağı, anne-babanın çekmecesi. Kedi maması kilitli dolapta durmaz. Örnekler yalnız ilhamdır; her bölüme kilit/kod eklenmez. Her bölüm 1–2 arama/bulmaca adımı taşır, çeşit bölümden bölüme değişir.
+
+**Fikir havuzu (genişletilecek):**
+- *Saklanma yerleri (gerçek evde eşyalar nereye kaybolur):* koltuk minderinin arası (kumanda, bozuk para, oyuncak), yastık altı (anahtar, telefon), yatak altı (çorap, top), halı köşesi altı, kitap arası (not, fotoğraf), çekmecelerin dibi, ayakkabı içi, cep (ceket askıda), çiçek saksısının arkası, buzdolabının üstü (anne-babanın sakladığı şeker!), kavanoz içi, oyuncak sandığının dibi.
+- *Kilitli/korunan şeyler (mantıklı):* ilaç dolabı (kod: reçetedeki saat), çakmak çekmecesi (çocuk kilidi: iki tuşa aynı anda basılır), sigorta kutusu (kapak mandalı), bebek kapısı (sürgü), bisküvi kavanozu (vida kapak), anne-babanın günlüğü (küçük asma kilit, anahtar ayakkabı kutusunda), oyuncak sandığı (anahtar ufak, oyuncak gibi).
+- *Kod kaynakları (dil bağımsız):* takvimde daire içine alınmış gün, buzdolabı mıknatıs harf/rakamları, saat (akrep/yelkovan → 4 rakam), çocuğun boy çizgisi duvarda (rakamlar), aile fotoğrafındaki kişi sayısı, renkli bloklar (renk sırası), müzik kutusu notası.
+- *Birleştirme:* pil + kumanda/oyuncak, ampul + lamba, ip + uçurtma, hortum + musluk, mıknatıs + ip (koltuk altından anahtar çekmek), sandalye + raf (yetişmek için; ama çocuk da kullanabilir!).
+- *Mekanizmalar:* çekmece (kayar), kapak (menteşe), perde (çekilir), panjur (ışık), şalter, musluk (aç/kapa), müzik kutusu kurma, saat ayarı (çocuğun yatma saati!), kapı zili, telefon (anneyi ara), radyo (müzik → çocuk dans eder), ışık düğmesi (karanlık → çocuk korkup kaçar ya da el feneri arar).
+- *Ters köşe (Brain Test) kalıpları:* sorunun kaynağını kapat (şalter, musluk), çocuğun hedefini değiştir yerine hedefin kendisini değiştir (vazoyu plastik bardakla takas), çocuğun korktuğu bir şeyi kullan (süpürge sesi, karanlık), çocuğun sevdiği bir şeyi kullan (çizgi film, şeker, hayvan), zamanı kullan (saati yatma saatine çevir → çocuk esneyip yatağa gider), sesi kullan (anne sesi kaydı, zil).
+- *Sonuç çeşitleri:* doğru, yanlış (komik kaza), gizli (3. yıldız), yarı doğru (çözer ama bedeli olur: ev kararır → Temiz ev yıldızı gider).
+
+**Seçilenler (kullanıcı onayı 2026-12-13):**
+- Priz (B3): çekmeceler + minderler (arama), sigorta kutusu paneli (şalter = ters köşe çözüm, ev kararır), kaşıkla takas (çocuğa ver), kilitli çekmece + anahtar minder altında.
+- Vazo (B1): TV kumandası (minder altında; pil çekmecede → birleştir; TV açılınca çocuk çizgi filme koşar, gizli), kapaklı dolap (vazoyu içine koy, kapağı kapat = ikinci doğru çözüm).
+- Kedi (B2): oyuncak sandığı kilitli, anahtar yastık altında.
 
 ## 5. Testten öğrenilenler (her bölümden sonra eklenir)
 
