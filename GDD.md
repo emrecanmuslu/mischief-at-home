@@ -63,7 +63,9 @@
 
 - Bazı durumlarda çocuk hedefe koşar; hedefe yaklaşınca (≈1,1–1,5 m) **zaman yavaşlar**, ekran solar ve kenarları kararır, balonda **5'ten geri sayım** başlar. Sayım gerçek saniyeyle akar; zaman ölçeği, çocuk tam sayım bitince varacak biçimde hesaplanır.
 - Oyuncu bu sürede eşyayı tutup taşıyabilir (tutulan eşya ağır çekimden etkilenmez, parmağı izler).
-- **Eşya bırakılınca** zaman bir an normale döner, çocuk durur ve sonucun gelmesi beklenir (~1,8 sn). Bir sonuç yoksa ağır çekim kaldığı yerden sürer.
+- **Kamera** ağır çekimden etkilenmez, normal hızda döner (kullanıcı kararı 2026-12-13).
+- **Eşya bırakılınca** (2026-12-13 düzeltme): sayım **hiç durmaz**. Bırakılan eşya bu durumla ilgisizse hiçbir şey değişmez, çocuk onu izlemez. İlgiliyse (hedefin kendisi ya da bir geçişin eşyası) eşya doğal hızla yerine otursun diye zaman en çok ~1,2 sn normale döner; çocuk bu arada ağır çekimde koşmayı sürdürür. Sonuç yoksa ağır çekim sürer; hedef yer değiştirdiyse çocuk ona yönelir.
+- Çocuk ağır çekimde **iki elini hedefe uzatarak** koşar (Mixamo "Reaching Out" pozu, yalnız kollara maskeli katman). Varış animasyonu (şu an olduğu yerde zıplama) sonra değişecek.
 - **Sayım biterse** ağır çekim birden kalkar, çocuk hedefe dalar: kaza (vazo kırılır, kedi kuyruğu çekilir).
 - Sesler ağır çekimde pesleşir; giriş için alçalan ses, her rakamda tık.
 
