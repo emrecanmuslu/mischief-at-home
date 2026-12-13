@@ -90,7 +90,44 @@ namespace Yaramaz.Editor
             var grupYildiz = new TMP_Text[gruplar.Length]; var grupIlk = new int[gruplar.Length]; var grupAdet = new int[gruplar.Length];
             var grupBaslik = new TMP_Text[gruplar.Length]; var grupAd = new TMP_Text[gruplar.Length];
 
-            float y = -70f; int sira = 0;
+            // tur5 · A2 "Yamalı zemin + yol başı madalyonu" (kullanıcı seçimi 2026-12-14): oda adı yazılmaz (oda bir daha
+            // gelmeyecekmiş gibi görünüyordu); her grup ayrı desenli kumaş yaması, yolu grubun yıldızını gösteren keçe madalyondan
+            // başlar; yol kenarında düğme, yumak, makara, küçük yama süsleri.
+            RectTransform Katman(string ad) { var k = Bos2(ad, icerik); k.anchorMin = Vector2.zero; k.anchorMax = Vector2.one; k.offsetMin = k.offsetMax = Vector2.zero; return k; }
+            var zemin = Katman("Zemin"); var susK = Katman("Susler"); var yolK = Katman("Yol");
+            string[] desenler = { "Yama_Ekose", "Yama_Puantiye", "Yama_Cizgi" };
+            Color[] zeminRenk = { new(0.90f, 0.77f, 0.66f), new(0.80f, 0.86f, 0.82f), new(0.81f, 0.77f, 0.82f) };
+            foreach (var dn in desenler) SpriteAyarla(dn, 0, true, true);
+            SpriteAyarla("Yama_Kare", 0, true, true);
+            Color[] susRenk = { ay.kiremit, ay.camgobegi, ay.hardal, ay.mor, ay.turuncu };
+            int susSira = 0;
+            void Sus(Vector2 yer, float aci, bool soluk)
+            {
+                int tur = susSira++ % 4; var renk = susRenk[susSira % susRenk.Length]; if (soluk) renk.a = 0.6f;
+                if (tur == 0) // küçük desenli yama
+                {
+                    var y = Kece(susK, "Yama", renk, new Vector2(120, 100), UstOrta, yer, 22); y.localEulerAngles = new Vector3(0, 0, aci);
+                    var di = Bos2("Desen", y); Yerlestir(di, Orta, Vector2.zero, new Vector2(100, 80));
+                    var im = di.gameObject.AddComponent<Image>(); im.sprite = Sprite_(desenler[susSira % 3] == "Yama_Cizgi" ? "Yama_Kare" : desenler[susSira % 3]); im.type = Image.Type.Tiled; im.pixelsPerUnitMultiplier = 2.2f; im.raycastTarget = false;
+                }
+                else if (tur == 1) // dört delikli düğme
+                {
+                    var b = Kece(susK, "Dugme", renk, new Vector2(76, 76), UstOrta, yer, 38); var bk = b.GetComponent<Kece>(); bk.dikis = false; bk.golgeKayma = 4; bk.Kur();
+                    foreach (var o in new[] { new Vector2(-11, 11), new Vector2(11, 11), new Vector2(-11, -11), new Vector2(11, -11) })
+                    { var dl = Kece(b, "Delik", new Color(0.29f, 0.2f, 0.15f, 0.55f), new Vector2(13, 13), Orta, o, 6.5f); var dk2 = dl.GetComponent<Kece>(); dk2.dikis = false; dk2.golge = false; dk2.Kur(); }
+                }
+                else if (tur == 2) { var ym = Simge(susK, "Yumak", "yumak", 96, yer, renk); ym.rectTransform.anchorMin = ym.rectTransform.anchorMax = UstOrta; ym.rectTransform.anchoredPosition = yer; ym.rectTransform.localEulerAngles = new Vector3(0, 0, aci); }
+                else // iplik makarası
+                {
+                    var m = Bos2("Makara", susK); Yerlestir(m, UstOrta, yer, new Vector2(80, 100)); m.localEulerAngles = new Vector3(0, 0, aci);
+                    var tahta = new Color(0.72f, 0.55f, 0.38f, soluk ? 0.6f : 1f);
+                    foreach (float yy in new[] { 40f, -40f }) { var u = Kece(m, "Uc", tahta, new Vector2(78, 18), Orta, new Vector2(0, yy), 9); var uk = u.GetComponent<Kece>(); uk.dikis = false; uk.Kur(); }
+                    var ip = Kece(m, "Iplik", renk, new Vector2(56, 66), Orta, Vector2.zero, 10); ip.SetSiblingIndex(0);
+                }
+                foreach (var g2 in susK.GetComponentsInChildren<Graphic>()) g2.raycastTarget = false;
+            }
+
+            float y = -60f; int sira = 0;
             for (int g = 0; g < gruplar.Length; g++)
             {
                 var gr = gruplar[g];
@@ -98,39 +135,43 @@ namespace Yaramaz.Editor
                 bool yakinda = adet == 0;
                 grupIlk[g] = sira; grupAdet[g] = adet;
                 var renk = yakinda ? new Color(0.70f, 0.64f, 0.58f) : gr.renk;
-                // bölüm başlığı: ad ve kazanılan yıldız
-                var b = Kece(icerik, "Bolum" + (g + 1), renk, new Vector2(920, BaslikBoy), UstOrta, new Vector2(0, y - BaslikBoy / 2f), 64);
-                grupBaslik[g] = Yazi(b, "Baslik", null, "Bölüm " + (g + 1), 64, beyaz, true, new Vector2(-150, 32), new Vector2(560, 80));
-                grupBaslik[g].alignment = TextAlignmentOptions.Left;
-                grupAd[g] = Yazi(b, "Ad", null, gr.ad.turkce, 40, new Color(1, 1, 1, 0.92f), false, new Vector2(-150, -40), new Vector2(560, 60));
-                grupAd[g].alignment = TextAlignmentOptions.Left;
+                float grupUst = y;
+                // yol başı madalyonu: grubun yıldızı (yakında: kilit)
+                const float MadCap = 230f;
+                var madY = y - 40f - MadCap / 2f;
+                var mad = Kece(icerik, "Madalyon" + (g + 1), renk, new Vector2(MadCap, MadCap), UstOrta, new Vector2(0, madY), MadCap / 2f);
+                for (int t = 0; t < 2; t++)
+                {
+                    var kurdele = Kece(mad, "Kurdele" + t, renk * new Color(0.8f, 0.8f, 0.8f, 1f), new Vector2(54, 120), Orta, new Vector2(t == 0 ? -42 : 42, -118), 10);
+                    kurdele.localEulerAngles = new Vector3(0, 0, t == 0 ? -12f : 12f); kurdele.SetAsFirstSibling();
+                    var kk2 = kurdele.GetComponent<Kece>(); kk2.dikis = false; kk2.Kur();
+                }
+                var madIc = Kece(mad, "Ic", ay.krem, new Vector2(172, 172), Orta, Vector2.zero, 86); var mik = madIc.GetComponent<Kece>(); mik.golge = false; mik.Kur();
                 if (!yakinda)
                 {
-                    var rozet = Kece(b, "Yildiz", ay.krem, new Vector2(230, 96), Orta, new Vector2(300, 0), 48);
-                    var rk = rozet.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 6; rk.Kur();
-                    Simge(rozet, "Simge", "yildiz", 56, new Vector2(-64, 2), ay.yildizSari);
-                    grupYildiz[g] = Yazi(rozet, "Sayi", null, "0/15", 46, ay.yaziKahve, true, new Vector2(30, 0), new Vector2(140, 70));
+                    Simge(madIc, "Yildiz", "yildiz", 76, new Vector2(0, 36), ay.yildizSari);
+                    grupYildiz[g] = Yazi(madIc, "Sayi", null, "0/15", 50, ay.yaziKahve, true, new Vector2(0, -28), new Vector2(160, 64)); grupYildiz[g].fontSizeMin = 30;
                 }
                 else
                 {
-                    Simge(b, "Kilit", "kilit", 84, new Vector2(330, 0), new Color(1, 1, 1, 0.8f));
-                    grupAd[g].text = "Yakında…";
+                    Simge(madIc, "Kilit", "kilit", 58, new Vector2(0, 30), new Color(0.54f, 0.47f, 0.40f));
+                    grupAd[g] = Yazi(madIc, "Ad", "harita.yakinda", "Yakında…", 36, ay.yaziKahve, true, new Vector2(0, -30), new Vector2(160, 56)); grupAd[g].fontSizeMin = 22;
+                    mad.GetComponent<Kece>().RenkAyarla(new Color(renk.r, renk.g, renk.b, 0.85f));
                 }
-                y -= BaslikBoy + 120f;
+                Sus(new Vector2(-170, madY + 20), -12f, yakinda); Sus(new Vector2(175, madY - 10), 10f, yakinda);
+                y = madY - MadCap / 2f - 150f;
 
-                // seviyeler: zikzak yol
-                Vector2 onceki = default;
+                // seviyeler: zikzak yol (madalyondan başlar)
+                Vector2 onceki = new Vector2(0, madY);
                 for (int k = 0; k < adet; k++, sira++)
                 {
-                    var p = new Vector2(Mathf.Sin(k * 1.15f) * 250f, y - DugumCap / 2f);
-                    if (k > 0)
-                        for (int t = 1; t <= 4; t++)
-                        {
-                            var nok = Vector2.Lerp(onceki, p, t / 5f);
-                            var dot = Kece(icerik, "Nokta", new Color(0.55f, 0.38f, 0.27f, 0.6f), new Vector2(28, 28), UstOrta, nok, 14);
-                            var dk = dot.GetComponent<Kece>(); dk.dikis = false; dk.golge = false; dk.Kur();
-                            dot.SetAsFirstSibling();
-                        }
+                    var p = new Vector2(Mathf.Sin(k * 1.15f + 0.6f) * 250f, y - DugumCap / 2f);
+                    for (int t = 1; t <= 4; t++)
+                    {
+                        var nok = Vector2.Lerp(onceki, p, t / 5f);
+                        var dot = Kece(yolK, "Nokta", new Color(0.55f, 0.38f, 0.27f, 0.6f), new Vector2(28, 28), UstOrta, nok, 14);
+                        var dk = dot.GetComponent<Kece>(); dk.dikis = false; dk.golge = false; dk.Kur();
+                    }
                     onceki = p;
                     var d = Kece(icerik, "Seviye" + (sira + 1), renk, new Vector2(DugumCap, DugumCap), UstOrta, p, DugumCap / 2f);
                     numaralar[sira] = Yazi(d, "No", null, (sira + 1).ToString(), 92, beyaz, true, new Vector2(0, 6), new Vector2(150, 120));
@@ -141,9 +182,21 @@ namespace Yaramaz.Editor
                         yildizlar[sira * 3 + s] = ys;
                     }
                     dugmeler[sira] = DugmeYap(d, false);
+                    // süs: düğümün karşı yanında
+                    Sus(new Vector2(p.x > 0 ? -360f : 360f, p.y + (k % 2 == 0 ? 20f : -30f)), (k % 3 - 1) * 14f, false);
                     y -= SatirAra;
                 }
-                y -= adet > 0 ? 40f : 0f;
+                if (yakinda) y -= 120f;
+                y -= 60f;
+                // grubun yaması: grubun üstünden altına tam genişlik desenli kumaş (yanları ekran dışında; üst/alt dikiş görünür)
+                float yUst = grupUst + 20f, yAlt = y + 30f;
+                var yama = Kece(zemin, "Yama" + (g + 1), zeminRenk[g % 3], new Vector2(1300, yUst - yAlt), UstOrta, new Vector2(0, (yUst + yAlt) / 2f), 60);
+                DikisRengi(yama, new Color(1f, 0.97f, 0.9f, 0.9f));
+                var desen = Bos2("Desen", yama); desen.anchorMin = Vector2.zero; desen.anchorMax = Vector2.one; desen.offsetMin = new Vector2(10, 10); desen.offsetMax = new Vector2(-10, -10);
+                desen.SetSiblingIndex(2);
+                var di2 = desen.gameObject.AddComponent<Image>(); di2.sprite = Sprite_(desenler[g % 3]); di2.type = Image.Type.Tiled; di2.raycastTarget = false;
+                di2.color = new Color(1, 1, 1, yakinda ? 0.5f : 0.72f); di2.pixelsPerUnitMultiplier = 1.4f;
+                foreach (var gg in yama.GetComponentsInChildren<Graphic>()) gg.raycastTarget = false;
             }
             icerik.sizeDelta = new Vector2(0, -y + 120f);
 

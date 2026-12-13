@@ -135,7 +135,7 @@ namespace Yaramaz.Editor
             logo.GetComponent<Kece>().dikis = true; DikisRengi(logo, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             Yazi(logo, "Ad", null, "Mischief", 124, new Color(0.42f, 0.29f, 0.23f), true, new Vector2(0, 28), new Vector2(740, 130));
             Yazi(logo, "Alt", null, "at Home", 66, ay.turuncu, true, new Vector2(0, -66), new Vector2(600, 76));
-            PencereKur(anaEkran);
+            var (pencereResim, pencereKam) = PencereKur(anaEkran);
             var oyna = Kece(anaEkran, "OynaDugmesi", ay.turuncu, new Vector2(760, 230), AltOrta, new Vector2(0, 430), 115);
             Yazi(oyna, "Yazi", "ana.oyna", "OYNA", 110, beyaz, true, new Vector2(0, 22), new Vector2(600, 120));
             var oynaAlt = Yazi(oyna, "Alt", null, "Seviye 1", 48, new Color(1, 1, 1, 0.92f), false, new Vector2(0, -60), new Vector2(500, 60));
@@ -226,6 +226,7 @@ namespace Yaramaz.Editor
             yon.evKamerasi = evKam; yon.gunes = isik; yon.agirCekimEfekti = AgirCekimEfektiKur();
             var akis = sistem.AddComponent<OyunAkisi>();
             akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur(); yon.kameraFiltresi = akis.kameraFiltresi;
+            akis.pencereResim = pencereResim; akis.pencereKamYazi = pencereKam;
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
             akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
@@ -422,7 +423,7 @@ namespace Yaramaz.Editor
 
         /// Ana menü penceresi: krem keçe çerçeve içinde uygulama ikonundaki oda resmi (ortası, çerçevesi kırpılmış), dikiş,
         /// sol altta "SALON · KAM 1" kamera rozeti (yanıp sönen kayıt noktası KameraFiltresi'ndeki gibi değil, sabit).
-        static void PencereKur(RectTransform anaEkran)
+        static (RawImage, TMP_Text) PencereKur(RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek;
             // logo ile OYNA arasını doldurur (uzun ekranlarda boşluk kalmasın): üstten 420, alttan 590 piksel pay
@@ -432,8 +433,7 @@ namespace Yaramaz.Editor
             DikisRengi(cer, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var r = Bos2("Resim", cer); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(40, 40); r.offsetMax = new Vector2(-40, -40);
             var ri = r.gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
-            ri.texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Kok + "/Arayuz/Ikon/Ikon_1024.png");
-            var kr = r.gameObject.AddComponent<KapsaResim>(); kr.odak = new Vector2(0.5f, 0.52f); kr.yakin = 1.22f; // keçe çerçeve kırpılır
+            ri.color = new Color(0.36f, 0.27f, 0.21f); // canlı oda dokusu gelene kadar koyu (OyunAkisi.PencereCanli)
             var ic = Kece(cer, "IcDikis", new Color(1, 1, 1, 0f), new Vector2(856, 656), Orta, Vector2.zero, 40);
             ic.anchorMin = Vector2.zero; ic.anchorMax = Vector2.one; ic.offsetMin = new Vector2(52, 52); ic.offsetMax = new Vector2(-52, -52);
             var ick = ic.GetComponent<Kece>(); ick.golge = false; ick.Kur(); DikisRengi(ic, new Color(1, 1, 1, 0.75f));
@@ -442,7 +442,8 @@ namespace Yaramaz.Editor
             var rk = roz.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 4; rk.Kur();
             var nokta = Kece(roz, "Kayit", ay.kiremit, new Vector2(24, 24), Orta, new Vector2(-132, 0), 12);
             var nk = nokta.GetComponent<Kece>(); nk.dikis = false; nk.golge = false; nk.Kur();
-            Yazi(roz, "Yazi", "ana.kamera", "SALON · KAM 1", 36, Color.white, true, new Vector2(16, 2), new Vector2(260, 60)).fontSizeMin = 22;
+            var kamYazi = Yazi(roz, "Yazi", null, "SALON · KAM 1", 36, Color.white, true, new Vector2(16, 2), new Vector2(260, 60)); kamYazi.fontSizeMin = 22;
+            return (ri, kamYazi);
         }
 
         static Image Simge(Transform ust, string ad, string dosya, float boy, Vector2 yer, Color renk)

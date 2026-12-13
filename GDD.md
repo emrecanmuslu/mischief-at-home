@@ -305,7 +305,8 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 - **Ana menü — "Pano ve pencere":** üstte keçe logo panosu, altında uygulama ikonundaki odaya açılan dikişli pencere (logo ile OYNA arasını doldurur, resim kırpılarak kaplar; "SALON · KAM 1" rozeti), altta nabız atan OYNA, yuvarlak Bölümler ve Ayarlar.
 - **Mola:** ortada keçe pano, içerik alt çekmece düzeninde: büyük DEVAM; Baştan, Harita, Ayarlar kare düğmeleri; Ses ve Müzik için yazılı açma-kapama anahtarı.
 - **Çocuğa verme — "Ver!" rozeti:** eşya çocuğun üstüne gelince başının yanında konuşma balonu biçiminde turuncu keçe rozet açılır (sallanan açık el + "Ver!"); bırakınca "Aldı!" olur, yıldız saçılır.
-- **Seviye haritası:** "Dikişli patika" seçildi; oda adları kalkacak, grup yıldızları üstte; çevresi çeşitlendirilecek (türevler `tur5/`, seçim bekliyor).
+- **Seviye haritası — tur5 · A2 "Yamalı zemin + yol başı madalyonu":** oda adı yazılmaz; her grup ayrı desenli kumaş yaması (ekose, puantiye, çizgili; dikişli kenar), yolu grubun yıldızını gösteren keçe madalyondan başlar (yakında: kilit); yol kenarında düğme, yumak, makara, küçük yama süsleri. Yol yukarıdan aşağı iner.
+- **Ana menü penceresi (2026-12-14):** uygulama simgesi yerine canlı oda: kaldığın seviyenin odası kurulur, ev kamerası pencere boyunda küçük dokuya (640 px) çizer ve kendi kendine gezinir; rozet odanın kamera adını gösterir.
 - **Ses:** ana menü ve haritada müzik ("Curious Critters", Matthew Pablo, CC BY 3.0), bölüme girince yumuşakça susar; Ayarlar ve Mola'da Müzik anahtarı. Kazanınca konfetiyle parti düdüğü + ışıltı çınlaması.
 
 - **İlke:** oyun mağazada yayınlanacakmış gibi ticari kalitede arayüzle geliştirilir; arayüz oyunun ilk izlenimidir (kullanıcı kararı).

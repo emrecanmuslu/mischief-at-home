@@ -76,6 +76,8 @@ namespace Yaramaz
         public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi;
         [Tooltip("Mola: Ayarlar kısa yolu, müzik anahtarı ve anahtarların yol/top parçaları")]
         public KeceDugme durAyarlarDugmesi, durMuzikDugmesi, ayarMuzikDugmesi; public TMP_Text ayarMuzikYazi;
+        [Tooltip("Ana menü penceresi: kaldığın seviyenin odası canlı (ev kamerası küçük dokuya çizer, kendi kendine gezinir)")]
+        public RawImage pencereResim; public TMP_Text pencereKamYazi;
         public Image durSesYol, durMuzikYol; public RectTransform durSesTop, durMuzikTop;
         public Image durSesSimge;
 
@@ -229,10 +231,44 @@ namespace Yaramaz
 
         // ---------------- Ana ekran ----------------
         /// Menü (ana ekran, harita) açıkken arkada 3B oda yerine duvar kâğıdı; dünya kamerası çizmez (pil/ısı).
+        // ---- ana menü penceresi: canlı oda (kullanıcı kararı 2026-12-14: simge yerine oyunun kendi odası)
+        // Menüde kaldığın seviyenin odası kurulur (çocuk durur, kimse oynamaz), ev kamerası pencere boyunda küçük bir dokuya
+        // çizer ve kendi kendine gezinir; son işlem kapalı. Menüden çıkınca doku bırakılır, kamera ekrana döner.
+        RenderTexture pencereDoku; bool pencereAcik; BolumVerisi pencereVeri;
+        void PencereCanli(bool ac)
+        {
+            if (pencereResim == null || dunyaKamera == null) return;
+            if (!ac)
+            {
+                if (!pencereAcik) return;
+                pencereAcik = false; dunyaKamera.targetTexture = null;
+                if (kameraMenude) { dunyaKamera.cullingMask = 0; var ek0 = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek0 != null) ek0.renderShadows = false; }
+                return;
+            }
+            var l = BolumListesi.Ornek; if (l == null || l.bolumler.Length == 0) return;
+            var v = l.bolumler[Mathf.Clamp(acik, 0, l.bolumler.Length - 1)];
+            if (pencereVeri != v || yonetici.Veri != v) { yonetici.Kur(v); pencereVeri = v; } // oynanmış (dağınık) oda değil, temiz kurulum
+            var rr = pencereResim.rectTransform.rect;
+            int w = 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), 320, 1280);
+            if (pencereDoku == null || pencereDoku.height != h)
+            {
+                if (pencereDoku != null) pencereDoku.Release();
+                pencereDoku = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "PencereDoku", antiAliasing = 2 };
+            }
+            pencereAcik = true;
+            if (pencereKamYazi != null && evKamerasi != null) pencereKamYazi.text = evKamerasi.kameraAdi; // kamera adları zaten büyük harf, çevrili
+            pencereResim.texture = pencereDoku; pencereResim.color = Color.white;
+            dunyaKamera.targetTexture = pencereDoku;
+            if (asilMaske != 0) dunyaKamera.cullingMask = asilMaske;
+            var ek = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek != null) ek.renderShadows = asilGolge;
+            if (evKamerasi != null) { evKamerasi.kontrol = false; evKamerasi.gezin = true; }
+        }
+
         void MenuGoster(bool menu)
         {
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
             Muzik.Menu(menu);
+            if (!menu) PencereCanli(false);
             if (dunyaKamera != null)
             {
                 // kamera kapatılmaz ("No cameras rendering" + temizlenmeyen ekran): menüde hiçbir katmanı çizmez, gölge/son işlem yükü de olmaz
@@ -248,6 +284,7 @@ namespace Yaramaz
         void AnaEkranaDon(bool ilk = false)
         {
             MenuGoster(true);
+            PencereCanli(true);
             oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
             yildizSayisi.text = yildiz.ToString();
             KalpleriGoster();
@@ -270,7 +307,7 @@ namespace Yaramaz
             if (Mesgul()) return;
             if (harita == null) { Dokunma.Kilitli = false; SeviyeSec(acik); return; }
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            Tween.Delay(this, 0.2f, t => t.HaritaAc());
+            Tween.Delay(this, 0.2f, t => { t.PencereCanli(false); t.HaritaAc(); });
         }
 
         /// Seviyeden (Ev / durdur / son seviye) haritaya dönüş.
@@ -327,6 +364,7 @@ namespace Yaramaz
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (yeniDeneme) yonetici.kazaSayisi = 0;
+            pencereVeri = null;
             ipucuOdendi = false;
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
