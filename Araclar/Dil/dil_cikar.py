@@ -5,7 +5,7 @@ import csv, os, re, sys
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KOD = os.path.join(KOK, "Assets", "_Oyun", "Kod")
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
-DILLER = ["tr", "en"]
+DILLER = ["tr", "en", "de", "fr", "es", "pt-BR", "id", "ru", "ja", "ko", "zh-Hans"]  # 2026-12-14: 11 dil (öbür 9 dil: dil_google.py)
 S = r'"((?:[^"\\]|\\.)*)"'
 KALIPLAR = [
     (re.compile(r'Dil\.[TF]\(\s*' + S + r'\s*,\s*' + S), 1, 2),
@@ -34,7 +34,7 @@ for a in sorted(bulunan):
     r = {"anahtar": a, "tr": bulunan[a]}
     e = eski.get(a)
     for dl in DILLER[1:]:
-        r[dl] = e[dl] if e and e.get("tr") == bulunan[a] else ""
+        r[dl] = e.get(dl, "") if e and e.get("tr") == bulunan[a] else ""
     if not e: yeni += 1
     satir.append(r)
 silinen = len([a for a in eski if a not in bulunan])

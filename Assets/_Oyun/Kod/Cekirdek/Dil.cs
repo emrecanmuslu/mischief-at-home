@@ -13,7 +13,15 @@ namespace Yaramaz
     /// </summary>
     public static class Dil
     {
-        public static readonly string[] Diller = { "tr", "en" };
+        /// 11 dil (2026-12-14): tr, en + benzer bulmaca oyunlarının (Brain Out vb.) büyük pazarlarından 9 dil; çeviri Haiku ajanlarıyla.
+        public static readonly string[] Diller = { "tr", "en", "de", "fr", "es", "pt-BR", "id", "ru", "ja", "ko", "zh-Hans" };
+        /// Her dil kendi adıyla (ayarlardaki dil düğmesi).
+        public static readonly string[] Adlar = { "Türkçe", "English", "Deutsch", "Français", "Español", "Português", "Bahasa Indonesia", "Русский", "日本語", "한국어", "简体中文" };
+        /// Dil düğmesindeki "Dil:" sözcüğü, her dil kendi dilinde.
+        static readonly string[] DilSozcugu = { "Dil", "Language", "Sprache", "Langue", "Idioma", "Idioma", "Bahasa", "Язык", "言語", "언어", "语言" };
+        public static string DugmeYazisi { get { int i = Array.IndexOf(Diller, Kod); return i < 0 ? Kod : DilSozcugu[i] + ": " + Adlar[i]; } }
+        /// Sıradaki dil (ayarlardaki düğme dilleri sırayla gezer).
+        public static string Sonraki { get { int i = Array.IndexOf(Diller, Kod); return Diller[(i + 1) % Diller.Length]; } }
         const string AnDil = "ayar.dil";
         static Dictionary<string, string> tablo; // seçili dilin anahtar → metin
         static string kod;
@@ -42,13 +50,33 @@ namespace Yaramaz
 
         static void Yukle()
         {
-            kod = PlayerPrefs.GetString(AnDil, Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en");
+            kod = PlayerPrefs.GetString(AnDil, CihazDili());
             if (Array.IndexOf(Diller, kod) < 0) kod = "en";
             TabloOku();
         }
 
+        /// Cihazın dili desteklenenlerdense o, değilse İngilizce.
+        static string CihazDili()
+        {
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.German: return "de";
+                case SystemLanguage.French: return "fr";
+                case SystemLanguage.Spanish: return "es";
+                case SystemLanguage.Portuguese: return "pt-BR";
+                case SystemLanguage.Indonesian: return "id";
+                case SystemLanguage.Russian: case SystemLanguage.Ukrainian: case SystemLanguage.Belarusian: return "ru";
+                case SystemLanguage.Japanese: return "ja";
+                case SystemLanguage.Korean: return "ko";
+                case SystemLanguage.Chinese: case SystemLanguage.ChineseSimplified: case SystemLanguage.ChineseTraditional: return "zh-Hans";
+                default: return "en";
+            }
+        }
+
         static void TabloOku()
         {
+            DilFontu.Uygula(kod);
             tablo = new Dictionary<string, string>();
             if (kod == "tr") return; // Türkçe koddaki metindir
             var dosya = Resources.Load<TextAsset>("Dil/Arayuz");

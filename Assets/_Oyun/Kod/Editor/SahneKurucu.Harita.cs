@@ -20,9 +20,12 @@ namespace Yaramaz.Editor
             var ay = ArayuzAyarlari.Ornek;
             return new[]
             {
-                new BolumGrubu { ad = new Metin("harita.grup1", "Yaramazlık Başlıyor"), adet = 5, renk = ay.turuncu },
-                new BolumGrubu { ad = new Metin("harita.grup2", "Evin Her Köşesi"), adet = 5, renk = ay.camgobegi },
-                new BolumGrubu { ad = new Metin("harita.grup3", "Büyük Plan"), adet = 5, renk = ay.mor },
+                // Dünya 1 (2026-12-14): 5 bölüm × 8 seviye
+                new BolumGrubu { ad = new Metin("harita.b1", "Günaydın"), adet = 8, renk = ay.turuncu },
+                new BolumGrubu { ad = new Metin("harita.b2", "Öğle Telaşı"), adet = 8, renk = ay.camgobegi },
+                new BolumGrubu { ad = new Metin("harita.b3", "Misafir Geliyor"), adet = 8, renk = ay.mor },
+                new BolumGrubu { ad = new Metin("harita.b4", "Bahçe Günü"), adet = 8, renk = ay.hardal },
+                new BolumGrubu { ad = new Metin("harita.b5", "Uyku Vakti"), adet = 8, renk = new Color(0.32f, 0.36f, 0.58f) },
             };
         }
 

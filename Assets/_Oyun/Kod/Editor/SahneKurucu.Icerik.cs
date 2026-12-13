@@ -23,6 +23,7 @@ namespace Yaramaz.Editor
             Klasor(Kok + "/Resources/Bolumler");
             SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur(); YeniPrefablariKur();
             Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
+            B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari();
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
@@ -347,8 +348,15 @@ namespace Yaramaz.Editor
             var b4 = Yeni("Bolum04", Seviye04); var b5 = Yeni("Bolum05", Seviye05); var b6 = Yeni("Bolum06", Seviye06);
             var b7 = Yeni("Bolum07", Seviye07); var b8 = Yeni("Bolum08", Seviye08); var b9 = Yeni("Bolum09", Seviye09);
             var b10 = Yeni("Bolum10", Seviye10);
-            // Bölüm 1: salon/çocuk odası/koridor/mutfak; Bölüm 2: banyo, bahçe, akvaryum, kurabiye, final
-            liste.bolumler = new[] { b1, b3, b2, b4, b5, b6, b7, b8, b9, b10 };
+            // Dünya 1 (2026-12-14): 5 bölüm × 8 seviye; mevcut 10 seviye plandaki yerlerinde (Tasarim/Dunya1_Plani.md)
+            liste.bolumler = new[]
+            {
+                b1, Yeni("Sv02", Sv02), b3, Yeni("Sv04", Sv04), b4, Yeni("Sv06", Sv06), Yeni("Sv07", Sv07), b2,
+                b6, Yeni("Sv10", Sv10), b5, Yeni("Sv12", Sv12), Yeni("Sv13", Sv13), Yeni("Sv14", Sv14), Yeni("Sv15", Sv15), b9,
+                b8, Yeni("Sv18", Sv18), Yeni("Sv19", Sv19), Yeni("Sv20", Sv20), Yeni("Sv21", Sv21), Yeni("Sv22", Sv22), Yeni("Sv23", Sv23), Yeni("Sv24", Sv24),
+                b7, Yeni("Sv26", Sv26), Yeni("Sv27", Sv27), Yeni("Sv28", Sv28), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv31", Sv31), Yeni("Sv32", Sv32),
+                Yeni("Sv33", Sv33), Yeni("Sv34", Sv34), Yeni("Sv35", Sv35), Yeni("Sv36", Sv36), Yeni("Sv37", Sv37), Yeni("Sv38", Sv38), Yeni("Sv39", Sv39), b10,
+            };
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 

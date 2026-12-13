@@ -588,7 +588,7 @@ namespace Yaramaz
                 ayarEfektDugmesi.tiklandi.AddListener(() => Ayarlar.EfektAyarla(!Ayarlar.EfektAzalt));
                 if (ayarTitresimDugmesi != null) ayarTitresimDugmesi.tiklandi.AddListener(() => Ayarlar.TitresimAyarla(!Ayarlar.Titresim));
                 ayarEmekDugmesi.tiklandi.AddListener(EmekAc);
-                if (ayarDilDugmesi != null) ayarDilDugmesi.tiklandi.AddListener(() => Dil.Ayarla(Dil.Turkce ? "en" : "tr"));
+                if (ayarDilDugmesi != null) ayarDilDugmesi.tiklandi.AddListener(() => Dil.Ayarla(Dil.Sonraki));
                 ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
                 // Avrupa'da reklam izni seçenekleri gerekiyorsa Google'ın gizlilik formu (politika bağlantısı formda), yoksa politika sayfası
                 ayarGizlilikDugmesi.tiklandi.AddListener(() => { if (Reklam.GizlilikSecenegiVar) Reklam.GizlilikFormu(); else Application.OpenURL(Ayarlar.GizlilikAdresi); });
@@ -613,7 +613,7 @@ namespace Yaramaz
             if (ayarMuzikYazi != null) ayarMuzikYazi.text = Ayarlar.Muzik ? Dil.T("ayarlar.muzikAcik", "Müzik: Açık") : Dil.T("ayarlar.muzikKapali", "Müzik: Kapalı");
             AnahtarGoster(durSesYol, durSesTop, Ayarlar.Ses);
             AnahtarGoster(durMuzikYol, durMuzikTop, Ayarlar.Muzik);
-            if (ayarDilYazi != null) ayarDilYazi.text = Dil.Turkce ? "Dil: Türkçe" : "Language: English"; // her dil kendi adıyla
+            if (ayarDilYazi != null) ayarDilYazi.text = Dil.DugmeYazisi; // her dil kendi adıyla; dokundukça sıradaki dil
             if (ayarReklamsizYazi != null)
                 ayarReklamsizYazi.text = Magaza.Reklamsiz ? Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")
                     : string.IsNullOrEmpty(Magaza.Fiyat) ? Dil.T("magaza.reklamsiz", "Reklamları kaldır") : Dil.F("magaza.reklamsizFiyat", "Reklamları kaldır · {0}", Magaza.Fiyat);

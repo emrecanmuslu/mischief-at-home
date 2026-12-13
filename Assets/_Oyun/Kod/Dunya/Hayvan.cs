@@ -11,7 +11,7 @@ namespace Yaramaz
     /// sıçrar (tek sıçrayışta en çok 'sicrama' m; daha yükseğe ara basamaktan, ör. kedi kulesinin alt katı), varınca patiyle oynar.
     /// Hareketler tween (Update yok); Animator durumları: Bosta, Yuru (koşarken hızlanır). Yüzü yerel +z yönündedir.
     /// </summary>
-    public class Hayvan : Etkilesimli
+    public class Hayvan : Etkilesimli, IBaslangicDurumu
     {
         public Animator animator;
         [Tooltip("Kaçma hızı (metre/sn)")]
@@ -24,7 +24,7 @@ namespace Yaramaz
         public float sicrama = 0.9f;
 
         static readonly int Bosta = Animator.StringToHash("Bosta"), Yuru = Animator.StringToHash("Yuru"), Kos = Animator.StringToHash("Kos"),
-            Zipla = Animator.StringToHash("Zipla"), Pati = Animator.StringToHash("Pati");
+            Zipla = Animator.StringToHash("Zipla"), Pati = Animator.StringToHash("Pati"), Uyu = Animator.StringToHash("Uyu"), Oturuyor = Animator.StringToHash("Oturuyor");
         Sequence hareket; readonly List<Vector3> noktalar = new();
         Vector3 govdeOlcek;
 
@@ -37,9 +37,23 @@ namespace Yaramaz
             animator.CrossFadeInFixedTime(durum, 0.15f, 0);
         }
 
+        /// Uyuyor mu (2026-12-14): yerleşimde durum "uyuyor" verilir; ürkünce, kaçınca ya da oyuncak kovalayınca uyanır.
+        public bool Uyuyor { get; private set; }
+
+        /// Yerleşim başlangıç durumu: "uyuyor" (kıvrılıp uyur) ya da "oturuyor".
+        public void BaslangicDurumu(string d)
+        {
+            if (d == "uyuyor") { Uyuyor = true; Oynat(Uyu, 1f); }
+            else if (d == "oturuyor") Oynat(Oturuyor, 1f);
+        }
+
+        /// Uyandırır (uyumuyorsa bir şey yapmaz).
+        public void Uyan() { if (!Uyuyor) return; Uyuyor = false; Oynat(Bosta, 1f); }
+
         /// Ürker: tüyleri kabarır, zıplar, tıslar.
         public void Kabar()
         {
+            Uyan();
             if (govde != null)
             {
                 Tween.StopAll(govde); govde.localScale = govdeOlcek;
@@ -52,6 +66,7 @@ namespace Yaramaz
         /// Verilen noktaya kaçar (yüksekse üstüne sıçrar). Bitince boşta.
         public Sequence Kac(Vector3 nokta)
         {
+            Uyuyor = false;
             hareket.Stop();
             Kabar();
             var bas = transform.position;
@@ -95,6 +110,7 @@ namespace Yaramaz
         /// Oyuncağa koşar; yüksekteyse dibinden (gerekirse ara basamaktan) sıçrar; varınca patiyle oynar.
         public Sequence Kovala(Transform oyuncak)
         {
+            Uyuyor = false;
             hareket.Stop();
             var o = oyuncak.position;
             var bas = transform.position;

@@ -36,65 +36,61 @@ Dünya 1 yayında tam; Dünya 2–4 haritada "Yakında".
 
 Motor: [VAR] hazır · [KÜÇÜK] küçük ek · [YENİ] yeni sistem/model.
 
-## Bölüm 1 · Günaydın (temel öğretim) — Salon, Çocuk odası, Koridor
-| # | Yaramazlık | Fiil | Aha! | Motor |
-|---|---|---|---|---|
-| 1 | Vazoya koşuyor (eski S1) | F1 | tut, taşı, rafa koy | VAR + hayalet el |
-| 2 | Masa örtüsünü çekecek | F2 | kumandayla TV'yi aç, çocuk çizgi filme döner | KÜÇÜK |
-| 3 | Kedinin kuyruğu (eski S2) | F3 | kediye değil yumağa dokun | VAR |
-| 4 | Uyuyan babanın dibinde davul | F5 | yastığı davula koy, "pof pof" | KÜÇÜK (baba modeli) |
-| 5 | Rujla duvara (eski S4, sade) | F4 + sıra | önce defteri as, sonra kalemi ver; erken kalem = şaşkınlık | VAR |
-| 6R | Ters Gün: anneye çiçek toplayacak | F4 tersi | vazoyu ona ver, yardım et | KÜÇÜK |
-| 7R | Kediye kostüm (bonus, 3 doğru) | F3/F4 | 3 çözümden 3'ünü bul | KÜÇÜK (çoklu başarı sayacı) |
-| 8F | İki priz (eski S3, ilk priz kilitsiz) | F6 + sıra | önce çocuğun gittiği priz | VAR |
+## Zorluk eğrisi (2026-12-14, kullanıcı: "sistematik sırala, diğer oyunlar nasıl yapıyor")
+Benzer el yapımı bulmaca oyunları (Brain Out, Save the Doge, DOP, Hitman GO, Unpacking) ve oyun tasarımı yazıları düz yükselen değil **testere dişi** eğri önerir:
+- Her bölüm (8 seviye) bir **tepe**ye çıkar (final), ardından yeni bölüm biraz daha yüksekten ama **nefes** seviyesiyle başlar.
+- **Yeni fiil düşük riskle öğretilir** (tek adım, kısa yol), sonra geliştirilir, sonra öbür fiillerle birleştirilir; yeni fiil zor bir seviyeye yığılmaz.
+- Zor seviyeden sonra bir **nefes** (Ters Gün / Bonus) gelir: rahatlatır, ödüllendirir, çeşitlilik katar.
+- Finaller, bölümde öğrenilen fiillerin zinciridir (her adımda yeni ağır çekim).
+Zorluk 1–10 (Z). Seviye sırası haritadaki sıradır. Mevcut 10 seviye (E1–E10) plandaki yerlerinde.
 
-## Bölüm 2 · Öğle Telaşı — Mutfak, Banyo
-| # | Yaramazlık | Fiil | Aha! | Motor |
-|---|---|---|---|---|
-| 9 | Tıraş köpüğü (eski S6, sade) | F7 + F4 | çubuk + şişe = baloncuk | VAR |
-| 10 | Yere sabun döküp pist yapacak | F8 | radyoyu müziğe çevir, çocuk dans eder | KÜÇÜK (radyo, dans klibi) |
-| 11 | Tabureyle una (eski S5) | F9 | unu değil tabureyi al | VAR |
-| 12 | Bulaşık makinesine oyuncak | F2 tersi | açmak değil kapatmak | KÜÇÜK |
-| 13 | Ördeği tuvalete atıp sifon | F10 | vanayı kapat, sifon boşa tıklar | KÜÇÜK |
-| 14R | Ters Gün: anneye sürpriz pasta | F9 tersi | tabureyi ver, yolu aç | KÜÇÜK |
-| 15R | Banyo baloncuk kaosu (bonus) | F7 | baloncuklarla 3 komik tepki bul | KÜÇÜK |
-| 16F | Kurabiye operasyonu (eski S9) | F1 + F7 + F11 | kavanoz → tabure → ocak düğmesi | VAR |
-
-## Bölüm 3 · Misafir Geliyor — Salon, Koridor
-| # | Yaramazlık | Fiil | Aha! | Motor |
-|---|---|---|---|---|
-| 17 | Akvaryuma yem (eski S8, sade) | F11 | cevap duvardaki çizelgede | VAR |
-| 18 | Örtü sihirbazlığı (çay takımı) | F13 | örtüyü sen hızla çek | KÜÇÜK (hız eşiği) |
-| 19 | Dış kapıdan kaçacak | F12 | telefona dokun, anne seslenir | KÜÇÜK (anne sesi) |
-| 20 | Sulama kabıyla ayakkabılara | F12 | saksıyı yoluna koy, çiçeği sular | VAR |
-| 21 | Uyuyan babaya bıyık | F14 | bakmıyorken kalemi yıkanabilirle değiştir | YENİ (bakış konisi) |
-| 22R | Akvaryum gece (ters) | F10 | ışığı söndür, balıklar uyur, çocuk izler | KÜÇÜK |
-| 23R | Misafir kekini koru (bonus) | F1/F4 | birden çok doğru | KÜÇÜK |
-| 24F | Zil çaldı: ruj + örtü + kapı (3 adım) | F4 + F13 + F12 | misafir gelmeden ev toparlanır | KÜÇÜK |
-
-## Bölüm 4 · Bahçe ve Fındık (yavru köpek) — Bahçe, Banyo
-| # | Yaramazlık | Fiil | Aha! | Motor |
-|---|---|---|---|---|
-| 25 | Çamurlu ayak (eski S7) | F10 + sıra | musluğu aç, sonra paspas; erken paspas = şaşkınlık | VAR |
-| 26 | Köpeğe çikolata uzatıyor | F15 | topu fırlat, Fındık kovalar | YENİ (köpek) |
-| 27 | Kuş yemini kendisi yiyecek | F3 (yabani) | yemi kuşluğa koy, çocuk izlemeye dalar | KÜÇÜK (kuşlar) |
-| 28 | Hortumla içeriyi sulayacak | F10 tersi | bu kez musluk kolunu sök | KÜÇÜK |
-| 29 | Top çit dışında, kapı mandalına uzanıyor | F15 | düdük → köpek topu getirir | KÜÇÜK |
-| 30R | Kuş ziyafeti (bonus) | F3 | 5 tepkiden 3'ünü bul | KÜÇÜK |
-| 31R | Kedi ile köpeği aynı anda kucaklayacak | F3 ×2 | iki hayvan, iki güdü; sıra önemli | KÜÇÜK |
-| 32F | Yağmur başladı (süreli, 3 adım) | F15 + F4 | köpeği oyala, botları, yağmurluğu ver | KÜÇÜK (yağmur) |
-
-## Bölüm 5 · Uyku Vakti — Çocuk odası, Koridor, Salon (gece)
-| # | Yaramazlık | Fiil | Aha! | Motor |
-|---|---|---|---|---|
-| 33 | "Yer lav!" mobilyadan mobilyaya | F16 | yastık nereye, çocuk oraya zıplar | YENİ (zıplama rotası) |
-| 34 | Karanlıktan korkup beşiğe tırmanacak | F17 | gece lambasına ampul tak | KÜÇÜK |
-| 35 | Gece gıcırdayan oyuncaklar | F18 | sessiz topla; fırlatırsan kaza (26'nın tersi) | KÜÇÜK |
-| 36 | Balkon kapısından aya bakacak | F17 | lamba + oyuncak = duvarda dev gölge | YENİ (sahte gölge) |
-| 37 | Yatakta zıplayıp Lego'ya | F5 + F16 | iniş yerine yastık, rotayı uzat | KÜÇÜK |
-| 38R | Yatmak istemiyor | F11 tersi | saati 9'a kur (okumak değil kurmak) | VAR |
-| 39 | Elektrik kesildi: kibrit çekmecesi | F17 + F10 | fenerle sigorta kutusunu bul, şalteri kaldır (8'de indirdiğin) | YENİ (karanlık + fener) |
-| 40F | Uyku firarı (eski S10) | hepsi | tek pil: fener mi, saat mi? | VAR |
+| # | Seviye | Oda | Fiil | Aha! | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| **Bölüm 1 · Günaydın** (öğretim) |||||||
+| 1 | Vazo | Salon | F1 | vazoyu rafa kaldır | 1 | E1 |
+| 2 | Çizgi Film Saati | Salon | F2 + pil | pili kumandaya tak, dokun: TV açılır, çocuk lambayı bırakıp TV'ye koşar | 1 | yeni |
+| 3 | Kedinin Kuyruğu | Çocuk odası | F3 | yumak / fare kediyi kaçırır | 2 | E2 |
+| 4 | Uykucu Kedi | Çocuk odası | F5 | uyuyan kedinin dibinde davul: yastığı davula koy, "pof pof" | 3 | yeni |
+| 5 | Ruj | Koridor | F4 + sıra | önce defteri as, sonra kalemleri ver | 4 | E4 |
+| 6R | Ters Gün: Anneye Resim | Koridor | F4 tersi | yardım et: defteri as, kalemleri ver; ruj/çanta değil | 2 | yeni |
+| 7R | Bonus: Canı Sıkıldı | Salon | çoklu doğru | kanepeyi trambolin yapacak: TV, ayı, küpler — 3 yoldan biri (gizli yıldız) | 2 | yeni |
+| 8F | İki Priz | Çocuk odası | F6 + sıra | önce çocuğun gittiği priz | 5 | E3 |
+| **Bölüm 2 · Öğle Telaşı** (Mutfak, Banyo) |||||||
+| 9 | Tıraş Köpüğü | Banyo | F7 | çubuk + şişe = baloncuk | 3 | E6 |
+| 10 | Dans Pisti | Banyo | F8 | sabunla yeri kaydırak yapacak: radyoyu çalıştır, çocuk dans eder | 3 | yeni |
+| 11 | Un Fırtınası | Mutfak | F9 | unu değil tabureyi al | 4 | E5 |
+| 12 | Deterjan Dolabı | Mutfak | F2 tersi + kilit | açık dolaptaki deterjanı kilitli çekmeceye koy, kapat | 4 | yeni |
+| 13 | Ördek Sifonu | Banyo | F10 | ördeği sifonla gönderecek: su vanasını kapat, sifon boşa | 5 | yeni |
+| 14R | Ters Gün: Anneye Kek | Mutfak | F9 tersi | yardım et: düğme kapağını tak (ocak güvende), tabureyi tezgâha koy | 3 | yeni |
+| 15R | Bonus: Tuvalet Kâğıdı Şenliği | Banyo | çoklu doğru | ruloları açacak: baloncuk / ördeği küvete / radyo — biri yeter | 3 | yeni |
+| 16F | Kurabiye Operasyonu | Mutfak | F1+F7+F11 | kavanoz → tabure → ocak düğmesi | 6 | E9 |
+| **Bölüm 3 · Misafir Geliyor** (Salon, Koridor) |||||||
+| 17 | Balıklar Acıktı mı? | Salon | F11 | cevap duvardaki çizelgede | 5 | E8 |
+| 18 | Örtü Sihirbazı | Salon | F13 | sihirbazlık yapacak: önce masayı sen boşalt (tepsi + vazo), sonra çeksin | 4 | yeni |
+| 19 | Kapı Kaçağı | Koridor | kilit + sıra | kapıyı anahtarla kilitle, sonra anahtarı yükseğe as (ters sırada kaza) | 5 | yeni |
+| 20 | Sulama Kabı | Koridor | F12 | ayakkabıları sulayacak: saksıyı yoluna koy, çiçeği sular | 4 | yeni |
+| 21 | Kimin Terliği? | Koridor | F11 + ret | yalınayak dışarı: pijamasının renginde terliği ver; yanlış terliği fırlatır | 5 | yeni |
+| 22R | Akvaryum Gecesi | Salon (gece) | F10 | camı tıklatıyor: akvaryum ışığını söndür, balıklar uyur, çocuk esner | 3 | yeni |
+| 23R | Bonus: Misafir Keki | Salon | çoklu doğru | keki koru: yükseğe, kapalı dolaba ya da elmayı ver | 3 | yeni |
+| 24F | Zil Çaldı! | Koridor | zincir | terlik → ruj/defter → kapı kilidi | 7 | yeni |
+| **Bölüm 4 · Bahçe Günü** (Bahçe, Banyo) |||||||
+| 25 | Çamurlu Ayaklar | Bahçe | F10 + sıra | musluğu aç, sonra paspas | 5 | E7 |
+| 26 | Kum Havuzu | Bahçe | F2 + F12 | çiçekleri kazacak: kum havuzunun örtüsünü aç, kovayı koy | 4 | yeni |
+| 27 | Kedi Denizlikte | Bahçe | F3 | saksıları üst üste koyacak: yumağı yere at, kedi iner | 5 | yeni |
+| 28 | Hortum Saldırısı | Bahçe | F10 tersi | içeriyi sulayacak: kapıyı kapat, musluk kolunu sök ve sakla | 6 | yeni |
+| 29 | Mama Kabı | Bahçe | F13 + F3 | kedi mamasını yiyecek: önce kediyi doyur (mamayı kaba koy), çocuk izler | 5 | yeni |
+| 30R | Ters Gün: Çiçek Sulama | Bahçe | F10 + F4 | yardım et: musluk kolunu tak, kovayı doldur, ver | 4 | yeni |
+| 31R | Bonus: Islak Kedi | Banyo | çoklu doğru | kediyi yıkayacak: ördeği ver / kediyi yumakla kaçır / baloncuk | 4 | yeni |
+| 32F | Yağmur Geliyor | Bahçe | zincir | çamaşır → paspas → kedi içeri | 8 | yeni |
+| **Bölüm 5 · Uyku Vakti** (gece) |||||||
+| 33 | Yastık Adası | Çocuk odası | F5 | yataktan küplerin üstüne atlayacak: küpleri topla ya da yastığı iniş yerine koy | 5 | yeni |
+| 34 | Karanlıktan Korkuyor | Çocuk odası | F17 | anne-babaya kaçacak: fenere pil tak, yak, ver | 5 | yeni |
+| 35 | Sessiz Gece | Salon | F18 | kedi uyuyor, çocuk gıcırtılı oyuncaklara: oyuncakları sessizce kutuya koy, kapat | 6 | yeni |
+| 36 | Ay Işığı | Çocuk odası | F17 | pencereyi açacak: feneri yak, tavana "ay" düşer | 6 | yeni |
+| 37 | Yatak Trambolini | Çocuk odası | F1 + F5 | lambayı kaldır, iniş yerine yastık koy (iki adım) | 6 | yeni |
+| 38R | Saat Dokuz | Salon | F11 tersi | saati 9'a kur (pil + kur) | 5 | yeni |
+| 39 | Elektrik Kesildi | Koridor (karanlık) | F17 + F10 | fenerle sigorta kutusunu bul, şalteri kaldır | 7 | yeni |
+| 40F | Uyku Firarı | Çocuk odası | hepsi | tek pil: fener mi, saat mi? | 9 | E10 |
 
 ## Yakında
 - **Dünya 2 · Kardeş Geldi:** bebek kardeş (iki çocuk aynı anda, taklit), anneyi yönet (dokun-git yarışı), odadan odaya kamera.
@@ -111,4 +107,4 @@ Motor: [VAR] hazır · [KÜÇÜK] küçük ek · [YENİ] yeni sistem/model.
 7. Açılma: seviye öncekini bitirince; bölüm önceki finalden sonra; yıldız eşiği yok.
 
 ## Mevcut 10 seviyenin yeni yeri
-S1→1, S2→3, S4→5, S3→8, S6→9, S5→11, S9→16, S8→17, S7→25, S10→40.
+S1→1, S2(kedi)→3, S4→5, S3(priz)→8, S6→9, S5→11, S9→16, S8→17, S7→25, S10→40. Yeni seviyeler `SahneKurucu.Dunya1_B1..B5.cs` (Sv02…Sv39), tasarımları `Tasarim/Seviyeler/`.

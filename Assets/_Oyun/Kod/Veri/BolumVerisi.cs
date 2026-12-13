@@ -37,6 +37,8 @@ namespace Yaramaz
         public float cocukAci;
         [Tooltip("Çocuğun elinde tuttuğu (çatal vb.); başarıda yere bırakır")]
         public GameObject cocukElinde;
+        [Tooltip("Gece (2026-12-14): güneş ve ortam ışığı kısık, mavimsi başlar (uyku vakti seviyeleri)")]
+        public bool gece;
 
         [Header("Akış")]
         public string ilkDurum;
@@ -69,7 +71,12 @@ namespace Yaramaz
         public Color renk = new(1, 1, 1, 0);
         [Tooltip("Başta alınamaz (kapalı kutunun içinde); kutu açılınca serbest kalır")]
         public bool kilitli;
+        [Tooltip("Başlangıç durumu (2026-12-14): nesne IBaslangicDurumu ise kurulunca verilir (ör. kedi \"uyuyor\")")]
+        public string durum;
     }
+
+    /// <summary>Yerleşimde verilen başlangıç durumunu alan nesne (ör. Hayvan: "uyuyor").</summary>
+    public interface IBaslangicDurumu { void BaslangicDurumu(string durum); }
 
     [Serializable]
     public class Durum

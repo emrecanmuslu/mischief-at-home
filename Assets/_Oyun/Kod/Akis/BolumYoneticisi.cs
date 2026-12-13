@@ -78,6 +78,17 @@ namespace Yaramaz
             RenderSettings.ambientSkyColor = ortamUst * k2; RenderSettings.ambientEquatorColor = ortamOrta * k2; RenderSettings.ambientGroundColor = ortamAlt * k2;
         }
 
+        /// Gece (uyku vakti seviyeleri): güneş ay ışığına döner (kısık, mavimsi), ortam kararır ama oda okunur kalır.
+        void GeceYap()
+        {
+            if (gunes != null) gunes.intensity = gunesGucu * 0.3f;
+            var mavi = new Color(0.62f, 0.68f, 1f);
+            RenderSettings.ambientSkyColor = ortamUst * 0.5f * mavi; RenderSettings.ambientEquatorColor = ortamOrta * 0.5f * mavi; RenderSettings.ambientGroundColor = ortamAlt * 0.5f * mavi;
+        }
+
+        /// Gece seviyesinde ışık yandı (lamba, şalter): ev normal aydınlığına döner. Seviyelerin bileşenleri çağırır.
+        public void IsiklariAc() => IsigiAc();
+
         void IsigiAc()
         {
             if (!isikKayitli) return;
@@ -93,6 +104,7 @@ namespace Yaramaz
             Temizle();
             IsigiAc();
             Veri = v;
+            if (v.gece) GeceYap();
             if (evKamerasi != null)
             {
                 evKamerasi.transform.position = v.kameraYeri;
@@ -107,6 +119,7 @@ namespace Yaramaz
                 if (!string.IsNullOrEmpty(y.kimlik) && g.TryGetComponent<Etkilesimli>(out var e)) e.KimlikAyarla(y.kimlik);
                 if (y.renk.a > 0f && g.TryGetComponent<Kutu3B>(out var k)) k.RenkAyarla(new Color(y.renk.r, y.renk.g, y.renk.b, 1f));
                 if (g.TryGetComponent<SurukleEsya>(out var se)) se.kilitli = y.kilitli;
+                if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
             }
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
