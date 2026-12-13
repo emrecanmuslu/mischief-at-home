@@ -328,8 +328,12 @@ namespace Yaramaz.Editor
             foreach (var (kas, deger) in TutmaKaslari) { int i = System.Array.IndexOf(adlar, kas.Replace("RightHand.", "Right ").Replace('.', ' ')); if (i >= 0) p.muscles[i] = deger; }
             h.SetHumanPose(ref p); h.Dispose();
             var el = an.GetBoneTransform(HumanBodyBones.RightHand);
-            var orta = an.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
-            var avuc = orta != null ? Vector3.Lerp(el.position, orta.position, 0.75f) : el.position;
+            // yumruğun ortası: kapalı parmakların ilk iki boğumunun ortalaması (sap buradan geçer)
+            var avuc = Vector3.zero; int say = 0;
+            foreach (var b in new[] { HumanBodyBones.RightIndexProximal, HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightRingProximal,
+                                      HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightRingIntermediate })
+            { var t = an.GetBoneTransform(b); if (t != null) { avuc += t.position; say++; } }
+            avuc = say > 0 ? avuc / say : el.position;
             var ileri = kok.forward; // modelin yüzü yerel +z
             var uc = (ileri * 0.9f + Vector3.up * 0.45f).normalized;
             // çatal: dişler yerel -x, düz yüzü yerel +y → dişler öne-yukarı, yüzü yukarı

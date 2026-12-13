@@ -69,6 +69,7 @@ namespace Yaramaz
 
         void Awake()
         {
+            ilkKonum = transform.position;
             if (kamera == null) kamera = Camera.main;
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
@@ -245,6 +246,8 @@ namespace Yaramaz
         void Yerlesti()
         {
             if (kirik) return;
+            // eşyayı alıp aynı yerine geri bırakmak hamle değildir (kullanıcı 2026-12-13): olay yayınlanmaz
+            bool yerinde = (rb.position - ilkKonum).sqrMagnitude < YerindePayi * YerindePayi;
             var y = Yuva.Bul(this, rb.position, out var oturmaNoktasi);
             // yüksek yuvanın kenarında durdu (alanın biraz dışı): yine o yuvaya konmuş sayılır
             if (y == null || (y.serbest && y.transform.position.y < 0.2f && rb.position.y > 0.3f))
@@ -254,16 +257,20 @@ namespace Yaramaz
             }
             if (y == null)
             {
+                if (yerinde) return;
                 // yuvasız yer (koltuk, masa, sandalye...): yüksekliğe göre "alcak" (çocuk yetişir) ya da "yuksek" (yetişemez; ~1,2 m üstü)
                 float alt = rb.position.y;
                 foreach (var c in carpistiricilar) if (c != null && !c.isTrigger) alt = Mathf.Min(alt, c.bounds.min.y);
                 Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, alt >= YetismeYuksekligi ? "yuksek" : "alcak");
                 return;
             }
-            Oturt(y, oturmaNoktasi);
+            Oturt(y, oturmaNoktasi, !yerinde);
         }
 
-        void Oturt(Yuva y, Vector3 oturmaNoktasi)
+        /// Bölüm başındaki yeri (bu kadar yakına geri bırakılırsa hamle sayılmaz).
+        Vector3 ilkKonum; const float YerindePayi = 0.3f;
+
+        void Oturt(Yuva y, Vector3 oturmaNoktasi, bool yayinla = true)
         {
             bulundugu = y; y.dolu = this;
             if (!y.serbest)
@@ -279,7 +286,7 @@ namespace Yaramaz
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
                 Ses.Cal3B(Ses.Tur.Birak, oturmaNoktasi);
             }
-            Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
+            if (yayinla) Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
         }
 
         void OnCollisionEnter(Collision c)

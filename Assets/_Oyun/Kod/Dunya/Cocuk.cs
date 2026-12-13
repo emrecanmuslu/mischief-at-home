@@ -138,6 +138,9 @@ namespace Yaramaz
             elindeki = Instantiate(prefab, ust, false);
             elindeki.transform.localPosition = tutmaVar ? tutmaKonum : Vector3.zero;
             elindeki.transform.localRotation = tutmaVar ? tutmaAci : Quaternion.identity;
+            // eşyanın tutamak noktası (varsa) avuca oturur: sap yumruğun ortasından geçer
+            var tutamak = elindeki.transform.Find("Tutamak");
+            if (tutmaVar && tutamak != null) elindeki.transform.position += ust.TransformPoint(tutmaKonum) - tutamak.position;
             TutmaPozu(true);
             // kemik ölçeği ne olursa olsun gerçek boyunda kalsın
             var s = ust.lossyScale; elindeki.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);

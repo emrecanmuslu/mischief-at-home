@@ -114,6 +114,8 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 4; i++)
                 Kutu(ic, "Dis" + i, new Vector3(0.004f, 0.05f, 0.004f), 0.5f, Kutu3B.Malzeme.Plastik, metal, new Vector3(-0.009f + i * 0.006f, 0.105f, 0), false);
             var col = c.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(0.13f, 0.03f, 0.02f); col.center = new Vector3(-0.07f, -0.01f, 0.02f);
+            // tutamak: sapın, yumruğun kavradığı noktası (sap ortasının biraz arkası); Cocuk.Tut bu noktayı avuca oturtur
+            var tut = new GameObject("Tutamak").transform; tut.SetParent(c, false); tut.localPosition = new Vector3(0.015f, -0.01f, 0.02f);
             Kaydet(c, "Esya/Catal");
         }
 
@@ -380,7 +382,8 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
             b.cocukElinde = Prefab("Esya/Catal");
             b.ilkDurum = "prizA";
-            // gizli: ayı çocuğun görüp yetişebileceği bir yere (yer, kanepe, alçak yer) ya da doğrudan çocuğa → çatalı bırakıp ayıya sarılır
+            // gizli: ayıyı çocuğun yoluna, yere indir ya da doğrudan çocuğa ver → çatalı bırakıp ayıya sarılır.
+            // Ayıyı alıp yerine (ya da başka bir koltuğa) koymak çocuğun dikkatini çekmez (kullanıcı 2026-12-13)
             Gecis Ayi(string yer) => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = yer, sonuc = Sonuc.Basari, gizli = true };
             b.durumlar = new[]
             {
@@ -393,7 +396,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.SonrakiDurum, sonraki = "prizB" },
                         // yanlış sıra: öbür priz kapanınca çocuk "benimki de kapanacak!" diye kendi prizine koşar — hemen kaza
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Kaza, kaza = "sigortaHizli", hemen = true },
-                        Ayi("yer"), Ayi("kanepe"), Ayi("alcak"), Ayi("cocuk"),
+                        Ayi("yer"), Ayi("cocuk"),
                     },
                     ipucuEsya = "kapakKutusu", ipucuYer = "prizA",
                 },
@@ -401,7 +404,7 @@ namespace Yaramaz.Editor
                 {
                     kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
-                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("kanepe"), Ayi("alcak"), Ayi("cocuk") },
+                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk") },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
                 },
             };

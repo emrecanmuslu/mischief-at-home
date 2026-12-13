@@ -91,3 +91,4 @@ Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü 
 - 2026-12-13 · Hayvan hareketi kodla taklit edilince (kavis + basılma) inandırıcı olmuyor: gerçek animasyon klibi şart (zıplama, konma, pati, tıslama).- 2026-12-13 · Son anda ani donma "oyun dondu" gibi görünüyor: gerilim için yumuşak geçişli ağır çekim (20 sn) ve sonunda net bir sonuç (yetişirse kaza) daha iyi. Her durumun "çocuk yetişirse ne olur" kazası tanımlı olmalı.
 - 2026-12-13 · Çocuğun hareketi niyetini anlatmalı: kollar yalnız bir şeyi kapmaya uzanırken öne açılır; elinde bir şey taşırken o eşya gerçekten kavranmış görünmeli.
 - 2026-12-13 · Bölüm başında eşyaları parlatmak keşfi öldürür; yardım yalnız ipucu düğmesinden gelir.
+- 2026-12-13 · Eşyayı alıp aynı yerine geri koymak hamle sayılmamalı; gizli çözüm de bilinçli bir hamle istemeli (ayıyı yere indir ya da çocuğa ver), "dokundum-bıraktım" ile çıkmamalı.
