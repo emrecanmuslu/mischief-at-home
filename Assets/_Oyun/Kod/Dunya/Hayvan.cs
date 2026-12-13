@@ -23,7 +23,8 @@ namespace Yaramaz
         [Tooltip("Tek sıçrayışta çıkabildiği yükseklik (metre)")]
         public float sicrama = 0.9f;
 
-        static readonly int Bosta = Animator.StringToHash("Bosta"), Yuru = Animator.StringToHash("Yuru");
+        static readonly int Bosta = Animator.StringToHash("Bosta"), Yuru = Animator.StringToHash("Yuru"), Kos = Animator.StringToHash("Kos"),
+            Zipla = Animator.StringToHash("Zipla"), Pati = Animator.StringToHash("Pati");
         Sequence hareket; readonly List<Vector3> noktalar = new();
         Vector3 govdeOlcek;
 
@@ -69,13 +70,14 @@ namespace Yaramaz
             if (yuksek)
             {
                 // son adım: yatağın üstüne sıçrar
+                hareket.ChainCallback(this, h => h.Oynat(Zipla, 1.4f));
                 hareket.Chain(Tween.Custom(this, 0f, 1f, 0.35f, (h, t) =>
                 {
                     var p = Vector3.Lerp(onceki, nokta, t); p.y += Mathf.Sin(t * Mathf.PI) * 0.35f;
                     h.transform.position = p;
                 }));
             }
-            Oynat(Yuru, uzunluk > 0.05f ? 2.2f : 1f);
+            Oynat(uzunluk > 0.05f ? Kos : Yuru, 1f);
             hareket.ChainCallback(this, h => { h.Oynat(Bosta, 1f); Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f); });
             return hareket;
         }
@@ -180,7 +182,7 @@ namespace Yaramaz
                 var bak = o - onceki; bak.y = 0;
                 if (bak.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.15f, Ease.OutQuad));
             }
-            Oynat(Yuru, uzunluk > 0.05f || yuksek ? 2.2f : 1f);
+            Oynat(uzunluk > 0.05f || yuksek ? Kos : Yuru, 1f);
             hareket.ChainCallback(this, h =>
             {
                 h.Oynat(Bosta, 1f);
@@ -188,12 +190,16 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f);
                 // yerdeyse oyuncağı patiyle hafifçe iter
                 if (!yuksek && oyuncak != null && oyuncak.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
+                {
+                    h.Oynat(Pati, 1f);
                     rb.AddForce((h.transform.forward + Vector3.up * 0.3f) * 0.25f, ForceMode.VelocityChange);
+                    Tween.Delay(h, 0.6f, x => { if (!x.hareket.isAlive) x.Oynat(Bosta, 1f); });
+                }
             });
             return hareket;
         }
 
-        /// Sıçrayış: çömelir (gövde basılır), kavisle uçar (gerilir), konunca yaylanır. Poz aynı kalır; his ölçekten gelir.
+        /// Sıçrayış: hafifçe çömelir, zıplama klibiyle (yukarı) ya da koşu klibiyle (aşağı) kavisle uçar, konunca yaylanır, koşuya döner.
         void Sicra(Vector3 a, Vector3 b)
         {
             var d = b - a; d.y = 0;
@@ -201,7 +207,9 @@ namespace Yaramaz
             float sure = 0.3f + Mathf.Abs(b.y - a.y) * 0.25f;
             if (d.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.12f, Ease.OutQuad));
             if (govde != null)
-                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.08f, govdeOlcek.y * 0.82f, govdeOlcek.z), 0.12f, Ease.OutQuad));
+                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.03f, govdeOlcek.y * 0.92f, govdeOlcek.z), 0.1f, Ease.OutQuad));
+            bool yukari = b.y > a.y + 0.05f;
+            hareket.ChainCallback(this, h => h.Oynat(yukari ? Zipla : Kos, yukari ? 1.4f : 1f));
             hareket.Chain(Tween.Custom(this, 0f, 1f, sure, (h, t) =>
             {
                 // ikinci dereceden eğri: a → tepe (yuk) → b
@@ -212,10 +220,11 @@ namespace Yaramaz
             }));
             if (govde != null)
             {
-                hareket.Group(Tween.Scale(govde, new Vector3(govdeOlcek.x * 0.95f, govdeOlcek.y * 1.12f, govdeOlcek.z * 1.05f), sure * 0.5f, Ease.OutQuad));
-                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.1f, govdeOlcek.y * 0.85f, govdeOlcek.z), 0.06f, Ease.OutQuad));
-                hareket.Chain(Tween.Scale(govde, govdeOlcek, 0.25f, Ease.OutBack));
+                hareket.Group(Tween.Scale(govde, govdeOlcek, sure * 0.4f, Ease.OutQuad));
+                hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.04f, govdeOlcek.y * 0.92f, govdeOlcek.z), 0.06f, Ease.OutQuad));
+                hareket.Chain(Tween.Scale(govde, govdeOlcek, 0.2f, Ease.OutBack));
             }
+            hareket.ChainCallback(this, h => h.Oynat(Kos, 1f));
             hareket.ChainCallback(this, h => Ses.Cal3B(Ses.Tur.Adim, h.transform.position, 0.35f, 1.4f, 6f));
         }
 

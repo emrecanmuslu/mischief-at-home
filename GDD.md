@@ -162,7 +162,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Yün yumağı | çap 15 cm (kalın yumak) | yuvarlanır |
 | Oyuncak sandığı | 0,5 × 0,32 m, yükseklik 0,32 m | içinde peluş oyuncak fare (18 cm) |
 | Kedi tırmalama kulesi | 1,5 m; alt kat 0,72 m, minderli tepe 1,5 m (62 × 50 cm, büyük boy kedi yatağı) | çocuk odası arka duvar; tepesi kedinin güvenli yeri |
-| Kedi | 0,55 m (kuyruk dahil), boy 0,4 m | Toon Cat (Omabuarts, CC-BY); yürüme + boşta (kuyruk sallama, nefes) |
+| Kedi | 0,45 m (burun–kuyruk kökü) | "cat animation" (blam, CC-BY); gerçek klipler: boşta, yürü, koş, zıpla (yukarı sıçrayışta), pati (yerdeki oyuncağa), otur, yalan, uyu |
 
 - **Anne ve baba:** arka planda meşgul. Yalnız bazı bölümlerde görünür.
 - **Evcil hayvan (kedi ya da köpek):** hem yaramazlığın kurbanı hem çözümün parçası olabilir.

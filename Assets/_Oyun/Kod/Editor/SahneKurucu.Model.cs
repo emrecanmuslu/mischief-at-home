@@ -74,57 +74,74 @@ namespace Yaramaz.Editor
             return enUst == float.MinValue ? nokta.y : enUst;
         }
 
-        // ---------------- kedi (Toon Cat FREE, Omabuarts, CC-BY; Araclar/Blender/kedi) ----------------
-        const string KediKlasor = Kok + "/Modeller/Kedi";
+        // ---------------- kedi ("cat animation", blam, CC-BY, Sketchfab; 14 klip) ----------------
+        const string KediKlasor = Kok + "/Modeller/KediOreo";
+        const float KediBoyu = 0.45f; // burundan kuyruk köküne (büyük boy kural: gerçek ~40 cm)
 
-        /// Kedi modelini koyar (yoksa null): Generic iskelet, Bosta + Yuru döngüleri, dokulu malzeme.
+        /// Kedi modelini koyar (yoksa null): Generic iskelet, gerçek klipler (boşta, yürü, koş, zıpla, pati, otur, yalan, uyu), dokulu malzeme.
+        /// Model dosyada çok küçük ve kaymış geliyor: boşta pozunda ölçülüp gövdenin ortasına, ayakları y=0'a, başı +z'ye oturtulur.
         static Animator KediModeli(Transform ust)
         {
-            string fbx = KediKlasor + "/Kedi.fbx";
+            string fbx = KediKlasor + "/KediOreo.fbx";
             var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
             if (imp == null) return null;
-            // malzeme
-            string myol = KediKlasor + "/Kedi.mat";
+            string myol = KediKlasor + "/KediOreo.mat";
             var mal = AssetDatabase.LoadAssetAtPath<Material>(myol);
             if (mal == null) { mal = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mal, myol); }
-            mal.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(KediKlasor + "/Kedi_doku.jpg"));
-            mal.SetColor("_BaseColor", Color.white); mal.SetFloat("_Smoothness", 0.25f);
+            mal.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(KediKlasor + "/KediOreo_doku.png"));
+            mal.SetColor("_BaseColor", Color.white); mal.SetFloat("_Smoothness", 0.2f);
             EditorUtility.SetDirty(mal);
-            // içe aktarma: Generic, döngüler
             imp.animationType = ModelImporterAnimationType.Generic;
             imp.importCameras = false; imp.importLights = false; imp.bakeAxisConversion = true;
-            imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
-            foreach (var kv in imp.GetExternalObjectMap()) if (kv.Key.type == typeof(Material)) imp.RemoveRemap(kv.Key);
-            imp.SaveAndReimport();
-            foreach (var mad in MalzemeAdlari(fbx)) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), mad), mal);
-            var klipler = imp.defaultClipAnimations;
-            foreach (var k in klipler)
+            imp.materialImportMode = ModelImporterMaterialImportMode.None;
+            var adlar = new System.Collections.Generic.Dictionary<string, string>
             {
-                k.name = k.takeName.Contains("Bosta") ? "Bosta" : k.takeName.Contains("Yuru") ? "Yuru" : k.takeName;
-                k.loopTime = true;
+                { "A_idle", "Bosta" }, { "A_walk", "Yuru" }, { "A_run", "Kos" }, { "A_jump_idle_noloop", "Zipla" },
+                { "A_punch_R", "Pati" }, { "AtoB", "Otur" }, { "B_idle", "Oturuyor" }, { "B_wash", "Yalan" }, { "C_Sleep", "Uyu" },
+            };
+            var donguler = new System.Collections.Generic.HashSet<string> { "Bosta", "Yuru", "Kos", "Zipla", "Oturuyor", "Yalan", "Uyu" };
+            var klipler = new System.Collections.Generic.List<ModelImporterClipAnimation>();
+            foreach (var k in imp.defaultClipAnimations)
+            {
+                if (!adlar.TryGetValue(k.takeName, out var ad)) continue; // kullanılmayan klipler alınmaz (model sadeleştir)
+                k.name = ad; k.loopTime = donguler.Contains(ad);
+                klipler.Add(k);
             }
-            imp.clipAnimations = klipler;
+            imp.clipAnimations = klipler.ToArray();
             imp.SaveAndReimport();
             // denetleyici
             string cyol = KediKlasor + "/Kedi.controller";
             AssetDatabase.DeleteAsset(cyol);
             var c = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(cyol);
             var sm = c.layers[0].stateMachine;
+            AnimationClip bosta = null;
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbx))
                 if (o is AnimationClip ac && !ac.name.StartsWith("__preview"))
                 {
                     var st = sm.AddState(ac.name); st.motion = ac;
-                    if (ac.name == "Bosta") sm.defaultState = st;
+                    if (ac.name == "Bosta") { sm.defaultState = st; bosta = ac; }
                 }
             var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
             PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
-            // FBX ekseni: model dik geliyor → ara düğümle yatır (baş +z), yere oturt, pivotu gövde ortasına al
+            // baş modelde +x'e bakıyor → ara düğümle +z'ye çevir, boyuna göre büyüt
             var yon = new GameObject("Yon").transform; yon.SetParent(ust, false);
-            yon.localRotation = Quaternion.Euler(-90, 180, 0); yon.localPosition = new Vector3(0, 0.11f, -0.29f);
+            yon.localRotation = Quaternion.Euler(0, -90, 0);
             g.name = "Model"; g.transform.SetParent(yon, false);
+            var smr = g.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (bosta != null) bosta.SampleAnimation(g, 0f);
+            // ölç: boşta pozunun sınırları (ust uzayında)
+            var m = new Mesh(); smr.BakeMesh(m, true);
+            var mn = Vector3.one * 1e5f; var mx = -mn;
+            foreach (var v in m.vertices) { var w = ust.InverseTransformPoint(smr.transform.TransformPoint(v)); mn = Vector3.Min(mn, w); mx = Vector3.Max(mx, w); }
+            Object.DestroyImmediate(m);
+            float olcek = KediBoyu / Mathf.Max(0.0001f, mx.z - mn.z);
+            yon.localScale = Vector3.one * olcek;
+            var merkez = new Vector3((mn.x + mx.x) * 0.5f, mn.y, (mn.z + mx.z) * 0.5f) * olcek;
+            yon.localPosition = -merkez;
             if (!g.TryGetComponent<Animator>(out var an)) an = g.AddComponent<Animator>();
             an.runtimeAnimatorController = c; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mal;
+            smr.sharedMaterial = mal;
+            foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "WearItems") Object.DestroyImmediate(t.gameObject);
             return an;
         }
 

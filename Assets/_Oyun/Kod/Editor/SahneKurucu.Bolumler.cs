@@ -330,7 +330,7 @@ namespace Yaramaz.Editor
             Kaydet(k, "Oyuncak/OyuncakKutusu");
         }
 
-        /// Kedi (55 cm kuyruk dahil, 40 cm boy; Toon Cat FREE). Kinematik gövde: eşyalar içinden geçmez. Yüzü +z.
+        /// Kedi (45 cm boy; "cat animation", blam, CC-BY; gerçek klipler: boşta, yürü, koş, zıpla, pati). Kinematik gövde: eşyalar içinden geçmez. Yüzü +z.
         static void KediKur()
         {
             var k = new GameObject("Kedi").transform;
