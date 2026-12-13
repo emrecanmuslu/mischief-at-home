@@ -149,7 +149,7 @@ namespace Yaramaz
             bitisEkrani.gameObject.SetActive(false);
             kazaEkrani.gameObject.SetActive(false);
             if (harita != null) harita.gameObject.SetActive(false);
-            AnaEkranaDon(ilk: true);
+            StudyoAcilisi.Oynat(() => AnaEkranaDon(ilk: true)); // MEKANSUZ logo videosu, sonra ana menü
         }
 
         void OnDestroy()

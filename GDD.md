@@ -297,6 +297,7 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 
 ## 13. İlk açılış
 
+0. **Stüdyo açılışı (2026-12-13):** Unity açılış ekranı kapalı; yerine siyah zeminde MEKANSUZ GAMES logo videosu (Muhtar'daki, ~6 sn, sessiz) oynar, dokununca geçilir, ardından ana menü (`StudyoAcilisi.cs`, `Resources/Acilis/Mekansuz_Acilis.mp4`).
 1. Kısa tanıtım: ev, meşgul ebeveyn, yaramaz bakışlı çocuk (birkaç saniye, atlanabilir).
 2. Hemen 1. bölüm. Sürükleme oynanarak öğretilir.
 3. Yeni etkileşim ilk gerektiği bölümde öğretilir.
