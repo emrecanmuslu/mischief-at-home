@@ -20,7 +20,7 @@ namespace Yaramaz.Editor
         {
             Klasor(PrefabKok); foreach (var t in new[] { "Oda", "Mobilya", "Esya", "Oyuncak", "Karakter" }) Klasor($"{PrefabKok}/{t}");
             Klasor(Kok + "/Resources/Bolumler");
-            SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur();
+            SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur();
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
@@ -74,7 +74,8 @@ namespace Yaramaz.Editor
             var oda = new GameObject("Salon").transform;
             // gerçek ölçü (1 birim = 1 m): 5x5 m salon, tavan 2,7 m; çocuk 1,05 m
             Kutu(oda, "Zemin", new Vector3(5, 0.3f, 5), 0.02f, Kutu3B.Malzeme.Duz, zemin, new Vector3(0, -0.15f, 0), true);
-            Kutu(oda, "Hali", new Vector3(2.4f, 0.03f, 1.7f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.36f, 0.62f, 0.72f), new Vector3(0.2f, 0.015f, 0.3f), true);
+            if (MobilyaModeli(oda, "Hali", new Vector3(0.2f, 0.002f, 0.1f), 0) == null)
+                Kutu(oda, "Hali", new Vector3(2.4f, 0.03f, 1.7f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.36f, 0.62f, 0.72f), new Vector3(0.2f, 0.015f, 0.3f), true);
             Kutu(oda, "DuvarSag", new Vector3(0.3f, 2.7f, 5.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(2.65f, 1.35f, 0.15f), true);
             Kutu(oda, "DuvarArka", new Vector3(5f, 2.7f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarB, new Vector3(0f, 1.35f, 2.65f), true);
             // kameranın bulunduğu köşedeki iki duvar ve tavan gölge vermez (oda içi kararmasın)
@@ -84,8 +85,8 @@ namespace Yaramaz.Editor
             Kutu(oda, "Kapi", new Vector3(0.9f, 2.0f, 0.06f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.40f, 0.26f), new Vector3(1.2f, 1.0f, -2.48f), false);
             Kutu(oda, "KapiKolu", new Vector3(0.05f, 0.05f, 0.07f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(0.88f, 1.0f, -2.43f), false);
             Kutu(oda, "Supurgelik", new Vector3(5f, 0.09f, 0.04f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.045f, 2.48f), true);
-            Kutu(oda, "Pencere", new Vector3(1.4f, 1.2f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(-0.6f, 1.5f, 2.48f), false);
-            Kutu(oda, "PencereCerceve", new Vector3(1.54f, 1.34f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(-0.6f, 1.5f, 2.51f), false);
+            Kutu(oda, "Pencere", new Vector3(1.4f, 1.2f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(1.5f, 1.5f, 2.48f), false);
+            Kutu(oda, "PencereCerceve", new Vector3(1.54f, 1.34f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.5f, 1.5f, 2.51f), false);
             Carpisma(oda, "Pencere");
             // yer: eşya bırakıldığı yerde kalır
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2.4f, 2.4f);
@@ -98,6 +99,18 @@ namespace Yaramaz.Editor
         static void RafKur()
         {
             var raf = new GameObject("Raf").transform;
+            // KayKit duvar rafı 0,6 x 0,3 m; uzun kenarı z boyunca, arkası +x (sağ duvar)
+            var rm = MobilyaModeli(raf, "DuvarRafi", Vector3.zero, 90);
+            if (rm != null)
+            {
+                MobilyaModeli(raf, "Kitaplar", new Vector3(0.02f, 0, 0.13f), 90).localPosition += Vector3.up * (UstYuzey(rm, new Vector3(0, 0, 0.13f), 0.01f) + 0.1f);
+                float ust = UstYuzey(rm, Vector3.zero, 0.06f);
+                var ry = Ekle<Yuva>(raf, "EsyaYeri", new Vector3(0, ust, -0.08f));
+                ry.kimlik = "raf"; ry.kalici = true; ry.yaricap = 0.22f;
+                ry.isaret = Kutu(ry.transform, "Isaret", new Vector3(0.18f, 0.008f, 0.18f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.84f, 0.42f), new Vector3(0, 0.004f, 0), false).transform;
+                Kaydet(raf, "Mobilya/Raf");
+                return;
+            }
             Kutu(raf, "Tahta", new Vector3(0.26f, 0.04f, 1.0f), 0.15f, Kutu3B.Malzeme.Duz, Mobilya, Vector3.zero, true);
             Kutu(raf, "Ayak1", new Vector3(0.2f, 0.14f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.03f, -0.09f, -0.38f), true);
             Kutu(raf, "Ayak2", new Vector3(0.2f, 0.14f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(0.03f, -0.09f, 0.38f), true);
@@ -114,6 +127,7 @@ namespace Yaramaz.Editor
         {
             var masa = new GameObject("Masa").transform;
             masa.gameObject.AddComponent<Etkilesimli>().kimlik = "masa";
+            if (MobilyaModeli(masa, "Masa", Vector3.zero, 0) != null) { Kaydet(masa, "Mobilya/Masa"); return; } // KayKit 0,72 m
             Kutu(masa, "Ust", new Vector3(1.1f, 0.05f, 0.7f), 0.2f, Kutu3B.Malzeme.Duz, Mobilya, new Vector3(0, 0.695f, 0), true);
             foreach (var (x, z) in new[] { (-0.48f, -0.28f), (0.48f, -0.28f), (-0.48f, 0.28f), (0.48f, 0.28f) })
                 Kutu(masa, "Ayak", new Vector3(0.06f, 0.67f, 0.06f), 0.3f, Kutu3B.Malzeme.Duz, KoyuAhsap, new Vector3(x, 0.335f, z), true);
@@ -125,6 +139,15 @@ namespace Yaramaz.Editor
         {
             Color a = new(0.88f, 0.48f, 0.38f), b = new(0.82f, 0.42f, 0.33f);
             var k = new GameObject("Kanepe").transform;
+            var km = MobilyaModeli(k, "Kanepe", Vector3.zero, 0); // KayKit 2,1 x 1,12 m, arkası +z
+            if (km != null)
+            {
+                float ot = UstYuzey(km, new Vector3(0, 0, -0.2f), 0.08f);
+                var ky = Ekle<Yuva>(k, "OturakYeri", new Vector3(0, ot, -0.15f));
+                ky.kimlik = "kanepe"; ky.serbest = true; ky.alan = new Vector2(0.7f, 0.25f);
+                Kaydet(k, "Mobilya/Kanepe");
+                return;
+            }
             Kutu(k, "Oturak", new Vector3(1.7f, 0.3f, 0.8f), 0.3f, Kutu3B.Malzeme.Duz, a, new Vector3(0, 0.27f, 0), true);
             Kutu(k, "Arka", new Vector3(2.06f, 0.75f, 0.2f), 0.35f, Kutu3B.Malzeme.Duz, b, new Vector3(0, 0.475f, 0.4f), true);
             Kutu(k, "KolSol", new Vector3(0.18f, 0.6f, 0.8f), 0.4f, Kutu3B.Malzeme.Duz, b, new Vector3(-0.94f, 0.3f, 0), true);
@@ -133,6 +156,17 @@ namespace Yaramaz.Editor
             var y = Ekle<Yuva>(k, "OturakYeri", new Vector3(0, 0.42f, -0.05f));
             y.kimlik = "kanepe"; y.serbest = true; y.alan = new Vector2(0.82f, 0.32f);
             Kaydet(k, "Mobilya/Kanepe");
+        }
+
+        /// Süs mobilyası: yalnız model + çarpıştırıcı (KayKit). Önü -z.
+        static void SusleriKur()
+        {
+            foreach (var ad in new[] { "Koltuk", "Lamba", "Dolap", "Tablo", "Kaktus" })
+            {
+                var k = new GameObject(ad).transform;
+                if (MobilyaModeli(k, ad, Vector3.zero, 0) == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                Kaydet(k, "Mobilya/" + ad);
+            }
         }
 
         // ---------------- eşya ----------------
@@ -245,10 +279,14 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Salon");
             b.yerlesimler = new[]
             {
-                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.37f, 1.45f, 0.4f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.7f, 0, -0.3f) },
-                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(0.45f, 0.72f, -0.25f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.9f, 0, 2.05f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.5f, 0, -0.2f) },
+                new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(0.5f, 0.725f, -0.2f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.1f, 0, 2.1f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Dolap"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.5f, 0.09f, -1.1f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.25f, 0.09f, -1.35f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };

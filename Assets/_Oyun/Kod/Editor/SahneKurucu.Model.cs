@@ -14,6 +14,66 @@ namespace Yaramaz.Editor
         static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin" };
         static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan";
 
+        // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
+        const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
+
+        static Material KayKitMalzeme()
+        {
+            string yol = MobilyaKlasor + "/KayKit.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, yol); }
+            var ti = (TextureImporter)AssetImporter.GetAtPath(MobilyaKlasor + "/KayKit_doku.png");
+            if (ti != null && (ti.filterMode != FilterMode.Bilinear || ti.mipmapEnabled == false)) { ti.filterMode = FilterMode.Bilinear; ti.mipmapEnabled = true; ti.SaveAndReimport(); }
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(MobilyaKlasor + "/KayKit_doku.png"));
+            m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.22f); m.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// Mobilya modelini koyar (yoksa null): ortak malzeme, şekline uyan çarpıştırıcı, statik.
+        static Transform MobilyaModeli(Transform ust, string ad, Vector3 yer, float aci, bool statik = true)
+        {
+            string fbx = $"{MobilyaKlasor}/{ad}.fbx";
+            var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
+            if (imp == null) return null;
+            var mal = KayKitMalzeme();
+            var kimlik = new AssetImporter.SourceAssetIdentifier(typeof(Material), "KayKit");
+            if (imp.materialImportMode != ModelImporterMaterialImportMode.ImportViaMaterialDescription || !imp.GetExternalObjectMap().ContainsKey(kimlik) || imp.importAnimation || !imp.bakeAxisConversion || !imp.isReadable)
+            {
+                imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+                imp.AddRemap(kimlik, mal); imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None;
+                imp.importCameras = false; imp.importLights = false;
+                imp.isReadable = true; // çalışırken yol haritası (NavMesh) kurulabilsin
+                imp.bakeAxisConversion = true; // Blender Z-yukarı dönüşümü modele işlensin, kök dönüşsüz kalsın
+                imp.SaveAndReimport();
+            }
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            g.name = ad; g.transform.SetParent(ust, false);
+            g.transform.localPosition = yer; g.transform.localRotation = Quaternion.Euler(0, aci, 0);
+            foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+            {
+                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                if (statik) GameObjectUtility.SetStaticEditorFlags(mf.gameObject, StaticEditorFlags.BatchingStatic);
+            }
+            return g.transform;
+        }
+
+        /// Modelin verilen dünya noktası çevresindeki en üst yüzey yüksekliği (yuvalar ona oturur).
+        static float UstYuzey(Transform model, Vector3 nokta, float r)
+        {
+            // modelin kendi çarpıştırıcılarına yukarıdan ışın: noktanın ve çevresinin en üst yüzeyi
+            Physics.SyncTransforms();
+            float enUst = float.MinValue;
+            var cs = model.GetComponentsInChildren<Collider>();
+            foreach (var o in new[] { Vector3.zero, new Vector3(r, 0, 0), new Vector3(-r, 0, 0), new Vector3(0, 0, r), new Vector3(0, 0, -r) })
+            {
+                var isin = new Ray(new Vector3(nokta.x + o.x, nokta.y + 10f, nokta.z + o.z), Vector3.down);
+                foreach (var c in cs) if (!c.isTrigger && c.Raycast(isin, out var h, 30f)) enUst = Mathf.Max(enUst, h.point.y);
+            }
+            return enUst == float.MinValue ? nokta.y : enUst;
+        }
+
         /// Çocuk modelini (Cocuk.fbx) Animator ve malzemeleriyle verilen kökün altına koyar; yoksa null.
         static Animator CocukModeli(Transform ust)
         {

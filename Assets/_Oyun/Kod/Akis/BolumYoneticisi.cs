@@ -196,7 +196,7 @@ namespace Yaramaz
                     else
                     {
                         // kırılacak eşya yoksa toz kalkar; eşya zaten kırıldıysa yalnız kıkırdar
-                        if (string.IsNullOrEmpty(k.kirilan)) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal(Ses.Tur.Kaza); }
+                        if (string.IsNullOrEmpty(k.kirilan)) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
                         t.KazaSonu(k);
                     }
                 });

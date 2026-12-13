@@ -77,8 +77,23 @@ namespace Yaramaz
             if (m == ay.plastik) return ay.plastikSaydam;
             if (m == ay.duzRenk) return ay.duzSaydam;
             if (m == ay.ahsap) return ay.ahsapSaydam;
+            // dokulu model malzemesi (KayKit vb.): saydam eşi bir kez üretilir, önbellekte durur
+            if (m.shader != null && m.shader.name == "Universal Render Pipeline/Lit" && m.GetFloat("_Surface") < 0.5f)
+            {
+                if (!ekler.TryGetValue(m, out var e))
+                {
+                    e = new Material(m) { name = m.name + "_Saydam" };
+                    e.SetFloat("_Surface", 1f); e.SetFloat("_Blend", 0f); e.SetFloat("_ZWrite", 0f);
+                    e.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); e.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    e.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); e.SetOverrideTag("RenderType", "Transparent");
+                    e.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    ekler[m] = e;
+                }
+                return e;
+            }
             return null;
         }
+        static readonly System.Collections.Generic.Dictionary<Material, Material> ekler = new();
 
         static void Uygula(Durum d) { var c = d.renk; c.a = d.a; Boya(d.r, c); }
 

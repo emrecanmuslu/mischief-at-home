@@ -106,7 +106,7 @@ namespace Yaramaz
             if (iz != null) iz.gameObject.SetActive(true);
             Saydamlastirici.Tutulan = transform;
             Tween.PunchScale(transform, basOlcek * 0.2f, 0.25f, 6);
-            Ses.Cal(Ses.Tur.Sur);
+            Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.7f);
         }
 
         public void Surukle(Vector2 ekran)
@@ -144,7 +144,7 @@ namespace Yaramaz
             if (iz != null) iz.gameObject.SetActive(false);
             Saydamlastirici.Tutulan = null;
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
-            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal(Ses.Tur.Tik); return; }
+            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); return; }
             // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
             KonacagiYer(out var yer);
             var y = Yuva.Bul(this, yer, out _);
@@ -229,7 +229,7 @@ namespace Yaramaz
                     .Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.12f, basOlcek.y * 0.88f, basOlcek.z * 1.12f), 0.08f, Ease.OutQuad))
                     .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
-                Ses.Cal(Ses.Tur.Birak);
+                Ses.Cal3B(Ses.Tur.Birak, oturmaNoktasi);
             }
             Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
         }
@@ -241,7 +241,14 @@ namespace Yaramaz
             if (kirilinca != null && hiz > 1f) { Kir(); return; }
             if (kirilgan && hiz > kirilmaHizi) { Kir(); return; }
             if (hiz > 1.2f) Tween.PunchScale(transform, basOlcek * Mathf.Min(0.15f, hiz * 0.03f), 0.2f, 6);
+            // çarpma sesi: hıza göre gürlük; sık tekrarlamasın
+            if (hiz > 0.6f && Time.time - sonCarpma > 0.12f)
+            {
+                sonCarpma = Time.time;
+                Ses.Cal3B(kirilgan ? Ses.Tur.CarpmaSeramik : Ses.Tur.CarpmaPlastik, c.GetContact(0).point, Mathf.Clamp01(hiz / 4f), 1f, 12f);
+            }
         }
+        float sonCarpma = -1f;
 
         /// Kaza: eşyayı fırlatır; ilk sert çarpışmada (en geç 1,5 sn sonra) kırılır.
         public void Firlat(Vector3 hiz, System.Action kirildi)
@@ -264,7 +271,7 @@ namespace Yaramaz
             if (iz != null) iz.gameObject.SetActive(false);
             if (Saydamlastirici.Tutulan == transform) Saydamlastirici.Tutulan = null;
             Parcacik.Sac(transform.position + Vector3.up * boy * 0.4f, parcaRengi, 14);
-            Ses.Cal(Ses.Tur.Kaza);
+            Ses.Cal3B(Ses.Tur.Kaza, transform.position, 1f, 1f, 22f);
             gameObject.SetActive(false);
             var k = kirilinca; kirilinca = null;
             if (k != null) k(); else Olaylar.Yayinla(OlayTuru.Kirildi, kimlik);

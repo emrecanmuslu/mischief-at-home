@@ -100,11 +100,16 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Çocuk | boy 1,05 m | 4–5 yaş; kolları kaldırınca ~1,25 m'ye yetişir |
 | Salon | 5 × 5 m, tavan 2,7 m | kamera tavan köşesinde (2,5 m) |
 | Kapı | 0,9 × 2,0 m, kol 1,0 m | |
-| Pencere | 1,4 × 1,2 m, eşik 0,9 m | |
-| Halı | 2,4 × 1,7 m | |
-| Masa | 1,1 × 0,7 m, üst 0,72 m | çocuğun göğsü; uzanınca yetişir |
-| Kanepe | 2,06 × 0,8 m, oturak 0,42 m, arkalık 0,85 m | çocuk tırmanabilir |
-| Duvar rafı | 1,0 × 0,26 m, 1,45 m yükseklikte | çocuk yetişemez (güvenli yer) |
+| Pencere | 1,4 × 1,2 m, eşik 0,9 m | arka duvarın sağında (tablo ile çakışmasın) |
+| Halı | 2,4 × 1,6 m | KayKit çizgili halı |
+| Masa | 0,72 × 0,72 m, üst 0,72 m | KayKit; çocuğun göğsü, uzanınca yetişir |
+| Kanepe | 2,1 × 1,12 m, oturak 0,35 m, arkalık 0,86 m | KayKit; çocuk tırmanabilir |
+| Koltuk | 1,26 × 1,12 m, yükseklik 0,86 m | süs |
+| Ayaklı lamba | 1,64 m | süs, sol arka köşe |
+| Çekmeceli dolap | 1,02 × 0,5 m, yükseklik 0,91 m | süs, sağ duvar |
+| Tablo | 1,0 × 0,6 m, ortası 1,45 m | kanepenin üstünde |
+| Duvar rafı | 0,6 × 0,3 m, raf yüzeyi ~1,46 m | KayKit; üstünde kitaplar (0,31 m); çocuk yetişemez (güvenli yer) |
+| Saksıda kaktüs | 0,28 m | henüz yerleştirilmedi (prefab hazır) |
 | Vazo | 0,35 m (çiçekle ~0,48 m) | tutma alanı biraz geniş (parmak ıskalamasın) |
 | Oyuncak küp | 0,18 m | |
 

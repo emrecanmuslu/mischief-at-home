@@ -137,9 +137,21 @@ namespace Yaramaz
                        .Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
                 onceki = n;
             }
-            Oynat(uzunluk / sure > kosmaHizi ? "Kos" : "Yuru");
+            bool kosu = uzunluk / sure > kosmaHizi;
+            Oynat(kosu ? "Kos" : "Yuru");
+            // ayak sesleri: yürüyüşte 0,42 sn, koşuda 0,3 sn arayla, çocuğun ayağından (3B)
+            sonAdim = 0f; adimArasi = kosu ? 0.3f : 0.42f;
+            hareket.Insert(0f, Tween.Custom(this, 0f, sure, sure, (c, v) => c.AdimSay(v)));
             hareket.ChainCallback(this, c => c.Oynat("Bosta"));
             return hareket;
+        }
+
+        float sonAdim, adimArasi = 0.42f;
+        void AdimSay(float v)
+        {
+            if (v - sonAdim < adimArasi) return;
+            sonAdim = v;
+            Ses.Cal3B(Ses.Tur.Adim, transform.position, adimArasi < 0.35f ? 0.55f : 0.4f, 1.15f, 9f);
         }
 
         /// Yerdeki yolu bulur (mobilyanın etrafından); bulamazsa düz gider.
@@ -165,7 +177,7 @@ namespace Yaramaz
             r.AddForce(ileri * tekme + Vector3.up * tekme * 0.6f, ForceMode.VelocityChange);
             r.AddTorque(Random.onUnitSphere * 4f, ForceMode.VelocityChange);
             Tween.PunchLocalRotation(bas, new Vector3(0, 0, 10), 0.3f, 6);
-            Ses.Cal(Ses.Tur.Firlat);
+            Ses.Cal3B(Ses.Tur.Firlat, r.position, 0.8f);
         }
 
         /// Hedefe uzanır (öne eğilip geri gelir, döngü).
@@ -187,7 +199,7 @@ namespace Yaramaz
             if (soru != null) soru.SetActive(true);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8);
             if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
-            Ses.Cal(Ses.Tur.Tik);
+            Ses.Cal(Ses.Tur.Tik); // arayüz bildirimi (balon)
         }
 
         /// Sevinç / kaza sonrası kıkırdama.
