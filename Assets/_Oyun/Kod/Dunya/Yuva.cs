@@ -65,6 +65,32 @@ namespace Yaramaz
             return en;
         }
 
+        /// Bırakma mıknatısı (kullanıcı 2026-12-13): yüksekteki bir yuvaya (kule tepesi, raf, dolap üstü) yakın bırakılan eşya,
+        /// aşağı ışın kenardan kaçıp yere düşse bile o yuvaya çekilir. Eşya yuvanın biraz altında ile 0,8 m üstü arasında,
+        /// yatayda en çok 0,3 m uzakta olmalı. Serbest yuvada nokta alanın içine kıstırılır.
+        public static Yuva Miknatis(SurukleEsya e, Vector3 pos, out Vector3 nokta)
+        {
+            Yuva en = null; nokta = pos; float enUz = float.MaxValue;
+            if (e == null) return null;
+            foreach (var y in Hepsi)
+            {
+                if (y.duvar || !y.Kabul(e.kimlik) || (!y.serbest && y.dolu != null && y.dolu != e)) continue;
+                var p = y.transform.position;
+                if (p.y < 0.2f || pos.y < p.y - 0.15f || pos.y > p.y + 0.8f) continue;
+                Vector3 h;
+                if (y.serbest)
+                {
+                    var yerel = y.transform.InverseTransformPoint(pos);
+                    h = y.transform.TransformPoint(new Vector3(Mathf.Clamp(yerel.x, -y.alan.x * 0.7f, y.alan.x * 0.7f), 0f, Mathf.Clamp(yerel.z, -y.alan.y * 0.7f, y.alan.y * 0.7f)));
+                }
+                else h = p;
+                float uz = new Vector2(pos.x - h.x, pos.z - h.z).magnitude;
+                if (uz > 0.3f || uz >= enUz) continue;
+                enUz = uz; en = y; nokta = h;
+            }
+            return en;
+        }
+
         static bool Once(Yuva a, Yuva b)
         {
             if (a.serbest != b.serbest) return !a.serbest;

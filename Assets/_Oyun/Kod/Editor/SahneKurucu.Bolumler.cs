@@ -215,7 +215,7 @@ namespace Yaramaz.Editor
             Carpisma(k, "Ip", "Ponpon");
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "kuleAlti";
             var ara = Bos("AltKatUstu", k, new Vector3(-0.14f, 0.74f, -0.02f), 0); ara.gameObject.AddComponent<KediBasamagi>();
-            var y = Ekle<Yuva>(k, "TepeYeri", new Vector3(0.08f, 1.5f, 0.05f)); y.kimlik = "kule"; y.serbest = true; y.alan = new Vector2(0.17f, 0.16f);
+            var y = Ekle<Yuva>(k, "TepeYeri", new Vector3(0.08f, 1.5f, 0.05f)); y.kimlik = "kule"; y.serbest = true; y.alan = new Vector2(0.21f, 0.2f); // bütün tepe tahtası
             Kaydet(k, "Mobilya/KediKulesi");
         }
 

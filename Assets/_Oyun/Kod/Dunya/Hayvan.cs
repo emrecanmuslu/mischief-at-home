@@ -97,10 +97,16 @@ namespace Yaramaz
             var o = oyuncak.position;
             var bas = transform.position;
             var yon = bas - o; yon.y = 0; if (yon.sqrMagnitude < 0.0001f) yon = Vector3.back; yon.Normalize();
-            // oyuncağın yanında durur (içine girmez); durduğu yüzeyin yüksekliği aşağı ışınla bulunur
-            var dur = o + yon * 0.2f;
-            dur.y = Yuzey(dur, o.y + 0.3f);
-            bool yuksek = dur.y > 0.15f;
+            // oyuncağın durduğu yüzey; kedi aynı yüzeyde oyuncağın yanında durur (içine girmez).
+            // Yan nokta yüzeyin dışına (ör. minderin kenarından aşağı) düşüyorsa daha yakın bir nokta denenir.
+            float ys = Yuzey(o, o.y + 0.3f, oyuncak);
+            var dur = new Vector3(o.x, ys, o.z);
+            foreach (var m in new[] { 0.2f, 0.13f, 0.07f })
+            {
+                var c = o + yon * m;
+                if (Mathf.Abs(Yuzey(c, o.y + 0.3f, oyuncak) - ys) < 0.06f) { dur = new Vector3(c.x, ys, c.z); break; }
+            }
+            bool yuksek = ys > 0.15f;
             var zemin = yuksek ? new Vector3(o.x, 0, o.z) + yon * 0.45f : new Vector3(dur.x, 0, dur.z);
             float uzunluk = YolBulucu.Bul(bas, zemin, noktalar);
             hareket = Sequence.Create();
@@ -174,13 +180,14 @@ namespace Yaramaz
         }
 
         /// Noktanın altındaki yüzeyin yüksekliği (tetikleyici ve oyuncaklar yok sayılır).
-        static float Yuzey(Vector3 p, float ustten)
+        static float Yuzey(Vector3 p, float ustten, Transform haric)
         {
             var hits = Physics.RaycastAll(new Vector3(p.x, ustten, p.z), Vector3.down, ustten + 0.5f, ~0, QueryTriggerInteraction.Ignore);
             float en = 0f; float enYakin = float.MaxValue;
             foreach (var h in hits)
             {
-                if (h.rigidbody != null && !h.rigidbody.isKinematic) continue; // oyuncak, eşya
+                if (haric != null && h.collider.transform.IsChildOf(haric)) continue; // oyuncağın kendisi
+                if (h.rigidbody != null && !h.rigidbody.isKinematic) continue; // öbür oyuncak, eşya
                 if (h.collider.GetComponentInParent<Hayvan>() != null || h.collider.GetComponentInParent<Cocuk>() != null) continue;
                 if (h.distance < enYakin) { enYakin = h.distance; en = h.point.y; }
             }

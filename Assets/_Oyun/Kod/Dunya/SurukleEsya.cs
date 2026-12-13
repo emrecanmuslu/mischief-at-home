@@ -164,6 +164,13 @@ namespace Yaramaz
             // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
             KonacagiYer(out var yer);
             var y = Yuva.Bul(this, yer, out var oturmaYeri);
+            // mıknatıs: yüksek bir yuvanın kenarında bırakıldı ama aşağı ışın yere/yanına kaçtı → yuvaya çekilip oraya iner
+            if ((y == null || (y.serbest && y.transform.position.y < 0.2f)) && parmakHizi.magnitude < 3f
+                && Yuva.Miknatis(this, rb.position, out var mNokta) != null)
+            {
+                hedef = mNokta + Vector3.up * (kaldirma + 0.05f); birakmaGecikme = 0.15f;
+                return;
+            }
             if (y != null && y.duvar && parmakHizi.magnitude < 3f) { Serbest(); yerlesmeBekle = false; Oturt(y, oturmaYeri); return; }
             if (y != null && !y.serbest && parmakHizi.magnitude < 3f)
             {
@@ -236,6 +243,12 @@ namespace Yaramaz
         {
             if (kirik) return;
             var y = Yuva.Bul(this, rb.position, out var oturmaNoktasi);
+            // yüksek yuvanın kenarında durdu (alanın biraz dışı): yine o yuvaya konmuş sayılır
+            if (y == null || (y.serbest && y.transform.position.y < 0.2f && rb.position.y > 0.3f))
+            {
+                var m = Yuva.Miknatis(this, rb.position, out var mn);
+                if (m != null) { y = m; oturmaNoktasi = m.serbest ? rb.position : mn; }
+            }
             if (y == null) return; // masa vb.: yalnız durur
             Oturt(y, oturmaNoktasi);
         }
