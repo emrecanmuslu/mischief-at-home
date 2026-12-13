@@ -11,8 +11,9 @@ namespace Yaramaz.Editor
     public static partial class SahneKurucu
     {
         const string CocukKlasor = Kok + "/Modeller/Cocuk";
-        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin" };
-        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan";
+        // eşya alma (Mixamo, 2026-12-13): AlIkiEl = Picking Up, AlTekEl = Picking Up Object, Kucak = Box Idle, Incele = Lifting
+        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele" };
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak";
 
         // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
         const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
@@ -382,12 +383,16 @@ namespace Yaramaz.Editor
                 if (d == "Bosta") { bosta = st; sm.defaultState = st; }
                 if (!Dongu(d)) tekSefer.Add(st);
             }
+            // iki elle alınca kucakta tutmaya geçer (kucaktan çıkış kodla: ElindekiniAt → Bosta)
+            var kucak = System.Array.Find(sm.states, x => x.state.name == "Kucak").state;
             foreach (var st in tekSefer)
             {
-                var t = st.AddTransition(bosta);
+                var t = st.AddTransition(st.name == "AlIkiEl" && kucak != null ? kucak : bosta);
                 t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
             }
             KolKatmanlari(ac);
+            // taban katmanında IK geçişi: eşya alma/sarılma (CocukElleri.OnAnimatorIK)
+            var ls = ac.layers; ls[0].iKPass = true; ac.layers = ls;
             AssetDatabase.SaveAssets();
             return ac;
         }

@@ -443,17 +443,19 @@ namespace Yaramaz
                 t.cocuk.ElindekiniAt();
                 t.cocuk.BalonGizle();
                 var hedef = e.transform.position;
-                var nokta = e.Yaklasma(t.cocuk.transform.position, 0.32f);
+                // eşyanın önüne, kollarının yetişeceği yere durur (eşyanın yarıçapı + gövde payı)
+                var nokta = e.Yaklasma(t.cocuk.transform.position, e.yaricap + 0.2f);
                 Sequence s = (new Vector2(nokta.x - t.cocuk.transform.position.x, nokta.z - t.cocuk.transform.position.z)).sqrMagnitude > 0.04f
                     ? t.cocuk.Yuru(nokta, 0f, true) : Sequence.Create().ChainDelay(0.05f);
                 s.ChainCallback(() =>
                 {
-                    t.cocuk.BakDon(e.transform.position);
-                    t.cocuk.Al(e);
-                    // aldı, kameraya döner (sarılma görülsün), kıkırdar; bitiş paneli biraz sonra
-                    Tween.Delay(t, 0.45f, u => { var k = Camera.main; if (k != null) u.cocuk.BakDon(k.transform.position); });
-                    Tween.Delay(t, 0.8f, u => u.cocuk.Kikir());
-                    Tween.Delay(t, 1.9f, u => u.Basarildi?.Invoke(u.Yildiz()));
+                    // alır (çömelir, uzanır, kavrar, kalkar); sonra kameraya döner (sarılma görülsün), kıkırdar; bitiş paneli biraz sonra
+                    t.cocuk.Al(e, () =>
+                    {
+                        var k = Camera.main; if (k != null) t.cocuk.BakDon(k.transform.position);
+                        Tween.Delay(t, 0.35f, u => u.cocuk.Kikir());
+                        Tween.Delay(t, 1.6f, u => u.Basarildi?.Invoke(u.Yildiz()));
+                    });
                 });
             });
         }

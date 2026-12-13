@@ -102,6 +102,16 @@ Oda yalnız "eşyayı doğru yere taşı" değildir; oyuncu arar, kurcalar, bulu
 - *Ters köşe (Brain Test) kalıpları:* sorunun kaynağını kapat (şalter, musluk), çocuğun hedefini değiştir yerine hedefin kendisini değiştir (vazoyu plastik bardakla takas), çocuğun korktuğu bir şeyi kullan (süpürge sesi, karanlık), çocuğun sevdiği bir şeyi kullan (çizgi film, şeker, hayvan), zamanı kullan (saati yatma saatine çevir → çocuk esneyip yatağa gider), sesi kullan (anne sesi kaydı, zil).
 - *Sonuç çeşitleri:* doğru, yanlış (komik kaza), gizli (3. yıldız), yarı doğru (çözer ama bedeli olur: ev kararır → Temiz ev yıldızı gider).
 
+**Yönetilen karakter (kullanıcı fikri 2026-12-13):** bazı bölümlerde sahnede anne (ya da baba, abla) olur; oyuncu onu tek parmakla yönetir. Çocuk tehlikeye koşarken anneyi engellerin (oyuncak, mobilya, kedi) arasından çocuktan önce oraya ulaştırıp tehlikeyi engeller. Kontrol önerileri (tek parmak, hepsi dokunmatik):
+- *Sanal joystick:* ekranda parmağın bastığı yerde beliren daire; sürükleme yönü = annenin yürüme yönü (kullanıcının fikri).
+- *Dokun-git:* yere dokun, anne yol bularak oraya yürür; araya yeni dokunuşla rota değişir (en sade).
+- *Rota çiz:* parmakla anneye yol çizilir, anne çizgiyi izler; engeller çizgiyi keserse anne takılır (planlama bulmacası).
+- *Kapı/eşya ile yönlendir:* anne kendi kendine çocuğun peşindedir; oyuncu yol üstündeki engeli kaldırır ya da kısayol kapısını açar (anneyi doğrudan değil, ortamı yönetir).
+- *Seslen:* anneye dokunup çocuğa sürükle → anne "Dur!" der, çocuk 2 sn donar (bir kez; zaman kazandırır).
+Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri itmeden dolaşır; tek oyunlu zamanlı bölüm türü ("Yarış"). İlk bölümde yalnız dokun-git, sonra joystick seçeneği.
+
+**Sahne süsü (kullanıcı isteği 2026-12-13, bekliyor):** duvardaki boş resim çerçevelerine basit çizimler (çocuk çizimi, manzara, aile); pencerelerin arkasına basit çizim dış manzara (gökyüzü, ağaç, ev); bazı odalarda perde.
+
 **Seçilenler (kullanıcı onayı 2026-12-13):**
 - Priz (B3): çekmeceler + minderler (arama), sigorta kutusu paneli (şalter = ters köşe çözüm, ev kararır), kaşıkla takas (çocuğa ver), kilitli çekmece + anahtar minder altında.
 - Vazo (B1): TV kumandası (minder altında; pil çekmecede → birleştir; TV açılınca çocuk çizgi filme koşar, gizli), kapaklı dolap (vazoyu içine koy, kapağı kapat = ikinci doğru çözüm).
@@ -128,3 +138,4 @@ Oda yalnız "eşyayı doğru yere taşı" değildir; oyuncu arar, kurcalar, bulu
 - 2026-12-13 · Eşyayı alıp aynı yerine geri koymak hamle sayılmamalı; gizli çözüm de bilinçli bir hamle istemeli (ayıyı yere indir ya da çocuğa ver), "dokundum-bıraktım" ile çıkmamalı.
 - 2026-12-13 (keşif katmanı kuruldu): çekmece/kapak içindeki eşya kapanınca kinematik olup çekmeceye bağlanır; kinematik gövdede ara değerleme (interpolation) açık kalırsa eşya çekmeceyle kaymaz, eski yerinde asılı kalır → bağlarken kapat, çıkarırken aç. İç hacim sınırı tabanla aynı yükseklikteyse tabandaki eşya "dışarıda" sayılır → hacmi tabandan başlat. Gerçek zamanlı 20 sn ağır çekimde arama + anahtar + kilit + kapak zinciri sığıyor mu, kullanıcı testinde bakılacak.
 - 2026-12-13 (kullanıcı): gizli çözümde başarı eşya konunca hemen gelmemeli; çocuk eşyayı görmeli, yanına gidip almalı, sevinci görülmeli. Kural: "çocuğun güdüsünü tatmin eden" her çözüm, çocuğun o şeyi gerçekten almasıyla/yapmasıyla biter (Gecis.alir). Sonuç anı oyuncuya gösterilir (çocuk kameraya döner).
+- 2026-12-13 (eşya alma mekaniği): çocuğun bir eşyayı alması tek ortak koddadır (`Cocuk.Al` + `CocukElleri`); her bölümde yeniden yazılmaz. Gövde hareketini elle (IK ile çömeltme/eğme) üretmek doğal durmadı → hazır Mixamo klipleri gövdeyi taşır, IK yalnız elleri eşyaya oturtur. Dersler: (1) klip, kavrama anı (ellerin en alçak olduğu kare) tam zamanında gelecek hızda çalınır; (2) kucaktaki eşya göğüs kemiğine değil çocuğun köküne bağlanır (eğik kemiğe bağlanırsa doğrulurken savrulur); (3) taşıma yeri ayakta duruş yüksekliğinden hesaplanır, eşyanın derinliği dik duruşuna göre ölçülür (yerde yatıyor olabilir); (4) çocuk dönünce el hedefleri çocuğun o anki bakışından hesaplanır; (5) bu modelde "el" kemiği bilektir: küçük eşya tutma soketine (`el`) bağlanıp avuca oturtulur. Yeni eşyada yalnız boyut belirler: büyükse kucak, küçükse tek el; elle tutulacak bir sapı varsa "Tutamak" alt nesnesi konur.

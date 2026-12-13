@@ -308,6 +308,7 @@ namespace Yaramaz.Editor
             kok.gameObject.layer = 2;
             cocuk.beden = can; cocuk.animator = anim; cocuk.bas = bas; cocuk.balon = balon; cocuk.balonSimge = simge; cocuk.unlem = unlem; cocuk.soru = soru; cocuk.sayac = sayac;
             cocuk.el = anim != null ? anim.GetBoneTransform(HumanBodyBones.RightHand) : beden;
+            if (anim != null) cocuk.eller = anim.gameObject.AddComponent<CocukElleri>(); // eşya alma/sarılma IK'sı
             if (anim != null) { TutmaNoktasi(anim, kok, out cocuk.tutmaKonum, out cocuk.tutmaAci); cocuk.tutmaVar = true; }
             // "çocuğa ver": ayağının dibine (~40 cm) bırakılan eşya çocuğa verilmiş sayılır (yuva "cocuk"; çocukla birlikte döner/yürür)
             var ver = Ekle<Yuva>(kok, "VerYeri", Vector3.zero); ver.kimlik = "cocuk"; ver.serbest = true; ver.alan = new Vector2(0.4f, 0.4f);

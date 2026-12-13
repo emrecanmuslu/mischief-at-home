@@ -21,6 +21,8 @@ namespace Yaramaz
         public Transform bas;
         [Tooltip("Elinde tuttuğu şeyin bağlandığı kemik (sağ el)")]
         public Transform el;
+        [Tooltip("Eşya alma / taşıma / sarılma IK'sı (Animator nesnesinde)")]
+        public CocukElleri eller;
         [HideInInspector] public Vector3 tutmaKonum; [HideInInspector] public Quaternion tutmaAci = Quaternion.identity;
         [HideInInspector] public bool tutmaVar; // kurucu ölçtü: avuç içinin el kemiğine göre yeri
         [Tooltip("Bu hızın üstünde koşar (metre/sn)")]
@@ -108,8 +110,7 @@ namespace Yaramaz
             hizTw = Tween.Custom(this, hizOlcek, hedef, sure, (c, v) => c.HareketHizi(v), Ease.OutCubic);
         }
 
-        static readonly int[] Durumlar = { Animator.StringToHash("Bosta"), Animator.StringToHash("Yuru"), Animator.StringToHash("Kos"), Animator.StringToHash("Uzan"), Animator.StringToHash("Zipla"), Animator.StringToHash("Kikir"), Animator.StringToHash("Saskin") };
-        static int Durum(string ad) => ad switch { "Bosta" => Durumlar[0], "Yuru" => Durumlar[1], "Kos" => Durumlar[2], "Uzan" => Durumlar[3], "Zipla" => Durumlar[4], "Kikir" => Durumlar[5], _ => Durumlar[6] };
+        static int Durum(string ad) => Animator.StringToHash(ad);
 
         /// Animator durumuna yumuşak geçiş (aynı durumdaysa baştan başlatmaz).
         void Oynat(string ad, float gecis = 0.18f)
@@ -148,42 +149,141 @@ namespace Yaramaz
         }
 
         /// Dünyadaki bir eşyayı alır (2026-12-13): fiziği kapanır; küçükse eline (tutma pozu), büyükse (ayı) kollarını uzatıp göğsüne kucaklar.
-        bool kucakta;
-        public void Al(SurukleEsya e)
+        bool kucakta; Sequence alma;
+        [Tooltip("Kucaktaki eşyanın ortasının kökten yüksekliği (Box Idle el hizası)")] public float kucakBoyu = 0.52f;
+
+        /// Dünyadaki bir eşyayı gerçekten alır (kullanıcı isteği 2026-12-13, her eşyada aynı mekanik).
+        /// Gövde hareketi hazır Mixamo kliplerinden gelir; IK (CocukElleri) yalnız elleri o eşyanın kendi tutuş noktalarına oturtur:
+        ///  - büyük eşya (Kucak: ayı, yastık): "AlIkiEl" (Picking Up) → kavrar → "Kucak" (Box Idle), eller eşyanın sırtını sarar;
+        ///  - küçük eşya yerde: "Incele" (Lifting) → sağ elle alır, kaldırıp bakar; masada/yüksekte: "AlTekEl" (Picking Up Object).
+        /// Klip, en alçak anı (kavrama) tam zamanında gelecek hızda çalar; eller o ana doğru IK ile eşyaya yapışır.
+        /// Bitince 'bitti' çağrılır. Yer tutucu bedende (Animator yok) eşya doğrudan önüne kalkar.
+        public void Al(SurukleEsya e, System.Action bitti = null)
         {
             ElindekiniAt(hemen: true);
+            Dur(); KolAgirlik(0f);
+            alma.Stop();
             var t = e.transform;
             if (t.TryGetComponent<Rigidbody>(out var rb)) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
-            foreach (var c in e.GetComponentsInChildren<Collider>()) c.enabled = false;
             e.Vurgu(false);
+            var sinir = CocukElleri.YerelSinir(t);
+            var merkez = t.TransformPoint(sinir.center);
+            var yon = merkez - transform.position; yon.y = 0; yon = yon.sqrMagnitude > 0.0001f ? yon.normalized : -transform.forward;
+            bool buyuk = e.Tutus == SurukleEsya.TutusTuru.Kucak;
+            kucakta = buyuk;
             elindeki = e.gameObject;
-            var olcek = t.lossyScale;
-            bool kucak = e.boy > 0.2f || el == null;
-            var ust = kucak ? transform : el;
-            t.SetParent(ust, true);
-            var s = ust.lossyScale; t.localScale = new Vector3(olcek.x / s.x, olcek.y / s.y, olcek.z / s.z);
-            if (kucak)
+            var ik = animator != null ? eller : null;
+            if (ik != null) ik.Hedefle(t, buyuk ? CocukElleri.Tur.Kucak : CocukElleri.Tur.TekEl, yon); // ağırlıklar 0: henüz etkisiz
+
+            // 1) eşyaya dön, kollarının yetişeceği yere (eşyanın dibine) bir adım at
+            BakDon(transform.position + yon);
+            float derin = ik != null ? ik.YariBoy(yon) : 0.1f;
+            var duzMerkez = new Vector3(merkez.x, transform.position.y, merkez.z);
+            var durak = duzMerkez - yon * (derin + (buyuk ? 0.12f : 0.1f)); // küçük eşyada klibin eli ayağın hemen önüne iner
+            float adim = Vector3.Distance(transform.position, durak);
+            alma = Sequence.Create();
+            if (adim > 0.03f)
             {
-                kucakta = true; KollariUzat(true, 0.25f);
-                // göğsüne kalkar, yüzü çocuğa dönük (sarılır). Kökün -z'si çocuğun yüzü (Yuzu)
-                Tween.LocalPosition(t, new Vector3(0, 0.42f, -0.17f), 0.3f, Ease.OutBack);
-                Tween.LocalRotation(t, Quaternion.Euler(0, 180f, 0), 0.3f, Ease.OutQuad);
+                alma.ChainCallback(this, c => c.Oynat("Yuru", 0.1f));
+                alma.Chain(Tween.Position(transform, durak, Mathf.Clamp(adim / hiz, 0.15f, 0.8f), Ease.InOutSine));
             }
-            else
+
+            // 2) alma klibi: en alçak an (kavrama) 'uzanma' sn sonra gelir
+            float yer = merkez.y - transform.position.y;
+            string klip = buyuk ? "AlIkiEl" : (yer > 0.35f ? "AlTekEl" : "Incele");
+            float boy = buyuk ? 9.57f : klip == "AlTekEl" ? 3.43f : 7.2f;      // klip süreleri (Mixamo)
+            float dip = buyuk ? 0.25f : klip == "AlTekEl" ? 0.8f : 0.2f;        // ellerin en alçak olduğu an (normalleştirilmiş)
+            float bas = buyuk ? 0.08f : klip == "AlTekEl" ? 0.45f : 0.05f;      // klibin başından atlanan bekleme
+            const float uzanma = 0.85f;
+            float hizK = (dip - bas) * boy / uzanma;
+            if (ik != null)
             {
-                Tween.LocalPosition(t, tutmaVar ? tutmaKonum : Vector3.zero, 0.2f, Ease.OutQuad);
-                Tween.LocalRotation(t, tutmaVar ? tutmaAci : Quaternion.identity, 0.2f, Ease.OutQuad);
-                TutmaPozu(true);
+                alma.ChainCallback(this, c =>
+                {
+                    c.eller.Hedefle(t, buyuk ? CocukElleri.Tur.Kucak : CocukElleri.Tur.TekEl, yon);
+                    c.animator.speed = hizK;
+                    c.animator.CrossFadeInFixedTime(Durum(klip), 0.15f * hizK, 0, bas * boy);
+                });
+                // kliple birlikte eğilir; son yarıda eller eşyaya yapışır (küçük eşya yerdeyse biraz da çömelir: klibin eli yere tam inmez)
+                float cok = buyuk ? 0f : Mathf.Clamp(0.12f - yer, 0f, 0.07f);
+                alma.Chain(Tween.Custom(this, 0f, 1f, uzanma, (c, x) =>
+                {
+                    float w = Mathf.InverseLerp(0.45f, 1f, x);
+                    c.eller.agirlik = w * w * (3f - 2f * w); c.eller.bakis = Mathf.Min(1f, x * 1.5f) * 0.8f; c.eller.cokme = cok * Mathf.SmoothStep(0, 1, x);
+                }));
             }
-            Tween.PunchScale(t, t.localScale * 0.15f, 0.3f, 6);
-            Ses.Cal3B(Ses.Tur.Sur, t.position, 0.7f);
+            else alma.ChainDelay(0.3f);
+
+            // 3) kavra: fizik kapanır; büyük eşya göğse, küçük eşya sağ ele bağlanır (klibin eli artık eşyayı taşır)
+            alma.ChainCallback(this, c =>
+            {
+                foreach (var col in e.GetComponentsInChildren<Collider>()) col.enabled = false;
+                Ses.Cal3B(Ses.Tur.Sur, t.position, 0.7f);
+                Transform ust = null;
+                // büyük eşya çocuğun köküne bağlanır (eğik göğüs kemiğine bağlansa doğrulurken savrulur);
+                // küçük eşya sağ elin tutma soketine (avuç) bağlanır ve hızla avuca oturur
+                if (!buyuk) ust = c.el != null ? c.el : (c.animator != null ? c.animator.GetBoneTransform(HumanBodyBones.RightHand) : null);
+                if (ust == null) ust = c.transform;
+                var olcek = t.lossyScale; t.SetParent(ust, true);
+                var us = ust.lossyScale; t.localScale = new Vector3(olcek.x / us.x, olcek.y / us.y, olcek.z / us.z);
+                if (!buyuk && ust == c.el)
+                {
+                    var hedefP = c.tutmaVar ? c.tutmaKonum : Vector3.zero;
+                    var tutamak = t.Find("Tutamak");
+                    if (tutamak != null) hedefP -= (c.tutmaVar ? c.tutmaAci : Quaternion.identity) * Vector3.Scale(tutamak.localPosition, t.localScale); // sap avucun ortasından geçer
+                    Tween.LocalPosition(t, hedefP, 0.2f, Ease.OutQuad);
+                    Tween.LocalRotation(t, c.tutmaVar ? c.tutmaAci : Quaternion.identity, 0.2f, Ease.OutQuad);
+                }
+                else Tween.PunchScale(t, t.localScale * 0.08f, 0.25f, 6);
+                if (c.animator != null) c.animator.speed = buyuk ? 1.4f : 1.1f;
+            });
+
+            // 4) kalk: büyük eşya kucağa (Box Idle), eller sırtını sarar; küçük eşyayı klibin eli kaldırır, IK bırakılır
+            alma.ChainCallback(this, c =>
+            {
+                if (buyuk)
+                {
+                    // ayakta kucak hizası (Box Idle'da eller kökten ~0,6 m yukarıda): eşyanın ortası ellerin biraz altında, göğsün önünde.
+                    // Eşya dik durur, yüzü çocuğa dönük değil dışarı (sarılınca yüzü görünür).
+                    // derinlik dik duruşa göre (eşya yerde yatıyor olabilir): yerel z yarısı
+                    float derinlik = sinir.size.z * t.lossyScale.z * 0.5f;
+                    float yukseklik = sinir.size.y * t.lossyScale.y;
+                    var hedefR = Quaternion.LookRotation(-yon, Vector3.up);
+                    var hedefMerkez = c.transform.position + Vector3.up * (c.kucakBoyu - yukseklik * 0.15f) + yon * (0.03f + derinlik);
+                    var hedefP = hedefMerkez - hedefR * Vector3.Scale(sinir.center, t.lossyScale);
+                    var ust = t.parent;
+                    Tween.LocalPosition(t, ust.InverseTransformPoint(hedefP), 0.7f, Ease.InOutSine);
+                    Tween.LocalRotation(t, Quaternion.Inverse(ust.rotation) * hedefR, 0.7f, Ease.InOutSine);
+                    if (c.animator != null) c.animator.CrossFadeInFixedTime(Durum("Kucak"), 0.6f, 0);
+                    if (c.eller != null) Tween.Custom(c, 0f, 1f, 0.7f, (k, x) => { k.eller.tasima = x; k.eller.bakis = 0.8f * (1f - x); }, Ease.InOutSine);
+                }
+                else if (c.eller != null)
+                    Tween.Custom(c, 1f, 0f, 0.4f, (k, x) => { k.eller.agirlik = x; k.eller.cokme *= x; k.eller.bakis = 0.8f * x; }, Ease.InOutSine);
+            });
+            alma.ChainDelay(buyuk ? 0.8f : 1.3f); // küçük eşyada klip eşyayı yüzüne kaldırıp bakar
+
+            // 5) sarılma: büyük eşyayı iki kez sağa sola sallar (sevinç); küçük eşya tutma pozuna geçer
+            alma.ChainCallback(this, c =>
+            {
+                if (c.animator != null) c.animator.speed = 1f;
+                if (buyuk) Tween.LocalRotation(t, t.localRotation * Quaternion.Euler(0, 0, 8f), 0.3f, Ease.InOutSine, 4, CycleMode.Yoyo);
+                else
+                {
+                    c.eller?.Birak();
+                    c.Oynat("Bosta", 0.3f); c.TutmaPozu(true);
+                }
+                bitti?.Invoke();
+            });
         }
 
         /// Elindekini bırakır: yere düşer (hemen: siler).
         public void ElindekiniAt(bool hemen = false)
         {
             if (elindeki == null) return;
-            if (kucakta) { kucakta = false; KollariUzat(false, 0.2f); }
+            alma.Stop();
+            if (animator != null) animator.speed = 1f;
+            if (eller != null) eller.Birak();
+            kucakta = false;
             TutmaPozu(false);
             var g = elindeki; elindeki = null;
             if (hemen) { Destroy(g); return; }

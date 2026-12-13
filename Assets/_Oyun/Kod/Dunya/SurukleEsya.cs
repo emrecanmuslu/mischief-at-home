@@ -273,6 +273,12 @@ namespace Yaramaz
 
         public bool kirikMi => kirik;
 
+        /// Çocuğun bu eşyayı nasıl aldığı (CocukElleri): küçük eşya tek elle, büyük eşya kucakla. Otomatik: boyuna göre.
+        public enum TutusTuru { Otomatik, TekEl, Kucak }
+        [Tooltip("Çocuk nasıl alır: Otomatik = boyu 20 cm'den büyük ya da geniş eşya kucakla, küçüğü tek elle")]
+        public TutusTuru tutus;
+        public TutusTuru Tutus => tutus != TutusTuru.Otomatik ? tutus : (boy > 0.2f || yaricap > 0.12f ? TutusTuru.Kucak : TutusTuru.TekEl);
+
         /// Kapanan çekmece/dolap içinde: alınamaz, fizik durur; çekmecedeyse onunla birlikte kayar.
         public void Sakla(Transform ebeveyn)
         {
