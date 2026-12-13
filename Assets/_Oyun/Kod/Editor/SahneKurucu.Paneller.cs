@@ -31,10 +31,11 @@ namespace Yaramaz.Editor
             var verEl = Simge(verRozet, "El", "el", 92, new Vector2(-92, -38), beyaz).rectTransform;
             verEl.pivot = new Vector2(0.5f, 0.1f); // bilekten sallansın
             var verYazi = Yazi(verRozet, "Yazi", null, "Ver!", 66, beyaz, true, new Vector2(52, 4), new Vector2(190, 110)); verYazi.fontSizeMin = 34;
+            var verCarpi = Simge(verRozet, "Carpi", "kapat", 104, new Vector2(0, 2), beyaz); verCarpi.gameObject.SetActive(false);
             var verYildiz = new Image[6];
             for (int i = 0; i < verYildiz.Length; i++) { verYildiz[i] = Simge(verRozet, "Yildiz" + i, "yildiz", 54, Vector2.zero, ay.yildizSari); verYildiz[i].raycastTarget = false; verYildiz[i].gameObject.SetActive(false); }
             foreach (var g in verRozet.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
-            var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz;
+            var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz; vr.carpi = verCarpi;
 
             // ===== DURAKLATMA =====
             var dur = Bos2("DuraklatEkrani", tuval); Doldur(dur);
@@ -51,17 +52,20 @@ namespace Yaramaz.Editor
             var devamD = DugmeYap(devam, true);
             RectTransform Kare(string ad, Color renk, string simge, float x)
             {
-                var k = Kece(durPanel, ad, renk, new Vector2(220, 210), Orta, new Vector2(x, 60), 44);
-                Simge(k, "Simge", simge, 92, new Vector2(0, 30), beyaz);
+                var k = Kece(durPanel, ad, renk, new Vector2(176, 200), Orta, new Vector2(x, 60), 40);
+                Simge(k, "Simge", simge, 84, new Vector2(0, 30), beyaz);
                 return k;
             }
-            var bastanK = Kare("BastanDugmesi", ay.camgobegi, "tekrar", -246);
-            var haritaK = Kare("HaritaDugmesi", ay.hardal, "harita", 0);
-            var ayarK = Kare("AyarlarDugmesi", ay.mor, "cark", 246);
-            Yazi(bastanK, "Ad", "duraklat.bastan", "Baştan", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
-            Yazi(haritaK, "Ad", "duraklat.harita", "Harita", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
-            Yazi(ayarK, "Ad", "duraklat.ayarlar", "Ayarlar", 42, beyaz, true, new Vector2(0, -62), new Vector2(204, 60)).fontSizeMin = 26;
-            var bastan = DugmeYap(bastanK, false); var haritaD = DugmeYap(haritaK, false); var durAyar = DugmeYap(ayarK, false);
+            // telefon testi 3 (2026-12-14): Ana Menü düğmesi eklendi (çıkış düğmesi yok: iOS uygulamaları kendini kapatmaz)
+            var bastanK = Kare("BastanDugmesi", ay.camgobegi, "tekrar", -282);
+            var anaK = Kare("AnaMenuDugmesi", ay.kiremit, "ev", -94);
+            var haritaK = Kare("HaritaDugmesi", ay.hardal, "harita", 94);
+            var ayarK = Kare("AyarlarDugmesi", ay.mor, "cark", 282);
+            Yazi(bastanK, "Ad", "duraklat.bastan", "Baştan", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
+            Yazi(anaK, "Ad", "duraklat.anaMenu", "Ana Menü", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
+            Yazi(haritaK, "Ad", "duraklat.harita", "Harita", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
+            Yazi(ayarK, "Ad", "duraklat.ayarlar", "Ayarlar", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
+            var bastan = DugmeYap(bastanK, false); var haritaD = DugmeYap(haritaK, false); var durAyar = DugmeYap(ayarK, false); var anaD = DugmeYap(anaK, false);
             (KeceDugme, Image, RectTransform, RectTransform) Anahtar(string ad, string simge, float y)
             {
                 var sat = Kece(durPanel, ad, new Color(0.54f, 0.42f, 0.33f, 0.14f), new Vector2(720, 120), Orta, new Vector2(0, y), 40);
@@ -79,7 +83,7 @@ namespace Yaramaz.Editor
             var muzikYz = Yazi(muzikSat, "Yazi", "duraklat.muzik", "Müzik", 52, ay.yaziKahve, true, new Vector2(-70, 2), new Vector2(360, 90));
             foreach (var m in new[] { sesYz, muzikYz }) { m.alignment = TextAlignmentOptions.Left; m.fontSizeMin = 30; }
             akis.duraklatEkrani = dur; akis.duraklatKarartma = durKar; akis.duraklatPaneli = durPanel;
-            akis.devamEtDugmesi = devamD; akis.bastanDugmesi = bastan; akis.haritaDugmesi = haritaD; akis.durSesDugmesi = sesD;
+            akis.devamEtDugmesi = devamD; akis.bastanDugmesi = bastan; akis.haritaDugmesi = haritaD; akis.durAnaMenuDugmesi = anaD; akis.durSesDugmesi = sesD;
             akis.durAyarlarDugmesi = durAyar; akis.durMuzikDugmesi = muzikD;
             akis.durSesYol = sesYol; akis.durSesTop = sesTop; akis.durMuzikYol = muzikYol; akis.durMuzikTop = muzikTop;
             akis.sessizSimge = Sprite_("Simgeler/sessiz");

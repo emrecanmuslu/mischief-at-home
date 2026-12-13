@@ -17,6 +17,8 @@ namespace Yaramaz
         public TMP_Text yazi;
         public RectTransform el;
         public Image[] yildizlar;
+        [Tooltip("İstemedi: yazı yerine çıkan çarpı (telefon testi 3, 2026-12-14)")]
+        public Image carpi;
 
         Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik;
 
@@ -29,7 +31,8 @@ namespace Yaramaz
             hedef = bas; kam = Camera.main;
             if (acik) return;
             acik = true;
-            yazi.text = Dil.T("ver.ver", "Ver!");
+            yazi.text = Dil.T("ver.ver", "Ver!"); yazi.gameObject.SetActive(true); el.gameObject.SetActive(true);
+            if (carpi != null) carpi.gameObject.SetActive(false);
             foreach (var y in yildizlar) y.gameObject.SetActive(false);
             rozet.gameObject.SetActive(true); Tween.StopAll(rozet); Izle();
             rozet.localScale = Vector3.zero;
@@ -67,6 +70,23 @@ namespace Yaramaz
                 Tween.Alpha(yildizlar[i], 1f, 0f, 0.3f, startDelay: 0.35f, useUnscaledTime: true);
             }
             Tween.Scale(rozet, Vector3.zero, 0.2f, Ease.InBack, startDelay: 0.7f, useUnscaledTime: true).OnComplete(this, t => t.rozet.gameObject.SetActive(false));
+        }
+
+        /// Bırakıldı ama çocuk istemedi: el ve yazı yerine büyük çarpı belirir, rozet "hayır" der gibi sallanır, kapanır.
+        public void Reddetti()
+        {
+            if (!acik) return;
+            acik = false; elTw.Stop(); Tween.StopAll(rozet);
+            yazi.gameObject.SetActive(false); el.gameObject.SetActive(false);
+            if (carpi != null)
+            {
+                var c = carpi.rectTransform; carpi.gameObject.SetActive(true);
+                c.localScale = Vector3.zero; c.localEulerAngles = new Vector3(0, 0, -40f);
+                Tween.Scale(c, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
+                Tween.LocalEulerAngles(c, new Vector3(0, 0, -40f), Vector3.zero, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            }
+            Tween.ShakeLocalRotation(rozet, new Vector3(0, 0, 16f), 0.5f, 9, useUnscaledTime: true); // konumu Izle yazıyor; dönerek "hayır" der
+            Tween.Scale(rozet, Vector3.zero, 0.2f, Ease.InBack, startDelay: 0.85f, useUnscaledTime: true).OnComplete(this, t => t.rozet.gameObject.SetActive(false));
         }
 
         void LateUpdate() { if (rozet.gameObject.activeSelf) Izle(); }

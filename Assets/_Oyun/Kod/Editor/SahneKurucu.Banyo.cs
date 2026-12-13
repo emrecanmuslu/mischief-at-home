@@ -529,7 +529,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // baloncuklar uçuşuyor: çocuk peşinden koşar, kıkırdar
-                    kimlik = "kovala", niyetSimge = baloncukS, niyetRenk = BnyBaloncukMor, hedef = "baloncuk", yaklasma = 0.55f, kosar = true,
+                    planYazisi = new Metin("plan.baloncuk", "Baloncukların peşine düştü!"), kimlik = "kovala", niyetSimge = baloncukS, niyetRenk = BnyBaloncukMor, hedef = "baloncuk", yaklasma = 0.55f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };

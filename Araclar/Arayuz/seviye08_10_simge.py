@@ -2,6 +2,7 @@
 Kullanım: python -I seviye08_10_simge.py <Arayuz/Doku klasoru>
 - Simgeler/balik.png : yan dönmüş balık (göz kesik, kuyruk yelpaze)
 - Simgeler/ay.png    : hilal ay ve iki küçük yıldız (uyku)
+- Simgeler/saksi.png : filizli toprak saksı (balıklara solucan)
 banyo_simge.py ile aynı biçim (256 px, 4x örnekleme, yumuşak kenar).
 """
 import sys, os
@@ -42,4 +43,14 @@ def ay(d, s):
             pts.append(((x + rr * np.cos(a)) * s, (y - rr * np.sin(a)) * s))
         d.polygon(pts, fill=255)
 simge("ay", ay)
+
+def saksi(d, s):
+    # toprak saksı (üstte kenar, aşağı daralan gövde) ve iki yapraklı filiz; Seviye 8'de "saksıda solucan arıyor" hedefi
+    d.rounded_rectangle([(52 * s, 118 * s), (204 * s, 146 * s)], radius=8 * s, fill=255)
+    d.polygon([(66 * s, 146 * s), (190 * s, 146 * s), (172 * s, 226 * s), (84 * s, 226 * s)], fill=255)
+    d.line([(128 * s, 118 * s), (128 * s, 64 * s)], fill=255, width=12 * s)
+    d.ellipse([(70 * s, 40 * s), (130 * s, 80 * s)], fill=255)
+    d.ellipse([(126 * s, 26 * s), (190 * s, 68 * s)], fill=255)
+    d.line([(70 * s, 132 * s), (186 * s, 132 * s)], fill=0, width=5 * s)
+simge("saksi", saksi)
 print("tamam")

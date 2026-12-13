@@ -689,7 +689,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // su oyunu: fıskiyeye koşar, zıplar; çamur akar (BahceSuyu "oynadi" yayınlar)
-                    kimlik = "su", niyetSimge = kalp, niyetRenk = suNiyet, hedef = "fiskiye", yaklasma = 0.4f, kosar = true, varinca = Varis.Bekle,
+                    planYazisi = new Metin("plan.bahceSu", "Fıskiyeyi gördü: su oyununa koşuyor!"), kimlik = "su", niyetSimge = kalp, niyetRenk = suNiyet, hedef = "fiskiye", yaklasma = 0.4f, kosar = true, varinca = Varis.Bekle,
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Dokunuldu, esya = "fiskiye", yer = "oynadi", sonuc = Sonuc.SonrakiDurum, sonraki = "islak" },
@@ -700,7 +700,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // ıslak ayakla eve koşar (üşüdü): 20 sn ağır çekim; paspas kapının önünde zaten varsa hemen siler
-                    kimlik = "islak", niyetSimge = ev, niyetRenk = suNiyet, hedef = "kapi", yaklasma = 0.45f, kosar = true,
+                    planYazisi = new Metin("plan.bahceIslak", "Üşüdü: ıslak ayaklarla eve koşuyor!"), kimlik = "islak", niyetSimge = ev, niyetRenk = suNiyet, hedef = "kapi", yaklasma = 0.45f, kosar = true,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "islakHali",
                     gecisler = new[]
                     {
@@ -713,7 +713,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // paspasa basar, ayaklarını siler: başarı
-                    kimlik = "silin", niyetSimge = kalp, niyetRenk = suNiyet, hedef = "paspas", yaklasma = 0.12f,
+                    planYazisi = new Metin("plan.bahceSilin", "Paspası gördü: ayaklarını silecek!"), kimlik = "silin", niyetSimge = kalp, niyetRenk = suNiyet, hedef = "paspas", yaklasma = 0.12f,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };

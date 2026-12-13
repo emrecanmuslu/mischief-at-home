@@ -35,7 +35,7 @@ namespace Yaramaz
         public event Action<int> Basarildi;
         public event Action<Kaza> KazaOldu;
         /// Zincirde yeni duruma geçildi ve çocuğun yeni planı yazıyla söylenecek (OyunAkisi bildirim balonunda gösterir).
-        public event Action<string> PlanDegisti;
+        public event Action<string, Sprite> PlanDegisti;
 
         public BolumVerisi Veri { get; private set; }
         public bool Oynaniyor => aktif;
@@ -58,7 +58,8 @@ namespace Yaramaz
         Tween yolTw; Vector3 yolA, yolB;
         float gunesGucu; Color ortamUst, ortamOrta, ortamAlt; bool isikKayitli;
 
-        void Awake() { IsigiKaydet(); SurukleEsya.Birakildi += EsyaBirakildi; }
+        public static BolumYoneticisi Etkin { get; private set; }
+        void Awake() { Etkin = this; IsigiKaydet(); SurukleEsya.Birakildi += EsyaBirakildi; }
         void OnDestroy() { Olaylar.Oldu -= OlayGeldi; SurukleEsya.Birakildi -= EsyaBirakildi; yolVerisi.Remove(); }
 
         void IsigiKaydet()
@@ -216,7 +217,7 @@ namespace Yaramaz
                 if (hh != null) hv.Kac(hh.transform.position);
             }
             cocuk.Niyet(d.niyetSimge, d.niyetRenk);
-            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString());
+            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString(), d.niyetSimge);
             var h = Etkilesimli.Bul(d.hedef);
             if (h == null) return;
             if (giris)
@@ -456,6 +457,17 @@ namespace Yaramaz
 
         /// Çözümle ilgisiz bir eşya kırıldı (toplam hasar sayısı).
         public event Action<int> HasarOldu;
+
+        /// Çocuğa verilmek üzere bırakılan eşyaya tepkisi (telefon testi 3, 2026-12-14: almadığı eşyada da "Aldı!" yazıyordu):
+        /// 1 = alır (bu durumda çocuğa verilmesinin bir sonucu var: başarı, sonraki plan, kaza, erken), -1 = istemez (fırlatır),
+        /// 0 = tepkisiz (bölüm oynanmıyor ya da plan değişirken).
+        public int CocukTepkisi(string esya)
+        {
+            if (!aktif || durum == null) return 0;
+            foreach (var g in durum.gecisler)
+                if (g.olay == OlayTuru.Konuldu && g.yer == "cocuk" && Uyar(g.esya, esya)) return 1;
+            return -1;
+        }
 
         static bool Uyar(string beklenen, string gelen) => string.IsNullOrEmpty(beklenen) || beklenen == gelen;
 

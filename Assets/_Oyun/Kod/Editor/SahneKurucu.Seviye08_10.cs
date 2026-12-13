@@ -442,7 +442,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // yem kutusu ortadan kalktı: "balıklar solucan da yer!" — saksının toprağına
-                    kimlik = "saksi", niyetSimge = balik, niyetRenk = balikRengi, hedef = "saksi", yaklasma = 0.45f, hizCarpani = 0.8f,
+                    planYazisi = new Metin("plan.akvaryumSaksi", "Yem kutusu yok: saksıda solucan arayacak!"), kimlik = "saksi", niyetSimge = Sv8Simge("saksi"), niyetRenk = balikRengi, hedef = "saksi", yaklasma = 0.45f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "toprak",
                     gecisler = Ortak(),
                     ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
@@ -450,13 +450,13 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // bugünün öğünü verildi: çocuk akvaryuma koşar, balıkların yemesini izler
-                    kimlik = "doydu", niyetSimge = kalp, niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "akvaryum", yaklasma = 0.75f, kosar = true,
+                    planYazisi = new Metin("plan.akvaryumDoydu", "Yem verildi: balıkları izlemeye koşuyor!"), kimlik = "doydu", niyetSimge = kalp, niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "akvaryum", yaklasma = 0.75f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
                 new Durum
                 {
                     // ışık söndü, balıklar dibe inip uyudu: çocuk parmak ucunda yaklaşır, "şşş"
-                    kimlik = "uyuyor", niyetSimge = ay, niyetRenk = new Color(0.42f, 0.48f, 0.72f), hedef = "akvaryum", yaklasma = 0.8f, hizCarpani = 0.55f,
+                    planYazisi = new Metin("plan.akvaryumUyuyor", "Balıklar uyudu: parmak ucunda yaklaşıyor."), kimlik = "uyuyor", niyetSimge = ay, niyetRenk = new Color(0.42f, 0.48f, 0.72f), hedef = "akvaryum", yaklasma = 0.8f, hizCarpani = 0.55f,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
@@ -542,7 +542,7 @@ namespace Yaramaz.Editor
                 },
                 new Durum
                 {
-                    kimlik = "pencere", niyetSimge = yildiz, niyetRenk = new Color(0.95f, 0.78f, 0.30f), hedef = "pencere", yaklasma = 0.5f, hizCarpani = 0.8f,
+                    planYazisi = new Metin("plan.uykuPencere", "Kurabiye yok: pencereden yıldızlara bakacak!"), kimlik = "pencere", niyetSimge = yildiz, niyetRenk = new Color(0.95f, 0.78f, 0.30f), hedef = "pencere", yaklasma = 0.5f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "pencere",
                     gecisler = new[]
                     {
@@ -554,7 +554,7 @@ namespace Yaramaz.Editor
                 },
                 new Durum
                 {
-                    kimlik = "lamba", niyetSimge = ampul, niyetRenk = new Color(0.98f, 0.82f, 0.40f), hedef = "geceLambasi", yaklasma = 0.42f, hizCarpani = 0.8f,
+                    planYazisi = new Metin("plan.uykuLamba", "Şimdi gece lambasına gidiyor!"), kimlik = "lamba", niyetSimge = ampul, niyetRenk = new Color(0.98f, 0.82f, 0.40f), hedef = "geceLambasi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "lambaSokuldu",
                     gecisler = new[]
                     {
@@ -568,7 +568,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // saat 9: çocuk esner, ağır ağır yatağına gider
-                    kimlik = "uyku", niyetSimge = ay, niyetRenk = gece, hedef = "yatakKenari", yaklasma = 0.6f, hizCarpani = 0.6f,
+                    planYazisi = new Metin("plan.uykuYatak", "Saat dokuz: esneyerek yatağına gidiyor."), kimlik = "uyku", niyetSimge = ay, niyetRenk = gece, hedef = "yatakKenari", yaklasma = 0.6f, hizCarpani = 0.6f,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };

@@ -563,13 +563,13 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // taburesi yok: rafın altına koşar, uzanır, yetişemez → başarı
-                    kimlik = "yetisemedi", niyetSimge = un, niyetRenk = unRenk, hedef = "un", yaklasma = 0.85f, kosar = true,
+                    planYazisi = new Metin("plan.unYetisemedi", "Taburesi yok: rafa uzanmaya gidiyor!"), kimlik = "yetisemedi", niyetSimge = un, niyetRenk = unRenk, hedef = "un", yaklasma = 0.85f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
                 new Durum
                 {
                     // zamanlayıcının zili: kurabiye bekleyen uslu çocuk masaya oturur
-                    kimlik = "masum", niyetSimge = kurabiye, niyetRenk = MtfKurabiyeRengi, hedef = "masa", yaklasma = 0.6f, kosar = true,
+                    planYazisi = new Metin("plan.unMasum", "Zil çaldı: kurabiye için masaya koşuyor!"), kimlik = "masum", niyetSimge = kurabiye, niyetRenk = MtfKurabiyeRengi, hedef = "masa", yaklasma = 0.6f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
@@ -677,13 +677,13 @@ namespace Yaramaz.Editor
                 },
                 new Durum
                 {
-                    kimlik = "tabure", niyetSimge = kurabiye, niyetRenk = renk2, hedef = "tabure", yaklasma = 0.45f,
+                    planYazisi = new Metin("plan.kavanozTabure", "Kavanoz yukarıda: tabureyi almaya gidiyor!"), kimlik = "tabure", niyetSimge = kurabiye, niyetRenk = renk2, hedef = "tabure", yaklasma = 0.45f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
                     gecisler = g2.ToArray(), ipucuEsya = "tabure", ipucuYer = "buzdolabi2", ipucuYazisi = new Metin("ipucu.tabure9", "Tabureyi de buzdolabının üstüne kaldır."),
                 },
                 new Durum
                 {
-                    kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
+                    planYazisi = new Metin("plan.kavanozOcak", "Şimdi ocağın düğmesine gidiyor!"), kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
                     gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit",
                     ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.miknatis", "Buzdolabı kapağındaki mıknatıs anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },

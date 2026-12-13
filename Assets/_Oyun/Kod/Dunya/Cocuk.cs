@@ -127,6 +127,7 @@ namespace Yaramaz
         /// Sevinç/kaza zıplaması.
         public void Zipla(float boy = 0.5f)
         {
+            Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.55f, 0.95f, 12f); // eğlenceli "boing" (kedi ve hoplayan eşya da kullanır)
             if (animator != null) { KollariUzat(false, 0.12f); Oynat("Zipla", 0.1f); return; }
             if (beden != null) beden.Zipla(boy);
         }
@@ -438,6 +439,34 @@ namespace Yaramaz
             BakDon(hedef);
             if (animator != null) Oynat("Kikir", 0.15f); else beden.Zipla(0.3f);
             Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.8f, 1.05f, 12f);
+        }
+
+        /// İstemediği eşya verildi (telefon testi 3, 2026-12-14): eşyaya bakar, "ıh-ıh" der, başını iki yana sallar.
+        /// Yürüyorsa planını bozmaz (durmaz, dönmez); yalnız baş sallanır.
+        public void Reddet(Vector3 esya)
+        {
+            if (!hareket.isAlive) BakDon(esya);
+            Ses.Cal3B(Ses.Tur.Ret, transform.position + Vector3.up, 0.85f, 1f, 10f);
+            basSallaSure = 0.75f;
+            if (balon.gameObject.activeSelf) BalonSalla();
+        }
+
+        /// İki eliyle önündekini iter (istemediği eşyayı fırlatırken).
+        public void Itele()
+        {
+            if (kucakta) return;
+            KollariUzat(true, 0.1f);
+            Tween.Delay(this, 0.35f, c => { if (!c.kucakta) c.KollariUzat(false, 0.3f); });
+        }
+
+        // baş sallama "hayır": animatör kemikleri her karede yazdığı için LateUpdate'te üstüne eklenir; yalnız sallanırken iş yapar
+        float basSallaSure;
+        void LateUpdate()
+        {
+            if (basSallaSure <= 0f || bas == null) return;
+            basSallaSure -= Time.deltaTime;
+            float t = 0.75f - basSallaSure, guc = Mathf.Clamp01(basSallaSure / 0.25f) * Mathf.Clamp01(t / 0.1f);
+            bas.localRotation *= Quaternion.Euler(0f, Mathf.Sin(t * 24f) * 22f * guc, 0f);
         }
 
         /// Sevinç / kaza sonrası kıkırdama.

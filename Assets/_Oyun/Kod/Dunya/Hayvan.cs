@@ -70,7 +70,7 @@ namespace Yaramaz
             if (yuksek)
             {
                 // son adım: yatağın üstüne sıçrar
-                hareket.ChainCallback(this, h => h.Oynat(Zipla, 1.4f));
+                hareket.ChainCallback(this, h => { h.Oynat(Zipla, 1.4f); Ses.Cal3B(Ses.Tur.Zipla, h.transform.position, 0.6f, 1.15f, 10f); });
                 hareket.Chain(Tween.Custom(this, 0f, 1f, 0.35f, (h, t) =>
                 {
                     var p = Vector3.Lerp(onceki, nokta, t); p.y += Mathf.Sin(t * Mathf.PI) * 0.35f;
@@ -209,7 +209,7 @@ namespace Yaramaz
             if (govde != null)
                 hareket.Chain(Tween.Scale(govde, new Vector3(govdeOlcek.x * 1.03f, govdeOlcek.y * 0.92f, govdeOlcek.z), 0.1f, Ease.OutQuad));
             bool yukari = b.y > a.y + 0.05f;
-            hareket.ChainCallback(this, h => h.Oynat(yukari ? Zipla : Kos, yukari ? 1.4f : 1f));
+            hareket.ChainCallback(this, h => { h.Oynat(yukari ? Zipla : Kos, yukari ? 1.4f : 1f); if (yukari) Ses.Cal3B(Ses.Tur.Zipla, h.transform.position, 0.55f, 1.2f, 10f); });
             hareket.Chain(Tween.Custom(this, 0f, 1f, sure, (h, t) =>
             {
                 // ikinci dereceden eğri: a → tepe (yuk) → b

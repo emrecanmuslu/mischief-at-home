@@ -24,8 +24,11 @@ namespace Yaramaz
         public float cmBasinaDerece = 9f;
         [Tooltip("Eşya kenar şeridindeyken en çok dönüş hızı (derece/sn); şeridin içine doğru karesiyle artar")]
         public float kenarHizi = 50f; // 2026-12-13: 70 dar şeritte çok hızlıydı; şerit genişleyince 32 yetmedi
-        [Tooltip("Parmak ekrandayken kamera gecikmesi (sn): parmağı neredeyse birebir izler")]
-        public float parmakGecikme = 0.04f;
+        // telefon testi 3 (2026-12-14): 0,04 fazla sertti; parmakla çevirmede motor gecikmesi %25, eşya taşırken (kenar/ikinci parmak) %50 azalır
+        [Tooltip("Parmakla çevirirken motor gecikmesinin çarpanı (0,75 = %25 daha çevik)")]
+        public float parmakGecikmeCarpani = 0.75f;
+        [Tooltip("Eşya tutarken (kenar dönüşü, ikinci parmak) motor gecikmesinin çarpanı (0,5 = %50 daha çevik)")]
+        public float esyaGecikmeCarpani = 0.5f;
         /// Oyuncu eşya tutuyor: çocuk takibi kamerayı döndürmez (eşya parmağın altından kaymasın).
         [System.NonSerialized] public bool esyaTutuluyor;
         public float anaFov = 74f, bolumFov = 66f;
@@ -213,7 +216,7 @@ namespace Yaramaz
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
             zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
-            float gc = tutuluyor ? parmakGecikme : gecikme; // parmakla çevirirken birebir, kendi hareketlerinde yumuşak
+            float gc = gecikme * (esyaTutuluyor ? esyaGecikmeCarpani : tutuluyor ? parmakGecikmeCarpani : 1f);
             gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gc, Mathf.Infinity, dt);
             gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gc, Mathf.Infinity, dt);
             gYatma = Mathf.Lerp(gYatma, Mathf.Clamp(-gHizYaw * yatma, -2.5f, 2.5f), 1f - Mathf.Exp(-6f * dt));

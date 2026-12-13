@@ -73,7 +73,7 @@ namespace Yaramaz
         public RectTransform duraklatEkrani;
         public Image duraklatKarartma;
         public RectTransform duraklatPaneli;
-        public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi;
+        public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi, durAnaMenuDugmesi;
         [Tooltip("Mola: Ayarlar kısa yolu, müzik anahtarı ve anahtarların yol/top parçaları")]
         public KeceDugme durAyarlarDugmesi, durMuzikDugmesi, ayarMuzikDugmesi; public TMP_Text ayarMuzikYazi;
         [Tooltip("Ana menü penceresi: kaldığın seviyenin odası canlı (ev kamerası küçük dokuya çizer, kendi kendine gezinir)")]
@@ -205,7 +205,7 @@ namespace Yaramaz
             yonetici.Basarildi += BolumBitti;
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
-            yonetici.PlanDegisti += Bildir;
+            yonetici.PlanDegisti += PlanGoster;
             if (gorevKarti != null) gorevKarti.tiklandi.AddListener(() => GorevAc(3.5f));
 
             bolumEkrani.gameObject.SetActive(false);
@@ -223,7 +223,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             if (yonetici == null) return;
-            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= Bildir;
+            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
             Time.timeScale = 1f;
@@ -574,6 +574,8 @@ namespace Yaramaz
                 devamEtDugmesi.tiklandi.AddListener(DevamEt);
                 bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Kur(Veri); BolumeGec(true); });
                 haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
+                if (durAnaMenuDugmesi != null)
+                    durAnaMenuDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); if (kameraFiltresi != null) kameraFiltresi.Parazit(); AnaEkranaDon(); });
                 durSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
                 if (ayarMuzikDugmesi != null) ayarMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
                 if (durMuzikDugmesi != null) durMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
@@ -768,6 +770,18 @@ namespace Yaramaz
                 .Chain(Tween.Custom(this, 1f, 0f, 0.35f, (t, o) => t.GorevDuzen(o), Ease.InOutCubic, useUnscaledTime: true));
         }
         float gorevOran = 1f;
+
+        /// Zincirde çocuğun planı değişti (telefon testi 3, 2026-12-14: 8. bölümde yalnız balık simgesi kalıyor, çocuğun nereye
+        /// yöneldiği anlaşılmıyordu): görev kartı yeni hedefin yazısı ve simgesiyle yeniden açılır, birkaç saniye sonra simgeye küçülür.
+        void PlanGoster(string metin, Sprite simge)
+        {
+            if (gorevYazisi == null) { Bildir(metin); return; }
+            gorevYazisi.text = metin;
+            if (gorevSimge != null && simge != null) { gorevSimge.sprite = simge; gorevSimge.enabled = true; }
+            GorevAc(4.5f);
+            if (gorevKarti != null) Tween.PunchScale(gorevKarti.transform, Vector3.one * 0.08f, 0.35f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Tik, 0.6f);
+        }
         /// o = 1: tam kart (simge + yazı), o = 0: yalnız simge (yuvarlak küçük kart).
         void GorevDuzen(float o)
         {

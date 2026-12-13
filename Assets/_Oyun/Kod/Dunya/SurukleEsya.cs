@@ -121,7 +121,7 @@ namespace Yaramaz
             havaTw.Stop();
             if (transform.parent != ilkEbeveyn) { transform.SetParent(ilkEbeveyn, true); rb.position = transform.position; rb.interpolation = RigidbodyInterpolation.Interpolate; } // çekmeceden çıkar
             Vurgu(false); oturma.Stop();
-            tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
+            tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f; retSira++;
             if (ilkDonmeSonumu < 0f) ilkDonmeSonumu = rb.angularDamping;
             rb.angularDamping = ilkDonmeSonumu;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
@@ -193,7 +193,10 @@ namespace Yaramaz
             if (yatayFark < 0.45f && Mathf.Abs(p.y - ayak.y) < 0.4f) return true; // zaten dibinde (kilitteki anahtar gibi yakın sayılır)
             if (enIyi > 0.32f) return false;                                // parmak çocuğun üstünde değil
             if ((p - r.origin).magnitude < enT - 0.2f) return false;        // çarpılan yüzey çocuğun ÖNÜNDE (ör. masa): ona dokunma
-            p = verNokta;
+            // telefon testi 3 (2026-12-14): eşya ayağının dibine yapışıp gövdenin altında kalıyordu; artık dolabın önündeki gibi
+            // parmağı izler, çocuğun gövdesinin önünde (kamera ile arasında) gezer. Bırakınca ayağının dibine (verNokta) iner.
+            var on = r.GetPoint(Mathf.Max(0.3f, enT - (yaricap + 0.18f)));
+            p = on - Vector3.up * boy * 0.5f; p.y = Mathf.Max(ayak.y, p.y);
             return true;
         }
 
@@ -215,6 +218,28 @@ namespace Yaramaz
             else KollariIndir();
         }
 
+        /// Çocuk eşyayı istemedi: önce bakıp başını sallar, sonra iki eliyle iterek yana fırlatır (kırılmaz; oyuncu yeniden tutarsa vazgeçer).
+        void Reddedildi(Cocuk c)
+        {
+            int sira = ++retSira;
+            Tween.Delay(this, 0.3f, e => { if (e.retSira == sira && !e.tutuluyor) c.Reddet(e.transform.position); });
+            Tween.Delay(this, 0.8f, e =>
+            {
+                if (e.retSira != sira || e.tutuluyor || e.kilitli || e.kirikMi) return;
+                c.Itele();
+                var ileri = e.transform.position - c.transform.position; ileri.y = 0;
+                ileri = ileri.sqrMagnitude > 0.0001f ? ileri.normalized : -c.transform.forward;
+                var yan = Vector3.Cross(Vector3.up, ileri) * (Random.value < 0.5f ? -1f : 1f);
+                var yon = (yan * 0.8f + ileri * 0.35f).normalized;
+                e.korumaSure = 1.6f; // fırlatılan eşya kırılmasın (oyuncunun suçu değil)
+                e.yerlesmeBekle = true; e.durgunSure = 0f; e.serbestSure = 0f; e.yereDegdi = false;
+                e.rb.linearVelocity = yon * Random.Range(1.9f, 2.5f) + Vector3.up * Random.Range(2.0f, 2.6f);
+                e.rb.angularVelocity = Random.onUnitSphere * 6f;
+                Ses.Cal3B(Ses.Tur.Firlat, e.transform.position, 0.7f, 1.1f);
+            });
+        }
+        int retSira;
+
         void KollariIndir()
         {
             if (kollariBizActi && cocukRef != null) cocukRef.KollariUzat(false, 0.25f);
@@ -232,14 +257,18 @@ namespace Yaramaz
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
-            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); return; }
+            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
             // çocuğun üstünde bırakıldı: kilitteki anahtar gibi önüne süzülüp iner, "çocuğa verildi" sayılır
             if (cocukUstunde)
             {
                 cocukUstunde = false;
-                if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi();
+                // önce ayağının dibine iner; istediği eşyaysa alır ("Aldı!"), istemediğiyse başını sallar, "ıh-ıh" der, rozet çarpı olur
+                // ve eşyayı sağa ya da sola fırlatır (telefon testi 3: almadığı eşyada da "Aldı!" yazıyordu)
+                int tepki = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.CocukTepkisi(kimlik) : 0;
+                if (VerRozeti.Ornek != null) { if (tepki > 0) VerRozeti.Ornek.Aldi(); else if (tepki < 0) VerRozeti.Ornek.Reddetti(); }
                 KollariIndir();
                 hedef = verNokta + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
+                if (tepki < 0 && cocukRef != null) Reddedildi(cocukRef);
                 return;
             }
             KollariIndir();

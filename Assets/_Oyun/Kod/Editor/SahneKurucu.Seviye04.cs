@@ -477,7 +477,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // 2. adım: kâğıt duvarda; çocuk ona yönelir ama elinde hâlâ ruj var
-                    kimlik = "kagit", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 0.42f, hizCarpani = 0.9f,
+                    planYazisi = new Metin("plan.rujKagit", "Kâğıdı gördü: ruju ona sürecek!"), kimlik = "kagit", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 0.42f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "rujKagit",
                     gecisler = new[]
                     {

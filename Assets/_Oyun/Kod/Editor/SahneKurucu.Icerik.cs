@@ -416,7 +416,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // çizgi film: çocuk TV'nin önüne koşar, oturur; vazo unutuldu
-                    kimlik = "cizgifilm", niyetSimge = Sprite_("Simgeler/kalp"), niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "tv", yaklasma = 1.0f, kosar = true,
+                    planYazisi = new Metin("plan.cizgifilm", "Çizgi film başladı: televizyona koşuyor!"), kimlik = "cizgifilm", niyetSimge = Sprite_("Simgeler/kalp"), niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "tv", yaklasma = 1.0f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };

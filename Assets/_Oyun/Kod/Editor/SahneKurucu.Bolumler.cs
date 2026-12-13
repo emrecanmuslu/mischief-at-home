@@ -415,7 +415,7 @@ namespace Yaramaz.Editor
                 },
                 new Durum
                 {
-                    kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
+                    planYazisi = new Metin("plan.prizB", "Şimdi öbür prize gidiyor!"), kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk"), kasik, salter },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
@@ -479,7 +479,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // kedi çocuğun yetişemeyeceği yükseklikte: çocuk dibine gelir, uzanır, yetişemez → başarı
-                    kimlik = "yukarida", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.5f, kosar = true,
+                    planYazisi = new Metin("plan.kediYukarida", "Kedi yukarıda: yine de uzanmaya gidiyor!"), kimlik = "yukarida", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.5f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
