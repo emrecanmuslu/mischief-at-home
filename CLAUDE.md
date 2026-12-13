@@ -20,6 +20,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 - Bir mekanik değişince ona bağlı yerler de güncellenir: GDD, ipucu, eğitim, metinler, bölüm verisi.
 
 ## Oyun ilkeleri
+- **Yaramazlık ufku (kullanıcı kuralı 2026-12-13):** bölüm tasarımında ufuk geniş tutulur; çocuk yaramazlığıyla ilgili akla gelebilecek her şey (güdüler, oda oda yaramazlıklar, evcil hayvanlar, özel günler, gerçek anne-baba çözümleri) değerlendirilir. Her bölüm tasarımından **önce** `Tasarim/Yaramazlik_Kutuphanesi.md` okunur, en az 10 aday fikir üzerinden düşünülür. Her bölümden ve her testten **sonra** öğrenilenler (yeni yaramazlık, güdü, çözüm kalıbı, test dersi) o dosyaya eklenir: Claude kendini bu konuda sürekli eğitir.
 - Dikey ekran, tek elle oynanış. Dokunma ve sürükleme var; joystick ya da serbest dolaşım yok.
 - Problem ilk bakışta anlaşılır. Yazı az, anlatım görsel (düşünce balonu, ikon, yüz ifadesi).
 - Çocuğun kritik davranışları deterministiktir; yalnız süs hareketleri rastgeledir.

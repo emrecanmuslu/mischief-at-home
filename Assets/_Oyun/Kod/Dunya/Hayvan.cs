@@ -99,14 +99,36 @@ namespace Yaramaz
             var yon = bas - o; yon.y = 0; if (yon.sqrMagnitude < 0.0001f) yon = Vector3.back; yon.Normalize();
             // oyuncağın durduğu yüzey; kedi aynı yüzeyde oyuncağın yanında durur (içine girmez).
             // Yan nokta yüzeyin dışına (ör. minderin kenarından aşağı) düşüyorsa daha yakın bir nokta denenir.
-            float ys = Yuzey(o, o.y + 0.3f, oyuncak);
+            float ys = Yuzey(o, o.y + 0.3f, oyuncak, out var destek);
             var dur = new Vector3(o.x, ys, o.z);
-            foreach (var m in new[] { 0.2f, 0.13f, 0.07f })
-            {
-                var c = o + yon * m;
-                if (Mathf.Abs(Yuzey(c, o.y + 0.3f, oyuncak) - ys) < 0.06f) { dur = new Vector3(c.x, ys, c.z); break; }
-            }
             bool yuksek = ys > 0.15f;
+            // küçük yüksek yüzey (kule tepesi, komodin): kedi yüzeyin ortasına, uzun kenarı boyunca ve yüzü kameraya dönük konar
+            // (gövdesi boşlukta kalmasın); oyuncağı patisiyle önüne, yüzeyin içine çeker
+            bool ortala = false; Vector3 oyuncakYeri = o; Quaternion sonYon = transform.rotation;
+            if (yuksek && destek != null && Mathf.Max(destek.bounds.extents.x, destek.bounds.extents.z) <= 0.45f)
+            {
+                var b = destek.bounds;
+                var sc = new Vector3(b.center.x, ys, b.center.z);
+                var f = b.extents.x >= b.extents.z ? Vector3.right : Vector3.forward;
+                var kam = Camera.main;
+                var kk = kam != null ? kam.transform.position - sc : -f; kk.y = 0;
+                if (Vector3.Dot(f, kk) < 0f) f = -f;
+                var yan = Vector3.Cross(Vector3.up, f); if (Vector3.Dot(yan, kk) < 0f) yan = -yan;
+                float ux = Mathf.Max(b.extents.x, b.extents.z), uz = Mathf.Min(b.extents.x, b.extents.z);
+                dur = sc - f * 0.04f - yan * 0.04f;
+                oyuncakYeri = sc + f * Mathf.Clamp(ux - 0.13f, 0f, 0.18f) + yan * Mathf.Clamp(uz - 0.12f, 0f, 0.13f);
+                oyuncakYeri.y = o.y;
+                sonYon = Quaternion.LookRotation(f + yan * 0.35f);
+                ortala = true;
+            }
+            else
+            {
+                foreach (var m in new[] { 0.2f, 0.13f, 0.07f })
+                {
+                    var c = o + yon * m;
+                    if (Mathf.Abs(Yuzey(c, o.y + 0.3f, oyuncak, out _) - ys) < 0.06f) { dur = new Vector3(c.x, ys, c.z); break; }
+                }
+            }
             var zemin = yuksek ? new Vector3(o.x, 0, o.z) + yon * 0.45f : new Vector3(dur.x, 0, dur.z);
             float uzunluk = YolBulucu.Bul(bas, zemin, noktalar);
             hareket = Sequence.Create();
@@ -137,9 +159,27 @@ namespace Yaramaz
                 onceki = dur;
             }
             else if (noktalar.Count == 0) hareket.Chain(Tween.Delay(0.05f));
-            // patiyle oynar: oyuncağa döner, hafifçe atılır, miyavlar
-            var bak = o - onceki; bak.y = 0;
-            if (bak.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.15f, Ease.OutQuad));
+            // patiyle oynar: oyuncağa döner (yüksekte: kameraya dönük durur, oyuncağı önüne çeker), hafifçe atılır, miyavlar
+            if (ortala)
+            {
+                hareket.Chain(Tween.Rotation(transform, sonYon, 0.2f, Ease.OutQuad));
+                var se = oyuncak.GetComponent<SurukleEsya>(); var orb = oyuncak.GetComponent<Rigidbody>();
+                hareket.ChainCallback(this, h =>
+                {
+                    if (oyuncak == null || (se != null && se.Yerlesiyor) || orb == null) return;
+                    orb.isKinematic = true;
+                    Tween.Position(oyuncak, oyuncakYeri, 0.25f, Ease.OutQuad).OnComplete(orb, r =>
+                    {
+                        if (se != null && se.Yerlesiyor) return; // oyuncu bu arada tuttu
+                        r.isKinematic = false; r.linearVelocity = Vector3.zero; r.angularVelocity = Vector3.zero;
+                    });
+                });
+            }
+            else
+            {
+                var bak = o - onceki; bak.y = 0;
+                if (bak.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.15f, Ease.OutQuad));
+            }
             Oynat(Yuru, uzunluk > 0.05f || yuksek ? 2.2f : 1f);
             hareket.ChainCallback(this, h =>
             {
@@ -180,8 +220,9 @@ namespace Yaramaz
         }
 
         /// Noktanın altındaki yüzeyin yüksekliği (tetikleyici ve oyuncaklar yok sayılır).
-        static float Yuzey(Vector3 p, float ustten, Transform haric)
+        static float Yuzey(Vector3 p, float ustten, Transform haric, out Collider destek)
         {
+            destek = null;
             var hits = Physics.RaycastAll(new Vector3(p.x, ustten, p.z), Vector3.down, ustten + 0.5f, ~0, QueryTriggerInteraction.Ignore);
             float en = 0f; float enYakin = float.MaxValue;
             foreach (var h in hits)
@@ -189,7 +230,7 @@ namespace Yaramaz
                 if (haric != null && h.collider.transform.IsChildOf(haric)) continue; // oyuncağın kendisi
                 if (h.rigidbody != null && !h.rigidbody.isKinematic) continue; // öbür oyuncak, eşya
                 if (h.collider.GetComponentInParent<Hayvan>() != null || h.collider.GetComponentInParent<Cocuk>() != null) continue;
-                if (h.distance < enYakin) { enYakin = h.distance; en = h.point.y; }
+                if (h.distance < enYakin) { enYakin = h.distance; en = h.point.y; destek = h.collider; }
             }
             return en;
         }

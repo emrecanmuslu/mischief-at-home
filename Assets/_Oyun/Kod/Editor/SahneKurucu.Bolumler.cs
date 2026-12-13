@@ -197,7 +197,7 @@ namespace Yaramaz.Editor
             Kaydet(k, "Esya/MasaLambasi");
         }
 
-        /// Kedi tırmalama kulesi (1,5 m): halı kaplı taban, sisal direkler, 0,72 m'de alt kat, 1,45 m'de minderli tepe.
+        /// Kedi tırmalama kulesi (1,5 m): halı kaplı taban, sisal direkler, 0,72 m'de alt kat, 1,45 m'de minderli büyük tepe (62 x 50 cm).
         /// Tepe serbest yuva "kule": kedi alt kattan sıçrayarak çıkar, çocuk (uzanınca ~1,25 m) yetişemez. Kök "kuleAlti" (çocuk dibine gelir).
         static void KediKulesiKur()
         {
@@ -207,15 +207,16 @@ namespace Yaramaz.Editor
             Kutu(k, "Direk1", new Vector3(0.11f, 0.67f, 0.11f), 0.45f, Kutu3B.Malzeme.Duz, sisal, new Vector3(-0.12f, 0.385f, 0.05f), true);
             Kutu(k, "AltKat", new Vector3(0.36f, 0.04f, 0.36f), 0.2f, Kutu3B.Malzeme.Duz, hali, new Vector3(-0.12f, 0.72f, 0.02f), true);
             Kutu(k, "Direk2", new Vector3(0.11f, 1.4f, 0.11f), 0.45f, Kutu3B.Malzeme.Duz, sisal, new Vector3(0.14f, 0.75f, 0.12f), true);
-            Kutu(k, "Tepe", new Vector3(0.42f, 0.05f, 0.4f), 0.2f, Kutu3B.Malzeme.Duz, hali, new Vector3(0.08f, 1.425f, 0.05f), true);
-            Kutu(k, "Minder", new Vector3(0.36f, 0.05f, 0.34f), 0.5f, Kutu3B.Malzeme.Duz, minder, new Vector3(0.08f, 1.475f, 0.05f), true);
+            // tepe: büyük boy kedi yatağı (62 x 50 cm), kedi (57 cm) boşluğa taşmadan uzanır
+            Kutu(k, "Tepe", new Vector3(0.62f, 0.05f, 0.5f), 0.2f, Kutu3B.Malzeme.Duz, hali, new Vector3(0.08f, 1.425f, 0f), true);
+            Kutu(k, "Minder", new Vector3(0.56f, 0.05f, 0.44f), 0.5f, Kutu3B.Malzeme.Duz, minder, new Vector3(0.08f, 1.475f, 0f), true);
             // alt kattan sarkan ipli ponpon (oyuncak, süs)
             Kutu(k, "Ip", new Vector3(0.008f, 0.16f, 0.008f), 0.5f, Kutu3B.Malzeme.Duz, sisal, new Vector3(-0.24f, 0.62f, -0.1f), false);
             Kutu(k, "Ponpon", new Vector3(0.05f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.85f, 0.62f, 0.25f), new Vector3(-0.24f, 0.53f, -0.1f), false);
             Carpisma(k, "Ip", "Ponpon");
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "kuleAlti";
             var ara = Bos("AltKatUstu", k, new Vector3(-0.14f, 0.74f, -0.02f), 0); ara.gameObject.AddComponent<KediBasamagi>();
-            var y = Ekle<Yuva>(k, "TepeYeri", new Vector3(0.08f, 1.5f, 0.05f)); y.kimlik = "kule"; y.serbest = true; y.alan = new Vector2(0.21f, 0.2f); // bütün tepe tahtası
+            var y = Ekle<Yuva>(k, "TepeYeri", new Vector3(0.08f, 1.5f, 0f)); y.kimlik = "kule"; y.serbest = true; y.alan = new Vector2(0.31f, 0.25f); // bütün tepe tahtası
             Kaydet(k, "Mobilya/KediKulesi");
         }
 

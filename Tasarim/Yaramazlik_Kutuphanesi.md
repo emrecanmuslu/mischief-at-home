@@ -1,0 +1,84 @@
+# Yaramazlık Kütüphanesi
+
+Bölüm tasarımının fikir deposu (kullanıcı kuralı 2026-12-13). Her bölüm tasarımından önce okunur. Her bölümden sonra yeni öğrenilenler buraya eklenir: yeni yaramazlık, yeni çocuk güdüsü, yeni çözüm kalıbı, testte ortaya çıkan ders. Ufuk geniş tutulur. Gerçek 3–6 yaş çocuklarının yaptıkları, anne-babaların anlattıkları, çocuk güvenliği listeleri ve "ev kazası" komedileri kaynak alınır.
+
+## 1. Çocuk neden yaramazlık yapar? (güdüler)
+
+Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü başka yere yönlendirmektir, yalnız engellemek değil.
+
+| Güdü | Örnek | Çözüm yönü |
+|---|---|---|
+| Merak (ne olur ki?) | prize çatal, düğmelere basmak | merakı güvenli bir şeye çevir (oyuncak düğmeli kutu) |
+| Taklit (büyükler yapıyor) | annenin rujuyla süslenmek, babanın tıraş köpüğü | güvenli taklit eşyası ver (boya kalemi, oyuncak tıraş seti) |
+| Duyusal keyif | un serpmek, suya şıpırtı, köpük | güvenli duyusal eşya (oyun hamuru, kova) |
+| Hareket isteği | yatakta zıplamak, koltuktan koltuğa | yumuşak alan sağla (minder, yastık yığını) |
+| Sevgi/oyun isteği | kediyi sıkıca sarılmak, kuyruk çekmek | hayvanı uzaklaştır + çocuğa oyuncak ver |
+| Açlık/tatlı | kurabiye kavanozu, buzdolabı | ulaşılmaz yere kaldır ya da sağlıklı atıştırmalık koy |
+| Dikkat çekme | anne telefondayken bağırmak, eşya atmak | çocuğu oyalayan görev (yapboz, çizgi film) |
+| Yardım etme isteği | bulaşığı "yıkamak", çiçek sulamak (fazla) | yanlış aracı doğrusuyla değiştir (oyuncak sulama kabı) |
+| Sahiplenme | kardeşin oyuncağını almak | yedeğini ver / sıraya koy |
+| Sanat | duvara resim, tabağa ketçap resmi | kâğıt + boya ver, duvarı ört |
+
+## 2. Yaramazlık listesi (oda oda)
+
+İşaretler: ★ bölüm adayı · ✓ kullanıldı (bölüm no.)
+
+**Salon**
+- ✓1 Masadaki vazoya koşmak · ✓3 Prize çatal sokmak · ★ Kumandayı akvaryuma atmak · ★ Perdeye tırmanmak · ★ Kitaplığı merdiven yapmak · ★ Televizyonun önünü oyuncakla doldurmak · ★ Saksı toprağını eşelemek · ★ Masa örtüsünü çekmek (üstündekiler devrilir) · ★ Koltuk minderlerinden kale (kale yıkılır) · ★ Şömine/soba önündeki ızgaraya uzanmak · ★ Kapı arasına parmak (kapı durdurucu) · ★ Kablo çekiştirmek (lamba devrilir) · ★ Balkon kapısını açmak · ★ Video oynatıcıya sandviç sokmak
+
+**Mutfak**
+- ★ Un paketine tırmanmak (un kar yağar) · ★ Buzdolabını açıp yumurtaları dizmek · ★ Tencere kapaklarıyla davul · ★ Çekmecedeki çatal/bıçağa uzanmak (çekmece kilidi) · ★ Ocak düğmeleri (düğme kapağı) · ★ Sıvı sabunu yere dökmek (kaygan zemin) · ★ Kurabiye kavanozuna tırmanış (sandalyeyi çek) · ★ Köpek mamasını yemek · ★ Musluğu açık bırakmak (taşma) · ★ Bulaşık makinesine oyuncak koymak
+
+**Banyo**
+- ★ Tuvalete oyuncak atıp sifon çekmek · ★ Tuvalet kâğıdını sonuna kadar açmak · ★ Diş macunuyla aynaya resim · ★ Küveti köpükle taşırmak · ★ Annenin makyajı · ★ Babanın tıraş köpüğü · ★ Saç kesmeye kalkmak (makas) · ★ Çamaşır makinesine kediyi... (kedi kaçar; asla incinmez)
+
+**Çocuk odası**
+- ✓2 Kedinin kuyruğunu çekmek · ★ Yatakta zıplamak (minder koy) · ★ Duvara boya kalemiyle resim · ★ Oyuncakları pencereden atmak · ★ Dolabın çekmecelerini merdiven yapmak (dolabı duvara sabitle) · ★ Gece lambasını sökmek · ★ Kardeşin uyurken davul çalmak · ★ Çıkartmaları her yere yapıştırmak
+
+**Koridor / giriş**
+- ★ Annenin rujuyla duvara resim · ★ Ayakkabılara su doldurmak · ★ Anahtarları saklamak · ★ Merdivenden kaykay/kızak · ★ Kapıyı kilitleyip içeride kalmak
+
+**Bahçe / balkon**
+- ★ Hortumla içeriyi sulamak · ★ Çiçekleri koparıp anneye buket · ★ Çamura dalmak (temiz çamaşırlar asılı) · ★ Kuş yemini kendine almak · ★ Salyangoz koleksiyonu cebinde
+
+**Evcil hayvanla**
+- ✓2 Kediyi yakalamak · ★ Köpeğe çikolata vermek · ★ Balığa ekmek yağdırmak (akvaryum bulanır) · ★ Kediye kostüm giydirmek · ★ Köpeğin tasmasını kendine takmak · ★ Kuşun kafesini açmak
+
+**Özel günler**
+- ★ Doğum günü pastasına parmak · ★ Bayram şekerlerini saklamak · ★ Yılbaşı ağacına tırmanmak · ★ Hediye paketlerini erken açmak · ★ Balonları patlatmak (köpek korkar)
+
+## 3. Çözüm kalıpları
+
+1. **Kaldır:** tehlikeli eşyayı ulaşılmaz yere (raf, kule; çocuk uzanınca ~1,25 m). (B1)
+2. **Kapat/engelle:** koruma eşyası tak (priz kapağı, çekmece kilidi, kapı durdurucu). (B3)
+3. **Değiştir (takas):** tehlikeli eşyanın yerine güvenlisini koy (ruj → boya kalemi).
+4. **Yönlendir (dikkat dağıtma):** çocuğun güdüsüne uyan başka bir hedef ver (ayı, fare, çizgi film). (B3 gizli, B2 gizli)
+5. **Hayvanı yönlendir:** hayvanın da güdüsü var (kedi oyuncak peşinde); hayvanı güvenli yere götür. (B2)
+6. **Zemini hazırla:** düşecekse yumuşak yere düşsün (minder, yastık yığını).
+7. **Sırala / zincirle:** iki tehlike sırayla (önce gittiği priz, sonra öbürü). (B3)
+8. **Aracı al:** tırmanacağı sandalyeyi, merdiven olacak kutuyu çek.
+9. **Başkasını çağır:** anne/baba dikkatini çek (telefonu çaldır, zili çal); dikkat çekme güdüsünü bitir.
+10. **Kendi oyununa çevir:** yaramazlığın güvenli halini kur (un yerine kum havuzu, duvar yerine kâğıt rulo).
+
+## 4. Bölüm kurarken sorulacaklar (her bölümde)
+
+- Çocuğun güdüsü ne? Oyuncu bunu ilk bakışta (balon simgesi) anlıyor mu?
+- Gerçek hayatta bir anne-baba bu durumda ne yapardı? (doğru çözüm genelde bu)
+- Akla yatan ama yanlış en az bir seçenek var mı? Komik bir kazayla bitiyor mu?
+- Gizli çözüm: çocuğun sevdiği bir şeyle (oyuncak, hayvan, yiyecek) güdüyü tatmin etmek.
+- Odada çözümü değiştirmeyen 2–4 fizik eşyası (yastık, top, kumanda) var mı? Oyuncu oynayıp keşfetsin.
+- Hayvan varsa onun da güdüsü ve tepkisi var mı? (kedi oyuncak peşinde, köpek yemek peşinde)
+- Ölçek gerçek mi? Taşınan eşya büyük boy gerçek karşılığında mı (mobilde rahat tutulsun)?
+- Çözüm için gereken her şey açılış görüntüsünde ya da tek kamera çevirişiyle görünüyor mu? Duvar öğeleri görünen duvarlarda mı?
+- Çocuk asla incinmez; kaza sevimli ve komik mi? Hayvanlar da incinmez.
+- Bir önceki bölümden farklı bir fiil/kalıp mı öğretiyor? (sürükle → hayvanı yönlendir → dokun + sırala → ...)
+
+## 5. Testten öğrenilenler (her bölümden sonra eklenir)
+
+- 2026-12-13 · Süre baskısı analiz zevkini öldürüyor: oyuncu odayı incelemek istiyor → süre yok, çocuk yaklaşınca donar.
+- 2026-12-13 · Kırılgan eşya, oyuncu başka eşyayı taşırken ona sürtünce kırılmamalı; yalnız gerçek düşüşte kırılır.
+- 2026-12-13 · Yüksek bir yere bırakmak parmakla zor: bırakma mıknatısı şart. Kabul alanı yüzeyin tamamı olmalı.
+- 2026-12-13 · Kutudan çıkan eşya kutunun dışına, kameraya bakan tarafa düşmeli; kutuya geri girerse oyuncu alamaz.
+- 2026-12-13 · Hayvan yüksek ve küçük bir yüzeye çıkınca yüzeyin ortasına, yüzü kameraya dönük konmalı; kenarda boşlukta kalan gövde "yamuk" görünür.
+- 2026-12-13 · Uzaktan küçük kalan çözüm eşyası (28 cm ayı) fark edilmiyor → büyük boy gerçek karşılığı + yüzü kameraya.
+- 2026-12-13 · Kırılma efekti yalnız gerçekten kırılan bir şey varken çalar; kedi kazasında tüy ve tıslama yeter.

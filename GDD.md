@@ -58,9 +58,10 @@
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
 - **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar. Etkileşimli eşyalar sırayla kısaca parlar.
 - **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık).
-- **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan zıplayıp önüne (kameraya doğru) yan yana düşer ve alınana kadar parlar (2026-12-13: uzaktan küçük görünüyor, kutu duvarı arkasında kalıyordu).
+- **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan zıplayıp kutunun dışına, kameraya bakan kenarının önüne yan yana düşer (kutuya geri girmez) ve alınana kadar parlar (2026-12-13: uzaktan küçük görünüyor, kutu duvarı arkasında kalıyordu).
 - **Bırakma mıknatısı (2026-12-13):** yüksekteki bir yerin (kedi kulesi tepesi, raf, dolap/komodin üstü) kenarında bırakılan eşya, aşağısı boşluğa ya da duvar dibine denk gelse bile o yere çekilir (yatayda ~30 cm, yükseklikte yerin biraz altı ile 80 cm üstü arası). Kenarında duran eşya da o yere konmuş sayılır.
 - **Parmak mıknatısı (2026-12-13):** parmak bir eşyaya tam değmese de ~9 mm çevresindeki en yakın sürüklenebilir eşya tutulur. Telefonda tutulan eşya parmağın ~12 mm üstünde taşınır (parmak eşyayı kapatmasın), konacağı yeri gösteren gölge altında kalır.
+- **Yaramazlık kütüphanesi (kullanıcı kuralı 2026-12-13):** bölüm fikirleri, çocuk güdüleri, çözüm kalıpları ve testten öğrenilenler `Tasarim/Yaramazlik_Kutuphanesi.md`'de toplanır; her bölüm tasarımında önce o okunur, sonra güncellenir.
 - **Bölüm tasarım kuralları (2026-12-13):** duvar etkileşimleri (priz, kapı, raf, tablo) yalnız kameranın gördüğü duvarlara (sağ +x, arka +z) konur; masa/dolap üstü serbest. Çözüm için gereken her eşya açılış görüntüsünde ya da en çok bir kamera çevirişiyle görünür. Her bölümde bir doğru çözüm, en az bir makul ama yanlış seçenek ve bir gizli çözüm; 2–4 çözümü değiştirmeyen fizik oyuncağı (yastık, top, kumanda) önerilir.
 - **Yakınlaştırma (kullanıcı 2026-12-13):** bölüm içinde hafif yakınlaştırma 1,0x–2,0x (görüş açısı daralır, kamera yerinde kalır, yumuşak). Unity'de fare tekerleği (bir çentik %10), telefonda iki parmak kıstırma (iki parmak varken çevirme/sürükleme durur). Sağ altta ipucu düğmesinin üstündeki boşlukta küçük "1.2x" göstergesi (hiçbir arayüzün üstüne binmez); dokununca 1x'e döner. Bölüm başında 1x.
 - **Bölüm sırası (2026-12-13):** vazo → kedi (tek adım) → priz (dokunma + kilitli kutu + zincir); zorluk adım adım artar.
@@ -80,7 +81,7 @@
 
 - Kedi bölüm mekaniğinin parçasıdır. Oyuncu bir **oyuncağı** (yün yumağı, ipli fare) bir yere koyunca kedi ona **koşar**; oyuncak yüksekteyse dibinden **sıçrar**. Tek sıçrayışta en çok 0,9 m çıkar; daha yükseğe **ara basamaktan** (ör. kedi kulesinin alt katı) iki sıçrayışla çıkar.
 - Sıçrayış hissi: çömelme (gövde basılır) → kavisli uçuş (gerilir) → konuşta yaylanma + yumuşak pati sesi. Poz animasyonu yok (model yalnız yürüme/boşta); his ölçek ve kavisten gelir.
-- Varınca oyuncağa döner, patiyle hafifçe atılır, miyavlar; yerdeyse oyuncağı hafifçe iter.
+- Varınca oyuncağa döner, patiyle hafifçe atılır, miyavlar; yerdeyse oyuncağı hafifçe iter. Küçük yüksek yüzeyde (kule tepesi, komodin) yüzeyin ortasına, yüzü kameraya dönük konar ve oyuncağı patisiyle önüne çeker (gövdesi boşlukta kalmaz).
 - Kaza anında tıslar, tüyleri kabarır, birkaç tüy uçuşur (kırılma efekti/çatırtı yok).
 - Çocuk kediyi izler: kedi çocuğun yetişebildiği yere (yer, halı, yatak, komodin) giderse kaza; yetişemediği yere (kedi kulesinin tepesi 1,5 m; çocuk uzanınca ~1,25 m) giderse çocuk aşağıda el sallar, başarı.
 
@@ -157,7 +158,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Komodin | 0,45 m küp | KayKit; üstünde masa lambası (0,39 m, kırılabilir) ve yün yumağı |
 | Yün yumağı | çap 15 cm (kalın yumak) | yuvarlanır |
 | Oyuncak sandığı | 0,5 × 0,32 m, yükseklik 0,32 m | içinde peluş oyuncak fare (18 cm) |
-| Kedi tırmalama kulesi | 1,5 m; alt kat 0,72 m, minderli tepe 1,5 m | çocuk odası arka duvar; tepesi kedinin güvenli yeri |
+| Kedi tırmalama kulesi | 1,5 m; alt kat 0,72 m, minderli tepe 1,5 m (62 × 50 cm, büyük boy kedi yatağı) | çocuk odası arka duvar; tepesi kedinin güvenli yeri |
 | Kedi | 0,55 m (kuyruk dahil), boy 0,4 m | Toon Cat (Omabuarts, CC-BY); yürüme + boşta (kuyruk sallama, nefes) |
 
 - **Anne ve baba:** arka planda meşgul. Yalnız bazı bölümlerde görünür.

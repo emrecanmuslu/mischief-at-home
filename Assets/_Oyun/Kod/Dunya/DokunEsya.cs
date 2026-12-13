@@ -47,12 +47,20 @@ namespace Yaramaz
             var yon = kam != null ? kam.transform.position - p : -transform.forward; yon.y = 0;
             yon = yon.sqrMagnitude > 0.0001f ? yon.normalized : Vector3.back;
             var yan = Vector3.Cross(Vector3.up, yon);
+            // kutunun kameraya bakan kenarı (açık kapak arkada kalır, hesaba girmez): içindekiler bu kenarın dışına düşer, kutuya geri girmez
+            float kenar = 0f;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                var b = r.bounds;
+                kenar = Mathf.Max(kenar, Vector3.Dot(b.center - p, yon) + Mathf.Abs(yon.x) * b.extents.x + Mathf.Abs(yon.z) * b.extents.z);
+            }
             int n = icindekiler.Length;
             for (int i = 0; i < n; i++)
             {
                 if (!(Bul(icindekiler[i]) is SurukleEsya e)) continue;
                 e.kilitli = false;
-                var hedef = p + yon * cikisMesafe + yan * ((i - (n - 1) * 0.5f) * cikisAraligi) + Vector3.up * 0.02f;
+                float mesafe = Mathf.Max(cikisMesafe, kenar + e.yaricap + 0.04f);
+                var hedef = p + yon * mesafe + yan * ((i - (n - 1) * 0.5f) * Mathf.Max(cikisAraligi, e.yaricap * 2.4f)) + Vector3.up * 0.02f;
                 var es = e; float gecikme = 0.08f + i * 0.12f;
                 Tween.Delay(es, gecikme, x => x.Hopla(hedef));
             }
