@@ -1,7 +1,7 @@
 # iOS → TestFlight (Mac gerekmez). Unity'nin Xcode projesi Windows'ta üretilir
 # (Yaramaz/Derle/iOS Xcode projesi), zip'lenip bir GitHub Release'e eklenir;
 # bu iş akışı onu indirir, CocoaPods kurar, bulutta imzalar ve TestFlight'a yükler.
-# Gizli ayarlar: APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID, APP_STORE_CONNECT_API_KEY_BASE64
+# Bağımlılıklar Swift paketi (Google reklam, UMP, RevenueCat). Gizli ayarlar: APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID, APP_STORE_CONNECT_API_KEY_BASE64
 name: iOS TestFlight
 
 on:
@@ -46,10 +46,16 @@ jobs:
           find . -name "MapFileParser*" -exec chmod +x {} \; || true
           ls
 
-      - name: CocoaPods
+      - name: Bağımlılıklar (Swift paketleri; Podfile doluysa CocoaPods)
         working-directory: ${{ runner.temp }}/ios
         run: |
-          if [ -f Podfile ]; then pod install --repo-update; else echo "::error::Podfile yok"; exit 1; fi
+          if [ -f Podfile ] && grep -q "^\s*pod " Podfile; then
+            pod install --repo-update
+            echo "XC_HEDEF=-workspace Unity-iPhone.xcworkspace" >> "$GITHUB_ENV"
+          else
+            echo "XC_HEDEF=-project Unity-iPhone.xcodeproj" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -resolvePackageDependencies -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -skipPackagePluginValidation -skipMacroValidation
 
       - name: API anahtarı
         env:
@@ -70,11 +76,14 @@ jobs:
           python3 Araclar/CI/asc_certs.py --revoke-all || echo "::warning::sertifika temizliği atlandı"
 
       - name: Archive (bulutta imza)
+        working-directory: ${{ runner.temp }}/ios
         run: >
           xcodebuild
           -quiet
-          -workspace "$RUNNER_TEMP/ios/Unity-iPhone.xcworkspace"
+          $XC_HEDEF
           -scheme Unity-iPhone
+          -skipPackagePluginValidation
+          -skipMacroValidation
           -configuration Release
           -archivePath "$RUNNER_TEMP/Mischief.xcarchive"
           -destination 'generic/platform=iOS'
