@@ -1,0 +1,387 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: Sv28
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  gorev:
+    anahtar: sv28.gorev
+    turkce: "Elinde hortum, g\xF6z\xFC a\xE7\u0131k kap\u0131da: i\xE7eriyi sulayacak!"
+  gorevSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
+  bitisYazisi:
+    anahtar: sv28.bitis
+    turkce: "Hortum bah\xE7ede kald\u0131, hol kupkuru!"
+  oda: {fileID: 3949536430710028393, guid: 5b7828b6190375f459030ea770122c66, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraAdi:
+    anahtar: kam.bahce
+    turkce: "BAH\xC7E \xB7 KAM 3"
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 8444044387676573601, guid: 97d78b1fd75a5a24ba9a7bc5f1dc9cad, type: 3}
+    kimlik: 
+    konum: {x: 0.15, y: 0.70500004, z: 2.38}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 3421104591714860970, guid: afa45611002b73b419ca857d5da1c0d2, type: 3}
+    kimlik: 
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 4077188435219265714, guid: b587a517413307344af291955b1ed2ed, type: 3}
+    kimlik: 
+    konum: {x: 0.75, y: 0, z: -1.65}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 8865065730504018259, guid: 986ed975530648848a200356c6fcd8e7, type: 3}
+    kimlik: 
+    konum: {x: 0.48, y: 0.115, z: -1.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 1380213396880003771, guid: facaee411fb7e504f8d9862db7abeef8, type: 3}
+    kimlik: 
+    konum: {x: 2.15, y: 0, z: 1.05}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 3767995469908710538, guid: 0b10703230e382a41a720dc2150b94e7, type: 3}
+    kimlik: 
+    konum: {x: 2.12, y: 0.465, z: 1.05}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 4666854036000866784, guid: 695fafa77d0183b4da0bb10681a19728, type: 3}
+    kimlik: 
+    konum: {x: 2.2, y: 0, z: -0.85}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  cocukYeri: {x: 0.6, y: 0, z: 0.55}
+  cocukAci: 324
+  cocukElinde: {fileID: 5955860371239497231, guid: 45e17fbd187ebcf419ba98badb9952d2, type: 3}
+  gece: 0
+  ilkDurum: sula
+  durumlar:
+  - kimlik: sula
+    niyetSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
+    niyetRenk: {r: 0.36, g: 0.62, b: 0.85, a: 1}
+    hedef: kapi
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.7
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 1.8
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: holYagmur
+    gecisler:
+    - olay: 2
+      esya: musluk
+      yer: kapali
+      sonuc: 0
+      sonraki: musluk
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 1
+      esya: muslukKolu
+      yer: 
+      sonuc: 2
+      sonraki: 
+      kaza: kolsuzSu
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 2
+      esya: kapi
+      yer: kapali
+      sonuc: 2
+      sonraki: 
+      kaza: kapiSu
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: kova
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    ipucuEsya: musluk
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: sv28.ipucu.musluk
+      turkce: "\xD6nce suyu kes: muslu\u011Fa dokun."
+    planYazisi:
+      anahtar: 
+      turkce: 
+  - kimlik: musluk
+    niyetSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
+    niyetRenk: {r: 0.36, g: 0.62, b: 0.85, a: 1}
+    hedef: musluk
+    yaklasma: 0.42
+    kosar: 0
+    hizCarpani: 0.9
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: yenidenActi
+    gecisler:
+    - olay: 1
+      esya: muslukKolu
+      yer: 
+      sonuc: 0
+      sonraki: kol
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: muslukKolu
+      yer: denizlik
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: muslukKolu
+      yer: yuksek
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: muslukKolu
+      yer: 
+      sonuc: 0
+      sonraki: kol
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 2
+      esya: musluk
+      yer: acik
+      sonuc: 0
+      sonraki: sula
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 2
+      esya: kapi
+      yer: kapali
+      sonuc: 2
+      sonraki: 
+      kaza: kapiSu
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: kova
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: muslukKolu
+      yer: denizlik
+      yazi:
+        anahtar: sv28.ipucu.kol
+        turkce: "Muslu\u011Fun kolunu s\xF6k, pencerenin denizli\u011Fine sakla."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv28.plan.musluk
+      turkce: "Su kesildi! Muslu\u011Fu yeniden a\xE7maya gidiyor."
+  - kimlik: kol
+    niyetSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
+    niyetRenk: {r: 0.36, g: 0.62, b: 0.85, a: 1}
+    hedef: muslukKolu
+    yaklasma: 0.35
+    kosar: 1
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: kolBuldu
+    gecisler:
+    - olay: 0
+      esya: muslukKolu
+      yer: denizlik
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: muslukKolu
+      yer: yuksek
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: muslukKolu
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: kolBuldu
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 2
+      esya: kapi
+      yer: kapali
+      sonuc: 2
+      sonraki: 
+      kaza: kapiSu
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: kova
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: muslukKolu
+      yer: denizlik
+      yazi:
+        anahtar: sv28.ipucu.kol
+        turkce: "Muslu\u011Fun kolunu s\xF6k, pencerenin denizli\u011Fine sakla."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv28.plan.kol
+      turkce: "Muslu\u011Fun kolu nerede? Kolu ar\u0131yor!"
+  kazalar:
+  - kimlik: holYagmur
+    yazi:
+      anahtar: sv28.kaza.holYagmur
+      turkce: "Hortum i\xE7eride: hol ya\u011Fmur orman\u0131 oldu, ayakkab\u0131lar
+        y\xFCz\xFCyor!"
+    kirilan: 
+    nereye: evHalisi
+    yaklasma: 0.15
+    efekt: 0
+  - kimlik: kolsuzSu
+    yazi:
+      anahtar: sv28.kaza.kolsuzSu
+      turkce: "Kol elde kald\u0131, su a\xE7\u0131k kald\u0131: musluk kapanm\u0131yor,
+        hortum i\xE7eri dald\u0131!"
+    kirilan: 
+    nereye: evHalisi
+    yaklasma: 0.15
+    efekt: 0
+  - kimlik: kapiSu
+    yazi:
+      anahtar: sv28.kaza.kapiSu
+      turkce: "Kap\u0131 kolu tam boyuna g\xF6re: a\xE7t\u0131, hortumla i\xE7eri
+        dald\u0131!"
+    kirilan: 
+    nereye: evHalisi
+    yaklasma: 0.15
+    efekt: 0
+  - kimlik: yenidenActi
+    yazi:
+      anahtar: sv28.kaza.yenidenActi
+      turkce: "Muslu\u011Fu yeniden a\xE7t\u0131: f\u0131\u015F\u015F\u015F! Hortum
+        hol\xFC ba\u015Ftan sulad\u0131!"
+    kirilan: 
+    nereye: evHalisi
+    yaklasma: 0.15
+    efekt: 0
+  - kimlik: kolBuldu
+    yazi:
+      anahtar: sv28.kaza.kolBuldu
+      turkce: "Kolu buldu, takt\u0131, sonuna kadar a\xE7t\u0131: hol g\xF6le d\xF6nd\xFC!"
+    kirilan: 
+    nereye: evHalisi
+    yaklasma: 0.15
+    efekt: 0

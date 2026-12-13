@@ -1,0 +1,698 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: Sv10
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 2
+  gorev:
+    anahtar: sv10.gorev
+    turkce: "\xC7ocuk sabunla banyoyu kayd\u0131rak yapacak!"
+  gorevSimge: {fileID: 21300000, guid: 4a7c0273d6a1b8f4386c6203d0a01de7, type: 3}
+  bitisYazisi:
+    anahtar: sv10.bitis
+    turkce: "Pist kupkuru, dans kral\u0131 sahnede!"
+  oda: {fileID: 6394174098118551658, guid: a9ad2bb18920a064786394aaf38133f3, type: 3}
+  kameraYeri: {x: -1.3, y: 2.4, z: -1.3}
+  kameraAdi:
+    anahtar: kam.banyo
+    turkce: "BANYO \xB7 KAM 3"
+  odaSiniri: {x: -1.5, y: 1.5, z: -1.5, w: 1.5}
+  yerlesimler:
+  - prefab: {fileID: 1138179535085075949, guid: 3239e25562932374fa53d4a2a723f9c7, type: 3}
+    kimlik: 
+    konum: {x: -0.35, y: 0, z: 1.24}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 8424356802479422072, guid: d596b5c9265a5874689356d38deda019, type: 3}
+    kimlik: 
+    konum: {x: -0.35, y: 1.25, z: 1.39}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 6598010791682115113, guid: b0fb309dc672f4a45a0b3052ea1ec291, type: 3}
+    kimlik: 
+    konum: {x: -1.12, y: 0, z: 1.47}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 6220386609127345300, guid: 045c367958c2cfb4f89f031b0326bf2e, type: 3}
+    kimlik: 
+    konum: {x: 0.36, y: 1.05, z: 1.47}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 8102977456148072271, guid: 1513d0e3ddba3c947ba9e3682b807b28, type: 3}
+    kimlik: 
+    konum: {x: 1.095, y: 0, z: 0.67}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 6287796727996818067, guid: 2719b48ab46bac64e873bba860fc3cad, type: 3}
+    kimlik: 
+    konum: {x: 1.37, y: 1.55, z: 0.95}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 128503329733839890, guid: e8846fe8dfa14bc4793b619edaf3d325, type: 3}
+    kimlik: 
+    konum: {x: -1.15, y: 0, z: 0.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 6377542119268827150, guid: f7adff412874c68458550b3552a11bbd, type: 3}
+    kimlik: 
+    konum: {x: -0.13, y: 0.822, z: 1.36}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 2336660650824004183, guid: e68c34ad217b1d64594b6252ab102f30, type: 3}
+    kimlik: 
+    konum: {x: -1.12, y: 0.83, z: 1.375}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 5406802040373279702, guid: c2bb6c5072ba0f540b9e4f3120df1691, type: 3}
+    kimlik: 
+    konum: {x: 1.2, y: 0.105, z: 1.2}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 3510463550097427951, guid: 904e02e3766107c48a9f15eb276058fc, type: 3}
+    kimlik: 
+    konum: {x: 1.05, y: 0.105, z: 0.1}
+    aci: 220
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 173194538403165548, guid: 9a9e71bd9a29b444793e95b12b9d3572, type: 3}
+    kimlik: 
+    konum: {x: -1.17, y: 0.47, z: 0.5}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  - prefab: {fileID: 5553900117550203045, guid: a5eadae8da478a3409782cccb0251708, type: 3}
+    kimlik: 
+    konum: {x: 0.45, y: 0.012, z: 0.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+  cocukYeri: {x: 0.9, y: 0, z: -0.7}
+  cocukAci: 333
+  cocukElinde: {fileID: 0}
+  gece: 0
+  ilkDurum: sabun
+  durumlar:
+  - kimlik: sabun
+    niyetSimge: {fileID: 21300000, guid: 4a7c0273d6a1b8f4386c6203d0a01de7, type: 3}
+    niyetRenk: {r: 0.84, g: 0.52, b: 0.58, a: 1}
+    hedef: sabun
+    yaklasma: 0.5
+    kosar: 0
+    hizCarpani: 0.8
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: kaydirak
+    gecisler:
+    - olay: 2
+      esya: radyo
+      yer: calisti
+      sonuc: 0
+      sonraki: dans
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: aynaIci
+      sonuc: 0
+      sonraki: sampuan
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: aynaKapali
+      sonuc: 0
+      sonraki: sampuan
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: banyoRafi
+      sonuc: 0
+      sonraki: sampuan
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: yuksek
+      sonuc: 0
+      sonraki: sampuan
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: sepet
+      sonuc: 2
+      sonraki: 
+      kaza: sepet
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: kuvet
+      sonuc: 2
+      sonraki: 
+      kaza: kuvet
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: klozet
+      sonuc: 2
+      sonraki: 
+      kaza: klozet
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: lavaboIci
+      sonuc: 2
+      sonraki: 
+      kaza: lavabo
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: lavaboKapali
+      sonuc: 2
+      sonraki: 
+      kaza: lavabo
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: alcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: alcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: cocuk
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: corap
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    - olay: 0
+      esya: corap
+      yer: yer
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    ipucuEsya: radyo
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: sv10.ipucu.radyo
+      turkce: "Klozetin \xFCst\xFCndeki radyoya dokun: m\xFCzik ba\u015Flarsa sabun
+        unutulur!"
+    planYazisi:
+      anahtar: 
+      turkce: 
+  - kimlik: sampuan
+    niyetSimge: {fileID: 21300000, guid: 4a7c0273d6a1b8f4386c6203d0a01de7, type: 3}
+    niyetRenk: {r: 0.8, g: 0.55, b: 0.24, a: 1}
+    hedef: sampuan
+    yaklasma: 0.6
+    kosar: 0
+    hizCarpani: 0.8
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: sampuanKaydirak
+    gecisler:
+    - olay: 2
+      esya: radyo
+      yer: calisti
+      sonuc: 0
+      sonraki: dans
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: aynaIci
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: aynaKapali
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: banyoRafi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: yuksek
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: sepet
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: kuvet
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: klozet
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: lavaboIci
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: lavaboKapali
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sampuan
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: sampuanAlcak
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: sepet
+      sonuc: 2
+      sonraki: 
+      kaza: sepet
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: kuvet
+      sonuc: 2
+      sonraki: 
+      kaza: kuvet
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: klozet
+      sonuc: 2
+      sonraki: 
+      kaza: klozet
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: lavaboIci
+      sonuc: 2
+      sonraki: 
+      kaza: lavabo
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: lavaboKapali
+      sonuc: 2
+      sonraki: 
+      kaza: lavabo
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: alcak
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: alcak
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: sabun
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: cocuk
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+    - olay: 0
+      esya: corap
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    - olay: 0
+      esya: corap
+      yer: yer
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+    ipucuEsya: radyo
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: sv10.ipucu.sampuan
+      turkce: "\u015Eampuan\u0131 da yukar\u0131 kald\u0131r, ya da radyoyu a\xE7:
+        dans her \u015Feyi unutturur."
+    planYazisi:
+      anahtar: sv10.plan.sampuan
+      turkce: "Sabun yukar\u0131da: \u015Fimdi k\xFCvetteki \u015Fampuana gidiyor!"
+  - kimlik: dans
+    niyetSimge: {fileID: 21300000, guid: 2e02a7c72f4fa31439b7932736af9a3c, type: 3}
+    niyetRenk: {r: 0.52, g: 0.38, b: 0.58, a: 1}
+    hedef: radyo
+    yaklasma: 0.75
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: sv10.ipucu.dans
+      turkce: "Dans ba\u015Flad\u0131: arkana yaslan, izle!"
+    planYazisi:
+      anahtar: sv10.plan.dans
+      turkce: "M\xFCzik ba\u015Flad\u0131: banyo dans pisti oldu!"
+  kazalar:
+  - kimlik: kaydirak
+    yazi:
+      anahtar: sv10.kaza.kaydirak
+      turkce: "Sabunu yere s\xFCrtt\xFC: banyo buz pisti oldu, popo \xFCst\xFC v\u0131nnn!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.45
+    efekt: 0
+  - kimlik: sampuanKaydirak
+    yazi:
+      anahtar: sv10.kaza.sampuanKaydirak
+      turkce: "\u015Eampuan\u0131 yere bo\u015Faltt\u0131: k\xF6p\xFCkl\xFC kayd\u0131rak
+        a\xE7\u0131ld\u0131, bal kokulu v\u0131nnn!"
+    kirilan: sampuan
+    nereye: 
+    yaklasma: 0.6
+    efekt: 0
+  - kimlik: sepet
+    yazi:
+      anahtar: sv10.kaza.sepet
+      turkce: "Sabun sepette: \xE7oraplarla ayakkab\u0131 cilas\u0131 yapt\u0131,
+        yer p\u0131r\u0131l p\u0131r\u0131l kaygan!"
+    kirilan: 
+    nereye: sepet
+    yaklasma: 0.45
+    efekt: 0
+  - kimlik: kuvet
+    yazi:
+      anahtar: sv10.kaza.kuvet
+      turkce: "Sabun k\xFCvette: k\xFCvet kayd\u0131rak oldu, k\u0131yafetle i\xE7ine
+        dald\u0131!"
+    kirilan: 
+    nereye: kuvet
+    yaklasma: 0.65
+    efekt: 0
+  - kimlik: klozet
+    yazi:
+      anahtar: sv10.kaza.klozet
+      turkce: "Sabun klozet kapa\u011F\u0131nda: kapak k\u0131zak oldu, sabun suya
+        cup!"
+    kirilan: 
+    nereye: klozet
+    yaklasma: 0.5
+    efekt: 0
+  - kimlik: lavabo
+    yazi:
+      anahtar: sv10.kaza.lavabo
+      turkce: "Lavabo dolab\u0131nda \xE7ocuk kilidi yok: kapak a\xE7\u0131ld\u0131,
+        sabun piste \xE7\u0131kt\u0131!"
+    kirilan: 
+    nereye: lavaboIci
+    yaklasma: 0.5
+    efekt: 0
+  - kimlik: alcak
+    yazi:
+      anahtar: sv10.kaza.alcak
+      turkce: "Sabun tam boyunda: kapt\u0131, s\xFCrtt\xFC, kendi kendine paten kayd\u0131!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.4
+    efekt: 0
+  - kimlik: cocuk
+    yazi:
+      anahtar: sv10.kaza.cocuk
+      turkce: "Sabunu eline verdin: te\u015Fekk\xFCr edip yeri cilalad\u0131, sonra
+        kayd\u0131!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.4
+    efekt: 0
+  - kimlik: sampuanAlcak
+    yazi:
+      anahtar: sv10.kaza.sampuanAlcak
+      turkce: "\u015Eampuan\u0131 kapt\u0131, s\u0131kt\u0131: k\xF6p\xFCkten pist,
+        bal kokulu kayd\u0131rak!"
+    kirilan: sampuan
+    nereye: 
+    yaklasma: 0.45
+    efekt: 0
