@@ -414,6 +414,9 @@ namespace Yaramaz
                     cocuk.Saskin();
                     Tween.Delay(this, 1.0f, t => { if (t.aktif) t.DurumaGir(g.sonraki); });
                     break;
+                case Sonuc.Basari when g.alir && Etkilesimli.Bul(g.esya) is SurukleEsya al:
+                    GidipAl(al);
+                    break;
                 case Sonuc.Basari:
                     aktif = false; durum = null; Kilitle();
                     if (evKamerasi != null) evKamerasi.SonucOdak(true); // çocuk kadrajda: tepkisi görülsün
@@ -425,6 +428,34 @@ namespace Yaramaz
                     KazaYap(g.kaza);
                     break;
             }
+        }
+
+        /// Çocuk verilen eşyayı görür ("?"), çatalı bırakır, eşyaya koşar ve alır (büyükse kucaklar); başarı alınca gelir.
+        /// Oyuncu artık eşyayı geri alamaz (verdi, vazgeçemez).
+        void GidipAl(SurukleEsya e)
+        {
+            aktif = false; durum = null; Kilitle();
+            e.kilitli = true;
+            if (evKamerasi != null) evKamerasi.SonucOdak(true);
+            cocuk.Saskin();
+            Tween.Delay(this, 0.6f, t =>
+            {
+                t.cocuk.ElindekiniAt();
+                t.cocuk.BalonGizle();
+                var hedef = e.transform.position;
+                var nokta = e.Yaklasma(t.cocuk.transform.position, 0.32f);
+                Sequence s = (new Vector2(nokta.x - t.cocuk.transform.position.x, nokta.z - t.cocuk.transform.position.z)).sqrMagnitude > 0.04f
+                    ? t.cocuk.Yuru(nokta, 0f, true) : Sequence.Create().ChainDelay(0.05f);
+                s.ChainCallback(() =>
+                {
+                    t.cocuk.BakDon(e.transform.position);
+                    t.cocuk.Al(e);
+                    // aldı, kameraya döner (sarılma görülsün), kıkırdar; bitiş paneli biraz sonra
+                    Tween.Delay(t, 0.45f, u => { var k = Camera.main; if (k != null) u.cocuk.BakDon(k.transform.position); });
+                    Tween.Delay(t, 0.8f, u => u.cocuk.Kikir());
+                    Tween.Delay(t, 1.9f, u => u.Basarildi?.Invoke(u.Yildiz()));
+                });
+            });
         }
 
         int Yildiz()

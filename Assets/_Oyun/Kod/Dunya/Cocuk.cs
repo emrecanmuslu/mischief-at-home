@@ -147,10 +147,43 @@ namespace Yaramaz
             foreach (var c in elindeki.GetComponentsInChildren<Collider>()) c.enabled = false;
         }
 
+        /// Dünyadaki bir eşyayı alır (2026-12-13): fiziği kapanır; küçükse eline (tutma pozu), büyükse (ayı) kollarını uzatıp göğsüne kucaklar.
+        bool kucakta;
+        public void Al(SurukleEsya e)
+        {
+            ElindekiniAt(hemen: true);
+            var t = e.transform;
+            if (t.TryGetComponent<Rigidbody>(out var rb)) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+            foreach (var c in e.GetComponentsInChildren<Collider>()) c.enabled = false;
+            e.Vurgu(false);
+            elindeki = e.gameObject;
+            var olcek = t.lossyScale;
+            bool kucak = e.boy > 0.2f || el == null;
+            var ust = kucak ? transform : el;
+            t.SetParent(ust, true);
+            var s = ust.lossyScale; t.localScale = new Vector3(olcek.x / s.x, olcek.y / s.y, olcek.z / s.z);
+            if (kucak)
+            {
+                kucakta = true; KollariUzat(true, 0.25f);
+                // göğsüne kalkar, yüzü çocuğa dönük (sarılır). Kökün -z'si çocuğun yüzü (Yuzu)
+                Tween.LocalPosition(t, new Vector3(0, 0.42f, -0.17f), 0.3f, Ease.OutBack);
+                Tween.LocalRotation(t, Quaternion.Euler(0, 180f, 0), 0.3f, Ease.OutQuad);
+            }
+            else
+            {
+                Tween.LocalPosition(t, tutmaVar ? tutmaKonum : Vector3.zero, 0.2f, Ease.OutQuad);
+                Tween.LocalRotation(t, tutmaVar ? tutmaAci : Quaternion.identity, 0.2f, Ease.OutQuad);
+                TutmaPozu(true);
+            }
+            Tween.PunchScale(t, t.localScale * 0.15f, 0.3f, 6);
+            Ses.Cal3B(Ses.Tur.Sur, t.position, 0.7f);
+        }
+
         /// Elindekini bırakır: yere düşer (hemen: siler).
         public void ElindekiniAt(bool hemen = false)
         {
             if (elindeki == null) return;
+            if (kucakta) { kucakta = false; KollariUzat(false, 0.2f); }
             TutmaPozu(false);
             var g = elindeki; elindeki = null;
             if (hemen) { Destroy(g); return; }
@@ -308,7 +341,7 @@ namespace Yaramaz
         /// Sevinç / kaza sonrası kıkırdama.
         public void Kikir()
         {
-            Dur(); KollariUzat(false, 0.2f);
+            Dur(); if (!kucakta) KollariUzat(false, 0.2f); // kucağında ayı varsa sarılmaya devam
             BalonGizle();
             Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
             if (animator != null) { Oynat("Kikir", 0.15f); return; }

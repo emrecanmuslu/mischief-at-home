@@ -115,6 +115,7 @@
 | Anahtar → kilit | Anahtar kilit deliğine sürüklenir, döner, kilit açılır ve kapak/çekmece kendiliğinden açılır; kilitliyken dokunmak takırdatır, kilit halkası parlar | Oyuncak sandığı |
 | Birleştir (pil) | Pil kumandanın pil yerine bırakılınca içine girer; pilsiz kumanda boş tıklar | Pil + kumanda → TV |
 | Yakın görünüm | Küçük düğmeli kutu (sigorta) açılınca kamera dönüp 2x yakınlaşır | Ana şalter |
+| Çocuğa ver → gidip alır | Gizli çözüm eşyası (ayı, kaşık, ipli fare) çocuğa verilince ya da yoluna konunca başarı hemen gelmez: çocuk "?" der, çatalı bırakır, eşyaya koşar, alır (büyükse kucaklar), kameraya dönüp kıkırdar; başarı o an. Verilen eşya artık geri alınamaz (kullanıcı kararı 2026-12-13) | Ayıya sarılmak |
 | Yarı doğru çözüm | Çözer ama bedeli var: ev kararır, Temiz ev yıldızı gider, bitişte "Ev karanlıkta kaldı!" | Şalteri indirmek |
 
 **Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13):** her bölümde en az bir arama ve mümkünse bir bulmaca adımı; mantık çerçevesi içinde (bir şey neden kilitli/saklı, cevabı olmalı). Fikir havuzu: `Tasarim/Yaramazlik_Kutuphanesi.md` bölüm 6. Mobilyalar şimdilik oyunun ahşap kutu tarzıyla kodla kurulu (KayKit'te ayrı çekmeceli/kapaklı model yok).

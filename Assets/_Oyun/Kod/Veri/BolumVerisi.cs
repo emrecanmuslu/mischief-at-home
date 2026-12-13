@@ -123,6 +123,8 @@ namespace Yaramaz
         public bool hemen;
         [Tooltip("Yarı doğru çözüm (2026-12-13): çözer ama evin elektriği kesilir (şalter); ev kararır, Temiz ev yıldızı gider")]
         public bool karartir;
+        [Tooltip("Başarı hemen gelmez (kullanıcı kararı 2026-12-13): çocuk eşyayı görür, yanına koşar, eline/kucağına alır; başarı o an gelir (ayı, kaşık, fare)")]
+        public bool alir;
     }
 
     [Serializable]

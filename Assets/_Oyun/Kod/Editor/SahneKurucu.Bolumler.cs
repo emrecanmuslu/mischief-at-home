@@ -399,9 +399,9 @@ namespace Yaramaz.Editor
             b.ilkDurum = "prizA";
             // gizli: ayıyı çocuğun yoluna, yere indir ya da doğrudan çocuğa ver → çatalı bırakıp ayıya sarılır.
             // Ayıyı alıp yerine (ya da başka bir koltuğa) koymak çocuğun dikkatini çekmez (kullanıcı 2026-12-13)
-            Gecis Ayi(string yer) => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = yer, sonuc = Sonuc.Basari, gizli = true };
+            Gecis Ayi(string yer) => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = yer, sonuc = Sonuc.Basari, gizli = true, alir = true }; // çocuk ayıya koşar, kucaklar
             // gizli takas: çekmecedeki plastik kaşığı çocuğa ver → çatalı bırakır, kaşıkla oynar (kaşık prize girmez)
-            var kasik = new Gecis { olay = OlayTuru.Konuldu, esya = "kasik", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true };
+            var kasik = new Gecis { olay = OlayTuru.Konuldu, esya = "kasik", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true };
             // ters köşe (yarı doğru): sigorta kutusunda ana şalteri indir → prizlerde elektrik yok; ama ev kararır, Temiz ev yıldızı gider
             var salter = new Gecis { olay = OlayTuru.Dokunuldu, esya = "salter", yer = "kapali", sonuc = Sonuc.Basari, karartir = true };
             b.durumlar = new[]
@@ -506,7 +506,7 @@ namespace Yaramaz.Editor
         {
             var l = new System.Collections.Generic.List<Gecis>
             {
-                new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true },
+                new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true },
             };
             foreach (var e in new[] { "yumak", "fare" })
             {
