@@ -31,6 +31,7 @@ namespace Yaramaz
         public RectTransform menuArkaPlan;
         public HaritaEkrani harita;
         public Camera dunyaKamera;
+        int asilMaske; bool asilSonIslem = true, asilGolge = true, kameraMenude;
 
         [Header("Bölüm içi")]
         public RectTransform bolumEkrani;
@@ -163,7 +164,15 @@ namespace Yaramaz
         void MenuGoster(bool menu)
         {
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
-            if (dunyaKamera != null) dunyaKamera.enabled = !menu;
+            if (dunyaKamera != null)
+            {
+                // kamera kapatılmaz ("No cameras rendering" + temizlenmeyen ekran): menüde hiçbir katmanı çizmez, gölge/son işlem yükü de olmaz
+                if (asilMaske == 0) asilMaske = dunyaKamera.cullingMask;
+                dunyaKamera.cullingMask = menu ? 0 : asilMaske;
+                var ek = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (ek != null) { if (menu && !kameraMenude) { asilSonIslem = ek.renderPostProcessing; asilGolge = ek.renderShadows; } ek.renderPostProcessing = !menu && asilSonIslem; ek.renderShadows = !menu && asilGolge; }
+                kameraMenude = menu;
+            }
             if (evKamerasi != null) { evKamerasi.kontrol = !menu; if (menu) evKamerasi.gezin = false; }
         }
 
