@@ -411,7 +411,7 @@ namespace Yaramaz.Editor
                         Ayi("yer"), Ayi("cocuk"), kasik, salter,
                     },
                     ipucuEsya = "anahtar", ipucuYer = "kilit",
-                    ipucuAdimlari = new[] { new IpucuAdim("anahtar", "kilit"), new IpucuAdim("kapak1|kapak2", "prizA") },
+                    ipucuAdimlari = new[] { new IpucuAdim("anahtar", "kilit", new Metin("ipucu.prizAnahtar", "Kanepe yastığının altındaki anahtarı dolabın kilitli üst çekmecesine götür.")), new IpucuAdim("kapak1|kapak2", "prizA", new Metin("ipucu.prizKapak", "Çekmecedeki priz kapağını çocuğun gittiği prize tak.")) },
                 },
                 new Durum
                 {
@@ -419,7 +419,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk"), kasik, salter },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
-                    ipucuAdimlari = new[] { new IpucuAdim("kapak1|kapak2", "prizB") },
+                    ipucuAdimlari = new[] { new IpucuAdim("kapak1|kapak2", "prizB", new Metin("ipucu.prizB", "Öbür kapağı da diğer prize tak.")) },
                 },
             };
             b.kazalar = new[]
@@ -474,7 +474,7 @@ namespace Yaramaz.Editor
                     kimlik = "kedi", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.42f, hizCarpani = 0.6f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kuyruk", // kediye yetişirse kuyruğu çeker
                     gecisler = KediGecisleri(),
-                    ipucuEsya = "yumak", ipucuYer = "kule",
+                    ipucuEsya = "yumak", ipucuYer = "kule", ipucuYazisi = new Metin("ipucu.yumak", "Yumağı kedi kulesinin tepesine koy: kedi oraya sıçrar."),
                 },
                 new Durum
                 {

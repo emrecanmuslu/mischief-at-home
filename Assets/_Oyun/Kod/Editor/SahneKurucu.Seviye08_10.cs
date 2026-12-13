@@ -437,7 +437,7 @@ namespace Yaramaz.Editor
                     kimlik = "yem", niyetSimge = balik, niyetRenk = balikRengi, hedef = "yem", yaklasma = 0.45f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yemDoldu",
                     gecisler = yemGecis.ToArray(),
-                    ipucuEsya = "yemlik", ipucuYer = "yemlikYeri",
+                    ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
                 },
                 new Durum
                 {
@@ -445,7 +445,7 @@ namespace Yaramaz.Editor
                     kimlik = "saksi", niyetSimge = balik, niyetRenk = balikRengi, hedef = "saksi", yaklasma = 0.45f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "toprak",
                     gecisler = Ortak(),
-                    ipucuEsya = "yemlik", ipucuYer = "yemlikYeri",
+                    ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
                 },
                 new Durum
                 {
@@ -538,7 +538,7 @@ namespace Yaramaz.Editor
                     kimlik = "kurabiye", niyetSimge = kurabiye, niyetRenk = new Color(0.85f, 0.60f, 0.35f), hedef = "kurabiye", yaklasma = 0.5f, hizCarpani = 0.7f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kurabiye",
                     gecisler = kurabiyeGecis.ToArray(),
-                    ipucuEsya = "kurabiye", ipucuYer = "kule",
+                    ipucuEsya = "kurabiye", ipucuYer = "kule", ipucuYazisi = new Metin("ipucu.kurabiye10", "Kurabiye kutusunu kedi kulesinin tepesine kaldır."),
                 },
                 new Durum
                 {
@@ -550,7 +550,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "anahtar", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "anahtarVer", hemen = true },
                         Saat(),
                     },
-                    ipucuEsya = "anahtar", ipucuYer = "pencereKilidi",
+                    ipucuEsya = "anahtar", ipucuYer = "pencereKilidi", ipucuYazisi = new Metin("ipucu.pencere", "Kedi kulesinin tepesindeki anahtarı pencere kolunun kilidine tak."),
                 },
                 new Durum
                 {
@@ -563,7 +563,7 @@ namespace Yaramaz.Editor
                         Saat(),
                     },
                     ipucuEsya = "pil", ipucuYer = "fenerPil",
-                    ipucuAdimlari = new[] { new IpucuAdim("pil", "fenerPil"), new IpucuAdim("fener", null) },
+                    ipucuAdimlari = new[] { new IpucuAdim("pil", "fenerPil", new Metin("ipucu.pil", "Dolaptaki pili yastığın altındaki fenere tak.")), new IpucuAdim("fener", null, new Metin("ipucu.fener", "Fenere dokunup yak.")) },
                 },
                 new Durum
                 {

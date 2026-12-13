@@ -1,4 +1,4 @@
-"""Ayarlar/duraklatma simgeleri: ses (hoparlör + dalgalar), sessiz (hoparlör + çarpı), oynat (devam üçgeni), kalkan (gizlilik), kalp-el yok.
+"""Ayarlar/duraklatma simgeleri: ses, sessiz, oynat, kalkan (gizlilik), bilgi, kapat, dil, titresim (telefon + dalga), tabure (niyet balonu).
 Beyaz siluet, 256 px. Kullanım: python -I ayar_simge.py <Arayuz/Doku klasoru>"""
 import sys, os
 import numpy as np
@@ -58,3 +58,21 @@ d.rectangle([121 * S, 30 * S, 135 * S, 226 * S], fill=255)
 d.rectangle([30 * S, 121 * S, 226 * S, 135 * S], fill=255)
 d.rectangle([48 * S, 74 * S, 208 * S, 86 * S], fill=255); d.rectangle([48 * S, 170 * S, 208 * S, 182 * S], fill=255)
 kaydet(im, "dil")
+
+im, d = yeni()  # titresim (telefon + iki yanda titreşim dalgası)
+d.rounded_rectangle([88 * S, 36 * S, 168 * S, 220 * S], radius=18 * S, fill=255)
+d.rounded_rectangle([100 * S, 58 * S, 156 * S, 184 * S], radius=6 * S, fill=0)
+d.ellipse([120 * S, 194 * S, 136 * S, 210 * S], fill=0)
+for yon in (-1, 1):
+    for i, x in enumerate((60, 30)):
+        cx = 128 + yon * (128 - x)
+        pts = [(cx + yon * (8 if k % 2 else -8), 80 + k * 24) for k in range(5)]
+        d.line(p(*pts), fill=255, width=(12 - i * 2) * S, joint="curve")
+kaydet(im, "titresim")
+
+im, d = yeni()  # tabure (niyet balonu: çocuk tabureye tırmanacak)
+d.rounded_rectangle([40 * S, 64 * S, 216 * S, 100 * S], radius=14 * S, fill=255)   # oturak
+d.polygon(p((64, 96), (86, 96), (70, 228), (46, 228)), fill=255)                     # sol bacak
+d.polygon(p((170, 96), (192, 96), (210, 228), (186, 228)), fill=255)                 # sağ bacak
+d.rounded_rectangle([66 * S, 158 * S, 190 * S, 176 * S], radius=8 * S, fill=255)  # basamak
+kaydet(im, "tabure")

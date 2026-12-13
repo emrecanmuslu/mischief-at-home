@@ -132,6 +132,7 @@ namespace Yaramaz
             Saydamlastirici.Tutulan = transform;
             Tween.PunchScale(transform, basOlcek * 0.2f, 0.25f, 6);
             Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.7f);
+            Titresim.Cal(Titresim.Tur.Hafif, 0.6f);
         }
 
         public void Surukle(Vector2 ekran)
@@ -205,6 +206,7 @@ namespace Yaramaz
             {
                 Tween.PunchScale(transform, basOlcek * 0.15f, 0.22f, 6, useUnscaledTime: true);
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.2f, 6f);
+                Titresim.Cal(Titresim.Tur.Secim);
                 if (cocukRef != null) { cocukRef.BalonSalla(); if (!cocukRef.KollarAcik) { cocukRef.KollariUzat(true, 0.2f); kollariBizActi = true; } }
             }
             else KollariIndir();
@@ -220,6 +222,7 @@ namespace Yaramaz
         {
             if (!tutuluyor) return;
             Birakildi?.Invoke(this);
+            sonBirakma = Time.unscaledTime;
             if (iz != null) iz.gameObject.SetActive(false);
             Saydamlastirici.Tutulan = null;
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
@@ -395,6 +398,7 @@ namespace Yaramaz
                     .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
                 Ses.Cal3B(Ses.Tur.Birak, oturmaNoktasi);
+                Titresim.Cal(Titresim.Tur.Orta, 0.8f);
             }
             if (yayinla) Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
         }
@@ -414,9 +418,10 @@ namespace Yaramaz
             {
                 sonCarpma = Time.time;
                 Ses.Cal3B(kirilgan ? Ses.Tur.CarpmaSeramik : Ses.Tur.CarpmaPlastik, c.GetContact(0).point, Mathf.Clamp01(hiz / 4f), 1f, 12f);
+                if (hiz > 1.5f && Time.unscaledTime - sonBirakma < 3f) Titresim.Cal(hiz > 4f ? Titresim.Tur.Orta : Titresim.Tur.Hafif, hiz / 6f); // yalnız oyuncunun bıraktığı/fırlattığı eşya
             }
         }
-        float sonCarpma = -1f;
+        float sonCarpma = -1f, sonBirakma = -99f;
 
         Tween havaTw;
 
@@ -484,6 +489,7 @@ namespace Yaramaz
             if (Saydamlastirici.Tutulan == transform) Saydamlastirici.Tutulan = null;
             Parcacik.Sac(transform.position + Vector3.up * boy * 0.4f, parcaRengi, 14);
             Ses.Cal3B(Ses.Tur.Kaza, transform.position, 1f, 1f, 22f);
+            Titresim.Cal(Titresim.Tur.Sert);
             gameObject.SetActive(false);
             var k = kirilinca; kirilinca = null;
             if (k != null) k(); else Olaylar.Yayinla(OlayTuru.Kirildi, kimlik);

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Yaramaz.Editor
 {
     /// <summary>
-    /// Yayın panoları (2026-12-13): Ayarlar (ses, kamera efektleri, emeği geçenler, gizlilik, ilerlemeyi sıfırla),
+    /// Yayın panoları (2026-12-13): Ayarlar (ses, titreşim, kamera efektleri, emeği geçenler, gizlilik, ilerlemeyi sıfırla),
     /// Duraklatma (devam, baştan, harita, ses), Emeği Geçenler ve kısa bildirim balonu (ipucu bitti, çıkmak için tekrar bas).
     /// </summary>
     public static partial class SahneKurucu
@@ -16,7 +16,7 @@ namespace Yaramaz.Editor
         static void PanellerKur(Transform tuval, OyunAkisi akis)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil" })
+            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil", "titresim" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -51,19 +51,21 @@ namespace Yaramaz.Editor
             var ayrSerit = Kece(ayrPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 900), 80);
             Yazi(ayrSerit, "Yazi", "ayarlar.baslik", "Ayarlar", 96, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
             var kapat = YuvarlakDugme(ayrPanel, "KapatDugmesi", ay.kiremit, "kapat", 130, Orta, new Vector2(390, 860));
-            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 650);
-            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 490);
-            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 330);
+            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 660);
+            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 370);
+            var (titresim, titresimY, _) = SatirDugme(ayrPanel, "TitresimSatiri", ay.mor, "titresim", "Titreşim: Açık", 515);
+            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 225);
             // satın alma (2026-12-13): reklamları kaldır + geri yükle (Apple şartı)
-            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", 170);
-            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", 10, "ayarlar.geriYukle");
-            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -150, "ayarlar.emek");
-            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -310, "ayarlar.gizlilik");
-            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -470);
+            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", 80);
+            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", -65, "ayarlar.geriYukle");
+            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -210, "ayarlar.emek");
+            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -355, "ayarlar.gizlilik");
+            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -500);
             var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -640), new Vector2(600, 50));
             var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -700), new Vector2(600, 56));
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
+            akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
             akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarSifirlaDugmesi = sifirla; akis.ayarSifirlaYazi = sifirlaY;
             akis.ayarReklamsizDugmesi = reklamsiz; akis.ayarReklamsizYazi = reklamsizY; akis.ayarGeriYukleDugmesi = geriYukle;
             akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;

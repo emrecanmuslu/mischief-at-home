@@ -18,8 +18,9 @@ namespace Yaramaz
 
     /// <summary>
     /// Dünyaya dokunma (fare ve parmak). Arayüz (UGUI) olayları EventSystem'den gelir; parmak arayüzdeyse dünyaya geçmez.
-    /// Eşyaya dokununca eşya taşınır (ekran kenarında kamera o yöne döner); dokunulan eşyaya kısa dokunuş onu çalıştırır;
-    /// boş yere dokununca kamera çevrilir.
+    /// Eşyaya dokununca eşya taşınır; taşırken kamera iki yolla döner (2026-12-13 telefon testi): ikinci parmak boş yerde
+    /// kaydırılır (eşya ilk parmağın altında kalır) ya da eşya ekranın kenar şeridine götürülür (kısa beklemeden sonra,
+    /// kenara yaklaştıkça hızlanır; kenarda yön oku görünür). Dokunulan eşyaya kısa dokunuş onu çalıştırır; boş yere dokununca kamera çevrilir.
     /// </summary>
     public class Dokunma : MonoBehaviour
     {
@@ -27,13 +28,20 @@ namespace Yaramaz
         public LayerMask dunyaKatmani = ~0;
         [Tooltip("Varsa: boş yeri sürükleyince çevrilen ev kamerası")]
         public EvKamerasi evKamerasi;
-        [Tooltip("Eşya taşırken kameranın dönmeye başladığı kenar payı (ekran oranı)")]
-        public float kenarPayi = 0.12f;
+        [Tooltip("Eşya taşırken kameranın dönmeye başladığı kenar payı (ekran oranı; yanlarda). Telefonda 0,12 dardı: parmak dibe gitmeden dönmüyordu")]
+        public float kenarPayi = 0.2f;
+        [Tooltip("Üst/alt kenar payı (ekran oranı)")]
+        public float kenarPayiDikey = 0.13f;
+        [Tooltip("Kenar şeridine girince dönmeden önce beklenen süre (sn): eşyayı kenara yakın bırakırken kazara dönmesin")]
+        public float kenarBekleme = 0.12f;
+        [Tooltip("Kenar dönüşünde görünen yön oku (arayüz)")]
+        public UnityEngine.UI.Image kenarOku;
 
         /// Geçiş animasyonlarında dokunmayı kapatır (arayüz düğmeleri de dinler).
         public static bool Kilitli;
 
         ISuruklenir suruklenen; IDokunulur dokunulacak; bool cevriliyor, kistirma; Vector2 sonYer, basYer; float kistirmaUzaklik;
+        int ikinciParmak = -1; Vector2 ikinciSon; float kenarSure; // eşya tutarken kamerayı çeviren ikinci parmak
         const float DokunusPayi = 24f; // piksel: bundan az kayan basış dokunuş sayılır
 
         void Update()
@@ -57,6 +65,7 @@ namespace Yaramaz
                     // aynı eşya dokunulabiliyorsa (kumanda: tutup taşınır, kısa dokunuşta kullanılır) dokunuş da beklenir
                     bool ayni = dokunulacak is Component dk && s is Component sk && dk.gameObject == sk.gameObject;
                     suruklenen = s; if (!ayni) dokunulacak = null; s.Basla(yer);
+                    if (evKamerasi != null) evKamerasi.esyaTutuluyor = true;
                 }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
                 sonYer = basYer = yer;
@@ -65,7 +74,7 @@ namespace Yaramaz
             {
                 if (suruklenen != null)
                 {
-                    if (evKamerasi != null) evKamerasi.KenarIt(KenarYonu(yer));
+                    if (evKamerasi != null) evKamerasi.KenarIt(ikinciParmak >= 0 ? Vector2.zero : KenarYonu(yer));
                     suruklenen.Surukle(yer + ParmakPayi());
                 }
                 else if (cevriliyor) evKamerasi.Surukle(yer - sonYer);
@@ -73,7 +82,7 @@ namespace Yaramaz
             }
             if (p.press.wasReleasedThisFrame)
             {
-                if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); }
+                if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); IkinciBirak(); OkGoster(Vector2.zero); kenarSure = 0f; if (evKamerasi != null) evKamerasi.esyaTutuluyor = false; }
                 if (cevriliyor) { cevriliyor = false; evKamerasi.Birak(); }
                 if (dokunulacak != null && !Kilitli && (yer - basYer).magnitude < DokunusPayi) dokunulacak.Dokun();
                 dokunulacak = null;
@@ -99,6 +108,7 @@ namespace Yaramaz
                 if (n == 0) a = d.position.ReadValue(); else if (n == 1) b = d.position.ReadValue();
                 n++;
             }
+            if (suruklenen != null) { IkinciParmak(ts); return false; }
             if (n >= 2 && suruklenen == null)
             {
                 float u = (a - b).magnitude;
@@ -109,6 +119,60 @@ namespace Yaramaz
             }
             if (kistirma) { if (n == 0) kistirma = false; return true; }
             return false;
+        }
+
+        /// Eşya tutulurken ikinci parmak: boş yerde kaydırınca kamera döner (eşya ilk parmağın altında kalır, kamera dönünce
+        /// eşya parmağın gösterdiği yeni yere gider). İkinci parmak kalkınca kamera kayıp yavaşça durur.
+        void IkinciParmak(Touchscreen ts)
+        {
+            int birinci = ts.primaryTouch.touchId.ReadValue();
+            if (ikinciParmak >= 0)
+            {
+                foreach (var d in ts.touches)
+                {
+                    if (d.touchId.ReadValue() != ikinciParmak) continue;
+                    if (!d.press.isPressed) break;
+                    var y = d.position.ReadValue();
+                    evKamerasi.Surukle(y - ikinciSon); ikinciSon = y;
+                    return;
+                }
+                IkinciBirak();
+                return;
+            }
+            foreach (var d in ts.touches)
+            {
+                if (!d.press.isPressed) continue;
+                int id = d.touchId.ReadValue(); if (id == birinci) continue;
+                var es = EventSystem.current; if (es != null && es.IsPointerOverGameObject(id)) continue; // arayüz düğmesine basan parmak kamerayı çevirmez
+                ikinciParmak = id; ikinciSon = d.position.ReadValue();
+                evKamerasi.Ortala(); OkGoster(Vector2.zero); kenarSure = 0f;
+                return;
+            }
+        }
+
+        void IkinciBirak()
+        {
+            if (ikinciParmak < 0) return;
+            ikinciParmak = -1;
+            if (evKamerasi != null) evKamerasi.Birak();
+        }
+
+        /// Kenar dönüşünün yön oku: kenarda, gidilen yöne bakar; güç arttıkça belirginleşir.
+        void OkGoster(Vector2 v)
+        {
+            if (kenarOku == null) return;
+            float g = Mathf.Clamp01(v.magnitude);
+            if (g < 0.01f) { if (kenarOku.enabled) kenarOku.enabled = false; return; }
+            if (!kenarOku.enabled) kenarOku.enabled = true;
+            var yon = v.normalized;
+            float pay = Mathf.Min(Screen.width, Screen.height) * 0.09f;
+            var orta = new Vector2(Screen.width, Screen.height) * 0.5f;
+            var yer = orta + new Vector2(yon.x * (orta.x - pay), yon.y * (orta.y - pay));
+            var rt = kenarOku.rectTransform;
+            rt.position = yer;
+            rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg + 90f); // simge aşağı bakar
+            var c = kenarOku.color; c.a = Mathf.Lerp(0.35f, 0.9f, g); kenarOku.color = c;
+            rt.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.1f, g);
         }
 
         /// Dokunmatikte tutulan eşya parmağın ~12 mm üstünde taşınır: parmak eşyayı kapatmasın (2026-12-13).
@@ -137,14 +201,18 @@ namespace Yaramaz
             return sec;
         }
 
-                Vector2 KenarYonu(Vector2 yer)
+        /// Parmağın kenar şeridindeki derinliği (-1..1). Şeride girince kenarBekleme kadar beklenir; ok hemen görünür.
+        Vector2 KenarYonu(Vector2 yer)
         {
             float x = yer.x / Mathf.Max(1, Screen.width), y = yer.y / Mathf.Max(1, Screen.height);
             Vector2 v = Vector2.zero;
             if (x < kenarPayi) v.x = -(1f - x / kenarPayi); else if (x > 1f - kenarPayi) v.x = 1f - (1f - x) / kenarPayi;
-            float ust = kenarPayi * 0.7f;
+            float ust = kenarPayiDikey;
             if (y > 1f - ust) v.y = 1f - (1f - y) / ust; else if (y < ust) v.y = -(1f - y / ust);
-            return v;
+            if (v.sqrMagnitude < 0.0001f) { kenarSure = 0f; OkGoster(Vector2.zero); return Vector2.zero; }
+            kenarSure += Time.unscaledDeltaTime;
+            OkGoster(v);
+            return kenarSure < kenarBekleme ? Vector2.zero : v;
         }
 
         static bool ArayuzUstunde()

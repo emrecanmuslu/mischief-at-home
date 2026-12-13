@@ -411,7 +411,7 @@ namespace Yaramaz.Editor
                         // gizli: minder altındaki kumandaya sehpa çekmecesindeki pili tak, kumandaya dokun → TV açılır, çocuk çizgi filme koşar
                         new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "cizgifilm", gizli = true },
                     },
-                    ipucuEsya = "vazo", ipucuYer = "raf",
+                    ipucuEsya = "vazo", ipucuYer = "raf", ipucuYazisi = new Metin("ipucu.vazo", "Vazoyu duvardaki rafa kaldır."),
                 },
                 new Durum
                 {

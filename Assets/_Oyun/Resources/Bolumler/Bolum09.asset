@@ -66,13 +66,13 @@ MonoBehaviour:
   - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
     kimlik: 
     konum: {x: -0.7, y: 0, z: -0.98}
-    aci: 0
+    aci: 180
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
   - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
     kimlik: 
     konum: {x: -1.28, y: 0, z: -0.4}
-    aci: 90
+    aci: 270
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
   - prefab: {fileID: 5319155911202217266, guid: 3596c6310c4c967458e5517fd861f875, type: 3}
@@ -351,6 +351,12 @@ MonoBehaviour:
     ipucuEsya: kavanoz
     ipucuYer: buzdolabi1
     ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: ipucu.kavanoz
+      turkce: "Kurabiye kavanozunu buzdolab\u0131n\u0131n \xFCst\xFCne kald\u0131r."
+    planYazisi:
+      anahtar: 
+      turkce: 
   - kimlik: tabure
     niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
     niyetRenk: {r: 0.37, g: 0.58, b: 0.53, a: 1}
@@ -622,6 +628,12 @@ MonoBehaviour:
     ipucuEsya: tabure
     ipucuYer: buzdolabi2
     ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: ipucu.tabure9
+      turkce: "Tabureyi de buzdolab\u0131n\u0131n \xFCst\xFCne kald\u0131r."
+    planYazisi:
+      anahtar: 
+      turkce: 
   - kimlik: ocak
     niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
     niyetRenk: {r: 0.85, g: 0.38, b: 0.29, a: 1}
@@ -862,8 +874,22 @@ MonoBehaviour:
     ipucuAdimlari:
     - esya: miknatis
       yer: miknatisKilit
+      yazi:
+        anahtar: ipucu.miknatis
+        turkce: "Buzdolab\u0131 kapa\u011F\u0131ndaki m\u0131knat\u0131s anahtar\u0131
+          tezg\xE2h\u0131n \xFCst \xE7ekmecesindeki kilide g\xF6t\xFCr."
     - esya: dugmeKapagi
       yer: ocakDugmesi
+      yazi:
+        anahtar: ipucu.dugmeKapagi
+        turkce: "\xC7ekmecedeki d\xFC\u011Fme kapa\u011F\u0131n\u0131 ocak d\xFC\u011Fmelerine
+          tak."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
   kazalar:
   - kimlik: kavanozKapti
     yazi:

@@ -53,7 +53,7 @@ namespace Yaramaz
 
         void Tiklandi(int no)
         {
-            if (no > acikSon) { Tween.PunchLocalRotation(dugmeler[no].transform, new Vector3(0, 0, 14), 0.4f, 8); Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); return; }
+            if (no > acikSon) { Tween.PunchLocalRotation(dugmeler[no].transform, new Vector3(0, 0, 14), 0.4f, 8); Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); Titresim.Cal(Titresim.Tur.Uyari); return; }
             Secildi?.Invoke(no);
         }
 

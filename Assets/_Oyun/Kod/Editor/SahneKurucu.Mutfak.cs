@@ -486,8 +486,9 @@ namespace Yaramaz.Editor
                 // çekmeceli tezgâh sağ duvarda (önü odaya, -x)
                 new() { prefab = Prefab("Mobilya/" + tezgah), konum = MtfTezgahYeri, aci = 90 },
                 new() { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(-0.7f, 0, -0.4f) },
-                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.7f, 0, -0.98f) },
-                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-1.28f, 0, -0.4f), aci = 90 },
+                // sandalyeler masaya bakar (2026-12-13 telefon testi: 0/90 derecede sırtları masadaydı)
+                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.7f, 0, -0.98f), aci = 180 },
+                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-1.28f, 0, -0.4f), aci = 270 },
             };
         }
 
@@ -557,7 +558,7 @@ namespace Yaramaz.Editor
                     kimlik = "tabure", niyetSimge = un, niyetRenk = unRenk, hedef = "tabure", yaklasma = 0.45f, hizCarpani = 0.6f,
                     sure = 9f, agirCekim = 20f, agirCekimMesafe = 1.3f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
                     gecisler = g.ToArray(),
-                    ipucuEsya = "tabure", ipucuYer = "buzdolabi1",
+                    ipucuEsya = "tabure", ipucuYer = "buzdolabi1", ipucuYazisi = new Metin("ipucu.tabure5", "Tabureyi çocuğun yetişemeyeceği bir yere kaldır: buzdolabının üstü olur."),
                 },
                 new Durum
                 {
@@ -672,20 +673,20 @@ namespace Yaramaz.Editor
                 {
                     kimlik = "kavanoz", niyetSimge = kurabiye, niyetRenk = renk1, hedef = "kavanoz", yaklasma = 0.5f, hizCarpani = 0.85f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kavanozKapti",
-                    gecisler = g1.ToArray(), ipucuEsya = "kavanoz", ipucuYer = "buzdolabi1",
+                    gecisler = g1.ToArray(), ipucuEsya = "kavanoz", ipucuYer = "buzdolabi1", ipucuYazisi = new Metin("ipucu.kavanoz", "Kurabiye kavanozunu buzdolabının üstüne kaldır."),
                 },
                 new Durum
                 {
                     kimlik = "tabure", niyetSimge = kurabiye, niyetRenk = renk2, hedef = "tabure", yaklasma = 0.45f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
-                    gecisler = g2.ToArray(), ipucuEsya = "tabure", ipucuYer = "buzdolabi2",
+                    gecisler = g2.ToArray(), ipucuEsya = "tabure", ipucuYer = "buzdolabi2", ipucuYazisi = new Metin("ipucu.tabure9", "Tabureyi de buzdolabının üstüne kaldır."),
                 },
                 new Durum
                 {
                     kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
                     gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit",
-                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit"), new IpucuAdim("dugmeKapagi", "ocakDugmesi") },
+                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.miknatis", "Buzdolabı kapağındaki mıknatıs anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
                 },
             };
             b.kazalar = new[]

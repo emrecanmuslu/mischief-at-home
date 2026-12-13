@@ -218,6 +218,9 @@ namespace Yaramaz.Editor
             var sistem = new GameObject("Sistem");
             var dok = sistem.AddComponent<Dokunma>();
             dok.dunyaKamera = anaKam; dok.evKamerasi = evKam;
+            // eşya taşırken kenar dönüşünün yön oku (2026-12-13): koyu kahve, arayüzün üstünde, dokunmayı kesmez
+            var kenarOku = Simge(tuval.transform, "KenarOku", "asagi", 120, Vector2.zero, new Color(ay.yaziKahve.r, ay.yaziKahve.g, ay.yaziKahve.b, 0.8f));
+            kenarOku.raycastTarget = false; kenarOku.enabled = false; dok.kenarOku = kenarOku;
             var yon = sistem.AddComponent<BolumYoneticisi>(); yon.bolumKok = bolumKok; yon.cocuk = cocuk; yon.yolHaritasi = yolHaritasi;
             yon.evKamerasi = evKam; yon.gunes = isik; yon.agirCekimEfekti = AgirCekimEfektiKur();
             var akis = sistem.AddComponent<OyunAkisi>();

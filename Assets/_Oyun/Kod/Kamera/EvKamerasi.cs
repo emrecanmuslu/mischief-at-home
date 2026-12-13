@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Tavan köşesine asılı ev kamerası. Oyuncu boş yeri sürükleyerek sağa-sola ve aşağı-yukarı çevirir;
-    /// hareket motor gecikmesiyle yumuşar (istenen açıya kısa gecikmeyle yetişir), bırakınca kayıp yavaşça durur, sınırda yumuşakça geri yaylanır. Eşya taşırken ekran kenarına gelinirse
+    /// Tavan köşesine asılı ev kamerası. Oyuncu boş yeri sürükleyerek sağa-sola ve aşağı-yukarı çevirir (parmak ekrandayken
+    /// birebir izler, 1 cm ≈ 9°); kendi hareketleri motor gecikmesiyle yumuşar (istenen açıya kısa gecikmeyle yetişir), bırakınca kayıp yavaşça durur, sınırda yumuşakça geri yaylanır. Eşya taşırken ekran kenarına gelinirse
     /// kendiliğinden o yöne döner. Ana ekranda güvenlik kamerası gibi kendi kendine yavaşça gezinir.
     /// Bir kamera = bir CinemachineCamera; ileride odalar arası KAM geçişi için birden çok örnek kurulabilir.
     /// </summary>
@@ -18,9 +18,16 @@ namespace Yaramaz
         public float merkezPitch = 26f;
         public Vector2 pitchAralik = new(8f, 62f);
         [Header("His")]
-        [Tooltip("Ekran genişliği kadar sürükleme kaç derece döndürür")]
+        [Tooltip("Fareyle: ekran genişliği kadar sürükleme kaç derece döndürür")]
         public float hassasiyet = 95f;
-        public float kenarHizi = 32f; // kullanıcı 2026-12-13: 70 çok hızlıydı
+        [Tooltip("Parmakla: 1 cm kaydırma kaç derece döndürür (telefon testi 2026-12-13: genişliğe göre ~15°/cm fazla hassastı)")]
+        public float cmBasinaDerece = 9f;
+        [Tooltip("Eşya kenar şeridindeyken en çok dönüş hızı (derece/sn); şeridin içine doğru karesiyle artar")]
+        public float kenarHizi = 50f; // 2026-12-13: 70 dar şeritte çok hızlıydı; şerit genişleyince 32 yetmedi
+        [Tooltip("Parmak ekrandayken kamera gecikmesi (sn): parmağı neredeyse birebir izler")]
+        public float parmakGecikme = 0.04f;
+        /// Oyuncu eşya tutuyor: çocuk takibi kamerayı döndürmez (eşya parmağın altından kaymasın).
+        [System.NonSerialized] public bool esyaTutuluyor;
         public float anaFov = 74f, bolumFov = 66f;
         [Tooltip("Motor gecikmesi: kamera istenen açıya bu sürede yumuşakça yetişir (sn). Gerçek ev kamerası hissi.")]
         public float gecikme = 0.3f;
@@ -59,7 +66,8 @@ namespace Yaramaz
         {
             if (!kontrol) return;
             tutuluyor = true; sonElle = Time.unscaledTime;
-            float k = hassasiyet / Mathf.Max(1, Screen.width);
+            float k = UnityEngine.InputSystem.Pointer.current is UnityEngine.InputSystem.Touchscreen && Screen.dpi > 1f
+                ? cmBasinaDerece * 2.54f / Screen.dpi : hassasiyet / Mathf.Max(1, Screen.width);
             float dy = -deltaPiksel.x * k, dp = deltaPiksel.y * k;
             // sınır dışında dirençli (lastik bant)
             dy *= Direnc(yaw - merkezYaw, yawAralik, dy);
@@ -80,7 +88,7 @@ namespace Yaramaz
             bool itiyor = yon.sqrMagnitude > 0.0001f;
             if (itiyor) sonElle = Time.unscaledTime;
             // kenara değer değmez fırlamasın: hız ~0,4 sn'de açılır, kenara yaklaştıkça karesiyle artar
-            kenarIvme = itiyor ? Mathf.MoveTowards(kenarIvme, 1f, dt / 0.4f) : 0f;
+            kenarIvme = itiyor ? Mathf.MoveTowards(kenarIvme, 1f, dt / 0.25f) : 0f;
             yon = new Vector2(yon.x * Mathf.Abs(yon.x), yon.y * Mathf.Abs(yon.y)) * kenarIvme;
             yaw = Mathf.Clamp(yaw + yon.x * kenarHizi * dt, merkezYaw - yawAralik, merkezYaw + yawAralik);
             pitch = Mathf.Clamp(pitch - yon.y * kenarHizi * 0.6f * dt, pitchAralik.x, pitchAralik.y);
@@ -154,6 +162,7 @@ namespace Yaramaz
         void Takip(float dt)
         {
             if (takip == null || !kontrol || tutuluyor) return;
+            if (esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
             if (!sonucOdak && (!takip.Yuruyor || Time.unscaledTime - sonElle < elleBekleme)) return;
             var p = takip.transform.position + Vector3.up * 0.7f;
             var d = p - transform.position;
@@ -204,8 +213,9 @@ namespace Yaramaz
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
             zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
-            gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gecikme, Mathf.Infinity, dt);
-            gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gecikme, Mathf.Infinity, dt);
+            float gc = tutuluyor ? parmakGecikme : gecikme; // parmakla çevirirken birebir, kendi hareketlerinde yumuşak
+            gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gc, Mathf.Infinity, dt);
+            gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gc, Mathf.Infinity, dt);
             gYatma = Mathf.Lerp(gYatma, Mathf.Clamp(-gHizYaw * yatma, -2.5f, 2.5f), 1f - Mathf.Exp(-6f * dt));
             Uygula();
         }

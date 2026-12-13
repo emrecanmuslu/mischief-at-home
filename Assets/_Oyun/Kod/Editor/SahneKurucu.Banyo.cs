@@ -28,7 +28,7 @@ namespace Yaramaz.Editor
         /// Balon simgeleri (Araclar/Arayuz/banyo_simge.py üretir): sprite olarak içe alınır.
         static void BnySimgeler()
         {
-            foreach (var ad in new[] { "kopuk", "baloncuk" })
+            foreach (var ad in new[] { "kopuk", "baloncuk", "tabure" }) // tabure: Araclar/Arayuz/ayar_simge.py
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 AssetDatabase.ImportAsset(yol);
@@ -427,7 +427,7 @@ namespace Yaramaz.Editor
         /// Yanlış (yere özgü kaza): sepet, küvet, klozet, kilitsiz lavabo dolabı, yer, alçak her yer; çubuksuz şişeyi vermek; köpük dururken şişeyi vermek.
         static void Seviye06(BolumVerisi b)
         {
-            var kopukS = Sprite_("Simgeler/kopuk"); var baloncukS = Sprite_("Simgeler/baloncuk");
+            var kopukS = Sprite_("Simgeler/kopuk"); var baloncukS = Sprite_("Simgeler/baloncuk"); var tabureS = Sprite_("Simgeler/tabure") ?? kopukS;
             b.tur = BolumTuru.Zincirleme;
             b.gorev = new Metin("oyun.gorev.kopuk", "Babanın tıraş köpüğü çocuğa göz kırpıyor!");
             b.gorevSimge = kopukS;
@@ -513,16 +513,18 @@ namespace Yaramaz.Editor
                     kimlik = "kopuk", niyetSimge = kopukS, niyetRenk = BnyKopukMavi, hedef = "kopuk", yaklasma = 0.5f, hizCarpani = 0.7f,
                     agirCekim = 20f, agirCekimMesafe = 2.0f, varinca = Varis.Kaza, sureDolunca = "aynaKopuk", // yetişirse aynaya köpük
                     gecisler = g1.ToArray(),
-                    ipucuEsya = "kopuk", ipucuYer = "aynaDolabi",
+                    ipucuEsya = "kopuk", ipucuYer = "aynaDolabi", ipucuYazisi = new Metin("ipucu.kopuk", "Tıraş köpüğünü aynalı dolabın içine kaldır."),
                 },
                 new Durum
                 {
                     // köpük kalktı: çocuk mızmızlanır, tabureyi alıp lavaboya tırmanacak; "yerine" baloncuk ver
-                    kimlik = "tabure", niyetSimge = kopukS, niyetRenk = BnyKopukMavi, hedef = "tabure", yaklasma = 0.45f,
+                    // 2026-12-13 telefon testi: plan değişimi anlaşılmıyordu → balonda tabure + plan bildirimi
+                    kimlik = "tabure", niyetSimge = tabureS, niyetRenk = BnyKopukMavi, hedef = "tabure", yaklasma = 0.45f,
+                    planYazisi = new Metin("plan.kopukTabure", "Köpüğe yetişemedi: şimdi tabureyi kapıp tırmanacak!"),
                     agirCekim = 20f, agirCekimMesafe = 1.2f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
                     gecisler = g2.ToArray(),
                     ipucuEsya = "cubuk", ipucuYer = "siseAgzi",
-                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi"), new IpucuAdim("baloncuk", "cocuk") },
+                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi", new Metin("ipucu.cubuk", "Paspasın altındaki üfleme çubuğunu aynalı dolaptaki baloncuk şişesine tak.")), new IpucuAdim("baloncuk", "cocuk", new Metin("ipucu.baloncukVer", "Baloncuk şişesini çocuğa ver.")) },
                 },
                 new Durum
                 {

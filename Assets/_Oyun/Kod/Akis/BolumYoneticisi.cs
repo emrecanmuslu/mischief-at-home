@@ -11,7 +11,7 @@ namespace Yaramaz
     /// <summary>
     /// Bir bölümü oynatır: odayı ve eşyaları ortak prefablardan kurar, çocuğu durumdan duruma geçirir,
     /// oyuncunun hamlelerini (Olaylar) bölüm verisindeki geçişlerle eşler; başarıyı ya da komik kazayı bildirir.
-    /// Kademeli ipucu: 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
+    /// İpucu (tek basış): eşya ve gideceği yer parlar, eşyadan yere noktalı yol gösterilir; çok adımlı seviyede sıradaki adım.
     /// Ağır çekim (son an, 20 sn): çocuk hedefe yaklaşınca yumuşakça yavaşlar, kalan yolu 20 sn'de alır; yetişirse kaza, sonuç doğuran hamle gelince çözülür.
     /// Yanlış yer: ağır çekimdeyken ya da 'hemen' geçişte kaza hemen olur; çocuk yürürken çocuk varınca olur (düzeltilebilir).
     /// </summary>
@@ -34,6 +34,8 @@ namespace Yaramaz
         /// Bölüm bitti; parametre yıldız (1-3).
         public event Action<int> Basarildi;
         public event Action<Kaza> KazaOldu;
+        /// Zincirde yeni duruma geçildi ve çocuğun yeni planı yazıyla söylenecek (OyunAkisi bildirim balonunda gösterir).
+        public event Action<string> PlanDegisti;
 
         public BolumVerisi Veri { get; private set; }
         public bool Oynaniyor => aktif;
@@ -214,6 +216,7 @@ namespace Yaramaz
                 if (hh != null) hv.Kac(hh.transform.position);
             }
             cocuk.Niyet(d.niyetSimge, d.niyetRenk);
+            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString());
             var h = Etkilesimli.Bul(d.hedef);
             if (h == null) return;
             if (giris)
@@ -602,22 +605,29 @@ namespace Yaramaz
             int n = adimlar.Length - 1;
             for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
             if (n != ipucuAdim) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = n; }
+            var yz = adimlar[n].yazi;
+            IpucuYazisi = yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
             if (ipucuKademe >= 3) return false;
             var esya = IpucuEsyasi(adimlar[n].esya);
             // eşya kapalı bir çekmecede / dolapta / kutudaysa önce onun kapağı parlar
             if (esya is SurukleEsya se && Kabi(se) is Etkilesimli kap) esya = kap;
             var yer = Etkilesimli.Bul(adimlar[n].yer);
             if (esya == null && yer == null) return false;
-            ipucuKademe++; ipucuKullanildi = true;
+            // tek basışta tam ipucu (2026-12-13 telefon testi: kademeli ipucu anlaşılmıyordu, her basış hak yiyor sanılıyordu):
+            // eşya + gideceği yer parlar, aralarında noktalı yol akar. Adım değişince sıradaki adım yine tek basışta, ücretsiz.
+            ipucuKademe = 3; ipucuKullanildi = true;
             cocuk.BalonSalla();
             if (esya != null) Parlat(esya);
-            if (ipucuKademe >= 2 && yer != null) Parlat(yer);
-            if (ipucuKademe >= 3 && esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yer.transform.position + Vector3.up * 0.15f);
+            if (yer != null) Parlat(yer);
+            if (esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yer.transform.position + Vector3.up * 0.15f);
             return true;
         }
 
         static IpucuAdim[] Adimlar(Durum d) =>
-            d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) };
+            d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer, d.ipucuYazisi) };
+
+        /// Son verilen ipucunun yazısı (seviyeye özel; yoksa null → genel yazı).
+        public string IpucuYazisi { get; private set; }
 
         /// Adım yapıldı mı: eşya (ya da seçeneklerinden biri) o yerde, yuva dolu ya da yer bir kilitse açık.
         bool AdimTamam(IpucuAdim a)

@@ -42,6 +42,7 @@ namespace Yaramaz
             Tween.StopAll(transform); transform.localScale = olcek;
             Tween.PunchScale(transform, olcek * 0.15f, 0.3f, 6);
             Ses.Cal3B(icindekiler != null && icindekiler.Length > 0 ? Ses.Tur.Kapak : Ses.Tur.Tik, transform.position, 0.8f); // düğme/anahtar/kapak: dünyadaki yerinden
+            Titresim.Cal(Titresim.Tur.Hafif, 0.8f);
             degisti?.Invoke(acik);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
         }

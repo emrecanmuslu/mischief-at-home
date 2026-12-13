@@ -51,6 +51,7 @@ namespace Yaramaz
         {
             if (Dokunma.Kilitli || !e.eligibleForClick) return;
             Ses.Cal(Ses.Tur.Tik);
+            Titresim.Cal(Titresim.Tur.Secim);
             tiklandi?.Invoke();
         }
 

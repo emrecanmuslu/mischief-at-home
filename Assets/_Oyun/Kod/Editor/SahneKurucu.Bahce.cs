@@ -684,7 +684,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "havlu", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "havluCamur", hemen = true },
                         KapiKapandi("kapiCamur"),
                     },
-                    ipucuEsya = "saksi1", ipucuYer = "muslukYeri",
+                    ipucuEsya = "saksi1", ipucuYer = "muslukYeri", ipucuYazisi = new Metin("ipucu.muslukKolu", "Denizlikteki sol saksının altındaki musluk kolunu musluğa tak."),
                 },
                 new Durum
                 {
@@ -695,7 +695,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Dokunuldu, esya = "fiskiye", yer = "oynadi", sonuc = Sonuc.SonrakiDurum, sonraki = "islak" },
                         Havlu(), KapiKapandi("kapiIslak"),
                     },
-                    ipucuEsya = "paspas", ipucuYer = "kapiOnu",
+                    ipucuEsya = "paspas", ipucuYer = "kapiOnu", ipucuYazisi = new Metin("ipucu.paspas", "Paspası kapının önüne koy."),
                 },
                 new Durum
                 {
@@ -708,7 +708,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "cocuk", sonuc = Sonuc.SonrakiDurum, sonraki = "silin" },
                         Havlu(), KapiKapandi("kapiIslak"),
                     },
-                    ipucuEsya = "paspas", ipucuYer = "kapiOnu",
+                    ipucuEsya = "paspas", ipucuYer = "kapiOnu", ipucuYazisi = new Metin("ipucu.paspas", "Paspası kapının önüne koy."),
                 },
                 new Durum
                 {

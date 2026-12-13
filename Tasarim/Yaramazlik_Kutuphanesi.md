@@ -143,3 +143,9 @@ Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri 
 
 **Seviye 4–10 (2026-12-13, 5 ajanla tasarlandı):** ayrıntılı tasarımlar `Tasarim/Seviyeler/` altında. Yeni kalıplar: birleşince eşyanın kimliği değişir (baloncuk şişesi + çubuk → "baloncuk"; `BaloncukSisesi`), gözlem bulmacası (yem çizelgesinden bugünün rengini bul; `Akvaryum`), tek kaynak ikilemi (tek pil: fener mi saat mi; `DuvarSaati`), ortam olayı (fıskiye açılınca çocuk oynar; `BahceSuyu`), kaza süsü (duvara karalama; `Karalama`, köpük patlaması; `KopukPatlamasi`). Final (Seviye 10) kurabiye kavanozu yerine "uyku vakti firarı" oldu; kavanoz Seviye 9'da.
 
+- **İlk telefon testi (TestFlight, 2026-12-13):**
+  - Parlama tek başına ipucu değildir: kamera o yana bakmıyorsa görünmez. Her ipucu adımına net bir yazı ("X'i Y'ye kaldır/tak/ver") yazılır.
+  - Kademeli ipucu "her basış hak yiyor" diye algılandı: ipucu tek basışta tam verilir, bir seviyede bir hak harcanır.
+  - Zincirde planın değiştiği an görünür olmalı: balondaki simge yeni hedefi gösterir, altta kısa plan bildirimi çıkar (tıraş köpüğü: köpük → tabure).
+  - Telefonda eşya taşırken kamera çevirmek zordu: ikinci parmakla çevirme ve geniş, gecikmeli kenar şeridi eklendi. Dar şerit (ekranın %12'si) parmağı dibe götürmeden dönmüyordu.
+  - Mobilya yönü testte hemen göze batar (mutfak sandalyeleri masaya sırtını dönmüştü): yerleşimde her oturma eşyası masaya/hedefe bakar.

@@ -81,6 +81,8 @@ namespace Yaramaz
         public KeceDugme ayarDilDugmesi;
         public TMP_Text ayarDilYazi;
         public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi, ayarSifirlaDugmesi;
+        public KeceDugme ayarTitresimDugmesi;
+        public TMP_Text ayarTitresimYazi;
         public TMP_Text ayarSesYazi, ayarEfektYazi, ayarSifirlaYazi, surumYazisi;
         [Tooltip("Satın alma satırları (2026-12-13): reklamları kaldır, satın alımları geri yükle")]
         public KeceDugme ayarReklamsizDugmesi, ayarGeriYukleDugmesi;
@@ -196,6 +198,7 @@ namespace Yaramaz
             yonetici.Basarildi += BolumBitti;
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
+            yonetici.PlanDegisti += Bildir;
 
             bolumEkrani.gameObject.SetActive(false);
             bitisEkrani.gameObject.SetActive(false);
@@ -212,7 +215,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             if (yonetici == null) return;
-            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
+            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= Bildir;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
             Time.timeScale = 1f;
@@ -365,7 +368,9 @@ namespace Yaramaz
                 Bildir(Dil.T("ipucu.bitti", "İpucun kalmadı! İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir."));
                 return;
             }
-            if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); return; }
+            if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); if (yonetici.Aktif) Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür.")); return; }
+            // seviyeye özel yazılı ipucu (2026-12-13 kullanıcı kararı: kamera o yana bakmıyorsa parlama görünmüyordu)
+            Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür."));
             if (!ipucuOdendi) { ipucuOdendi = true; ipucu--; IpucuKaydet(); }
             ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
@@ -405,6 +410,7 @@ namespace Yaramaz
                 .Group(Tween.LocalEulerAngles(kazaPaneli, new Vector3(0, 0, -8), new Vector3(0, 0, 2), 0.45f, Ease.OutBack))
                 .ChainCallback(() => Dokunma.Kilitli = false);
             Ses.Cal(Ses.Tur.Kaza);
+            Titresim.Cal(Titresim.Tur.Hata);
         }
 
         void KazaKapat()
@@ -419,6 +425,7 @@ namespace Yaramaz
             Dokunma.Kilitli = true;
             Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.06f, 0.06f, 0), 0.3f, 12);
             Ses.Cal(Ses.Tur.Basari);
+            Titresim.Cal(Titresim.Tur.Basari);
             Tween.Delay(this, 0.9f, t => t.BitisiGoster(kazanilan));
         }
 
@@ -431,6 +438,7 @@ namespace Yaramaz
         void HasarGoster(int toplam)
         {
             Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.03f, 0.03f, 0), 0.2f, 14);
+            Titresim.Cal(Titresim.Tur.Uyari);
         }
 
         void BitisiGoster(int kazanilan)
@@ -467,6 +475,7 @@ namespace Yaramaz
                     sira.InsertCallback(t0 + 0.4f, () =>
                     {
                         Ses.Cal(Ses.Tur.Yildiz, 1f, 1f + no * 0.12f);
+                        Titresim.Cal(Titresim.Tur.Orta, 0.5f + no * 0.25f);
                         Tween.PunchScale(bitisPaneli, Vector3.one * 0.03f, 0.25f, 10);
                     });
                 t0 += 0.3f;
@@ -526,6 +535,7 @@ namespace Yaramaz
                 ayarKapatDugmesi.tiklandi.AddListener(AyarlariKapat);
                 ayarSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
                 ayarEfektDugmesi.tiklandi.AddListener(() => Ayarlar.EfektAyarla(!Ayarlar.EfektAzalt));
+                if (ayarTitresimDugmesi != null) ayarTitresimDugmesi.tiklandi.AddListener(() => Ayarlar.TitresimAyarla(!Ayarlar.Titresim));
                 ayarEmekDugmesi.tiklandi.AddListener(EmekAc);
                 if (ayarDilDugmesi != null) ayarDilDugmesi.tiklandi.AddListener(() => Dil.Ayarla(Dil.Turkce ? "en" : "tr"));
                 ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
@@ -553,6 +563,7 @@ namespace Yaramaz
             if (ayarReklamsizYazi != null)
                 ayarReklamsizYazi.text = Magaza.Reklamsiz ? Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")
                     : string.IsNullOrEmpty(Magaza.Fiyat) ? Dil.T("magaza.reklamsiz", "Reklamları kaldır") : Dil.F("magaza.reklamsizFiyat", "Reklamları kaldır · {0}", Magaza.Fiyat);
+            if (ayarTitresimYazi != null) ayarTitresimYazi.text = Ayarlar.Titresim ? Dil.T("ayarlar.titresimAcik", "Titreşim: Açık") : Dil.T("ayarlar.titresimKapali", "Titreşim: Kapalı");
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
         }
 
@@ -679,11 +690,18 @@ namespace Yaramaz
         {
             if (bildirim == null) return;
             bildirimYazi.text = metin;
+            // balon yazıya göre uzar (yazılı ipucu 2-3 satır olabilir; yazı balondan taşmaz), uzun yazı daha uzun kalır
+            bildirimYazi.enableAutoSizing = false; bildirimYazi.fontSize = 44;
+            var yr = bildirimYazi.rectTransform;
+            float boy = Mathf.Max(120f, bildirimYazi.GetPreferredValues(metin, yr.rect.width, 0f).y + 10f);
+            yr.sizeDelta = new Vector2(yr.sizeDelta.x, boy);
+            bildirim.sizeDelta = new Vector2(bildirim.sizeDelta.x, boy + 40f);
+            float kal = Mathf.Clamp(1.2f + metin.Length * 0.055f, 2.6f, 7f);
             bildirim.gameObject.SetActive(true); bildirim.SetAsLastSibling();
             bildirimTw.Stop(); Tween.StopAll(bildirim);
             bildirim.localScale = Vector3.zero;
             bildirimTw = Tween.Scale(bildirim, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
-            Tween.Scale(bildirim, Vector3.zero, 0.2f, Ease.InBack, startDelay: 2.6f, useUnscaledTime: true).OnComplete(bildirim, b => b.gameObject.SetActive(false));
+            Tween.Scale(bildirim, Vector3.zero, 0.2f, Ease.InBack, startDelay: kal, useUnscaledTime: true).OnComplete(bildirim, b => b.gameObject.SetActive(false));
         }
 
         string EmekMetni()
@@ -732,7 +750,7 @@ namespace Yaramaz
         void OnApplicationPause(bool durdu) { if (durdu && !Reklam.Gosteriyor) Duraklat(); }
         void OnApplicationFocus(bool odak) { if (!odak && !Application.isEditor && !Reklam.Gosteriyor) Duraklat(); }
 
-        static void Salla(Transform t) => Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8);
+        static void Salla(Transform t) { Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8); Titresim.Cal(Titresim.Tur.Uyari); }
 
         // ---------------- Ortak giriş/çıkış ----------------
         /// Ekrandaki öğeleri sırayla "pıt pıt" getirir (ekran kökünün doğrudan çocukları).

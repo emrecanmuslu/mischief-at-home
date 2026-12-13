@@ -54,6 +54,7 @@ namespace Yaramaz
         {
             if (parca != null) { Tween.StopAll(parca); Tween.PunchLocalPosition(parca, new Vector3(0.006f, 0, 0.012f), 0.3f, 10); }
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.7f, 8f);
+            Titresim.Cal(Titresim.Tur.Uyari);
             if (delik != null) delik.Vurgu(true);
             Tween.Delay(this, 0.9f, k => { if (k.delik != null) k.delik.Vurgu(false); });
         }

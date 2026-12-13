@@ -472,7 +472,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", erken = true },
                         Topuklu(), Canta(), Anahtar(),
                     },
-                    ipucuEsya = "defter", ipucuYer = "cizimYeri", // defter kapalı çekmecedeyse önce çekmece parlar
+                    ipucuEsya = "defter", ipucuYer = "cizimYeri", ipucuYazisi = new Metin("ipucu.defter", "Konsolun alt çekmecesindeki resim defterini çocuğun çizeceği duvara as."), // defter kapalı çekmecedeyse önce çekmece parlar
                 },
                 new Durum
                 {
@@ -485,7 +485,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", sonuc = Sonuc.Basari, alir = true },
                         Topuklu(), Canta(), Anahtar(),
                     },
-                    ipucuEsya = "boyaKalemi", ipucuYer = "cocuk", // kalemler kapalı sırt çantasındaysa önce çanta parlar
+                    ipucuEsya = "boyaKalemi", ipucuYer = "cocuk", ipucuYazisi = new Metin("ipucu.kalem", "Portmantodaki sırt çantasından boya kalemlerini çıkarıp çocuğa ver."), // kalemler kapalı sırt çantasındaysa önce çanta parlar
                 },
             };
             b.kazalar = new[]
