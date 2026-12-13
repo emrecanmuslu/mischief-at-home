@@ -20,7 +20,7 @@ namespace Yaramaz
         [Header("His")]
         [Tooltip("Ekran genişliği kadar sürükleme kaç derece döndürür")]
         public float hassasiyet = 95f;
-        public float kenarHizi = 70f;
+        public float kenarHizi = 32f; // kullanıcı 2026-12-13: 70 çok hızlıydı
         public float anaFov = 74f, bolumFov = 66f;
         [Tooltip("Motor gecikmesi: kamera istenen açıya bu sürede yumuşakça yetişir (sn). Gerçek ev kamerası hissi.")]
         public float gecikme = 0.3f;
@@ -72,11 +72,16 @@ namespace Yaramaz
         public void Birak() { tutuluyor = false; }
 
         /// Eşya taşırken ekran kenarı itmesi: yon -1..1 (x: sağa, y: yukarı bak).
+        float kenarIvme;
         public void KenarIt(Vector2 yon)
         {
             if (!kontrol) return;
             float dt = Time.unscaledDeltaTime; // ağır çekimde de kamera normal hızda döner
-            if (yon.sqrMagnitude > 0.0001f) sonElle = Time.unscaledTime;
+            bool itiyor = yon.sqrMagnitude > 0.0001f;
+            if (itiyor) sonElle = Time.unscaledTime;
+            // kenara değer değmez fırlamasın: hız ~0,4 sn'de açılır, kenara yaklaştıkça karesiyle artar
+            kenarIvme = itiyor ? Mathf.MoveTowards(kenarIvme, 1f, dt / 0.4f) : 0f;
+            yon = new Vector2(yon.x * Mathf.Abs(yon.x), yon.y * Mathf.Abs(yon.y)) * kenarIvme;
             yaw = Mathf.Clamp(yaw + yon.x * kenarHizi * dt, merkezYaw - yawAralik, merkezYaw + yawAralik);
             pitch = Mathf.Clamp(pitch - yon.y * kenarHizi * 0.6f * dt, pitchAralik.x, pitchAralik.y);
         }
