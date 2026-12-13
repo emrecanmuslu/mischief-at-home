@@ -123,13 +123,13 @@ MonoBehaviour:
     yaklasma: 0.42
     kosar: 0
     hizCarpani: 0.8
-    varinca: 0
-    agirCekim: 1
-    agirCekimMesafe: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
     sure: 0
-    sureDolunca: 
+    sureDolunca: sigortaA
     gecisler:
     - olay: 0
       esya: 
@@ -188,13 +188,13 @@ MonoBehaviour:
     yaklasma: 0.42
     kosar: 0
     hizCarpani: 1
-    varinca: 0
-    agirCekim: 1
-    agirCekimMesafe: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
     sure: 0
-    sureDolunca: 
+    sureDolunca: sigortaB
     gecisler:
     - olay: 0
       esya: 
@@ -239,6 +239,22 @@ MonoBehaviour:
     ipucuEsya: kapak2
     ipucuYer: prizB
   kazalar:
+  - kimlik: sigortaA
+    yazi:
+      anahtar: kaza.sigorta
+      turkce: "P\u0131t! Sigorta att\u0131, b\xFCt\xFCn ev karanl\u0131kta kald\u0131."
+    kirilan: 
+    nereye: prizA
+    yaklasma: 0.38
+    efekt: 1
+  - kimlik: sigortaB
+    yazi:
+      anahtar: kaza.sigorta
+      turkce: "P\u0131t! Sigorta att\u0131, b\xFCt\xFCn ev karanl\u0131kta kald\u0131."
+    kirilan: 
+    nereye: prizB
+    yaklasma: 0.38
+    efekt: 1
   - kimlik: sigortaHizli
     yazi:
       anahtar: kaza.sigortaHizli

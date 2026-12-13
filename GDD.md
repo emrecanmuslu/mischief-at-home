@@ -54,7 +54,7 @@
 - **Yanlış yer (kullanıcı kararı 2026-12-13):** eşyayı yanlış yere koymak anında kaza değildir. Çocuğun balonu sallanır, çocuk hedefin yeni yerine yönelir; oyuncu eşyayı oradan alıp düzeltebilir. Düzeltmezse çocuk varınca o yere özgü komik kaza olur; donmadayken yanlış yer sonucu hemen oynar (bkz. Donma). Bir durumun geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) çocuk o duruma gelince hemen sonuç gelir.
 - **Erişim kuralı (2026-12-13):** çocuk (1,05 m) uzanınca ~1,25 m'ye yetişir; **1,2 m'nin üstündeki yüzey güvenli**, altındaki her yer (yer, koltuk, masa, sandalye, yatak, dolap üstü) çocuğun eriştiği yerdir. Yuvası olmayan bir yere konan eşya da bu kurala göre "alçak" ya da "yüksek" sayılır; hiçbir yer sessizce yok sayılmaz.
 - **Çocuğa ver (2026-12-13):** eşya çocuğun ayağının dibine (~40 cm) bırakılırsa çocuğa verilmiş sayılır (ör. ayıyı ver → çatalı bırakır; vazoyu ver → kaza).
-- **Hemen kaza (2026-12-13):** bazı yanlışlar düzeltme payı vermez, sonuç hemen oynar: donmadayken her yanlış; yanlış sıra (öbür prizi önce kapatmak → çocuk kendi prizine koşar); kedi bölümünde kediyi çocuğun yetişebileceği yere çekmek. Çocuk yürürken yanlış yere konan eşyaya çocuk yaklaşınca kaza olur (donma olmaz).
+- **Hemen kaza (2026-12-13):** bazı yanlışlar düzeltme payı vermez, sonuç hemen oynar: ağır çekimdeyken her yanlış; yanlış sıra (öbür prizi önce kapatmak → çocuk kendi prizine koşar); kedi bölümünde kediyi çocuğun yetişebileceği yere çekmek. Çocuk yürürken yanlış yere konan eşyaya çocuk yaklaşınca kaza olur (donma olmaz).
 - **Her küçük eşya hareket eder;** büyük mobilya (masa, kanepe, dolap) yerinde kalır, çocuğun yolu kapatılamaz.
 - **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
@@ -73,14 +73,14 @@
 - **Duvar yuvası:** duvardaki hedef (priz). Eşya önüne yavaşça bırakılınca duvara oturur.
 - **Hayvanlar:** kedi oyuncak peşindedir (bkz. Kedi); kaza anında tüyleri kabarır, tıslar.
 
-### Donma (kullanıcı kararı 2026-12-13: süre yok; eski ağır çekim + 5'ten geri sayımın yerine)
+### Ağır çekim (kullanıcı kararı 2026-12-13, ikinci karar: ani donma kötü görünüyordu → 20 sn ağır çekim)
 
-- Gerekçe: odayı incelemek gerekiyor, sayaçla vakit yetmiyordu.
-- Çocuk hedefe yaklaşınca (≈1,1–1,3 m) **hamlesinin ortasında donar**: ekran solar, kenarlar kararır, iki kolu "zombi" gibi öne uzanık kalır. **Sayaç yok**; oyuncu odayı istediği kadar çevirir, yakınlaştırır, eşyaları dener.
-- Dünya donmaz: fizik, eşyalar ve hayvanlar normal akar; yalnız çocuk durur.
-- **Sonucu olan hamle** gelince donma çözülür ve sonuç oynar: doğru yer → başarı ya da sonraki durum; yanlış yer → çocuk çözülür, hayvanın tepkisi için kısa bekleme, sonra o yere özgü kaza. Sonucu olmayan eşyaları oynatmak donmayı bozmaz.
-- Donmadan önce (çocuk yürürken) yanlış yere konan eşya düzeltilebilir; düzeltilmezse çocuk varınca kaza olur.
-- Çocuk koşarken iki kolu omuz hizasında öne uzanık ("zombi" kolu; kodla üretilen kas pozu, kollara maskeli katman). Varış animasyonu sonra değişecek.
+- Çocuk hedefe ≈2,5 m kala **yumuşakça (≈0,8 sn) ağır çekime girer** ve kalan yolu **20 saniyede** alır: ekran solar, kenarlar kararır, bacakları ağır çekimde oynar. Son 5 sn balonda geri sayım (eski usul tık sesiyle).
+- Dünya yavaşlamaz: fizik, eşyalar, hayvanlar ve oyuncunun eli normal akar; yalnız çocuk yavaşlar. Kamera da normal hızda döner.
+- **Sonucu olan hamle** gelince ağır çekim biter ve sonuç oynar: doğru yer → başarı ya da sonraki durum (yeni durumda yeni 20 sn); yanlış yer → hemen o yere özgü kaza. Sonucu olmayan eşyaları oynatmak ağır çekimi bozmaz.
+- Çocuk yetişirse (20 sn dolar) durumun kazası olur: vazoyu kapar (çat!), prizde sigorta atar, kedinin kuyruğunu çeker.
+- Ağır çekimden önce (çocuk yürürken) yanlış yere konan eşya düzeltilebilir; düzeltilmezse çocuk ona varınca kaza olur.
+- Kollar yalnız kırılacak bir şeye (vazo) uzanırken öne açılır; priz ve kedide eller serbest, çatal elde.
 
 ### Kedi: oyuncak peşinde (kullanıcı kararı 2026-12-13)
 
@@ -176,9 +176,9 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 
 | # | Oda | Yaramazlık | Örnek çözüm | Tür | Öğrettiği |
 |---|---|---|---|---|---|
-| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (yaklaşınca donar) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
-| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (yaklaşınca donar) | Kural: kedi oyuncağın peşinden, çocuk kedinin peşinden gider. Doğru: yumağı (ya da fareyi) kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez. Yanlış (hemen kaza): yer, halı, yatak, komodin (lamba devrilir), sandalye/alt kat, çocuğun dibi. Gizli: oyuncak sandığını aç, havada süzülen ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde: kuyruk çekmek yerine birlikte oynarlar | Sıralı | Hayvanı yönlendirme |
-| 3 | Salon | Elinde çatalla prize gidiyor; iki priz var (prize yaklaşınca donar) | Dolaptaki kutuya dokun, havaya fırlayan kapakları al; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış (hemen kaza): önce öbür prizi kapatmak → çocuk kendi prizine koşar, sigorta atar, ev kararır. Gizli: oyuncak ayıyı çocuğun yetişebileceği bir yere (yer, kanepe, alçak yer) ya da doğrudan çocuğa ver → çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
+| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (yaklaşınca 20 sn ağır çekim) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
+| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (yaklaşınca 20 sn ağır çekim) | Kural: kedi oyuncağın peşinden, çocuk kedinin peşinden gider. Doğru: yumağı (ya da fareyi) kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez. Yanlış (hemen kaza): yer, halı, yatak, komodin (lamba devrilir), sandalye/alt kat, çocuğun dibi. Gizli: oyuncak sandığını aç, havada süzülen ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde: kuyruk çekmek yerine birlikte oynarlar | Sıralı | Hayvanı yönlendirme |
+| 3 | Salon | Elinde çatalla prize gidiyor; iki priz var (yaklaşınca 20 sn ağır çekim) | Dolaptaki kutuya dokun, havaya fırlayan kapakları al; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış (hemen kaza): önce öbür prizi kapatmak → çocuk kendi prizine koşar, sigorta atar, ev kararır. Gizli: oyuncak ayıyı çocuğun yetişebileceği bir yere (yer, kanepe, alçak yer) ya da doğrudan çocuğa ver → çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
 | 6 | Banyo | Babanın tıraş köpüğünü sıkacak | Köpüğü dolaba kaldır, yerine baloncuk şişesi ver | Sıralı | Birleştirme/değiştirme |

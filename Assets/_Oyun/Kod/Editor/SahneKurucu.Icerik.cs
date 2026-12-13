@@ -372,7 +372,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     kimlik = "vazo", niyetSimge = vazoSimge, niyetRenk = VazoMavi, hedef = "vazo", yaklasma = 0.5f, kosar = true,
-                    agirCekim = 1f, agirCekimMesafe = 1.3f,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "alcak", // vazoya yetişirse kapar
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "raf", sonuc = Sonuc.Basari },

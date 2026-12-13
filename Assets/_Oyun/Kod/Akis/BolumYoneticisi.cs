@@ -12,8 +12,8 @@ namespace Yaramaz
     /// Bir bölümü oynatır: odayı ve eşyaları ortak prefablardan kurar, çocuğu durumdan duruma geçirir,
     /// oyuncunun hamlelerini (Olaylar) bölüm verisindeki geçişlerle eşler; başarıyı ya da komik kazayı bildirir.
     /// Kademeli ipucu: 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
-    /// Donma (son an, süre yok): çocuk hedefe yaklaşınca donar; sonuç doğuran hamle gelince çözülür.
-    /// Yanlış yer: donmadayken ya da 'hemen' geçişte kaza hemen olur; çocuk yürürken çocuk varınca olur (düzeltilebilir).
+    /// Ağır çekim (son an, 20 sn): çocuk hedefe yaklaşınca yumuşakça yavaşlar, kalan yolu 20 sn'de alır; yetişirse kaza, sonuç doğuran hamle gelince çözülür.
+    /// Yanlış yer: ağır çekimdeyken ya da 'hemen' geçişte kaza hemen olur; çocuk yürürken çocuk varınca olur (düzeltilebilir).
     /// </summary>
     public class BolumYoneticisi : MonoBehaviour
     {
@@ -241,12 +241,12 @@ namespace Yaramaz
                 Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.KazaYap(d.sureDolunca); });
         }
 
-        // ---------------- donma (kullanıcı kararı 2026-12-13: süre yok) ----------------
-        // Çocuk hedefe yaklaşınca hamlesinin ortasında donar; sayaç yok, oyuncu odayı istediği kadar inceler.
-        // Dünya (fizik, hayvanlar) normal akar; yalnız çocuk durur. Sonuç doğuran hamle (doğru ya da yanlış yer) gelince çözülür;
-        // sonucu olmayan eşyaları oynatmak donmayı bozmaz.
+        // ---------------- ağır çekim (kullanıcı kararı 2026-12-13: ani donma yerine 20 sn ağır çekim) ----------------
+        // Çocuk hedefe yaklaşınca ~0,8 sn'de ağır çekime girer ve kalan yolu 20 sn'de alır; son 5 sn balonda geri sayım.
+        // Dünya (fizik, hayvanlar, oyuncunun eli) normal akar; yalnız çocuk yavaşlar. Sonuç doğuran hamle (doğru ya da yanlış yer)
+        // gelince çözülür; çocuk yetişirse durumun kazası olur. Sonucu olmayan eşyaları oynatmak ağır çekimi bozmaz.
         bool izle, agirAktif, duraklat; Durum izlenen; Vector3 izNokta;
-        float bekleSure; Tween efektTw; SurukleEsya bekleyen;
+        float bekleSure, kalanSaniye; int sonSayi; Tween efektTw; SurukleEsya bekleyen;
 
         void AgirIzle(Durum d, Vector3 nokta)
         {
@@ -264,9 +264,23 @@ namespace Yaramaz
                 if (f.magnitude <= izlenen.agirCekimMesafe) AgirBasla();
                 return;
             }
+            // ağır çekim sayacı (oyun zamanıyla: duraklatınca durur); son 5 sn balonda geri sayım
+            kalanSaniye -= Time.deltaTime;
+            int n = Mathf.CeilToInt(kalanSaniye);
+            if (n != sonSayi && n > 0 && n <= 5) { sonSayi = n; cocuk.GeriSayim(n); Ses.Cal(Ses.Tur.GeriSayim, 0.8f, n <= 1 ? 1.2f : 1f); }
+            if (kalanSaniye <= 0f) { SureDoldu(); return; }
             if (!duraklat) return;
             bekleSure -= Time.unscaledDeltaTime;
             if (bekleSure <= 0f || bekleyen == null || !bekleyen.Yerlesiyor) Duruldu();
+        }
+
+        /// Ağır çekim bitti, çocuk yetişti: bekleyen yanlış yerin ya da durumun kendi kazası oynar.
+        void SureDoldu()
+        {
+            var d = izlenen;
+            var k = !string.IsNullOrEmpty(bekleyenKaza) ? bekleyenKaza : d.sureDolunca;
+            AgirBitir(hemen: true);
+            if (aktif && durum == d && !string.IsNullOrEmpty(k)) KazaYap(k);
         }
 
         void AgirBasla()
@@ -274,7 +288,10 @@ namespace Yaramaz
             // yanlış yere konan eşyanın kazası bekliyorsa donma olmaz: çocuk eşyaya ulaştı, kaza olur
             if (!string.IsNullOrEmpty(bekleyenKaza)) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
             agirAktif = true;
-            cocuk.HareketHizi(0f);
+            // ağır çekim (kullanıcı kararı 2026-12-13): çocuk ~0,8 sn'de yavaşlar, kalan yolu 'agirCekim' saniyede alır; yetişirse kaza
+            kalanSaniye = izlenen.agirCekim; sonSayi = -1;
+            float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, izlenen.agirCekim - 0.8f), 0.02f, 1f);
+            cocuk.Yavasla(olcek, 0.8f);
             // kollar yalnız kırılacak bir şeye uzanırken öne açılır (priz, kedi: eller serbest)
             if (Etkilesimli.Bul(izlenen.hedef) is SurukleEsya hs && hs.kirilgan) cocuk.KollariUzat(true);
             Efekt(1f);
@@ -314,7 +331,7 @@ namespace Yaramaz
         void AgirBitir(bool hemen = false)
         {
             if (!izle && !agirAktif) return;
-            if (agirAktif) cocuk.HareketHizi(1f);
+            if (agirAktif) { cocuk.Yavasla(1f, hemen ? 0f : 0.25f); cocuk.GeriSayim(0); }
             izle = agirAktif = duraklat = false; izlenen = null; bekleyen = null;
             Efekt(0f, hemen);
         }

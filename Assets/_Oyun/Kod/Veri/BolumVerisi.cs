@@ -89,7 +89,7 @@ namespace Yaramaz
         [Tooltip("Hedefe varınca: bekler, bölüm biter ya da 'sureDolunca' kazası olur")]
         public Varis varinca;
         [Header("Ağır çekim (son an)")]
-        [Tooltip(">0: çocuk hedefe 'agirCekimMesafe' kadar yaklaşınca donar (süre yok, 2026-12-13); sonuç doğuran hamleyle çözülür")]
+        [Tooltip(">0: çocuk hedefe 'agirCekimMesafe' kadar yaklaşınca ağır çekime girer ve kalan yolu bu kadar saniyede alır (2026-12-13: 20 sn); yetişirse 'sureDolunca' kazası")]
         public float agirCekim;
         [Tooltip("Ağır çekimin başladığı uzaklık (metre)")]
         public float agirCekimMesafe = 1.4f;

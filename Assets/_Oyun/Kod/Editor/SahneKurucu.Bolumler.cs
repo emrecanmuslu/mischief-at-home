@@ -387,7 +387,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     kimlik = "prizA", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizA", yaklasma = 0.42f, hizCarpani = 0.8f,
-                    agirCekim = 1f, agirCekimMesafe = 1.0f, // prize yaklaşınca donar (süre yok)
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaA", // prize yaklaşınca 20 sn ağır çekim; yetişirse sigorta
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.SonrakiDurum, sonraki = "prizB" },
@@ -400,13 +400,15 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
-                    agirCekim = 1f, agirCekimMesafe = 1.0f,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("kanepe"), Ayi("alcak"), Ayi("cocuk") },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
                 },
             };
             b.kazalar = new[]
             {
+                new Kaza { kimlik = "sigortaA", yazi = new Metin("kaza.sigorta", "Pıt! Sigorta attı, bütün ev karanlıkta kaldı."), nereye = "prizA", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
+                new Kaza { kimlik = "sigortaB", yazi = new Metin("kaza.sigorta", "Pıt! Sigorta attı, bütün ev karanlıkta kaldı."), nereye = "prizB", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
                 new Kaza { kimlik = "sigortaHizli", yazi = new Metin("kaza.sigortaHizli", "Öbür prizin kapandığını gören çocuk kendi prizine koştu: pıt! Sigorta attı, ev karardı."), nereye = "prizA", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
                 // raftaki vazo bu bölümde süs: kırılırsa kaza değil, hasar (Temiz ev yıldızı gider)
             };
@@ -451,7 +453,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     kimlik = "kedi", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.42f, hizCarpani = 0.6f,
-                    agirCekim = 1f, agirCekimMesafe = 1.1f,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kuyruk", // kediye yetişirse kuyruğu çeker
                     gecisler = KediGecisleri(),
                     ipucuEsya = "yumak", ipucuYer = "kule",
                 },
@@ -468,6 +470,7 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "hali", yazi = new Metin("kaza.hali", "Yumak, kedi ve çocuk birbirine dolandı!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "yatak", yazi = new Metin("kaza.yatak", "Kedi yorganın altına daldı, çocuk da peşinden: yatak savaş alanı!"), nereye = "yatakKenari", yaklasma = 0.7f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "komodin", yazi = new Metin("kaza.komodin", "Kedi komodine sıçradı, çocuk da uzandı: lamba yere!"), kirilan = "lamba", nereye = "komodin", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "kuyruk", yazi = new Metin("kaza.kuyruk", "Çocuk kedinin kuyruğunu yakaladı: kedi tısladı, kaçtı, çocuk popo üstü oturdu!"), nereye = "kedi", yaklasma = 0.35f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "alcak", yazi = new Metin("kaza.kediAlcak", "Kedi oyuncağın peşinden sıçradı, çocuk da kedinin: yakalandı!"), nereye = "kedi", yaklasma = 0.35f, efekt = KazaEfekti.KediKabarir },
             };
         }

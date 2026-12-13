@@ -65,7 +65,7 @@ namespace Yaramaz
         /// Her hareketi keser, bedeni boşta sallanmaya döndürür.
         public void Dur()
         {
-            hareket.Stop(); uzanma.Stop(); donus.Stop();
+            hareket.Stop(); uzanma.Stop(); donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
             if (beden != null) beden.Sifirla();
             animHiz = 1f; if (animator != null) animator.speed = 1f;
             Oynat("Bosta");
@@ -89,11 +89,24 @@ namespace Yaramaz
         /// Hareketin kendi hız çarpanı (ağır çekimde zaman normale dönse de çocuk yavaş sürsün diye). 1: normal.
         public void HareketHizi(float s)
         {
+            hizOlcek = s;
             if (hareket.isAlive) hareket.timeScale = s;
             if (animator != null) animator.speed = animHiz * s;
         }
 
         public bool Yuruyor => hareket.isAlive;
+
+        Tween hizTw; float hizOlcek = 1f;
+        /// Yürüyüşün normal hızla kalan süresi (sn).
+        public float KalanSure => hareket.isAlive ? Mathf.Max(0f, hareket.durationTotal - hareket.elapsedTimeTotal) : 0f;
+
+        /// Ağır çekim: hareket hızını gerçek zamanla yumuşakça hedefe indirir/çıkarır (ani donma yok).
+        public void Yavasla(float hedef, float sure)
+        {
+            hizTw.Stop();
+            if (sure <= 0f) { HareketHizi(hedef); return; }
+            hizTw = Tween.Custom(this, hizOlcek, hedef, sure, (c, v) => c.HareketHizi(v), Ease.OutCubic);
+        }
 
         static readonly int[] Durumlar = { Animator.StringToHash("Bosta"), Animator.StringToHash("Yuru"), Animator.StringToHash("Kos"), Animator.StringToHash("Uzan"), Animator.StringToHash("Zipla"), Animator.StringToHash("Kikir"), Animator.StringToHash("Saskin") };
         static int Durum(string ad) => ad switch { "Bosta" => Durumlar[0], "Yuru" => Durumlar[1], "Kos" => Durumlar[2], "Uzan" => Durumlar[3], "Zipla" => Durumlar[4], "Kikir" => Durumlar[5], _ => Durumlar[6] };
