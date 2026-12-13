@@ -158,10 +158,37 @@ namespace Yaramaz
                 p = bulundu ? r.GetPoint(d) : hedef; p.y = y0;
             }
             if (!bulundu) return;
+            CocugaCek(r, ref p);
             p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
             p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
             p.y += kaldirma;
             hedef = p;
+        }
+
+        /// Çocuk ışına görünmez (Ignore Raycast: eşya başına konmasın). Parmak çocuğun gövdesinin üstündeyse ışın arkasındaki
+        /// yere/duvara çarpar ve eşya çocuğun ARKASINA giderdi (2026-12-13, koridorda kalemler verilemiyordu). Işın gövdeye
+        /// yakın geçiyor ve çarptığı yer çocuktan uzaktaysa eşya çocuğun önüne, ayağının dibine ("çocuğa ver" alanı) gelir.
+        void CocugaCek(Ray r, ref Vector3 p)
+        {
+            var ver = Etkilesimli.Bul("cocuk"); // sözlük araması, ucuz
+            if (ver == null || !ver.isActiveAndEnabled) return;
+            var ayak = ver.transform.position;
+            // ışının çocuğun dik ekseninde (ayak 0,05 → baş 1,1 m) en yakın geçtiği nokta
+            float enIyi = float.MaxValue, enT = 0f;
+            for (int i = 0; i <= 6; i++)
+            {
+                var q = ayak + Vector3.up * Mathf.Lerp(0.05f, 1.1f, i / 6f);
+                float t = Vector3.Dot(q - r.origin, r.direction); if (t <= 0f) continue;
+                float d = Vector3.Cross(r.direction, q - r.origin).magnitude;
+                if (d < enIyi) { enIyi = d; enT = t; }
+            }
+            if (enIyi > 0.32f) return;                                      // parmak çocuğun üstünde değil
+            var yatayFark = new Vector2(p.x - ayak.x, p.z - ayak.z).magnitude;
+            if (yatayFark < 0.3f) return;                                   // zaten dibinde
+            if ((p - r.origin).magnitude < enT - 0.2f) return;               // çarpılan yüzey çocuğun ÖNÜNDE (ör. masa): ona dokunma
+            var kamYon = r.origin - ayak; kamYon.y = 0; kamYon = kamYon.sqrMagnitude > 0.001f ? kamYon.normalized : Vector3.back;
+            p = ayak + kamYon * Mathf.Min(0.36f, 0.28f + yaricap * 0.5f); // gövdenin önünde, "ver" alanının (0,4 m) içinde
+            p.y = ayak.y;
         }
 
         public void Birak(Vector2 ekran)
