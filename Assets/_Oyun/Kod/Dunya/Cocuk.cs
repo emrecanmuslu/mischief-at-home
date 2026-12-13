@@ -289,7 +289,7 @@ namespace Yaramaz
             kucakta = false;
             TutmaPozu(false);
             var g = elindeki; elindeki = null;
-            if (hemen) { Destroy(g); return; }
+            if (hemen) { g.SetActive(false); Destroy(g); return; }
             g.transform.SetParent(transform.parent, true);
             var olcek = g.transform.lossyScale; g.transform.localScale = olcek;
             foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = true;

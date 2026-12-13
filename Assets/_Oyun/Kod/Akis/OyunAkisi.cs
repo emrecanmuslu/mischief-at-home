@@ -815,7 +815,7 @@ namespace Yaramaz
         {
             string B(string t) => "<size=46><b>" + t + "</b></size>\n";
             return B("Mischief at Home") + "Mekansuz Games\n\n" +
-                B(Dil.T("emek.yazi", "Yazı tipi")) + "Baloo 2 · Ek Type (SIL Open Font License 1.1)\n\n" +
+                B(Dil.T("emek.yazi", "Yazı tipi")) + "Baloo 2 · Ek Type, Noto Sans · Google (SIL Open Font License 1.1)\n\n" +
                 B(Dil.T("emek.model", "Modeller")) +
                 Dil.T("emek.cocuk", "Çocuk karakteri") + ": Guilherme Navarro (CC BY 4.0, Sketchfab)\n" +
                 Dil.T("emek.kedi", "Kedi") + ": blam (CC BY 4.0, Sketchfab)\n" +
