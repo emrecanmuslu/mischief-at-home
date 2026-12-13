@@ -39,6 +39,15 @@ namespace Yaramaz
         /// Kendi kendine gezinsin mi (ana ekranda açık).
         public bool gezin = true;
         public string kameraAdi = "SALON · KAM 1";
+        [Header("Çocuğu kadrajda tutma (kullanıcı 2026-12-13)")]
+        [Tooltip("Bölümde izlenen çocuk: yürürken kadrajın kenarına yaklaşırsa kamera yumuşakça onu içeri alır")]
+        public Cocuk takip;
+        [Tooltip("Çocuk görüşün bu oranının dışına çıkınca kamera döner (0,7 = kenardan %30 içeride tutar)")]
+        public float takipPayi = 0.62f;
+        [Tooltip("Oyuncu kamerayı elle çevirdikten sonra bu kadar saniye takip beklemeye alınır")]
+        public float elleBekleme = 2.5f;
+        /// Sonuç anı (başarı/kaza): çocuk kadrajın ortasına alınır, yakınlaştırma 1x'e döner.
+        bool sonucOdak; float sonElle = -99f;
 
         float yaw, pitch, hizYaw, hizPitch, gezinZaman, fov;
         float gYaw, gPitch, gHizYaw, gHizPitch, gYatma; // gerçek (gecikmeli) açı
@@ -49,7 +58,7 @@ namespace Yaramaz
         public void Surukle(Vector2 deltaPiksel)
         {
             if (!kontrol) return;
-            tutuluyor = true;
+            tutuluyor = true; sonElle = Time.unscaledTime;
             float k = hassasiyet / Mathf.Max(1, Screen.width);
             float dy = -deltaPiksel.x * k, dp = deltaPiksel.y * k;
             // sınır dışında dirençli (lastik bant)
@@ -67,6 +76,7 @@ namespace Yaramaz
         {
             if (!kontrol) return;
             float dt = Time.unscaledDeltaTime; // ağır çekimde de kamera normal hızda döner
+            if (yon.sqrMagnitude > 0.0001f) sonElle = Time.unscaledTime;
             yaw = Mathf.Clamp(yaw + yon.x * kenarHizi * dt, merkezYaw - yawAralik, merkezYaw + yawAralik);
             pitch = Mathf.Clamp(pitch - yon.y * kenarHizi * 0.6f * dt, pitchAralik.x, pitchAralik.y);
         }
@@ -115,6 +125,36 @@ namespace Yaramaz
             Uygula();
         }
 
+        /// Sonuç anında çocuğu ortalar (başarı/kaza); bölüm başı/sonunda kapatılır.
+        public void SonucOdak(bool ac)
+        {
+            sonucOdak = ac;
+            if (ac) { ZoomAyarla(1f); tutuluyor = false; hizYaw = hizPitch = 0; }
+        }
+
+        /// Çocuk kadrajın kenarına yaklaştıysa (ya da sonuç anıysa) istenen açıyı ona doğru kaydırır.
+        void Takip(float dt)
+        {
+            if (takip == null || !kontrol || tutuluyor) return;
+            if (!sonucOdak && (!takip.Yuruyor || Time.unscaledTime - sonElle < elleBekleme)) return;
+            var p = takip.transform.position + Vector3.up * 0.7f;
+            var d = p - transform.position;
+            float yatay = new Vector2(d.x, d.z).magnitude;
+            float tYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float tPitch = Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg;
+            float dYaw = Mathf.DeltaAngle(yaw, tYaw), dPitch = tPitch - pitch;
+            // görüşün yarı açıları (yakınlaştırma dahil)
+            float z = Mathf.Max(1f, zoomG);
+            float yariV = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg;
+            float yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (Screen.width / (float)Mathf.Max(1, Screen.height))) * Mathf.Rad2Deg;
+            float payH = sonucOdak ? 0f : yariH * takipPayi, payV = sonucOdak ? 0f : yariV * takipPayi;
+            float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : 4f) * dt);
+            if (Mathf.Abs(dYaw) > payH) yaw += (dYaw - Mathf.Sign(dYaw) * payH) * k;
+            if (Mathf.Abs(dPitch) > payV) pitch += (dPitch - Mathf.Sign(dPitch) * payV) * k;
+            pitch = Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y);
+            hizYaw = hizPitch = 0;
+        }
+
         static float Orta(Vector2 a) => (a.x + a.y) / 2f;
         static float Direnc(float sapma, float aralik, float yon)
         {
@@ -142,6 +182,7 @@ namespace Yaramaz
                 if (yaw < yMin || yaw > yMax) { yaw = Mathf.Lerp(yaw, Mathf.Clamp(yaw, yMin, yMax), 1f - Mathf.Exp(-10f * dt)); hizYaw *= 0.5f; }
                 if (pitch < pitchAralik.x || pitch > pitchAralik.y) { pitch = Mathf.Lerp(pitch, Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y), 1f - Mathf.Exp(-10f * dt)); hizPitch *= 0.5f; }
             }
+            Takip(dt);
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
             zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)

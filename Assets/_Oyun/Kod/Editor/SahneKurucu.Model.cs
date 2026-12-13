@@ -275,6 +275,68 @@ namespace Yaramaz.Editor
             var st = L.stateMachine.AddState("KolUzat");
             st.motion = klip;
             L.stateMachine.defaultState = st;
+            TutmaKatmani(ac);
+        }
+
+        /// Elde tutma pozu (kullanıcı 2026-12-13): sağ kol gevşek, ~30° öne; dirsek hafif bükük, parmaklar kapalı (sapı kavrar).
+        /// Sol kol yürüyüşte serbest sallanır. Değerler modelde denenerek seçildi (Captures görüntüleriyle).
+        public static readonly (string kas, float deger)[] TutmaKaslari =
+        {
+            ("Right Shoulder Down-Up", 0f), ("Right Shoulder Front-Back", 0f),
+            ("Right Arm Down-Up", -0.92f), ("Right Arm Front-Back", -0.25f), ("Right Arm Twist In-Out", 0f),
+            ("Right Forearm Stretch", 0.55f), ("Right Forearm Twist In-Out", 0f),
+            ("Right Hand Down-Up", 0.1f), ("Right Hand In-Out", 0f),
+            ("RightHand.Thumb.1 Stretched", -0.2f), ("RightHand.Thumb.2 Stretched", -0.3f), ("RightHand.Thumb.3 Stretched", -0.3f),
+            ("RightHand.Index.1 Stretched", -0.8f), ("RightHand.Index.2 Stretched", -0.9f), ("RightHand.Index.3 Stretched", -0.8f),
+            ("RightHand.Middle.1 Stretched", -0.8f), ("RightHand.Middle.2 Stretched", -0.9f), ("RightHand.Middle.3 Stretched", -0.8f),
+            ("RightHand.Ring.1 Stretched", -0.8f), ("RightHand.Ring.2 Stretched", -0.9f), ("RightHand.Ring.3 Stretched", -0.8f),
+            ("RightHand.Little.1 Stretched", -0.8f), ("RightHand.Little.2 Stretched", -0.9f), ("RightHand.Little.3 Stretched", -0.8f),
+        };
+
+        /// Tutma katmanı (2): yalnız sağ kol + sağ parmaklar; Cocuk.Tut açar, ElindekiniAt kapatır.
+        static void TutmaKatmani(AnimatorController ac)
+        {
+            string kyol = $"{CocukKlasor}/Animasyonlar/Tut.anim";
+            AssetDatabase.DeleteAsset(kyol);
+            var klip = new AnimationClip { name = "Tut" };
+            foreach (var (kas, deger) in TutmaKaslari) klip.SetCurve("", typeof(Animator), kas, AnimationCurve.Constant(0f, 1f, deger));
+            AssetDatabase.CreateAsset(klip, kyol);
+            string myol = $"{CocukKlasor}/Maske_SagEl.mask";
+            AssetDatabase.DeleteAsset(myol);
+            var m = new AvatarMask();
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) m.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+            m.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
+            m.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFingers, true);
+            AssetDatabase.CreateAsset(m, myol);
+            ac.AddLayer("Tut");
+            var ls = ac.layers; var L = ls[ls.Length - 1];
+            L.avatarMask = m; L.defaultWeight = 0f; L.blendingMode = AnimatorLayerBlendingMode.Override;
+            ls[ls.Length - 1] = L; ac.layers = ls;
+            var st = L.stateMachine.AddState("Tut");
+            st.motion = klip;
+            L.stateMachine.defaultState = st;
+        }
+
+        /// Tutma pozunda avucun içi: eşyanın el kemiğine göre yerel konumu ve açısı (sap avuçta, uç öne ve hafif yukarı).
+        static void TutmaNoktasi(Animator an, Transform kok, out Vector3 konum, out Quaternion aci)
+        {
+            var bosta = System.Array.Find(an.runtimeAnimatorController.animationClips, c => c.name == "Bosta");
+            if (bosta != null) bosta.SampleAnimation(an.gameObject, 0f);
+            var h = new HumanPoseHandler(an.avatar, an.transform); var p = new HumanPose(); h.GetHumanPose(ref p);
+            var adlar = HumanTrait.MuscleName;
+            // klip adı "RightHand.Index.1 Stretched" ↔ kas adı "Right Index 1 Stretched"
+            foreach (var (kas, deger) in TutmaKaslari) { int i = System.Array.IndexOf(adlar, kas.Replace("RightHand.", "Right ").Replace('.', ' ')); if (i >= 0) p.muscles[i] = deger; }
+            h.SetHumanPose(ref p); h.Dispose();
+            var el = an.GetBoneTransform(HumanBodyBones.RightHand);
+            var orta = an.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            var avuc = orta != null ? Vector3.Lerp(el.position, orta.position, 0.75f) : el.position;
+            var ileri = kok.forward; // modelin yüzü yerel +z
+            var uc = (ileri * 0.9f + Vector3.up * 0.45f).normalized;
+            // çatal: dişler yerel -x, düz yüzü yerel +y → dişler öne-yukarı, yüzü yukarı
+            var dunya = Quaternion.FromToRotation(Vector3.left, uc);
+            konum = el.InverseTransformPoint(avuc);
+            aci = Quaternion.Inverse(el.rotation) * dunya;
+            an.Rebind();
         }
 
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.

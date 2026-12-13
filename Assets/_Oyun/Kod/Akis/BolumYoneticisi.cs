@@ -102,6 +102,7 @@ namespace Yaramaz
                 var ilk = v.DurumBul(v.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
                 var bas = v.cocukYeri + Vector3.up * 0.6f;
                 if (h != null) evKamerasi.Odakla(bas, h.transform.position); else evKamerasi.Odakla(bas);
+                evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
             HasarSayisi = 0; bekleyenKaza = bekleyenEsya = null;
@@ -154,24 +155,10 @@ namespace Yaramaz
             aktif = true;
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
-            Tanit();
             DurumaGir(Veri.ilkDurum, giris: true);
         }
 
-        /// Bölüm başında etkileşimli eşyalar bir kez hafifçe parlar (ne ile oynanabileceği belli olsun).
-        void Tanit()
-        {
-            int i = 0;
-            foreach (var e in bolumKok.GetComponentsInChildren<Etkilesimli>())
-            {
-                if (e is Yuva || e is Hayvan) continue;
-                if (e is SurukleEsya se && (se.kilitli || !se.Suruklenebilir)) continue;
-                if (!(e is SurukleEsya) && !(e is DokunEsya)) continue;
-                var h = e; float t0 = 0.3f + i++ * 0.12f;
-                Tween.Delay(this, t0, () => { if (h != null) h.Vurgu(true); });
-                Tween.Delay(this, t0 + 1.1f, () => { if (h != null) h.Vurgu(false); });
-            }
-        }
+        // bölüm başında eşyalar parlamaz (kullanıcı 2026-12-13): oyuncu neyin oynadığını kendi keşfeder; ipucu düğmesi yardım eder
 
         public void Durdur()
         {
@@ -182,6 +169,7 @@ namespace Yaramaz
             IpucuKapat();
             Tween.StopAll(this);
             if (cocuk != null) { cocuk.Dur(); cocuk.KollariUzat(false, 0f); }
+            if (evKamerasi != null) evKamerasi.SonucOdak(false);
         }
 
         void Kilitle() { foreach (var e in esyalar) if (e != null) e.Suruklenebilir = false; }
@@ -287,7 +275,8 @@ namespace Yaramaz
             if (!string.IsNullOrEmpty(bekleyenKaza)) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
             agirAktif = true;
             cocuk.HareketHizi(0f);
-            cocuk.KollariUzat(true);
+            // kollar yalnız kırılacak bir şeye uzanırken öne açılır (priz, kedi: eller serbest)
+            if (Etkilesimli.Bul(izlenen.hedef) is SurukleEsya hs && hs.kirilgan) cocuk.KollariUzat(true);
             Efekt(1f);
             Ses.Cal(Ses.Tur.AgirCekim, 0.9f);
         }
@@ -399,6 +388,7 @@ namespace Yaramaz
                     break;
                 case Sonuc.Basari:
                     aktif = false; durum = null; Kilitle();
+                    if (evKamerasi != null) evKamerasi.SonucOdak(true); // çocuk kadrajda: tepkisi görülsün
                     cocuk.Saskin();
                     cocuk.ElindekiniAt();
                     Tween.Delay(this, 0.9f, t => { t.cocuk.Kikir(); t.Basarildi?.Invoke(t.Yildiz()); });
@@ -423,6 +413,7 @@ namespace Yaramaz
         {
             AgirBitir(hemen: true);
             aktif = false; durum = null; Kilitle(); IpucuKapat();
+            if (evKamerasi != null) evKamerasi.SonucOdak(true); // kaza kadrajda olsun
             var k = Veri.KazaBul(id);
             if (k == null) { Debug.LogError($"[Bölüm] kaza yok: {id}"); return; }
             kazaSayisi++;

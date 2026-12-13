@@ -29,7 +29,7 @@
 ## 3. Oynanış döngüsü
 
 1. **Bölüm açılır.** Kamera odayı gösterir. Çocuk yaramazlığın "niyetini" belli eder: bakar, işaret eder, kıkırdar. Ekranda kısa bir düşünce balonu çıkar (ör. vazonun resmi + yaramaz yüz). Yazı neredeyse yoktur.
-2. **Oyuncu odayı inceler.** Etkileşimli eşyalar hafifçe parlar ya da canlı rengiyle ayrılır.
+2. **Oyuncu odayı inceler.** Eşyalar bölüm başında parlamaz (kullanıcı kararı 2026-12-13): neyle oynanabileceğini oyuncu kendisi keşfeder; takılırsa ipucu düğmesi yardım eder.
 3. **Oyuncu hamle yapar.** Dokunur, sürükler, iki eşyayı birleştirir ya da envanterden kullanır.
 4. **Çocuk tepki verir:**
    - **Doğru hamle:** çocuğun planı bozulur. Çocuk şaşırır, vazgeçer ya da başka bir şeye yönelir. Çok adımlı bölümde bir sonraki adıma geçilir.
@@ -59,7 +59,9 @@
 - **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
-- **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar. Etkileşimli eşyalar sırayla kısaca parlar.
+- **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar.
+- **Kamera çocuğu kadrajda tutar (2026-12-13):** çocuk yürürken görüşün kenarına yaklaşırsa ev kamerası yumuşakça döner ve onu içeri alır (oyuncu kamerayı elle çevirdiyse 2,5 sn bekler). Başarı ve kaza anında çocuk kadrajın ortasına alınır, yakınlaştırma 1x'e döner.
+- **Elde tutma (2026-12-13):** çocuk elinde bir şey taşırken (çatal) sağ kolu gevşek, ~30° öndedir, parmaklar sapı kavrar. Kollar yalnız kırılacak bir şeye uzanırken öne açılır; priz ve kedi bölümünde eller serbesttir.
 - **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık).
 - **Kilitli eşya ve kutular (kullanıcı kararı 2026-12-13):** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan **havaya fırlar ve kutunun üstünde süzülerek bekler** (hafifçe iner kalkar, parlar); geri düşmez, kutuya girmez, oyuncu havadayken tutar. Kutu açıldıktan sonra ipucu kutuyu değil içindekini gösterir.
 - **Bırakma mıknatısı (2026-12-13):** yüksekteki bir yerin (kedi kulesi tepesi, raf, dolap/komodin üstü) kenarında bırakılan eşya, aşağısı boşluğa ya da duvar dibine denk gelse bile o yere çekilir (yatayda ~30 cm, yükseklikte yerin biraz altı ile 80 cm üstü arası). Kenarında duran eşya da o yere konmuş sayılır.

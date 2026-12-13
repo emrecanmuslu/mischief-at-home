@@ -21,6 +21,8 @@ namespace Yaramaz
         public Transform bas;
         [Tooltip("Elinde tuttuğu şeyin bağlandığı kemik (sağ el)")]
         public Transform el;
+        [HideInInspector] public Vector3 tutmaKonum; [HideInInspector] public Quaternion tutmaAci = Quaternion.identity;
+        [HideInInspector] public bool tutmaVar; // kurucu ölçtü: avuç içinin el kemiğine göre yeri
         [Tooltip("Bu hızın üstünde koşar (metre/sn)")]
         public float kosmaHizi = 1.6f;
         [Header("Balon")]
@@ -79,7 +81,10 @@ namespace Yaramaz
             kolTw = Tween.Custom(this, kolAgirlik, hedef, sure, (c, w) => c.KolAgirlik(w), Ease.OutQuad, useUnscaledTime: true);
         }
 
-        void KolAgirlik(float w) { kolAgirlik = w; for (int i = 1; i < animator.layerCount; i++) animator.SetLayerWeight(i, w); }
+        void KolAgirlik(float w) { kolAgirlik = w; animator.SetLayerWeight(1, w); }
+
+        /// Tutma katmanı (2): sağ kol gevşek ~30° öne, parmaklar sapı kavrar. Kollar uzansa da (katman 1) sağ el tutuşta kalır (katman 2 üstte).
+        void TutmaPozu(bool ac) { if (animator != null && animator.layerCount > 2) animator.SetLayerWeight(2, ac ? 1f : 0f); }
 
         /// Hareketin kendi hız çarpanı (ağır çekimde zaman normale dönse de çocuk yavaş sürsün diye). 1: normal.
         public void HareketHizi(float s)
@@ -118,7 +123,9 @@ namespace Yaramaz
             if (prefab == null) return;
             var ust = el != null ? el : transform;
             elindeki = Instantiate(prefab, ust, false);
-            elindeki.transform.localPosition = Vector3.zero; elindeki.transform.localRotation = Quaternion.identity;
+            elindeki.transform.localPosition = tutmaVar ? tutmaKonum : Vector3.zero;
+            elindeki.transform.localRotation = tutmaVar ? tutmaAci : Quaternion.identity;
+            TutmaPozu(true);
             // kemik ölçeği ne olursa olsun gerçek boyunda kalsın
             var s = ust.lossyScale; elindeki.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
             foreach (var c in elindeki.GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -128,6 +135,7 @@ namespace Yaramaz
         public void ElindekiniAt(bool hemen = false)
         {
             if (elindeki == null) return;
+            TutmaPozu(false);
             var g = elindeki; elindeki = null;
             if (hemen) { Destroy(g); return; }
             g.transform.SetParent(transform.parent, true);
