@@ -38,8 +38,8 @@ namespace Yaramaz
         /// Bir kez açıldı, artık dokunmanın işi yok (parmak mıknatısı yanındaki eşyaları seçebilir).
         public bool Bitti => tekSefer && acik;
 
-        /// Açılınca içindekiler kutudan kameraya doğru zıplar, kutunun önüne yan yana düşer ve parlar:
-        /// uzaktan küçük görünen eşyalar kutunun duvarları arkasında kalmasın, görülsün ve kolay alınsın (2026-12-13).
+        /// Açılınca içindekiler kutudan havaya fırlar ve kutunun üstünde, kameraya doğru yan yana süzülüp parlar
+        /// (kullanıcı kararı 2026-12-13): geri düşmez, kutuya girmez; oyuncu havadayken tutar.
         void Bosalt()
         {
             var kam = Camera.main;
@@ -47,22 +47,18 @@ namespace Yaramaz
             var yon = kam != null ? kam.transform.position - p : -transform.forward; yon.y = 0;
             yon = yon.sqrMagnitude > 0.0001f ? yon.normalized : Vector3.back;
             var yan = Vector3.Cross(Vector3.up, yon);
-            // kutunun kameraya bakan kenarı (açık kapak arkada kalır, hesaba girmez): içindekiler bu kenarın dışına düşer, kutuya geri girmez
-            float kenar = 0f;
-            foreach (var r in GetComponentsInChildren<Renderer>())
-            {
-                var b = r.bounds;
-                kenar = Mathf.Max(kenar, Vector3.Dot(b.center - p, yon) + Mathf.Abs(yon.x) * b.extents.x + Mathf.Abs(yon.z) * b.extents.z);
-            }
+            // kutunun üst yüksekliği (açık kapak hariç değil; üstünde süzülür)
+            float ust = p.y;
+            foreach (var r in GetComponentsInChildren<Renderer>()) if (acikGorunum == null || !r.transform.IsChildOf(acikGorunum.transform)) ust = Mathf.Max(ust, r.bounds.max.y);
             int n = icindekiler.Length;
             for (int i = 0; i < n; i++)
             {
                 if (!(Bul(icindekiler[i]) is SurukleEsya e)) continue;
                 e.kilitli = false;
-                float mesafe = Mathf.Max(cikisMesafe, kenar + e.yaricap + 0.04f);
-                var hedef = p + yon * mesafe + yan * ((i - (n - 1) * 0.5f) * Mathf.Max(cikisAraligi, e.yaricap * 2.4f)) + Vector3.up * 0.02f;
+                var hedef = p + yon * cikisMesafe + yan * ((i - (n - 1) * 0.5f) * Mathf.Max(cikisAraligi, e.yaricap * 2.6f));
+                hedef.y = ust + 0.22f + e.boy * 0.5f;
                 var es = e; float gecikme = 0.08f + i * 0.12f;
-                Tween.Delay(es, gecikme, x => x.Hopla(hedef));
+                Tween.Delay(es, gecikme, x => x.Havada(hedef));
             }
         }
 

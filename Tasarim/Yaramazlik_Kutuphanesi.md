@@ -82,3 +82,10 @@ Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü 
 - 2026-12-13 · Hayvan yüksek ve küçük bir yüzeye çıkınca yüzeyin ortasına, yüzü kameraya dönük konmalı; kenarda boşlukta kalan gövde "yamuk" görünür.
 - 2026-12-13 · Uzaktan küçük kalan çözüm eşyası (28 cm ayı) fark edilmiyor → büyük boy gerçek karşılığı + yüzü kameraya.
 - 2026-12-13 · Kırılma efekti yalnız gerçekten kırılan bir şey varken çalar; kedi kazasında tüy ve tıslama yeter.
+- 2026-12-13 · **Kural tutarlılığı her şeyden önce:** bir bölümün kuralı (ör. "kedi oyuncağa, çocuk kediye gider") bütün hamlelerde aynı sonucu vermeli. Gizli çözüm bu kuralı bozamaz: "fareyi yere koy" kuralla kaza demekti ama başarı veriyordu → gizli çözüm kuralın içinden seçilmeli ("fareyi çocuğa ver": kural bozulmaz, çocuğun güdüsü tatmin olur).
+- 2026-12-13 · **Her yanlış hamlenin karşılığı olmalı:** oyuncu sırayı yanlış yaparsa (önce öbür priz) kaybettiğini görmeli; "sonradan düzeltip yine kazanmak" öğretmeyi bozar. Sıranın önemli olduğu bölümde yanlış sıra = hemen kaza, mantıklı bir gerekçeyle (çocuk öbür prizin kapandığını görüp kendininkine koşar).
+- 2026-12-13 · **Yuvasız yer boşluk değildir:** oyuncu eşyayı tasarlanmamış bir yere (koltuk, sandalye, masa) koyabilir. Her yer bir sonuca bağlanır: erişim kuralı (1,2 m altı = çocuk yetişir).
+- 2026-12-13 · Bölüm tasarlarken her eşya × her yer tablosu çıkarılır (eşya: çözüm eşyaları; yer: bütün yuvalar + alçak + yüksek + çocuğa ver) ve her hücrenin sonucu kurala göre doğrulanır.
+- 2026-12-13 · Çocuğun hedefe varışı tanımsız kalmamalı: çocuk hedefe ulaşırsa ne olacağı (kaza ya da bekleme) açıkça yazılır; süre yoksa donma kullanılır.
+- 2026-12-13 · Kutudan çıkan eşya havada süzülerek beklemeli: düşürmek (içine ya da önüne) oyuncuya kaybolmuş gibi gelir.
+- 2026-12-13 · Hayvan hareketi kodla taklit edilince (kavis + basılma) inandırıcı olmuyor: gerçek animasyon klibi şart (zıplama, konma, pati, tıslama).

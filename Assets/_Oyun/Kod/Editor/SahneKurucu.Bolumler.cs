@@ -380,30 +380,34 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
             b.cocukElinde = Prefab("Esya/Catal");
             b.ilkDurum = "prizA";
-            var gizliAyi = new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = "yer", sonuc = Sonuc.Basari, gizli = true };
+            // gizli: ayı çocuğun görüp yetişebileceği bir yere (yer, kanepe, alçak yer) ya da doğrudan çocuğa → çatalı bırakıp ayıya sarılır
+            Gecis Ayi(string yer) => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = yer, sonuc = Sonuc.Basari, gizli = true };
             b.durumlar = new[]
             {
                 new Durum
                 {
                     kimlik = "prizA", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizA", yaklasma = 0.42f, hizCarpani = 0.8f,
+                    agirCekim = 1f, agirCekimMesafe = 1.0f, // prize yaklaşınca donar (süre yok)
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.SonrakiDurum, sonraki = "prizB" },
-                        new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Kaza, kaza = "sigortaA" },
-                        gizliAyi,
+                        // yanlış sıra: öbür priz kapanınca çocuk "benimki de kapanacak!" diye kendi prizine koşar — hemen kaza
+                        new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Kaza, kaza = "sigortaHizli", hemen = true },
+                        Ayi("yer"), Ayi("kanepe"), Ayi("alcak"), Ayi("cocuk"),
                     },
                     ipucuEsya = "kapakKutusu", ipucuYer = "prizA",
                 },
                 new Durum
                 {
                     kimlik = "prizB", niyetSimge = priz, niyetRenk = Kiremit, hedef = "prizB", yaklasma = 0.42f,
-                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, gizliAyi },
+                    agirCekim = 1f, agirCekimMesafe = 1.0f,
+                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("kanepe"), Ayi("alcak"), Ayi("cocuk") },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "sigortaA", yazi = new Metin("kaza.sigorta", "Pıt! Sigorta attı, bütün ev karanlıkta kaldı."), nereye = "prizA", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
+                new Kaza { kimlik = "sigortaHizli", yazi = new Metin("kaza.sigortaHizli", "Öbür prizin kapandığını gören çocuk kendi prizine koştu: pıt! Sigorta attı, ev karardı."), nereye = "prizA", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
                 // raftaki vazo bu bölümde süs: kırılırsa kaza değil, hasar (Temiz ev yıldızı gider)
             };
         }
@@ -414,7 +418,7 @@ namespace Yaramaz.Editor
         /// Kedi oyuncak peşindedir: konan yumağa/fareye koşar, yüksekteyse sıçrar. Çocuk kediyi izler.
         /// Doğru: yumağı kedi kulesinin tepesine koy → kedi alt kattan sıçrayıp tepeye çıkar, çocuk yetişemez, el sallar.
         /// Yanlış: yer (kedi yumağa, çocuk kediye: yumak oldular), halı, yatak (trambolin), komodin (kedi sıçrar, lamba devrilir).
-        /// Gizli: oyuncak sandığını aç, ipli fareyi yere koy → çocuk fareyi çeker, kedi peşinde: birlikte oynarlar.
+        /// Gizli: oyuncak sandığını aç, ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde: birlikte oynarlar.
         static void Bolum03(BolumVerisi b)
         {
             var kedi = Sprite_("Simgeler/kedi");
@@ -448,39 +452,47 @@ namespace Yaramaz.Editor
                 {
                     kimlik = "kedi", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.42f, hizCarpani = 0.6f,
                     agirCekim = 1f, agirCekimMesafe = 1.1f,
-                    gecisler = new[]
-                    {
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "kule" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "kule" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "yer", sonuc = Sonuc.SonrakiDurum, sonraki = "fare", gizli = true },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yer", sonuc = Sonuc.Kaza, kaza = "yerde" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin" },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin" },
-                    },
+                    gecisler = KediGecisleri(),
                     ipucuEsya = "yumak", ipucuYer = "kule",
                 },
                 new Durum
                 {
-                    kimlik = "kule", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kuleAlti", yaklasma = 0.5f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
-                },
-                new Durum
-                {
-                    kimlik = "fare", niyetSimge = Sprite_("Simgeler/yumak"), niyetRenk = new Color(0.62f, 0.62f, 0.66f), hedef = "fare", yaklasma = 0.35f, kosar = true,
+                    // kedi çocuğun yetişemeyeceği yükseklikte: çocuk dibine gelir, uzanır, yetişemez → başarı
+                    kimlik = "yukarida", niyetSimge = kedi, niyetRenk = KediTuruncu, hedef = "kedi", yaklasma = 0.5f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "yerde", yazi = new Metin("kaza.yerde", "Kedi yumağa, çocuk kediye atladı: üçü birden yumak oldu!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "yerde", yazi = new Metin("kaza.yerde", "Kedi oyuncağa, çocuk kediye atladı: üçü birden yumak oldu!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "hali", yazi = new Metin("kaza.hali", "Yumak, kedi ve çocuk birbirine dolandı!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "yatak", yazi = new Metin("kaza.yatak", "Kedi yorganın altına daldı, çocuk da peşinden: yatak savaş alanı!"), nereye = "yatakKenari", yaklasma = 0.7f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "komodin", yazi = new Metin("kaza.komodin", "Kedi komodine sıçradı, çocuk da uzandı: lamba yere!"), kirilan = "lamba", nereye = "komodin", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "alcak", yazi = new Metin("kaza.kediAlcak", "Kedi oyuncağın peşinden sıçradı, çocuk da kedinin: yakalandı!"), nereye = "kedi", yaklasma = 0.35f, efekt = KazaEfekti.KediKabarir },
             };
+        }
+
+        /// Kedi bölümü hamleleri. Kural: kedi oyuncağın peşinden gider, çocuk kedinin. Kedi çocuğun yetişemeyeceği yere (kule tepesi,
+        /// ~1,2 m üstü) çıkarsa başarı; yetişebileceği her yerde (yer, halı, yatak, komodin, sandalye, çocuğun dibi) kaza — hemen.
+        /// Gizli: ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde zıplar: kuyruk çekmek yerine birlikte oynarlar.
+        static Gecis[] KediGecisleri()
+        {
+            var l = new System.Collections.Generic.List<Gecis>
+            {
+                new Gecis { olay = OlayTuru.Konuldu, esya = "fare", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true },
+            };
+            foreach (var e in new[] { "yumak", "fare" })
+            {
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "yukarida" });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yuksek", sonuc = Sonuc.SonrakiDurum, sonraki = "yukarida" });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali", hemen = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak", hemen = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin", hemen = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yer", sonuc = Sonuc.Kaza, kaza = "yerde", hemen = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "alcak", sonuc = Sonuc.Kaza, kaza = "alcak", hemen = true });
+            }
+            l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yerde", hemen = true });
+            return l.ToArray();
         }
     }
 }

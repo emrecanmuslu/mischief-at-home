@@ -308,6 +308,8 @@ namespace Yaramaz.Editor
             kok.gameObject.layer = 2;
             cocuk.beden = can; cocuk.animator = anim; cocuk.bas = bas; cocuk.balon = balon; cocuk.balonSimge = simge; cocuk.unlem = unlem; cocuk.soru = soru; cocuk.sayac = sayac;
             cocuk.el = anim != null ? anim.GetBoneTransform(HumanBodyBones.RightHand) : beden;
+            // "çocuğa ver": ayağının dibine (~40 cm) bırakılan eşya çocuğa verilmiş sayılır (yuva "cocuk"; çocukla birlikte döner/yürür)
+            var ver = Ekle<Yuva>(kok, "VerYeri", Vector3.zero); ver.kimlik = "cocuk"; ver.serbest = true; ver.alan = new Vector2(0.4f, 0.4f);
             Kaydet(kok, "Karakter/Cocuk");
         }
 
@@ -377,6 +379,10 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "yer", sonuc = Sonuc.Kaza, kaza = "yer" },
                         // makul ama yanlış: dolabın üstü (0,5 m) — çocuk uzanıp yetişir
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "dolap", sonuc = Sonuc.Kaza, kaza = "dolap" },
+                        // erişim kuralı: yuvasız yer çocuğun yetiştiği yükseklikteyse (koltuk, masa, sandalye) ya da çocuğa verilirse kaza; yetişemediği yükseklikte güvende
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "yuksek", sonuc = Sonuc.Basari },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "alcak", sonuc = Sonuc.Kaza, kaza = "alcak" },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "alcak", hemen = true },
                     },
                     ipucuEsya = "vazo", ipucuYer = "raf",
                 },
@@ -385,6 +391,7 @@ namespace Yaramaz.Editor
             {
                 new Kaza { kimlik = "kanepe", yazi = new Metin("kaza.kanepe", "Kanepe trambolin oldu, vazo uçtu!"), kirilan = "vazo", nereye = "kanepe", yaklasma = 0.62f },
                 new Kaza { kimlik = "yer", yazi = new Metin("kaza.yer", "Vazo top oldu: gol!"), kirilan = "vazo", yaklasma = 0.35f },
+                new Kaza { kimlik = "alcak", yazi = new Metin("kaza.vazoAlcak", "Çocuk uzanıp vazoyu kaptı, sevinçten havaya kaldırdı: çat!"), kirilan = "vazo", yaklasma = 0.4f },
                 new Kaza { kimlik = "dolap", yazi = new Metin("kaza.dolap", "Boyu yetti! Vazo dolaptan kapıldı, çat!"), kirilan = "vazo", nereye = "dolap", yaklasma = 0.45f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.kirildi", "Çat! Vazo paramparça oldu."), kirilan = "vazo" },
             };

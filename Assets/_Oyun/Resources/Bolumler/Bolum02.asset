@@ -124,8 +124,8 @@ MonoBehaviour:
     kosar: 0
     hizCarpani: 0.8
     varinca: 0
-    agirCekim: 0
-    agirCekimMesafe: 1.4
+    agirCekim: 1
+    agirCekimMesafe: 1
     hayvan: 
     hayvanHedef: 
     sure: 0
@@ -138,13 +138,15 @@ MonoBehaviour:
       sonraki: prizB
       kaza: 
       gizli: 0
+      hemen: 0
     - olay: 0
       esya: 
       yer: prizB
       sonuc: 2
       sonraki: 
-      kaza: sigortaA
+      kaza: sigortaHizli
       gizli: 0
+      hemen: 1
     - olay: 0
       esya: ayi
       yer: yer
@@ -152,6 +154,31 @@ MonoBehaviour:
       sonraki: 
       kaza: 
       gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: kanepe
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: alcak
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
     ipucuEsya: kapakKutusu
     ipucuYer: prizA
   - kimlik: prizB
@@ -162,8 +189,8 @@ MonoBehaviour:
     kosar: 0
     hizCarpani: 1
     varinca: 0
-    agirCekim: 0
-    agirCekimMesafe: 1.4
+    agirCekim: 1
+    agirCekimMesafe: 1
     hayvan: 
     hayvanHedef: 
     sure: 0
@@ -176,6 +203,7 @@ MonoBehaviour:
       sonraki: 
       kaza: 
       gizli: 0
+      hemen: 0
     - olay: 0
       esya: ayi
       yer: yer
@@ -183,13 +211,39 @@ MonoBehaviour:
       sonraki: 
       kaza: 
       gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: kanepe
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: alcak
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+    - olay: 0
+      esya: ayi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
     ipucuEsya: kapak2
     ipucuYer: prizB
   kazalar:
-  - kimlik: sigortaA
+  - kimlik: sigortaHizli
     yazi:
-      anahtar: kaza.sigorta
-      turkce: "P\u0131t! Sigorta att\u0131, b\xFCt\xFCn ev karanl\u0131kta kald\u0131."
+      anahtar: kaza.sigortaHizli
+      turkce: "\xD6b\xFCr prizin kapand\u0131\u011F\u0131n\u0131 g\xF6ren \xE7ocuk
+        kendi prizine ko\u015Ftu: p\u0131t! Sigorta att\u0131, ev karard\u0131."
     kirilan: 
     nereye: prizA
     yaklasma: 0.38

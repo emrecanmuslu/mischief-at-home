@@ -126,26 +126,53 @@ MonoBehaviour:
     sureDolunca: 
     gecisler:
     - olay: 0
+      esya: fare
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+    - olay: 0
       esya: yumak
       yer: kule
       sonuc: 0
-      sonraki: kule
+      sonraki: yukarida
       kaza: 
       gizli: 0
+      hemen: 0
     - olay: 0
-      esya: fare
-      yer: kule
+      esya: yumak
+      yer: yuksek
       sonuc: 0
-      sonraki: kule
+      sonraki: yukarida
       kaza: 
       gizli: 0
+      hemen: 0
     - olay: 0
-      esya: fare
-      yer: yer
-      sonuc: 0
-      sonraki: fare
-      kaza: 
-      gizli: 1
+      esya: yumak
+      yer: hali
+      sonuc: 2
+      sonraki: 
+      kaza: hali
+      gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: yumak
+      yer: yatak
+      sonuc: 2
+      sonraki: 
+      kaza: yatak
+      gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: yumak
+      yer: komodin
+      sonuc: 2
+      sonraki: 
+      kaza: komodin
+      gizli: 0
+      hemen: 1
     - olay: 0
       esya: yumak
       yer: yer
@@ -153,13 +180,31 @@ MonoBehaviour:
       sonraki: 
       kaza: yerde
       gizli: 0
+      hemen: 1
     - olay: 0
       esya: yumak
-      yer: hali
+      yer: alcak
       sonuc: 2
       sonraki: 
-      kaza: hali
+      kaza: alcak
       gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: fare
+      yer: kule
+      sonuc: 0
+      sonraki: yukarida
+      kaza: 
+      gizli: 0
+      hemen: 0
+    - olay: 0
+      esya: fare
+      yer: yuksek
+      sonuc: 0
+      sonraki: yukarida
+      kaza: 
+      gizli: 0
+      hemen: 0
     - olay: 0
       esya: fare
       yer: hali
@@ -167,13 +212,7 @@ MonoBehaviour:
       sonraki: 
       kaza: hali
       gizli: 0
-    - olay: 0
-      esya: yumak
-      yer: yatak
-      sonuc: 2
-      sonraki: 
-      kaza: yatak
-      gizli: 0
+      hemen: 1
     - olay: 0
       esya: fare
       yer: yatak
@@ -181,13 +220,7 @@ MonoBehaviour:
       sonraki: 
       kaza: yatak
       gizli: 0
-    - olay: 0
-      esya: yumak
-      yer: komodin
-      sonuc: 2
-      sonraki: 
-      kaza: komodin
-      gizli: 0
+      hemen: 1
     - olay: 0
       esya: fare
       yer: komodin
@@ -195,30 +228,38 @@ MonoBehaviour:
       sonraki: 
       kaza: komodin
       gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: fare
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: yerde
+      gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: fare
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: alcak
+      gizli: 0
+      hemen: 1
+    - olay: 0
+      esya: yumak
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yerde
+      gizli: 0
+      hemen: 1
     ipucuEsya: yumak
     ipucuYer: kule
-  - kimlik: kule
+  - kimlik: yukarida
     niyetSimge: {fileID: 21300000, guid: 8ea69a25c1e814c4ab3f105eefa2ee6a, type: 3}
     niyetRenk: {r: 0.95, g: 0.58, b: 0.25, a: 1}
-    hedef: kuleAlti
+    hedef: kedi
     yaklasma: 0.5
-    kosar: 1
-    hizCarpani: 1
-    varinca: 1
-    agirCekim: 0
-    agirCekimMesafe: 1.4
-    hayvan: 
-    hayvanHedef: 
-    sure: 0
-    sureDolunca: 
-    gecisler: []
-    ipucuEsya: 
-    ipucuYer: 
-  - kimlik: fare
-    niyetSimge: {fileID: 21300000, guid: c6b65c9e99de0dd41a50d8680ebfbe30, type: 3}
-    niyetRenk: {r: 0.62, g: 0.62, b: 0.66, a: 1}
-    hedef: fare
-    yaklasma: 0.35
     kosar: 1
     hizCarpani: 1
     varinca: 1
@@ -235,7 +276,7 @@ MonoBehaviour:
   - kimlik: yerde
     yazi:
       anahtar: kaza.yerde
-      turkce: "Kedi yuma\u011Fa, \xE7ocuk kediye atlad\u0131: \xFC\xE7\xFC birden
+      turkce: "Kedi oyunca\u011Fa, \xE7ocuk kediye atlad\u0131: \xFC\xE7\xFC birden
         yumak oldu!"
     kirilan: 
     nereye: kedi
@@ -266,4 +307,13 @@ MonoBehaviour:
     kirilan: lamba
     nereye: komodin
     yaklasma: 0.45
+    efekt: 2
+  - kimlik: alcak
+    yazi:
+      anahtar: kaza.kediAlcak
+      turkce: "Kedi oyunca\u011F\u0131n pe\u015Finden s\u0131\xE7rad\u0131, \xE7ocuk
+        da kedinin: yakaland\u0131!"
+    kirilan: 
+    nereye: kedi
+    yaklasma: 0.35
     efekt: 2

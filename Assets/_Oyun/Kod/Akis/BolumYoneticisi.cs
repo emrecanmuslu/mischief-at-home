@@ -12,8 +12,8 @@ namespace Yaramaz
     /// Bir bölümü oynatır: odayı ve eşyaları ortak prefablardan kurar, çocuğu durumdan duruma geçirir,
     /// oyuncunun hamlelerini (Olaylar) bölüm verisindeki geçişlerle eşler; başarıyı ya da komik kazayı bildirir.
     /// Kademeli ipucu: 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
-    /// Ağır çekim (son an): çocuk hedefe yaklaşınca zaman yavaşlar, balonda geri sayım çıkar; oyuncu eşyayı bırakınca
-    /// zaman normale döner ve sonuç beklenir; sonuç gelmezse ağır çekim kaldığı yerden sürer; süre dolunca kaza.
+    /// Donma (son an, süre yok): çocuk hedefe yaklaşınca donar; sonuç doğuran hamle gelince çözülür.
+    /// Yanlış yer: donmadayken ya da 'hemen' geçişte kaza hemen olur; çocuk yürürken çocuk varınca olur (düzeltilebilir).
     /// </summary>
     public class BolumYoneticisi : MonoBehaviour
     {
@@ -283,6 +283,8 @@ namespace Yaramaz
 
         void AgirBasla()
         {
+            // yanlış yere konan eşyanın kazası bekliyorsa donma olmaz: çocuk eşyaya ulaştı, kaza olur
+            if (!string.IsNullOrEmpty(bekleyenKaza)) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
             agirAktif = true;
             cocuk.HareketHizi(0f);
             cocuk.KollariUzat(true);
@@ -307,16 +309,17 @@ namespace Yaramaz
             bekleyen = e; bekleSure = 1.2f; duraklat = true;
         }
 
-        /// Bırakılan eşya durdu ve başarı/sonraki durum doğurmadı. Yanlış yere konduysa (bekleyen kaza) çocuk çözülür,
-        /// hayvan oyuncağa koşacak kadar beklenir ve kaza oynar; değilse donma sürer.
-        void Duruldu()
+        /// Bırakılan eşya durdu ve bir sonuç doğurmadı: donma sürer.
+        void Duruldu() { duraklat = false; bekleyen = null; }
+
+        /// Yanlış hamlenin kazası hemen: çocuk çözülür, balonu sallanır; hayvan oyuncağa koşacak kadar beklenir, sonra kaza.
+        /// Bu arada yeni hamle sayılmaz (durum boşalır, eşyalar kilitlenir).
+        void HemenKaza(string k)
         {
-            duraklat = false; bekleyen = null;
-            if (string.IsNullOrEmpty(bekleyenKaza)) return;
-            var d = izlenen; var k = bekleyenKaza;
-            AgirBitir();
-            cocuk.Dur();
-            Tween.Delay(this, 0.9f, t => { if (t.aktif && t.durum == d) t.KazaYap(k); });
+            AgirBitir(); IpucuKapat(); Kilitle();
+            durum = null;
+            cocuk.Dur(); cocuk.BalonSalla();
+            Tween.Delay(this, 0.9f, t => { if (t.aktif) t.KazaYap(k); });
         }
 
         void AgirBitir(bool hemen = false)
@@ -346,9 +349,9 @@ namespace Yaramaz
                     if (g.sonuc == Sonuc.Kaza && g.olay == OlayTuru.Konuldu)
                     {
                         // yanlış yer: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
+                        if (g.hemen || agirAktif) { HemenKaza(g.kaza); return; } // donmadaysa ya da 'hemen' ise sonuç hemen oynar
                         bekleyenKaza = g.kaza; bekleyenEsya = o.esya;
                         cocuk.BalonSalla();
-                        if (agirAktif) { duraklat = true; bekleyen = null; } // donmadaysa sonuç hemen oynar
                         HedefYerDegisti(o);
                         return;
                     }
@@ -493,6 +496,10 @@ namespace Yaramaz
         {
             if (!aktif || durum == null || ipucuKademe >= 3) return false;
             var esya = Etkilesimli.Bul(durum.ipucuEsya);
+            // ipucu eşyası açılmış bir kutuysa artık içindekini (henüz yerine konmamış ilkini) göster
+            if (esya is DokunEsya dk && dk.Bitti && dk.icindekiler != null)
+                foreach (var k in dk.icindekiler)
+                    if (Etkilesimli.Bul(k) is SurukleEsya ic && ic.Suruklenebilir) { esya = ic; break; }
             var yer = Etkilesimli.Bul(durum.ipucuYer);
             if (esya == null && yer == null) return false;
             ipucuKademe++; ipucuKullanildi = true;

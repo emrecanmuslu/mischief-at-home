@@ -57,6 +57,8 @@ namespace Yaramaz
         public Rigidbody Govde => rb;
         public bool Tutuluyor => tutuluyor;
 
+        /// Çocuğun (1,05 m, uzanınca ~1,25 m) eşya alabildiği en yüksek yüzey (metre).
+        public const float YetismeYuksekligi = 1.2f;
         const int TutulanKatman = 2; // Ignore Raycast: tutulan eşya ışınları kesmesin ama çarpışsın
         Rigidbody rb; Collider[] carpistiricilar; int[] katmanlar;
         bool acik, tutuluyor, yerlesmeBekle, kirik; Yuva bulundugu;
@@ -111,6 +113,7 @@ namespace Yaramaz
 
         public void Basla(Vector2 ekran)
         {
+            havaTw.Stop();
             Vurgu(false); oturma.Stop();
             tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
@@ -249,7 +252,14 @@ namespace Yaramaz
                 var m = Yuva.Miknatis(this, rb.position, out var mn);
                 if (m != null) { y = m; oturmaNoktasi = m.serbest ? rb.position : mn; }
             }
-            if (y == null) return; // masa vb.: yalnız durur
+            if (y == null)
+            {
+                // yuvasız yer (koltuk, masa, sandalye...): yüksekliğe göre "alcak" (çocuk yetişir) ya da "yuksek" (yetişemez; ~1,2 m üstü)
+                float alt = rb.position.y;
+                foreach (var c in carpistiricilar) if (c != null && !c.isTrigger) alt = Mathf.Min(alt, c.bounds.min.y);
+                Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, alt >= YetismeYuksekligi ? "yuksek" : "alcak");
+                return;
+            }
             Oturt(y, oturmaNoktasi);
         }
 
@@ -290,6 +300,32 @@ namespace Yaramaz
             }
         }
         float sonCarpma = -1f;
+
+        Tween havaTw;
+
+        /// Kutudan çıkış (kullanıcı kararı 2026-12-13): eşya kutudan havaya fırlar ve kutunun üstünde süzülerek bekler
+        /// (hafifçe iner kalkar, döner, parlar); geri düşmez, oyuncu oradan tutar. Tutulunca fizik normale döner.
+        public void Havada(Vector3 nokta, float sure = 0.45f)
+        {
+            oturma.Stop(); havaTw.Stop();
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            rb.isKinematic = true; rb.useGravity = true; yerlesmeBekle = false;
+            korumaSure = 0.5f;
+            var bas = transform.position; var don = transform.rotation;
+            Tween.Custom(this, 0f, 1f, sure, (e, t) =>
+            {
+                var p = Vector3.Lerp(bas, nokta, 1f - (1f - t) * (1f - t)); // yavaşlayarak varır
+                p.y += Mathf.Sin(t * Mathf.PI) * 0.12f; // kavis
+                e.transform.position = p;
+                e.transform.rotation = Quaternion.Slerp(don, e.dikAci, t);
+            }).OnComplete(this, e =>
+            {
+                if (e.tutuluyor || e.kirik) return;
+                e.Vurgu(true);
+                e.havaTw = Tween.PositionY(e.transform, nokta.y + 0.03f, 0.9f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            });
+            Ses.Cal3B(Ses.Tur.Sur, bas, 0.6f, 1.2f);
+        }
 
         /// Kutudan çıkış: eşya kavisle zıplayıp verilen noktaya düşer (fizikle iner), sonra alınana dek parlar.
         public void Hopla(Vector3 hedef, float sure = 0.5f)
