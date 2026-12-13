@@ -1,0 +1,413 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: Bolum08
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 2
+  gorev:
+    anahtar: oyun.gorev.akvaryum
+    turkce: "\xC7ocuk bal\u0131klar\u0131 beslemeye kararl\u0131!"
+  gorevSimge: {fileID: 21300000, guid: 95d07b23922c6f241bb17b20e2547e49, type: 3}
+  bitisYazisi:
+    anahtar: bitis.akvaryum
+    turkce: "Bal\u0131klar doydu, akvaryum p\u0131r\u0131l p\u0131r\u0131l!"
+  oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraAdi:
+    anahtar: kam.salon
+    turkce: "SALON \xB7 KAM 1"
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 5039746517402112880, guid: 409865301471fa344b9997940603701d, type: 3}
+    kimlik: 
+    konum: {x: 2.35, y: 1.4, z: 0.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 1155919656804438945, guid: 1d226df6c52de164b8dfe81864e487d4, type: 3}
+    kimlik: 
+    konum: {x: 2.25, y: 0, z: 1.6}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 4120549018372180627, guid: 65acd8e09328a234cab93a587939bc0a, type: 3}
+    kimlik: 
+    konum: {x: 2.23, y: 0.712, z: 1.27}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 464601089971329868, guid: 98aaed70c35bd1247a2ada00a803dbba, type: 3}
+    kimlik: 
+    konum: {x: 2.49, y: 1.62, z: 1.6}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 409932317365859377, guid: 42523b11d7d4965499b2374762c17d6a, type: 3}
+    kimlik: 
+    konum: {x: 1.25, y: 0, z: 2.15}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 238149110916536478, guid: 4d0db994f0db8394a9c0ca746ac555e5, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0, z: -1.3}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 2283417385186937110, guid: e1ab11f5e014f284ab811107557a2591, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0.065, z: -1.3}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -1, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 3329764251456359687, guid: dbc1f87f508b42048be29f91707fb48e, type: 3}
+    kimlik: yastik1
+    konum: {x: -1.6384392, y: 0.35725915, z: 1.900001}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 7765921653306413331, guid: 19918d3cb99969a45867ae19a27e16c7, type: 3}
+    kimlik: yastik2
+    konum: {x: -0.3784424, y: 0.33660084, z: 1.900001}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 6558086190742355233, guid: c99fbb254389a8b4d97fde8fd410f589, type: 3}
+    kimlik: 
+    konum: {x: -1, y: 1.45, z: 2.45}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
+    kimlik: 
+    konum: {x: -2.2, y: 0, z: 2.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.2, y: 0, z: -0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
+    kimlik: kup1
+    konum: {x: 0.2, y: 0.81, z: -0.3}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
+    kimlik: kup2
+    konum: {x: -0.6, y: 0.09, z: 0.7}
+    aci: 30
+    renk: {r: 0.3, g: 0.75, b: 0.63, a: 1}
+    kilitli: 0
+  - prefab: {fileID: 1100351593150454210, guid: 11af9da68eb333e4f93c670beac98f81, type: 3}
+    kimlik: 
+    konum: {x: -1.5, y: 0.42, z: 1.72}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  cocukYeri: {x: -1.1, y: 0, z: -0.7}
+  cocukAci: 59
+  cocukElinde: {fileID: 0}
+  ilkDurum: yem
+  durumlar:
+  - kimlik: yem
+    niyetSimge: {fileID: 21300000, guid: 95d07b23922c6f241bb17b20e2547e49, type: 3}
+    niyetRenk: {r: 0.98, g: 0.55, b: 0.18, a: 1}
+    hedef: yem
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.8
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: yemDoldu
+    gecisler:
+    - olay: 0
+      esya: yem
+      yer: raf
+      sonuc: 0
+      sonraki: saksi
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: yuksek
+      sonuc: 0
+      sonraki: saksi
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: dolapKapali
+      sonuc: 0
+      sonraki: saksi
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: kanepe
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: dolap
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: dolapIci
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yem
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yemAlcak
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+    - olay: 2
+      esya: akvaryum
+      yer: doydu
+      sonuc: 0
+      sonraki: doydu
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 2
+      esya: akvaryum
+      yer: fazlaYem
+      sonuc: 2
+      sonraki: 
+      kaza: fazlaYem
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 2
+      esya: akvaryumIsigi
+      yer: kapali
+      sonuc: 0
+      sonraki: uyuyor
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yemlik
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yemlikVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+    ipucuEsya: yemlik
+    ipucuYer: yemlikYeri
+  - kimlik: saksi
+    niyetSimge: {fileID: 21300000, guid: 95d07b23922c6f241bb17b20e2547e49, type: 3}
+    niyetRenk: {r: 0.98, g: 0.55, b: 0.18, a: 1}
+    hedef: saksi
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.8
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: toprak
+    gecisler:
+    - olay: 2
+      esya: akvaryum
+      yer: doydu
+      sonuc: 0
+      sonraki: doydu
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 2
+      esya: akvaryum
+      yer: fazlaYem
+      sonuc: 2
+      sonraki: 
+      kaza: fazlaYem
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 2
+      esya: akvaryumIsigi
+      yer: kapali
+      sonuc: 0
+      sonraki: uyuyor
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+    - olay: 0
+      esya: yemlik
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yemlikVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+    ipucuEsya: yemlik
+    ipucuYer: yemlikYeri
+  - kimlik: doydu
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.9, g: 0.48, b: 0.55, a: 1}
+    hedef: akvaryum
+    yaklasma: 0.75
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+  - kimlik: uyuyor
+    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
+    niyetRenk: {r: 0.42, g: 0.48, b: 0.72, a: 1}
+    hedef: akvaryum
+    yaklasma: 0.8
+    kosar: 0
+    hizCarpani: 0.55
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+  kazalar:
+  - kimlik: yemDoldu
+    yazi:
+      anahtar: kaza.yemDoldu
+      turkce: "B\xFCt\xFCn kutuyu akvaryuma bo\u015Faltt\u0131: bal\u0131klar yem
+        bulutunda kayboldu!"
+    kirilan: yem
+    nereye: 
+    yaklasma: 0.45
+    efekt: 0
+  - kimlik: yemAlcak
+    yazi:
+      anahtar: kaza.yemAlcak
+      turkce: "Kutuyu buldu, kapak f\u0131rlad\u0131: hal\u0131ya yem ya\u011Fd\u0131!"
+    kirilan: yem
+    nereye: 
+    yaklasma: 0.4
+    efekt: 0
+  - kimlik: toprak
+    yazi:
+      anahtar: kaza.toprak
+      turkce: "Bal\u0131klara solucan arad\u0131: saks\u0131n\u0131n topra\u011F\u0131
+        salona yay\u0131ld\u0131!"
+    kirilan: 
+    nereye: saksi
+    yaklasma: 0.45
+    efekt: 0
+  - kimlik: fazlaYem
+    yazi:
+      anahtar: kaza.fazlaYem
+      turkce: "Yanl\u0131\u015F g\xFCn! \u0130ki \xF6\u011F\xFCn birden: akvaryum
+        \xE7orbaya d\xF6nd\xFC."
+    kirilan: 
+    nereye: akvaryum
+    yaklasma: 0.7
+    efekt: 0
+  - kimlik: yemlikVer
+    yazi:
+      anahtar: kaza.yemlikVer
+      turkce: "Haftal\u0131k yemlik \xE7ocu\u011Fun elinde: bir haftan\u0131n yemi
+        bir dakikada suda!"
+    kirilan: yemlik
+    nereye: 
+    yaklasma: 0.4
+    efekt: 0

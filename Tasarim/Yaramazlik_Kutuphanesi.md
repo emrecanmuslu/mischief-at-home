@@ -27,22 +27,22 @@ Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü 
 - ✓1 Masadaki vazoya koşmak · ✓3 Prize çatal sokmak · ★ Kumandayı akvaryuma atmak · ★ Perdeye tırmanmak · ★ Kitaplığı merdiven yapmak · ★ Televizyonun önünü oyuncakla doldurmak · ★ Saksı toprağını eşelemek · ★ Masa örtüsünü çekmek (üstündekiler devrilir) · ★ Koltuk minderlerinden kale (kale yıkılır) · ★ Şömine/soba önündeki ızgaraya uzanmak · ★ Kapı arasına parmak (kapı durdurucu) · ★ Kablo çekiştirmek (lamba devrilir) · ★ Balkon kapısını açmak · ★ Video oynatıcıya sandviç sokmak
 
 **Mutfak**
-- ★ Un paketine tırmanmak (un kar yağar) · ★ Buzdolabını açıp yumurtaları dizmek · ★ Tencere kapaklarıyla davul · ★ Çekmecedeki çatal/bıçağa uzanmak (çekmece kilidi) · ★ Ocak düğmeleri (düğme kapağı) · ★ Sıvı sabunu yere dökmek (kaygan zemin) · ★ Kurabiye kavanozuna tırmanış (sandalyeyi çek) · ★ Köpek mamasını yemek · ★ Musluğu açık bırakmak (taşma) · ★ Bulaşık makinesine oyuncak koymak
+- ✓5 Un paketine tırmanmak (un kar yağar) · ★ Buzdolabını açıp yumurtaları dizmek · ★ Tencere kapaklarıyla davul · ★ Çekmecedeki çatal/bıçağa uzanmak (çekmece kilidi) · ✓9 Ocak düğmeleri (düğme kapağı) · ★ Sıvı sabunu yere dökmek (kaygan zemin) · ✓9 Kurabiye kavanozuna tırmanış (sandalyeyi çek) · ★ Köpek mamasını yemek · ★ Musluğu açık bırakmak (taşma) · ★ Bulaşık makinesine oyuncak koymak
 
 **Banyo**
-- ★ Tuvalete oyuncak atıp sifon çekmek · ★ Tuvalet kâğıdını sonuna kadar açmak · ★ Diş macunuyla aynaya resim · ★ Küveti köpükle taşırmak · ★ Annenin makyajı · ★ Babanın tıraş köpüğü · ★ Saç kesmeye kalkmak (makas) · ★ Çamaşır makinesine kediyi... (kedi kaçar; asla incinmez)
+- ★ Tuvalete oyuncak atıp sifon çekmek · ★ Tuvalet kâğıdını sonuna kadar açmak · ★ Diş macunuyla aynaya resim · ★ Küveti köpükle taşırmak · ★ Annenin makyajı · ✓6 Babanın tıraş köpüğü · ★ Saç kesmeye kalkmak (makas) · ★ Çamaşır makinesine kediyi... (kedi kaçar; asla incinmez)
 
 **Çocuk odası**
 - ✓2 Kedinin kuyruğunu çekmek · ★ Yatakta zıplamak (minder koy) · ★ Duvara boya kalemiyle resim · ★ Oyuncakları pencereden atmak · ★ Dolabın çekmecelerini merdiven yapmak (dolabı duvara sabitle) · ★ Gece lambasını sökmek · ★ Kardeşin uyurken davul çalmak · ★ Çıkartmaları her yere yapıştırmak
 
 **Koridor / giriş**
-- ★ Annenin rujuyla duvara resim · ★ Ayakkabılara su doldurmak · ★ Anahtarları saklamak · ★ Merdivenden kaykay/kızak · ★ Kapıyı kilitleyip içeride kalmak
+- ✓4 Annenin rujuyla duvara resim · ★ Ayakkabılara su doldurmak · ★ Anahtarları saklamak · ★ Merdivenden kaykay/kızak · ★ Kapıyı kilitleyip içeride kalmak
 
 **Bahçe / balkon**
-- ★ Hortumla içeriyi sulamak · ★ Çiçekleri koparıp anneye buket · ★ Çamura dalmak (temiz çamaşırlar asılı) · ★ Kuş yemini kendine almak · ★ Salyangoz koleksiyonu cebinde
+- ★ Hortumla içeriyi sulamak · ★ Çiçekleri koparıp anneye buket · ✓7 Çamura dalmak (temiz çamaşırlar asılı) · ★ Kuş yemini kendine almak · ★ Salyangoz koleksiyonu cebinde
 
 **Evcil hayvanla**
-- ✓2 Kediyi yakalamak · ★ Köpeğe çikolata vermek · ★ Balığa ekmek yağdırmak (akvaryum bulanır) · ★ Kediye kostüm giydirmek · ★ Köpeğin tasmasını kendine takmak · ★ Kuşun kafesini açmak
+- ✓2 Kediyi yakalamak · ★ Köpeğe çikolata vermek · ✓8 Balığa yem yağdırmak (akvaryum bulanır) · ★ Kediye kostüm giydirmek · ★ Köpeğin tasmasını kendine takmak · ★ Kuşun kafesini açmak
 
 **Özel günler**
 - ★ Doğum günü pastasına parmak · ★ Bayram şekerlerini saklamak · ★ Yılbaşı ağacına tırmanmak · ★ Hediye paketlerini erken açmak · ★ Balonları patlatmak (köpek korkar)
@@ -140,4 +140,6 @@ Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri 
 - 2026-12-13 (kullanıcı): gizli çözümde başarı eşya konunca hemen gelmemeli; çocuk eşyayı görmeli, yanına gidip almalı, sevinci görülmeli. Kural: "çocuğun güdüsünü tatmin eden" her çözüm, çocuğun o şeyi gerçekten almasıyla/yapmasıyla biter (Gecis.alir). Sonuç anı oyuncuya gösterilir (çocuk kameraya döner).
 - 2026-12-13 (eşya alma mekaniği): çocuğun bir eşyayı alması tek ortak koddadır (`Cocuk.Al` + `CocukElleri`); her bölümde yeniden yazılmaz. Gövde hareketini elle (IK ile çömeltme/eğme) üretmek doğal durmadı → hazır Mixamo klipleri gövdeyi taşır, IK yalnız elleri eşyaya oturtur. Dersler: (1) klip, kavrama anı (ellerin en alçak olduğu kare) tam zamanında gelecek hızda çalınır; (2) kucaktaki eşya göğüs kemiğine değil çocuğun köküne bağlanır (eğik kemiğe bağlanırsa doğrulurken savrulur); (3) taşıma yeri ayakta duruş yüksekliğinden hesaplanır, eşyanın derinliği dik duruşuna göre ölçülür (yerde yatıyor olabilir); (4) çocuk dönünce el hedefleri çocuğun o anki bakışından hesaplanır; (5) bu modelde "el" kemiği bilektir: küçük eşya tutma soketine (`el`) bağlanıp avuca oturtulur. Yeni eşyada yalnız boyut belirler: büyükse kucak, küçükse tek el; elle tutulacak bir sapı varsa "Tutamak" alt nesnesi konur.
 - 2026-12-13 (kullanıcı testi): (1) modelde zaten olan minder/yastığın üstüne yenisini koyma: modelden ayır, onu taşınabilir yap (KayKit'te minder ayrı üçgen kümesidir; `SahneKurucu.Minder.cs`). Yaslanık minder dinamik başlarsa arkalığa gömülü olduğu için fizik onu iter → başta sabit (`yerindeSabit`). (2) Çekmece açılınca içindeki küçük eşya çekmecenin dibinde görünmez; havaya kalkıp mobilyanın üstünde süzülmeli. Yüksek kameradan "üstünde" yeterince yüksek değilse eşya mobilyanın üstüne konmuş gibi okunur → tepe + ~25 cm. (3) Kapak kameraya doğru açılırsa içeriyi örter → menteşe kameradan uzak kenarda. (4) Sürüklenen eşya yolda sandalye gibi bir mobilyaya takılıp oyuncunun gösterdiği yere varamıyordu ("hep arkasına gitti"); hedef parmak ışını boyunca nesnenin önünde, takılırsa önüne atlar. Takılmayı hızla değil gerçek ilerlemeyle ölç (çarpışma çözücüsü hızı sıfırlamaz).
+
+**Seviye 4–10 (2026-12-13, 5 ajanla tasarlandı):** ayrıntılı tasarımlar `Tasarim/Seviyeler/` altında. Yeni kalıplar: birleşince eşyanın kimliği değişir (baloncuk şişesi + çubuk → "baloncuk"; `BaloncukSisesi`), gözlem bulmacası (yem çizelgesinden bugünün rengini bul; `Akvaryum`), tek kaynak ikilemi (tek pil: fener mi saat mi; `DuvarSaati`), ortam olayı (fıskiye açılınca çocuk oynar; `BahceSuyu`), kaza süsü (duvara karalama; `Karalama`, köpük patlaması; `KopukPatlamasi`). Final (Seviye 10) kurabiye kavanozu yerine "uyku vakti firarı" oldu; kavanoz Seviye 9'da.
 

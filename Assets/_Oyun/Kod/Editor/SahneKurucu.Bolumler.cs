@@ -17,7 +17,7 @@ namespace Yaramaz.Editor
         static void YeniPrefablariKur()
         {
             PrizKur(); PrizKapagiKur(); KapakKutusuKur(); CatalKur(); AyiKur();
-            YastikEsyaKur(); MinderleriKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
+            MinderleriKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
             KesifPrefablariKur();
             foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
@@ -160,17 +160,6 @@ namespace Yaramaz.Editor
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = kutuMerkez; tut.radius = tutma;
             Govde(k, kutle);
             return k;
-        }
-
-        /// Kanepe yastığı (36 x 27 cm): fırlatılır, sektirilir, kırılmaz.
-        static void YastikEsyaKur()
-        {
-            var k = ModelliEsya("Yastik", "YastikEsya", 0.055f, new Vector3(0, 0.055f, 0), new Vector3(0.34f, 0.1f, 0.26f), FizikMalzemesi("Kumas", 0.05f, 0.9f), 0.3f, 0.2f);
-            if (k == null) return;
-            var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "yastik"; s.yaricap = 0.15f; s.boy = 0.11f; s.izBoyu = 0.36f; s.kaldirma = 0.06f;
-            s.parcaRengi = new Color(0.36f, 0.66f, 0.85f);
-            Buyut(k, 1.25f, 0.4f); // 45 x 34 cm (standart kanepe yastığı)
-            Kaydet(k, "Esya/Yastik");
         }
 
         /// Televizyon kumandası (17 cm): plastik, takırdar; kırılmaz.

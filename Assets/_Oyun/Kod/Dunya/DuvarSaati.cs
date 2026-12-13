@@ -1,0 +1,82 @@
+using PrimeTween;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Pilli duvar saati (Seviye 10, 2026-12-13; ters köşe "zamanı kullan"): pili bitmiş, durmuş. Pil, saatin pil yerine
+    /// (duvar yuvası) bırakılınca içine girer, saniye kolu döner. Pilliyken saate her dokunuş akrebi bir saat ileri alır
+    /// (yelkovan bir tur döner) ve "Dokunuldu saat → &lt;saat&gt;" yayınlanır (ör. "9"). Pilsizken dokunuş boş tıklar ("pilsiz").
+    /// Kollar yerel z ekseninde döner; saatin önü yerel -z. Update yok.
+    /// </summary>
+    public class DuvarSaati : Etkilesimli, IDokunulur
+    {
+        public Transform akrep, yelkovan, saniye;
+        [Tooltip("Pilin bırakıldığı yer (saatin çocuğu, duvar yuvası; yalnız pili kabul eder)")]
+        public Yuva pilYuva;
+        public string pil = "pil";
+        public bool pilli;
+        [Range(1, 12)] public int saat = 7;
+        [Tooltip("Bu saate gelince küçük bir çan (tık tık) çalar")]
+        public int calma = 9;
+
+        Tween saniyeTw; Sequence ayar; Vector3 olcek;
+
+        void Awake()
+        {
+            olcek = transform.localScale;
+            if (akrep != null) akrep.localRotation = Quaternion.Euler(0, 0, -saat * 30f);
+            if (yelkovan != null) yelkovan.localRotation = Quaternion.identity;
+        }
+
+        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; saniyeTw.Stop(); ayar.Stop(); }
+
+        void OlayGeldi(Olay o)
+        {
+            if (pilli || o.tur != OlayTuru.Konuldu || pilYuva == null || o.yer != pilYuva.kimlik || o.esya != pil) return;
+            pilli = true;
+            if (Etkilesimli.Bul(pil) is SurukleEsya p)
+            {
+                // pil saatin arkasına kayar ve kaybolur
+                p.kilitli = true;
+                var t = p.transform;
+                Sequence.Create()
+                    .Chain(Tween.Position(t, pilYuva.transform.position + transform.forward * 0.02f, 0.15f, Ease.InQuad))
+                    .Group(Tween.Scale(t, Vector3.zero, 0.18f, Ease.InBack))
+                    .ChainCallback(t, x => x.gameObject.SetActive(false));
+            }
+            Tween.PunchScale(transform, olcek * 0.08f, 0.3f, 6);
+            Ses.Cal3B(Ses.Tur.Kapak, transform.position, 0.7f, 1.5f, 8f);
+            Parcacik.Sac(transform.position, new Color(1f, 0.86f, 0.45f), 4, 0.15f);
+            if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
+        }
+
+        public void Dokun()
+        {
+            if (!pilli)
+            {
+                Tween.StopAll(transform); transform.localScale = olcek;
+                Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 6f), 0.3f, 12);
+                Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 0.7f, 8f);
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "pilsiz");
+                return;
+            }
+            saat = saat % 12 + 1;
+            ayar.Stop();
+            var hedef = Quaternion.Euler(0, 0, -saat * 30f);
+            ayar = Sequence.Create();
+            if (akrep != null) ayar.Group(Tween.LocalRotation(akrep, hedef, 0.35f, Ease.OutBack));
+            if (yelkovan != null) ayar.Group(Tween.Custom(this, 0f, 1f, 0.35f, (s, t) => s.yelkovan.localRotation = Quaternion.Euler(0, 0, -360f * t)));
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 1.1f, 8f);
+            if (saat == calma)
+            {
+                // çan: iki tık, saat hafifçe sallanır
+                Tween.Delay(this, 0.4f, s => Ses.Cal3B(Ses.Tur.Tik, s.transform.position, 0.9f, 1.6f, 10f));
+                Tween.Delay(this, 0.65f, s => Ses.Cal3B(Ses.Tur.Tik, s.transform.position, 0.9f, 1.6f, 10f));
+                Tween.PunchScale(transform, olcek * 0.1f, 0.5f, 5);
+            }
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, saat.ToString());
+        }
+    }
+}

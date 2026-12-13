@@ -22,6 +22,7 @@ namespace Yaramaz.Editor
             Klasor(PrefabKok); foreach (var t in new[] { "Oda", "Mobilya", "Esya", "Oyuncak", "Karakter" }) Klasor($"{PrefabKok}/{t}");
             Klasor(Kok + "/Resources/Bolumler");
             SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur(); YeniPrefablariKur();
+            Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
@@ -338,7 +339,16 @@ namespace Yaramaz.Editor
             Bolum03(b3); EditorUtility.SetDirty(b3);
             var liste = Varlik<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
             // sıra (2026-12-13): vazo → kedi (tek adım, ağır çekim) → priz (dokunma + kilitli kutu + zincir)
-            liste.bolumler = new[] { b1, b3, b2 };
+            BolumVerisi Yeni(string ad, System.Action<BolumVerisi> kur)
+            {
+                var b = Varlik<BolumVerisi>(Kok + "/Resources/Bolumler/" + ad + ".asset");
+                kur(b); EditorUtility.SetDirty(b); return b;
+            }
+            var b4 = Yeni("Bolum04", Seviye04); var b5 = Yeni("Bolum05", Seviye05); var b6 = Yeni("Bolum06", Seviye06);
+            var b7 = Yeni("Bolum07", Seviye07); var b8 = Yeni("Bolum08", Seviye08); var b9 = Yeni("Bolum09", Seviye09);
+            var b10 = Yeni("Bolum10", Seviye10);
+            // Bölüm 1: salon/çocuk odası/koridor/mutfak; Bölüm 2: banyo, bahçe, akvaryum, kurabiye, final
+            liste.bolumler = new[] { b1, b3, b2, b4, b5, b6, b7, b8, b9, b10 };
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 
