@@ -20,7 +20,7 @@ namespace Yaramaz
         [Tooltip("Eşyanın yarıçapı ve boyu (duvar önünde asılı kalırken)")]
         public float yaricap = 0.24f, boy = 0.8f;
         [Tooltip("Oda sınırı (iç duvar yüzeyleri, metre): x en az/en çok, z en az/en çok")]
-        public Vector4 odaSiniri = new(-3.5f, 3.5f, -3.5f, 3.5f);
+        public Vector4 odaSiniri = new(-2.5f, 2.5f, -2.5f, 2.5f);
         public LayerMask yuzeyKatmani = ~0;
         [Tooltip("İz gölgesinin boyu (metre)")]
         public float izBoyu = 0.8f;
@@ -263,7 +263,7 @@ namespace Yaramaz
             if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
             if (iz != null) iz.gameObject.SetActive(false);
             if (Saydamlastirici.Tutulan == transform) Saydamlastirici.Tutulan = null;
-            Parcacik.Sac(transform.position + Vector3.up * 0.2f, parcaRengi, 14);
+            Parcacik.Sac(transform.position + Vector3.up * boy * 0.4f, parcaRengi, 14);
             Ses.Cal(Ses.Tur.Kaza);
             gameObject.SetActive(false);
             var k = kirilinca; kirilinca = null;

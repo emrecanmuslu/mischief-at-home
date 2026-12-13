@@ -7,14 +7,19 @@ namespace Yaramaz
 {
     /// <summary>
     /// Yaramaz çocuk: niyetini düşünce balonuyla gösterir, hedefe yürür, uzanır, şaşırır, kıkırdar.
-    /// Kök yürür ve döner; "Beden" boşta sallanır (Canlilik). Yüzü yerel -z yönündedir.
+    /// Kök yürür ve döner. Gerçek modelde hareketler Animator durumlarıyla oynar (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin);
+    /// yer tutucu bedende Canlilik tweenleri kullanılır. Yüzü yerel -z yönündedir.
     /// Yol bulma: mobilyanın etrafından dolaşır (NavMesh yolu, köşe köşe tween). Gövdesi kinematik:
     /// eşyalar içinden geçemez; yürürken çarptığı küçük eşyayı tekmeler. Update yok; her hareket bir tween.
     /// </summary>
     public class Cocuk : MonoBehaviour
     {
         public Canlilik beden;
+        [Tooltip("Gerçek model: hareket durumları (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin)")]
+        public Animator animator;
         public Transform bas;
+        [Tooltip("Bu hızın üstünde koşar (metre/sn)")]
+        public float kosmaHizi = 1.6f;
         public Transform balon;
         public SpriteRenderer balonSimge;
         public GameObject unlem, soru;
@@ -49,6 +54,27 @@ namespace Yaramaz
         {
             hareket.Stop(); uzanma.Stop(); donus.Stop();
             if (beden != null) beden.Sifirla();
+            Oynat("Bosta");
+        }
+
+        static readonly int[] Durumlar = { Animator.StringToHash("Bosta"), Animator.StringToHash("Yuru"), Animator.StringToHash("Kos"), Animator.StringToHash("Uzan"), Animator.StringToHash("Zipla"), Animator.StringToHash("Kikir"), Animator.StringToHash("Saskin") };
+        static int Durum(string ad) => ad switch { "Bosta" => Durumlar[0], "Yuru" => Durumlar[1], "Kos" => Durumlar[2], "Uzan" => Durumlar[3], "Zipla" => Durumlar[4], "Kikir" => Durumlar[5], _ => Durumlar[6] };
+
+        /// Animator durumuna yumuşak geçiş (aynı durumdaysa baştan başlatmaz).
+        void Oynat(string ad, float gecis = 0.18f)
+        {
+            if (animator == null || !animator.isActiveAndEnabled) return;
+            int h = Durum(ad);
+            var su = animator.GetCurrentAnimatorStateInfo(0);
+            if (su.shortNameHash == h && !animator.IsInTransition(0)) return;
+            animator.CrossFadeInFixedTime(h, gecis, 0);
+        }
+
+        /// Sevinç/kaza zıplaması.
+        public void Zipla(float boy = 0.5f)
+        {
+            if (animator != null) { Oynat("Zipla", 0.1f); return; }
+            if (beden != null) beden.Zipla(boy);
         }
 
         // ---------------- balon ----------------
@@ -111,6 +137,8 @@ namespace Yaramaz
                        .Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
                 onceki = n;
             }
+            Oynat(uzunluk / sure > kosmaHizi ? "Kos" : "Yuru");
+            hareket.ChainCallback(this, c => c.Oynat("Bosta"));
             return hareket;
         }
 
@@ -145,6 +173,7 @@ namespace Yaramaz
         {
             uzanma.Stop();
             BakDon(nokta);
+            if (animator != null) { Oynat("Uzan", 0.25f); return; }
             beden.enabled = false;
             uzanma = Tween.LocalEulerAngles(beden.transform, Vector3.zero, new Vector3(-16f, 0, 0), 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
@@ -157,7 +186,7 @@ namespace Yaramaz
             if (balonSimge != null) balonSimge.gameObject.SetActive(false);
             if (soru != null) soru.SetActive(true);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8);
-            beden.Zipla(0.3f);
+            if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
             Ses.Cal(Ses.Tur.Tik);
         }
 
@@ -166,6 +195,7 @@ namespace Yaramaz
         {
             Dur();
             BalonGizle();
+            if (animator != null) { Oynat("Kikir", 0.15f); return; }
             beden.Zipla(0.4f);
             Tween.Delay(beden, 0.7f, b => b.Zipla(0.25f));
         }

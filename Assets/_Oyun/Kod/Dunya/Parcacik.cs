@@ -12,7 +12,7 @@ namespace Yaramaz
     {
         static readonly List<Kutu3B> havuz = new();
         static Transform kok;
-        static readonly Vector3[] Boylar = { new(0.13f, 0.07f, 0.1f), new(0.09f, 0.09f, 0.06f), new(0.07f, 0.04f, 0.09f) };
+        static readonly Vector3[] Boylar = { new(0.075f, 0.04f, 0.06f), new(0.055f, 0.055f, 0.035f), new(0.045f, 0.025f, 0.055f) }; // 0,35 m vazoya göre
 
         public static void Sac(Vector3 merkez, Color renk, int adet = 12, float guc = 1f)
         {

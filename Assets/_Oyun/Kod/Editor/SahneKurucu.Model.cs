@@ -1,0 +1,155 @@
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace Yaramaz.Editor
+{
+    /// <summary>
+    /// Gerçek modellerin hazırlığı: içe aktarma ayarları, malzemeler, hareket denetleyicisi.
+    /// Kaynaklar Assets/_Oyun/Modeller/&lt;Model&gt;/ altında; Blender betikleri Araclar/Blender/.
+    /// </summary>
+    public static partial class SahneKurucu
+    {
+        const string CocukKlasor = Kok + "/Modeller/Cocuk";
+        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin" };
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan";
+
+        /// Çocuk modelini (Cocuk.fbx) Animator ve malzemeleriyle verilen kökün altına koyar; yoksa null.
+        static Animator CocukModeli(Transform ust)
+        {
+            string fbx = CocukKlasor + "/Cocuk.fbx";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) return null;
+            CocukDokulari();
+            CocukModelAyari(fbx);
+            var denetleyici = CocukDenetleyici();
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            model.name = "Model";
+            model.transform.SetParent(ust, false);
+            model.transform.localRotation = Quaternion.Euler(0, 180, 0); // model +z'ye bakar, çocuğun yüzü -z
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                r.updateWhenOffscreen = false;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+            var an = model.GetComponent<Animator>();
+            an.runtimeAnimatorController = denetleyici;
+            an.applyRootMotion = false;
+            an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            return an;
+        }
+
+        static void CocukDokulari()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { CocukKlasor + "/Dokular" }))
+            {
+                string yol = AssetDatabase.GUIDToAssetPath(guid);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(yol);
+                bool normal = yol.Contains("NORMAL");
+                var tur = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                if (ti.textureType == tur && ti.maxTextureSize == 1024) continue;
+                ti.textureType = tur; ti.maxTextureSize = 1024; ti.mipmapEnabled = true;
+                ti.SaveAndReimport();
+            }
+        }
+
+        static Material CocukMalzeme(string ad)
+        {
+            string yol = $"{CocukKlasor}/Malzemeler/Cocuk_{ad}.mat";
+            Klasor(CocukKlasor + "/Malzemeler");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, yol); }
+            var doku = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CocukKlasor}/Dokular/Cocuk_{ad}_BASE_COLOR.png");
+            var nrm = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CocukKlasor}/Dokular/Cocuk_{ad}_NORMAL_MAP.png");
+            m.SetTexture("_BaseMap", doku); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", ad.StartsWith("RootNode") ? 0.3f : 0.15f);
+            if (nrm != null) { m.SetTexture("_BumpMap", nrm); m.EnableKeyword("_NORMALMAP"); }
+            m.SetFloat("_Cull", 2f);
+            switch (ad)
+            {
+                case "lambert7": m.SetColor("_BaseColor", new Color(0.21f, 0.12f, 0.08f)); break; // kirpik, kaş
+                case "lambert5": // göz parıltısı
+                    m.SetColor("_BaseColor", Color.white); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.white);
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; break;
+                case "lambert4": // saydam kornea: hafif parlaklık
+                    m.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.06f)); m.SetFloat("_Smoothness", 0.95f);
+                    m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                    m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); break;
+            }
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static void CocukModelAyari(string fbx)
+        {
+            var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
+            imp.animationType = ModelImporterAnimationType.Human;
+            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            imp.importAnimation = false; imp.importBlendShapes = false; imp.importCameras = false; imp.importLights = false;
+            imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            foreach (var ad in new[] { "lambert3", "lambert8", "lambert9", "lambert11", "lambert10", "lambert4", "lambert6", "lambert5", "RootNode1", "RootNode2", "lambert7", "lambert2" })
+                imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), ad), CocukMalzeme(ad));
+            imp.SaveAndReimport();
+            // otomatik eşleme "Roll" yardımcı kemiklerini seçiyor (tişört kolu ana kemiğe bağlı, oynamaz): ana kemiklere sabitle
+            var dogru = new System.Collections.Generic.Dictionary<string, string>
+            {
+                ["LeftUpperArm"] = "LeftArm", ["RightUpperArm"] = "RightArm",
+                ["LeftLowerArm"] = "LeftForeArm", ["RightLowerArm"] = "RightForeArm",
+                ["LeftUpperLeg"] = "LeftUpLeg", ["RightUpperLeg"] = "RightUpLeg",
+                ["LeftLowerLeg"] = "LeftLeg", ["RightLowerLeg"] = "RightLeg",
+                ["Spine"] = "Spine", ["Chest"] = "Spine2", ["UpperChest"] = "Spine3",
+            };
+            var hd = imp.humanDescription; var liste = hd.human; bool degisti = false;
+            for (int i = 0; i < liste.Length; i++)
+                if (dogru.TryGetValue(liste[i].humanName, out var kemik) && liste[i].boneName != kemik) { liste[i].boneName = kemik; degisti = true; }
+            if (degisti) { hd.human = liste; imp.humanDescription = hd; imp.SaveAndReimport(); }
+        }
+
+        /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
+        static AnimatorController CocukDenetleyici()
+        {
+            string yol = CocukKlasor + "/Cocuk.controller";
+            AssetDatabase.DeleteAsset(yol);
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(yol);
+            var sm = ac.layers[0].stateMachine;
+            AnimatorState bosta = null;
+            var tekSefer = new System.Collections.Generic.List<AnimatorState>();
+            int i = 0;
+            foreach (var d in CocukDurumlari)
+            {
+                string f = $"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx";
+                var imp = (ModelImporter)AssetImporter.GetAtPath(f);
+                if (imp == null) continue;
+                imp.animationType = ModelImporterAnimationType.Human;
+                imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                imp.materialImportMode = ModelImporterMaterialImportMode.None;
+                imp.importAnimation = true;
+                var kl = imp.defaultClipAnimations;
+                foreach (var c in kl)
+                {
+                    c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
+                    c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true;
+                    c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                }
+                imp.clipAnimations = kl;
+                imp.SaveAndReimport();
+                AnimationClip klip = null;
+                foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
+                var st = sm.AddState(d, new Vector3(300, 60 * i++, 0));
+                st.motion = klip;
+                if (d == "Yuru") st.speed = 1.15f;
+                if (d == "Bosta") { bosta = st; sm.defaultState = st; }
+                if (!Dongu(d)) tekSefer.Add(st);
+            }
+            foreach (var st in tekSefer)
+            {
+                var t = st.AddTransition(bosta);
+                t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
+            }
+            AssetDatabase.SaveAssets();
+            return ac;
+        }
+    }
+}

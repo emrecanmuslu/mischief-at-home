@@ -97,7 +97,7 @@ namespace Yaramaz.Editor
             var anaVeri = anaKam.GetUniversalAdditionalCameraData();
             anaVeri.renderPostProcessing = true; anaVeri.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
             var cm = new GameObject("CM_EvKamerasi").AddComponent<CinemachineCamera>();
-            cm.transform.position = new Vector3(-3.15f, 3.7f, -3.15f);
+            cm.transform.position = new Vector3(-2.3f, 2.5f, -2.3f); // tavan köşesi (oda 5x5, tavan 2,7)
             var lens = cm.Lens; lens.ModeOverride = LensSettings.OverrideModes.Perspective; lens.FieldOfView = 74f; lens.NearClipPlane = 0.05f; lens.FarClipPlane = 60f; cm.Lens = lens;
             cm.Priority = 20;
             var evKam = cm.gameObject.AddComponent<EvKamerasi>(); evKam.cm = cm;

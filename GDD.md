@@ -89,6 +89,25 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 ## 5. Karakterler
 
 - **Çocuk (ana karakter):** 4–5 yaşında, meraklı, yaramaz ama sevimli. Yüz ifadesi okunaklı: niyet, şaşkınlık, kıkırdama, mızmızlanma.
+  - **Model (kullanıcı seçimi 2026-12-13):** Sketchfab "Kid-character-fully-rigged" (Guilherme Navarro, CC-BY): karpuz desenli pijamalı, stilize çocuk. Blender'da sadeleştirildi (görünmeyen parçalar atıldı, gövde azaltıldı, ~38 bin üçgen), boy 1,05 m, Humanoid iskelet. Hareketler Mixamo: boşta, yürüme, koşma, uzanma, zıplama, gülme, şaşırma.
+  - **Açık konu — yaş ilerlemesi:** çocuğun yaşı bölümlerle ilerleyebilir (ör. ilk bölümlerde 1 yaş, sonra büyür; sahnelere göre değişir). Kullanıcı "sonra konuşuruz" dedi; şimdilik tek model (4–5 yaş).
+
+### Ölçek (kullanıcı kuralı 2026-12-13: önce oran-orantı)
+1 birim = 1 metre. Her nesne gerçek ölçüsüyle kurulur; yeni nesne eklenince bu tabloya yazılır.
+
+| Nesne | Ölçü | Not |
+|---|---|---|
+| Çocuk | boy 1,05 m | 4–5 yaş; kolları kaldırınca ~1,25 m'ye yetişir |
+| Salon | 5 × 5 m, tavan 2,7 m | kamera tavan köşesinde (2,5 m) |
+| Kapı | 0,9 × 2,0 m, kol 1,0 m | |
+| Pencere | 1,4 × 1,2 m, eşik 0,9 m | |
+| Halı | 2,4 × 1,7 m | |
+| Masa | 1,1 × 0,7 m, üst 0,72 m | çocuğun göğsü; uzanınca yetişir |
+| Kanepe | 2,06 × 0,8 m, oturak 0,42 m, arkalık 0,85 m | çocuk tırmanabilir |
+| Duvar rafı | 1,0 × 0,26 m, 1,45 m yükseklikte | çocuk yetişemez (güvenli yer) |
+| Vazo | 0,35 m (çiçekle ~0,48 m) | tutma alanı biraz geniş (parmak ıskalamasın) |
+| Oyuncak küp | 0,18 m | |
+
 - **Anne ve baba:** arka planda meşgul. Yalnız bazı bölümlerde görünür.
 - **Evcil hayvan (kedi ya da köpek):** hem yaramazlığın kurbanı hem çözümün parçası olabilir.
 - İsimler daha sonra belirlenecek. GDD'deki "oyuncu ismi değiştirebilir" fikri sonraya bırakıldı.

@@ -50,4 +50,5 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 - Seçenekler kullanıcıya sunulur, seçimi kullanıcı yapar.
 - Tarz: stilize sevimli aile, sade low-poly oda ve eşyalar, pastel ortam, etkileşimli eşyalar canlı renkte.
 - Arayüzde hiçbir yazı panel dışına taşmaz.
+- **Önce oran-orantı** (kullanıcı kuralı 2026-12-13): odaya eklenen her nesnenin ölçüsü önce gerçek dünyaya göre hesaplanır (1 birim = 1 metre, çocuk 1,05 m), sonra model o ölçüye getirilir. Ölçü tablosu GDD'de "Ölçek" başlığında; yeni nesne eklenince tabloya da yazılır. Oynanış için büyütme gerekiyorsa (küçük eşya ekranda okunmuyor vb.) bu ayrıca düşünülüp tabloya not edilir.
 - **Modeller yeniden kullanılır** (kullanıcı kuralı 2026-12-13): projeye giren her model (eşya, mobilya, karakter, oda parçası) bir kez hazırlanır ve **prefab** olarak ortak kütüphanede durur (`Assets/_Oyun/Prefablar/<Tür>/`). Bölümler ve sahneler bu prefabları yerleştirir; aynı modelin kopyası, sahneye özel düzenlenmiş eşi ya da bölüm başına ayrı hazırlığı yapılmaz. Bölüme özgü fark (renk, konum, davranış) bölüm verisinde ya da bileşen ayarında tutulur.

@@ -185,7 +185,7 @@ namespace Yaramaz
             cocuk.Yuru(nokta, sure).ChainCallback(() =>
             {
                 cocuk.BalonGizle();
-                cocuk.beden.Zipla(0.5f);
+                cocuk.Zipla(0.5f);
                 Tween.Delay(this, 0.3f, t =>
                 {
                     if (kirilan != null && kirilan.gameObject.activeInHierarchy)
