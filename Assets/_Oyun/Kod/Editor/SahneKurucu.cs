@@ -108,7 +108,7 @@ namespace Yaramaz.Editor
             var vin = profil.Add<Vignette>(); vin.intensity.Override(0.32f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
             var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.22f); gr.response.Override(0.6f);
             AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
-            AssetDatabase.CreateAsset(profil, Kok + "/Sahneler/KameraEfekti.asset");
+            ProfilKaydet(profil, Kok + "/Sahneler/KameraEfekti.asset");
             hacim.sharedProfile = profil;
 
             // ---- Arayüz tuvali
@@ -145,7 +145,7 @@ namespace Yaramaz.Editor
             Yazi(ayarlar.transform, "Ad", "ana.ayarlar", "Ayarlar", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
 
             // ===== BÖLÜM İÇİ =====
-            var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 100, UstSol, new Vector2(36 + 50, -80));
+            var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 130, UstSol, new Vector2(36 + 65, -80));
             var bolumR = Kece(bolumEkrani, "BolumRozet", ay.kahve, new Vector2(300, 100), UstOrta, new Vector2(0, -80), 50);
             var bolumYazi = Yazi(bolumR, "Yazi", null, "Seviye 1", 52, beyaz, true, Vector2.zero, new Vector2(260, 80));
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
@@ -156,16 +156,11 @@ namespace Yaramaz.Editor
             var zk = zoomR.GetComponent<Kece>(); zk.dikis = false; zk.Kur();
             var zoomYazi = Yazi(zoomR, "Yazi", null, "1.0x", 36, beyaz, true, Vector2.zero, new Vector2(116, 50));
             var zoomD = DugmeYap(zoomR, false);
-            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(640, 110), UstOrta, new Vector2(0, -318), 40);
+            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(660, 130), UstOrta, new Vector2(0, -328), 45);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
-            var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 50, ay.yaziKahve, true, new Vector2(30, 0), new Vector2(500, 80));
-            var tepsi = Kece(bolumEkrani, "Tepsi", ay.tepsi, new Vector2(760, 190), AltSol, new Vector2(42 + 380, 150), 60);
-            for (int i = 0; i < 3; i++)
-            {
-                var yuva = Kece(tepsi, "Yuva" + i, new Color(0.38f, 0.25f, 0.15f, 0.22f), new Vector2(222, 150), Orta, new Vector2(-236 + i * 236, 0), 40);
-                var k = yuva.GetComponent<Kece>(); k.dikis = false; k.golge = false; k.Kur();
-            }
+            var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(34, 0), new Vector2(520, 110));
+            gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 30; gorevYazi.lineSpacing = -18;
             var ipucu = YuvarlakDugme(bolumEkrani, "IpucuDugmesi", ay.hardal, "ampul", 186, AltSag, new Vector2(-42 - 93, 150));
             var rozet = Kece(ipucu.transform, "Rozet", beyaz, new Vector2(74, 74), Orta, new Vector2(64, 64), 37);
             var rk = rozet.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 5; rk.Kur();
@@ -189,7 +184,8 @@ namespace Yaramaz.Editor
                 Simge(y, "Yuz", "yildiz", b * 0.9f, new Vector2(0, 4), ay.yildizSari);
                 yildizlar[i] = y;
             }
-            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 58, ay.yaziKahve, true, new Vector2(0, 108), new Vector2(700, 76));
+            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 54, ay.yaziKahve, true, new Vector2(0, 112), new Vector2(720, 96));
+            bitisYazi.textWrappingMode = TextWrappingModes.Normal; bitisYazi.fontSizeMin = 34; bitisYazi.lineSpacing = -18;
             // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
             var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 42), new Vector2(700, 54));
             var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);
@@ -237,6 +233,8 @@ namespace Yaramaz.Editor
             akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;
             akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv;
             akis.menuArkaPlan = menuArka; akis.harita = harita; akis.dunyaKamera = anaKam;
+            akis.kameraFiltresi.kameraEfekti = hacim;
+            PanellerKur(tuval.transform, akis);
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
 
 
@@ -255,9 +253,17 @@ namespace Yaramaz.Editor
             var vi = p.Add<Vignette>(); vi.intensity.Override(0.5f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.18f, 0.08f, 0.04f));
             var cr = p.Add<ChromaticAberration>(); cr.intensity.Override(0.35f);
             AssetDatabase.DeleteAsset(Kok + "/Sahneler/AgirCekimEfekti.asset");
-            AssetDatabase.CreateAsset(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
+            ProfilKaydet(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
             v.sharedProfile = p;
             return v;
+        }
+
+        /// Hacim profili ve bileşenleri tek dosyada kaydedilir (bileşenler alt varlık olmazsa yeniden açılışta/derlemede kaybolur).
+        static void ProfilKaydet(VolumeProfile p, string yol)
+        {
+            AssetDatabase.CreateAsset(p, yol);
+            foreach (var b in p.components) { b.name = b.GetType().Name; AssetDatabase.AddObjectToAsset(b, p); }
+            EditorUtility.SetDirty(p); AssetDatabase.SaveAssets();
         }
 
         static Material SaydamEs(string ad, Material asil)

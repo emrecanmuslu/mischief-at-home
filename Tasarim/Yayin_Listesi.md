@@ -1,0 +1,26 @@
+# Yayın listesi (mağaza incelemesi 2026-12-13)
+
+## Yapıldı
+- Paket kimliği `com.mekansuzgames.mischiefathome` (Android, iOS, PC); şirket **Mekansuz Games**; ad **Mischief at Home**.
+- Yalnız dikey ekran; Unity açılış ekranı kapalı, yerine MEKANSUZ GAMES logo videosu.
+- iOS build numarası 1; Android Minify (Release) açık; Unity Engine Diagnostics kapalı (veri toplanmıyor).
+- Ayarlar, Mola, Emeği Geçenler (CC-BY atıfları oyunda), Gizlilik bağlantısı, ilerlemeyi sıfırlama, Android geri tuşu, arka planda mola.
+- Hacim profilleri alt varlık olarak kaydediliyor (derlenmiş oyunda ağır çekim ve kamera efekti görünür).
+- Hata düzeltmeleri: saydamlaştırıcı yeniden kurulumda bozulmuyor, temizlikte köpük patlamıyor, yol haritası verisi birikmiyor, çift başlatma yok.
+- Yıldız kaydı seviye kimliğine bağlı (seviye sırası değişince kaymaz).
+
+## Kullanıcıda bekleyen
+- **Gizlilik sayfası:** GitHub Pages; metin hazırlanacak, yayına alma onayı kullanıcıda. Oyundaki adres: `Ayarlar.GizlilikAdresi`.
+- **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
+- **Play hesabı:** kişisel yeni hesapsa üretimden önce 12 test kullanıcısıyla 14 gün kapalı test.
+- **iOS:** Mac + Xcode, Apple Developer üyeliği; şifreleme beyanı `ITSAppUsesNonExemptEncryption=false`.
+- **Yaş/hedef kitle:** 13+ (GDD); mağaza metni çocuklara seslenmesin.
+
+## Sırada (Claude)
+- Uygulama ikonu (1024 kaynak, Android uyarlanabilir, iOS).
+- Dil tablosu: Türkçe + İngilizce (kullanıcı kararı), cihaz diline göre seçim; Ayarlar'a Dil satırı.
+- Hedef API (Android 35/36) kurulu SDK'ya göre sabitlenmeli.
+- Mağaza materyali: ekran görüntüleri, öne çıkan görsel, kısa/uzun açıklama (TR+EN).
+- Oynanış düzeltmeleri (seviye denetimi): ipucu adım listesi, dünya durumu hafızası, erken doğru eşya = şaşkınlık, S6 taburesi, S9 vana/tabure kırılmaları, dokunma kazaları da beklesin.
+- Performans: Kutu3B renkleri vertex color + statik birleştirme (SRP Batcher), ExecuteAlways Update'leri yalnız editörde, sürükleme çarpışma kipi, URP mobil gölge mesafesi 12 m ve HDR kapalı.
+- Dünya 1'in 40 seviyesi (`Tasarim/Dunya1_Plani.md`).

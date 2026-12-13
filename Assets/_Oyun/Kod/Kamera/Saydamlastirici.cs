@@ -34,12 +34,13 @@ namespace Yaramaz
             silinecek.Clear();
             foreach (var d in durumlar.Values)
             {
+                if (d.r == null) { silinecek.Add(d.r); continue; } // seviye yeniden kuruldu: nesne yok edildi
                 float hedefA = d.istenen ? saydamlik : 1f;
                 d.a = Mathf.MoveTowards(d.a, hedefA, dt * 4f);
                 Uygula(d);
                 if (!d.istenen && d.a >= 1f) silinecek.Add(d.r);
             }
-            foreach (var r in silinecek) { var d = durumlar[r]; d.r.sharedMaterial = d.asil; Boya(d.r, d.renk); durumlar.Remove(r); }
+            foreach (var r in silinecek) { var d = durumlar[r]; if (d.r == null) { durumlar.Remove(r); continue; } d.r.sharedMaterial = d.asil; Boya(d.r, d.renk); durumlar.Remove(r); }
         }
 
         void Tara()

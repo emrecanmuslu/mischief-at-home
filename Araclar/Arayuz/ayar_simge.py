@@ -1,0 +1,51 @@
+"""Ayarlar/duraklatma simgeleri: ses (hoparlör + dalgalar), sessiz (hoparlör + çarpı), oynat (devam üçgeni), kalkan (gizlilik), kalp-el yok.
+Beyaz siluet, 256 px. Kullanım: python -I ayar_simge.py <Arayuz/Doku klasoru>"""
+import sys, os
+import numpy as np
+from PIL import Image, ImageDraw
+kok = sys.argv[1]; N, S = 256, 4
+
+def kaydet(im, ad):
+    a = np.asarray(im.resize((N, N), Image.LANCZOS)) / 255.0
+    Image.fromarray((np.dstack([np.ones((N, N, 3)), a]) * 255).astype(np.uint8), "RGBA").save(os.path.join(kok, "Simgeler", ad + ".png"))
+
+def yeni():
+    im = Image.new("L", (N * S, N * S), 0); return im, ImageDraw.Draw(im)
+
+def p(*xy): return [(x * S, y * S) for x, y in xy]
+
+def hoparlor(d):
+    d.rounded_rectangle([28 * S, 96 * S, 84 * S, 160 * S], radius=10 * S, fill=255)
+    d.polygon(p((70, 100), (132, 48), (132, 208), (70, 156)), fill=255)
+
+im, d = yeni(); hoparlor(d)
+for r in (40, 72):
+    d.arc([(140 - r) * S, (128 - r) * S, (140 + r) * S, (128 + r) * S], -48, 48, fill=255, width=17 * S)
+kaydet(im, "ses")
+
+im, d = yeni(); hoparlor(d)
+d.line(p((158, 96), (222, 160)), fill=255, width=20 * S); d.line(p((222, 96), (158, 160)), fill=255, width=20 * S)
+for x, y in ((158, 96), (222, 160), (222, 96), (158, 160)): d.ellipse([(x - 10) * S, (y - 10) * S, (x + 10) * S, (y + 10) * S], fill=255)
+kaydet(im, "sessiz")
+
+im, d = yeni()
+d.rounded_rectangle([60 * S, 40 * S, 196 * S, 216 * S], radius=8 * S, fill=0)
+d.polygon(p((78, 40), (206, 128), (78, 216)), fill=255)
+kaydet(im, "oynat")
+
+im, d = yeni()  # kalkan (gizlilik)
+d.polygon(p((128, 24), (214, 56), (206, 140), (128, 232), (50, 140), (42, 56)), fill=255)
+d.line(p((92, 128), (120, 158), (170, 98)), fill=0, width=18 * S, joint="curve")
+kaydet(im, "kalkan")
+
+im, d = yeni()  # bilgi (emeği geçenler): daire içinde i
+d.ellipse([20 * S, 20 * S, 236 * S, 236 * S], fill=255)
+d.ellipse([112 * S, 56 * S, 144 * S, 88 * S], fill=0)
+d.rounded_rectangle([112 * S, 106 * S, 144 * S, 200 * S], radius=12 * S, fill=0)
+kaydet(im, "bilgi")
+
+im, d = yeni()  # kapat (çarpı)
+for a, b in (((64, 64), (192, 192)), ((192, 64), (64, 192))):
+    d.line(p(a, b), fill=255, width=34 * S)
+for x, y in ((64, 64), (192, 192), (192, 64), (64, 192)): d.ellipse([(x - 17) * S, (y - 17) * S, (x + 17) * S, (y + 17) * S], fill=255)
+kaydet(im, "kapat")

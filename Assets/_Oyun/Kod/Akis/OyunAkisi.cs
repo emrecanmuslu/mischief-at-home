@@ -1,6 +1,7 @@
 using PrimeTween;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Yaramaz
@@ -66,7 +67,34 @@ namespace Yaramaz
         public TMP_Text kazaYazisi;
         public KeceDugme kazaTekrarDugmesi, kazaEvDugmesi;
 
-        const int EnCokCan = 5;
+        [Header("Duraklatma (2026-12-13)")]
+        public RectTransform duraklatEkrani;
+        public Image duraklatKarartma;
+        public RectTransform duraklatPaneli;
+        public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi;
+        public Image durSesSimge;
+
+        [Header("Ayarlar")]
+        public RectTransform ayarlarEkrani;
+        public Image ayarlarKarartma;
+        public RectTransform ayarlarPaneli;
+        public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi, ayarSifirlaDugmesi;
+        public TMP_Text ayarSesYazi, ayarEfektYazi, ayarSifirlaYazi, surumYazisi;
+        public Image ayarSesSimge;
+
+        [Header("Emeği geçenler")]
+        public RectTransform emekEkrani;
+        public Image emekKarartma;
+        public RectTransform emekPaneli;
+        public KeceDugme emekKapatDugmesi;
+        public TMP_Text emekYazi;
+
+        [Header("Bildirim")]
+        public RectTransform bildirim;
+        public TMP_Text bildirimYazi;
+
+        const int EnCokCan = 5, IlkIpucu = 3, EnCokIpucu = 9;
+        bool duraklatildi, ipucuOdendi; float sifirlaOnay = -1f, cikisOnay = -1f; Tween bildirimTw;
         int bolumNo, acik, yildiz, ipucu = 3, can = EnCokCan;
         static readonly Color KararmaRengi = new(0.16f, 0.10f, 0.07f, 0f);
 
@@ -80,7 +108,15 @@ namespace Yaramaz
         }
 
         // ---------------- yerel kayıt (bölüm, en iyi yıldızlar) ----------------
-        const string KayitBolum = "kayit.bolum", KayitYildiz = "kayit.yildiz.", KayitAcik = "kayit.acik";
+        const string KayitBolum = "kayit.bolum", KayitYildiz = "kayit.yildiz.", KayitAcik = "kayit.acik", KayitIpucu = "kayit.ipucu";
+
+        /// Yıldız anahtarı seviyenin kimliğine (veri adı) bağlı: seviyeler yeniden sıralanınca yıldızlar kaymaz.
+        static string YildizAnahtar(int i)
+        {
+            var l = BolumListesi.Ornek;
+            return l != null && i >= 0 && i < l.bolumler.Length && l.bolumler[i] != null ? KayitYildiz + l.bolumler[i].name : KayitYildiz + i;
+        }
+        static int YildizOku(int i) => Mathf.Clamp(PlayerPrefs.GetInt(YildizAnahtar(i), 0), 0, 3);
 
         void KayitYukle()
         {
@@ -88,6 +124,7 @@ namespace Yaramaz
             bolumNo = Mathf.Clamp(PlayerPrefs.GetInt(KayitBolum, 0), 0, Mathf.Max(0, n - 1));
             // açılan en son seviye: eski kayıtta yoksa son oynanan seviyeden
             acik = Mathf.Clamp(Mathf.Max(PlayerPrefs.GetInt(KayitAcik, 0), bolumNo), 0, Mathf.Max(0, n - 1));
+            ipucu = Mathf.Clamp(PlayerPrefs.GetInt(KayitIpucu, IlkIpucu), 0, EnCokIpucu);
             YildizTopla();
         }
 
@@ -95,15 +132,15 @@ namespace Yaramaz
         {
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;
             yildiz = 0;
-            for (int i = 0; i < n; i++) yildiz += PlayerPrefs.GetInt(KayitYildiz + i, 0);
+            for (int i = 0; i < n; i++) yildiz += YildizOku(i);
         }
 
         /// Bölüm bitti: en iyi yıldızı sakla; toplamda yalnız iyileşme sayılır. Kazanılan yeni yıldız sayısını döndürür.
         int KayitYildizYaz(int no, int kazanilan)
         {
-            int eski = PlayerPrefs.GetInt(KayitYildiz + no, 0);
+            int eski = YildizOku(no);
             if (kazanilan <= eski) return 0;
-            PlayerPrefs.SetInt(KayitYildiz + no, kazanilan); PlayerPrefs.Save();
+            PlayerPrefs.SetInt(YildizAnahtar(no), kazanilan); PlayerPrefs.Save();
             return kazanilan - eski;
         }
 
@@ -118,6 +155,15 @@ namespace Yaramaz
             acik = yeni; PlayerPrefs.SetInt(KayitAcik, acik); PlayerPrefs.Save();
         }
 
+        void IpucuKaydet() { PlayerPrefs.SetInt(KayitIpucu, ipucu); PlayerPrefs.Save(); }
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;           // Android varsayılanı 30: sürükleme akıcı olsun
+            Screen.sleepTimeout = SleepTimeout.NeverSleep; // düşünürken ekran kararmasın
+            Ayarlar.Yukle();
+        }
+
         void Start()
         {
             KayitYukle();
@@ -128,19 +174,20 @@ namespace Yaramaz
                 harita.Secildi += SeviyeSec;
                 harita.geriDugmesi.tiklandi.AddListener(() => { Gotur(harita.transform as RectTransform, () => harita.gameObject.SetActive(false)); AnaEkranaDon(); });
             }
-            ayarlarDugmesi.tiklandi.AddListener(() => Salla(ayarlarDugmesi.transform));
+            ayarlarDugmesi.tiklandi.AddListener(AyarlariAc);
+            PanolariBagla();
             if (evKamerasi != null)
             {
                 evKamerasi.ZoomDegisti += ZoomGoster; ZoomGoster(evKamerasi.Zoom);
                 if (zoomDugmesi != null) zoomDugmesi.tiklandi.AddListener(() => evKamerasi.ZoomAyarla(1f));
             }
-            durdurDugmesi.tiklandi.AddListener(() => { yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
+            durdurDugmesi.tiklandi.AddListener(Duraklat);
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
             devamDugmesi.tiklandi.AddListener(Devam);
-            evDugmesi.tiklandi.AddListener(() => { BitisiKapat(); HaritayaDon(); });
-            tekrarDugmesi.tiklandi.AddListener(() => { BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
-            kazaTekrarDugmesi.tiklandi.AddListener(() => { KazaKapat(); YenidenDene(); });
-            kazaEvDugmesi.tiklandi.AddListener(() => { KazaKapat(); BolumuKapat(); HaritayaDon(); });
+            evDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); HaritayaDon(); });
+            tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
+            kazaTekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); YenidenDene(); });
+            kazaEvDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); });
             yonetici.Basarildi += BolumBitti;
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
@@ -149,6 +196,9 @@ namespace Yaramaz
             bitisEkrani.gameObject.SetActive(false);
             kazaEkrani.gameObject.SetActive(false);
             if (harita != null) harita.gameObject.SetActive(false);
+            // can sistemi kapalıyken can göstergeleri görünmez
+            if (kalpler.Length > 0 && kalpler[0] != null) kalpler[0].transform.parent.gameObject.SetActive(canSistemi);
+            if (canSayisi != null) canSayisi.transform.parent.gameObject.SetActive(canSistemi);
             StudyoAcilisi.Oynat(() => AnaEkranaDon(ilk: true)); // MEKANSUZ logo videosu, sonra ana menü
         }
 
@@ -157,6 +207,8 @@ namespace Yaramaz
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
+            Ayarlar.Degisti -= AyarYazilari;
+            Time.timeScale = 1f;
         }
 
         // ---------------- Ana ekran ----------------
@@ -184,12 +236,22 @@ namespace Yaramaz
             KalpleriGoster();
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
+            KilidiAc(0.4f);
         }
+
+        /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.
+        static bool Mesgul()
+        {
+            if (Dokunma.Kilitli) return true;
+            Dokunma.Kilitli = true; return false;
+        }
+        void KilidiAc(float sonra) => Tween.Delay(this, sonra, () => Dokunma.Kilitli = false, useUnscaledTime: true);
 
         // ---------------- Dünya haritası ----------------
         void HaritayaGec()
         {
-            if (harita == null) { SeviyeSec(acik); return; }
+            if (Mesgul()) return;
+            if (harita == null) { Dokunma.Kilitli = false; SeviyeSec(acik); return; }
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
             Tween.Delay(this, 0.2f, t => t.HaritaAc());
         }
@@ -208,13 +270,15 @@ namespace Yaramaz
             MenuGoster(true);
             YildizTopla();
             harita.gameObject.SetActive(true);
-            harita.Goster(acik, i => PlayerPrefs.GetInt(KayitYildiz + i, 0));
+            harita.Goster(acik, YildizOku);
             Getir((RectTransform)harita.transform, 0f);
+            KilidiAc(0.4f);
         }
 
         void SeviyeSec(int no)
         {
             var l = BolumListesi.Ornek; if (l == null || l.bolumler.Length == 0) return;
+            if (Mesgul()) return;
             bolumNo = Mathf.Clamp(no, 0, Mathf.Min(acik, l.bolumler.Length - 1));
             KayitBolumYaz();
             if (harita != null && harita.gameObject.activeSelf) Gotur((RectTransform)harita.transform, () => harita.gameObject.SetActive(false));
@@ -246,6 +310,7 @@ namespace Yaramaz
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (yeniDeneme) yonetici.kazaSayisi = 0;
+            ipucuOdendi = false;
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
             if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
@@ -266,6 +331,7 @@ namespace Yaramaz
             Dokunma.Kilitli = true;
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.35f);
             yonetici.Kur(Veri);
+            ipucuOdendi = false;
             Tween.Delay(this, 0.45f, t => { t.yonetici.Baslat(); Dokunma.Kilitli = false; });
         }
 
@@ -274,10 +340,18 @@ namespace Yaramaz
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
         }
 
+        /// Bir ipucu o denemenin bütün kademelerini açar (ilk dokunuşta 1 ipucu düşer, sonraki kademeler bedava).
         void IpucuVer()
         {
-            if (ipucu <= 0 || !yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); return; }
-            ipucu--; ipucuSayisi.text = ipucu.ToString();
+            if (!ipucuOdendi && ipucu <= 0)
+            {
+                Salla(ipucuDugmesi.transform);
+                Bildir(Dil.T("ipucu.bitti", "İpucun kalmadı! İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir."));
+                return;
+            }
+            if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); return; }
+            if (!ipucuOdendi) { ipucuOdendi = true; ipucu--; IpucuKaydet(); }
+            ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
             Ses.Cal(Ses.Tur.Tik);
         }
@@ -370,7 +444,9 @@ namespace Yaramaz
             sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
+            if (!yonetici.IpucuKullanildi && ipucu < EnCokIpucu) { ipucu++; IpucuKaydet(); } // ipucusuz bitirmenin ödülü
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
+            odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
             sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
             sira.InsertCallback(0.5f, () => konfeti.Patlat());
             sira.ChainCallback(() => Dokunma.Kilitli = false);
@@ -384,6 +460,7 @@ namespace Yaramaz
 
         void Devam()
         {
+            if (Mesgul()) return;
             BitisiKapat();
             var l = BolumListesi.Ornek;
             bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
@@ -394,6 +471,197 @@ namespace Yaramaz
             yonetici.Kur(Veri);
             BolumeGec(true);
         }
+
+        // ---------------- Panolar: duraklatma, ayarlar, emeği geçenler (2026-12-13) ----------------
+        void PanolariBagla()
+        {
+            if (duraklatEkrani != null)
+            {
+                devamEtDugmesi.tiklandi.AddListener(DevamEt);
+                bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Kur(Veri); BolumeGec(true); });
+                haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
+                durSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
+            }
+            if (ayarlarEkrani != null)
+            {
+                ayarKapatDugmesi.tiklandi.AddListener(AyarlariKapat);
+                ayarSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
+                ayarEfektDugmesi.tiklandi.AddListener(() => Ayarlar.EfektAyarla(!Ayarlar.EfektAzalt));
+                ayarEmekDugmesi.tiklandi.AddListener(EmekAc);
+                ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
+                ayarGizlilikDugmesi.tiklandi.AddListener(() => Application.OpenURL(Ayarlar.GizlilikAdresi));
+                ayarSifirlaDugmesi.tiklandi.AddListener(Sifirla);
+                if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
+            }
+            if (emekEkrani != null) emekKapatDugmesi.tiklandi.AddListener(EmekKapat);
+            Ayarlar.Degisti += AyarYazilari; AyarYazilari();
+        }
+
+        void AyarYazilari()
+        {
+            Sprite acik = SimgeBul(true), kapali = SimgeBul(false);
+            if (ayarSesYazi != null) ayarSesYazi.text = Ayarlar.Ses ? Dil.T("ayarlar.sesAcik", "Ses: Açık") : Dil.T("ayarlar.sesKapali", "Ses: Kapalı");
+            if (ayarSesSimge != null && acik != null) ayarSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
+            if (durSesSimge != null && acik != null) durSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
+            if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
+        }
+
+        Sprite sesAcikS, sesKapaliS;
+        /// Ses simgeleri: düğmeye kurulumda "ses" konur; ilk çağrıda o ve "sessiz" simgesi saklanır.
+        Sprite SimgeBul(bool acik)
+        {
+            if (sesAcikS == null && ayarSesSimge != null) sesAcikS = ayarSesSimge.sprite;
+            if (sesKapaliS == null) sesKapaliS = sessizSimge;
+            return acik ? sesAcikS : sesKapaliS;
+        }
+        [Tooltip("Ses kapalıyken düğmelerde görünen simge")]
+        public Sprite sessizSimge;
+
+        void PanoAc(RectTransform ekran, Image kar, RectTransform panel)
+        {
+            ekran.gameObject.SetActive(true);
+            ekran.SetAsLastSibling();
+            Tween.StopAll(kar); Tween.StopAll(panel);
+            kar.color = KararmaRengi;
+            Tween.Custom(kar, 0f, 0.55f, 0.25f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
+            panel.localScale = Vector3.zero;
+            Tween.Scale(panel, Vector3.one, 0.4f, Ease.OutBack, useUnscaledTime: true);
+        }
+
+        void PanoKapat(RectTransform ekran, Image kar, RectTransform panel)
+        {
+            if (!ekran.gameObject.activeSelf) return;
+            Tween.StopAll(kar); Tween.StopAll(panel);
+            Tween.Custom(kar, kar.color.a, 0f, 0.2f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
+            Tween.Scale(panel, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(ekran, e => e.gameObject.SetActive(false));
+        }
+
+        bool Acik(RectTransform r) => r != null && r.gameObject.activeSelf;
+
+        /// Bölüm içinde mola: oyun zamanı durur (ağır çekim sayacı, çocuk, fizik), dokunma kapanır, mola panosu açılır.
+        void Duraklat()
+        {
+            if (duraklatildi || duraklatEkrani == null || !bolumEkrani.gameObject.activeSelf || Acik(kazaEkrani) || Acik(bitisEkrani)) return;
+            duraklatildi = true;
+            Time.timeScale = 0f;
+            if (evKamerasi != null) evKamerasi.kontrol = false;
+            PanoAc(duraklatEkrani, duraklatKarartma, duraklatPaneli);
+        }
+
+        void DevamEt()
+        {
+            if (!duraklatildi) return;
+            PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli);
+            ZamanAc();
+            if (evKamerasi != null) evKamerasi.kontrol = true;
+        }
+
+        void ZamanAc() { duraklatildi = false; Time.timeScale = 1f; }
+
+        void AyarlariAc()
+        {
+            if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
+            sifirlaOnay = -1f; SifirlaYazisi();
+            PanoAc(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
+        }
+
+        void AyarlariKapat() => PanoKapat(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
+
+        void EmekAc()
+        {
+            if (emekEkrani == null) return;
+            if (emekYazi != null)
+            {
+                emekYazi.text = EmekMetni();
+                Canvas.ForceUpdateCanvases();
+                var sr = emekYazi.GetComponentInParent<ScrollRect>(); if (sr != null) sr.verticalNormalizedPosition = 1f; // en baştan
+            }
+            PanoAc(emekEkrani, emekKarartma, emekPaneli);
+        }
+
+        void EmekKapat() => PanoKapat(emekEkrani, emekKarartma, emekPaneli);
+
+        void SifirlaYazisi()
+        {
+            if (ayarSifirlaYazi != null)
+                ayarSifirlaYazi.text = sifirlaOnay > 0f ? Dil.T("ayarlar.sifirlaOnay", "Emin misin? Tekrar dokun") : Dil.T("ayarlar.sifirla", "İlerlemeyi sıfırla");
+        }
+
+        /// İlerlemeyi sıfırla: ilk dokunuş onay ister (3 sn), ikincisi seviyeleri, yıldızları ve ipuçlarını siler (ayarlar kalır).
+        void Sifirla()
+        {
+            if (sifirlaOnay < 0f || Time.unscaledTime - sifirlaOnay > 3f)
+            {
+                sifirlaOnay = Time.unscaledTime; SifirlaYazisi(); Salla(ayarSifirlaDugmesi.transform);
+                return;
+            }
+            var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 0;
+            for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(YildizAnahtar(i));
+            PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik); PlayerPrefs.DeleteKey(KayitIpucu);
+            PlayerPrefs.Save();
+            KayitYukle();
+            sifirlaOnay = -1f; SifirlaYazisi();
+            oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
+            yildizSayisi.text = yildiz.ToString();
+            Bildir(Dil.T("ayarlar.sifirlandi", "İlerleme sıfırlandı."));
+        }
+
+        /// Kısa bildirim balonu (ekranın altında 2,6 sn).
+        void Bildir(string metin)
+        {
+            if (bildirim == null) return;
+            bildirimYazi.text = metin;
+            bildirim.gameObject.SetActive(true); bildirim.SetAsLastSibling();
+            bildirimTw.Stop(); Tween.StopAll(bildirim);
+            bildirim.localScale = Vector3.zero;
+            bildirimTw = Tween.Scale(bildirim, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
+            Tween.Scale(bildirim, Vector3.zero, 0.2f, Ease.InBack, startDelay: 2.6f, useUnscaledTime: true).OnComplete(bildirim, b => b.gameObject.SetActive(false));
+        }
+
+        string EmekMetni()
+        {
+            string B(string t) => "<size=46><b>" + t + "</b></size>\n";
+            return B("Mischief at Home") + "Mekansuz Games\n\n" +
+                B(Dil.T("emek.yazi", "Yazı tipi")) + "Baloo 2 · Ek Type (SIL Open Font License 1.1)\n\n" +
+                B(Dil.T("emek.model", "Modeller")) +
+                Dil.T("emek.cocuk", "Çocuk karakteri") + ": Guilherme Navarro (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.kedi", "Kedi") + ": blam (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.mobilya", "Mobilyalar") + ": KayKit Furniture Bits · Kay Lousberg (CC0)\n\n" +
+                B(Dil.T("emek.animasyon", "Animasyonlar")) + "Mixamo (Adobe)\n\n" +
+                B(Dil.T("emek.ses", "Sesler")) + "Kenney: Impact, Interface, RPG, Digital Audio (CC0)\n" +
+                Dil.T("emek.kikirdama", "Çocuk kıkırdaması") + ": wolfdoctor (CC BY 4.0, Freesound)\n" +
+                Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n\n" +
+                B(Dil.T("emek.arac", "Araçlar")) + "Unity · PrimeTween\n";
+        }
+
+        /// Android geri tuşu (Input System'de Escape): açık panoyu kapatır, bölümde mola verir, haritadan ana ekrana döner,
+        /// ana ekranda iki kez basınca çıkar.
+        void Update()
+        {
+            var k = Keyboard.current;
+            if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+            if (Acik(emekEkrani)) { EmekKapat(); return; }
+            if (Acik(ayarlarEkrani)) { AyarlariKapat(); return; }
+            if (duraklatildi) { DevamEt(); return; }
+            if (Dokunma.Kilitli) return; // geçiş sürüyor
+            if (Acik(kazaEkrani)) { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); return; }
+            if (Acik(bitisEkrani)) { if (Mesgul()) return; BitisiKapat(); HaritayaDon(); return; }
+            if (bolumEkrani.gameObject.activeSelf) { Duraklat(); return; }
+            if (harita != null && harita.gameObject.activeSelf)
+            {
+                Gotur(harita.transform as RectTransform, () => harita.gameObject.SetActive(false)); AnaEkranaDon(); return;
+            }
+            if (anaEkran.gameObject.activeSelf)
+            {
+                if (cikisOnay > 0f && Time.unscaledTime - cikisOnay < 2.5f) { Application.Quit(); return; }
+                cikisOnay = Time.unscaledTime;
+                Bildir(Dil.T("ana.cikisOnay", "Çıkmak için tekrar bas"));
+            }
+        }
+
+        /// Uygulama arka plana gidince bölüm molaya girer (dönünce ağır çekim kaldığı yerden hemen sürmesin).
+        void OnApplicationPause(bool durdu) { if (durdu) Duraklat(); }
+        void OnApplicationFocus(bool odak) { if (!odak && !Application.isEditor) Duraklat(); }
 
         static void Salla(Transform t) => Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8);
 
@@ -406,7 +674,7 @@ namespace Yaramaz
             {
                 if (!c.gameObject.activeSelf) continue;
                 c.localScale = Vector3.zero;
-                Tween.Scale(c, Vector3.one, 0.45f, Ease.OutBack, startDelay: gecikme + i * 0.07f);
+                Tween.Scale(c, Vector3.one, 0.45f, Ease.OutBack, startDelay: gecikme + i * 0.07f, useUnscaledTime: true);
                 i++;
             }
         }
@@ -420,7 +688,7 @@ namespace Yaramaz
             {
                 if (!c.gameObject.activeSelf) continue;
                 int no = i;
-                Tween.Scale(c, Vector3.zero, 0.22f, Ease.InBack, startDelay: i * 0.04f).OnComplete(() => { if (no == n - 1) bitti?.Invoke(); });
+                Tween.Scale(c, Vector3.zero, 0.22f, Ease.InBack, startDelay: i * 0.04f, useUnscaledTime: true).OnComplete(() => { if (no == n - 1) bitti?.Invoke(); });
                 i++;
             }
         }

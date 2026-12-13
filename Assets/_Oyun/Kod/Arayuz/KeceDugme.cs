@@ -24,14 +24,14 @@ namespace Yaramaz
         void NabizBaslat()
         {
             nabizTw.Stop();
-            nabizTw = Tween.Scale(transform, 1.05f, 0.8f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 1.2f);
+            nabizTw = Tween.Scale(transform, 1.05f, 0.8f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 1.2f, useUnscaledTime: true);
         }
 
         public void OnPointerDown(PointerEventData e)
         {
             if (Dokunma.Kilitli) return;
             basili = true; nabizTw.Stop(); Tween.StopAll(transform);
-            Tween.Scale(transform, new Vector3(1.05f, 0.9f, 1f), 0.08f, Ease.OutQuad);
+            Tween.Scale(transform, new Vector3(1.05f, 0.9f, 1f), 0.08f, Ease.OutQuad, useUnscaledTime: true);
             GolgeAyarla(kayma * 0.3f);
             Ses.Cal(Ses.Tur.Bas);
         }
@@ -41,7 +41,7 @@ namespace Yaramaz
             if (!basili) return;
             basili = false;
             Tween.StopAll(transform);
-            Tween.Scale(transform, Vector3.one, 0.45f, Ease.OutElastic).OnComplete(() => { if (nabiz && isActiveAndEnabled) NabizBaslat(); });
+            Tween.Scale(transform, Vector3.one, 0.45f, Ease.OutElastic, useUnscaledTime: true).OnComplete(() => { if (nabiz && isActiveAndEnabled) NabizBaslat(); });
             GolgeAyarla(kayma);
         }
 
@@ -58,7 +58,7 @@ namespace Yaramaz
         {
             if (kece == null) return;
             var g = transform.Find("Golge") as RectTransform; if (g == null) return;
-            Tween.Custom(g.offsetMin.y + 14, -k, 0.1f, v => { g.offsetMin = new Vector2(-14, -14 + v); g.offsetMax = new Vector2(14, 14 + v); });
+            Tween.Custom(g.offsetMin.y + 14, -k, 0.1f, useUnscaledTime: true, onValueChange: v => { g.offsetMin = new Vector2(-14, -14 + v); g.offsetMax = new Vector2(14, 14 + v); });
         }
     }
 }

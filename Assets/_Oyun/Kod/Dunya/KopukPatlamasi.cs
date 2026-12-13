@@ -100,7 +100,7 @@ namespace Yaramaz
 
         void OnDisable()
         {
-            if (!Application.isPlaying || esya == null || !esya.kirikMi) return;
+            if (!Application.isPlaying || BolumYoneticisi.Temizleniyor || esya == null || !esya.kirikMi) return;
             var p = transform.position + Vector3.up * esya.boy * 0.5f;
             KopukEfekti.Patlat(p, renk, adet, guc);
             Ses.Cal3B(Ses.Tur.Firlat, p, 1f, 0.55f, 14f); // fışşş (kalın perdeli savrulma)

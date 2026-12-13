@@ -18,6 +18,8 @@ namespace Yaramaz
         [Tooltip("Yatay tarama çizgileri (döşenir)")]
         public RawImage tarama;
         public float taramaAdim = 20f;
+        [Tooltip("Kamera görüntüsü hacmi (balık gözü, kumlanma): Ayarlar'da efekt azaltılınca bunlar kapanır")]
+        public UnityEngine.Rendering.Volume kameraEfekti;
 
         float parazitSure, saatSayac;
 
@@ -27,9 +29,22 @@ namespace Yaramaz
             SaatYaz();
             TaramaDose();
             if (parazit != null) parazit.gameObject.SetActive(false);
+            Ayarlar.Degisti += AyarUygula; AyarUygula();
         }
 
-        void OnDisable() { if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
+        void OnDisable() { Ayarlar.Degisti -= AyarUygula; if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
+
+        /// Efekt azalt: tarama çizgisi, parazit, balık gözü ve kumlanma kapanır (köşe kararması ve rozetler kalır).
+        void AyarUygula()
+        {
+            bool az = Ayarlar.EfektAzalt;
+            if (tarama != null) tarama.enabled = !az;
+            if (az && parazit != null) { parazitSure = 0f; parazit.gameObject.SetActive(false); }
+            var p = kameraEfekti != null ? kameraEfekti.sharedProfile : null;
+            if (p == null) return;
+            if (p.TryGet(out UnityEngine.Rendering.Universal.LensDistortion ld)) ld.active = !az;
+            if (p.TryGet(out UnityEngine.Rendering.Universal.FilmGrain fg)) fg.active = !az;
+        }
 
         void TaramaDose()
         {
@@ -47,7 +62,7 @@ namespace Yaramaz
         /// Kısa sinyal paraziti (kamera değişimi, bölüm geçişi).
         public void Parazit(float sure = 0.35f)
         {
-            if (parazit == null) return;
+            if (parazit == null || Ayarlar.EfektAzalt) return;
             parazitSure = sure; parazit.gameObject.SetActive(true);
         }
 

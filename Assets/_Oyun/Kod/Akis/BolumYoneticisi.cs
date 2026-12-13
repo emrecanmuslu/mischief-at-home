@@ -119,7 +119,7 @@ namespace Yaramaz
         }
 
         static NavMeshBuildSettings? ajanAyari;
-        NavMeshDataInstance yolVerisi;
+        NavMeshDataInstance yolVerisi; NavMeshData eskiYolVerisi;
         readonly List<NavMeshBuildSource> yolKaynaklari = new();
         readonly List<NavMeshBuildMarkup> yolIsaretleri = new();
 
@@ -145,23 +145,31 @@ namespace Yaramaz
             var sinir = new Bounds(new Vector3(0, 0.9f, 0), new Vector3(14f, 2.2f, 14f));
             var veri = NavMeshBuilder.BuildNavMeshData(ayar, yolKaynaklari, sinir, Vector3.zero, Quaternion.identity);
             yolVerisi.Remove();
+            if (eskiYolVerisi != null) Destroy(eskiYolVerisi); // her seviyede yeni veri: eskisi bellekte birikmesin
+            eskiYolVerisi = veri;
             yolVerisi = NavMesh.AddNavMeshData(veri);
         }
 
+        /// Seviye sökülürken true (kapanan eşyalar kırılma efekti çıkarmasın).
+        public static bool Temizleniyor { get; private set; }
+
         void Temizle()
         {
+            Temizleniyor = true;
             for (int i = bolumKok.childCount - 1; i >= 0; i--)
             {
                 var c = bolumKok.GetChild(i).gameObject;
                 c.SetActive(false); // kayıtlardan hemen çıksın (Destroy kare sonunda)
                 Destroy(c);
             }
+            Temizleniyor = false;
             esyalar.Clear();
         }
 
         public void Baslat()
         {
-            if (Veri == null) return;
+            if (Veri == null || aktif) return; // çift başlatma olmasın
+
             aktif = true;
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
@@ -532,7 +540,7 @@ namespace Yaramaz
 
         void KazaSonu(Kaza k)
         {
-            if (k.efekt != KazaEfekti.Cizim) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
+            if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kikir();
             Tween.Delay(this, 1.1f, t => t.KazaOldu?.Invoke(k));
         }
@@ -558,6 +566,8 @@ namespace Yaramaz
         }
 
         public int IpucuKademesi => ipucuKademe;
+        public bool IpucuKullanildi => ipucuKullanildi;
+        public bool Aktif => aktif;
 
         void Parlat(Etkilesimli e) { if (vurgulu.Contains(e)) return; e.Vurgu(true); vurgulu.Add(e); }
 
