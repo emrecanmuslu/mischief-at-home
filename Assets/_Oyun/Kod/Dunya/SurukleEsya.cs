@@ -66,6 +66,7 @@ namespace Yaramaz
         bool acik, tutuluyor, yerlesmeBekle, kirik; Yuva bulundugu;
         Vector3 hedef, parmakHizi, oncekiHedef; Quaternion dikAci;
         float tutmaBaslangic, durgunSure, birakmaGecikme, korumaSure; Vector2 basEkran; float enUzak;
+        bool cocukUstunde, kollariBizActi; Vector3 verNokta; Cocuk cocukRef;
         Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek; float takilma; Vector3 oncekiKonum;
         System.Action kirilinca;
 
@@ -124,7 +125,7 @@ namespace Yaramaz
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
             Katman(true);
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
-            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f;
+            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
             if (iz != null) iz.gameObject.SetActive(true);
             Saydamlastirici.Tutulan = transform;
@@ -158,7 +159,7 @@ namespace Yaramaz
                 p = bulundu ? r.GetPoint(d) : hedef; p.y = y0;
             }
             if (!bulundu) return;
-            CocugaCek(r, ref p);
+            CocukUstunde(CocugaCek(r, ref p));
             p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
             p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
             p.y += kaldirma;
@@ -168,10 +169,10 @@ namespace Yaramaz
         /// Çocuk ışına görünmez (Ignore Raycast: eşya başına konmasın). Parmak çocuğun gövdesinin üstündeyse ışın arkasındaki
         /// yere/duvara çarpar ve eşya çocuğun ARKASINA giderdi (2026-12-13, koridorda kalemler verilemiyordu). Işın gövdeye
         /// yakın geçiyor ve çarptığı yer çocuktan uzaktaysa eşya çocuğun önüne, ayağının dibine ("çocuğa ver" alanı) gelir.
-        void CocugaCek(Ray r, ref Vector3 p)
+        bool CocugaCek(Ray r, ref Vector3 p)
         {
             var ver = Etkilesimli.Bul("cocuk"); // sözlük araması, ucuz
-            if (ver == null || !ver.isActiveAndEnabled) return;
+            if (ver == null || !ver.isActiveAndEnabled) return false;
             var ayak = ver.transform.position;
             // ışının çocuğun dik ekseninde (ayak 0,05 → baş 1,1 m) en yakın geçtiği nokta
             float enIyi = float.MaxValue, enT = 0f;
@@ -182,13 +183,36 @@ namespace Yaramaz
                 float d = Vector3.Cross(r.direction, q - r.origin).magnitude;
                 if (d < enIyi) { enIyi = d; enT = t; }
             }
-            if (enIyi > 0.32f) return;                                      // parmak çocuğun üstünde değil
-            var yatayFark = new Vector2(p.x - ayak.x, p.z - ayak.z).magnitude;
-            if (yatayFark < 0.3f) return;                                   // zaten dibinde
-            if ((p - r.origin).magnitude < enT - 0.2f) return;               // çarpılan yüzey çocuğun ÖNÜNDE (ör. masa): ona dokunma
             var kamYon = r.origin - ayak; kamYon.y = 0; kamYon = kamYon.sqrMagnitude > 0.001f ? kamYon.normalized : Vector3.back;
-            p = ayak + kamYon * Mathf.Min(0.36f, 0.28f + yaricap * 0.5f); // gövdenin önünde, "ver" alanının (0,4 m) içinde
-            p.y = ayak.y;
+            verNokta = ayak + kamYon * Mathf.Min(0.36f, 0.28f + yaricap * 0.5f); verNokta.y = ayak.y; // gövdenin önü, "ver" alanı içinde
+            var yatayFark = new Vector2(p.x - ayak.x, p.z - ayak.z).magnitude;
+            if (yatayFark < 0.45f && Mathf.Abs(p.y - ayak.y) < 0.4f) return true; // zaten dibinde (kilitteki anahtar gibi yakın sayılır)
+            if (enIyi > 0.32f) return false;                                // parmak çocuğun üstünde değil
+            if ((p - r.origin).magnitude < enT - 0.2f) return false;        // çarpılan yüzey çocuğun ÖNÜNDE (ör. masa): ona dokunma
+            p = verNokta;
+            return true;
+        }
+
+        /// Eşya çocuğun üstüne gelince/ayrılınca (kilide yaklaşan anahtar gibi, 2026-12-13): eşya hafif zıplar + tık, çocuk
+        /// almak için kollarını uzatır, balonu sallanır. Ayrılınca kolları (biz açtıysak) iner.
+        void CocukUstunde(bool ust)
+        {
+            if (ust == cocukUstunde) return;
+            cocukUstunde = ust;
+            if (cocukRef == null) { var v = Etkilesimli.Bul("cocuk"); if (v != null) cocukRef = v.GetComponentInParent<Cocuk>(); }
+            if (ust)
+            {
+                Tween.PunchScale(transform, basOlcek * 0.15f, 0.22f, 6, useUnscaledTime: true);
+                Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.2f, 6f);
+                if (cocukRef != null) { cocukRef.BalonSalla(); if (!cocukRef.KollarAcik) { cocukRef.KollariUzat(true, 0.2f); kollariBizActi = true; } }
+            }
+            else KollariIndir();
+        }
+
+        void KollariIndir()
+        {
+            if (kollariBizActi && cocukRef != null) cocukRef.KollariUzat(false, 0.25f);
+            kollariBizActi = false;
         }
 
         public void Birak(Vector2 ekran)
@@ -201,6 +225,14 @@ namespace Yaramaz
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); return; }
+            // çocuğun üstünde bırakıldı: kilitteki anahtar gibi önüne süzülüp iner, "çocuğa verildi" sayılır
+            if (cocukUstunde)
+            {
+                cocukUstunde = false; KollariIndir();
+                hedef = verNokta + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
+                return;
+            }
+            KollariIndir();
             // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
             KonacagiYer(out var yer);
             var y = Yuva.Bul(this, yer, out var oturmaYeri);

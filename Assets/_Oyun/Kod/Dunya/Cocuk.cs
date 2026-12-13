@@ -83,6 +83,8 @@ namespace Yaramaz
             kolTw = Tween.Custom(this, kolAgirlik, hedef, sure, (c, w) => c.KolAgirlik(w), Ease.OutQuad, useUnscaledTime: true);
         }
 
+        public bool KollarAcik => kolAgirlik > 0.5f;
+
         void KolAgirlik(float w) { kolAgirlik = w; animator.SetLayerWeight(1, w); }
 
         /// Tutma katmanı (2): sağ kol gevşek ~30° öne, parmaklar sapı kavrar. Kollar uzansa da (katman 1) sağ el tutuşta kalır (katman 2 üstte).

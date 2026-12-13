@@ -122,6 +122,8 @@
 
 **Modelin kendi minderi (kullanıcı kuralı 2026-12-13):** mobilya modelinde zaten olan minder/yastık ayrıca eklenmez; modelden ayrılıp taşınabilir eşya yapılır (kanepenin iki mavi minderi, koltuğun minderi, yatağın yastığı). Başta modeldeki gibi yaslanık ve sabit durur, tutulunca serbest kalır.
 
+**Çocuğa verme (kullanıcı isteği 2026-12-13):** herhangi bir eşya sürüklenirken çocuğun üstüne (ya da dibine) gelince kilide yaklaşan anahtar gibi tepki verir: eşya hafif zıplar + tık, çocuk almak için kollarını uzatır, balonu sallanır. Bırakınca eşya kendiliğinden çocuğun önüne süzülür ve "çocuğa verildi" sayılır; parmak çocuktan ayrılınca kollar iner.
+
 **Dünya haritası (kullanıcı kararı 2026-12-13):** OYNA (ve Bölümler) → harita. Dünya ("Yaramaz Ev") → bölümler → her bölümde seviyeler. Bölümler alt alta keçe kartlar; kartın başında o bölümde kazanılan yıldız (x/en çok). Seviyeler zikzak noktalı yol üstünde yuvarlak keçe düğmeler (numara + altında 3 yıldız). Açılan en son seviye nabız atar, üstünde ok zıplar; kilitliler soluk, dokununca sallanır. Harita açılınca 1. bölümden başlar, en son açılan seviyeye yumuşakça kayar. Seviye bitince sonraki açılır (eski seviyeyi tekrar oynamak ilerlemeyi geri almaz). Ev düğmeleri (durdur, bitiş, kaza) haritaya döner. Bölüm 1 = seviye 1–5, Bölüm 2 = 6–10, Bölüm 3 "Yakında". Ekranda "Bölüm n" yerine artık "Seviye n".
 
 **Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13):** her bölümde en az bir arama ve mümkünse bir bulmaca adımı; mantık çerçevesi içinde (bir şey neden kilitli/saklı, cevabı olmalı). Fikir havuzu: `Tasarim/Yaramazlik_Kutuphanesi.md` bölüm 6. Mobilyalar şimdilik oyunun ahşap kutu tarzıyla kodla kurulu (KayKit'te ayrı çekmeceli/kapaklı model yok).
