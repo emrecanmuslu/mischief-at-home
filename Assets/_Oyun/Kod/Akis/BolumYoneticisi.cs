@@ -46,7 +46,10 @@ namespace Yaramaz
         /// Yanlış yere konan eşyanın kazası: hemen olmaz, çocuk varınca / sayaç bitince olur (2026-12-13).
         string bekleyenKaza, bekleyenEsya;
 
-        Durum durum; bool aktif, ipucuKullanildi, gizli; int ipucuKademe;
+        Durum durum; bool aktif, ipucuKullanildi, gizli, erkenOldu; int ipucuKademe, ipucuAdim = -1;
+        /// Dünya hafızası (2026-12-13): her eşyanın son konduğu yer ve her dokunulan nesnenin son durumu.
+        /// Önceden yapılmış hamle sonraki durumda da sayılır; durum geçişindeki kısa boşlukta gelen hamle de kaybolmaz.
+        readonly Dictionary<string, string> sonYer = new(), sonDurum = new();
         readonly List<SurukleEsya> esyalar = new();
         readonly List<Etkilesimli> vurgulu = new();
         readonly Transform[] yolNoktalari = new Transform[8];
@@ -116,6 +119,7 @@ namespace Yaramaz
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
             HasarSayisi = 0; Bedel = false; bekleyenKaza = bekleyenEsya = null;
+            sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
         }
 
         static NavMeshBuildSettings? ajanAyari;
@@ -197,7 +201,7 @@ namespace Yaramaz
         {
             durum = Veri.DurumBul(k);
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
-            IpucuKapat(); ipucuKademe = 0;
+            IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; erkenOldu = false;
             bekleyenKaza = bekleyenEsya = null;
             var d = durum;
             // bu durumun bir geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) kısa bir duraksamayla uygulanır
@@ -234,15 +238,54 @@ namespace Yaramaz
             });
         }
 
-        /// Durumun, yuvası zaten dolu olan (kaza dışı) "konuldu" geçişi.
-        static Gecis HazirGecis(Durum d)
+        /// Durumun zaten sağlanmış (kaza dışı) geçişi: yuvası dolu, eşya hafızaya göre o yerde (yüksek/alçak, kapalı dolap dahil)
+        /// ya da dokunulan nesne kalıcı durumda (vana kapalı, kilit açık...).
+        Gecis HazirGecis(Durum d)
         {
             foreach (var g in d.gecisler)
             {
-                if (g.olay != OlayTuru.Konuldu || g.sonuc == Sonuc.Kaza || g.gizli) continue;
-                if (Etkilesimli.Bul(g.yer) is Yuva y && !y.serbest && y.dolu != null && Uyar(g.esya, y.dolu.kimlik)) return g;
+                if (g.sonuc == Sonuc.Kaza || g.erken) continue;
+                if (g.olay == OlayTuru.Konuldu)
+                {
+                    if (g.gizli) continue;
+                    if (Etkilesimli.Bul(g.yer) is Yuva y && !y.serbest && y.dolu != null && Uyar(g.esya, y.dolu.kimlik)) return g;
+                    foreach (var kv in sonYer) if (kv.Value == g.yer && Uyar(g.esya, kv.Key)) return g;
+                }
+                else if (g.olay == OlayTuru.Dokunuldu && KaliciDurum(g.yer) && !string.IsNullOrEmpty(g.esya)
+                         && sonDurum.TryGetValue(g.esya, out var st) && st == g.yer) return g;
             }
             return null;
+        }
+
+        /// Dokunmanın bıraktığı kalıcı durumlar (anlık tepkiler değil: "kilitli", "pilsiz", "ufuruldu" sayılmaz).
+        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu";
+
+        void Hatirla(Olay o)
+        {
+            if (string.IsNullOrEmpty(o.esya)) return;
+            switch (o.tur)
+            {
+                case OlayTuru.Konuldu: sonYer[o.esya] = o.yer; break;
+                case OlayTuru.Alindi: case OlayTuru.Kirildi: sonYer.Remove(o.esya); break;
+                case OlayTuru.Dokunuldu: sonDurum[o.esya] = o.yer; break;
+            }
+        }
+
+        /// Doğru eşya erken geldi (2026-12-13): kaza yok. Çocuk şaşırır ('?'), sonra yoluna devam eder; eşya hafızada kalır,
+        /// sırası gelince sayılır. Ağır çekimdeyse yeniden başlar (bir durumda bir kez; sonrakilerde yalnız balon sallanır).
+        void Erken(Durum d)
+        {
+            if (erkenOldu) { cocuk.BalonSalla(); return; }
+            erkenOldu = true;
+            AgirBitir(); IpucuKapat();
+            cocuk.Saskin();
+            Tween.Delay(this, 1.3f, t =>
+            {
+                if (!t.aktif || t.durum != d) return;
+                var h = Etkilesimli.Bul(d.hedef);
+                t.cocuk.Niyet(d.niyetSimge, d.niyetRenk);
+                if (h != null) t.Yola(d, h);
+            });
         }
 
         void Vardi(Durum d)
@@ -365,23 +408,27 @@ namespace Yaramaz
         void OlayGeldi(Olay o)
         {
             if (!aktif) return;
+            Hatirla(o);
+            IpucuAdimiBittiMi();
             if (durum != null)
             {
                 foreach (var g in durum.gecisler)
                 {
                     if (g.olay != o.tur || !Uyar(g.esya, o.esya) || !Uyar(g.yer, o.yer)) continue;
-                    if (g.sonuc == Sonuc.Kaza && g.olay == OlayTuru.Konuldu)
+                    if (g.erken) { Erken(durum); return; }
+                    if (g.sonuc == Sonuc.Kaza && (g.olay == OlayTuru.Konuldu || g.olay == OlayTuru.Dokunuldu))
                     {
-                        // yanlış yer: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
+                        // yanlış yer / yanlış dokunuş: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
                         if (g.hemen || agirAktif) { HemenKaza(g.kaza); return; } // donmadaysa ya da 'hemen' ise sonuç hemen oynar
                         bekleyenKaza = g.kaza; bekleyenEsya = o.esya;
                         cocuk.BalonSalla();
-                        HedefYerDegisti(o);
+                        if (o.tur == OlayTuru.Konuldu) HedefYerDegisti(o);
                         return;
                     }
                     Uygula(g); return;
                 }
-                if (o.tur == OlayTuru.Alindi && o.esya == bekleyenEsya) bekleyenKaza = bekleyenEsya = null; // düzeltti
+                // düzeltti: eşyayı geri aldı ya da aynı nesneye yeniden dokunup eski haline getirdi
+                if (o.esya == bekleyenEsya && (o.tur == OlayTuru.Alindi || o.tur == OlayTuru.Dokunuldu)) bekleyenKaza = bekleyenEsya = null;
                 if (o.tur == OlayTuru.Konuldu) HedefYerDegisti(o);
             }
             if (o.tur == OlayTuru.Kirildi) Kirildi(o.esya);
@@ -549,13 +596,17 @@ namespace Yaramaz
         /// Bir kademe ipucu verir; verilemezse (son kademe ya da oyun yok) false.
         public bool IpucuVer()
         {
-            if (!aktif || durum == null || ipucuKademe >= 3) return false;
-            var esya = Etkilesimli.Bul(durum.ipucuEsya);
-            // ipucu eşyası açılmış bir kutuysa artık içindekini (henüz yerine konmamış ilkini) göster
-            if (esya is DokunEsya dk && dk.Bitti && dk.icindekiler != null)
-                foreach (var k in dk.icindekiler)
-                    if (Etkilesimli.Bul(k) is SurukleEsya ic && ic.Suruklenebilir) { esya = ic; break; }
-            var yer = Etkilesimli.Bul(durum.ipucuYer);
+            if (!aktif || durum == null) return false;
+            // adım listesi (2026-12-13): tamamlanmamış ilk adım; adım değişince kademe baştan
+            var adimlar = Adimlar(durum);
+            int n = adimlar.Length - 1;
+            for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
+            if (n != ipucuAdim) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = n; }
+            if (ipucuKademe >= 3) return false;
+            var esya = IpucuEsyasi(adimlar[n].esya);
+            // eşya kapalı bir çekmecede / dolapta / kutudaysa önce onun kapağı parlar
+            if (esya is SurukleEsya se && Kabi(se) is Etkilesimli kap) esya = kap;
+            var yer = Etkilesimli.Bul(adimlar[n].yer);
             if (esya == null && yer == null) return false;
             ipucuKademe++; ipucuKullanildi = true;
             cocuk.BalonSalla();
@@ -563,6 +614,59 @@ namespace Yaramaz
             if (ipucuKademe >= 2 && yer != null) Parlat(yer);
             if (ipucuKademe >= 3 && esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yer.transform.position + Vector3.up * 0.15f);
             return true;
+        }
+
+        static IpucuAdim[] Adimlar(Durum d) =>
+            d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) };
+
+        /// Adım yapıldı mı: eşya (ya da seçeneklerinden biri) o yerde, yuva dolu ya da yer bir kilitse açık.
+        bool AdimTamam(IpucuAdim a)
+        {
+            if (string.IsNullOrEmpty(a.yer)) return false;
+            if (sonDurum.TryGetValue(a.yer, out var st) && st == "acildi") return true;
+            var yuva = Etkilesimli.Bul(a.yer) as Yuva;
+            if (string.IsNullOrEmpty(a.esya)) return yuva != null && yuva.dolu != null;
+            foreach (var alt in a.esya.Split('|'))
+            {
+                if (sonYer.TryGetValue(alt, out var y) && y == a.yer) return true;
+                if (yuva != null && yuva.dolu != null && yuva.dolu.kimlik == alt) return true;
+            }
+            return false;
+        }
+
+        /// İpucu eşyası: seçeneklerden henüz bir yere konmamış ilki; açılmış kutuysa içinden yerine konmamış ilki.
+        Etkilesimli IpucuEsyasi(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            Etkilesimli esya = null;
+            foreach (var alt in ad.Split('|'))
+            {
+                var e = Etkilesimli.Bul(alt); if (e == null) continue;
+                if (esya == null) esya = e;
+                if (!sonYer.ContainsKey(alt)) { esya = e; break; }
+            }
+            if (esya is DokunEsya dk && dk.Bitti && dk.icindekiler != null)
+                foreach (var k in dk.icindekiler)
+                    if (Etkilesimli.Bul(k) is SurukleEsya ic && ic.Suruklenebilir) { esya = ic; break; }
+            return esya;
+        }
+
+        /// Eşyayı saklayan kapalı kap (çekmece, dolap kapağı, kapaklı kutu); yoksa null. Yalnız ipucu anında (seyrek).
+        Etkilesimli Kabi(SurukleEsya e)
+        {
+            if (!e.kilitli) return null;
+            foreach (var a in bolumKok.GetComponentsInChildren<Acilir>()) if (a.Iceriyor(e)) return a;
+            foreach (var d in bolumKok.GetComponentsInChildren<DokunEsya>())
+                if (!d.acik && d.icindekiler != null && System.Array.IndexOf(d.icindekiler, e.kimlik) >= 0) return d;
+            return null;
+        }
+
+        /// Gösterilen ipucu adımı yapıldıysa parlamalar söner (bir sonraki basışta sıradaki adım gelir).
+        void IpucuAdimiBittiMi()
+        {
+            if (vurgulu.Count == 0 || durum == null || ipucuAdim < 0) return;
+            var a = Adimlar(durum);
+            if (ipucuAdim < a.Length && AdimTamam(a[ipucuAdim])) IpucuKapat();
         }
 
         public int IpucuKademesi => ipucuKademe;

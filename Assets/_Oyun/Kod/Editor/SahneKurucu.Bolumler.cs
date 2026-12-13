@@ -411,6 +411,7 @@ namespace Yaramaz.Editor
                         Ayi("yer"), Ayi("cocuk"), kasik, salter,
                     },
                     ipucuEsya = "anahtar", ipucuYer = "kilit",
+                    ipucuAdimlari = new[] { new IpucuAdim("anahtar", "kilit"), new IpucuAdim("kapak1|kapak2", "prizA") },
                 },
                 new Durum
                 {
@@ -418,6 +419,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaB",
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, Ayi("yer"), Ayi("cocuk"), kasik, salter },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
+                    ipucuAdimlari = new[] { new IpucuAdim("kapak1|kapak2", "prizB") },
                 },
             };
             b.kazalar = new[]

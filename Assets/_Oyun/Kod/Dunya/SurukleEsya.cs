@@ -127,6 +127,7 @@ namespace Yaramaz
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
             tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
+            else Olaylar.Yayinla(OlayTuru.Alindi, kimlik); // yuvasız yerden (koltuk, raf üstü): bölüm hafızası ve bekleyen kaza düzeltmesi için
             if (iz != null) iz.gameObject.SetActive(true);
             Saydamlastirici.Tutulan = transform;
             Tween.PunchScale(transform, basOlcek * 0.2f, 0.25f, 6);

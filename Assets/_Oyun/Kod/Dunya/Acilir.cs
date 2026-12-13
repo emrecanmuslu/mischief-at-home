@@ -74,6 +74,8 @@ namespace Yaramaz
                 return;
             }
             acik = !acik;
+            // açıldı: kapalı yerde sayılan eşyalar artık orada değil (bölüm hafızası için)
+            if (acik && !string.IsNullOrEmpty(kapaliYer)) foreach (var e in icerik) if (e != null) Olaylar.Yayinla(OlayTuru.Alindi, e.kimlik, kapaliYer);
             if (!acik) IceriAl();
             else if (tur == Tur.Kapak) MenteseSec();
             Yerlestir(acik, false);
@@ -109,6 +111,9 @@ namespace Yaramaz
             Tween.PunchScale(parca, olcek * 0.03f, 0.2f, 6);
             foreach (var e in icerik) if (e != null) Olaylar.Yayinla(OlayTuru.Konuldu, e.kimlik, kapaliYer);
         }
+
+        /// Eşya bu kapalı kabın içinde mi (ipucu kapağı parlatsın)?
+        public bool Iceriyor(SurukleEsya e) => !acik && icerik.Contains(e);
 
         EvKamerasi evKam;
 

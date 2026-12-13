@@ -106,6 +106,17 @@ namespace Yaramaz
         [Header("İpucu")]
         public string ipucuEsya;
         public string ipucuYer;
+        [Tooltip("Adım adım ipucu (2026-12-13): tamamlanmamış ilk adım gösterilir; boşsa ipucuEsya → ipucuYer tek adımdır")]
+        public IpucuAdim[] ipucuAdimlari;
+    }
+
+    /// <summary>İpucu adımı: eşya → yer. Eşyada '|' ile seçenek yazılabilir (ör. "kapak1|kapak2"); yer boşsa eşya yalnız parlar.</summary>
+    [Serializable]
+    public class IpucuAdim
+    {
+        public string esya, yer;
+        public IpucuAdim() { }
+        public IpucuAdim(string esya, string yer) { this.esya = esya; this.yer = yer; }
     }
 
     [Serializable]
@@ -125,6 +136,8 @@ namespace Yaramaz
         public bool karartir;
         [Tooltip("Başarı hemen gelmez (kullanıcı kararı 2026-12-13): çocuk eşyayı görür, yanına koşar, eline/kucağına alır; başarı o an gelir (ayı, kaşık, fare)")]
         public bool alir;
+        [Tooltip("Doğru eşya, erken (kullanıcı kararı 2026-12-13): kaza olmaz; çocuk şaşırır ('?'), eşya yerinde kalır ve doğru adımda sayılır, çocuk yoluna devam eder")]
+        public bool erken;
     }
 
     [Serializable]

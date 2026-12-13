@@ -484,9 +484,10 @@ namespace Yaramaz.Editor
             foreach (var y in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" })
                 g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "kopuk", yer = y, sonuc = Sonuc.SonrakiDurum, sonraki = "tabure" });
             KopukYanlis(g1);
-            // yanlış sıra: köpük dururken baloncuğu vermek (çocuk ikisini birden kapar) ve çubuksuz şişeyi vermek
-            g1.Add(BnyKoy("baloncuk", "cocuk", "ikiKopuk", hemen: true));
-            g1.Add(BnyKoy("baloncuk", "kopukYeri", "ikiKopuk"));
+            // erken doğru eşya (2026-12-13): köpük dururken baloncuk → kaza değil, çocuk şaşırır; köpük kalkınca sayılır.
+            // Çubuksuz şişeyi vermek yine kaza
+            g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = "cocuk", erken = true });
+            g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = "kopukYeri", erken = true });
             g1.Add(BnyKoy("sise", "cocuk", "sise", hemen: true));
             // gizli: köpük daha ortadayken hazır şişeye dokunup baloncuk üfle → çocuk baloncukların peşine düşer
             g1.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "baloncuk", yer = "ufuruldu", sonuc = Sonuc.SonrakiDurum, sonraki = "kovala", gizli = true });
@@ -497,6 +498,9 @@ namespace Yaramaz.Editor
             foreach (var y in new[] { "kopukYeri", "cocuk", "yer", "alcak", "kuvet", "klozet", "sepet", "lavaboIci" })
                 g2.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = y, sonuc = Sonuc.Basari, alir = true });
             g2.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "baloncuk", yer = "ufuruldu", sonuc = Sonuc.SonrakiDurum, sonraki = "kovala" });
+            // 5. seviyenin kuralı burada da geçer (2026-12-13): tabureyi yükseğe kaldırmak tırmanmayı önler
+            foreach (var y in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" })
+                g2.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "tabure", yer = y, sonuc = Sonuc.Basari });
             foreach (var y in new[] { "kopukYeri", "yer", "alcak" }) g2.Add(BnyKoy("sise", y, "sise"));
             g2.Add(BnyKoy("sise", "cocuk", "sise", hemen: true));
             KopukYanlis(g2);
@@ -518,6 +522,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 1.2f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
                     gecisler = g2.ToArray(),
                     ipucuEsya = "cubuk", ipucuYer = "siseAgzi",
+                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi"), new IpucuAdim("baloncuk", "cocuk") },
                 },
                 new Durum
                 {

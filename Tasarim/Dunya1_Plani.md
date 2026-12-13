@@ -104,9 +104,9 @@ Motor: [VAR] hazır · [KÜÇÜK] küçük ek · [YENİ] yeni sistem/model.
 ## Motor iyileştirmeleri (bütün seviyeler)
 1. İki aşamalı niyet balonu: araç → hedef (ruj → duvar).
 2. Hayalet el (yalnız ilk geldiği fiil, hareketsizlikten sonra).
-3. Doğru eşya erken verilirse anında kaza yerine çocuk şaşırır, devam eder.
-4. İpucu adım listesi: tamamlanmamış ilk adımı gösterir; eşya kapalı dolaptaysa kapak parlar.
-5. Dünya durumu hafızası: önceden çözülmüş hamle sonraki durumda da sayılır.
+3. ✅ Doğru eşya erken verilirse anında kaza yerine çocuk şaşırır, devam eder (`Gecis.erken`).
+4. ✅ İpucu adım listesi: tamamlanmamış ilk adımı gösterir; eşya kapalı dolaptaysa kapak parlar (`Durum.ipucuAdimlari`).
+5. ✅ Dünya durumu hafızası: önceden çözülmüş hamle sonraki durumda da sayılır.
 6. Bonus türü: süresiz, kazasız, "x/3 bul" sayacı. Ters Gün: yeşil balon + kalp.
 7. Açılma: seviye öncekini bitirince; bölüm önceki finalden sonra; yıldız eşiği yok.
 

@@ -416,7 +416,7 @@ namespace Yaramaz.Editor
             Gecis[] Ortak() => new[]
             {
                 new Gecis { olay = OlayTuru.Dokunuldu, esya = "akvaryum", yer = "doydu", sonuc = Sonuc.SonrakiDurum, sonraki = "doydu" },
-                new Gecis { olay = OlayTuru.Dokunuldu, esya = "akvaryum", yer = "fazlaYem", sonuc = Sonuc.Kaza, kaza = "fazlaYem" },
+                new Gecis { olay = OlayTuru.Dokunuldu, esya = "akvaryum", yer = "fazlaYem", sonuc = Sonuc.Kaza, kaza = "fazlaYem", hemen = true }, // geri alınamaz: hemen
                 new Gecis { olay = OlayTuru.Dokunuldu, esya = "akvaryumIsigi", yer = "kapali", sonuc = Sonuc.SonrakiDurum, sonraki = "uyuyor", gizli = true },
                 new Gecis { olay = OlayTuru.Konuldu, esya = "yemlik", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yemlikVer", hemen = true },
             };
@@ -563,6 +563,7 @@ namespace Yaramaz.Editor
                         Saat(),
                     },
                     ipucuEsya = "pil", ipucuYer = "fenerPil",
+                    ipucuAdimlari = new[] { new IpucuAdim("pil", "fenerPil"), new IpucuAdim("fener", null) },
                 },
                 new Durum
                 {

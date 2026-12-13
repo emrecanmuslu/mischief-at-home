@@ -467,11 +467,12 @@ namespace Yaramaz.Editor
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, esya = "defter", yer = "cizimYeri", sonuc = Sonuc.SonrakiDurum, sonraki = "kagit" },
-                        // yanlış sıra: kâğıt yokken kalemler → coşar, ruj + kalemle duvara (hemen)
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "kalemDuvar", hemen = true },
+                        // erken doğru eşya (2026-12-13): kâğıt yokken kalemler → kaza değil; çocuk şaşırır, kalemler ayağının dibinde
+                        // bekler, kâğıt asılınca sayılır (çocuk kalemleri alır)
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", erken = true },
                         Topuklu(), Canta(), Anahtar(),
                     },
-                    ipucuEsya = "konsolAlt", ipucuYer = "cizimYeri",
+                    ipucuEsya = "defter", ipucuYer = "cizimYeri", // defter kapalı çekmecedeyse önce çekmece parlar
                 },
                 new Durum
                 {
@@ -484,7 +485,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", sonuc = Sonuc.Basari, alir = true },
                         Topuklu(), Canta(), Anahtar(),
                     },
-                    ipucuEsya = "sirtCantasi", ipucuYer = "cocuk",
+                    ipucuEsya = "boyaKalemi", ipucuYer = "cocuk", // kalemler kapalı sırt çantasındaysa önce çanta parlar
                 },
             };
             b.kazalar = new[]

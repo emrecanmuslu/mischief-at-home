@@ -420,7 +420,7 @@ namespace Yaramaz.Editor
             var kapali = Bos("Kapali", k, Vector3.zero, 0);
             Kutu(kapali, "Kol", new Vector3(0.12f, 0.024f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0.045f, 0, -0.07f), false);
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.02f, -0.05f); col.size = new Vector3(0.16f, 0.2f, 0.1f);
-            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "vana"; d.acik = true;
+            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "vana"; d.acik = true; d.tekSefer = true; // kapanınca kapalı kalır (yeniden dokunmak açmaz)
             d.acikGorunum = acik.gameObject; d.kapaliGorunum = kapali.gameObject;
             Kaydet(k, "Esya/MtfVana");
         }
@@ -685,6 +685,7 @@ namespace Yaramaz.Editor
                     kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
                     gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit",
+                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit"), new IpucuAdim("dugmeKapagi", "ocakDugmesi") },
                 },
             };
             b.kazalar = new[]

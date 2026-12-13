@@ -11,7 +11,7 @@ namespace Yaramaz
         [Tooltip("Açıkken görünen / kapalıyken görünen parçalar (isteğe bağlı)")]
         public GameObject acikGorunum, kapaliGorunum;
         public UnityEvent<bool> degisti = new();
-        [Tooltip("Bir kez açılır, sonra kapanmaz (kutu kapağı)")]
+        [Tooltip("Bir kez değişir, sonra geri dönmez (kutu kapağı açılır kalır; vana kapanır kalır)")]
         public bool tekSefer;
         [Tooltip("Açılınca alınabilir olan eşyaların kimlikleri (içindekiler)")]
         public string[] icindekiler;
@@ -19,11 +19,11 @@ namespace Yaramaz
         public float cikisMesafe = 0.16f;
         [Tooltip("Düşen eşyalar arası yan aralık (metre)")]
         public float cikisAraligi = 0.12f;
-        Vector3 olcek; Tween vurguTw; Kilit kilit;
+        Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
 
         void Awake()
         {
-            olcek = transform.localScale; Gorunum();
+            olcek = transform.localScale; ilkAcik = acik; Gorunum();
             kilit = GetComponent<Kilit>();
             if (kilit != null) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
         }
@@ -36,7 +36,7 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "kilitli");
                 return;
             }
-            if (tekSefer && acik) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
+            if (Bitti) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
             acik = !acik; Gorunum();
             if (acik && icindekiler != null) Bosalt();
             Tween.StopAll(transform); transform.localScale = olcek;
@@ -47,7 +47,7 @@ namespace Yaramaz
         }
 
         /// Bir kez açıldı, artık dokunmanın işi yok (parmak mıknatısı yanındaki eşyaları seçebilir).
-        public bool Bitti => tekSefer && acik;
+        public bool Bitti => tekSefer && acik != ilkAcik;
 
         /// Açılınca içindekiler kutudan havaya fırlar ve kutunun üstünde, kameraya doğru yan yana süzülüp parlar
         /// (kullanıcı kararı 2026-12-13): geri düşmez, kutuya girmez; oyuncu havadayken tutar.

@@ -676,9 +676,10 @@ namespace Yaramaz.Editor
                     {
                         // doğru 1. adım: kol musluğa takılınca musluk açılır (kilit kalıbı) → su oyunu
                         new Gecis { olay = OlayTuru.Dokunuldu, esya = "musluk", yer = "acik", sonuc = Sonuc.SonrakiDurum, sonraki = "su" },
-                        // yanlış sıra: çamurlu çocuk yeni paspası görünce üstüne atlar, paspas kızak olur (hemen)
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "kapiOnu", sonuc = Sonuc.Kaza, kaza = "kizak", hemen = true },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "kizak", hemen = true },
+                        // erken doğru eşya (2026-12-13): paspas çamura yetmez; kaza değil, çocuk şaşırır ve yoluna devam eder.
+                        // Paspas kapının önünde kalırsa ıslak dönüşte sayılır
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "kapiOnu", erken = true },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "cocuk", erken = true },
                         // havlu çamuru silmez: havlu kirlenir, çocuk yine içeri (hemen)
                         new Gecis { olay = OlayTuru.Konuldu, esya = "havlu", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "havluCamur", hemen = true },
                         KapiKapandi("kapiCamur"),
