@@ -71,7 +71,27 @@ Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü 
 - Ölçek gerçek mi? Taşınan eşya büyük boy gerçek karşılığında mı (mobilde rahat tutulsun)?
 - Çözüm için gereken her şey açılış görüntüsünde ya da tek kamera çevirişiyle görünüyor mu? Duvar öğeleri görünen duvarlarda mı?
 - Çocuk asla incinmez; kaza sevimli ve komik mi? Hayvanlar da incinmez.
+- Arama/bulmaca adımı var mı? (aç, kaldır, anahtar-kilit, kod-panel, birleştir, takas — bölüm 6)
 - Bir önceki bölümden farklı bir fiil/kalıp mı öğretiyor? (sürükle → hayvanı yönlendir → dokun + sırala → ...)
+
+## 6. Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13)
+
+Oda yalnız "eşyayı doğru yere taşı" değildir; oyuncu arar, kurcalar, bulur, birleştirir. Her bölümde en az bir **arama** ve mümkünse bir **bulmaca** adımı olsun.
+
+**Fiiller (kontrol standardı: hepsi dokun ya da sürükle):**
+- **Aç/kapat (dokun):** çekmece kayar, dolap kapağı menteşeden döner, kutu kapağı kalkar, perde çekilir, buzdolabı/fırın kapağı.
+- **Kaldır (sürükle):** minder, yastık, halı köşesi, yorgan, kitap → altında bir şey çıkar (anahtar, kumanda, pil, kod kâğıdı).
+- **Yakın görünüm paneli (dokun):** tuş takımı, kasa, not kâğıdı, takvim, fotoğraf, sigorta kutusu → ekranı kaplayan büyük panel; panelde tuşlanır/okunur, kapatınca odaya dönülür.
+- **Anahtar → kilit (sürükle):** bulunan anahtar kilitli sandığa/dolaba/kapıya sürüklenir (kaçış odası klasiği).
+- **Kod → tuş takımı:** kod odada bir yerde gizli (takvimde daire içine alınmış gün, buzdolabı mıknatısları, kitap sırtı, çocuğun çizdiği resim).
+- **Birleştir:** pil + kumanda, ip + fare, kapak + priz; eşyayı eşyanın üstüne bırak.
+- **Takas:** çocuğun elindekini güvenli bir eşyayla değiştir (çatal ↔ kaşık).
+
+**Brain Test türü ters köşe çözümler (yaramazlığa uyarlanmış):** sorunun kaynağını kapat (sigorta kutusunda şalteri indir → priz tehlikesiz), çocuğun dikkatini başka yere çek (kumandayla çizgi film aç, müzik kutusunu kur), kuralı tersine çevir (vazoyu saklamak yerine içine çiçek yerine oyuncak koy), çevreyi kullan (ışığı kapat, çocuk karanlıktan korkup annesine koşar).
+
+**Kurallar:** aranan her yerde bir şey çıkmaz (boş çekmece de olur; boşluk da bilgi). Bulunan eşya ancak kullanılacak yerde işe yarar; yanlış kullanım komik sonuç verebilir. Kod/ipucu açılış görüntüsünde ya da tek çevirmeyle bulunabilir olmalı. Dil bağımsız ipuçları (sayı, renk, simge) tercih edilir: oyun 11 dilde.
+
+**Bekleyen öneriler (kullanıcıya sunuldu 2026-12-13):** bkz. sohbet; seçilenler bölüm tablosuna (GDD 8) işlenir.
 
 ## 5. Testten öğrenilenler (her bölümden sonra eklenir)
 

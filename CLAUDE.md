@@ -34,6 +34,8 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
   - ses
   - kenar durumlar
 
+- **Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13):** odalar yaşayan, kurcalanabilir yerlerdir: çekmece ve dolap kapakları açılır, minder/yastık/halı köşesi kaldırılır, kutular açılır; oyuncu "orada ne var?" diye arar. Kaçış odası (escape room) mantığı yaramazlığa uyarlanır: bulunan anahtar kilide sürüklenir, bir yerde görülen kod duvardaki/kasadaki tuş takımına girilir, tıklanan şey büyük panel (yakın görünüm) olarak açılır. Brain Test türü ters köşe çözümler de (şalteri indir, kumandayla çizgi filmi aç, takas et) düşünülür. Hepsi 3B'ye uygun, dokunmatikte kolay olmalı. Claude her bölüm tasarımında ve mevcut bölümleri gözden geçirirken bu bakış açısıyla **kendisi öneri sunar**; ayrıntılar ve fikir havuzu `Tasarim/Yaramazlik_Kutuphanesi.md` bölüm 6'da.
+
 ## Teknik
 - Unity **6000.3.28f1**, **URP** (Mobile ve PC işleme ayarları), Input System. Hedef Android; deneme sürümü önce editörde dikey pencerede oynanır.
 - Bölümler tek oyun sahnesinde, `ScriptableObject` bölüm verisiyle kurulur; bölüm başına ayrı sahne kurulmaz.
