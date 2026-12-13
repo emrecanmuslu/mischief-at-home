@@ -17,7 +17,7 @@ namespace Yaramaz.Editor
         static void YeniPrefablariKur()
         {
             PrizKur(); PrizKapagiKur(); KapakKutusuKur(); CatalKur(); AyiKur();
-            YastikEsyaKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
+            YastikEsyaKur(); MinderleriKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
             KesifPrefablariKur();
             foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
@@ -260,6 +260,7 @@ namespace Yaramaz.Editor
             var k = new GameObject("Yatak").transform;
             var m = MobilyaModeli(k, "Yatak", Vector3.zero, 0);
             if (m == null) { Object.DestroyImmediate(k.gameObject); return; }
+            MinderleriSil(m, "Yatak"); // yatağın yastığı ayrı eşya (Esya/YatakYastigi)
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "yatakKenari";
             float ust = UstYuzey(m, new Vector3(0, 0, -0.2f), 0.1f);
             var y = Ekle<Yuva>(k, "Yatak", new Vector3(0, ust, -0.1f)); y.kimlik = "yatak"; y.serbest = true; y.alan = new Vector2(0.45f, 0.75f);
@@ -385,14 +386,15 @@ namespace Yaramaz.Editor
                 // sigorta kutusu dolabın üstünde, duvarda (1,55 m: çocuk yetişemez)
                 new Yerlesim { prefab = Prefab("Esya/SigortaKutusu"), konum = new Vector3(2.44f, 1.55f, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
-                // kanepe yastıkları: anahtar yastık1'in altında, yastık2'nin altı boş
-                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(-1.3f, 0.45f, 1.95f), aci = 30 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.3f, 0.5f, 1.97f), aci = 12 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.3f, 0.45f, 2.0f), aci = -10 },
+                // kanepenin kendi minderleri (modelden ayrılmış): anahtar sol minderin altında, sağın altı boş
+                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(-1.44f, 0.37f, 1.86f), aci = 30 },
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(-0.8f, 0, 1.9f), 0f, 0.03f),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(-0.8f, 0, 1.9f)),
+                Minder("KoltukMinderi", "yastik3", new Vector3(1.85f, 0, 1.55f), 90f),
                 // prizler yalnız kameranın gördüğü duvarlarda (sağ ve arka; kural 2026-12-13): sağda rafın altı, arkada kanepe ile koltuk arası (kanepe sola alındı: priz kameradan görünsün)
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizA", konum = new Vector3(2.49f, 0.3f, 0.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.95f, 0.3f, 2.49f), aci = 0 },
-                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.78f, 0.45f, 1.5f), aci = 47 }, // yüzü kameraya: uzaktan ayı olduğu seçilsin
+                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.8f, 0.45f, 1.74f), aci = 47 }, // yüzü kameraya: uzaktan ayı olduğu seçilsin
             };
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
             b.cocukElinde = Prefab("Esya/Catal");
@@ -462,8 +464,8 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(1.05f, 1.5f, 1.97f) },
                 // yatağın yastığı kaldırılabilir; altında oyuncak sandığının anahtarı (2026-12-13)
-                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(1.4f, 0.56f, 1.55f), aci = 60 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yatakYastigi", konum = new Vector3(1.4f, 0.62f, 1.58f) },
+                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(1.38f, 0.36f, 1.34f), aci = 60 },
+                Minder("YatakYastigi", "yatakYastigi", new Vector3(1.38f, 0, 0.88f), 0f, 0.03f), // yatağın kendi yastığı (modelden ayrılmış)
                 new Yerlesim { prefab = Prefab("Oyuncak/OyuncakKutusu"), konum = new Vector3(-1.55f, 0, 1.55f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Fare"), konum = new Vector3(-1.55f, 0.04f, 1.55f), aci = 35, kilitli = true },
                 new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.66f) },

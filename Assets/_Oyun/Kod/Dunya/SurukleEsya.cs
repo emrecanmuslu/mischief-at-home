@@ -32,6 +32,8 @@ namespace Yaramaz
         public float enCokFirlatma = 9f;
         [Tooltip("Kısa dokunuşta hoplama hızı (metre/sn)")]
         public float hoplama = 2.6f;
+        [Tooltip("Başta yerinde sabit (fizik uyur): mobilyaya yaslanık duran minder/yastık başta itilip kaymasın; tutulunca serbest")]
+        public bool yerindeSabit;
         [Tooltip("Sert çarpınca kırılır")]
         public bool kirilgan;
         [Tooltip("Kırılma için çarpma hızı (metre/sn)")]
@@ -64,7 +66,7 @@ namespace Yaramaz
         bool acik, tutuluyor, yerlesmeBekle, kirik; Yuva bulundugu;
         Vector3 hedef, parmakHizi, oncekiHedef; Quaternion dikAci;
         float tutmaBaslangic, durgunSure, birakmaGecikme, korumaSure; Vector2 basEkran; float enUzak;
-        Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek;
+        Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek; float takilma; Vector3 oncekiKonum;
         System.Action kirilinca;
 
         void Awake()
@@ -79,6 +81,7 @@ namespace Yaramaz
             katmanlar = new int[carpistiricilar.Length];
             for (int i = 0; i < carpistiricilar.Length; i++) katmanlar[i] = carpistiricilar[i].gameObject.layer;
             korumaSure = 0.5f; // açılışta yere otururken kırılmasın
+            if (yerindeSabit) rb.isKinematic = true;
             IzKur();
         }
 
@@ -120,7 +123,7 @@ namespace Yaramaz
             tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp();
             Katman(true);
-            hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero;
+            hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
             tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
             if (iz != null) iz.gameObject.SetActive(true);
@@ -139,9 +142,12 @@ namespace Yaramaz
                 if (h.normal.y > 0.6f) p = h.point; // üst yüzey: yer, masa, raf
                 else
                 {
-                    // dik yüzey (duvar, mobilya yanı): önünde, parmağın gösterdiği yükseklikte asılı
-                    p = h.point + new Vector3(h.normal.x, 0, h.normal.z).normalized * yaricap;
-                    p.y = Mathf.Max(0f, h.point.y - boy * 0.5f);
+                    // dik yüzey (duvar, dolap önü, sandık yanı): eşya hep o nesnenin ÖNÜNDE, kamera ile arasında durur
+                    // (kullanıcı kuralı 2026-12-13). Parmak ışını boyunca yüzeyden geri çekilir: eşyanın ortası parmağın tam altında
+                    // kalır, yüzeyin yönü (normal) ne olursa olsun arkaya ya da yana kaçmaz.
+                    var orta = h.point - r.direction * (yaricap + 0.03f);
+                    p = orta - Vector3.up * boy * 0.5f;
+                    p.y = Mathf.Max(0f, p.y);
                 }
             }
             else
@@ -205,6 +211,17 @@ namespace Yaramaz
                 float zo = Mathf.Max(0.02f, Zaman.Olcek);
                 parmakHizi = Vector3.Lerp(parmakHizi, (hedef - oncekiHedef) / dt * zo, 0.35f); oncekiHedef = hedef;
                 var fark = hedef - rb.position;
+                // takılma: eşya bir mobilyanın arkasında/yanında sıkışıp hedefe (önüne) gidemiyorsa kısa süre sonra önüne atlar
+                // ilerleme gerçek yer değişiminden ölçülür (çarpışma çözücüsü hızı sıfırlamayabilir): hedefe yaklaşamıyorsa takılmıştır
+                float ilerleme = Vector3.Dot(rb.position - oncekiKonum, fark.normalized) / dt * zo; oncekiKonum = rb.position;
+                if (fark.sqrMagnitude > 0.2f * 0.2f && ilerleme < 0.25f) takilma += dt / zo;
+                else takilma = 0f;
+                if (takilma > 0.18f)
+                {
+                    takilma = 0f;
+                    rb.position = hedef; transform.position = hedef; fark = Vector3.zero;
+                    Tween.PunchScale(transform, basOlcek * 0.12f, 0.2f, 6);
+                }
                 rb.linearVelocity = Vector3.ClampMagnitude(fark * 16f, 14f) / zo;
                 var yatik = birakmaGecikme > 0f ? Vector3.zero : Vector3.Cross(Vector3.up, rb.linearVelocity); // giderken hafif yatma; inerken dik
                 var istenen = yatik.sqrMagnitude > 0.0001f
@@ -341,6 +358,8 @@ namespace Yaramaz
         public void Havada(Vector3 nokta, float sure = 0.45f)
         {
             oturma.Stop(); havaTw.Stop();
+            if (transform.parent != ilkEbeveyn) transform.SetParent(ilkEbeveyn, true); // çekmeceden çıkar (çekmece kapanınca onunla gitmesin)
+            kilitli = false;
             if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
             rb.isKinematic = true; rb.useGravity = true; yerlesmeBekle = false;
             korumaSure = 0.5f;

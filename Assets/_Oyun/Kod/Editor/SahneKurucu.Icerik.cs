@@ -148,6 +148,7 @@ namespace Yaramaz.Editor
             var km = MobilyaModeli(k, "Kanepe", Vector3.zero, 0); // KayKit 2,1 x 1,12 m, arkası +z
             if (km != null)
             {
+                MinderleriSil(km, "Kanepe"); // iki mavi minder ayrı eşya (Esya/KanepeMinderiSol/Sag)
                 float ot = UstYuzey(km, new Vector3(0, 0, -0.2f), 0.08f);
                 var ky = Ekle<Yuva>(k, "OturakYeri", new Vector3(0, ot, -0.15f));
                 ky.kimlik = "kanepe"; ky.serbest = true; ky.alan = new Vector2(0.7f, 0.25f);
@@ -170,7 +171,9 @@ namespace Yaramaz.Editor
             foreach (var ad in new[] { "Koltuk", "Lamba", "Dolap", "Tablo", "Kaktus" })
             {
                 var k = new GameObject(ad).transform;
-                if (MobilyaModeli(k, ad, Vector3.zero, 0) == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                var mm = MobilyaModeli(k, ad, Vector3.zero, 0);
+                if (mm == null) { Object.DestroyImmediate(k.gameObject); continue; }
+                MinderleriSil(mm, ad); // koltuğun minderi ayrı eşya (Esya/KoltukMinderi)
                 Kaydet(k, "Mobilya/" + ad);
             }
             DolapSaksisizKur();
@@ -363,10 +366,11 @@ namespace Yaramaz.Editor
                 // televizyon (arka duvar, kanepe ile koltuk arası); sehpa çekmecesinde pil
                 new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(0.98f, 0, 2.27f) },
                 new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(1.08f, 0.13f, 2.24f), aci = 80 },
-                // kanepede iki yastık; kumanda yastık2'nin altında (koltuk arasına kaçmış)
-                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(-0.05f, 0.45f, 1.95f), aci = 70 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.15f, 0.45f, 2.0f), aci = 12 },
-                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.05f, 0.5f, 1.97f), aci = -10 },
+                // kanepenin kendi iki minderi (modelden ayrılmış); kumanda sağ minderin altında (koltuk arasına kaçmış)
+                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(0.02f, 0.35f, 1.86f), aci = 70 },
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(-0.6f, 0, 1.9f)),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(-0.6f, 0, 1.9f), 0f, 0.035f),
+                Minder("KoltukMinderi", "yastik3", new Vector3(1.85f, 0, 1.55f), 90f),
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.42f, 0.09f, 0.3f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.25f, 0.09f, -1.35f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };

@@ -75,6 +75,7 @@ namespace Yaramaz
             }
             acik = !acik;
             if (!acik) IceriAl();
+            else if (tur == Tur.Kapak) MenteseSec();
             Yerlestir(acik, false);
             Ses.Cal3B(Ses.Tur.Kapak, parca.position, 0.75f, tur == Tur.Cekmece ? 0.85f : 1f, 10f);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
@@ -96,8 +97,10 @@ namespace Yaramaz
         {
             if (ac)
             {
-                // açıldı: içindekiler alınabilir (çekmecede yerinde durur; tutulunca çekmeceden çıkar)
-                foreach (var e in icerik) if (e != null) e.Cikar();
+                // açıldı: içindekiler alınabilir. Çekmecede (kullanıcı kuralı 2026-12-13) içindekiler havaya kalkar ve çekmecenin
+                // üstünde, kameraya doğru süzülerek bekler: ekranda hep görünür, oyuncu oradan tutar. Birden çoksa yan yana dizilir.
+                if (tur == Tur.Cekmece) Firlat();
+                else foreach (var e in icerik) if (e != null) e.Cikar();
                 icerik.Clear();
                 return;
             }
@@ -105,6 +108,48 @@ namespace Yaramaz
             if (string.IsNullOrEmpty(kapaliYer)) return;
             Tween.PunchScale(parca, olcek * 0.03f, 0.2f, 6);
             foreach (var e in icerik) if (e != null) Olaylar.Yayinla(OlayTuru.Konuldu, e.kimlik, kapaliYer);
+        }
+
+        void Firlat()
+        {
+            var kam = Camera.main;
+            var ic = parca.TransformPoint(icMerkez);
+            var kamYon = kam != null ? kam.transform.position - ic : -parca.forward; kamYon.y = 0; kamYon = kamYon.sqrMagnitude > 0.0001f ? kamYon.normalized : Vector3.back;
+            var yan = kam != null ? kam.transform.right : parca.right; yan.y = 0; yan.Normalize();
+            int n = 0; foreach (var e in icerik) if (e != null) n++;
+            // mobilyanın tepesi (seyrek: açılış anı): eşya onun üstüne çıkar, gövdenin önüne yapışık görünmez
+            float tepe = ic.y;
+            var mobilya = transform.parent != null ? transform.parent : transform;
+            foreach (var rd in mobilya.GetComponentsInChildren<Renderer>()) if (rd.enabled) tepe = Mathf.Max(tepe, rd.bounds.max.y);
+            int i = 0;
+            foreach (var e in icerik)
+            {
+                if (e == null) continue;
+                e.Cikar();
+                float bosluk = Mathf.Max(0.12f, e.yaricap * 2.2f);
+                // mobilyanın önünde (kameraya doğru) ve yukarıda: gövdeye ya da üst çekmeceye gömülmez, ekranda açıkça görünür
+                var nokta = ic + kamYon * 0.3f + yan * ((i - (n - 1) * 0.5f) * bosluk);
+                nokta.y = Mathf.Clamp(tepe + 0.26f, ic.y + 0.35f, ic.y + 0.75f) + e.boy * 0.5f; // TV sehpası gibi uzun mobilyada çok yükselmesin
+                // tutma noktası (eşyanın ortası) bu noktada dursun: taban yarım boy aşağıda
+                nokta -= Vector3.up * e.boy * 0.5f;
+                var eh = e; var nk = nokta; float gecik = 0.06f * i;
+                Tween.Delay(this, gecik, a => eh.Havada(nk, 0.5f));
+                i++;
+            }
+        }
+
+        /// Kapak kameraya göre açılır (kullanıcı kuralı 2026-12-13): menteşe kameranın tarafındaysa kapak açılınca içerisiyle
+        /// kamera arasına girer. Kapalıyken menteşe karşı kenara alınır, kapak kameradan uzağa döner.
+        void MenteseSec()
+        {
+            var kam = Camera.main; if (kam == null || parca == transform) return;
+            float kamX = transform.InverseTransformPoint(kam.transform.position).x;
+            float menteseX = parca.localPosition.x;
+            if (Mathf.Abs(menteseX) < 0.001f || Mathf.Sign(kamX) != Mathf.Sign(menteseX)) return;
+            hareket.Stop();
+            var lp = parca.localPosition; lp.x = -lp.x; parca.localPosition = lp; kapaliKonum = lp;
+            foreach (Transform c in parca) { var cp = c.localPosition; cp.x = -cp.x; c.localPosition = cp; }
+            acikDonus = new Vector3(acikDonus.x, -acikDonus.y, acikDonus.z);
         }
 
         public override void Vurgu(bool a)
