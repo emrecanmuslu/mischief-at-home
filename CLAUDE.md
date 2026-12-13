@@ -45,6 +45,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
   - Sık sorgular önbelleğe alınır.
 - Dünya sesleri kaynağından gelir (3B); arayüz sesleri ve müzik 2B.
 - **Dil:** ekranda görünen her metin dil tablosundan gelir, koda metin gömülmez. Geliştirme Türkçe ilerler; öbür diller sonra eklenir.
+- **Telefon testi (kullanıcı isteği 2026-12-13):** kullanıcı "telefonda denemek istiyorum" deyince Claude sormadan hazırlar: (1) derleme hatası yoksa Unity menüsü **Yaramaz/Telefon Testi (Web build)** → `Build/Web` (git dışı); (2) proje kökünden `python -I Araclar/Web/telefon_sunucu.py` arka planda başlatılır (çalışıyorsa yeniden başlatılmaz, yalnız build yenilenir); (3) sunucunun yazdığı adres (`http://<bilgisayar-ip>:8080`) kullanıcıya verilir, telefon aynı Wi-Fi'da Safari ile açar. Gereken: Unity'de WebGL Build Support modülü; Windows güvenlik duvarında Python'a özel ağ izni (ilk açılışta bir kez sorar). Web build'i aktif platformu WebGL'e çevirir; bu, editörde oynamayı etkilemez.
 - MCP for Unity (CoplayDev) bu projede de kurulu. Unity açıkken **Window → MCP for Unity → Start Server**.
 
 ## Varlıklar
