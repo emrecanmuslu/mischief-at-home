@@ -61,6 +61,8 @@
 - **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan zıplayıp önüne (kameraya doğru) yan yana düşer ve alınana kadar parlar (2026-12-13: uzaktan küçük görünüyor, kutu duvarı arkasında kalıyordu).
 - **Parmak mıknatısı (2026-12-13):** parmak bir eşyaya tam değmese de ~9 mm çevresindeki en yakın sürüklenebilir eşya tutulur. Telefonda tutulan eşya parmağın ~12 mm üstünde taşınır (parmak eşyayı kapatmasın), konacağı yeri gösteren gölge altında kalır.
 - **Bölüm tasarım kuralları (2026-12-13):** duvar etkileşimleri (priz, kapı, raf, tablo) yalnız kameranın gördüğü duvarlara (sağ +x, arka +z) konur; masa/dolap üstü serbest. Çözüm için gereken her eşya açılış görüntüsünde ya da en çok bir kamera çevirişiyle görünür. Her bölümde bir doğru çözüm, en az bir makul ama yanlış seçenek ve bir gizli çözüm; 2–4 çözümü değiştirmeyen fizik oyuncağı (yastık, top, kumanda) önerilir.
+- **Yakınlaştırma (kullanıcı 2026-12-13):** bölüm içinde hafif yakınlaştırma 1,0x–2,0x (görüş açısı daralır, kamera yerinde kalır, yumuşak). Unity'de fare tekerleği (bir çentik %10), telefonda iki parmak kıstırma (iki parmak varken çevirme/sürükleme durur). Sağ üstte can rozetinin altında küçük "1,2x" göstergesi; dokununca 1x'e döner. Bölüm başında 1x.
+- **Bölüm sırası (2026-12-13):** vazo → kedi (tek adım) → priz (dokunma + kilitli kutu + zincir); zorluk adım adım artar.
 - **Duvar yuvası:** duvardaki hedef (priz). Eşya önüne yavaşça bırakılınca duvara oturur.
 - **Hayvanlar:** kedi gibi hayvanlar duruma bağlı kaçar (ör. yatağa sıçrar); kaza anında tüyleri kabarır, tıslar.
 
@@ -115,6 +117,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 
 ### Ölçek (kullanıcı kuralı 2026-12-13: önce oran-orantı)
 1 birim = 1 metre. Her nesne gerçek ölçüsüyle kurulur; yeni nesne eklenince bu tabloya yazılır.
+**Büyük boy kuralı (kullanıcı 2026-12-13):** taşınan eşyanın gerçek dünyada büyük boyu varsa o boy seçilir (mobilde rahat tutulsun): dev oyuncak ayı, kalın yumak, tüm prizi örten kapak vb. Gerçekte olmayan boya büyütülmez.
 
 | Nesne | Ölçü | Not |
 |---|---|---|
@@ -134,15 +137,18 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 | Vazo | 0,35 m (çiçekle ~0,48 m) | tutma alanı biraz geniş (parmak ıskalamasın) |
 | Oyuncak küp | 0,18 m | |
 | Priz | plaka 8,2 × 8,2 cm, yerden 0,3 m | Türkiye'deki prizler gibi alçakta; çocuğun eli rahat yetişir |
-| Priz kapağı | 5,5 × 5,5 cm, iki pimli | kapak kutusunda (24 × 16 cm) dolabın üstünde |
+| Priz kapağı | 8,5 × 8,5 cm (prizin tamamını örten büyük tip), iki pimli | kapak kutusunda (24 × 16 cm) dolabın üstünde |
 | Çatal | 19 cm | çocuğun sağ elinde |
-| Oyuncak ayı | 0,28 m | koltukta |
+| Oyuncak ayı | 0,45 m (büyük boy) | koltukta, yüzü kameraya |
+| Kanepe yastığı | 45 × 34 cm | Bölüm 1, kanepede iki tane; fırlatılır, kırılmaz |
+| TV kumandası | 21 cm | Bölüm 1, masada; kırılmaz |
+| Masa lambası (taşınır) | 0,39 m, seramik | Bölüm 2 (çocuk odası) komodinde; düşerse kırılır (Temiz ev gider) |
 | Çocuk odası | 4 × 4 m, tavan 2,7 m | kamera tavan köşesinde (2,45 m) |
 | Tek kişilik yatak | 1,12 × 2,1 m, şilte üstü 0,35 m | KayKit |
 | Oval halı | 1,8 × 1,2 m | KayKit |
-| Komodin | 0,45 m küp | KayKit; üstünde masa lambası (0,38 m) ve yün yumağı |
-| Yün yumağı | çap 10 cm | yuvarlanır |
-| Oyuncak sandığı | 0,5 × 0,32 m, yükseklik 0,32 m | içinde oyuncak fare (12 cm) |
+| Komodin | 0,45 m küp | KayKit; üstünde masa lambası (0,39 m, kırılabilir) ve yün yumağı |
+| Yün yumağı | çap 15 cm (kalın yumak) | yuvarlanır |
+| Oyuncak sandığı | 0,5 × 0,32 m, yükseklik 0,32 m | içinde peluş oyuncak fare (18 cm) |
 | Kedi | 0,55 m (kuyruk dahil), boy 0,4 m | Toon Cat (Omabuarts, CC-BY); yürüme + boşta (kuyruk sallama, nefes) |
 
 - **Anne ve baba:** arka planda meşgul. Yalnız bazı bölümlerde görünür.
@@ -155,9 +161,9 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 
 | # | Oda | Yaramazlık | Örnek çözüm | Tür | Öğrettiği |
 |---|---|---|---|---|---|
-| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (ağır çekim + geri sayım) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer. | Sıralı | Sürükleme |
-| 2 | Salon | Elinde çatalla prize gidiyor; iki priz var | Dolaptaki kutuya dokun, kapağı aç; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış: öbür prizi kapatıp çocuğun gittiği prizi açık bırakmak → çocuk varınca sigorta atar, ev kararır (ikisi de çocuk varmadan kapatılırsa başarı). Gizli: oyuncak ayıyı yere indir, çocuk çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
-| 3 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (ağır çekim + geri sayım) | Komodindeki yumağı halıdan uzağa yuvarla: kedi yatağa kaçar, çocuk yumağa koşar. Yanlış: yumak halıya (kedinin dibine) ya da yatağa. Gizli: oyuncak sandığını aç, fareyi yere bırak | Sıralı | Fırlatma, dikkat dağıtma |
+| 1 | Salon | Çocuk sehpadaki vazoya koşuyor (ağır çekim + geri sayım) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer, dolabın üstü (0,5 m; çocuk uzanıp yetişir). Fizik oyuncakları: iki kanepe yastığı, kumanda | Sıralı | Sürükleme |
+| 2 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (ağır çekim + geri sayım) | Komodindeki yumağı halıdan uzağa yuvarla: kedi yatağa kaçar, çocuk yumağa koşar. Yanlış: yumak halıya (kedinin dibine) ya da yatağa. Gizli: oyuncak sandığını aç, fareyi yere bırak | Sıralı | Fırlatma, dikkat dağıtma |
+| 3 | Salon | Elinde çatalla prize gidiyor; iki priz var | Dolaptaki kutuya dokun, kapağı aç; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış: öbür prizi kapatıp çocuğun gittiği prizi açık bırakmak → çocuk varınca sigorta atar, ev kararır (ikisi de çocuk varmadan kapatılırsa başarı). Gizli: oyuncak ayıyı yere indir, çocuk çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
 | 6 | Banyo | Babanın tıraş köpüğünü sıkacak | Köpüğü dolaba kaldır, yerine baloncuk şişesi ver | Sıralı | Birleştirme/değiştirme |

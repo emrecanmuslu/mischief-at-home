@@ -83,8 +83,9 @@ namespace Yaramaz.Editor
             Kutu(oda, "DuvarSol", new Vector3(0.3f, 2.7f, 5.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarB, new Vector3(-2.65f, 1.35f, -0.15f), false);
             Kutu(oda, "DuvarOn", new Vector3(5f, 2.7f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(0f, 1.35f, -2.65f), false);
             Kutu(oda, "Tavan", new Vector3(5.6f, 0.2f, 5.6f), 0.02f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.94f, 0.88f), new Vector3(0f, 2.8f, 0f), false);
-            Kutu(oda, "Kapi", new Vector3(0.9f, 2.0f, 0.06f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.40f, 0.26f), new Vector3(1.2f, 1.0f, -2.48f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.05f, 0.05f, 0.07f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(0.88f, 1.0f, -2.43f), false);
+            // kapı görünen sağ duvarda, dolap ile rafın arasında (kural: duvar öğeleri yalnız görünen duvarlarda, 2026-12-13)
+            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.82f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.40f, 0.26f), new Vector3(2.47f, 1.0f, -0.36f), false);
+            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(2.42f, 1.0f, -0.68f), false);
             Kutu(oda, "Supurgelik", new Vector3(5f, 0.09f, 0.04f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.045f, 2.48f), true);
             Kutu(oda, "Pencere", new Vector3(1.4f, 1.2f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(1.5f, 1.5f, 2.48f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.54f, 1.34f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.5f, 1.5f, 2.51f), false);
@@ -190,6 +191,8 @@ namespace Yaramaz.Editor
             AssetDatabase.DeleteAsset(yol); AssetDatabase.CreateAsset(yeni, yol);
             mf.sharedMesh = yeni;
             if (mf.TryGetComponent<MeshCollider>(out var mc)) mc.sharedMesh = yeni;
+            // saksının boşalttığı yer: serbest yuva "dolap" (Bölüm 1'de makul ama yanlış yer: çocuk yetişir)
+            var y = Ekle<Yuva>(k, "UstYeri", new Vector3(0.3f, 0.5f, 0f)); y.kimlik = "dolap"; y.serbest = true; y.alan = new Vector2(0.18f, 0.2f);
             Kaydet(k, "Mobilya/DolapSaksisiz");
         }
 
@@ -325,7 +328,8 @@ namespace Yaramaz.Editor
             var b3 = Varlik<BolumVerisi>(Kok + "/Resources/Bolumler/Bolum03.asset");
             Bolum03(b3); EditorUtility.SetDirty(b3);
             var liste = Varlik<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
-            liste.bolumler = new[] { b1, b2, b3 }; EditorUtility.SetDirty(liste);
+            // sıra (2026-12-13): vazo → kedi (tek adım, ağır çekim) → priz (dokunma + kilitli kutu + zincir)
+            liste.bolumler = new[] { b1, b3, b2 }; EditorUtility.SetDirty(liste);
         }
 
         /// Bölüm 1 (Salon): çocuk masadaki vazoya koşuyor. Doğru: vazoyu rafa kaldır.
@@ -349,8 +353,12 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.1f, 0, 2.1f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Dolap"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/DolapSaksisiz"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
+                // çözümü değiştirmeyen fizik eşyaları: kanepede iki yastık, masada kumanda
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik1", konum = new Vector3(-1.15f, 0.43f, 2.05f), aci = 12 },
+                new Yerlesim { prefab = Prefab("Esya/Yastik"), kimlik = "yastik2", konum = new Vector3(-0.05f, 0.43f, 2.05f), aci = -10 },
+                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(0.62f, 0.725f, -0.78f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.42f, 0.09f, 0.3f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.25f, 0.09f, -1.35f), aci = 25, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             };
@@ -367,6 +375,8 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "raf", sonuc = Sonuc.Basari },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "kanepe", sonuc = Sonuc.Kaza, kaza = "kanepe" },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "yer", sonuc = Sonuc.Kaza, kaza = "yer" },
+                        // makul ama yanlış: dolabın üstü (0,5 m) — çocuk uzanıp yetişir
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "dolap", sonuc = Sonuc.Kaza, kaza = "dolap" },
                     },
                     ipucuEsya = "vazo", ipucuYer = "raf",
                 },
@@ -375,6 +385,7 @@ namespace Yaramaz.Editor
             {
                 new Kaza { kimlik = "kanepe", yazi = new Metin("kaza.kanepe", "Kanepe trambolin oldu, vazo uçtu!"), kirilan = "vazo", nereye = "kanepe", yaklasma = 0.62f },
                 new Kaza { kimlik = "yer", yazi = new Metin("kaza.yer", "Vazo top oldu: gol!"), kirilan = "vazo", yaklasma = 0.35f },
+                new Kaza { kimlik = "dolap", yazi = new Metin("kaza.dolap", "Boyu yetti! Vazo dolaptan kapıldı, çat!"), kirilan = "vazo", nereye = "dolap", yaklasma = 0.45f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.kirildi", "Çat! Vazo paramparça oldu."), kirilan = "vazo" },
             };
         }

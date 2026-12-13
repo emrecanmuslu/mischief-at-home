@@ -43,6 +43,9 @@ namespace Yaramaz
         public TMP_Text bitisYazisi;
         [Tooltip("Bitiş panelinde Temiz ev satırı: kırık yoksa 'Ev pırıl pırıl!', varsa kırılan eşya sayısı")]
         public TMP_Text faturaYazisi;
+        [Tooltip("Sağ üstte yakınlaştırma göstergesi (1,0x–2,0x); dokununca 1x")]
+        public TMP_Text zoomYazisi;
+        public KeceDugme zoomDugmesi;
         public RectTransform[] yildizlar;
         public RectTransform odul;
         public TMP_Text odulMiktar;
@@ -97,6 +100,11 @@ namespace Yaramaz
             oynaDugmesi.tiklandi.AddListener(() => BolumeGec(true));
             bolumlerDugmesi.tiklandi.AddListener(() => Salla(bolumlerDugmesi.transform));
             ayarlarDugmesi.tiklandi.AddListener(() => Salla(ayarlarDugmesi.transform));
+            if (evKamerasi != null)
+            {
+                evKamerasi.ZoomDegisti += ZoomGoster; ZoomGoster(evKamerasi.Zoom);
+                if (zoomDugmesi != null) zoomDugmesi.tiklandi.AddListener(() => evKamerasi.ZoomAyarla(1f));
+            }
             durdurDugmesi.tiklandi.AddListener(() => { yonetici.Durdur(); BolumuKapat(); AnaEkranaDon(); });
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
             devamDugmesi.tiklandi.AddListener(Devam);
@@ -118,6 +126,7 @@ namespace Yaramaz
         {
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
+            if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
         }
 
         // ---------------- Ana ekran ----------------
@@ -217,6 +226,11 @@ namespace Yaramaz
             Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.06f, 0.06f, 0), 0.3f, 12);
             Ses.Cal(Ses.Tur.Basari);
             Tween.Delay(this, 0.9f, t => t.BitisiGoster(kazanilan));
+        }
+
+        void ZoomGoster(float z)
+        {
+            if (zoomYazisi != null) zoomYazisi.text = Dil.F("oyun.zoom", "{0}x", z.ToString("0.0"));
         }
 
         /// Çözümle ilgisiz eşya kırıldı: oda kısa sarsılır (Temiz ev yıldızı gitti); bölüm sürer.

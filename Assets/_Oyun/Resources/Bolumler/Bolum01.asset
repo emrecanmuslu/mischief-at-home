@@ -63,7 +63,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-  - prefab: {fileID: 2278212539734919595, guid: d4584f3ce4862cb43b13ab68dd2d3687, type: 3}
+  - prefab: {fileID: 7223379477829841339, guid: 3da651014c67bfd458f429df4d0e825e, type: 3}
     kimlik: 
     konum: {x: 2.24, y: 0, z: -1.3}
     aci: 90
@@ -73,6 +73,24 @@ MonoBehaviour:
     kimlik: 
     konum: {x: -0.6, y: 1.45, z: 2.45}
     aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 6012177653304306673, guid: 6b98a25648e4c4848b510dab38c7b786, type: 3}
+    kimlik: yastik1
+    konum: {x: -1.15, y: 0.43, z: 2.05}
+    aci: 12
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 6012177653304306673, guid: 6b98a25648e4c4848b510dab38c7b786, type: 3}
+    kimlik: yastik2
+    konum: {x: -0.05, y: 0.43, z: 2.05}
+    aci: -10
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+  - prefab: {fileID: 5841437858935550434, guid: ae2b476b86466074bbedbf155b4fa0b5, type: 3}
+    kimlik: kumanda
+    konum: {x: 0.62, y: 0.725, z: -0.78}
+    aci: 35
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
   - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
@@ -128,6 +146,13 @@ MonoBehaviour:
       sonraki: 
       kaza: yer
       gizli: 0
+    - olay: 0
+      esya: vazo
+      yer: dolap
+      sonuc: 2
+      sonraki: 
+      kaza: dolap
+      gizli: 0
     ipucuEsya: vazo
     ipucuYer: raf
   kazalar:
@@ -146,6 +171,14 @@ MonoBehaviour:
     kirilan: vazo
     nereye: 
     yaklasma: 0.35
+    efekt: 0
+  - kimlik: dolap
+    yazi:
+      anahtar: kaza.dolap
+      turkce: "Boyu yetti! Vazo dolaptan kap\u0131ld\u0131, \xE7at!"
+    kirilan: vazo
+    nereye: dolap
+    yaklasma: 0.45
     efekt: 0
   - kimlik: kirildi
     yazi:

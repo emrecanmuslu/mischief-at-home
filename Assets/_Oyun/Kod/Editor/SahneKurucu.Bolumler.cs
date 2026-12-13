@@ -17,6 +17,7 @@ namespace Yaramaz.Editor
         static void YeniPrefablariKur()
         {
             PrizKur(); PrizKapagiKur(); KapakKutusuKur(); CatalKur(); AyiKur();
+            YastikEsyaKur(); KumandaKur(); MasaLambasiEsyaKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
             foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
             {
@@ -24,6 +25,15 @@ namespace Yaramaz.Editor
                 if (MobilyaModeli(k, ad, Vector3.zero, 0) == null) { Object.DestroyImmediate(k.gameObject); continue; }
                 Kaydet(k, "Mobilya/" + ad);
             }
+        }
+
+        /// Ölçek kuralı (kullanıcı 2026-12-13): eşya gerçek dünyadaki gibi, ama gerçekte büyük boyu varsa o seçilir
+        /// (mobilde rahat tutulsun). Kök ölçeklenir; sürükleme ölçüleri (yarıçap, boy, gölge) de aynı oranda büyür.
+        static void Buyut(Transform k, float f, float kutle)
+        {
+            k.localScale = Vector3.one * f;
+            if (k.TryGetComponent<SurukleEsya>(out var s)) { s.yaricap *= f; s.boy *= f; s.izBoyu *= f; }
+            if (k.TryGetComponent<Rigidbody>(out var rb)) rb.mass = kutle;
         }
 
         // ---------------- priz ----------------
@@ -45,7 +55,7 @@ namespace Yaramaz.Editor
             Kaydet(p, "Esya/Priz");
         }
 
-        /// Priz koruma kapağı (5,5 cm, iki pimli). Takılınca prizi kapatır.
+        /// Priz koruma kapağı: tüm prizi örten büyük kapak (8,5 cm; gerçekte 5,5 cm'lik küçüğü de var). Takılınca prizi kapatır.
         static void PrizKapagiKur()
         {
             var k = new GameObject("PrizKapagi").transform;
@@ -59,6 +69,7 @@ namespace Yaramaz.Editor
             Govde(k, 0.02f);
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "kapak"; s.yaricap = 0.04f; s.boy = 0.06f; s.izBoyu = 0.14f; s.kaldirma = 0.05f;
             s.parcaRengi = KapakRengi; s.hoplama = 1.6f;
+            Buyut(k, 1.55f, 0.04f);
             Kaydet(k, "Esya/PrizKapagi");
         }
 
@@ -99,7 +110,7 @@ namespace Yaramaz.Editor
             Kaydet(c, "Esya/Catal");
         }
 
-        /// Oyuncak ayı (28 cm): yumuşak, hafif. Gizli çözüm: çocuğa ayıyı ver.
+        /// Oyuncak ayı: büyük boy (45 cm; 28 cm'lik modelden ölçeklenir), yumuşak, hafif. Gizli çözüm: çocuğa ayıyı ver.
         static void AyiKur()
         {
             var a = new GameObject("Ayi").transform;
@@ -122,7 +133,61 @@ namespace Yaramaz.Editor
             var tut = a.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.14f, 0); tut.radius = 0.19f;
             Govde(a, 0.25f);
             var s = a.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "ayi"; s.yaricap = 0.09f; s.boy = 0.28f; s.izBoyu = 0.3f; s.kaldirma = 0.06f; s.parcaRengi = kahve;
+            Buyut(a, 1.6f, 0.45f);
             Kaydet(a, "Oyuncak/Ayi");
+        }
+
+        // ---------------- çözümü değiştirmeyen fizik eşyaları (2026-12-13) ----------------
+        /// Modelli sürüklenebilir eşya: KayKit modeli + kök kutu çarpıştırıcı (dinamik gövdede ağ çarpıştırıcı olmaz) + tutma küresi.
+        static Transform ModelliEsya(string model, string ad, float modelY, Vector3 kutuMerkez, Vector3 kutuBoyut, PhysicsMaterial fizik, float kutle, float tutma)
+        {
+            var k = new GameObject(ad).transform;
+            var m = MobilyaModeli(k, model, new Vector3(0, modelY, 0), 0, statik: false);
+            if (m == null) { Object.DestroyImmediate(k.gameObject); return null; }
+            foreach (var mc in m.GetComponentsInChildren<MeshCollider>()) Object.DestroyImmediate(mc);
+            var col = k.gameObject.AddComponent<BoxCollider>(); col.center = kutuMerkez; col.size = kutuBoyut; col.sharedMaterial = fizik;
+            var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = kutuMerkez; tut.radius = tutma;
+            Govde(k, kutle);
+            return k;
+        }
+
+        /// Kanepe yastığı (36 x 27 cm): fırlatılır, sektirilir, kırılmaz.
+        static void YastikEsyaKur()
+        {
+            var k = ModelliEsya("Yastik", "YastikEsya", 0.055f, new Vector3(0, 0.055f, 0), new Vector3(0.34f, 0.1f, 0.26f), FizikMalzemesi("Kumas", 0.05f, 0.9f), 0.3f, 0.2f);
+            if (k == null) return;
+            var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "yastik"; s.yaricap = 0.15f; s.boy = 0.11f; s.izBoyu = 0.36f; s.kaldirma = 0.06f;
+            s.parcaRengi = new Color(0.36f, 0.66f, 0.85f);
+            Buyut(k, 1.25f, 0.4f); // 45 x 34 cm (standart kanepe yastığı)
+            Kaydet(k, "Esya/Yastik");
+        }
+
+        /// Televizyon kumandası (17 cm): plastik, takırdar; kırılmaz.
+        static void KumandaKur()
+        {
+            var k = new GameObject("Kumanda").transform;
+            Color govde = new(0.22f, 0.22f, 0.25f), dugme = new(0.55f, 0.56f, 0.60f);
+            Kutu(k, "Govde", new Vector3(0.05f, 0.022f, 0.17f), 0.4f, Kutu3B.Malzeme.Plastik, govde, new Vector3(0, 0.011f, 0), true);
+            Kutu(k, "Guc", new Vector3(0.012f, 0.006f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.88f, 0.27f, 0.20f), new Vector3(0, 0.024f, -0.065f), false);
+            for (int i = 0; i < 6; i++)
+                Kutu(k, "Dugme" + i, new Vector3(0.01f, 0.005f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, dugme, new Vector3(-0.012f + (i % 2) * 0.024f, 0.023f, -0.035f + (i / 2) * 0.022f), false);
+            var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.011f, 0); col.size = new Vector3(0.05f, 0.022f, 0.17f);
+            col.sharedMaterial = FizikMalzemesi("Plastik", 0.35f, 0.5f);
+            var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.02f, 0); tut.radius = 0.12f;
+            Govde(k, 0.12f);
+            var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "kumanda"; s.yaricap = 0.06f; s.boy = 0.03f; s.izBoyu = 0.2f; s.kaldirma = 0.05f; s.parcaRengi = govde;
+            Buyut(k, 1.25f, 0.15f); // 21 cm (büyük tuşlu kumanda)
+            Kaydet(k, "Esya/Kumanda");
+        }
+
+        /// Masa lambası (39 cm, seramik ayak): taşınabilir, sert düşerse kırılır (hasar: Temiz ev yıldızı gider).
+        static void MasaLambasiEsyaKur()
+        {
+            var k = ModelliEsya("MasaLambasi", "MasaLambasiEsya", 0f, new Vector3(0, 0.19f, 0), new Vector3(0.3f, 0.38f, 0.3f), FizikMalzemesi("Seramik", 0.08f, 0.6f), 0.9f, 0.26f);
+            if (k == null) return;
+            var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "lamba"; s.kirilgan = true; s.yaricap = 0.17f; s.boy = 0.39f; s.izBoyu = 0.36f; s.kaldirma = 0.06f;
+            s.parcaRengi = new Color(0.96f, 0.86f, 0.62f);
+            Kaydet(k, "Esya/MasaLambasi");
         }
 
         // ---------------- çocuk odası ----------------
@@ -137,18 +202,19 @@ namespace Yaramaz.Editor
             Kutu(oda, "DuvarSol", new Vector3(0.3f, 2.7f, 4.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarB, new Vector3(-2.15f, 1.35f, -0.15f), false);
             Kutu(oda, "DuvarOn", new Vector3(4f, 2.7f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(0f, 1.35f, -2.15f), false);
             Kutu(oda, "Tavan", new Vector3(4.6f, 0.2f, 4.6f), 0.02f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.95f, 0.90f), new Vector3(0f, 2.8f, 0f), false);
-            Kutu(oda, "Kapi", new Vector3(0.9f, 2.0f, 0.06f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.95f, 0.93f, 0.88f), new Vector3(0.9f, 1.0f, -1.98f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.05f, 0.05f, 0.07f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(0.58f, 1.0f, -1.93f), false);
+            // kapı görünen sağ duvarda, ön köşeye yakın (kural: duvar öğeleri yalnız görünen duvarlarda, 2026-12-13)
+            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.85f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.95f, 0.93f, 0.88f), new Vector3(1.97f, 1.0f, -1.48f), false);
+            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(1.92f, 1.0f, -1.16f), false);
             Kutu(oda, "Supurgelik", new Vector3(4f, 0.09f, 0.04f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.045f, 1.98f), true);
             Kutu(oda, "Supurgelik2", new Vector3(0.04f, 0.09f, 4f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(1.98f, 0.045f, 0f), true);
             Kutu(oda, "Pencere", new Vector3(1.1f, 1.1f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(-0.7f, 1.55f, 1.98f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.24f, 1.24f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(-0.7f, 1.55f, 2.01f), false);
             // duvarda yıldız çıkartmaları (çocuk odası)
             for (int i = 0; i < 5; i++)
-                Kutu(oda, "Yildiz" + i, new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.35f), new Vector3(1.99f, 1.4f + (i % 2) * 0.35f, -1.1f + i * 0.3f), false).transform.localEulerAngles = new Vector3(0, 90, 45);
+                Kutu(oda, "Yildiz" + i, new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.35f), new Vector3(1.99f, 1.4f + (i % 2) * 0.35f, -0.25f + i * 0.3f), false).transform.localEulerAngles = new Vector3(0, 90, 45);
             Carpisma(oda, "Pencere", "Yildiz");
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2f, 2f);
-            Ekle<Etkilesimli>(oda, "UzakYer", new Vector3(0.9f, 0, -1.2f)).kimlik = "uzakYer"; // ipucu: halıdan uzak boş yer
+            Ekle<Etkilesimli>(oda, "UzakYer", new Vector3(0.3f, 0, -0.3f)).kimlik = "uzakYer"; // ipucu: halıdan uzak boş yer (ekranın ortasında okunur)
             Kaydet(oda, "Oda/CocukOdasi");
         }
 
@@ -190,6 +256,7 @@ namespace Yaramaz.Editor
             var rb = Govde(k, 0.06f); rb.angularDamping = 0.15f;
             var su = k.gameObject.AddComponent<SurukleEsya>(); su.kimlik = "yumak"; su.yaricap = 0.05f; su.boy = 0.1f; su.izBoyu = 0.18f; su.kaldirma = 0.06f;
             su.parcaRengi = YumakRengi; su.odaSiniri = CocukOdasiSiniri; su.hoplama = 2f;
+            Buyut(k, 1.5f, 0.12f); // 15 cm (kalın yün yumağı)
             Kaydet(k, "Oyuncak/Yumak");
         }
 
@@ -209,6 +276,7 @@ namespace Yaramaz.Editor
             Govde(k, 0.03f);
             var su = k.gameObject.AddComponent<SurukleEsya>(); su.kimlik = "fare"; su.yaricap = 0.04f; su.boy = 0.05f; su.izBoyu = 0.14f; su.kaldirma = 0.05f;
             su.parcaRengi = gri; su.odaSiniri = CocukOdasiSiniri;
+            Buyut(k, 1.5f, 0.06f); // 18 cm (peluş kedi faresi)
             Kaydet(k, "Oyuncak/Fare");
         }
 
@@ -276,9 +344,9 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.95f, 0.3f, 2.49f), aci = 0 },
                 // kutu dolabın üstünde, saksının yerinde (dolap üstü y 0,5)
                 new Yerlesim { prefab = Prefab("Esya/KapakKutusu"), konum = new Vector3(2.24f, 0.5f, -1.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.24f, 0.545f, -1.64f), aci = 90, kilitli = true },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.24f, 0.545f, -1.54f), aci = 90, kilitli = true },
-                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.78f, 0.45f, 1.5f), aci = -90 },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.19f, 0.56f, -1.6f), aci = 0, kilitli = true },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.29f, 0.56f, -1.6f), aci = 0, kilitli = true },
+                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.78f, 0.45f, 1.5f), aci = 47 }, // yüzü kameraya: uzaktan ayı olduğu seçilsin
             };
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
             b.cocukElinde = Prefab("Esya/Catal");
@@ -328,18 +396,18 @@ namespace Yaramaz.Editor
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = new Vector3(1.38f, 0, 0.88f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
-                new Yerlesim { prefab = Prefab("Mobilya/MasaLambasi"), konum = new Vector3(1.76f, 0.45f, -0.36f) },
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.76f, 0.45f, -0.36f) }, // kırılabilir: yumağı alırken devirme riski
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.8f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(0.6f, 1.5f, 1.97f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Yastik"), konum = new Vector3(1.4f, 0.55f, 1.55f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/OyuncakKutusu"), konum = new Vector3(-1.55f, 0, 1.55f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Fare"), konum = new Vector3(-1.55f, 0.04f, 1.55f), aci = 35, kilitli = true },
-                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.51f, -0.63f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.63f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.9f, 0.09f, -1.0f), aci = 20 },
                 new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(-0.25f, 0.01f, 0.85f), aci = 100 },
             };
-            b.cocukYeri = new Vector3(-0.55f, 0, -1.1f); b.cocukAci = 10f;
+            b.cocukYeri = new Vector3(-1.2f, 0, -0.6f); b.cocukAci = 30f; // kameradan uzak, ekranda okunur
             b.ilkDurum = "kedi";
             b.durumlar = new[]
             {
@@ -372,7 +440,7 @@ namespace Yaramaz.Editor
             {
                 new Kaza { kimlik = "kuyruk", yazi = new Metin("kaza.kuyruk", "Miyav! Kedi fırladı, çocuğun elinde bir tutam tüy kaldı."), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "hali", yazi = new Metin("kaza.hali", "Yumak, kedi ve çocuk birbirine dolandı!"), nereye = "kedi", yaklasma = 0.3f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "yatak", yazi = new Metin("kaza.yatak", "Yatak trambolin oldu, kedi yorganın altına kaçtı!"), nereye = "yatakKenari", yaklasma = 0.7f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "yatak", yazi = new Metin("kaza.yatak", "Kedi yorganın altına daldı, çocuk da peşinden: yatak savaş alanı!"), nereye = "yatakKenari", yaklasma = 0.7f, efekt = KazaEfekti.KediKabarir },
             };
         }
     }

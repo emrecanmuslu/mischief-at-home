@@ -26,6 +26,13 @@ namespace Yaramaz
         public float gecikme = 0.3f;
         [Tooltip("Hareket ederken hafif yatma (derece/hız); durunca düzelir")]
         public float yatma = 0.015f;
+        [Header("Yakınlaştırma")]
+        [Tooltip("Bölüm içinde hafif yakınlaştırma (1x–2x): fare tekerleği / iki parmak. FOV daralır, kamera yerinde kalır.")]
+        public Vector2 zoomAralik = new(1f, 2f);
+        /// İstenen yakınlaştırma (1 = normal). Değişince ZoomDegisti çağrılır (gösterge).
+        public float Zoom { get; private set; } = 1f;
+        public event System.Action<float> ZoomDegisti;
+        float zoomG = 1f; // gerçek (yumuşatılmış) yakınlaştırma
 
         /// Oyuncu çevirebilir mi (bölüm içinde açık).
         public bool kontrol;
@@ -66,6 +73,20 @@ namespace Yaramaz
 
         public void Ortala() { hizYaw = hizPitch = 0; }
 
+        /// Yakınlaştırmayı çarpanla değiştirir (1,1: %10 yakın); 1x–2x arası.
+        public void Yakinlas(float carpan)
+        {
+            if (!kontrol) return;
+            ZoomAyarla(Zoom * carpan);
+        }
+
+        public void ZoomAyarla(float z)
+        {
+            z = Mathf.Clamp(z, zoomAralik.x, zoomAralik.y);
+            if (Mathf.Abs(z - Zoom) < 0.0001f) return;
+            Zoom = z; ZoomDegisti?.Invoke(Zoom);
+        }
+
         /// Bölüm başında kamerayı verilen noktaların ortasına çevirir (çocuk ile hedefi aynı karede gösterir); gezinme sınırı da oraya taşınır.
         public void Odakla(params Vector3[] noktalar)
         {
@@ -80,6 +101,7 @@ namespace Yaramaz
             merkezYaw = Mathf.Atan2(sx, sz) * Mathf.Rad2Deg;
             merkezPitch = Mathf.Clamp(sp / noktalar.Length, pitchAralik.x + 4f, pitchAralik.y - 6f);
             yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0;
+            ZoomAyarla(1f); zoomG = 1f;
             Uygula();
         }
 
@@ -121,6 +143,7 @@ namespace Yaramaz
                 if (pitch < pitchAralik.x || pitch > pitchAralik.y) { pitch = Mathf.Lerp(pitch, Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y), 1f - Mathf.Exp(-10f * dt)); hizPitch *= 0.5f; }
             }
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
+            zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
             gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gecikme, Mathf.Infinity, dt);
             gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gecikme, Mathf.Infinity, dt);
@@ -132,7 +155,9 @@ namespace Yaramaz
         {
             if (cm == null) return;
             cm.transform.rotation = Quaternion.Euler(gPitch, gYaw, gYatma);
-            var l = cm.Lens; l.FieldOfView = fov; cm.Lens = l;
+            // yakınlaştırma: görüş açısının tanjantı zoom'a bölünür (2x = yarı genişlik)
+            float z = Mathf.Max(1f, zoomG);
+            var l = cm.Lens; l.FieldOfView = 2f * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg; cm.Lens = l;
         }
     }
 }
