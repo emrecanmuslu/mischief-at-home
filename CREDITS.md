@@ -15,4 +15,6 @@ Oyunda kullanılan dış varlıklar (CC0, CC-BY, Mixamo, OFL fontlar) burada lis
 | Sesler: kedi miyavlaması (412017, 795848, 110011), kedi tıslaması (146963) | [Freesound](https://freesound.org) | RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo | CC0 1.0 (atıf gerekmez, teşekkür için) |
 | Ses: kutlama (parti düdüğü #170583, "Sparkle Burst" #880771) | [Freesound](https://freesound.org) | audiosmedia, Qvantor | CC0 1.0 |
 | Müzik: ana menü "Curious Critters" (seslik düzeyi eşitlendi, ogg) | [OpenGameArt](https://opengameart.org/content/curious-critters) | Matthew Pablo (www.matthewpablo.com) | CC BY 3.0 |
+| Müzik: bölüm içi "Deliciously Sour" (seslik düzeyi eşitlendi, ogg) | [OpenGameArt](https://opengameart.org/content/deliciously-sour) | Matthew Pablo (www.matthewpablo.com) | CC BY 3.0 |
+| Ses: zıplama "Boing 2" (ağız harpı; kesildi, tek kanal) | [Freesound #540790](https://freesound.org/people/magnuswaker/sounds/540790/) | magnuswaker | CC0 1.0 |
 | Ses: çocuk kıkırdaması ("Child Giggle"; ilk kıkırdama kesildi, yükseltildi, tek kanal) | [Freesound #578761](https://freesound.org/people/wolfdoctor/sounds/578761/) | wolfdoctor | CC BY 4.0 |

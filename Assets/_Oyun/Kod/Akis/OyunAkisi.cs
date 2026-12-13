@@ -825,7 +825,7 @@ namespace Yaramaz
                 Dil.T("emek.kikirdama", "Çocuk kıkırdaması") + ": wolfdoctor (CC BY 4.0, Freesound)\n" +
                 Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n" +
                 Dil.T("emek.konfeti", "Kutlama sesleri") + ": audiosmedia, Qvantor (CC0, Freesound)\n\n" +
-                B(Dil.T("emek.muzik", "Müzik")) + "\"Curious Critters\" · Matthew Pablo, www.matthewpablo.com (CC BY 3.0, OpenGameArt)\n\n" +
+                B(Dil.T("emek.muzik", "Müzik")) + "\"Curious Critters\", \"Deliciously Sour\" · Matthew Pablo, www.matthewpablo.com (CC BY 3.0, OpenGameArt)\n\n" +
                 B(Dil.T("emek.arac", "Araçlar")) + "Unity · PrimeTween\n";
         }
 

@@ -4,49 +4,69 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Menü müziği (2026-12-13 kullanıcı seçimi: "Curious Critters", Matthew Pablo, CC-BY 3.0). Yalnız ana ekranda ve
-    /// seviye haritasında çalar, bölüme girince yumuşakça susar. Yönsüz (müzik). Klip Resources/Muzik/AnaMenu, akışla
-    /// (streaming) yüklenir; Ayarlar.Muzik kapalıysa hiç yüklenmez. Ayarlar.Ses kapalıysa genel ses zaten kısık.
+    /// Müzik. Ana ekran ve seviye haritası: "Curious Critters" (Matthew Pablo, CC-BY 3.0, 2026-12-13 kullanıcı seçimi).
+    /// Bölüm içi: "Deliciously Sour" (Matthew Pablo, CC-BY 3.0, 2026-12-14 kullanıcı seçimi); rahatsız etmeyecek kadar kısık.
+    /// Menü ile bölüm arasında yumuşak geçiş (biri söner, öbürü gelir; susan duraklatılır). Yönsüz (müzik).
+    /// Klipler Resources/Muzik/AnaMenu ve Resources/Muzik/Oyun, akışla (streaming) ve ilk gerektiğinde yüklenir;
+    /// Ayarlar.Muzik kapalıysa hiç yüklenmez. Ayarlar.Ses kapalıysa genel ses zaten kısık.
     /// </summary>
     public static class Muzik
     {
-        const float Duzey = 0.42f, Gecis = 1.2f;
-        static AudioSource kaynak;
-        static bool menude;
-        static Tween tw;
+        const float MenuDuzey = 0.42f, OyunDuzey = 0.13f, Gecis = 1.2f;
+        static Parca menu, oyun;
+        static bool menude, bolumde, abone;
 
-        /// Menüde mi (true: müzik gelir, false: susar).
-        public static void Menu(bool acik)
+        class Parca
         {
-            menude = acik;
-            Uygula(false);
+            public string yol; public float duzey; public AudioSource kaynak; public Tween tw;
         }
 
-        static void Uygula(bool hemen)
+        /// Menüde mi (true: menü müziği; false: bölüm müziği).
+        public static void Menu(bool acik)
+        {
+            menude = acik; bolumde = !acik;
+            Uygula();
+        }
+
+        static void Uygula()
         {
             if (!Application.isPlaying) return;
-            bool calsin = menude && Ayarlar.Muzik;
-            if (calsin && kaynak == null)
+            menu ??= new Parca { yol = "Muzik/AnaMenu", duzey = MenuDuzey };
+            oyun ??= new Parca { yol = "Muzik/Oyun", duzey = OyunDuzey };
+            if (!abone) { abone = true; Ayarlar.Degisti += Uygula; }
+            Ayarla(menu, menude && Ayarlar.Muzik);
+            Ayarla(oyun, bolumde && Ayarlar.Muzik);
+        }
+
+        static void Ayarla(Parca p, bool calsin)
+        {
+            if (calsin && p.kaynak == null)
             {
-                var k = Resources.Load<AudioClip>("Muzik/AnaMenu"); if (k == null) return;
-                var g = new GameObject("Muzik"); Object.DontDestroyOnLoad(g);
-                kaynak = g.AddComponent<AudioSource>(); kaynak.clip = k; kaynak.loop = true; kaynak.spatialBlend = 0f;
-                kaynak.playOnAwake = false; kaynak.volume = 0f; kaynak.ignoreListenerPause = true;
-                Ayarlar.Degisti += () => Uygula(false);
+                var k = Resources.Load<AudioClip>(p.yol); if (k == null) return;
+                var g = new GameObject("Muzik_" + k.name); Object.DontDestroyOnLoad(g);
+                p.kaynak = g.AddComponent<AudioSource>(); p.kaynak.clip = k; p.kaynak.loop = true; p.kaynak.spatialBlend = 0f;
+                p.kaynak.playOnAwake = false; p.kaynak.volume = 0f; p.kaynak.ignoreListenerPause = true;
             }
-            if (kaynak == null) return;
-            tw.Stop();
+            if (p.kaynak == null) return;
+            p.tw.Stop();
             if (calsin)
             {
-                if (!kaynak.isPlaying) { kaynak.volume = 0f; kaynak.Play(); }
-                if (hemen) kaynak.volume = Duzey;
-                else tw = Tween.AudioVolume(kaynak, Duzey, Gecis, useUnscaledTime: true);
+                if (!p.kaynak.isPlaying) { p.kaynak.volume = 0f; p.kaynak.Play(); }
+                p.tw = Tween.AudioVolume(p.kaynak, p.duzey, Gecis, useUnscaledTime: true);
             }
-            else if (kaynak.isPlaying)
-                tw = Tween.AudioVolume(kaynak, 0f, hemen ? 0.05f : Gecis * 0.7f, useUnscaledTime: true).OnComplete(() => { if (kaynak != null && !(menude && Ayarlar.Muzik)) kaynak.Pause(); });
+            else if (p.kaynak.isPlaying)
+            {
+                var s = p.kaynak;
+                p.tw = Tween.AudioVolume(s, 0f, Gecis * 0.7f, useUnscaledTime: true).OnComplete(() =>
+                {
+                    if (s == null) return;
+                    bool yine = (p == menu ? menude : bolumde) && Ayarlar.Muzik;
+                    if (!yine) s.Pause();
+                });
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { kaynak = null; menude = false; }
+        static void Sifirla() { menu = oyun = null; menude = bolumde = abone = false; }
     }
 }
