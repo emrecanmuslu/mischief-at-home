@@ -338,7 +338,8 @@ namespace Yaramaz.Editor
             Bolum03(b3); EditorUtility.SetDirty(b3);
             var liste = Varlik<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
             // sıra (2026-12-13): vazo → kedi (tek adım, ağır çekim) → priz (dokunma + kilitli kutu + zincir)
-            liste.bolumler = new[] { b1, b3, b2 }; EditorUtility.SetDirty(liste);
+            liste.bolumler = new[] { b1, b3, b2 };
+            liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 
         /// Bölüm 1 (Salon): çocuk masadaki vazoya koşuyor. Doğru: vazoyu rafa kaldır.

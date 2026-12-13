@@ -122,6 +122,8 @@
 
 **Modelin kendi minderi (kullanıcı kuralı 2026-12-13):** mobilya modelinde zaten olan minder/yastık ayrıca eklenmez; modelden ayrılıp taşınabilir eşya yapılır (kanepenin iki mavi minderi, koltuğun minderi, yatağın yastığı). Başta modeldeki gibi yaslanık ve sabit durur, tutulunca serbest kalır.
 
+**Dünya haritası (kullanıcı kararı 2026-12-13):** OYNA (ve Bölümler) → harita. Dünya ("Yaramaz Ev") → bölümler → her bölümde seviyeler. Bölümler alt alta keçe kartlar; kartın başında o bölümde kazanılan yıldız (x/en çok). Seviyeler zikzak noktalı yol üstünde yuvarlak keçe düğmeler (numara + altında 3 yıldız). Açılan en son seviye nabız atar, üstünde ok zıplar; kilitliler soluk, dokununca sallanır. Harita açılınca 1. bölümden başlar, en son açılan seviyeye yumuşakça kayar. Seviye bitince sonraki açılır (eski seviyeyi tekrar oynamak ilerlemeyi geri almaz). Ev düğmeleri (durdur, bitiş, kaza) haritaya döner. Bölüm 1 = seviye 1–5, Bölüm 2 = 6–10, Bölüm 3 "Yakında". Ekranda "Bölüm n" yerine artık "Seviye n".
+
 **Keşif ve bulmaca katmanı (kullanıcı kuralı 2026-12-13):** her bölümde en az bir arama ve mümkünse bir bulmaca adımı; mantık çerçevesi içinde (bir şey neden kilitli/saklı, cevabı olmalı). Fikir havuzu: `Tasarim/Yaramazlik_Kutuphanesi.md` bölüm 6. Mobilyalar şimdilik oyunun ahşap kutu tarzıyla kodla kurulu (KayKit'te ayrı çekmeceli/kapaklı model yok).
 
 Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynanarak öğretilir; uzun eğitim ekranı yoktur.
@@ -322,10 +324,10 @@ Kopyalanmaz, yalnız ilke alınır:
 | 1 | Arayüz şablonu (taslaklar + referanslar) → Royal Match iskeleti + 3B ev; görsel dil: Keçe ve karton (tur1 · C) | ✅ |
 | 2 | — | |
 | 3 | Unity'de arayüz altyapısı: dikey ekran, güvenli alan, ortak keçe yama/düğme, yazı tipleri, geçişler, deneme akışı; ev kamerası (tavan köşesi, parmakla çevirme, saydamlaşma, Keçe gözetleyici filtresi) — kullanıcı onayladı 2026-12-13. Dil tablosu adım 4'e kaldı | ✅ |
-| 4 | Ana menü (canlı 3B oda), açılış, ayarlar | |
+| 4 | Ana menü, açılış, ayarlar — 2026-12-13: arkada 3B oda yerine puantiyeli krem duvar kâğıdı + iğneyle tutturulmuş iki pastel resim; menüdeyken dünya kamerası çizmez. Ayarlar bekliyor | ⏳ |
 | 5 | Bölüm içi arayüz + bölüm verisi (ScriptableObject) + çocuk adım sistemi + dokunma/sürükleme — kuruldu (durum/geçiş ağı, yuvalar, kaza ekranı, kademeli ipucu, ortak prefablar, Bölüm 1 veriye taşındı), kullanıcı testi bekliyor | |
 | 6 | ⏳ Bölüm 1–3, komik kaza ve bölüm tamam akışı (yıldız, konfeti) — kuruldu 2026-12-13 (donma, priz zinciri, oyuncak peşindeki kedi, kayıt), kullanıcı testi bekliyor | |
 | 7 | Varlık seçimi: oda, eşya, aile modelleri, Mixamo animasyonları | |
 | 8 | Bölüm 4–10, envanter ve birleştirme, zamanlı bölüm | |
-| 9 | İpucu, bölüm haritası, yerel kayıt, can sistemi (kapalı) | |
+| 9 | İpucu, bölüm haritası, yerel kayıt, can sistemi (kapalı) — 2026-12-13: dünya haritası kuruldu (aşağıya bak) | ⏳ |
 | 10 | Ses, his, son cilalama, deneme | |

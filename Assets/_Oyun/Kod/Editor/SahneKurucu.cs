@@ -119,6 +119,8 @@ namespace Yaramaz.Editor
             var bitisEkrani = Bos2("BitisEkrani", tuval.transform); Doldur(bitisEkrani);
             var kazaEkrani = Bos2("KazaEkrani", tuval.transform); Doldur(kazaEkrani);
             var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            var menuArka = MenuArkaPlanKur(tuval.transform);
+            var harita = HaritaKur(guvenli, AssetDatabase.LoadAssetAtPath<BolumListesi>(Kok + "/Resources/BolumListesi.asset"));
             Color beyaz = Color.white;
 
             // ===== ANA EKRAN (tur1 · C) =====
@@ -134,8 +136,9 @@ namespace Yaramaz.Editor
             Yazi(logo, "Alt", null, "at Home", 70, ay.turuncu, true, new Vector2(0, -72), new Vector2(600, 80));
             var oyna = Kece(anaEkran, "OynaDugmesi", ay.turuncu, new Vector2(760, 230), AltOrta, new Vector2(0, 430), 115);
             Yazi(oyna, "Yazi", "ana.oyna", "OYNA", 110, beyaz, true, new Vector2(0, 22), new Vector2(600, 120));
-            var oynaAlt = Yazi(oyna, "Alt", null, "Bölüm 1", 48, new Color(1, 1, 1, 0.92f), false, new Vector2(0, -60), new Vector2(500, 60));
+            var oynaAlt = Yazi(oyna, "Alt", null, "Seviye 1", 48, new Color(1, 1, 1, 0.92f), false, new Vector2(0, -60), new Vector2(500, 60));
             var oynaD = DugmeYap(oyna, true);
+            AnaSusKur(anaEkran);
             var bolumler = YuvarlakDugme(anaEkran, "BolumlerDugmesi", ay.camgobegi, "harita", 186, AltOrta, new Vector2(-135, 205));
             var ayarlar = YuvarlakDugme(anaEkran, "AyarlarDugmesi", ay.mor, "cark", 186, AltOrta, new Vector2(135, 205));
             Yazi(bolumler.transform, "Ad", "ana.bolumler", "Bölümler", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
@@ -144,7 +147,7 @@ namespace Yaramaz.Editor
             // ===== BÖLÜM İÇİ =====
             var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 100, UstSol, new Vector2(36 + 50, -80));
             var bolumR = Kece(bolumEkrani, "BolumRozet", ay.kahve, new Vector2(300, 100), UstOrta, new Vector2(0, -80), 50);
-            var bolumYazi = Yazi(bolumR, "Yazi", null, "Bölüm 1", 52, beyaz, true, Vector2.zero, new Vector2(260, 80));
+            var bolumYazi = Yazi(bolumR, "Yazi", null, "Seviye 1", 52, beyaz, true, Vector2.zero, new Vector2(260, 80));
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
             Simge(canR, "Kalp", "kalp", 54, new Vector2(-36, 2), beyaz);
             var canSayi = Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
@@ -233,6 +236,7 @@ namespace Yaramaz.Editor
             akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti;
             akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;
             akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv;
+            akis.menuArkaPlan = menuArka; akis.harita = harita; akis.dunyaKamera = anaKam;
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
 
 
