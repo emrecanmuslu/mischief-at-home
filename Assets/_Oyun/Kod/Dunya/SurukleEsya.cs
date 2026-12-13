@@ -43,6 +43,14 @@ namespace Yaramaz
         public bool Suruklenebilir { get => acik && !kilitli && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
         /// Oyuncu bir eşyayı bıraktı (ağır çekim bunu dinler).
         public static event System.Action<SurukleEsya> Birakildi;
+
+        /// Sahnedeki etkin eşyalar (parmak mıknatısı en yakını buradan seçer; Find yok).
+        public static readonly System.Collections.Generic.List<SurukleEsya> Etkinler = new();
+        protected override void OnEnable() { base.OnEnable(); Etkinler.Add(this); }
+        protected override void OnDisable() { base.OnDisable(); Etkinler.Remove(this); }
+
+        /// Parmağın tuttuğu nokta (ekranda eşyanın ortası): taban + boyun yarısı.
+        public Vector3 TutmaNoktasi => transform.position + Vector3.up * boy * 0.5f;
         /// Kapalı kutunun içinde: kutu açılınca serbest kalır.
         [System.NonSerialized] public bool kilitli;
         public Yuva Bulundugu => bulundugu;
@@ -266,6 +274,19 @@ namespace Yaramaz
             }
         }
         float sonCarpma = -1f;
+
+        /// Kutudan çıkış: eşya kavisle zıplayıp verilen noktaya düşer (fizikle iner), sonra alınana dek parlar.
+        public void Hopla(Vector3 hedef, float sure = 0.5f)
+        {
+            oturma.Stop();
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            rb.isKinematic = false; rb.useGravity = true; rb.WakeUp();
+            var d = hedef - rb.position;
+            rb.linearVelocity = (d - 0.5f * Physics.gravity * yercekimi * sure * sure) / sure; // balistik: sure sonunda hedefte
+            rb.angularVelocity = Random.onUnitSphere * 2f;
+            korumaSure = sure + 0.3f; yerlesmeBekle = false; // kendiliğinden bir yuvaya "konuldu" sayılmasın (ör. fare yere düşüp gizli çözümü tetiklemesin)
+            Tween.Delay(this, sure + 0.1f, t => { if (!t.tutuluyor && t.acik && !t.kirik) t.Vurgu(true); });
+        }
 
         /// Kaza: eşyayı fırlatır; ilk sert çarpışmada (en geç 1,5 sn sonra) kırılır.
         public void Firlat(Vector3 hiz, System.Action kirildi)

@@ -266,17 +266,18 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
                 new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(2.35f, 1.46f, 0.33f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.5f, 0, -0.2f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.6f, 0, 1.9f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-0.8f, 0, 1.9f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = new Vector3(1.85f, 0, 1.55f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.1f, 0, 2.1f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Dolap"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.17f, 0, 2.1f) },
+                new Yerlesim { prefab = Prefab("Mobilya/DolapSaksisiz"), konum = new Vector3(2.24f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
-                // prizler: sağ duvarda (rafın altı) ve sol duvarda; çocuk ikisine de ulaşabilir
+                // prizler yalnız kameranın gördüğü duvarlarda (sağ ve arka; kural 2026-12-13): sağda rafın altı, arkada kanepe ile koltuk arası (kanepe sola alındı: priz kameradan görünsün)
                 new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizA", konum = new Vector3(2.49f, 0.3f, 0.3f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(-2.49f, 0.3f, -0.4f), aci = -90 },
-                new Yerlesim { prefab = Prefab("Esya/KapakKutusu"), konum = new Vector3(2.2f, 0.915f, -1.05f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.2f, 0.96f, -1.09f), aci = 90, kilitli = true },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.2f, 0.96f, -0.99f), aci = 90, kilitli = true },
+                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.95f, 0.3f, 2.49f), aci = 0 },
+                // kutu dolabın üstünde, saksının yerinde (dolap üstü y 0,5)
+                new Yerlesim { prefab = Prefab("Esya/KapakKutusu"), konum = new Vector3(2.24f, 0.5f, -1.6f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(2.24f, 0.545f, -1.64f), aci = 90, kilitli = true },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(2.24f, 0.545f, -1.54f), aci = 90, kilitli = true },
                 new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.78f, 0.45f, 1.5f), aci = -90 },
             };
             b.cocukYeri = new Vector3(-0.9f, 0, 1.1f); b.cocukAci = 110f;
@@ -306,7 +307,7 @@ namespace Yaramaz.Editor
             b.kazalar = new[]
             {
                 new Kaza { kimlik = "sigortaA", yazi = new Metin("kaza.sigorta", "Pıt! Sigorta attı, bütün ev karanlıkta kaldı."), nereye = "prizA", yaklasma = 0.38f, efekt = KazaEfekti.Sigorta },
-                new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.kirildi", "Çat! Vazo paramparça oldu."), kirilan = "vazo" },
+                // raftaki vazo bu bölümde süs: kırılırsa kaza değil, hasar (Temiz ev yıldızı gider)
             };
         }
 

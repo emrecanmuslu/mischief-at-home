@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -171,6 +172,54 @@ namespace Yaramaz.Editor
                 if (MobilyaModeli(k, ad, Vector3.zero, 0) == null) { Object.DestroyImmediate(k.gameObject); continue; }
                 Kaydet(k, "Mobilya/" + ad);
             }
+            DolapSaksisizKur();
+        }
+
+        /// Bölüm 2 için dolap: KayKit dolabın üstündeki saksı (kaktüslerle) modelden ayıklanır, yeri kutuya kalır
+        /// (kullanıcı 2026-12-13: kutu süslerin üstünde havada duruyordu). Süs parçaları modelde ayrı, bağlı üçgen kümeleridir;
+        /// üst yüzeyin (y 0,5) üstünde ve +x ucundaki kümeler (saksı + kaktüsler) atılır. Çerçeve ve turuncu kutu kalır.
+        static void DolapSaksisizKur()
+        {
+            var k = new GameObject("DolapSaksisiz").transform;
+            var m = MobilyaModeli(k, "Dolap", Vector3.zero, 0);
+            if (m == null) { Object.DestroyImmediate(k.gameObject); return; }
+            var mf = m.GetComponentInChildren<MeshFilter>();
+            var yeni = KumeSil(mf.sharedMesh, b => b.center.y > 0.55f && b.center.x > 0.15f);
+            yeni.name = "Dolap_saksisiz";
+            string yol = MobilyaKlasor + "/Dolap_saksisiz.asset";
+            AssetDatabase.DeleteAsset(yol); AssetDatabase.CreateAsset(yeni, yol);
+            mf.sharedMesh = yeni;
+            if (mf.TryGetComponent<MeshCollider>(out var mc)) mc.sharedMesh = yeni;
+            Kaydet(k, "Mobilya/DolapSaksisiz");
+        }
+
+        /// Ağdaki birbirine bağlı üçgen kümelerinden koşula uyanları atar (yeni ağ döner; köşeler aynı kalır).
+        static Mesh KumeSil(Mesh kaynak, System.Func<Bounds, bool> sil)
+        {
+            var v = kaynak.vertices; var t = kaynak.triangles;
+            var anahtar = new Dictionary<Vector3Int, int>(); var no = new int[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var q = Vector3Int.RoundToInt(v[i] * 10000f);
+                if (!anahtar.TryGetValue(q, out int n)) { n = anahtar.Count; anahtar[q] = n; }
+                no[i] = n;
+            }
+            var ata = new int[anahtar.Count]; for (int i = 0; i < ata.Length; i++) ata[i] = i;
+            int Bul(int x) { while (ata[x] != x) { ata[x] = ata[ata[x]]; x = ata[x]; } return x; }
+            for (int i = 0; i < t.Length; i += 3) { int a = Bul(no[t[i]]); ata[Bul(no[t[i + 1]])] = a; ata[Bul(no[t[i + 2]])] = a; }
+            var kutular = new Dictionary<int, Bounds>();
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                int g = Bul(no[t[i]]);
+                var b = kutular.TryGetValue(g, out var o) ? o : new Bounds(v[t[i]], Vector3.zero);
+                b.Encapsulate(v[t[i]]); b.Encapsulate(v[t[i + 1]]); b.Encapsulate(v[t[i + 2]]); kutular[g] = b;
+            }
+            var kalan = new List<int>();
+            for (int i = 0; i < t.Length; i += 3)
+                if (!sil(kutular[Bul(no[t[i]])])) { kalan.Add(t[i]); kalan.Add(t[i + 1]); kalan.Add(t[i + 2]); }
+            var m = Object.Instantiate(kaynak);
+            m.subMeshCount = 1; m.SetTriangles(kalan, 0); m.RecalculateBounds();
+            return m;
         }
 
         // ---------------- eşya ----------------

@@ -39,6 +39,10 @@ namespace Yaramaz
         public bool Oynaniyor => aktif;
         /// Bu bölümde yapılan kaza sayısı (akış yeni bölümde sıfırlar).
         [NonSerialized] public int kazaSayisi;
+        /// Bu denemede kırılan (çözümle ilgisiz) eşya sayısı: "Temiz ev" yıldızını götürür, bölümü bitirmez.
+        public int HasarSayisi { get; private set; }
+        /// Yanlış yere konan eşyanın kazası: hemen olmaz, çocuk varınca / sayaç bitince olur (2026-12-13).
+        string bekleyenKaza, bekleyenEsya;
 
         Durum durum; bool aktif, ipucuKullanildi, gizli; int ipucuKademe;
         readonly List<SurukleEsya> esyalar = new();
@@ -100,6 +104,7 @@ namespace Yaramaz
                 if (h != null) evKamerasi.Odakla(bas, h.transform.position); else evKamerasi.Odakla(bas);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
+            HasarSayisi = 0; bekleyenKaza = bekleyenEsya = null;
         }
 
         static NavMeshBuildSettings? ajanAyari;
@@ -187,7 +192,11 @@ namespace Yaramaz
             durum = Veri.DurumBul(k);
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
             IpucuKapat(); ipucuKademe = 0;
+            bekleyenKaza = bekleyenEsya = null;
             var d = durum;
+            // bu durumun bir geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) kısa bir duraksamayla uygulanır
+            var hazir = HazirGecis(d);
+            if (hazir != null) { Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.Uygula(hazir); }); return; }
             // hayvan (kedi) bu durumla birlikte bir yere kaçar
             if (!string.IsNullOrEmpty(d.hayvan) && Etkilesimli.Bul(d.hayvan) is Hayvan hv)
             {
@@ -220,8 +229,25 @@ namespace Yaramaz
             });
         }
 
+        /// Durumun, yuvası zaten dolu olan (kaza dışı) "konuldu" geçişi.
+        static Gecis HazirGecis(Durum d)
+        {
+            foreach (var g in d.gecisler)
+            {
+                if (g.olay != OlayTuru.Konuldu || g.sonuc == Sonuc.Kaza || g.gizli) continue;
+                if (Etkilesimli.Bul(g.yer) is Yuva y && !y.serbest && y.dolu != null && Uyar(g.esya, y.dolu.kimlik)) return g;
+            }
+            return null;
+        }
+
         void Vardi(Durum d)
         {
+            if (!string.IsNullOrEmpty(bekleyenKaza))
+            {
+                var k = bekleyenKaza;
+                Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.KazaYap(k); });
+                return;
+            }
             if (d.varinca == Varis.Basari) { Tween.Delay(this, 0.5f, t => { if (t.aktif && t.durum == d) t.Uygula(new Gecis { sonuc = Sonuc.Basari }); }); return; }
             bool kaza = d.varinca == Varis.Kaza || d.sure > 0f;
             if (kaza && !string.IsNullOrEmpty(d.sureDolunca))
@@ -326,7 +352,8 @@ namespace Yaramaz
         {
             var d = izlenen;
             AgirBitir(hemen: true);
-            if (aktif && durum == d && !string.IsNullOrEmpty(d.sureDolunca)) KazaYap(d.sureDolunca);
+            var k = !string.IsNullOrEmpty(bekleyenKaza) ? bekleyenKaza : d.sureDolunca;
+            if (aktif && durum == d && !string.IsNullOrEmpty(k)) KazaYap(k);
         }
 
         void AgirBitir(bool hemen = false)
@@ -349,12 +376,47 @@ namespace Yaramaz
 
         void OlayGeldi(Olay o)
         {
-            if (!aktif || durum == null) return;
-            foreach (var g in durum.gecisler)
-                if (g.olay == o.tur && Uyar(g.esya, o.esya) && Uyar(g.yer, o.yer)) { Uygula(g); return; }
-            // tanımsız kırılma (oyuncu kırılgan eşyayı düşürdü/fırlattı): bölümün "kirildi" kazası
-            if (o.tur == OlayTuru.Kirildi && Veri.KazaBul("kirildi") != null) KazaYap("kirildi");
+            if (!aktif) return;
+            if (durum != null)
+            {
+                foreach (var g in durum.gecisler)
+                {
+                    if (g.olay != o.tur || !Uyar(g.esya, o.esya) || !Uyar(g.yer, o.yer)) continue;
+                    if (g.sonuc == Sonuc.Kaza && g.olay == OlayTuru.Konuldu)
+                    {
+                        // yanlış yer: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
+                        bekleyenKaza = g.kaza; bekleyenEsya = o.esya;
+                        cocuk.BalonSalla();
+                        HedefYerDegisti(o);
+                        return;
+                    }
+                    Uygula(g); return;
+                }
+                if (o.tur == OlayTuru.Alindi && o.esya == bekleyenEsya) bekleyenKaza = bekleyenEsya = null; // düzeltti
+                if (o.tur == OlayTuru.Konuldu) HedefYerDegisti(o);
+            }
+            if (o.tur == OlayTuru.Kirildi) Kirildi(o.esya);
         }
+
+        /// Çocuğun hedefi başka yere kondu: ağır çekim öncesiyse çocuk yeni yerine yönelir (ağır çekimde AgirSur yapar).
+        void HedefYerDegisti(Olay o)
+        {
+            if (durum == null || o.esya != durum.hedef || agirAktif) return;
+            var h = Etkilesimli.Bul(durum.hedef);
+            if (h != null && cocuk.Yuruyor) Yola(durum, h);
+        }
+
+        /// Kırılma: çözümle ilgili eşya (hedef ya da bir geçişin eşyası) kırılırsa kaza; ilgisizse yalnız hasar (Temiz ev yıldızı gider).
+        void Kirildi(string esya)
+        {
+            bool ilgili = durum != null && (esya == durum.hedef || System.Array.Exists(durum.gecisler, g => g.esya == esya));
+            if (ilgili && Veri.KazaBul("kirildi") != null) { KazaYap("kirildi"); return; }
+            HasarSayisi++;
+            HasarOldu?.Invoke(HasarSayisi);
+        }
+
+        /// Çözümle ilgisiz bir eşya kırıldı (toplam hasar sayısı).
+        public event Action<int> HasarOldu;
 
         static bool Uyar(string beklenen, string gelen) => string.IsNullOrEmpty(beklenen) || beklenen == gelen;
 
@@ -386,7 +448,7 @@ namespace Yaramaz
         {
             int y = 1;
             if (!ipucuKullanildi) y++;
-            if (kazaSayisi == 0) y++;
+            if (kazaSayisi == 0 && HasarSayisi == 0) y++; // Temiz ev: kaza yok, kırık yok
             if (gizli) y++;
             return Mathf.Clamp(y, 1, 3);
         }

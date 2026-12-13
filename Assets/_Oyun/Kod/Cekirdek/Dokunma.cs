@@ -48,6 +48,9 @@ namespace Yaramaz
                     s = h.collider.GetComponentInParent<ISuruklenir>();
                     dokunulacak = h.collider.GetComponentInParent<IDokunulur>();
                 }
+                // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
+                // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
+                if ((s == null || !s.Suruklenebilir) && (dokunulacak == null || dokunulacak is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulacak = null; } }
                 if (s != null && s.Suruklenebilir) { suruklenen = s; dokunulacak = null; s.Basla(yer); }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
                 sonYer = basYer = yer;
@@ -57,7 +60,7 @@ namespace Yaramaz
                 if (suruklenen != null)
                 {
                     if (evKamerasi != null) evKamerasi.KenarIt(KenarYonu(yer));
-                    suruklenen.Surukle(yer);
+                    suruklenen.Surukle(yer + ParmakPayi());
                 }
                 else if (cevriliyor) evKamerasi.Surukle(yer - sonYer);
                 sonYer = yer;
@@ -71,7 +74,33 @@ namespace Yaramaz
             }
         }
 
-        Vector2 KenarYonu(Vector2 yer)
+        /// Dokunmatikte tutulan eşya parmağın ~12 mm üstünde taşınır: parmak eşyayı kapatmasın (2026-12-13).
+        /// Konacağı yeri gösteren gölge eşyanın altında kalır. Fareyle oynarken pay yok.
+        static Vector2 ParmakPayi()
+        {
+            if (!(Pointer.current is Touchscreen)) return Vector2.zero;
+            float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            return new Vector2(0f, Mathf.Max(dpi * 0.48f, Screen.height * 0.035f));
+        }
+
+        /// Parmağın ~9 mm çevresindeki en yakın sürüklenebilir eşya (ekran uzaklığıyla); yoksa null.
+        SurukleEsya EnYakinEsya(Vector2 yer)
+        {
+            float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            float yaricap = Mathf.Max(dpi * 0.35f, Screen.height * 0.025f), enIyi = yaricap * yaricap;
+            SurukleEsya sec = null;
+            foreach (var e in SurukleEsya.Etkinler)
+            {
+                if (e == null || !e.Suruklenebilir) continue;
+                var ek = dunyaKamera.WorldToScreenPoint(e.TutmaNoktasi);
+                if (ek.z <= 0f) continue;
+                float d = ((Vector2)ek - yer).sqrMagnitude;
+                if (d < enIyi) { enIyi = d; sec = e; }
+            }
+            return sec;
+        }
+
+                Vector2 KenarYonu(Vector2 yer)
         {
             float x = yer.x / Mathf.Max(1, Screen.width), y = yer.y / Mathf.Max(1, Screen.height);
             Vector2 v = Vector2.zero;

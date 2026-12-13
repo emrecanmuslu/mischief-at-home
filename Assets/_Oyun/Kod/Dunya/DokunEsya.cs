@@ -15,6 +15,10 @@ namespace Yaramaz
         public bool tekSefer;
         [Tooltip("Açılınca alınabilir olan eşyaların kimlikleri (içindekiler)")]
         public string[] icindekiler;
+        [Tooltip("Açılınca içindekiler kutunun önüne (kameraya doğru) bu kadar uzağa düşer (metre)")]
+        public float cikisMesafe = 0.16f;
+        [Tooltip("Düşen eşyalar arası yan aralık (metre)")]
+        public float cikisAraligi = 0.12f;
         Vector3 olcek; Tween vurguTw;
 
         void Awake() { olcek = transform.localScale; Gorunum(); }
@@ -23,14 +27,35 @@ namespace Yaramaz
         {
             if (tekSefer && acik) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
             acik = !acik; Gorunum();
-            if (acik && icindekiler != null)
-                foreach (var k in icindekiler)
-                    if (Bul(k) is SurukleEsya e) { e.kilitli = false; Tween.PunchScale(e.transform, e.transform.localScale * 0.25f, 0.4f, 6); }
+            if (acik && icindekiler != null) Bosalt();
             Tween.StopAll(transform); transform.localScale = olcek;
             Tween.PunchScale(transform, olcek * 0.15f, 0.3f, 6);
             Ses.Cal3B(icindekiler != null && icindekiler.Length > 0 ? Ses.Tur.Kapak : Ses.Tur.Tik, transform.position, 0.8f); // düğme/anahtar/kapak: dünyadaki yerinden
             degisti?.Invoke(acik);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
+        }
+
+        /// Bir kez açıldı, artık dokunmanın işi yok (parmak mıknatısı yanındaki eşyaları seçebilir).
+        public bool Bitti => tekSefer && acik;
+
+        /// Açılınca içindekiler kutudan kameraya doğru zıplar, kutunun önüne yan yana düşer ve parlar:
+        /// uzaktan küçük görünen eşyalar kutunun duvarları arkasında kalmasın, görülsün ve kolay alınsın (2026-12-13).
+        void Bosalt()
+        {
+            var kam = Camera.main;
+            var p = transform.position;
+            var yon = kam != null ? kam.transform.position - p : -transform.forward; yon.y = 0;
+            yon = yon.sqrMagnitude > 0.0001f ? yon.normalized : Vector3.back;
+            var yan = Vector3.Cross(Vector3.up, yon);
+            int n = icindekiler.Length;
+            for (int i = 0; i < n; i++)
+            {
+                if (!(Bul(icindekiler[i]) is SurukleEsya e)) continue;
+                e.kilitli = false;
+                var hedef = p + yon * cikisMesafe + yan * ((i - (n - 1) * 0.5f) * cikisAraligi) + Vector3.up * 0.02f;
+                var es = e; float gecikme = 0.08f + i * 0.12f;
+                Tween.Delay(es, gecikme, x => x.Hopla(hedef));
+            }
         }
 
         void Gorunum()

@@ -181,8 +181,10 @@ namespace Yaramaz.Editor
                 Simge(y, "Yuz", "yildiz", b * 0.9f, new Vector2(0, 4), ay.yildizSari);
                 yildizlar[i] = y;
             }
-            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 58, ay.yaziKahve, true, new Vector2(0, 90), new Vector2(700, 80));
-            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -30), 52);
+            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 58, ay.yaziKahve, true, new Vector2(0, 108), new Vector2(700, 76));
+            // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
+            var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 42), new Vector2(700, 54));
+            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);
             Simge(odul, "Yildiz", "yildiz", 60, new Vector2(-56, 2), ay.yildizSari);
             var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
             var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -230), 95);
@@ -220,7 +222,7 @@ namespace Yaramaz.Editor
             akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
-            akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi;
+            akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi; akis.faturaYazisi = faturaYazi;
             akis.yildizlar = yildizlar; akis.odul = odul; akis.odulMiktar = odulMiktar;
             akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti;
             akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;

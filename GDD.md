@@ -49,13 +49,18 @@
 - **Geçiş:** oyuncunun hamlesi (bir eşyayı bir yere koymak, bir şeye dokunmak) bir sonuca bağlanır: sonraki durum (zincir), başarı ya da kaza. Bir durumda birden çok geçiş olabilir; böylece zincirleme ve dallanan bölümler aynı yapıyla yazılır.
 - **Yuva:** eşyanın konabileceği yer. Nokta yuvada eşya tam yerine oturur (raf); serbest yuvada bırakıldığı yerde kalır (yer, kanepe). Hiçbir yuvaya uymayan bırakış eşyayı geldiği yere döndürür, ceza yoktur.
 - **Kaza:** çocuk koşar, zıplar, eşya fırlayıp keçe parçalarına ayrılır, ekran sarsılır, "Eyvah!" kartı gelir: **Tekrar dene** ya da **Ev**. Can sistemi kapalıyken can gitmez.
-- **Yıldız:** çözmek 1 + ipucusuz 1 + bu bölümde kazasız 1; gizli/alternatif çözüm +1 (en çok 3).
+- **Yıldız:** çözmek 1 + ipucusuz 1 + **Temiz ev** 1 (bu denemede kaza da kırık da yok); gizli/alternatif çözüm +1 (en çok 3). Bitiş panosunda Temiz ev satırı: "Ev pırıl pırıl!" ya da "Kırılan eşya: N".
+- **Kırılma (kullanıcı kararı 2026-12-13):** çözümle ilgisiz eşya kırılırsa (ör. Bölüm 2'de raftaki süs vazo) bölüm bitmez; oda kısa sarsılır, Temiz ev yıldızı gider. Çocuğun hedefi ya da o durumdaki bir geçişin eşyası kırılırsa kaza olur (hedefi kırarak çocuğu vazgeçirmek hile sayılır).
+- **Yanlış yer (kullanıcı kararı 2026-12-13):** eşyayı yanlış yere koymak anında kaza değildir. Çocuğun balonu sallanır, çocuk hedefin yeni yerine yönelir; oyuncu eşyayı oradan alıp düzeltebilir. Düzeltmezse çocuk varınca ya da geri sayım bitince o yere özgü komik kaza olur. Bir durumun geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) çocuk o duruma gelince hemen sonuç gelir.
+- **Her küçük eşya hareket eder;** büyük mobilya (masa, kanepe, dolap) yerinde kalır, çocuğun yolu kapatılamaz.
 - **İpucu (kademeli, her kademe 1 ipucu):** 1) eşya parlar, 2) gideceği yer parlar, 3) eşyadan yere noktalı yol gösterilir.
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
 - **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar. Etkileşimli eşyalar sırayla kısaca parlar.
 - **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık) ve geri sayım rakamı.
-- **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz.
+- **Kilitli eşya ve kutular:** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan zıplayıp önüne (kameraya doğru) yan yana düşer ve alınana kadar parlar (2026-12-13: uzaktan küçük görünüyor, kutu duvarı arkasında kalıyordu).
+- **Parmak mıknatısı (2026-12-13):** parmak bir eşyaya tam değmese de ~9 mm çevresindeki en yakın sürüklenebilir eşya tutulur. Telefonda tutulan eşya parmağın ~12 mm üstünde taşınır (parmak eşyayı kapatmasın), konacağı yeri gösteren gölge altında kalır.
+- **Bölüm tasarım kuralları (2026-12-13):** duvar etkileşimleri (priz, kapı, raf, tablo) yalnız kameranın gördüğü duvarlara (sağ +x, arka +z) konur; masa/dolap üstü serbest. Çözüm için gereken her eşya açılış görüntüsünde ya da en çok bir kamera çevirişiyle görünür. Her bölümde bir doğru çözüm, en az bir makul ama yanlış seçenek ve bir gizli çözüm; 2–4 çözümü değiştirmeyen fizik oyuncağı (yastık, top, kumanda) önerilir.
 - **Duvar yuvası:** duvardaki hedef (priz). Eşya önüne yavaşça bırakılınca duvara oturur.
 - **Hayvanlar:** kedi gibi hayvanlar duruma bağlı kaçar (ör. yatağa sıçrar); kaza anında tüyleri kabarır, tıslar.
 
@@ -76,7 +81,7 @@
 - **Tutma:** tutulan eşya fizikle taşınır; yoldaki eşyaları iter, duvardan geçmez.
 - **Bırakma:** eşya gerçekten düşer. Nokta yuvanın (raf) üstünde bırakılırsa hafifçe ortalanıp oraya iner. Bırakıldığı yerde kalır, eski yerine dönmez.
 - **Fırlatma:** parmağın hızı eşyaya geçer; hızlı bırakılan eşya fırlar. Kısa dokunuş eşyayı hoplatır (balon havalanıp geri süzülür).
-- **Kırılgan eşya** (vazo, tabak) sert çarpınca kırılır; bu bir kazadır.
+- **Kırılgan eşya** (vazo, tabak) sert çarpınca kırılır. Çözümle ilgiliyse kaza, değilse hasar (Temiz ev yıldızı gider; bkz. Kırılma).
 - **Çocuk** büyük mobilyanın etrafından dolaşır (yol bulma), yolundaki küçük eşyaları tekmeler.
 - Bulmaca yine öğrenilebilir kalır: çözümü belirleyen şey eşyanın nereye konduğudur; fizik bunu yalnız doğal ve eğlenceli kılar.
 
@@ -151,7 +156,7 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 | # | Oda | Yaramazlık | Örnek çözüm | Tür | Öğrettiği |
 |---|---|---|---|---|---|
 | 1 | Salon | Çocuk sehpadaki vazoya koşuyor (ağır çekim + geri sayım) | Vazoyu yüksek rafa sürükle. Yanlış: kanepe, yer. | Sıralı | Sürükleme |
-| 2 | Salon | Elinde çatalla prize gidiyor; iki priz var | Dolaptaki kutuya dokun, kapağı aç; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış: önce öbür prizi kapatmak → sigorta atar, ev kararır. Gizli: oyuncak ayıyı yere indir, çocuk çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
+| 2 | Salon | Elinde çatalla prize gidiyor; iki priz var | Dolaptaki kutuya dokun, kapağı aç; önce çocuğun gittiği prizi kapat, çocuk öbürüne yönelir, onu da kapat. Yanlış: öbür prizi kapatıp çocuğun gittiği prizi açık bırakmak → çocuk varınca sigorta atar, ev kararır (ikisi de çocuk varmadan kapatılırsa başarı). Gizli: oyuncak ayıyı yere indir, çocuk çatalı bırakıp ayıya sarılır | Zincirleme | Dokunma + sürükleme + sıra |
 | 3 | Çocuk odası | Halıda keyif yapan kediye sinsice yaklaşıyor (ağır çekim + geri sayım) | Komodindeki yumağı halıdan uzağa yuvarla: kedi yatağa kaçar, çocuk yumağa koşar. Yanlış: yumak halıya (kedinin dibine) ya da yatağa. Gizli: oyuncak sandığını aç, fareyi yere bırak | Sıralı | Fırlatma, dikkat dağıtma |
 | 4 | Koridor | Annenin rujuyla duvara resim | Rujun yerine boya kalemi ve kâğıt koy | Sıralı | Değiştirme (envanter) |
 | 5 | Mutfak | Un paketine tırmanıyor | Sandalyeyi çek, çocuk yetişemesin | Zamanlı | İlk zamanlı bölüm |
@@ -176,8 +181,9 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 ## 8. Yıldız, ipucu, ödül
 
 - **Yıldız (1–3):**
-  - Yanlış hamle yapmadan çözmek.
+  - Çözmek.
   - İpucu kullanmamak.
+  - Temiz ev: kaza ve kırık olmadan çözmek.
   - Gizli etkileşim ya da alternatif çözüm bulmak.
   - Yalnız zamanlı bölümlerde süre.
 - **İpucu (kademeli):**

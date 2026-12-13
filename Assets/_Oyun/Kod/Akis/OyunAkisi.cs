@@ -41,6 +41,8 @@ namespace Yaramaz
         public Image karartma;
         public RectTransform bitisPaneli;
         public TMP_Text bitisYazisi;
+        [Tooltip("Bitiş panelinde Temiz ev satırı: kırık yoksa 'Ev pırıl pırıl!', varsa kırılan eşya sayısı")]
+        public TMP_Text faturaYazisi;
         public RectTransform[] yildizlar;
         public RectTransform odul;
         public TMP_Text odulMiktar;
@@ -104,6 +106,7 @@ namespace Yaramaz
             kazaEvDugmesi.tiklandi.AddListener(() => { KazaKapat(); BolumuKapat(); AnaEkranaDon(); });
             yonetici.Basarildi += BolumBitti;
             yonetici.KazaOldu += KazaGoster;
+            yonetici.HasarOldu += HasarGoster;
 
             bolumEkrani.gameObject.SetActive(false);
             bitisEkrani.gameObject.SetActive(false);
@@ -114,7 +117,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             if (yonetici == null) return;
-            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster;
+            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
         }
 
         // ---------------- Ana ekran ----------------
@@ -216,11 +219,23 @@ namespace Yaramaz
             Tween.Delay(this, 0.9f, t => t.BitisiGoster(kazanilan));
         }
 
+        /// Çözümle ilgisiz eşya kırıldı: oda kısa sarsılır (Temiz ev yıldızı gitti); bölüm sürer.
+        void HasarGoster(int toplam)
+        {
+            Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.03f, 0.03f, 0), 0.2f, 14);
+        }
+
         void BitisiGoster(int kazanilan)
         {
             BolumuKapat();
             var v = Veri;
             if (bitisYazisi != null && v != null) bitisYazisi.text = v.bitisYazisi.ToString();
+            if (faturaYazisi != null)
+            {
+                int h = yonetici.HasarSayisi;
+                faturaYazisi.text = h == 0 ? Dil.T("bitis.temiz", "Ev pırıl pırıl!") : Dil.F("bitis.hasar", "Kırılan eşya: {0}", h);
+                faturaYazisi.color = h == 0 ? new Color(0.30f, 0.52f, 0.36f) : new Color(0.78f, 0.25f, 0.16f);
+            }
             bitisEkrani.gameObject.SetActive(true);
             Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a));
 
