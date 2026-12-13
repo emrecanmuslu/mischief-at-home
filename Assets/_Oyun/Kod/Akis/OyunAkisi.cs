@@ -82,6 +82,9 @@ namespace Yaramaz
         public TMP_Text ayarDilYazi;
         public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi, ayarSifirlaDugmesi;
         public TMP_Text ayarSesYazi, ayarEfektYazi, ayarSifirlaYazi, surumYazisi;
+        [Tooltip("Satın alma satırları (2026-12-13): reklamları kaldır, satın alımları geri yükle")]
+        public KeceDugme ayarReklamsizDugmesi, ayarGeriYukleDugmesi;
+        public TMP_Text ayarReklamsizYazi;
         public Image ayarSesSimge;
 
         [Header("Emeği geçenler")]
@@ -186,7 +189,7 @@ namespace Yaramaz
             durdurDugmesi.tiklandi.AddListener(Duraklat);
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
             devamDugmesi.tiklandi.AddListener(Devam);
-            evDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); HaritayaDon(); });
+            evDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); Reklam.GecisDene(bolumNo, HaritayaDon); });
             tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
             kazaTekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); YenidenDene(); });
             kazaEvDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); });
@@ -201,7 +204,9 @@ namespace Yaramaz
             // can sistemi kapalıyken can göstergeleri görünmez
             if (kalpler.Length > 0 && kalpler[0] != null) kalpler[0].transform.parent.gameObject.SetActive(canSistemi);
             if (canSayisi != null) canSayisi.transform.parent.gameObject.SetActive(canSistemi);
-            StudyoAcilisi.Oynat(() => AnaEkranaDon(ilk: true)); // MEKANSUZ logo videosu, sonra ana menü
+            Magaza.Baslat();
+            // MEKANSUZ logo videosu, sonra ana menü; reklam izni (Avrupa'da form) menü gelince sorulur
+            StudyoAcilisi.Oynat(() => { AnaEkranaDon(ilk: true); Reklam.Baslat(); });
         }
 
         void OnDestroy()
@@ -209,7 +214,7 @@ namespace Yaramaz
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
-            Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti;
+            Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
             Time.timeScale = 1f;
         }
 
@@ -347,6 +352,15 @@ namespace Yaramaz
         {
             if (!ipucuOdendi && ipucu <= 0)
             {
+                // ipucu bitti (2026-12-13): reklam hazırsa ilk dokunuş sorar, 4 sn içinde ikinci dokunuş kısa reklamı oynatır (+1 ipucu)
+                if (Reklam.OdulluHazir)
+                {
+                    if (Time.unscaledTime - reklamSorusu < 4f) { reklamSorusu = -99f; OdulluIpucu(); return; }
+                    reklamSorusu = Time.unscaledTime;
+                    Salla(ipucuDugmesi.transform);
+                    Bildir(Dil.T("ipucu.reklam", "İpucun kalmadı! Kısa bir reklam izleyip +1 ipucu almak için yeniden dokun."));
+                    return;
+                }
                 Salla(ipucuDugmesi.transform);
                 Bildir(Dil.T("ipucu.bitti", "İpucun kalmadı! İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir."));
                 return;
@@ -356,6 +370,22 @@ namespace Yaramaz
             ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
             Ses.Cal(Ses.Tur.Tik);
+        }
+
+        float reklamSorusu = -99f;
+
+        /// Ödüllü reklam: izlenirse +1 ipucu ve ipucu hemen verilir. Reklam sırasında oyun durur.
+        void OdulluIpucu()
+        {
+            float eski = Time.timeScale; Time.timeScale = 0f;
+            Reklam.OdulluGoster(izledi =>
+            {
+                Time.timeScale = duraklatildi ? 0f : eski;
+                if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+                ipucu = Mathf.Min(EnCokIpucu, ipucu + 1); IpucuKaydet();
+                ipucuSayisi.text = ipucu.ToString();
+                IpucuVer();
+            });
         }
 
         // ---------------- Kaza ----------------
@@ -444,6 +474,7 @@ namespace Yaramaz
             if (odulMiktar != null) odulMiktar.text = "+" + kazanilan;
             odul.localScale = Vector3.zero;
             sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
+            Reklam.SeviyeBitti();
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
             if (!yonetici.IpucuKullanildi && ipucu < EnCokIpucu) { ipucu++; IpucuKaydet(); } // ipucusuz bitirmenin ödülü
@@ -464,6 +495,12 @@ namespace Yaramaz
         {
             if (Mesgul()) return;
             BitisiKapat();
+            // seyrek geçiş reklamı (2026-12-13): yalnız bitiş ekranından sonra, kural uyarsa; kapanınca sonraki seviye
+            Reklam.GecisDene(bolumNo, SonrakiSeviye);
+        }
+
+        void SonrakiSeviye()
+        {
             var l = BolumListesi.Ornek;
             bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
             if (son) { HaritayaDon(); return; }
@@ -492,7 +529,13 @@ namespace Yaramaz
                 ayarEmekDugmesi.tiklandi.AddListener(EmekAc);
                 if (ayarDilDugmesi != null) ayarDilDugmesi.tiklandi.AddListener(() => Dil.Ayarla(Dil.Turkce ? "en" : "tr"));
                 ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
-                ayarGizlilikDugmesi.tiklandi.AddListener(() => Application.OpenURL(Ayarlar.GizlilikAdresi));
+                // Avrupa'da reklam izni seçenekleri gerekiyorsa Google'ın gizlilik formu (politika bağlantısı formda), yoksa politika sayfası
+                ayarGizlilikDugmesi.tiklandi.AddListener(() => { if (Reklam.GizlilikSecenegiVar) Reklam.GizlilikFormu(); else Application.OpenURL(Ayarlar.GizlilikAdresi); });
+                if (ayarReklamsizDugmesi != null) ayarReklamsizDugmesi.tiklandi.AddListener(ReklamsizAl);
+                if (ayarGeriYukleDugmesi != null) ayarGeriYukleDugmesi.tiklandi.AddListener(() =>
+                    Magaza.GeriYukle(tamam => Bildir(tamam && Magaza.Reklamsiz ? Dil.T("magaza.geriGeldi", "Satın alımların geri yüklendi.")
+                        : tamam ? Dil.T("magaza.geriYok", "Geri yüklenecek satın alım bulunamadı.") : Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et."))));
+                Magaza.Degisti += AyarYazilari;
                 ayarSifirlaDugmesi.tiklandi.AddListener(Sifirla);
                 if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             }
@@ -507,6 +550,9 @@ namespace Yaramaz
             if (ayarSesSimge != null && acik != null) ayarSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
             if (durSesSimge != null && acik != null) durSesSimge.sprite = Ayarlar.Ses ? acik : kapali;
             if (ayarDilYazi != null) ayarDilYazi.text = Dil.Turkce ? "Dil: Türkçe" : "Language: English"; // her dil kendi adıyla
+            if (ayarReklamsizYazi != null)
+                ayarReklamsizYazi.text = Magaza.Reklamsiz ? Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")
+                    : string.IsNullOrEmpty(Magaza.Fiyat) ? Dil.T("magaza.reklamsiz", "Reklamları kaldır") : Dil.F("magaza.reklamsizFiyat", "Reklamları kaldır · {0}", Magaza.Fiyat);
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
         }
 
@@ -548,6 +594,14 @@ namespace Yaramaz
             Tween.StopAll(kar); Tween.StopAll(panel);
             Tween.Custom(kar, kar.color.a, 0f, 0.2f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
             Tween.Scale(panel, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(ekran, e => e.gameObject.SetActive(false));
+        }
+
+        /// "Reklamları kaldır" satın alımı (mağazanın kendi onay penceresi açılır).
+        void ReklamsizAl()
+        {
+            if (Magaza.Reklamsiz) { Bildir(Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")); return; }
+            if (!Magaza.Hazir) { Bildir(Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et.")); return; }
+            Magaza.ReklamsiziAl(alindi => { if (alindi) { Bildir(Dil.T("magaza.tesekkur", "Teşekkürler! Artık araya reklam girmeyecek.")); Ses.Cal(Ses.Tur.Odul); } });
         }
 
         bool Acik(RectTransform r) => r != null && r.gameObject.activeSelf;
@@ -674,8 +728,9 @@ namespace Yaramaz
         }
 
         /// Uygulama arka plana gidince bölüm molaya girer (dönünce ağır çekim kaldığı yerden hemen sürmesin).
-        void OnApplicationPause(bool durdu) { if (durdu) Duraklat(); }
-        void OnApplicationFocus(bool odak) { if (!odak && !Application.isEditor) Duraklat(); }
+        // tam ekran reklam uygulamayı arka plana atar: o an mola panosu açılmasın
+        void OnApplicationPause(bool durdu) { if (durdu && !Reklam.Gosteriyor) Duraklat(); }
+        void OnApplicationFocus(bool odak) { if (!odak && !Application.isEditor && !Reklam.Gosteriyor) Duraklat(); }
 
         static void Salla(Transform t) => Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8);
 

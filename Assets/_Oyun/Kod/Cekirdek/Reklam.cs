@@ -1,0 +1,138 @@
+using System;
+using GoogleMobileAds.Api;
+using GoogleMobileAds.Common;
+using GoogleMobileAds.Ump.Api;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Reklam (kullanıcı kararı 2026-12-13): Google AdMob; ödüllü reklam (ipucu bitince "izle, +1 ipucu") ve seyrek geçiş reklamı.
+    /// Geçiş reklamı: 4. seviyeden önce yok, en az 3 seviye ve 2 dakika arayla, yalnız bitiş ekranından sonraki geçişte;
+    /// çözüm anını hiç bölmez. Hedef kitle 13 yaş ve üstü (çocuk etiketi konmaz). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
+    /// "Reklamları kaldır" satın alındıysa (Magaza) geçiş reklamı gösterilmez; ödüllü reklam isteğe bağlı kalır.
+    /// Reklam birimleri şimdilik Google'ın TEST kimlikleri: yayın öncesi AdMob hesabındaki gerçek kimliklerle değiştirilir
+    /// (Tasarim/Yayin_Listesi.md). Update yok; olaylar Unity ana iş parçacığında gelir.
+    /// </summary>
+    public static class Reklam
+    {
+        // ---- TEST kimlikleri (Google'ın herkese açık örnekleri). Yayın öncesi kendi AdMob birimlerinle değiştir. ----
+#if UNITY_IOS
+        const string OdulluBirim = "ca-app-pub-3940256099942544/1712485313";
+        const string GecisBirim = "ca-app-pub-3940256099942544/4411468910";
+#else
+        const string OdulluBirim = "ca-app-pub-3940256099942544/5224354917";
+        const string GecisBirim = "ca-app-pub-3940256099942544/1033173712";
+#endif
+        const int GecisIlkSeviye = 4, GecisSeviyeAraligi = 3;
+        const float GecisSureAraligi = 120f;
+
+        static bool basladi, hazir;
+        static RewardedAd odullu;
+        static InterstitialAd gecis;
+        static int seviyeSayaci;
+        static float sonGecis = -999f;
+
+        /// Tam ekran reklam açık: uygulama arka plana düşmüş sayılmaz (duraklatma panosu açılmasın).
+        public static bool Gosteriyor { get; private set; }
+        public static bool OdulluHazir => odullu != null && odullu.CanShowAd();
+        /// Gizlilik seçenekleri düğmesi gerekli mi (Avrupa'da izin formu yeniden açılabilmeli)?
+        public static bool GizlilikSecenegiVar =>
+            basladi && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Sifirla() { basladi = hazir = false; odullu = null; gecis = null; seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; }
+
+        /// Açılışta bir kez: izin bilgisi güncellenir, gerekirse form gösterilir, sonra reklamlar yüklenir.
+        public static void Baslat()
+        {
+            if (basladi) return;
+            basladi = true;
+            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = false };
+            ConsentInformation.Update(istek, hata =>
+            {
+                if (hata != null) Debug.LogWarning("[Reklam] izin bilgisi: " + hata.Message);
+                ConsentForm.LoadAndShowConsentFormIfRequired(formHata =>
+                {
+                    if (formHata != null) Debug.LogWarning("[Reklam] izin formu: " + formHata.Message);
+                    if (ConsentInformation.CanRequestAds()) Kur();
+                });
+            });
+            // önceki açılıştan izin varsa beklemeden başla
+            if (ConsentInformation.CanRequestAds()) Kur();
+        }
+
+        static void Kur()
+        {
+            if (hazir) return;
+            hazir = true;
+            MobileAds.Initialize(_ => Ana(() => { OdulluYukle(); GecisYukle(); }));
+        }
+
+        /// Gizlilik seçenekleri formu (Ayarlar'daki düğme).
+        public static void GizlilikFormu() => ConsentForm.ShowPrivacyOptionsForm(h => { if (h != null) Debug.LogWarning("[Reklam] gizlilik formu: " + h.Message); });
+
+        // ---------------- ödüllü ----------------
+        static void OdulluYukle()
+        {
+            if (!hazir) return;
+            odullu?.Destroy(); odullu = null;
+            RewardedAd.Load(OdulluBirim, new AdRequest(), (ad, hata) => Ana(() =>
+            {
+                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] ödüllü yüklenemedi: " + hata?.GetMessage()); return; }
+                odullu = ad;
+            }));
+        }
+
+        /// Ödüllü reklamı gösterir; bitince 'odul' (izledi mi) çağrılır. Hazır değilse hemen false.
+        public static void OdulluGoster(Action<bool> bitti)
+        {
+            if (!OdulluHazir) { bitti?.Invoke(false); OdulluYukle(); return; }
+            var ad = odullu; odullu = null;
+            bool kazandi = false;
+            Gosteriyor = true; SesKis(true);
+            ad.OnAdFullScreenContentClosed += () => Ana(() => { Kapandi(); ad.Destroy(); OdulluYukle(); bitti?.Invoke(kazandi); });
+            ad.OnAdFullScreenContentFailed += _ => Ana(() => { Kapandi(); ad.Destroy(); OdulluYukle(); bitti?.Invoke(false); });
+            ad.Show(_ => kazandi = true);
+        }
+
+        // ---------------- geçiş ----------------
+        static void GecisYukle()
+        {
+            if (!hazir || Magaza.Reklamsiz) return;
+            gecis?.Destroy(); gecis = null;
+            InterstitialAd.Load(GecisBirim, new AdRequest(), (ad, hata) => Ana(() =>
+            {
+                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] geçiş yüklenemedi: " + hata?.GetMessage()); return; }
+                gecis = ad;
+            }));
+        }
+
+        /// Bir seviye bitti (bitiş ekranı): sayaç ilerler.
+        public static void SeviyeBitti() => seviyeSayaci++;
+
+        /// Bitiş ekranından sonraki geçişte çağrılır: kural uyarsa geçiş reklamı gösterilir, kapanınca 'sonra' çalışır;
+        /// uymazsa 'sonra' hemen çalışır. seviyeNo: bitirilen seviyenin sırası (0'dan).
+        public static void GecisDene(int seviyeNo, Action sonra)
+        {
+            bool uygun = !Magaza.Reklamsiz && seviyeNo + 1 >= GecisIlkSeviye && seviyeSayaci >= GecisSeviyeAraligi
+                         && Time.realtimeSinceStartup - sonGecis >= GecisSureAraligi && gecis != null && gecis.CanShowAd();
+            if (!uygun) { sonra?.Invoke(); return; }
+            var ad = gecis; gecis = null;
+            seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;
+            Gosteriyor = true; SesKis(true);
+            ad.OnAdFullScreenContentClosed += () => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });
+            ad.OnAdFullScreenContentFailed += _ => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });
+            ad.Show();
+        }
+
+        /// Reklamsız satın alındı: hazır bekleyen geçiş reklamı bırakılır.
+        public static void ReklamsizOldu() { gecis?.Destroy(); gecis = null; }
+
+        /// Reklam olayları Android'de başka iş parçacığından gelebilir: Unity nesnelerine dokunmadan önce ana döngüye alınır.
+        static void Ana(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
+
+        static void Kapandi() { Gosteriyor = false; SesKis(false); }
+        static void SesKis(bool reklam) => AudioListener.pause = reklam;
+    }
+}

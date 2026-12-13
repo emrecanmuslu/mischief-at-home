@@ -238,15 +238,14 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 - **İpucu ekonomisi (2026-12-13):** sayı cihazda kayıtlı (başlangıç 3, en çok 9). Bir ipucu o denemenin bütün kademelerini açar (ilk dokunuşta 1 düşer). İpucusuz bitirilen her seviye +1 ipucu. Bitince bildirim: "İpucun kalmadı! İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir." Tekrar oynayıp yıldız artmazsa ödül rozeti görünmez.
 - **Koleksiyon:** aile fotoğrafları, oyuncaklar, dekorasyon. Bulmacayı kolaylaştırmaz.
 
-## 9. Gelir (son ürün — deneme sürümünde yok)
+## 9. Gelir — karar 2026-12-13
 
-- Ödüllü reklam (isteğe bağlı): can, ipucu.
-- Geçiş reklamı: seyrek, bölüm çözüm anını asla bölmez.
-- Uygulama içi satın alma:
-  - Can paketi, ipucu paketi.
-  - Reklamsız sürüm.
-  - Sonra özel dünyalar.
-- Ödeme ana ilerlemeyi kilitlemez.
+- **Reklam ağı:** Google AdMob (`Reklam.cs`). Hedef kitle 13+; çocuk etiketi konmaz. Avrupa'da izin formu (Google UMP) menü gelince sorulur; Ayarlar'daki Gizlilik satırı gerekiyorsa izin seçeneklerini açar.
+- **Ödüllü reklam (isteğe bağlı):** ipucu bitince ipucu düğmesine dokunmak sorar, 4 sn içinde ikinci dokunuş kısa reklamı oynatır → +1 ipucu, ipucu hemen verilir. Reklam hazır değilse eski "ipucun kalmadı" bildirimi.
+- **Geçiş reklamı (seyrek):** yalnız bitiş ekranından sonra (Devam ya da Ev'e dönüş), çözüm anını asla bölmez. 4. seviyeden önce yok; en az 3 seviyede bir ve 2 dakikada bir.
+- **Uygulama içi satın alma:** RevenueCat (`Magaza.cs`; Adena Baby ile aynı panel). Tek ürün **"Reklamları kaldır"** (ömür boyu, kimlik `com.mekansuzgames.mischiefathome.reklamsiz`, RevenueCat yetkisi `reklamsiz`). Geçiş reklamlarını kapatır; ödüllü reklam isteğe bağlı kalır. Ayarlar'da fiyatlı satır + "Satın alımları geri yükle".
+- Reklam gösterilirken ses ve oyun durur; arka plana geçiş mola panosunu açmaz.
+- Sonra: can paketi, ipucu paketi, özel dünyalar. Ödeme ana ilerlemeyi kilitlemez.
 
 ## 10. Kayıt ve çevrimdışı
 

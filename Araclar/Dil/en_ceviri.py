@@ -3,6 +3,16 @@ import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
+    "ayarlar.geriYukle": "Restore purchases",
+    "ipucu.reklam": "Out of hints! Tap again to watch a short ad and get +1 hint.",
+    "ipucu.reklamYok": "The ad couldn't open right now. Try again in a bit.",
+    "magaza.baglantiYok": "Couldn't reach the store. Check your internet connection.",
+    "magaza.geriGeldi": "Your purchases have been restored.",
+    "magaza.geriYok": "No purchases to restore.",
+    "magaza.reklamsiz": "Remove ads",
+    "magaza.reklamsizFiyat": "Remove ads · {0}",
+    "magaza.reklamsizVar": "Ad-free: thank you!",
+    "magaza.tesekkur": "Thank you! No more ads between levels.",
 "ana.ayarlar": "Settings", "ana.bolumler": "Levels", "ana.cikisOnay": "Press again to exit", "ana.oyna": "PLAY", "ana.seviye": "Level {0}",
 "ayarlar.baslik": "Settings", "ayarlar.efektAz": "Camera effects: Low", "ayarlar.efektTam": "Camera effects: Full",
 "ayarlar.emek": "Credits", "ayarlar.gizlilik": "Privacy policy", "ayarlar.sesAcik": "Sound: On", "ayarlar.sesKapali": "Sound: Off",

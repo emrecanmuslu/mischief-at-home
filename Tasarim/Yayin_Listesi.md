@@ -16,7 +16,10 @@
 
 - Performans: renkler paylaşılan malzeme eşleriyle (SRP Batcher uyumlu, MaterialPropertyBlock yok; akan renkler hariç), editör Update'leri oyunda yok, eşyalar dururken ucuz çarpışma kipi (tutulurken/fırlarken sürekli), mobil URP: gölge mesafesi 12 m, HDR kapalı.
 
+- Reklam ve satın alma: AdMob (ödüllü ipucu + seyrek geçiş, Avrupa izin formu), RevenueCat "Reklamları kaldır" + geri yükle (Ayarlar). Şimdilik Google'ın deneme reklam kimlikleri; RevenueCat anahtarları boşken mağaza kapalı.
+
 ## Kullanıcıda bekleyen
+- **AdMob / RevenueCat kurulumu:** gerçek uygulama ve reklam birimi kimlikleri `Reklam.cs`'e, RevenueCat SDK anahtarları `Magaza.cs`'e; ürün iki mağazada da açılmalı; Play veri güvenliği formunda reklam kimliği beyan edilir.
 - **Gizlilik sayfası:** GitHub Pages; metin hazırlanacak, yayına alma onayı kullanıcıda. Oyundaki adres: `Ayarlar.GizlilikAdresi`.
 - **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
 - **Play hesabı:** kişisel yeni hesapsa üretimden önce 12 test kullanıcısıyla 14 gün kapalı test.
