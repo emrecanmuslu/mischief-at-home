@@ -226,32 +226,38 @@ namespace Yaramaz.Editor
             if (degisti) { hd.human = liste; imp.humanDescription = hd; imp.SaveAndReimport(); }
         }
 
-        /// Kol katmanları (1: sağ, 2: sol): "Uzan" klibinin kolu en uzandığı karesi, yalnız kollara binen maskeyle.
-        /// Koşarken ağırlığı açılınca çocuk iki elini hedefe uzatarak koşar (sol kol klibin aynası). Ağırlık 0 başlar; Cocuk.KollariUzat açar.
+        /// Kol katmanı (1): iki kol omuz hizasında dümdüz öne uzanık ("zombi" kolu; kullanıcı 2026-12-13).
+        /// Poz kodla üretilen sabit kas klibidir (Humanoid kasları; değerler modelde ölçüldü: el omuzun tam önünde, aynı yükseklikte).
+        /// Maske yalnız kollar; parmaklar ve bacaklar alttaki koşudan gelir. Ağırlık 0 başlar; Cocuk.KollariUzat açar.
         static void KolKatmanlari(AnimatorController ac)
         {
-            string f = $"{CocukKlasor}/Animasyonlar/Cocuk@Uzan.fbx";
-            AnimationClip klip = null;
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
-            if (klip == null) return;
-            foreach (var (ad, sag) in new[] { ("KolSag", true), ("KolSol", false) })
+            string kyol = $"{CocukKlasor}/Animasyonlar/KolUzat.anim";
+            AssetDatabase.DeleteAsset(kyol);
+            var klip = new AnimationClip { name = "KolUzat" };
+            foreach (var yan in new[] { "Left", "Right" })
             {
-                string myol = $"{CocukKlasor}/Maske_{ad}.mask";
-                AssetDatabase.DeleteAsset(myol);
-                var m = new AvatarMask();
-                for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) m.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
-                // klipte uzanan sağ kol; sol katman aynalı oynadığından aynı (sağ) kol verisi sol kola yansır
-                m.SetHumanoidBodyPartActive(sag ? AvatarMaskBodyPart.RightArm : AvatarMaskBodyPart.LeftArm, true);
-                m.SetHumanoidBodyPartActive(sag ? AvatarMaskBodyPart.RightFingers : AvatarMaskBodyPart.LeftFingers, true);
-                AssetDatabase.CreateAsset(m, myol);
-                ac.AddLayer(ad);
-                var ls = ac.layers; var L = ls[ls.Length - 1];
-                L.avatarMask = m; L.defaultWeight = 0f; L.blendingMode = AnimatorLayerBlendingMode.Override;
-                ls[ls.Length - 1] = L; ac.layers = ls;
-                var st = L.stateMachine.AddState("KolUzat");
-                st.motion = klip; st.speed = 0f; st.cycleOffset = 0.85f; st.mirror = !sag;
-                L.stateMachine.defaultState = st;
+                void Kas(string ad, float v) => klip.SetCurve("", typeof(Animator), $"{yan} {ad}", AnimationCurve.Constant(0f, 1f, v));
+                Kas("Arm Down-Up", 0.18f); Kas("Arm Front-Back", -0.62f); Kas("Arm Twist In-Out", 0f);
+                Kas("Forearm Stretch", 1f); Kas("Forearm Twist In-Out", 0f);
+                Kas("Hand Down-Up", 0f); Kas("Hand In-Out", 0f);
+                Kas("Shoulder Down-Up", 0.1f); Kas("Shoulder Front-Back", -0.3f);
             }
+            AssetDatabase.CreateAsset(klip, kyol);
+            foreach (var eski in new[] { "Maske_KolSag", "Maske_KolSol" }) AssetDatabase.DeleteAsset($"{CocukKlasor}/{eski}.mask");
+            string myol = $"{CocukKlasor}/Maske_Kollar.mask";
+            AssetDatabase.DeleteAsset(myol);
+            var m = new AvatarMask();
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) m.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+            m.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm, true);
+            m.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
+            AssetDatabase.CreateAsset(m, myol);
+            ac.AddLayer("Kollar");
+            var ls = ac.layers; var L = ls[ls.Length - 1];
+            L.avatarMask = m; L.defaultWeight = 0f; L.blendingMode = AnimatorLayerBlendingMode.Override;
+            ls[ls.Length - 1] = L; ac.layers = ls;
+            var st = L.stateMachine.AddState("KolUzat");
+            st.motion = klip;
+            L.stateMachine.defaultState = st;
         }
 
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
@@ -279,13 +285,16 @@ namespace Yaramaz.Editor
                     c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
                     c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true;
                     c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                    // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
+                    // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
+                    c.heightOffset = d == "Kos" ? -0.06f : d == "Yuru" ? -0.03f : 0f;
                 }
                 imp.clipAnimations = kl;
                 imp.SaveAndReimport();
                 AnimationClip klip = null;
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
                 var st = sm.AddState(d, new Vector3(300, 60 * i++, 0));
-                st.motion = klip;
+                st.motion = klip; st.iKOnFeet = true;
                 if (d == "Yuru") st.speed = 1.15f;
                 if (d == "Bosta") { bosta = st; sm.defaultState = st; }
                 if (!Dongu(d)) tekSefer.Add(st);

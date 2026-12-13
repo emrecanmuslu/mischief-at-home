@@ -69,17 +69,17 @@ namespace Yaramaz
             Oynat("Bosta");
         }
 
-        /// İki elini öne uzatarak koşar (kol katmanları; yer tutucu bedende yok). Gerçek zamanla açılır/kapanır.
+        /// İki kolunu omuz hizasında dümdüz öne uzatarak koşar (kol katmanları; yer tutucu bedende yok). Gerçek zamanla açılır/kapanır.
         public void KollariUzat(bool ac, float sure = 0.35f)
         {
-            if (animator == null || animator.layerCount < 3) return;
+            if (animator == null || animator.layerCount < 2) return;
             kolTw.Stop();
-            float hedef = ac ? 0.9f : 0f;
+            float hedef = ac ? 1f : 0f;
             if (sure <= 0f) { KolAgirlik(hedef); return; }
             kolTw = Tween.Custom(this, kolAgirlik, hedef, sure, (c, w) => c.KolAgirlik(w), Ease.OutQuad, useUnscaledTime: true);
         }
 
-        void KolAgirlik(float w) { kolAgirlik = w; animator.SetLayerWeight(1, w); animator.SetLayerWeight(2, w); }
+        void KolAgirlik(float w) { kolAgirlik = w; for (int i = 1; i < animator.layerCount; i++) animator.SetLayerWeight(i, w); }
 
         /// Hareketin kendi hız çarpanı (ağır çekimde zaman normale dönse de çocuk yavaş sürsün diye). 1: normal.
         public void HareketHizi(float s)

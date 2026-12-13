@@ -65,7 +65,7 @@
 - Oyuncu bu sürede eşyayı tutup taşıyabilir (tutulan eşya ağır çekimden etkilenmez, parmağı izler).
 - **Kamera** ağır çekimden etkilenmez, normal hızda döner (kullanıcı kararı 2026-12-13).
 - **Eşya bırakılınca** (2026-12-13 düzeltme): sayım **hiç durmaz**. Bırakılan eşya bu durumla ilgisizse hiçbir şey değişmez, çocuk onu izlemez. İlgiliyse (hedefin kendisi ya da bir geçişin eşyası) eşya doğal hızla yerine otursun diye zaman en çok ~1,2 sn normale döner; çocuk bu arada ağır çekimde koşmayı sürdürür. Sonuç yoksa ağır çekim sürer; hedef yer değiştirdiyse çocuk ona yönelir.
-- Çocuk ağır çekimde **iki elini hedefe uzatarak** koşar (Mixamo "Reaching Out" pozu, yalnız kollara maskeli katman). Varış animasyonu (şu an olduğu yerde zıplama) sonra değişecek.
+- Çocuk ağır çekimde **iki kolu omuz hizasında dümdüz öne uzanık** ("zombi" kolu) koşar: kodla üretilen sabit kas pozu, yalnız kollara maskeli katman (kullanıcı 2026-12-13). Varış animasyonu (şu an olduğu yerde zıplama) sonra değişecek.
 - **Sayım biterse** ağır çekim birden kalkar, çocuk hedefe dalar: kaza (vazo kırılır, kedi kuyruğu çekilir).
 - Sesler ağır çekimde pesleşir; giriş için alçalan ses, her rakamda tık.
 
