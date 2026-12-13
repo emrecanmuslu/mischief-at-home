@@ -16,14 +16,14 @@
 
 - Performans: renkler paylaşılan malzeme eşleriyle (SRP Batcher uyumlu, MaterialPropertyBlock yok; akan renkler hariç), editör Update'leri oyunda yok, eşyalar dururken ucuz çarpışma kipi (tutulurken/fırlarken sürekli), mobil URP: gölge mesafesi 12 m, HDR kapalı.
 
-- Reklam ve satın alma: AdMob (ödüllü ipucu + seyrek geçiş, Avrupa izin formu), RevenueCat "Reklamları kaldır" + geri yükle (Ayarlar). Şimdilik Google'ın deneme reklam kimlikleri; RevenueCat anahtarları boşken mağaza kapalı.
+- Reklam ve satın alma: AdMob (ödüllü ipucu + seyrek geçiş, Avrupa izin formu), RevenueCat "Reklamları kaldır" + geri yükle (Ayarlar). Gerçek AdMob kimlikleri yalnız sürüm (debug olmayan) derlemede; RevenueCat iki mağazaya bağlı (App Store yeşil), ürün `com.mekansuzgames.mischiefathome.reklamsiz` (2,99 $, tüketilmeyen), yetki `reklamsiz`.
 
 ## Kullanıcıda bekleyen
-- **AdMob / RevenueCat kurulumu:** gerçek uygulama ve reklam birimi kimlikleri `Reklam.cs`'e, RevenueCat SDK anahtarları `Magaza.cs`'e; ürün iki mağazada da açılmalı; Play veri güvenliği formunda reklam kimliği beyan edilir.
+- **Android:** AAB derlemesi (Unity içinde takıldı, yeniden denenecek: `Yaramaz/Derle/Android AAB`), Play iç test yüklemesi, Play'de ürün açma; Play servis hesabı JSON'unu RevenueCat'e kullanıcı yükler. Play veri güvenliği formunda reklam kimliği beyan edilir.
 - **Gizlilik sayfası:** GitHub Pages; metin hazırlanacak, yayına alma onayı kullanıcıda. Oyundaki adres: `Ayarlar.GizlilikAdresi`.
 - **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
 - **Play hesabı:** kişisel yeni hesapsa üretimden önce 12 test kullanıcısıyla 14 gün kapalı test.
-- **iOS:** Mac + Xcode, Apple Developer üyeliği; şifreleme beyanı `ITSAppUsesNonExemptEncryption=false`.
+- **iOS (Mac'siz):** `Yaramaz/Derle/iOS Xcode projesi` Windows'ta Xcode projesini üretir (Info.plist'e `ITSAppUsesNonExemptEncryption=false` eklenir) → zip, GitHub Release (`ios-xcode-N`) → `emrecanmuslu/mischief-at-home` deposunda **iOS TestFlight** iş akışı (macOS, bulutta imza, ASC API anahtarı gizli ayarlarda) TestFlight'a yükler. Satın alma ürünü ilk uygulama sürümüyle birlikte incelemeye gönderilmeli; inceleme ekran görüntüsü şimdilik ana ekran (satın alma ekranıyla değiştirilecek).
 - **Yaş/hedef kitle:** 13+ (GDD); mağaza metni çocuklara seslenmesin.
 
 ## Sırada (Claude)
