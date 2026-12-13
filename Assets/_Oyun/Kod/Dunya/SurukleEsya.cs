@@ -127,7 +127,7 @@ namespace Yaramaz
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
             Katman(true);
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
-            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false;
+            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; yakalanan = null; bekleyenKapak = null;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
             else Olaylar.Yayinla(OlayTuru.Alindi, kimlik); // yuvasız yerden (koltuk, raf üstü): bölüm hafızası ve bekleyen kaza düzeltmesi için
             if (iz != null) iz.gameObject.SetActive(true);
@@ -141,9 +141,10 @@ namespace Yaramaz
         {
             enUzak = Mathf.Max(enUzak, (ekran - basEkran).magnitude);
             var r = kamera.ScreenPointToRay(ekran);
-            Vector3 p; bool bulundu = true;
+            Vector3 p; bool bulundu = true; Collider vurulan = null;
             if (Physics.Raycast(r, out var h, 300f, yuzeyKatmani & ~(1 << TutulanKatman), QueryTriggerInteraction.Ignore))
             {
+                vurulan = h.collider;
                 if (h.normal.y > 0.6f) p = h.point; // üst yüzey: yer, masa, raf
                 else
                 {
@@ -164,10 +165,70 @@ namespace Yaramaz
             }
             if (!bulundu) return;
             CocukUstunde(CocugaCek(r, ref p));
+            Yakala(ekran, cocukUstunde, ref p);
+            KapakBekle(cocukUstunde || yakalanan != null ? null : vurulan);
             p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
             p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
             p.y += kaldirma;
             hedef = p;
+        }
+
+        // ---- telefon testi 3 (2026-12-14): takma işleri ekranda yakalanır, kapalı dolap üstünde beklenince açılır
+        // Takma yerleri (şişe ağzı, pil yeri, kilit, priz, musluk...) dünyada 12-13 cm yakınlık istiyordu: telefonda milimetrik isabet.
+        // Artık eşyayı kabul eden nokta yuva, ekranda parmak ucu kadar (~1,1 cm) yakınsa eşya onun üstüne kayar, zıplar, tıklar;
+        // bırakınca takılır. Arada bir şey varsa (kapalı dolap kapağı) yakalamaz.
+        Yuva yakalanan;
+        void Yakala(Vector2 ekran, bool engel, ref Vector3 p)
+        {
+            Yuva en = null;
+            if (!engel && kamera != null)
+            {
+                float R = (Screen.dpi > 1f ? Screen.dpi * 1.1f / 2.54f : Screen.height * 0.04f) * (yakalanan != null ? 1.5f : 1f);
+                float enUz = R * R;
+                foreach (var y in Yuva.Hepsi)
+                {
+                    if (y == null || y.serbest || !y.isActiveAndEnabled || !y.Kabul(kimlik) || (y.dolu != null && y.dolu != this)) continue;
+                    if (y.transform.IsChildOf(transform)) continue;
+                    var e = kamera.WorldToScreenPoint(y.transform.position); if (e.z <= 0f) continue;
+                    float d = ((Vector2)e - ekran).sqrMagnitude; if (d >= enUz) continue;
+                    if (!Gorunur(y)) continue;
+                    enUz = d; en = y;
+                }
+            }
+            if (en != yakalanan)
+            {
+                yakalanan = en;
+                if (en != null)
+                {
+                    Tween.PunchScale(transform, basOlcek * 0.15f, 0.22f, 6, useUnscaledTime: true);
+                    Ses.Cal3B(Ses.Tur.Tik, en.transform.position, 0.5f, 1.3f, 6f);
+                    Titresim.Cal(Titresim.Tur.Secim);
+                }
+            }
+            if (yakalanan == null) return;
+            var yp = yakalanan.transform.position;
+            p = yakalanan.duvar ? yp - Vector3.up * boy * 0.5f : yp;
+        }
+
+        bool Gorunur(Yuva y)
+        {
+            var yp = y.transform.position; var k = kamera.transform.position;
+            if (!Physics.Linecast(k, yp, out var h, yuzeyKatmani & ~(1 << TutulanKatman), QueryTriggerInteraction.Ignore)) return true;
+            var sahip = y.transform.parent != null ? y.transform.parent : y.transform;
+            if (h.transform.IsChildOf(sahip)) return true;
+            // kapak/çekmece araya giriyorsa: kapalıysa engeller, açık kapak (yana açılmış) engellemez
+            var ac = h.collider.GetComponentInParent<Acilir>(); if (ac != null) return ac.acik;
+            return (h.point - yp).sqrMagnitude < 0.25f * 0.25f; // yuvanın hemen dibindeki kenar/çerçeve sayılmaz; uzak duvar engeller
+        }
+
+        // Kapalı dolap/çekmece üstünde eşyayla 0,5 sn beklenince kendiliğinden açılır (kilitliyse açılmaz).
+        Acilir bekleyenKapak; float kapakBekleme;
+        void KapakBekle(Collider c)
+        {
+            var a = c != null ? c.GetComponentInParent<Acilir>() : null;
+            if (a != null && (a.acik || a.Kilitli)) a = null;
+            if (a != bekleyenKapak) { bekleyenKapak = a; kapakBekleme = Time.unscaledTime; return; }
+            if (a != null && Time.unscaledTime - kapakBekleme > 0.5f) { a.Dokun(); bekleyenKapak = null; }
         }
 
         /// Çocuk ışına görünmez (Ignore Raycast: eşya başına konmasın). Parmak çocuğun gövdesinin üstündeyse ışın arkasındaki
@@ -258,6 +319,15 @@ namespace Yaramaz
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
+            bekleyenKapak = null;
+            if (yakalanan != null && !cocukUstunde)
+            {
+                var yk = yakalanan; yakalanan = null; KollariIndir();
+                if (yk.duvar) { Serbest(); yerlesmeBekle = false; Oturt(yk, yk.transform.position); return; }
+                hedef = yk.transform.position + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
+                return;
+            }
+            yakalanan = null;
             // çocuğun üstünde bırakıldı: kilitteki anahtar gibi önüne süzülüp iner, "çocuğa verildi" sayılır
             if (cocukUstunde)
             {
@@ -324,9 +394,9 @@ namespace Yaramaz
                 // yol bir mobilyanın gövdesiyle kesiliyorsa (yan duvarı, köşesi) beklemeden önüne geçer:
                 // hedef zaten parmağın gösterdiği görünür yüzeyin önünde, fiziksel yol önemsiz (sürüklenen eşya hep önde kalır)
                 if (fark.sqrMagnitude > 0.12f * 0.12f && rb.SweepTest(fark.normalized, out var engel, fark.magnitude, QueryTriggerInteraction.Ignore)
-                    && Mathf.Abs(engel.normal.y) < 0.5f && (engel.rigidbody == null || engel.rigidbody.isKinematic))
+                    && engel.normal.y < 0.5f && (engel.rigidbody == null || engel.rigidbody.isKinematic)) // duvar, yan, ALT yüz (dolabın altı): beklemeden
                     takilma = 1f;
-                if (takilma > 0.18f)
+                if (takilma > 0.1f) // telefon testi 3: eşya hiçbir yerde uzun takılmasın
                 {
                     takilma = 0f;
                     rb.position = hedef; transform.position = hedef; fark = Vector3.zero;

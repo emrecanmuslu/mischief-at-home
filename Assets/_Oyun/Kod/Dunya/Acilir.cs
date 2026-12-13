@@ -113,6 +113,7 @@ namespace Yaramaz
         }
 
         /// Eşya bu kapalı kabın içinde mi (ipucu kapağı parlatsın)?
+        public bool Kilitli => kilit != null && kilit.kapali;
         public bool Iceriyor(SurukleEsya e) => !acik && icerik.Contains(e);
 
         EvKamerasi evKam;

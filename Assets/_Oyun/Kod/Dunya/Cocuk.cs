@@ -429,7 +429,7 @@ namespace Yaramaz
             BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
             if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
-            Ses.Cal(Ses.Tur.Tik); // arayüz bildirimi (balon)
+            Ses.Cal3B(Ses.Tur.Tepki, transform.position + Vector3.up, 0.8f, 1f, 10f); // şaşırma: mantar tıpa "pop" (çocuğun başından)
         }
 
         /// Yaramazlığa niyetlenir: hedefe bakar, kıkırdar (balon açık kalır).
