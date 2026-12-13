@@ -13,8 +13,8 @@ namespace Yaramaz
     /// </summary>
     public static class Magaza
     {
-        const string AnahtarApple = "";
-        const string AnahtarGoogle = "";
+        const string AnahtarApple = "appl_ofyqkytMGiZzYYjiVNspoGeYRks";
+        const string AnahtarGoogle = "goog_vJjmYSQZCkNMHHwirerVZvoxHES";
         public const string ReklamsizUrun = "com.mekansuzgames.mischiefathome.reklamsiz";
         const string Yetki = "reklamsiz";
         const string Kayit = "magaza.reklamsiz";
