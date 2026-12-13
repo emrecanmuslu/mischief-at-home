@@ -42,6 +42,8 @@ namespace Yaramaz.Editor
             Kutu(parca, "IcSol", new Vector3(0.012f, ih, id), 0.1f, Kutu3B.Malzeme.Duz, CekmeceIc, new Vector3(-iw / 2, ih / 2 + 0.006f, 0.015f), true);
             Kutu(parca, "IcSag", new Vector3(0.012f, ih, id), 0.1f, Kutu3B.Malzeme.Duz, CekmeceIc, new Vector3(iw / 2, ih / 2 + 0.006f, 0.015f), true);
             Kutu(parca, "IcArka", new Vector3(iw, ih, 0.012f), 0.1f, Kutu3B.Malzeme.Duz, CekmeceIc, new Vector3(0, ih / 2 + 0.006f, 0.015f + id / 2), true);
+            // ön panel ve dip katı (kullanıcı 2026-12-13): yoksa sürüklenen eşyanın ışını önden geçer, eşya dolabın içine girer
+            foreach (var kb in parca.GetComponentsInChildren<Kutu3B>()) if (kb.name == "On" || kb.name == "Dip") { kb.carpisma = true; kb.Kur(); }
             var a = c.gameObject.AddComponent<Acilir>(); a.kimlik = kimlik; a.tur = Acilir.Tur.Cekmece; a.parca = parca;
             a.acikKayma = new Vector3(0, 0, -Mathf.Min(0.26f, d * 0.65f));
             a.icMerkez = new Vector3(0, ih / 2 + 0.01f, 0.015f); a.icBoyut = new Vector3(iw, ih + 0.06f, id);
