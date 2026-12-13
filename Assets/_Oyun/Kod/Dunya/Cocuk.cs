@@ -37,7 +37,8 @@ namespace Yaramaz
         [Tooltip("Yürürken çarptığı eşyaya verdiği tekme (metre/sn)")]
         public float tekme = 2.2f;
 
-        Vector3 balonOlcek; Sequence hareket; Tween uzanma, donus;
+        Vector3 balonOlcek; Sequence hareket; Tween uzanma, donus, kolTw;
+        float kolAgirlik, animHiz = 1f;
         readonly List<Vector3> noktalar = new();
         GameObject elindeki;
         /// Çocuk boyundaki yol haritasının ajan türü (bölüm yöneticisi ayarlar).
@@ -56,6 +57,7 @@ namespace Yaramaz
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, aci, 0));
             BalonGizle(true);
             ElindekiniAt(hemen: true);
+            KollariUzat(false, 0f);
         }
 
         /// Her hareketi keser, bedeni boşta sallanmaya döndürür.
@@ -63,7 +65,27 @@ namespace Yaramaz
         {
             hareket.Stop(); uzanma.Stop(); donus.Stop();
             if (beden != null) beden.Sifirla();
+            animHiz = 1f; if (animator != null) animator.speed = 1f;
             Oynat("Bosta");
+        }
+
+        /// İki elini öne uzatarak koşar (kol katmanları; yer tutucu bedende yok). Gerçek zamanla açılır/kapanır.
+        public void KollariUzat(bool ac, float sure = 0.35f)
+        {
+            if (animator == null || animator.layerCount < 3) return;
+            kolTw.Stop();
+            float hedef = ac ? 0.9f : 0f;
+            if (sure <= 0f) { KolAgirlik(hedef); return; }
+            kolTw = Tween.Custom(this, kolAgirlik, hedef, sure, (c, w) => c.KolAgirlik(w), Ease.OutQuad, useUnscaledTime: true);
+        }
+
+        void KolAgirlik(float w) { kolAgirlik = w; animator.SetLayerWeight(1, w); animator.SetLayerWeight(2, w); }
+
+        /// Hareketin kendi hız çarpanı (ağır çekimde zaman normale dönse de çocuk yavaş sürsün diye). 1: normal.
+        public void HareketHizi(float s)
+        {
+            if (hareket.isAlive) hareket.timeScale = s;
+            if (animator != null) animator.speed = animHiz * s;
         }
 
         public bool Yuruyor => hareket.isAlive;
@@ -84,7 +106,7 @@ namespace Yaramaz
         /// Sevinç/kaza zıplaması.
         public void Zipla(float boy = 0.5f)
         {
-            if (animator != null) { Oynat("Zipla", 0.1f); return; }
+            if (animator != null) { KollariUzat(false, 0.12f); Oynat("Zipla", 0.1f); return; }
             if (beden != null) beden.Zipla(boy);
         }
 
@@ -197,12 +219,12 @@ namespace Yaramaz
             }
             bool kos = uzunluk / sure > kosmaHizi;
             Oynat(kos ? "Kos" : "Yuru");
-            if (animator != null && !kos) animator.speed = Mathf.Clamp(hizCarpani, 0.6f, 1.3f); // sokulurken ağır adım
+            if (animator != null && !kos) animator.speed = animHiz = Mathf.Clamp(hizCarpani, 0.6f, 1.3f); // sokulurken ağır adım
             // ayak sesleri: yürüyüşte 0,42 sn, koşuda 0,3 sn arayla, çocuğun ayağından (3B)
             sonAdim = 0f; adimArasi = kos ? 0.3f : 0.42f / Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
             adimSes = kos ? 0.55f : 0.4f * Mathf.Clamp01(hizCarpani);
             hareket.Insert(0f, Tween.Custom(this, 0f, sure, sure, (c, v) => c.AdimSay(v)));
-            hareket.ChainCallback(this, c => { if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
+            hareket.ChainCallback(this, c => { c.animHiz = 1f; if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
             return hareket;
         }
 
@@ -243,7 +265,7 @@ namespace Yaramaz
         /// Planı bozulunca: "?" balonu, şaşırma.
         public void Saskin()
         {
-            Dur();
+            Dur(); KollariUzat(false, 0.2f);
             BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
             if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
@@ -253,7 +275,7 @@ namespace Yaramaz
         /// Yaramazlığa niyetlenir: hedefe bakar, kıkırdar (balon açık kalır).
         public void Niyetlen(Vector3 hedef)
         {
-            Dur();
+            Dur(); KollariUzat(false, 0f);
             BakDon(hedef);
             if (animator != null) Oynat("Kikir", 0.15f); else beden.Zipla(0.3f);
             Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.8f, 1.05f, 12f);
@@ -262,7 +284,7 @@ namespace Yaramaz
         /// Sevinç / kaza sonrası kıkırdama.
         public void Kikir()
         {
-            Dur();
+            Dur(); KollariUzat(false, 0.2f);
             BalonGizle();
             Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
             if (animator != null) { Oynat("Kikir", 0.15f); return; }

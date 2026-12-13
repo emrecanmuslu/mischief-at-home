@@ -98,6 +98,9 @@ namespace Yaramaz
         }
 
         // ---------------- tutma ----------------
+        /// Elde ya da bırakılıp henüz durulmamış (yuvaya oturması bekleniyor).
+        public bool Yerlesiyor => tutuluyor || yerlesmeBekle;
+
         public void Basla(Vector2 ekran)
         {
             Vurgu(false); oturma.Stop();

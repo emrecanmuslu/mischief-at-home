@@ -226,6 +226,34 @@ namespace Yaramaz.Editor
             if (degisti) { hd.human = liste; imp.humanDescription = hd; imp.SaveAndReimport(); }
         }
 
+        /// Kol katmanları (1: sağ, 2: sol): "Uzan" klibinin kolu en uzandığı karesi, yalnız kollara binen maskeyle.
+        /// Koşarken ağırlığı açılınca çocuk iki elini hedefe uzatarak koşar (sol kol klibin aynası). Ağırlık 0 başlar; Cocuk.KollariUzat açar.
+        static void KolKatmanlari(AnimatorController ac)
+        {
+            string f = $"{CocukKlasor}/Animasyonlar/Cocuk@Uzan.fbx";
+            AnimationClip klip = null;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
+            if (klip == null) return;
+            foreach (var (ad, sag) in new[] { ("KolSag", true), ("KolSol", false) })
+            {
+                string myol = $"{CocukKlasor}/Maske_{ad}.mask";
+                AssetDatabase.DeleteAsset(myol);
+                var m = new AvatarMask();
+                for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) m.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+                // klipte uzanan sağ kol; sol katman aynalı oynadığından aynı (sağ) kol verisi sol kola yansır
+                m.SetHumanoidBodyPartActive(sag ? AvatarMaskBodyPart.RightArm : AvatarMaskBodyPart.LeftArm, true);
+                m.SetHumanoidBodyPartActive(sag ? AvatarMaskBodyPart.RightFingers : AvatarMaskBodyPart.LeftFingers, true);
+                AssetDatabase.CreateAsset(m, myol);
+                ac.AddLayer(ad);
+                var ls = ac.layers; var L = ls[ls.Length - 1];
+                L.avatarMask = m; L.defaultWeight = 0f; L.blendingMode = AnimatorLayerBlendingMode.Override;
+                ls[ls.Length - 1] = L; ac.layers = ls;
+                var st = L.stateMachine.AddState("KolUzat");
+                st.motion = klip; st.speed = 0f; st.cycleOffset = 0.85f; st.mirror = !sag;
+                L.stateMachine.defaultState = st;
+            }
+        }
+
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
         static AnimatorController CocukDenetleyici()
         {
@@ -267,6 +295,7 @@ namespace Yaramaz.Editor
                 var t = st.AddTransition(bosta);
                 t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
             }
+            KolKatmanlari(ac);
             AssetDatabase.SaveAssets();
             return ac;
         }

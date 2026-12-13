@@ -59,7 +59,7 @@ namespace Yaramaz
         public void KenarIt(Vector2 yon)
         {
             if (!kontrol) return;
-            float dt = Time.deltaTime;
+            float dt = Time.unscaledDeltaTime; // ağır çekimde de kamera normal hızda döner
             yaw = Mathf.Clamp(yaw + yon.x * kenarHizi * dt, merkezYaw - yawAralik, merkezYaw + yawAralik);
             pitch = Mathf.Clamp(pitch - yon.y * kenarHizi * 0.6f * dt, pitchAralik.x, pitchAralik.y);
         }
@@ -93,7 +93,7 @@ namespace Yaramaz
 
         void LateUpdate()
         {
-            float dt = Time.deltaTime;
+            float dt = Time.unscaledDeltaTime; // ağır çekimde de kamera normal hızda döner
             if (gezin && !kontrol)
             {
                 gezinZaman += dt;

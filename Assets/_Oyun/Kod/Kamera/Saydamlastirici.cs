@@ -28,9 +28,9 @@ namespace Yaramaz
         void LateUpdate()
         {
             if (kamera == null) return;
-            sayac -= Time.deltaTime;
+            sayac -= Time.unscaledDeltaTime;
             if (sayac <= 0f) { sayac = 0.1f; Tara(); }
-            float dt = Time.deltaTime;
+            float dt = Time.unscaledDeltaTime;
             silinecek.Clear();
             foreach (var d in durumlar.Values)
             {
