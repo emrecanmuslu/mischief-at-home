@@ -9,7 +9,7 @@
 - Hata düzeltmeleri: saydamlaştırıcı yeniden kurulumda bozulmuyor, temizlikte köpük patlamıyor, yol haritası verisi birikmiyor, çift başlatma yok.
 - Yıldız kaydı seviye kimliğine bağlı (seviye sırası değişince kaymaz).
 
-- Uygulama ikonu: oyunun çocuğu + vazo balonu, turuncu keçe (`Assets/_Oyun/Arayuz/Ikon/`, üretici `Araclar/Ikon/ikon_yap.py`); Android uyarlanabilir/yuvarlak/eski ve iOS ikonları bağlı.
+- Uygulama ikonu (2026-12-13, kullanıcının görseli "Yaramaz Minik ve Sihirli Vazo"): keçe çerçeveli oda, çocuk, raftaki vazo ve görünmez el (`Assets/_Oyun/Arayuz/Ikon/`, kaynak `Araclar/Ikon/kaynak_YaramazMinikVazo.png`, köşe temizleme `Araclar/Ikon/ikon_temizle.py`; eski üretici `ikon_yap.py`); Android uyarlanabilir/yuvarlak/eski ve iOS ikonları bağlı.
 - Dil: Türkçe + İngilizce tablo (139 metin), cihaz diline göre seçim, Ayarlar'da Dil satırı.
 
 - Oynanış düzeltmeleri: dünya hafızası, erken doğru eşya = şaşkınlık (S4, S6, S7), ipucu adım listesi + kapalı kap parlar (S3, S6, S9, S10), S6'da tabureyi yükseğe kaldırmak çözüm, S9 vana kapalı kalır ve erken hamleler sayılır, dokunma kazaları da bekler. Unity Localization paketi kaldırıldı.
