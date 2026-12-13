@@ -28,7 +28,26 @@ namespace Yaramaz
         public static readonly List<Yuva> Hepsi = new();
         Vector3 isaretOlcek; Tween vurguTw;
 
+        Vector3 duvarNormali; bool normalVar;
+
         void Awake() { if (isaret != null) { isaretOlcek = isaret.localScale; isaret.gameObject.SetActive(false); } }
+
+        /// Duvar yuvasının durduğu yüzeyin normali (odaya bakan): bir kez, yakındaki dik yüzeye dört yatay ışınla bulunur.
+        Vector3 DuvarNormali()
+        {
+            if (normalVar) return duvarNormali;
+            normalVar = true;
+            float enYakin = 0.35f; var p = transform.position;
+            foreach (var y in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                foreach (var h in Physics.RaycastAll(p - y * 0.1f, y, 0.45f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (Mathf.Abs(h.normal.y) > 0.3f || Vector3.Dot(h.normal, y) > -0.5f) continue;
+                    if (h.rigidbody != null && !h.rigidbody.isKinematic) continue; // sürüklenen eşya değil
+                    float d = h.distance - 0.1f; if (Mathf.Abs(d) >= enYakin) continue;
+                    enYakin = Mathf.Abs(d); duvarNormali = h.normal;
+                }
+            return duvarNormali;
+        }
         protected override void OnEnable() { base.OnEnable(); Hepsi.Add(this); }
         protected override void OnDisable() { base.OnDisable(); Hepsi.Remove(this); dolu = null; }
 
@@ -40,7 +59,17 @@ namespace Yaramaz
             oturma = yer;
             if (!Kabul(e.kimlik) || (!serbest && dolu != null && dolu != e)) return false;
             var p = transform.position;
-            if (duvar) { oturma = p; return Vector3.Distance(e.transform.position, p) < yaricap; }
+            if (duvar)
+            {
+                oturma = p;
+                // eşya duvara dayanınca oda sınırı ve parmak ışını onu duvarın biraz önünde tutar: derinlik sayılmaz,
+                // yalnız duvar yüzeyi boyunca uzaklık (eşyanın ortası) bakılır (2026-12-13, Seviye 4 defter yapışmıyordu)
+                var n = DuvarNormali();
+                if (n == Vector3.zero) return Vector3.Distance(e.transform.position, p) < yaricap;
+                var d = e.transform.position + Vector3.up * (e.boy * 0.5f) - p;
+                float derin = Vector3.Dot(d, n);
+                return derin > -0.15f && derin < 0.75f && (d - n * derin).magnitude < yaricap;
+            }
             if (Mathf.Abs(yer.y - p.y) > 0.25f) return false;
             if (serbest)
             {

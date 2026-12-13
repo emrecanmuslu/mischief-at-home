@@ -61,7 +61,7 @@
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
 - **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar.
-- **Kamera çocuğu kadrajda tutar (2026-12-13):** çocuk yürürken görüşün kenarına yaklaşırsa ev kamerası yumuşakça döner ve onu içeri alır (oyuncu kamerayı elle çevirdiyse 2,5 sn bekler). Başarı ve kaza anında çocuk kadrajın ortasına alınır, yakınlaştırma 1x'e döner.
+- **Kamera çocuğu kadrajda tutar (2026-12-13):** çocuk yürürken görüşün kenarına yaklaşırsa ev kamerası yumuşakça döner ve onu içeri alır (oyuncu kamerayı elle çevirdiyse 2,5 sn bekler). Başarı ve kaza anında çocuk kadrajın ortasına alınır. **Otomatik kamera hiç zoom yapmaz (kullanıcı kuralı 2026-12-13):** yalnız döner; yakınlaştırma yalnız oyuncunun elindedir. Çekmeceden eşya çıkınca kamera çekmeceye döner (zoom değişmez).
 - **Elde tutma (2026-12-13):** çocuk elinde bir şey taşırken (çatal) sağ kolu gevşek, ~30° öndedir, parmaklar sapı kavrar. Kollar yalnız kırılacak bir şeye uzanırken öne açılır; priz ve kedi bölümünde eller serbesttir.
 - **Düşünce balonu:** küçük keçe bulut (~0,5 m), çocuğun başının yanında; simge, "!" (niyet), "?" (şaşkınlık).
 - **Kilitli eşya ve kutular (kullanıcı kararı 2026-12-13):** kutunun içindeki eşya (priz kapağı, oyuncak fare) kutuya dokunup kapak açılmadan alınamaz. Açılınca içindekiler kutudan **havaya fırlar ve kutunun üstünde süzülerek bekler** (hafifçe iner kalkar, parlar); geri düşmez, kutuya girmez, oyuncu havadayken tutar. Kutu açıldıktan sonra ipucu kutuyu değil içindekini gösterir.
@@ -114,7 +114,7 @@
 | Kaldır (sürükle) | Yastık/minder kaldırılır, altında bir şey çıkar | Yastık altında anahtar, kumanda |
 | Anahtar → kilit | Anahtar kilit deliğine sürüklenir, döner, kilit açılır ve kapak/çekmece kendiliğinden açılır; kilitliyken dokunmak takırdatır, kilit halkası parlar | Oyuncak sandığı |
 | Birleştir (pil) | Pil kumandanın pil yerine bırakılınca içine girer; pilsiz kumanda boş tıklar | Pil + kumanda → TV |
-| Yakın görünüm | Küçük düğmeli kutu (sigorta) açılınca kamera dönüp 2x yakınlaşır | Ana şalter |
+| Yakın görünüm | Küçük düğmeli kutu (sigorta) açılınca kamera ona döner (yakınlaşmaz; 2026-12-13) | Ana şalter |
 | Çocuğa ver → gidip alır | Gizli çözüm eşyası (ayı, kaşık, ipli fare) çocuğa verilince ya da yoluna konunca başarı hemen gelmez: çocuk "?" der, çatalı bırakır, eşyaya koşar, alır (büyükse kucaklar), kameraya dönüp kıkırdar; başarı o an. Verilen eşya artık geri alınamaz (kullanıcı kararı 2026-12-13). Alma her eşyada aynı ortak mekanikle olur: gövde hazır Mixamo kliplerinden (büyük eşya: Picking Up → Box Idle ile kucak; küçük eşya yerde: Lifting ile alıp bakar; yüksekte: Picking Up Object), eller IK ile o eşyanın kendi sınırlarındaki tutuş noktalarına oturur (`SurukleEsya.tutus`: Otomatik/TekEl/Kucak; `Cocuk.Al`, `CocukElleri`). Yeni eşya için ayar gerekmez | Ayıya sarılmak |
 | Yarı doğru çözüm | Çözer ama bedeli var: ev kararır, Temiz ev yıldızı gider, bitişte "Ev karanlıkta kaldı!" | Şalteri indirmek |
 

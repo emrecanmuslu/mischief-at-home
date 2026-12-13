@@ -8,7 +8,7 @@ namespace Yaramaz
     /// Çocuk hedefine varınca ne olur: bekler (uzanır), bölüm biter ya da kaza olur.
     public enum Varis { Bekle, Basari, Kaza }
     /// Kazaya eşlik eden özel görüntü.
-    public enum KazaEfekti { Yok, Sigorta, KediKabarir }
+    public enum KazaEfekti { Yok, Sigorta, KediKabarir, Cizim } // Cizim: kırılma yok (toz, çarpma sesi, sarsıntı yok); karalama kendi sesini çalar
 
     /// <summary>
     /// Bir bölümün tamamı: oda, yerleşim (ortak prefablar), çocuğun durumları ve oyuncu hamlelerinin sonuçları.

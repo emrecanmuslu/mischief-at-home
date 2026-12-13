@@ -489,9 +489,9 @@ namespace Yaramaz.Editor
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "duvar", yazi = new Metin("kaza.rujDuvar", "Ruj duvarla buluştu: koridorda kocaman kırmızı bir güneş doğdu!"), nereye = "karalama", yaklasma = 0.38f },
-                new Kaza { kimlik = "rujKagit", yazi = new Metin("kaza.rujKagit", "Duvar kurtuldu ama annenin ruju kâğıtta ezilip kütük oldu!"), nereye = "karalama", yaklasma = 0.38f },
-                new Kaza { kimlik = "kalemDuvar", yazi = new Metin("kaza.kalemDuvar", "Kâğıt yoktu, kalemler vardı: duvar rengârenk bir sergi oldu!"), nereye = "karalama", yaklasma = 0.38f },
+                new Kaza { kimlik = "duvar", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.rujDuvar", "Ruj duvarla buluştu: koridorda kocaman kırmızı bir güneş doğdu!"), nereye = "karalama", yaklasma = 0.38f },
+                new Kaza { kimlik = "rujKagit", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.rujKagit", "Duvar kurtuldu ama annenin ruju kâğıtta ezilip kütük oldu!"), nereye = "karalama", yaklasma = 0.38f },
+                new Kaza { kimlik = "kalemDuvar", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.kalemDuvar", "Kâğıt yoktu, kalemler vardı: duvar rengârenk bir sergi oldu!"), nereye = "karalama", yaklasma = 0.38f },
                 new Kaza { kimlik = "elCantasi", yazi = new Metin("kaza.elCantasi", "Annenin çantasından pudra fışkırdı: koridor pembe bulut, çocuk palyaço!"), nereye = "elCantasi", yaklasma = 0.32f },
                 new Kaza { kimlik = "evAnahtari", yazi = new Metin("kaza.evAnahtari", "Anahtarları kapıp dış kapıya koştu: kilide bile ruj sürdü!"), nereye = "disKapi", yaklasma = 0.45f },
             };

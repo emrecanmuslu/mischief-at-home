@@ -23,7 +23,6 @@ namespace Yaramaz
             if (kam == null) kam = FindAnyObjectByType<EvKamerasi>(); // yalnız ilk açılışta bir kez
             if (kam == null) return;
             if (o.yer == "acik") kam.YakinBak((bakis != null ? bakis : transform).position, zoom);
-            else if (o.yer == "kapali") kam.ZoomAyarla(1f);
         }
     }
 }

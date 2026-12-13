@@ -139,14 +139,15 @@ namespace Yaramaz
             yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             pitch = Mathf.Clamp(Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg, pitchAralik.x, pitchAralik.y);
             hizYaw = hizPitch = 0; tutuluyor = false; sonElle = Time.unscaledTime + ekBekleme;
-            ZoomAyarla(zoom);
+            // otomatik kamera yalnız döner, asla yakınlaştırmaz/uzaklaştırmaz (kullanıcı kuralı 2026-12-13): zoom oyuncunun
+            // elinde; zoom parametresi eski çağrılar için durur, kullanılmaz
         }
 
         /// Sonuç anında çocuğu ortalar (başarı/kaza); bölüm başı/sonunda kapatılır.
         public void SonucOdak(bool ac)
         {
             sonucOdak = ac;
-            if (ac) { ZoomAyarla(1f); tutuluyor = false; hizYaw = hizPitch = 0; }
+            if (ac) { tutuluyor = false; hizYaw = hizPitch = 0; } // zoom'a dokunmaz (otomatik zoom yok)
         }
 
         /// Çocuk kadrajın kenarına yaklaştıysa (ya da sonuç anıysa) istenen açıyı ona doğru kaydırır.

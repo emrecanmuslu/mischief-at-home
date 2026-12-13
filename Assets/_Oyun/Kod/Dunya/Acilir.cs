@@ -143,7 +143,7 @@ namespace Yaramaz
             if (i > 0)
             {
                 if (evKam == null) evKam = FindAnyObjectByType<EvKamerasi>(); // seyrek: yalnız çekmece açılışında
-                if (evKam != null) evKam.YakinBak((toplam / i + ic) * 0.5f, Mathf.Max(evKam.Zoom, 1.3f), 3f);
+                if (evKam != null) evKam.YakinBak((toplam / i + ic) * 0.5f, evKam.Zoom, 3f);
             }
         }
 

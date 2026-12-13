@@ -532,7 +532,7 @@ namespace Yaramaz
 
         void KazaSonu(Kaza k)
         {
-            Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16);
+            if (k.efekt != KazaEfekti.Cizim) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kikir();
             Tween.Delay(this, 1.1f, t => t.KazaOldu?.Invoke(k));
         }
