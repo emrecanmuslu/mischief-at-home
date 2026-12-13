@@ -171,6 +171,8 @@ namespace Yaramaz
             if (iz != null) iz.gameObject.SetActive(false);
             Saydamlastirici.Tutulan = null;
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
+            // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
+            if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); return; }
             // nokta yuvanın üstündeyse ve yavaş bırakıldıysa: hafifçe ortalanıp iner
             KonacagiYer(out var yer);
@@ -216,6 +218,11 @@ namespace Yaramaz
                 float ilerleme = Vector3.Dot(rb.position - oncekiKonum, fark.normalized) / dt * zo; oncekiKonum = rb.position;
                 if (fark.sqrMagnitude > 0.2f * 0.2f && ilerleme < 0.25f) takilma += dt / zo;
                 else takilma = 0f;
+                // yol bir mobilyanın gövdesiyle kesiliyorsa (yan duvarı, köşesi) beklemeden önüne geçer:
+                // hedef zaten parmağın gösterdiği görünür yüzeyin önünde, fiziksel yol önemsiz (sürüklenen eşya hep önde kalır)
+                if (fark.sqrMagnitude > 0.12f * 0.12f && rb.SweepTest(fark.normalized, out var engel, fark.magnitude, QueryTriggerInteraction.Ignore)
+                    && Mathf.Abs(engel.normal.y) < 0.5f && (engel.rigidbody == null || engel.rigidbody.isKinematic))
+                    takilma = 1f;
                 if (takilma > 0.18f)
                 {
                     takilma = 0f;

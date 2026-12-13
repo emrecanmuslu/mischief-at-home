@@ -110,7 +110,7 @@
 | Sürükle | Eşyayı taşı | Vazoyu yüksek rafa koymak |
 | Birleştir | İki eşyayı birleştir | Bant + priz kapağı |
 | Envanter | Eşyayı al, sonra uygun yerde kullan | Kurabiyeyi alıp köpeğe vermek |
-| Aç/ara (dokun) | Çekmece kayar, dolap/sigorta kapağı menteşeden döner; içindekiler kapalıyken alınamaz, çekmeceyle birlikte kayar. Çekmece açılınca içindekiler havaya kalkıp mobilyanın üstünde, kameraya doğru süzülerek bekler (ekranda hep görünür, oradan tutulur; birden çoksa yan yana). Dolap kapağı kameradan uzağa açılır: menteşe kameranın tarafındaysa açılırken karşı kenara alınır, kapak içeriyi örtmez (kullanıcı kuralı 2026-12-13) | Kilitli çekmecede priz kapakları |
+| Aç/ara (dokun) | Çekmece kayar, dolap/sigorta kapağı menteşeden döner; içindekiler kapalıyken alınamaz, çekmeceyle birlikte kayar. Çekmece açılınca içindekiler havaya kalkıp mobilyanın üstünde, kameraya doğru süzülerek bekler (ekranda hep görünür, oradan tutulur; birden çoksa yan yana); kamera o an çekmeceye döner ve ~5 sn çocuk takibine geçmez. Dolap kapağı kameradan uzağa açılır: menteşe kameranın tarafındaysa açılırken karşı kenara alınır, kapak içeriyi örtmez (kullanıcı kuralı 2026-12-13) | Kilitli çekmecede priz kapakları |
 | Kaldır (sürükle) | Yastık/minder kaldırılır, altında bir şey çıkar | Yastık altında anahtar, kumanda |
 | Anahtar → kilit | Anahtar kilit deliğine sürüklenir, döner, kilit açılır ve kapak/çekmece kendiliğinden açılır; kilitliyken dokunmak takırdatır, kilit halkası parlar | Oyuncak sandığı |
 | Birleştir (pil) | Pil kumandanın pil yerine bırakılınca içine girer; pilsiz kumanda boş tıklar | Pil + kumanda → TV |
@@ -118,7 +118,7 @@
 | Çocuğa ver → gidip alır | Gizli çözüm eşyası (ayı, kaşık, ipli fare) çocuğa verilince ya da yoluna konunca başarı hemen gelmez: çocuk "?" der, çatalı bırakır, eşyaya koşar, alır (büyükse kucaklar), kameraya dönüp kıkırdar; başarı o an. Verilen eşya artık geri alınamaz (kullanıcı kararı 2026-12-13). Alma her eşyada aynı ortak mekanikle olur: gövde hazır Mixamo kliplerinden (büyük eşya: Picking Up → Box Idle ile kucak; küçük eşya yerde: Lifting ile alıp bakar; yüksekte: Picking Up Object), eller IK ile o eşyanın kendi sınırlarındaki tutuş noktalarına oturur (`SurukleEsya.tutus`: Otomatik/TekEl/Kucak; `Cocuk.Al`, `CocukElleri`). Yeni eşya için ayar gerekmez | Ayıya sarılmak |
 | Yarı doğru çözüm | Çözer ama bedeli var: ev kararır, Temiz ev yıldızı gider, bitişte "Ev karanlıkta kaldı!" | Şalteri indirmek |
 
-**Sürükleme önde kalır (kullanıcı kuralı 2026-12-13):** tutulan eşya parmağın altındaki nesnenin hep önünde, kamera ile arasında durur (dolap önü, sandık yanı; parmak ışını boyunca yüzeyden geri çekilir). Yolda bir mobilyaya takılıp ilerleyemezse ~0,2 sn sonra önüne atlar.
+**Sürükleme önde kalır (kullanıcı kuralı 2026-12-13):** tutulan eşya parmağın altındaki nesnenin hep önünde, kamera ile arasında durur (dolap önü, sandık yanı; parmak ışını boyunca yüzeyden geri çekilir). Yolu bir mobilyanın yan yüzü keserse hemen, başka türlü takılırsa ~0,2 sn sonra önüne atlar; bırakıldığı an hâlâ arkada kalmışsa parmağın gösterdiği yere geçer.
 
 **Modelin kendi minderi (kullanıcı kuralı 2026-12-13):** mobilya modelinde zaten olan minder/yastık ayrıca eklenmez; modelden ayrılıp taşınabilir eşya yapılır (kanepenin iki mavi minderi, koltuğun minderi, yatağın yastığı). Başta modeldeki gibi yaslanık ve sabit durur, tutulunca serbest kalır.
 

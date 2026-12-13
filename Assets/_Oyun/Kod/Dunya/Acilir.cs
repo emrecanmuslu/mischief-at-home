@@ -110,6 +110,8 @@ namespace Yaramaz
             foreach (var e in icerik) if (e != null) Olaylar.Yayinla(OlayTuru.Konuldu, e.kimlik, kapaliYer);
         }
 
+        EvKamerasi evKam;
+
         void Firlat()
         {
             var kam = Camera.main;
@@ -121,7 +123,7 @@ namespace Yaramaz
             float tepe = ic.y;
             var mobilya = transform.parent != null ? transform.parent : transform;
             foreach (var rd in mobilya.GetComponentsInChildren<Renderer>()) if (rd.enabled) tepe = Mathf.Max(tepe, rd.bounds.max.y);
-            int i = 0;
+            int i = 0; Vector3 toplam = Vector3.zero;
             foreach (var e in icerik)
             {
                 if (e == null) continue;
@@ -134,7 +136,14 @@ namespace Yaramaz
                 nokta -= Vector3.up * e.boy * 0.5f;
                 var eh = e; var nk = nokta; float gecik = 0.06f * i;
                 Tween.Delay(this, gecik, a => eh.Havada(nk, 0.5f));
+                toplam += nk + Vector3.up * e.boy * 0.5f;
                 i++;
+            }
+            // kamera çekmeceye ortalanır (kullanıcı 2026-12-13): içindekiler çıkarken çocuk takibi kadrajı kaydırmasın
+            if (i > 0)
+            {
+                if (evKam == null) evKam = FindAnyObjectByType<EvKamerasi>(); // seyrek: yalnız çekmece açılışında
+                if (evKam != null) evKam.YakinBak((toplam / i + ic) * 0.5f, Mathf.Max(evKam.Zoom, 1.3f), 3f);
             }
         }
 
