@@ -63,6 +63,7 @@ Her bölümde çocuğun **bir güdüsü** olur. Çözüm çoğu zaman güdüyü 
 ## 4. Bölüm kurarken sorulacaklar (her bölümde)
 
 - Çocuğun güdüsü ne? Oyuncu bunu ilk bakışta (balon simgesi) anlıyor mu?
+- **Telefonda görünür ve tutulur mu? (kullanıcı kuralı 2026-12-13)** Bulmaca eşyası oyun kamerasından telefon ekranında rahatça seçilmeli: görünen yüzü en az ~11 cm (daha küçükse `KucukEsya` 1,5 kata kadar büyütür), tutma küresi en az 13 cm, gövdesi kalın ve zeminden ayrılan renkte. Bir şeyin altına saklanan eşya (paspas altındaki çubuk gibi) açılınca hemen göze çarpmalı; ince, yassı, minik parça çözüm eşyası yapılmaz.
 - Gerçek hayatta bir anne-baba bu durumda ne yapardı? (doğru çözüm genelde bu)
 - Akla yatan ama yanlış en az bir seçenek var mı? Komik bir kazayla bitiyor mu?
 - Gizli çözüm: çocuğun sevdiği bir şeyle (oyuncak, hayvan, yiyecek) güdüyü tatmin etmek.
@@ -149,3 +150,6 @@ Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri 
   - Zincirde planın değiştiği an görünür olmalı: balondaki simge yeni hedefi gösterir, altta kısa plan bildirimi çıkar (tıraş köpüğü: köpük → tabure).
   - Telefonda eşya taşırken kamera çevirmek zordu: ikinci parmakla çevirme ve geniş, gecikmeli kenar şeridi eklendi. Dar şerit (ekranın %12'si) parmağı dibe götürmeden dönmüyordu.
   - Mobilya yönü testte hemen göze batar (mutfak sandalyeleri masaya sırtını dönmüştü): yerleşimde her oturma eşyası masaya/hedefe bakar.
+  - Küçük eşyalar (paspas altındaki üfleme çubuğu, pil, anahtar) telefonda görünmüyor ve tutulamıyordu: en küçük boy kuralı kondu (bkz. §4).
+  - Yuvarlak eşyalar dönüp durduğu için yerine konmuş sayılmıyordu: yere değince dönme söner, yavaşlamış eşya yuvanın üstündeyse yerine oturur.
+  - Kamera filtresi (balık gözü, kumlanma, ağır çekim renk/kayma) gözü yoruyordu: hepsi yarıya indi.

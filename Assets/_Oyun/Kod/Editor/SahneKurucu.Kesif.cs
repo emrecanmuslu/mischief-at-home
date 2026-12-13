@@ -169,6 +169,8 @@ namespace Yaramaz.Editor
             Kaydet(k, "Esya/SigortaKutusu");
         }
 
+        const float EnKucukYuz = 0.11f, EnKucukTutma = 0.13f;
+
         /// Küçük sürüklenebilir eşya: kök kutu çarpıştırıcı + tutma küresi + gövde.
         static SurukleEsya KucukEsya(Transform k, string kimlik, Vector3 merkez, Vector3 boyut, float tutma, float kutle, PhysicsMaterial fizik, Color parca)
         {
@@ -177,6 +179,12 @@ namespace Yaramaz.Editor
             Govde(k, kutle);
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = kimlik; s.yaricap = Mathf.Max(boyut.x, boyut.z) * 0.5f; s.boy = boyut.y;
             s.izBoyu = Mathf.Max(boyut.x, boyut.z) * 1.2f; s.kaldirma = 0.05f; s.parcaRengi = parca;
+            // telefonda okunurluk (kullanıcı kuralı 2026-12-13: paspas altındaki üfleme çubuğu gibi küçük eşyalar görünmüyor,
+            // tutulamıyordu): görünen yüzü ~11 cm'den küçük eşya en çok 1,5 kat büyütülür; tutma küresi en az 13 cm
+            var b = new[] { boyut.x, boyut.y, boyut.z }; System.Array.Sort(b);
+            float yuz = Mathf.Sqrt(b[1] * b[2]);
+            if (yuz < EnKucukYuz) k.localScale = Vector3.one * Mathf.Min(1.5f, EnKucukYuz / yuz);
+            tut.radius = Mathf.Max(tutma, EnKucukTutma / k.localScale.x);
             return s;
         }
 

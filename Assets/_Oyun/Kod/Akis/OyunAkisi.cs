@@ -41,6 +41,8 @@ namespace Yaramaz
         public TMP_Text canSayisi;
         public TMP_Text gorevYazisi;
         public Image gorevSimge;
+        [Tooltip("Üstteki görev kartı: bölüm başında açık, birkaç saniye sonra yalnız simgeye küçülür; dokununca açılır")]
+        public KeceDugme gorevKarti;
         public KeceDugme ipucuDugmesi;
         public TMP_Text ipucuSayisi;
 
@@ -199,6 +201,7 @@ namespace Yaramaz
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
             yonetici.PlanDegisti += Bildir;
+            if (gorevKarti != null) gorevKarti.tiklandi.AddListener(() => GorevAc(3.5f));
 
             bolumEkrani.gameObject.SetActive(false);
             bitisEkrani.gameObject.SetActive(false);
@@ -324,6 +327,7 @@ namespace Yaramaz
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
             if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
+            GorevAc(5f, true);
             ipucuSayisi.text = ipucu.ToString();
             KalpleriGoster();
             Tween.Delay(this, 0.85f, t =>
@@ -685,7 +689,34 @@ namespace Yaramaz
             Bildir(Dil.T("ayarlar.sifirlandi", "İlerleme sıfırlandı."));
         }
 
-        /// Kısa bildirim balonu (ekranın altında 2,6 sn).
+        // ---- görev kartı (telefon testi 2026-12-13, kullanıcı kararı: balon kalır, üst yazı kısalır)
+        // Kart bölüm başında açık görünür, sonra yalnız simgeye küçülür (çocuğun hedefini balon zaten gösteriyor); dokununca açılır.
+        float gorevGenis = -1f, gorevSimgeX; Sequence gorevTw;
+        void GorevAc(float sure, bool hemen = false)
+        {
+            if (gorevKarti == null || gorevYazisi == null) return;
+            var k = (RectTransform)gorevKarti.transform;
+            if (gorevGenis < 0f) { gorevGenis = k.sizeDelta.x; gorevSimgeX = gorevSimge != null ? gorevSimge.rectTransform.anchoredPosition.x : 0f; }
+            gorevTw.Stop();
+            if (hemen) GorevDuzen(1f);
+            if (gorevSimge == null || !gorevSimge.enabled) { GorevDuzen(1f); return; } // simgesiz görev küçülmez (boş kart kalmasın)
+            gorevTw = Sequence.Create(useUnscaledTime: true)
+                .Chain(Tween.Custom(this, hemen ? 1f : gorevOran, 1f, hemen ? 0.01f : 0.3f, (t, o) => t.GorevDuzen(o), Ease.OutBack, useUnscaledTime: true))
+                .ChainDelay(sure)
+                .Chain(Tween.Custom(this, 1f, 0f, 0.35f, (t, o) => t.GorevDuzen(o), Ease.InOutCubic, useUnscaledTime: true));
+        }
+        float gorevOran = 1f;
+        /// o = 1: tam kart (simge + yazı), o = 0: yalnız simge (yuvarlak küçük kart).
+        void GorevDuzen(float o)
+        {
+            gorevOran = o;
+            var k = (RectTransform)gorevKarti.transform; float kucuk = 130f;
+            k.sizeDelta = new Vector2(Mathf.LerpUnclamped(kucuk, gorevGenis, o), k.sizeDelta.y);
+            var c = gorevYazisi.color; c.a = Mathf.Clamp01(o * 1.6f - 0.6f); gorevYazisi.color = c;
+            if (gorevSimge != null) { var p = gorevSimge.rectTransform.anchoredPosition; p.x = Mathf.LerpUnclamped(0f, gorevSimgeX, o); gorevSimge.rectTransform.anchoredPosition = p; }
+        }
+
+        /// Kısa bildirim balonu (ekranın altında; uzun yazı daha uzun kalır).
         void Bildir(string metin)
         {
             if (bildirim == null) return;

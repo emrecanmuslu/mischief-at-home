@@ -65,6 +65,9 @@
 - **Bölüm 1 kazaları:** vazo kanepeye → "Kanepe trambolin oldu, vazo uçtu!"; vazo yere → "Vazo top oldu: gol!".
 - **Görev yazısı çözümü söylemez** (kullanıcı kararı 2026-12-13): üstteki pano durumu anlatır ("Çocuk vazoya gözünü dikti!"), ne yapılacağını değil.
 - **Giriş anı:** bölüm başında kamera çocuk ile hedefin ortasına döner; çocuk hedefe bakıp kıkırdar (balonda hedefin simgesi + "!"), 1,4 sn sonra yola çıkar.
+- **Görev kartı (2026-12-13):** üstteki görev yazısı bölüm başında 5 sn açık kalır, sonra yalnız simgeye küçülür (çocuğun hedefini balon gösteriyor); karta dokununca 3,5 sn yeniden açılır.
+- **Yerine oturma (2026-12-13):** bırakılan eşya yere değince dönmesi çabucak söner; yavaşlamış eşya kabul eden bir yuvanın üstündeyse durmasını beklemeden yerine oturur; 2,5 sn yuvarlanırsa yavaşken durdurulur.
+- **En küçük eşya boyu (2026-12-13):** bulmaca eşyasının görünen yüzü en az ~11 cm (küçükse 1,5 kata kadar büyütülür), tutma alanı en az 13 cm.
 - **Plan bildirimi (2026-12-13):** zincirde çocuğun planı değişince (`Durum.planYazisi`) altta kısa bildirim çıkar ve balondaki simge yeni hedefi gösterir (ör. tıraş köpüğü seviyesi: köpük kalkınca balonda tabure, "Köpüğe yetişemedi: şimdi tabureyi kapıp tırmanacak!").
 - **Kamera çocuğu kadrajda tutar (2026-12-13):** çocuk yürürken görüşün kenarına yaklaşırsa ev kamerası yumuşakça döner ve onu içeri alır (oyuncu kamerayı elle çevirdiyse 2,5 sn bekler). Başarı ve kaza anında çocuk kadrajın ortasına alınır. **Otomatik kamera hiç zoom yapmaz (kullanıcı kuralı 2026-12-13):** yalnız döner; yakınlaştırma yalnız oyuncunun elindedir. Çekmeceden eşya çıkınca kamera çekmeceye döner (zoom değişmez).
 - **Elde tutma (2026-12-13):** çocuk elinde bir şey taşırken (çatal) sağ kolu gevşek, ~30° öndedir, parmaklar sapı kavrar. Kollar yalnız kırılacak bir şeye uzanırken öne açılır; priz ve kedi bölümünde eller serbesttir.

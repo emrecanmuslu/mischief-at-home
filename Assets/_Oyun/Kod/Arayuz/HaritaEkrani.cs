@@ -102,22 +102,40 @@ namespace Yaramaz
         }
 
         /// Liste en baştan başlar, kısa bir bekleyişten sonra aktif seviyeye yumuşakça kayar (kullanıcı isteği).
+        /// Telefon testi 2026-12-13: ekran açıldığı karede düzen henüz oturmadığından normalleştirilmiş konum yanlış
+        /// hesaplanıyor, liste 1. seviye yerine 6. seviyeye kayıyordu. Artık bir kare beklenir, içerik doğrudan
+        /// piksel konumuyla en tepeye alınır; aktif seviye zaten görünüyorsa hiç kaydırılmaz.
         void KaydirAktife(int acik)
         {
             kayma.Stop();
+            if (kaydirRutin != null) StopCoroutine(kaydirRutin);
+            kaydirma.StopMovement();
+            icerik.anchoredPosition = new Vector2(icerik.anchoredPosition.x, 0f);
+            if (isActiveAndEnabled) kaydirRutin = StartCoroutine(KaydirSonra(acik));
+        }
+
+        Coroutine kaydirRutin;
+        System.Collections.IEnumerator KaydirSonra(int acik)
+        {
+            yield return null; // düzen otursun
             Canvas.ForceUpdateCanvases();
-            kaydirma.verticalNormalizedPosition = 1f;
-            if (acik < 0 || acik >= dugmeler.Length) return;
+            kaydirma.StopMovement();
+            icerik.anchoredPosition = new Vector2(icerik.anchoredPosition.x, 0f);
+            kaydirRutin = null;
+            if (acik < 0 || acik >= dugmeler.Length) yield break;
             var d = (RectTransform)dugmeler[acik].transform;
             float H = icerik.rect.height, h = ((RectTransform)kaydirma.viewport).rect.height;
-            if (H <= h + 1f) return;
-            float y = -d.anchoredPosition.y; // içeriğin tepesinden aşağı uzaklık
-            float hedef = 1f - Mathf.Clamp01((y - h * 0.55f) / (H - h));
-            if (hedef > 0.995f) return;
-            kayma = Tween.Custom(this, 1f, hedef, Mathf.Lerp(0.6f, 1.6f, 1f - hedef), (t, v) => t.kaydirma.verticalNormalizedPosition = v,
+            if (h < 10f || H <= h + 1f) yield break;
+            float y = -d.anchoredPosition.y;                 // düğümün içerik tepesinden uzaklığı
+            float alt = y + d.sizeDelta.y * 0.5f + 150f;      // yıldızlarıyla birlikte düğümün alt kenarı
+            if (alt <= h) yield break;                        // zaten ekranda: kaydırma
+            float hedef = Mathf.Clamp(y - h * 0.45f, 0f, H - h);
+            if (hedef < 1f) yield break;
+            kayma = Tween.Custom(this, 0f, hedef, Mathf.Lerp(0.6f, 1.6f, Mathf.Clamp01(hedef / (H - h))),
+                (t, v) => t.icerik.anchoredPosition = new Vector2(t.icerik.anchoredPosition.x, v),
                 Ease.InOutCubic, startDelay: 0.45f, useUnscaledTime: true);
         }
 
-        void OnDisable() { kayma.Stop(); ziplama.Stop(); }
+        void OnDisable() { kayma.Stop(); ziplama.Stop(); kaydirRutin = null; }
     }
 }

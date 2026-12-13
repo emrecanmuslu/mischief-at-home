@@ -31,6 +31,47 @@ namespace Yaramaz.Editor
             return m;
         }
 
+        /// Yer halısına kilim deseni (kullanıcı isteği 2026-12-13): modelin UV'si renk atlasına baktığından halı ağının
+        /// kopyasına üstten izdüşüm UV verilir (uzun kenar = U, doku 3:2), desenli keçe malzeme takılır. Ağ ve malzeme
+        /// varlık olarak saklanır (her kurulumda yeniden yazılır).
+        static void HaliDeseni(Transform kok, string tur)
+        {
+            string dokuYol = $"{Kok}/Malzemeler/Doku/HaliDesen_{tur}.png";
+            var doku = AssetDatabase.LoadAssetAtPath<Texture2D>(dokuYol);
+            if (doku == null) return;
+            var ti = (TextureImporter)AssetImporter.GetAtPath(dokuYol);
+            if (ti != null && (ti.wrapMode != TextureWrapMode.Clamp || ti.maxTextureSize != 1024))
+            { ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = 1024; ti.mipmapEnabled = true; ti.SaveAndReimport(); }
+            string malYol = $"{Kok}/Malzemeler/HaliDesen_{tur}.mat";
+            var mal = AssetDatabase.LoadAssetAtPath<Material>(malYol);
+            if (mal == null) { mal = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mal, malYol); }
+            mal.SetTexture("_BaseMap", doku); mal.SetColor("_BaseColor", Color.white);
+            mal.SetFloat("_Smoothness", 0.05f); mal.SetFloat("_Metallic", 0f); EditorUtility.SetDirty(mal);
+            foreach (var mf in kok.GetComponentsInChildren<MeshFilter>())
+            {
+                string agYol = $"{Kok}/Modeller/Mobilya/HaliDesen_{tur}_{mf.name}.asset";
+                var ag = AssetDatabase.LoadAssetAtPath<Mesh>(agYol);
+                if (ag == null)
+                {
+                    ag = Object.Instantiate(mf.sharedMesh); ag.name = "HaliDesen_" + tur;
+                    var v = ag.vertices; var b = ag.bounds; bool xUzun = b.size.x >= b.size.z;
+                    var uv = new Vector2[v.Length];
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        float u = xUzun ? (v[i].x - b.min.x) / b.size.x : (v[i].z - b.min.z) / b.size.z;
+                        float w = xUzun ? (v[i].z - b.min.z) / b.size.z : (v[i].x - b.min.x) / b.size.x;
+                        uv[i] = new Vector2(u, w);
+                    }
+                    ag.uv = uv;
+                    AssetDatabase.CreateAsset(ag, agYol);
+                }
+                mf.sharedMesh = ag;
+                var mc = mf.GetComponent<MeshCollider>(); if (mc != null) mc.sharedMesh = ag;
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr != null) { var ms = new Material[mr.sharedMaterials.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = mal; mr.sharedMaterials = ms; }
+            }
+        }
+
         /// Mobilya modelini koyar (yoksa null): ortak malzeme, şekline uyan çarpıştırıcı, statik.
         static Transform MobilyaModeli(Transform ust, string ad, Vector3 yer, float aci, bool statik = true)
         {
@@ -57,6 +98,7 @@ namespace Yaramaz.Editor
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                 if (statik) GameObjectUtility.SetStaticEditorFlags(mf.gameObject, StaticEditorFlags.BatchingStatic);
             }
+            if (ad == "Hali" || ad == "OvalHali") HaliDeseni(g.transform, ad == "Hali" ? "Kare" : "Oval");
             return g.transform;
         }
 

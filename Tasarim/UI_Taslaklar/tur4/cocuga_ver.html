@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 4. tur · Çocuğa verme anı</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  :root{ --sure:4.6s; }
+  .durdur *, .durdur *::before, .durdur *::after{ animation-play-state:paused !important; }
+  .sahne{ position:absolute; inset:0; background:var(--oda) -101px -182px/486px no-repeat; }
+  .hud{ position:absolute; left:0; right:0; top:46px; display:flex; justify-content:space-between; align-items:center; padding:0 16px; z-index:20; }
+  .dur-btn{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .gorev{ position:absolute; top:102px; left:50%; transform:translateX(-50%); border-radius:16px; padding:6px 14px 4px; font:800 15px 'Baloo'; white-space:nowrap; z-index:20; }
+  .asama{ position:absolute; left:50%; bottom:22px; transform:translateX(-50%); z-index:20; font:800 13px 'Baloo'; display:flex; gap:6px; }
+  .asama span{ background:rgba(251,243,228,.85); color:#6b4a3a; border-radius:10px; padding:3px 9px 1px; white-space:nowrap; }
+  .asama span.a1{ animation:as1 var(--sure) infinite; } .asama span.a2{ animation:as2 var(--sure) infinite; } .asama span.a3{ animation:as3 var(--sure) infinite; }
+  @keyframes as1{ 0%,37%{ background:var(--turuncu); color:#fff; } 38%,100%{ background:rgba(251,243,228,.85); color:#6b4a3a; } }
+  @keyframes as2{ 0%,37%,81%,100%{ background:rgba(251,243,228,.85); color:#6b4a3a; } 38%,80%{ background:var(--turuncu); color:#fff; } }
+  @keyframes as3{ 0%,80%{ background:rgba(251,243,228,.85); color:#6b4a3a; } 81%,99%{ background:var(--turuncu); color:#fff; } }
+
+  /* Çocuğun kolları (şu anki davranış: üstüne gelince kollarını uzatır) */
+  .kol{ position:absolute; top:482px; width:15px; height:44px; border-radius:8px; background:#e5513c; box-shadow:inset -3px 0 0 rgba(0,0,0,.12); transform-origin:50% 6px; z-index:3; }
+  .kol::after{ content:""; position:absolute; bottom:-3px; left:1px; width:13px; height:13px; border-radius:50%; background:#f3c9a5; }
+  .kol.sol{ left:139px; animation:kolSol var(--sure) infinite ease-in-out; }
+  .kol.sag{ left:207px; animation:kolSag var(--sure) infinite ease-in-out; }
+  @keyframes kolSol{ 0%,36%{ transform:rotate(8deg); } 42%,84%{ transform:rotate(150deg); } 92%,100%{ transform:rotate(8deg); } }
+  @keyframes kolSag{ 0%,36%{ transform:rotate(-8deg); } 42%,84%{ transform:rotate(-150deg); } 92%,100%{ transform:rotate(-8deg); } }
+
+  /* Tutulan eşya (ayıcık) + parmak */
+  .esya{ position:absolute; left:148px; top:352px; width:64px; height:64px; z-index:10; animation:tasi var(--sure) infinite; }
+  .esya svg{ width:64px; height:64px; display:block; filter:drop-shadow(0 6px 6px rgba(40,20,10,.35)); }
+  .esya .parmak{ position:absolute; left:34px; top:40px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.45); border:2px solid rgba(255,255,255,.85); animation:parmak var(--sure) infinite; }
+  @keyframes tasi{
+    0%{ transform:translate(120px,250px) rotate(-8deg); opacity:0; } 5%,12%{ transform:translate(120px,250px) rotate(-8deg); opacity:1; }
+    38%{ transform:translate(0,0) rotate(0); } 44%{ transform:translate(0,-9px); } 50%{ transform:translate(0,0); } 56%{ transform:translate(0,-9px); } 62%{ transform:translate(0,0); } 68%{ transform:translate(0,-9px); } 74%,80%{ transform:translate(0,0); opacity:1; }
+    88%{ transform:translate(0,66px) scale(.55); opacity:1; } 92%,100%{ transform:translate(0,66px) scale(.55); opacity:0; } }
+  @keyframes parmak{ 0%,80%{ opacity:1; transform:scale(1); } 84%,100%{ opacity:0; transform:scale(1.6); } }
+
+  /* Parçacıklar */
+  .parca{ position:absolute; z-index:9; width:20px; height:20px; opacity:0; }
+  .parca svg{ width:100%; height:100%; display:block; }
+  .yuksel{ animation:yuksel var(--sure) infinite; }
+  @keyframes yuksel{ 0%,40%{ opacity:0; transform:translate(0,0) scale(.3); } 48%{ opacity:1; } 78%{ opacity:0; transform:translate(var(--dx),-100px) scale(1) rotate(var(--r)); } 100%{ opacity:0; } }
+  .patla{ animation:patla var(--sure) infinite; }
+  @keyframes patla{ 0%,84%{ opacity:0; transform:translate(0,0) scale(.3); } 86%{ opacity:1; } 98%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--r)); } 100%{ opacity:0; } }
+
+  /* ---------- A: Kucak halkası ---------- */
+  .a .halka{ position:absolute; left:180px; top:484px; width:210px; height:250px; margin:-125px 0 0 -105px; border-radius:50%; z-index:2; opacity:0; animation:goster var(--sure) infinite; }
+  .a .halka::before{ content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(ellipse, rgba(255,214,120,.28) 30%, rgba(255,214,120,.1) 60%, transparent 72%); animation:soluk 0.9s ease-in-out infinite alternate; }
+  .a .halka svg{ position:absolute; inset:0; width:100%; height:100%; animation:don 6s linear infinite; }
+  .a .zemin-halka{ position:absolute; left:180px; top:594px; width:150px; height:40px; margin:-20px 0 0 -75px; border-radius:50%; border:5px solid var(--hardal); box-shadow:0 0 14px rgba(226,164,65,.9), inset 0 0 10px rgba(226,164,65,.7); z-index:1; opacity:0; animation:goster var(--sure) infinite; }
+  .a .kucak-rozet{ position:absolute; left:180px; top:626px; transform:translateX(-50%); z-index:6; border-radius:18px; padding:5px 12px 3px 8px; font:800 16px 'Baloo'; display:flex; gap:5px; align-items:center; white-space:nowrap; opacity:0; animation:rozetYay var(--sure) infinite; }
+  .a .kucak-rozet .ic{ width:26px; height:26px; }
+  .a .esya-isik{ position:absolute; left:148px; top:352px; width:64px; height:64px; z-index:9; border-radius:50%; box-shadow:0 0 0 6px rgba(226,164,65,.55), 0 0 28px 10px rgba(255,214,120,.75); opacity:0; animation:goster var(--sure) infinite; }
+  @keyframes goster{ 0%,38%{ opacity:0; transform:scale(.7); } 43%{ opacity:1; transform:scale(1.04); } 47%,80%{ opacity:1; transform:scale(1); } 86%,100%{ opacity:0; transform:scale(1.2); } }
+  @keyframes soluk{ from{ opacity:.55; } to{ opacity:1; } }
+  @keyframes don{ to{ transform:rotate(360deg); } }
+  @keyframes rozetYay{ 0%,38%{ opacity:0; transform:translateX(-50%) scale(.4); } 44%{ opacity:1; transform:translateX(-50%) scale(1.12); } 48%,80%{ opacity:1; transform:translateX(-50%) scale(1); } 86%,100%{ opacity:0; transform:translateX(-50%) scale(.8); } }
+
+  /* ---------- B: "Ver!" keçe rozeti ---------- */
+  .b .ver{ position:absolute; left:226px; top:300px; z-index:12; transform-origin:12% 100%; opacity:0; animation:verPop var(--sure) infinite; }
+  .b .ver .balon{ border-radius:22px; padding:8px 16px 5px 10px; display:flex; align-items:center; gap:6px; font:800 26px 'Baloo'; white-space:nowrap; }
+  .b .ver .balon .ic{ width:34px; height:34px; animation:salla .5s ease-in-out infinite alternate; transform-origin:50% 90%; }
+  .b .ver .kuyruk{ position:absolute; left:10px; bottom:-14px; width:26px; height:22px; background:var(--camgobegi); clip-path:polygon(0 0, 100% 0, 10% 100%); }
+  @keyframes verPop{ 0%,38%{ opacity:0; transform:scale(.2) rotate(-12deg); } 43%{ opacity:1; transform:scale(1.18) rotate(4deg); } 47%{ transform:scale(.94) rotate(-2deg); } 50%,80%{ opacity:1; transform:scale(1) rotate(0); } 84%{ opacity:1; transform:scale(1.1); } 90%,100%{ opacity:0; transform:scale(.5); } }
+  @keyframes salla{ from{ transform:rotate(-10deg); } to{ transform:rotate(10deg); } }
+  .b .ok{ position:absolute; left:120px; top:420px; width:120px; height:90px; z-index:8; opacity:0; animation:goster var(--sure) infinite; }
+  .b .ok path{ stroke-dasharray:8 7; animation:akis .6s linear infinite; }
+  @keyframes akis{ to{ stroke-dashoffset:-15; } }
+  .b .verildi{ position:absolute; left:180px; top:300px; transform:translateX(-50%); z-index:12; border-radius:18px; padding:6px 16px 3px; font:800 22px 'Baloo'; white-space:nowrap; opacity:0; animation:verildi var(--sure) infinite; }
+  @keyframes verildi{ 0%,84%{ opacity:0; transform:translateX(-50%) translateY(10px) scale(.6); } 88%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1.1); } 96%{ opacity:1; transform:translateX(-50%) translateY(-10px) scale(1); } 100%{ opacity:0; } }
+  .b .esya-titre{ animation:tasi var(--sure) infinite; }
+  .b .esya svg{ animation:titre var(--sure) infinite; }
+  @keyframes titre{ 0%,38%{ transform:rotate(0) scale(1); } 41%{ transform:rotate(-10deg) scale(1.15); } 44%{ transform:rotate(8deg) scale(1.1); } 47%,80%{ transform:rotate(0) scale(1.1); } 100%{ transform:none; } }
+
+  /* ---------- C: Açık avuç + kalpler ---------- */
+  .c .avuc{ position:absolute; left:180px; top:512px; width:74px; height:74px; margin:-37px 0 0 -37px; z-index:4; border-radius:50%; display:flex; align-items:center; justify-content:center; opacity:0; animation:avuc var(--sure) infinite; }
+  .c .avuc .ic{ width:44px; height:44px; color:var(--kahve); }
+  .c .avuc::after{ content:""; position:absolute; inset:-10px; border-radius:50%; border:3px dashed rgba(251,243,228,.95); animation:don 5s linear infinite; }
+  @keyframes avuc{ 0%,38%{ opacity:0; transform:scale(.3); } 44%{ opacity:.85; transform:scale(1.12); } 48%,80%{ opacity:.85; transform:scale(1); } 84%{ opacity:1; transform:scale(1.25); } 90%,100%{ opacity:0; transform:scale(1.4); } }
+  @keyframes don{ to{ transform:rotate(360deg); } }
+  .c .golge{ position:absolute; left:180px; top:512px; width:50px; height:22px; margin:-11px 0 0 -25px; border-radius:50%; background:rgba(60,30,10,.35); z-index:5; opacity:0; animation:goster2 var(--sure) infinite; }
+  @keyframes goster2{ 0%,38%{ opacity:0; } 45%,80%{ opacity:1; } 86%,100%{ opacity:0; } }
+  .c .dusunce{ position:absolute; left:214px; top:286px; z-index:12; opacity:0; animation:dusunce var(--sure) infinite; transform-origin:0 100%; }
+  .c .dusunce .bulut{ width:78px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .c .dusunce .bulut svg{ width:40px; height:40px; }
+  .c .dusunce .bulut .k{ position:absolute; right:6px; top:6px; width:18px; height:18px; color:var(--kiremit); }
+  .c .dusunce i{ position:absolute; border-radius:50%; background:var(--krem); box-shadow:0 2px 3px rgba(70,40,20,.2); }
+  @keyframes dusunce{ 0%,38%{ opacity:0; transform:scale(.3); } 44%{ opacity:1; transform:scale(1.1); } 48%,80%{ opacity:1; transform:scale(1); } 86%,100%{ opacity:0; transform:scale(.6); } }
+</style>
+</head>
+<body>
+<script src="ortak.js"></script>
+
+<div class="sayfa-bas"><h1>4 · Çocuğa verme anı</h1><a class="geri" href="index.html">← tüm konular</a></div>
+<p class="giris">Döngü: eşya (ayıcık) parmakla sürüklenir → çocuğun üstüne gelince "bırakırsan verilecek" geri bildirimi çıkar (eşya zıplar, çocuk kollarını uzatır — bugünkü davranış) → bırakınca çocuğa geçer. Alttaki üç küçük etiket o anki aşamayı gösterir. Arka plan bugünkü oyun kamerası görüntüsü.
+<button class="tekrar" id="durBtn" style="margin-left:8px">Duraklat</button></p>
+
+<div class="satir" id="satir">
+
+<!-- ===================== A ===================== -->
+<div class="kolon a">
+  <div class="kolon-ad"><div class="harf">A</div><h2>Parlayan kucak halkası</h2></div>
+  <div class="phone"><div class="screen kamera">
+    <div class="sahne"></div>
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="hud"><div class="kece dur-btn k-mor"><svg class="ic" style="color:#fff"><use href="#i-dur"/></svg></div><div class="kece rozet k-kahve">Bölüm 2</div><div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div></div>
+    <div class="kece krem gorev">Vazoyu kurtar!</div>
+
+    <div class="zemin-halka"></div>
+    <div class="halka"><svg viewBox="0 0 210 250"><ellipse cx="105" cy="125" rx="99" ry="119" fill="none" stroke="#e2a441" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round"/><ellipse cx="105" cy="125" rx="99" ry="119" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="6 20"/></svg></div>
+    <span class="kol sol"></span><span class="kol sag"></span>
+    <div class="esya-isik"></div>
+    <div class="esya"><svg><use href="#i-ayicik"/></svg><span class="parmak"></span></div>
+    <div class="kece kucak-rozet k-hardal"><svg class="ic"><use href="#i-kucak"/></svg>Kucağına</div>
+    <span class="parca yuksel" style="left:120px;top:440px;--dx:-30px;--r:-20deg;color:#e5513c"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca yuksel" style="left:226px;top:470px;--dx:26px;--r:20deg;color:#e2a441;animation-delay:.25s"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca yuksel" style="left:150px;top:520px;--dx:-46px;--r:10deg;color:#d9704e;animation-delay:.5s"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca yuksel" style="left:206px;top:410px;--dx:40px;--r:-15deg;color:#fbf3e4;animation-delay:.7s"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:-70px;--dy:-60px;--r:-30deg;color:#e5513c"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:70px;--dy:-50px;--r:30deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:0px;--dy:-90px;--r:0deg;color:#d9704e"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:-50px;--dy:30px;--r:20deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:55px;--dy:35px;--r:-20deg;color:#e5513c"><svg><use href="#i-kalp"/></svg></span>
+    <div class="asama"><span class="a1">Sürükle</span><span class="a2">Üstünde</span><span class="a3">Bırak</span></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Eşya çocuğun üstüne girince çocuğun çevresinde dikişli, dönen sarı bir keçe halka ve sıcak bir parıltı belirir; ayağının dibinde ışıklı zemin halkası ve "Kucağına" rozeti çıkar. Eşyanın kendisi de parlar, küçük kalp ve yıldızlar yükselir. Bırakınca kalp-yıldız patlaması.</p>
+    <ul>
+      <li class="arti">Hedefin sınırı çok net: halkanın içindeysen verilir.</li>
+      <li class="arti">3B'de kolay: çocuğa bağlı bir halka + zemin dekali.</li>
+      <li class="eksi">Kalabalık odada halka arkadaki eşyaların üstüne taşar; rozet yazısı çeviri ister.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="kolon b">
+  <div class="kolon-ad"><div class="harf">B</div><h2>"Ver!" keçe rozeti</h2></div>
+  <div class="phone"><div class="screen kamera">
+    <div class="sahne"></div>
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="hud"><div class="kece dur-btn k-mor"><svg class="ic" style="color:#fff"><use href="#i-dur"/></svg></div><div class="kece rozet k-kahve">Bölüm 2</div><div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div></div>
+    <div class="kece krem gorev">Vazoyu kurtar!</div>
+
+    <svg class="ok" viewBox="0 0 120 90"><path d="M60 8 C 60 40, 60 50, 60 78" fill="none" stroke="#fbf3e4" stroke-width="5" stroke-linecap="round"/><path d="M48 66 L60 82 L72 66" fill="none" stroke="#fbf3e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="kol sol"></span><span class="kol sag"></span>
+    <div class="esya"><svg><use href="#i-ayicik"/></svg><span class="parmak"></span></div>
+    <div class="ver"><div class="kece balon k-camgobegi"><svg class="ic" style="color:#fff"><use href="#i-el"/></svg>Ver!</div><span class="kuyruk"></span></div>
+    <div class="kece verildi k-turuncu">Aldı!</div>
+    <span class="parca patla" style="left:170px;top:470px;--dx:-70px;--dy:-50px;--r:-30deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:70px;--dy:-40px;--r:30deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:-40px;--dy:40px;--r:20deg;color:#fbf3e4"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:470px;--dx:45px;--dy:40px;--r:-20deg;color:#fbf3e4"><svg><use href="#i-yildiz"/></svg></span>
+    <div class="asama"><span class="a1">Sürükle</span><span class="a2">Üstünde</span><span class="a3">Bırak</span></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Çocuğun başının yanında konuşma balonu biçiminde çamgöbeği keçe rozet "Ver!" yaylanarak açılır, içindeki açık el sallanır. Eşya bir an büyüyüp titrer, altından çocuğun ellerine inen akan dikiş oku belirir. Bırakınca rozet "Aldı!"ya döner, yıldızlar saçılır.</p>
+    <ul>
+      <li class="arti">En açık anlatım: yazı + simge + ok, ilk bölümde öğretmeye gerek kalmaz.</li>
+      <li class="arti">Arayüz katmanında; 3B sahneye dokunmadan kurulur.</li>
+      <li class="eksi">Yazıya dayanıyor (GDD: yazı az); sık tekrarda kalabalık hissedebilir.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="kolon c">
+  <div class="kolon-ad"><div class="harf">C</div><h2>Açık avuç ve düşünce balonu</h2></div>
+  <div class="phone"><div class="screen kamera">
+    <div class="sahne"></div>
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="hud"><div class="kece dur-btn k-mor"><svg class="ic" style="color:#fff"><use href="#i-dur"/></svg></div><div class="kece rozet k-kahve">Bölüm 2</div><div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div></div>
+    <div class="kece krem gorev">Vazoyu kurtar!</div>
+
+    <div class="kece avuc k-krem"><svg class="ic"><use href="#i-el"/></svg></div>
+    <div class="golge"></div>
+    <span class="kol sol"></span><span class="kol sag"></span>
+    <div class="esya"><svg><use href="#i-ayicik"/></svg><span class="parmak"></span></div>
+    <div class="dusunce">
+      <i style="width:10px;height:10px;left:-14px;top:80px"></i><i style="width:16px;height:16px;left:-4px;top:62px"></i>
+      <div class="kece bulut k-krem"><svg><use href="#i-ayicik"/></svg><svg class="k"><use href="#i-kalp"/></svg></div>
+    </div>
+    <span class="parca yuksel" style="left:128px;top:470px;--dx:-24px;--r:-20deg;color:#e5513c"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca yuksel" style="left:216px;top:500px;--dx:28px;--r:20deg;color:#d9704e;animation-delay:.3s"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca yuksel" style="left:170px;top:540px;--dx:-10px;--r:10deg;color:#c8604a;animation-delay:.6s"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:480px;--dx:-80px;--dy:-50px;--r:-30deg;color:#e5513c"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:480px;--dx:80px;--dy:-50px;--r:30deg;color:#d9704e"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:480px;--dx:0px;--dy:-95px;--r:0deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <span class="parca patla" style="left:170px;top:480px;--dx:-60px;--dy:40px;--r:20deg;color:#c8604a"><svg><use href="#i-kalp"/></svg></span>
+    <span class="parca patla" style="left:170px;top:480px;--dx:60px;--dy:40px;--r:-20deg;color:#e2a441"><svg><use href="#i-yildiz"/></svg></span>
+    <div class="asama"><span class="a1">Sürükle</span><span class="a2">Üstünde</span><span class="a3">Bırak</span></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Yazısız çözüm: çocuğun ellerinin önünde dönen dikişli çerçeveli krem keçe bir "açık avuç" belirir, eşyanın gölgesi tam avucun içine düşer ("buraya bırak"). Çocuğun başında eşyanın kendisini ve kalbi gösteren düşünce balonu çıkar (istiyor!), kalpler yükselir. Bırakınca kalp patlaması.</p>
+    <ul>
+      <li class="arti">Yazı yok, her dilde aynı; GDD'deki "düşünce balonu, ikon" diline uyar.</li>
+      <li class="arti">Balon, çocuğun neyi istediğini de söyler: yanlış eşyada boş/çarpı balon gösterilebilir.</li>
+      <li class="eksi">Avuç küçük ekranda eşyanın altında kalabilir; üç öğe aynı anda belirir.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+<script>
+var dur = document.getElementById('durBtn');
+dur.onclick = function(){ var s = document.getElementById('satir'); s.classList.toggle('durdur'); dur.textContent = s.classList.contains('durdur') ? 'Devam ettir' : 'Duraklat'; };
+</script>
+</body>
+</html>

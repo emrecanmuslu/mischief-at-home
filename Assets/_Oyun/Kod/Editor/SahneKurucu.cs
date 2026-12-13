@@ -104,9 +104,9 @@ namespace Yaramaz.Editor
             // kamera görüntüsü: balık gözü, kahve köşe kararması, ince kumlanma (renk ayarı yok)
             var hacim = new GameObject("KameraEfekti").AddComponent<Volume>(); hacim.isGlobal = true;
             var profil = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.28f); bal.scale.Override(1.06f);
-            var vin = profil.Add<Vignette>(); vin.intensity.Override(0.32f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
-            var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.22f); gr.response.Override(0.6f);
+            var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.14f); bal.scale.Override(1.03f); // 2026-12-13 telefon testi: filtre yarıya indi (göz yoruyordu)
+            var vin = profil.Add<Vignette>(); vin.intensity.Override(0.16f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
+            var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.11f); gr.response.Override(0.6f);
             AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
             ProfilKaydet(profil, Kok + "/Sahneler/KameraEfekti.asset");
             hacim.sharedProfile = profil;
@@ -228,6 +228,7 @@ namespace Yaramaz.Editor
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
             akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
+            akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
             akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi; akis.faturaYazisi = faturaYazi;
             akis.zoomYazisi = zoomYazi; akis.zoomDugmesi = zoomD;
@@ -252,9 +253,9 @@ namespace Yaramaz.Editor
         {
             var v = new GameObject("AgirCekimEfekti").AddComponent<Volume>(); v.isGlobal = true; v.priority = 5; v.weight = 0f;
             var p = ScriptableObject.CreateInstance<VolumeProfile>();
-            var ca = p.Add<ColorAdjustments>(); ca.saturation.Override(-45f); ca.contrast.Override(12f); ca.colorFilter.Override(new Color(1f, 0.93f, 0.84f));
-            var vi = p.Add<Vignette>(); vi.intensity.Override(0.5f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.18f, 0.08f, 0.04f));
-            var cr = p.Add<ChromaticAberration>(); cr.intensity.Override(0.35f);
+            var ca = p.Add<ColorAdjustments>(); ca.saturation.Override(-22f); ca.contrast.Override(6f); ca.colorFilter.Override(new Color(1f, 0.965f, 0.92f)); // ağır çekim filtresi yarıya indi (2026-12-13)
+            var vi = p.Add<Vignette>(); vi.intensity.Override(0.25f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.18f, 0.08f, 0.04f));
+            var cr = p.Add<ChromaticAberration>(); cr.intensity.Override(0.12f);
             AssetDatabase.DeleteAsset(Kok + "/Sahneler/AgirCekimEfekti.asset");
             ProfilKaydet(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
             v.sharedProfile = p;
@@ -294,7 +295,7 @@ namespace Yaramaz.Editor
             var ton = Resim(tuval.transform, "SicakTon", null, new Color(1f, 0.74f, 0.48f, 0.09f), Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
             var tr = Bos2("Tarama", tuval.transform); Doldur(tr);
             var tarama = tr.gameObject.AddComponent<RawImage>(); tarama.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Tarama.png");
-            tarama.color = new Color(0.27f, 0.16f, 0.08f, 0.10f); tarama.raycastTarget = false;
+            tarama.color = new Color(0.27f, 0.16f, 0.08f, 0.05f); tarama.raycastTarget = false;
             var g = Bos2("Guvenli", tuval.transform); Doldur(g); g.gameObject.AddComponent<GuvenliAlan>();
             const float kb = 150, yan = 24, ust = -146, alt = 250;
             foreach (var (capa, sx, sy, y) in new[] { (UstSol, 1, 1, ust), (UstSag, -1, 1, ust), (AltSol, 1, -1, alt), (AltSag, -1, -1, alt) })

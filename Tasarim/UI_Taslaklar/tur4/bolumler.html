@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 4. tur · Bölümler</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  .kaydir{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+  .kaydir::-webkit-scrollbar{ display:none; }
+  .ust-sabit{ position:absolute; left:0; right:0; top:0; height:112px; z-index:30; padding-top:46px; }
+  .ust-sabit .ic-sira{ display:flex; align-items:center; gap:10px; padding:0 14px; }
+  .ust-sabit h3{ flex:1; font:800 24px 'Baloo'; text-align:center; }
+  .geri-d{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .buraya{ position:absolute; left:50%; bottom:110px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:40; transition:.25s; border-radius:18px; padding:6px 14px 4px; font:800 15px 'Baloo'; white-space:nowrap; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  .buraya.goster{ opacity:1; transform:translateX(-50%); pointer-events:auto; }
+  .alt-oyna{ position:absolute; left:50px; right:50px; bottom:22px; z-index:40; border-radius:24px; text-align:center; padding:9px 0 5px; }
+  .alt-oyna b{ font:800 28px 'Baloo'; line-height:1; display:block; }
+  .alt-oyna span{ font:800 13px 'Baloo'; }
+  @keyframes var-pop{ 0%{ transform:scale(.4); } 60%{ transform:scale(1.15); } 100%{ transform:scale(1); } }
+
+  /* ---------- A: Dikişli patika ---------- */
+  .a .ust-sabit{ background:linear-gradient(#efe3cf 70%, rgba(239,227,207,0)); }
+  .a .harita{ position:relative; width:360px; }
+  .a .bolge{ position:absolute; left:0; right:0; }
+  .a .serit{ position:absolute; left:50%; transform:translateX(-50%) rotate(-2deg); border-radius:14px; padding:6px 18px 4px; font:800 17px 'Baloo'; white-space:nowrap; z-index:3; display:flex; gap:8px; align-items:center; }
+  .a .serit small{ font:800 13px 'Baloo'; opacity:.9; }
+  .a .yol{ position:absolute; left:0; top:0; pointer-events:none; }
+  .a .dugum{ position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 26px 'Baloo'; z-index:4; }
+  .a .dugum .yil{ position:absolute; top:58px; left:50%; transform:translateX(-50%); display:flex; gap:1px; white-space:nowrap; }
+  .a .dugum .oda{ position:absolute; top:-22px; left:50%; transform:translateX(-50%); font:800 12px 'Baloo'; color:#6b4a3a; white-space:nowrap; background:rgba(251,243,228,.9); border-radius:8px; padding:1px 7px 0; }
+  .a .dugum.simdiki{ width:86px; height:86px; margin:-43px 0 0 -43px; font-size:34px; z-index:6; }
+  .a .dugum.simdiki::before,.a .dugum.simdiki::after{ content:""; position:absolute; inset:-6px; border-radius:50%; border:4px solid var(--turuncu); animation:halka 1.8s ease-out infinite; }
+  .a .dugum.simdiki::after{ animation-delay:.9s; }
+  .a .igne{ position:absolute; z-index:7; width:58px; height:70px; margin:-118px 0 0 -29px; animation:igne 1.4s ease-in-out infinite; }
+  .a .igne .yuz{ width:58px; height:58px; border-radius:50%; background:var(--ikon) 38% 52%/360% no-repeat; border:4px solid var(--krem); box-shadow:var(--golge); }
+  .a .igne::after{ content:""; position:absolute; left:50%; bottom:0; margin-left:-9px; border:9px solid transparent; border-top:13px solid var(--krem); border-bottom:0; }
+  .a .igne .yazi{ position:absolute; left:50%; top:-26px; transform:translateX(-50%); font:800 12px 'Baloo'; color:#fff; background:var(--kiremit); border-radius:9px; padding:1px 8px 0; white-space:nowrap; }
+  @keyframes igne{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
+  .a .yakinda{ position:absolute; left:0; right:0; z-index:5; display:flex; justify-content:center; }
+  .a .yakinda div{ border-radius:18px; padding:10px 18px 8px; text-align:center; font:800 16px 'Baloo'; line-height:1.2; max-width:250px; }
+
+  /* ---------- B: Oda kartları ---------- */
+  .b .ust-sabit{ height:150px; background:linear-gradient(#efe3cf 78%, rgba(239,227,207,0)); }
+  .b .sekmeler{ display:flex; gap:6px; padding:8px 14px 0; }
+  .b .sekme{ flex:1; border-radius:12px; text-align:center; font:800 12px 'Baloo'; padding:5px 2px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .b .sekme.secik{ box-shadow:0 0 0 3px var(--krem), 0 0 0 5px var(--turuncu); }
+  .b .liste{ padding:156px 12px 120px; display:flex; flex-direction:column; gap:22px; }
+  .b .kart{ border-radius:26px; padding:10px 10px 14px; }
+  .b .kart .resim{ height:104px; border-radius:18px; position:relative; overflow:hidden; }
+  .b .kart .resim .ad{ position:absolute; left:10px; bottom:8px; right:10px; display:flex; justify-content:space-between; align-items:flex-end; gap:8px; }
+  .b .kart .resim .ad b{ font:800 20px 'Baloo'; color:#fff; text-shadow:0 2px 4px rgba(40,20,10,.6); line-height:1.05; }
+  .b .kart .resim .ad span{ flex:none; }
+  .b .karolar{ display:flex; gap:8px; justify-content:center; margin-top:12px; }
+  .b .karo{ width:56px; height:66px; border-radius:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; font:800 24px 'Baloo'; line-height:1; position:relative; }
+  .b .karo .yil{ display:flex; margin-top:3px; }
+  .b .karo.simdiki{ transform:scale(1.12); z-index:2; }
+  .b .karo.simdiki::after{ content:"SIRADA"; position:absolute; top:-15px; left:50%; transform:translateX(-50%); font:800 10px 'Baloo'; background:var(--kiremit); color:#fff; padding:1px 6px 0; border-radius:7px; letter-spacing:.5px; }
+  .b .karo.simdiki::before{ content:""; position:absolute; inset:-5px; border-radius:19px; border:3px solid var(--turuncu); animation:halka 1.8s ease-out infinite; }
+  .b .sirada-satir{ margin:14px 4px 0; border-radius:16px; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; }
+  .b .sirada-satir div{ flex:1; font:800 15px 'Baloo'; line-height:1.15; }
+  .b .sirada-satir small{ display:block; font:600 12.5px 'Baloo'; opacity:.85; }
+  .b .sirada-satir .mini-oyna{ border-radius:14px; padding:6px 14px 4px; font:800 17px 'Baloo'; flex:none; }
+  .b .kart.kapali{ filter:saturate(.35); opacity:.85; }
+
+  /* ---------- C: Bebek evi kesiti ---------- */
+  .c .screen{ background:#cfe0d6; }
+  .c .ust-sabit{ background:linear-gradient(#cfe0d6 70%, rgba(207,224,214,0)); }
+  .c .ev{ position:relative; width:330px; margin:0 auto; padding-top:150px; padding-bottom:110px; }
+  .c .cati{ position:relative; height:120px; }
+  .c .cati .ucgen{ position:absolute; left:-10px; right:-10px; bottom:0; height:120px; clip-path:polygon(50% 0, 100% 100%, 0 100%); background-color:var(--kiremit); }
+  .c .cati .tavan-yazi{ position:absolute; left:0; right:0; bottom:16px; text-align:center; font:800 15px 'Baloo'; color:#fff; line-height:1.15; z-index:2; }
+  .c .cati .baca{ position:absolute; right:56px; bottom:70px; width:30px; height:44px; background:var(--kahve); }
+  .c .govde{ background:#b98d68; padding:10px; border-radius:0 0 10px 10px; box-shadow:var(--golge); }
+  .c .kat-ad{ text-align:center; font:800 14px 'Baloo'; color:#fff; padding:6px 0 4px; display:flex; justify-content:center; gap:8px; align-items:center; }
+  .c .kat{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .c .oda{ height:112px; border-radius:6px; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:6px 8px; }
+  .c .oda::before{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 10px 10px, rgba(255,255,255,.22) 2px, transparent 2.5px) 0 0/18px 18px; }
+  .c .oda::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:22px; background:rgba(90,55,30,.35); }
+  .c .oda .no{ position:absolute; top:6px; left:8px; width:30px; height:30px; border-radius:50%; font:800 17px 'Baloo'; display:flex; align-items:center; justify-content:center; z-index:2; }
+  .c .oda .oda-ad{ position:relative; z-index:2; font:800 13px 'Baloo'; color:#fff; text-shadow:0 1px 2px rgba(40,20,10,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c .oda .yil{ position:absolute; top:8px; right:6px; z-index:2; display:flex; background:rgba(251,243,228,.92); border-radius:9px; padding:1px 3px; }
+  .c .oda .esya{ position:absolute; z-index:1; }
+  .c .oda.kilit{ background:#6b5646 !important; }
+  .c .oda.kilit::before{ background:repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 10px, transparent 10px 20px); }
+  .c .oda.kilit .perde{ position:absolute; top:0; bottom:0; width:50%; background:repeating-linear-gradient(90deg,#9b4f3d 0 8px,#b65c46 8px 16px); z-index:1; }
+  .c .oda .kilit-ic{ position:absolute; left:50%; top:50%; transform:translate(-50%,-55%); z-index:3; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .c .oda.simdiki{ box-shadow:0 0 0 4px var(--hardal), 0 0 24px 6px rgba(226,164,65,.7); }
+  .c .oda.simdiki .isik{ position:absolute; left:50%; top:0; width:140px; height:112px; margin-left:-70px; background:radial-gradient(ellipse at 50% 0, rgba(255,230,160,.65), transparent 70%); z-index:1; animation:isik 2s ease-in-out infinite; }
+  @keyframes isik{ 50%{ opacity:.55; } }
+  .c .oda .cocuk{ position:absolute; z-index:2; right:10px; bottom:14px; width:40px; height:40px; border-radius:50%; background:var(--ikon) 38% 52%/360% no-repeat; border:3px solid var(--krem); animation:igne 1.2s ease-in-out infinite; }
+  @keyframes igne{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+  .c .zemin{ height:26px; background:#7fa36b; border-radius:0 0 14px 14px; margin:0 -14px; }
+  .c .kapi{ width:46px; height:58px; margin:-8px auto 0; border-radius:23px 23px 0 0; background:var(--kahve); }
+</style>
+</head>
+<body>
+<script src="ortak.js"></script>
+
+<div class="sayfa-bas"><h1>2 · Bölümler / seviye seçimi</h1><a class="geri" href="index.html">← tüm konular</a></div>
+<p class="giris">Örnek durum: 1–6 geçildi (yıldızlar 3·2·3·1·3·2), <b>Bölüm 7 · Bahçe</b> sıradaki, 8–10 kilitli, 3. grup "Yakında". Üç ekran da açılınca kendiliğinden kaldığın bölüme kaydırılmış gelir; telefonun içinde fareyle kaydırabilirsin. Uzaklaşınca altta "Sıradakine dön" çıkar.</p>
+
+<div class="satir">
+
+<!-- ===================== A ===================== -->
+<div class="kolon a">
+  <div class="kolon-ad"><div class="harf">A</div><h2>Dikişli patika</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="kaydir" id="kA"><div class="harita" id="haritaA"></div></div>
+    <div class="ust-sabit"><div class="ic-sira">
+      <div class="kece geri-d k-kahve"><svg class="ic" style="color:#fff"><use href="#i-ev"/></svg></div>
+      <h3>Bölümler</h3>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>14/30</div>
+    </div></div>
+    <div class="kece buraya k-kiremit" data-kap="kA">Sıradakine dön ↓</div>
+    <div class="kece alt-oyna k-turuncu nabiz"><b>OYNA</b><span>Bölüm 7 · Bahçe</span></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Royal Match / Candy Crush usulü aşağıdan yukarı çıkan yol; yol keçe şerit üstünde beyaz dikiş. Gruplar renkli kurdele başlıkla ayrılır. Sıradaki düğüm büyük, halka halka nabız atar, üstünde kızın yüzlü "Buradasın" iğnesi zıplar.</p>
+    <ul>
+      <li class="arti">Türün en tanıdık haritası; ilerleme hissi çok güçlü.</li>
+      <li class="arti">Büyük dokunma hedefleri, oda adı her düğümün üstünde.</li>
+      <li class="eksi">Uzun yol çok bölüm ister; 10 bölümde biraz boş kalabilir.</li>
+    </ul>
+    <button class="tekrar" data-kap="kA">Açılışı tekrar göster</button>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="kolon b">
+  <div class="kolon-ad"><div class="harf">B</div><h2>Oda kartları</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="kaydir" id="kB"><div class="liste" id="listeB"></div></div>
+    <div class="ust-sabit">
+      <div class="ic-sira">
+        <div class="kece geri-d k-kahve"><svg class="ic" style="color:#fff"><use href="#i-ev"/></svg></div>
+        <h3>Bölümler</h3>
+        <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>14/30</div>
+      </div>
+      <div class="sekmeler" id="sekmeB"></div>
+    </div>
+    <div class="kece buraya k-kiremit" data-kap="kB" style="bottom:26px">Sıradakine dön ↓</div>
+  </div></div>
+  <div class="aciklama">
+    <p>Her grup (oda/dünya) bir keçe kart: üstte oda resmi, ad ve grup yıldızı; altında 5 karo, her karoda numara ve yıldızlar. Sıradaki karo "SIRADA" etiketli ve büyük; kartın altında oda adıyla küçük OYNA satırı. Üstte grup sekmeleri.</p>
+    <ul>
+      <li class="arti">Bir bakışta tüm durum: hangi grupta kaç yıldız eksik.</li>
+      <li class="arti">Yeni grup = yeni kart; dünya eklemek çok kolay.</li>
+      <li class="eksi">Daha "menü" gibi, patika kadar oyunsu değil; karolar küçük (56 px).</li>
+    </ul>
+    <button class="tekrar" data-kap="kB">Açılışı tekrar göster</button>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="kolon c">
+  <div class="kolon-ad"><div class="harf">C</div><h2>Bebek evi kesiti</h2></div>
+  <div class="phone"><div class="screen">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="kaydir" id="kC"><div class="ev" id="evC"></div></div>
+    <div class="ust-sabit"><div class="ic-sira">
+      <div class="kece geri-d k-kahve"><svg class="ic" style="color:#fff"><use href="#i-ev"/></svg></div>
+      <h3>Bizim Ev</h3>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>14/30</div>
+    </div></div>
+    <div class="kece buraya k-kiremit" data-kap="kC">Sıradakine dön ↓</div>
+    <div class="kece alt-oyna k-turuncu nabiz"><b>OYNA</b><span>Bölüm 7 · Bahçe</span></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Ev, önü açık bir bebek evi gibi kesitten görünür: her bölüm bir oda, her kat bir grup, çatı katı "Yakında". Geçilen odalar duvar kâğıtlı ve aydınlık; kilitliler perdeli ve karanlık; sıradaki odada ışık yanar, kız orada zıplar.</p>
+    <ul>
+      <li class="arti">GDD'deki "ev meta katmanı"na (yıldızla oda açma) doğal köprü.</li>
+      <li class="arti">Oyunun kendi dünyası; harita bile hikâye anlatır.</li>
+      <li class="eksi">Oda kutuları dar, yazılar kısa tutulmalı; çizim yükü en fazla.</li>
+    </ul>
+    <button class="tekrar" data-kap="kC">Açılışı tekrar göster</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+var ODA = ['Salon','Salon','Salon','Koridor','Mutfak','Banyo','Bahçe','Salon','Mutfak','Büyük Final','?','?','?','?','?'];
+var YIL = [3,2,3,1,3,2];          // geçilen bölümlerin yıldızı
+var SIMDIKI = 7, ACIK = 10;       // 1..10 var; 11..15 yakında
+var GRUP = [
+  { ad:'Yaramazlık Başlıyor', renk:'turuncu', hex:'#d9704e' },
+  { ad:'Evin Her Köşesi',     renk:'camgobegi', hex:'#5f9488' },
+  { ad:'Büyük Plan',          renk:'mor', hex:'#7d6aa8' }
+];
+function durum(n){ return n < SIMDIKI ? 'gecti' : (n === SIMDIKI ? 'simdiki' : (n <= ACIK ? 'kilit' : 'yakinda')); }
+function grupYildiz(g){ var t=0; for(var i=g*5;i<g*5+5;i++) t += (YIL[i]||0); return t; }
+
+/* ---- A: patika (1. bölüm en altta) ---- */
+(function(){
+  var h = document.getElementById('haritaA');
+  var adim = 118, basBos = 200, grupBos = 92, altBos = 150;
+  var toplam = basBos + 15*adim + 3*grupBos + altBos;
+  h.style.height = toplam + 'px';
+  var noktalar = [], html = '';
+  var bolgeRenk = ['rgba(217,112,78,.10)','rgba(95,148,136,.12)','rgba(125,106,168,.12)'];
+  for (var n = 1; n <= 15; n++) {
+    var g = Math.floor((n-1)/5);
+    var y = toplam - altBos - (n-1)*adim - g*grupBos;
+    var x = 180 + Math.sin((n-1)*1.05) * 92;
+    noktalar.push([x,y,n,g]);
+  }
+  // grup bölgeleri ve kurdeleler
+  for (var g = 0; g < 3; g++) {
+    var alt = noktalar[g*5][1] + 70, ust = noktalar[g*5+4][1] - 60;
+    html += '<div class="bolge" style="top:'+(ust-30)+'px;height:'+(alt-ust+60)+'px;background:'+bolgeRenk[g]+'"></div>';
+    html += '<div class="kece serit k-'+GRUP[g].renk+'" style="top:'+(alt+12)+'px">'+GRUP[g].ad+' <small>'+(g<2? grupYildiz(g)+'/15 ★' : 'Yakında')+'</small></div>';
+  }
+  // yol
+  var d = '';
+  noktalar.forEach(function(p,i){ if(i===0){ d='M'+p[0]+' '+p[1]; } else { var q=noktalar[i-1]; var my=(q[1]+p[1])/2; d+=' C'+q[0]+' '+my+' '+p[0]+' '+my+' '+p[0]+' '+p[1]; } });
+  html += '<svg class="yol" width="360" height="'+toplam+'"><path d="'+d+'" fill="none" stroke="#b89574" stroke-width="26" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-dasharray="9 7"/></svg>';
+  noktalar.forEach(function(p){
+    var n=p[2], g=p[3], s=durum(n), sinif, ic;
+    if (s==='gecti'){ sinif='k-'+GRUP[g].renk; ic=n+'<div class="yil">'+yildizlar(YIL[n-1],18)+'</div>'; }
+    else if (s==='simdiki'){ sinif='k-turuncu simdiki'; ic=n; }
+    else if (s==='kilit'){ sinif='k-kilit'; ic='<svg class="ic" style="width:26px;height:26px;color:#fff"><use href="#i-kilit"/></svg>'; }
+    else { sinif='k-kilit'; ic='<svg class="ic" style="width:22px;height:22px;color:#fff;opacity:.7"><use href="#i-kilit"/></svg>'; }
+    var odaEt = (s!=='yakinda') ? '<span class="oda">'+ODA[n-1]+'</span>' : '';
+    html += '<div class="kece dugum '+sinif+'" style="left:'+p[0]+'px;top:'+p[1]+'px;'+(s==='yakinda'?'opacity:.55':'')+'">'+(s==='simdiki'?'':odaEt)+ic+'</div>';
+    if (s==='simdiki') html += '<div class="igne" style="left:'+p[0]+'px;top:'+p[1]+'px"><span class="yazi">Buradasın</span><div class="yuz"></div></div>';
+  });
+  var yk = noktalar[12];
+  html += '<div class="yakinda" style="top:'+(yk[1]-30)+'px"><div class="kece krem">Yeni odalar yolda!<br><span style="font-size:13px">Yakında</span></div></div>';
+  h.innerHTML = html;
+  h.dataset.hedefY = noktalar[SIMDIKI-1][1];
+})();
+
+/* ---- B: kartlar ---- */
+(function(){
+  var l = document.getElementById('listeB'), s = document.getElementById('sekmeB'), html = '';
+  var resim = [
+    'background:var(--ikon) 30% 45%/190% no-repeat',
+    'background:var(--oda) 50% 62%/130% no-repeat',
+    'background:#7d6aa8'
+  ];
+  GRUP.forEach(function(gr, g){
+    s.innerHTML += '<div class="kece ince sekme k-'+gr.renk+(g===1?' secik':'')+'">'+gr.ad+'</div>';
+    var kapali = g===2;
+    html += '<div class="kece kart k-krem'+(kapali?' kapali':'')+'" id="kartB'+g+'"><div class="resim" style="'+resim[g]+'">';
+    if (kapali) html += '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><svg class="ic" style="width:40px;height:40px;color:rgba(255,255,255,.85)"><use href="#i-kilit"/></svg></div>';
+    html += '<div class="ad"><b>'+gr.ad+'</b><span class="kece rozet k-kahve ince" style="font-size:15px;padding:3px 10px 1px"><svg class="ic" style="width:17px;height:17px;color:var(--hardal)"><use href="#i-yildiz"/></svg>'+(kapali?'Yakında':grupYildiz(g)+'/15')+'</span></div></div><div class="karolar">';
+    for (var n = g*5+1; n <= g*5+5; n++){
+      var d = durum(n);
+      if (d==='gecti') html += '<div class="kece ince karo k-'+gr.renk+'">'+n+'<div class="yil">'+yildizlar(YIL[n-1],14,'#ffd27a')+'</div></div>';
+      else if (d==='simdiki') html += '<div class="kece ince karo k-turuncu simdiki">'+n+'<div class="yil">'+yildizlar(0,14)+'</div></div>';
+      else html += '<div class="kece ince karo k-kilit"><svg class="ic" style="width:22px;height:22px;color:#fff;opacity:'+(d==='yakinda'?.6:1)+'"><use href="#i-kilit"/></svg></div>';
+    }
+    html += '</div>';
+    if (g===1) html += '<div class="kece ince sirada-satir k-camgobegi"><div>Bölüm 7 · Bahçe<small>Çamur Banyosu</small></div><span class="kece ince mini-oyna k-turuncu nabiz">OYNA</span></div>';
+    html += '</div>';
+  });
+  l.innerHTML = html;
+})();
+
+/* ---- C: bebek evi (1. bölüm zemin katta) ---- */
+(function(){
+  var e = document.getElementById('evC');
+  var duvar = ['#d9896c','#e0a45a','#7fae9f','#9b8bc4','#c98a76'];
+  var esya = {
+    'Salon':'<span class="esya" style="left:44px;bottom:20px;width:62px;height:24px;border-radius:10px 10px 4px 4px;background:#5f7fa6"></span>',
+    'Koridor':'<span class="esya" style="left:60px;bottom:20px;width:26px;height:52px;border-radius:13px 13px 0 0;background:#8a6a55"></span>',
+    'Mutfak':'<span class="esya" style="left:40px;bottom:20px;width:70px;height:34px;border-radius:4px;background:#efe3cf"></span>',
+    'Banyo':'<span class="esya" style="left:40px;bottom:20px;width:66px;height:26px;border-radius:4px 4px 16px 16px;background:#fbf3e4"></span>',
+    'Bahçe':'<span class="esya" style="left:46px;bottom:20px;width:20px;height:40px;border-radius:10px;background:#5f9488"></span><span class="esya" style="left:74px;bottom:20px;width:24px;height:30px;border-radius:12px;background:#6f9e5c"></span>',
+    'Büyük Final':'<span class="esya" style="left:56px;bottom:20px;width:40px;height:40px;border-radius:6px;background:#e2a441"></span>'
+  };
+  var html = '<div class="cati"><div class="baca"></div><div class="ucgen kece" style="outline-offset:-10px"></div><div class="tavan-yazi">Çatı katı · Büyük Plan<br><span style="font-size:12px;opacity:.9">Yakında</span></div></div><div class="govde">';
+  // yukarıdan aşağı: grup 2 (6-10), grup 1 (1-5). Her katta 2 oda; 5 oda → 3 sıra (sonuncu tek + grup başlığı)
+  for (var g = 1; g >= 0; g--){
+    html += '<div class="kat-ad">'+GRUP[g].ad+' <span class="kece ince rozet k-kahve" style="font-size:13px;padding:2px 8px 0"><svg class="ic" style="width:15px;height:15px;color:var(--hardal)"><use href="#i-yildiz"/></svg>'+grupYildiz(g)+'/15</span></div>';
+    var ns = []; for (var n = g*5+5; n >= g*5+1; n--) ns.push(n);
+    // sıralar: [5,4] [3,2] [1]  → ekranda üstten
+    var siralar = [[ns[0],ns[1]],[ns[2],ns[3]],[ns[4]]];
+    siralar.forEach(function(sira){
+      html += '<div class="kat"'+(sira.length===1?' style="grid-template-columns:1fr"':'')+'>';
+      sira.forEach(function(n){
+        var d = durum(n), ad = ODA[n-1];
+        if (d==='kilit'){
+          html += '<div class="oda kilit"><span class="perde" style="left:0"></span><span class="perde" style="right:0"></span><span class="kece ince kilit-ic k-kahve"><svg class="ic" style="width:20px;height:20px;color:#fff"><use href="#i-kilit"/></svg></span><span class="kece ince no k-kilit" style="z-index:4">'+n+'</span></div>';
+        } else {
+          html += '<div class="oda'+(d==='simdiki'?' simdiki':'')+'" '+(d==='simdiki'?'id="simdikiC"':'')+' style="background:'+duvar[(n-1)%5]+'">'+(d==='simdiki'?'<span class="isik"></span><span class="cocuk"></span>':'')+(esya[ad]||'')
+            +'<span class="kece ince no '+(d==='simdiki'?'k-turuncu':'k-krem')+'">'+n+'</span>'
+            +(d==='gecti'?'<span class="yil">'+yildizlar(YIL[n-1],13)+'</span>':'')
+            +'<span class="oda-ad">'+ad+'</span></div>';
+        }
+      });
+      html += '</div>';
+    });
+  }
+  html += '<div class="zemin"></div></div><div class="kapi"></div>';
+  e.innerHTML = html;
+})();
+
+/* ---- Açılış: kaldığın bölüme kaydırılmış gelsin ---- */
+function hedefY(id){
+  var k = document.getElementById(id);
+  if (id==='kA') return +document.getElementById('haritaA').dataset.hedefY;
+  var el = id==='kB' ? k.querySelector('.karo.simdiki') : document.getElementById('simdikiC');
+  var r = el.getBoundingClientRect(), kr = k.getBoundingClientRect();
+  return r.top - kr.top + k.scrollTop + r.height/2;
+}
+function ortala(id, yumusak){
+  var k = document.getElementById(id);
+  k.scrollTo({ top: hedefY(id) - k.clientHeight*0.5, behavior: yumusak ? 'smooth' : 'auto' });
+}
+function denetle(id){
+  var k = document.getElementById(id), y = hedefY(id) - k.scrollTop;
+  var gorunur = y > 120 && y < k.clientHeight - 110;
+  var c = document.querySelector('.buraya[data-kap="'+id+'"]');
+  c.classList.toggle('goster', !gorunur);
+  c.innerHTML = 'Sıradakine dön ' + (y < 120 ? '↑' : '↓');
+}
+['kA','kB','kC'].forEach(function(id){
+  ortala(id, false);
+  var k = document.getElementById(id);
+  k.addEventListener('scroll', function(){ denetle(id); });
+  denetle(id);
+});
+document.querySelectorAll('.buraya').forEach(function(b){ b.onclick = function(){ ortala(b.dataset.kap, true); }; });
+document.querySelectorAll('.tekrar').forEach(function(b){ b.onclick = function(){
+  var id = b.dataset.kap, k = document.getElementById(id);
+  k.scrollTo({ top: id==='kA' ? k.scrollHeight : 0, behavior:'auto' });
+  setTimeout(function(){ ortala(id, true); }, 350);
+}; });
+</script>
+</body>
+</html>

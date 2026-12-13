@@ -122,6 +122,8 @@ namespace Yaramaz
             if (transform.parent != ilkEbeveyn) { transform.SetParent(ilkEbeveyn, true); rb.position = transform.position; rb.interpolation = RigidbodyInterpolation.Interpolate; } // çekmeceden çıkar
             Vurgu(false); oturma.Stop();
             tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f;
+            if (ilkDonmeSonumu < 0f) ilkDonmeSonumu = rb.angularDamping;
+            rb.angularDamping = ilkDonmeSonumu;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
             Katman(true);
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
@@ -262,8 +264,13 @@ namespace Yaramaz
             tutuluyor = false; birakmaGecikme = 0f;
             Katman(false);
             rb.useGravity = true;
-            yerlesmeBekle = true; durgunSure = 0f;
+            yerlesmeBekle = true; durgunSure = 0f; serbestSure = 0f; yereDegdi = false;
         }
+
+        // Yuvarlak eşya dönüp durduğu için "durdu" sayılmıyor, doğru yere konsa da kabul edilmiyordu (telefon testi 2026-12-13).
+        // Çözüm: (1) bırakılan eşya yere değince dönmesi çabucak söner, (2) yavaşlamış eşya bir yuvanın üstündeyse yerine çekilir.
+        float serbestSure, yuvaYoklama, ilkDonmeSonumu = -1f; bool yereDegdi;
+        const float YereDeginceSonum = 4f;
 
         void FixedUpdate()
         {
@@ -311,7 +318,20 @@ namespace Yaramaz
             {
                 bool durgun = rb.linearVelocity.sqrMagnitude < 0.01f && rb.angularVelocity.sqrMagnitude < 0.05f;
                 durgunSure = durgun ? durgunSure + dt : 0f;
+                serbestSure += dt;
                 if (durgunSure > 0.25f || rb.IsSleeping()) { yerlesmeBekle = false; Hizli(false); Yerlesti(); }
+                else if (yereDegdi && serbestSure > 0.35f && rb.linearVelocity.sqrMagnitude < 0.8f * 0.8f && (yuvaYoklama -= dt) <= 0f)
+                {
+                    // yavaşladı ama dönüyor/yuvarlanıyor: altında kabul eden bir yuva varsa beklemeden yerine oturur;
+                    // çok uzun yuvarlanırsa (2,5 sn) yavaşken olduğu yerde durdurulur
+                    yuvaYoklama = 0.1f;
+                    bool yuvaVar = Yuva.Bul(this, rb.position, out _) != null || Yuva.Miknatis(this, rb.position, out _) != null;
+                    if (yuvaVar || (serbestSure > 2.5f && rb.linearVelocity.sqrMagnitude < 0.3f * 0.3f))
+                    {
+                        rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+                        yerlesmeBekle = false; Hizli(false); Yerlesti();
+                    }
+                }
             }
         }
 
@@ -406,6 +426,7 @@ namespace Yaramaz
         void OnCollisionEnter(Collision c)
         {
             if (kirik || tutuluyor || korumaSure > 0f) return;
+            if (yerlesmeBekle && !yereDegdi) { yereDegdi = true; if (ilkDonmeSonumu < 0f) ilkDonmeSonumu = rb.angularDamping; rb.angularDamping = Mathf.Max(rb.angularDamping, YereDeginceSonum); }
             float hiz = c.relativeVelocity.magnitude;
             if (kirilinca != null && hiz > 1f) { Kir(); return; }
             // kırılma yalnız düşüş/fırlatma çarpmasıyla: elde tutulan eşyanın ya da çocuğun (kinematik) itmesi kırmaz, yalnız iter

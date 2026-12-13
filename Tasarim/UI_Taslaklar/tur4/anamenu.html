@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 4. tur · Ana menü</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+  /* ---------- A: Pano ve pencere ---------- */
+  .a .logo{ position:absolute; left:34px; right:34px; top:100px; border-radius:24px; text-align:center; padding:12px 10px 10px; }
+  .a .pencere{ position:absolute; left:26px; right:26px; top:222px; height:300px; border-radius:30px; background:var(--ikon) center 46%/118% no-repeat; box-shadow:0 0 0 9px var(--krem), 0 0 0 11px rgba(170,120,90,.35), 0 12px 20px rgba(70,40,20,.28); overflow:hidden; }
+  .a .pencere::before{ content:""; position:absolute; inset:8px; border:2px dashed rgba(255,255,255,.7); border-radius:23px; }
+  .a .pencere .kam-rozet{ left:16px; bottom:14px; }
+  .a .oyna{ position:absolute; left:40px; right:40px; top:560px; border-radius:28px; text-align:center; padding:12px 0 8px; }
+  .a .oyna b{ display:block; font:800 40px 'Baloo'; line-height:1; letter-spacing:1px; }
+  .a .oyna span{ font:800 16px 'Baloo'; opacity:.95; }
+  .a .yuvarlaklar{ position:absolute; left:0; right:0; top:672px; display:flex; justify-content:center; gap:44px; }
+  .a .parca{ position:absolute; width:46px; height:22px; border-radius:50%; opacity:.9; }
+
+  /* ---------- B: Ev kamerası, tam ekran ---------- */
+  .b .screen{ background:#6b4a3a var(--ikon) -150px -10px/800px no-repeat; }
+  .b .ust-golge{ position:absolute; inset:0 0 auto 0; height:220px; background:linear-gradient(rgba(60,35,20,.55), transparent); z-index:6; }
+  .b .flama{ position:absolute; left:50%; top:96px; transform:translateX(-50%) rotate(-3deg); transform-origin:50% 0; width:250px; text-align:center; border-radius:18px; padding:10px 0 8px; z-index:10; animation:sallan 4s ease-in-out infinite; }
+  .b .flama::before,.b .flama::after{ content:""; position:absolute; top:-40px; width:2px; height:44px; background:#6b4a3a; }
+  .b .flama::before{ left:36px; transform:rotate(14deg); } .b .flama::after{ right:36px; transform:rotate(-14deg); }
+  @keyframes sallan{ 0%,100%{ transform:translateX(-50%) rotate(-3deg); } 50%{ transform:translateX(-50%) rotate(2deg); } }
+  .b .kam-rozet.k1{ left:18px; top:212px; } .b .kam-rozet.k2{ right:18px; top:212px; }
+  .b .tepsi{ position:absolute; left:10px; right:10px; bottom:12px; border-radius:34px 34px 32px 32px; padding:18px 18px 16px; z-index:10; }
+  .b .ilerleme{ display:flex; align-items:center; gap:10px; font:800 14px 'Baloo'; color:#fff; margin:0 4px 12px; }
+  .b .cubuk{ flex:1; height:12px; border-radius:7px; background:rgba(40,20,10,.35); overflow:hidden; }
+  .b .cubuk i{ display:block; height:100%; width:60%; background:var(--hardal); border-radius:7px; }
+  .b .alt-satir{ display:flex; align-items:center; gap:12px; }
+  .b .oyna{ flex:1; border-radius:24px; text-align:center; padding:10px 0 6px; }
+  .b .oyna b{ display:block; font:800 34px 'Baloo'; line-height:1; }
+  .b .oyna span{ font:800 14px 'Baloo'; }
+  .b .yuv{ width:58px; height:58px; }
+
+  /* ---------- C: Duvar panosu ---------- */
+  .c .kasnak{ position:absolute; left:50%; top:88px; width:236px; height:236px; margin-left:-118px; border-radius:50%; background:#c79a6b; box-shadow:inset 0 0 0 4px #a8784f, inset 0 0 0 10px #c79a6b, inset 0 0 0 12px #9b6e47, var(--golge); }
+  .c .kasnak .ic-kumas{ position:absolute; inset:13px; border-radius:50%; background-color:var(--krem); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; outline-offset:-10px; }
+  .c .kasnak .vida{ position:absolute; left:50%; top:-14px; width:26px; height:20px; margin-left:-13px; border-radius:5px; background:#a8784f; }
+  .c .ic-kumas .cicek{ display:flex; gap:6px; margin-top:6px; }
+  .c .polaroid{ position:absolute; left:48px; top:338px; width:170px; padding:9px 9px 30px; background:#fffaf1; transform:rotate(-6deg); box-shadow:0 8px 14px rgba(70,40,20,.25); }
+  .c .polaroid div{ height:150px; background:var(--ikon) 38% 50%/250% no-repeat; }
+  .c .polaroid em{ position:absolute; left:0; right:0; bottom:5px; text-align:center; font:800 15px 'Baloo'; font-style:normal; color:#6b4a3a; }
+  .c .bant{ position:absolute; width:70px; height:22px; background:rgba(226,164,65,.7); top:-10px; left:50px; transform:rotate(4deg); }
+  .c .not{ position:absolute; right:30px; top:372px; width:116px; padding:12px 10px 10px; transform:rotate(5deg); border-radius:14px; text-align:center; font:800 15px 'Baloo'; line-height:1.15; }
+  .c .not .igne{ position:absolute; top:-8px; left:50%; margin-left:-8px; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ef8f72,#a8402a); box-shadow:0 2px 3px rgba(0,0,0,.3); }
+  .c .ip{ position:absolute; left:50%; top:528px; width:2px; height:34px; background:#6b4a3a; margin-left:-1px; }
+  .c .etiket-kutu{ position:absolute; left:50%; top:560px; width:250px; margin-left:-125px; transform-origin:50% -30px; animation:etiket 3.2s ease-in-out infinite; }
+  @keyframes etiket{ 0%,100%{ transform:rotate(-2.5deg); } 50%{ transform:rotate(2.5deg); } }
+  .c .etiket{ border-radius:20px 20px 26px 26px; text-align:center; padding:14px 0 8px; }
+  .c .etiket::before{ content:""; position:absolute; top:7px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#efe3cf; box-shadow:inset 0 1px 2px rgba(0,0,0,.35); }
+  .c .etiket b{ display:block; font:800 38px 'Baloo'; line-height:1; margin-top:6px; }
+  .c .etiket span{ font:800 15px 'Baloo'; }
+  .c .dugmeler{ position:absolute; left:0; right:0; top:676px; display:flex; justify-content:center; gap:56px; }
+  .c .dugme{ position:relative; }
+  .c .dugme .yuv{ position:relative; }
+  .c .delik{ position:absolute; width:7px; height:7px; border-radius:50%; background:rgba(40,20,10,.35); }
+  .c .dugme .simge{ position:absolute; right:-10px; top:-6px; width:30px; height:30px; border-radius:50%; background:var(--krem); display:flex; align-items:center; justify-content:center; box-shadow:0 2px 3px rgba(0,0,0,.25); }
+  .c .dugme .simge .ic{ width:18px; height:18px; color:#6b4a3a; }
+</style>
+</head>
+<body>
+<script src="ortak.js"></script>
+
+<div class="sayfa-bas"><h1>1 · Ana menü</h1><a class="geri" href="index.html">← tüm konular</a></div>
+<p class="giris">Üçü de keçe ve karton dilinde; uygulama ikonundaki sıcak oda illüstrasyonunu menünün kalbine taşır. Ortak öğeler: üstte kalp ve yıldız rozeti, keçe logo, nabız atan OYNA (kaldığı bölüm), altta yuvarlak Bölümler ve Ayarlar.</p>
+
+<div class="satir">
+
+<!-- ===================== A ===================== -->
+<div class="kolon a">
+  <div class="kolon-ad"><div class="harf">A</div><h2>Pano ve pencere</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>7</div>
+    </div>
+    <div class="kece krem logo logo-yazi"><b>Mischief</b><span>at Home</span></div>
+    <div class="pencere"><div class="kece kam-rozet k-camgobegi ince"><span class="kayit-nokta"></span>SALON · KAM 1</div></div>
+    <span class="parca kece ince k-camgobegi" style="left:12px;top:520px;transform:rotate(-30deg)"></span>
+    <span class="parca kece ince k-mor" style="right:14px;top:206px;transform:rotate(25deg)"></span>
+    <div class="kece oyna k-turuncu nabiz"><b>OYNA</b><span>Bölüm 4 · Koridor</span></div>
+    <div class="yuvarlaklar">
+      <div><div class="kece yuv k-camgobegi" style="color:#fff"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+      <div><div class="kece yuv k-mor" style="color:#fff"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+    </div>
+  </div></div>
+  <div class="aciklama">
+    <p>GDD'deki yerleşimin cilalı hâli: logo panosunun altında, ikondaki odaya açılan dikişli bir "pencere". Pencere ileride canlı 3B oda olur (ev kamerası kendi kendine gezinir).</p>
+    <ul>
+      <li class="arti">Mevcut Unity yerleşimine en yakın; geçiş maliyeti düşük.</li>
+      <li class="arti">Duvar kâğıdı + keçe dengeli, yazılar her zaman okunur.</li>
+      <li class="eksi">En "beklenen" düzen; ilk bakışta en az şaşırtan.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="kolon b">
+  <div class="kolon-ad"><div class="harf">B</div><h2>Ev kamerası, tam ekran</h2></div>
+  <div class="phone"><div class="screen kamera">
+    <div class="ust-golge"></div>
+    <div class="durum acik"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>7</div>
+    </div>
+    <div class="kece krem flama logo-yazi"><b>Mischief</b><span>at Home</span></div>
+    <div class="kece kam-rozet k-kahve ince k1"><span class="kayit-nokta"></span>KAYIT 09:41</div>
+    <div class="kece kam-rozet k-camgobegi ince k2">SALON · KAM 1</div>
+    <div class="kece tepsi k-kahve">
+      <div class="ilerleme"><span>Yaramazlık Başlıyor</span><div class="cubuk"><i></i></div><span>3/5</span></div>
+      <div class="alt-satir">
+        <div class="kece yuv k-camgobegi" style="color:#fff"><svg class="ic"><use href="#i-harita"/></svg></div>
+        <div class="kece oyna k-turuncu nabiz"><b>OYNA</b><span>Bölüm 4</span></div>
+        <div class="kece yuv k-mor" style="color:#fff"><svg class="ic"><use href="#i-cark"/></svg></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="aciklama">
+    <p>Ekranın tamamı evin içi (GDD'deki "ana ekran = ailenin 3B evi" fikri). Logo iplerle asılı bir keçe flama gibi sallanır; bütün düğmeler başparmağın değdiği alttaki kahve keçe tepside toplanır, üstünde grup ilerlemesi.</p>
+    <ul>
+      <li class="arti">En zengin, ikonla en uyumlu ilk izlenim; tek elle rahat.</li>
+      <li class="arti">Grup ilerleme çubuğu "bir tane daha" isteği uyandırır.</li>
+      <li class="eksi">Arkadaki 3B oda ikon kadar güzel değilse zayıf kalır; düğme altı yazısız (simge okunmalı).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="kolon c">
+  <div class="kolon-ad"><div class="harf">C</div><h2>Duvar panosu</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>7</div>
+    </div>
+    <div class="kasnak"><div class="vida"></div>
+      <div class="ic-kumas kece logo-yazi" style="box-shadow:none;outline-color:rgba(200,96,74,.6)"><b>Mischief</b><span>at Home</span>
+        <div class="cicek"><span style="width:12px;height:12px;border-radius:50%;background:var(--kiremit)"></span><span style="width:12px;height:12px;border-radius:50%;background:var(--hardal)"></span><span style="width:12px;height:12px;border-radius:50%;background:var(--camgobegi)"></span></div>
+      </div>
+    </div>
+    <div class="polaroid"><span class="bant"></span><div></div><em>Bizim yaramaz</em></div>
+    <div class="kece not k-hardal"><span class="igne"></span>Bugünün görevi:<br>vazoyu kurtar!</div>
+    <div class="ip"></div>
+    <div class="etiket-kutu"><div class="kece etiket k-turuncu"><b>OYNA</b><span>Bölüm 4 · Koridor</span></div></div>
+    <div class="dugmeler">
+      <div class="dugme"><div class="kece yuv k-camgobegi"><i class="delik" style="left:22px;top:22px"></i><i class="delik" style="right:22px;top:22px"></i><i class="delik" style="left:22px;bottom:22px"></i><i class="delik" style="right:22px;bottom:22px"></i></div><span class="simge"><svg class="ic"><use href="#i-harita"/></svg></span><div class="yuv-ad">Bölümler</div></div>
+      <div class="dugme"><div class="kece yuv k-mor"><i class="delik" style="left:22px;top:22px"></i><i class="delik" style="right:22px;top:22px"></i><i class="delik" style="left:22px;bottom:22px"></i><i class="delik" style="right:22px;bottom:22px"></i></div><span class="simge"><svg class="ic"><use href="#i-cark"/></svg></span><div class="yuv-ad">Ayarlar</div></div>
+    </div>
+  </div></div>
+  <div class="aciklama">
+    <p>Çocuk odası duvarı gibi: logo nakış kasnağında, ikondaki kız iğneli bir fotoğrafta, OYNA ipe asılı sallanan keçe etiket; Bölümler ve Ayarlar gerçek dikiş düğmesi (dört delikli).</p>
+    <ul>
+      <li class="arti">En el yapımı, en özgün; mağaza görsellerinde akılda kalır.</li>
+      <li class="arti">Not kâğıdı günlük görev/olay için hazır yer.</li>
+      <li class="eksi">Öğe çok; küçük ekranlı telefonda kalabalık görünebilir, Unity'de kurulumu en uzun.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
