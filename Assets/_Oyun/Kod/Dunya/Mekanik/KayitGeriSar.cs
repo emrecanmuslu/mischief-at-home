@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +11,7 @@ namespace Yaramaz
     /// görüntü döner: kedi ve eşya yerine konur, saklandığı yerin kilidi çözülür (Kilit.Coz → içindekiler fırlar) ve
     /// "Dokunuldu kayit izlendi" yayınlanır. Bir kez oynar; zamanla işlemez (Update yok).
     /// </summary>
-    public class KayitGeriSar : MonoBehaviour
+    public class KayitGeriSar : MonoBehaviour, IDokunulur
     {
         public string kediKimlik = "kedi", esyaKimlik = "anahtar", sakliKimlik = "cizme";
         [Tooltip("Eşyanın 4 sn önce durduğu yer (dünya)")]
@@ -40,6 +40,8 @@ namespace Yaramaz
             if (ekran != null) Destroy(ekran.gameObject);
             if (oynuyor) { Time.timeScale = 1f; Dokunma.Kilitli = false; }
         }
+
+        public void Dokun() => Oynat();
 
         public void Oynat()
         {

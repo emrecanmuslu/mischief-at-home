@@ -1,30 +1,9 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
 {
-    /// <summary>
-    /// Akışın (hava/su) hedefi: nişan noktası "yaricap" içinde "sure" kadar tutulunca "Dokunuldu olayEsya olayYer" yayınlanır,
-    /// aynı nesnedeki IMekanikSonucu'lara haber verilir; "sonraki" hedef (kimlik, aynı türden) o an etkinleşir. Kaza hedefi de
-    /// olabilir (açık kapı: "sulandi"). Kendi Etkilesimli'si yoksa adıyla anılır.
-    /// </summary>
-    public class AkisHedefi : MonoBehaviour
-    {
-        public static readonly List<AkisHedefi> Hepsi = new();
-        public bool hava = true, su = true;
-        public float sure = 1f, yaricap = 0.35f;
-        public string olayEsya, olayYer = "ufuruldu";
-        [Tooltip("Başta kapalı: önceki hedef bitince açılır")]
-        public bool etkin = true;
-        public string sonraki;
-        [Tooltip("Tekrar tetiklenebilir (kaza hedefleri değil; bir kez)")]
-        public bool bitti;
-        [System.NonSerialized] public float birikim;
-        void OnEnable() => Hepsi.Add(this);
-        void OnDisable() => Hepsi.Remove(this);
-        public Vector3 Merkez => transform.position;
-    }
 
     /// <summary>
     /// Basılı tut ve nişan al (Dünya 1 yeni plan, mekanik 3 ve 8; Seviye 10, 26, 27): saç kurutma makinesi (hava) ya da bahçe hortumu
@@ -33,7 +12,7 @@ namespace Yaramaz
     /// Hedefin üstünde yeterince tutulunca hedef tetiklenir. Su çocuğun üstüne tutulursa "Dokunuldu kimlik cocukIslandi" (kaza).
     /// Update yalnız akış açıkken iş yapar.
     /// </summary>
-    public class AkisKonisi : Etkilesimli, IGirisYakalayici
+    public class AkisKonisi : Etkilesimli, IGirisYakalayici, ITestCozum
     {
         public bool suModu;
         [Tooltip("Akışın çıktığı uç (boş: nesnenin kendisi)")]
@@ -69,6 +48,21 @@ namespace Yaramaz
         }
 
         public void Birak(Vector2 ekran) { akiyor = false; cocukSure = 0f; }
+
+        public void TestCoz()
+        {
+            for (int tur = 0; tur < 4; tur++)
+            {
+                AkisHedefi h = null;
+                foreach (var a in AkisHedefi.Hepsi) if (a.etkin && !a.bitti && !a.tuzak && (suModu ? a.su : a.hava)) { h = a; break; }
+                if (h == null) return;
+                h.bitti = true;
+                foreach (var m in h.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(h.olayYer);
+                if (!string.IsNullOrEmpty(h.sonraki))
+                    foreach (var s in AkisHedefi.Hepsi) if (s.name == h.sonraki || (s.GetComponent<Etkilesimli>() is Etkilesimli e && e.kimlik == h.sonraki)) s.etkin = true;
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, string.IsNullOrEmpty(h.olayEsya) ? h.name : h.olayEsya, h.olayYer);
+            }
+        }
 
         void Update()
         {

@@ -205,6 +205,14 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 ## 6. Deneme sürümü: 10 bölüm taslağı
 
 > **2026-12-15:** Dünya 1'in 40 seviyesi sıfırdan yeniden yazıldı; tek geçerli kaynak kökteki `Dunya1_40Bolum_YeniPlan.md` (bu bölüm ve `Tasarim/` altındaki eski bölüm belgeleri yalnız prefab/sistem adları için başvuru). Eski 40 seviye `yedek/eski-40-seviye` dalında ve `eski-40-seviye` etiketinde.
+>
+> **Uygulanan sıra (2026-12-15, `Yaramaz/Yeni Plan · 40 bölümü kur`, `SahneKurucu.YeniPlan*.cs`).** Yeni mekanikli 10 seviye sıfırdan kuruldu (`Yp*`), 5 seviye yeni araçla güncellendi (`Yp16/26/37/38/40`), kalanı mevcut seviyelerden plana uyanlar:
+> 1 Bolum01 · 2 Bolum03 · **3 Uçan Şeker Sepeti** (makas, kes pop-up'ı) · 4 Sv02 · 5 Sv10 · **6 Un Fırtınası** (robot süpürge joystick'i, gizli Kaptan Kedi) · 7 Bolum04 · 8 Bolum02 ·
+> 9 Bolum07 · **10 Köpük Sakal ve Rüzgâr** (saç kurutma, hava akışı) · 11 Yn10_Araba · **12 Oyuncak Yağmuru** (Altın Bonus, sepetle yakala) · 13 Yn13_Kapi · 14 Yn12_Hediye · **15 Delilleri Karart** (anne 18 sn, robot + peçete) · **16** kavanoz + koli bandı pop-up'ı ·
+> 17 Sv18 · **18 Kayıp Anahtar** (GERİ SAR kaydı, sarı çizme) · 19 Sv12 · 20 Bolum08 · **21 Çamaşır Makinesi** (kapak + kadran pop-up'ı) · 22 Sv21 · 23 Sv23 · 24 Sv24 ·
+> 25 Sv26 · **26** köpük banyosu (Bonus) + saç kurutma · **27 Hortum Nişancısı** (su akışı, dalda top → çamur → temiz; açık kapı tuzağı) · 28 Yn28_Ucurtma · **29 Meyve Suyu Sebili** (dolum pop-up'ı, gizli kedi maması) · 30 Yn30_Izler (Ters Gün) · 31 Sv20 · 32 Sv32 ·
+> 33 Sv33 · 34 Sv38 · 35 Sv34 · **36 Babayı Uyandırma** (gürültü barı) · **37** gece sütü + termos dolumu · **38** gece banyosu + gizli havlu · 39 Sv39 · **40 Final** (koli bandı + geri sarma + çizme). Bölüm 5 (33–40) gece.
+> İlerleme bir kez sıfırlanır (`kayit.surum` = 2).
 
 Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırasında netleşir.
 

@@ -1,23 +1,9 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
 {
-    /// <summary>Robot süpürgenin topladığı yığın (un, kurabiye kırıntısı). Çarpıştırıcısı yoktur; süpürge üstünden geçince küçülüp kaybolur.</summary>
-    public class Kirinti : MonoBehaviour
-    {
-        public static readonly List<Kirinti> Hepsi = new();
-        public bool Temiz { get; private set; }
-        void OnEnable() => Hepsi.Add(this);
-        void OnDisable() => Hepsi.Remove(this);
-        public void Temizle()
-        {
-            if (Temiz) return; Temiz = true;
-            Parcacik.Tutam(transform.position + Vector3.up * 0.05f, new Color(0.95f, 0.93f, 0.88f), 6, 0.3f, 0.12f, 0.05f, 0.6f);
-            Tween.Scale(transform, Vector3.zero, 0.35f, Ease.InBack).OnComplete(this, k => k.gameObject.SetActive(false));
-        }
-    }
 
     /// <summary>
     /// Robot süpürge (Dünya 1 yeni plan, mekanik 2; Seviye 6 ve 15). Dokununca sürüş açılır: ekranın alt yarısına basılan yerde
@@ -26,7 +12,7 @@ namespace Yaramaz
     /// kedi üstüne zıplar ("kaptanKedi", gizli çözüm); çocuğa hızla çarparsa "carpti" (kaza). Ekranın üst yarısı serbest kalır
     /// (oyuncu bu arada peçete verebilir). Update yalnız sürüşte iş yapar.
     /// </summary>
-    public class RobotSupurge : Etkilesimli, IDokunulur, IGirisYakalayici
+    public class RobotSupurge : Etkilesimli, IDokunulur, IGirisYakalayici, ITestCozum
     {
         public float hiz = 1.15f, yaricap = 0.2f, temizlemeYaricap = 0.32f;
         [Tooltip("Üstüne binen kedinin kimliği (boş: yok)")]
@@ -113,6 +99,12 @@ namespace Yaramaz
             transform.position = p;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(hizV.normalized), Time.deltaTime * 8f);
             Temizle(); Kedi(); Cocuga();
+        }
+
+        public void TestCoz()
+        {
+            foreach (var c in Kirinti.Hepsi) if (!c.Temiz) c.Temizle();
+            if (!bitti && Kirinti.Hepsi.Count > 0) { bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "temizledi"); }
         }
 
         void Temizle()

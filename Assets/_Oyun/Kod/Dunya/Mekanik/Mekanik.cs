@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +8,9 @@ namespace Yaramaz
     /// Dünya 1 yeni plan (2026-12-15) ortak mekanik yardımcıları: ekrandan dünyaya izdüşüm, oyun üstü keçe arayüz katmanı
     /// (pop-up, joystick, geri sarma düğmesi), keçe parça/yazı üreticileri, bölüm sökülünce temizlik.
     /// </summary>
+    /// Otomatik gerileme testi (SeviyeTest) için: mekaniği oyuncu girdisi olmadan başarıyla bitirir.
+    public interface ITestCozum { void TestCoz(); }
+
     public static class Mekanik
     {
         static Canvas katman;

@@ -1,0 +1,853 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: Yp36_Baba
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 2
+  ozel: 0
+  gorev:
+    anahtar: yn36b.gorev
+    turkce: "Baba kanepede uyuyor: g\u0131c\u0131rt\u0131l\u0131 oyuncaklara basmas\u0131n!"
+  gorevSimge: {fileID: 21300000, guid: 61cb8e33d92ebf74d9b91c54b09f196e, type: 3}
+  bitisYazisi:
+    anahtar: yn36b.bitis
+    turkce: "Tek g\u0131c\u0131rt\u0131 yok: baba da \xE7ocuk da horul horul."
+  oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraAdi:
+    anahtar: kam.salon
+    turkce: "SALON \xB7 KAM 1"
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -1.475, y: 1.35, z: 0.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 2.05, y: 2.7, z: 0.12}
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: 1.525, y: 1.35, z: 0.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 1.95, y: 2.7, z: 0.12}
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -1.2, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
+    kimlik: 
+    konum: {x: -2.2, y: 0, z: 2.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
+    kimlik: 
+    konum: {x: 0.6, y: 0.01, z: 1.35}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: uyuyor
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5506342501048259181, guid: ba1d09b4a1ae0b644b137fcd03fde3fe, type: 3}
+    kimlik: 
+    konum: {x: 0.15, y: 0.01, z: 1}
+    aci: 210
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.6, y: 0, z: -1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6326160533889625568, guid: 630be99fefd2f8e4485a5964a1949966, type: 3}
+    kimlik: 
+    konum: {x: 0.55, y: 0.725, z: -0.95}
+    aci: 120
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2980733288386623672, guid: 5403a99a3483e6049b66731b298c2ebd, type: 3}
+    kimlik: 
+    konum: {x: -2.2, y: 0, z: -0.6}
+    aci: 270
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 238149110916536478, guid: 4d0db994f0db8394a9c0ca746ac555e5, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0, z: -1.6}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7924688125131391445, guid: 9170e87af4f17ab4783c2246c0661107, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0.95, z: -1.6}
+    aci: 270
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9221422018890135554, guid: e1dbad3b140979e489da766301574078, type: 3}
+    kimlik: 
+    konum: {x: -1.2, y: 0.42, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7952665726832004486, guid: 66537f7257153aa49ade9ff6da1f3e55, type: 3}
+    kimlik: minder
+    konum: {x: 1.6, y: 0, z: -0.3}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -1.2, y: 0, z: -1.6}
+  cocukAci: 45
+  cocukElinde: {fileID: 0}
+  gece: 1
+  tema:
+    kullan: 1
+    duvarA: {r: 0.84, g: 0.66, b: 0.64, a: 1}
+    duvarB: {r: 0.9, g: 0.8, b: 0.74, a: 1}
+    zemin: {r: 0.74, g: 0.7, b: 0.66, a: 1}
+    supurgelik: {r: 0.6525, g: 0.547, b: 0.47599998, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.3, g: 0.36, b: 0.55, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: ordek
+  durumlar:
+  - kimlik: ordek
+    niyetSimge: {fileID: 21300000, guid: 61cb8e33d92ebf74d9b91c54b09f196e, type: 3}
+    niyetRenk: {r: 0.95, g: 0.8, b: 0.35, a: 1}
+    hedef: ordek
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.75
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: ordek
+    gecisler:
+    - olay: 2
+      esya: baba
+      yer: uyandi
+      sonuc: 2
+      sonraki: 
+      kaza: babaUyandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: 
+      yer: gicirdadi
+      sonuc: 2
+      sonraki: 
+      kaza: gicirti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: sandikKapali
+      sonuc: 0
+      sonraki: tavuk
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: dolapKapali
+      sonuc: 0
+      sonraki: tavuk
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: kanepe
+      sonuc: 2
+      sonraki: 
+      kaza: kanepe
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: verdin
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: muzikKutusu
+      yer: kuruldu
+      sonuc: 0
+      sonraki: ninni
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: muzikKutusu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: sv35.bitis.ninni
+        turkce: "M\xFCzik kutusu ninni \xE7ald\u0131: kedi de \xE7ocuk da m\u0131\u015F\u0131l
+          m\u0131\u015F\u0131l!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: sandikKapali
+      sonuc: 0
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 1
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: dolapKapali
+      sonuc: 0
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 1
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: verdin
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: ordek
+      yer: sandikIci
+      yazi:
+        anahtar: sv35.ipucu.ordek
+        turkce: "Oyunca\u011F\u0131 s\xFCr\xFCkle, yava\u015F\xE7a a\xE7\u0131k sand\u0131\u011Fa
+          b\u0131rak: atma, hoplatma!"
+    - esya: sandik
+      yer: 
+      yazi:
+        anahtar: sv35.ipucu.kapat
+        turkce: "Sand\u0131\u011F\u0131n kapa\u011F\u0131na dokun: kapans\u0131n,
+          g\u0131c\u0131rt\u0131 i\xE7eride kals\u0131n."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - muzik
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: tavuk
+    niyetSimge: {fileID: 21300000, guid: c2ceee21d29fcd143a775e52aa27969b, type: 3}
+    niyetRenk: {r: 0.95, g: 0.8, b: 0.35, a: 1}
+    hedef: tavuk
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.75
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: tavuk
+    gecisler:
+    - olay: 2
+      esya: baba
+      yer: uyandi
+      sonuc: 2
+      sonraki: 
+      kaza: babaUyandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: 
+      yer: gicirdadi
+      sonuc: 2
+      sonraki: 
+      kaza: gicirti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: sandikKapali
+      sonuc: 0
+      sonraki: uyku
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: dolapKapali
+      sonuc: 0
+      sonraki: uyku
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: kanepe
+      sonuc: 2
+      sonraki: 
+      kaza: kanepe
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tavuk
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: verdin
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: muzikKutusu
+      yer: kuruldu
+      sonuc: 0
+      sonraki: ninni
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: muzikKutusu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: sv35.bitis.ninni
+        turkce: "M\xFCzik kutusu ninni \xE7ald\u0131: kedi de \xE7ocuk da m\u0131\u015F\u0131l
+          m\u0131\u015F\u0131l!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: tavuk
+      yer: sandikIci
+      yazi:
+        anahtar: sv35.ipucu.tavuk
+        turkce: "Oyunca\u011F\u0131 s\xFCr\xFCkle, yava\u015F\xE7a a\xE7\u0131k sand\u0131\u011Fa
+          b\u0131rak: atma, hoplatma!"
+    - esya: sandik
+      yer: 
+      yazi:
+        anahtar: sv35.ipucu.kapat
+        turkce: "Sand\u0131\u011F\u0131n kapa\u011F\u0131na dokun: kapans\u0131n,
+          g\u0131c\u0131rt\u0131 i\xE7eride kals\u0131n."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv35.plan.tavuk
+      turkce: "\xD6rdek sustu! \u015Eimdi g\xF6z\xFC lastik tavukta."
+    istek:
+    - muzik
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ninni
+    niyetSimge: {fileID: 21300000, guid: 2e02a7c72f4fa31439b7932736af9a3c, type: 3}
+    niyetRenk: {r: 0.55, g: 0.45, b: 0.7, a: 1}
+    hedef: muzikKutusu
+    yaklasma: 0.45
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: baba
+      yer: uyandi
+      sonuc: 2
+      sonraki: 
+      kaza: babaUyandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: 
+      yer: gicirdadi
+      sonuc: 2
+      sonraki: 
+      kaza: gicirti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv04.plan.ninni
+      turkce: "M\xFCzik kutusu \xE7al\u0131yor: ninniyi dinlemeye gidiyor!"
+    istek: []
+    varincaAl: muzikKutusu
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: sv35.bitis.ninni
+      turkce: "M\xFCzik kutusu ninni \xE7ald\u0131: kedi de \xE7ocuk da m\u0131\u015F\u0131l
+        m\u0131\u015F\u0131l!"
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: uyku
+    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
+    niyetRenk: {r: 0.42, g: 0.48, b: 0.72, a: 1}
+    hedef: kanepe
+    yaklasma: 0.5
+    kosar: 0
+    hizCarpani: 0.6
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: baba
+      yer: uyandi
+      sonuc: 2
+      sonraki: 
+      kaza: babaUyandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv35.plan.uyku
+      turkce: "Oyuncaklar sand\u0131kta, kedi r\xFCyada: \xE7ocuk kanepede esniyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: ordek
+    yazi:
+      anahtar: sv35.kaza.ordek
+      turkce: "\xD6rde\u011Fi s\u0131kt\u0131: V\u0130\u0130\u0130K! Kedi tavana
+        yap\u0131\u015Ft\u0131."
+    kirilan: 
+    nereye: ordek
+    yaklasma: 0.35
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: tavuk
+    yazi:
+      anahtar: sv35.kaza.tavuk
+      turkce: "Lastik tavuk \xF6tt\xFC: VAAAK! Kedi kanepenin arkas\u0131na \u0131\u015F\u0131nland\u0131."
+    kirilan: 
+    nereye: tavuk
+    yaklasma: 0.35
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: gicirti
+    yazi:
+      anahtar: sv35.kaza.gicirti
+      turkce: "Oyuncak yere \xE7arp\u0131p \xF6tt\xFC: V\u0130\u0130\u0130K! Uyuyan
+        kedi f\xFCze gibi kalkt\u0131."
+    kirilan: 
+    nereye: kedi
+    yaklasma: 0.6
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: acikKalmis
+    yazi:
+      anahtar: sv35.kaza.acikKalmis
+      turkce: "Kapak a\xE7\u0131k kalm\u0131\u015F: oyunca\u011F\u0131 kapt\u0131,
+        s\u0131kt\u0131, V\u0130\u0130\u0130K!"
+    kirilan: 
+    nereye: sandik
+    yaklasma: 0.45
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: kanepe
+    yazi:
+      anahtar: sv35.kaza.kanepe
+      turkce: "Kanepeye z\u0131plad\u0131, alt\u0131ndaki oyuncak ba\u011F\u0131rd\u0131:
+        V\u0130\u0130\u0130K!"
+    kirilan: 
+    nereye: kanepe
+    yaklasma: 0.5
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: verdin
+    yazi:
+      anahtar: sv35.kaza.verdin
+      turkce: "Oyunca\u011F\u0131 eline verdin: ilk i\u015F s\u0131kt\u0131. Kedi
+        tavanda!"
+    kirilan: 
+    nereye: kedi
+    yaklasma: 0.6
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: babaUyandi
+    yazi:
+      anahtar: yn36b.kaza
+      turkce: "TANGIR! Baba kanepeden s\u0131\xE7rad\u0131: \"Bu saatte bu ne g\xFCr\xFClt\xFC?!\""
+    kirilan: 
+    nereye: baba
+    yaklasma: 0.8
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

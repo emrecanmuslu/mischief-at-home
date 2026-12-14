@@ -1,0 +1,606 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: Yp26_Kopuk
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 2
+  gorev:
+    anahtar: sv31.gorev
+    turkce: "Bonus! Kediyi y\u0131kayacak: \xE7ocu\u011Fu oyala, biri yeter!"
+  gorevSimge: {fileID: 21300000, guid: 8ea69a25c1e814c4ab3f105eefa2ee6a, type: 3}
+  bitisYazisi:
+    anahtar: sv31.bitis
+    turkce: "Kedi kupkuru, banyo da \xF6yle!"
+  oda: {fileID: 6394174098118551658, guid: a9ad2bb18920a064786394aaf38133f3, type: 3}
+  kameraYeri: {x: -0.38, y: 2.4, z: -1.35}
+  kameraAdi:
+    anahtar: kam.banyo
+    turkce: "BANYO \xB7 KAM 3"
+  odaSiniri: {x: -0.49, y: 1.5, z: -1.5, w: 1.5}
+  yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -0.55, y: 1.35, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0.12, y: 2.7, z: 3}
+  - prefab: {fileID: 8102977456148072271, guid: 1513d0e3ddba3c947ba9e3682b807b28, type: 3}
+    kimlik: 
+    konum: {x: 0.62, y: 0, z: 1.12}
+    aci: -90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1138179535085075949, guid: 3239e25562932374fa53d4a2a723f9c7, type: 3}
+    kimlik: 
+    konum: {x: 1.24, y: 0, z: 0.2}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8424356802479422072, guid: d596b5c9265a5874689356d38deda019, type: 3}
+    kimlik: 
+    konum: {x: 1.39, y: 1.25, z: 0.2}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6598010791682115113, guid: b0fb309dc672f4a45a0b3052ea1ec291, type: 3}
+    kimlik: 
+    konum: {x: -0.1, y: 0, z: -1.28}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6287796727996818067, guid: 2719b48ab46bac64e873bba860fc3cad, type: 3}
+    kimlik: 
+    konum: {x: 1.37, y: 1.55, z: 0.85}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3510463550097427951, guid: 904e02e3766107c48a9f15eb276058fc, type: 3}
+    kimlik: 
+    konum: {x: 1.35, y: 1.567, z: 0.75}
+    aci: -90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6377542119268827150, guid: f7adff412874c68458550b3552a11bbd, type: 3}
+    kimlik: 
+    konum: {x: 1.36, y: 0.822, z: 0.42}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2321359620126618581, guid: ffdf56488ffd1424cbb440b8184db420, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.25}
+    aci: 10
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2633539687831638893, guid: 8284d45c61614e44a946e9f8d8c5ab41, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0.12, z: 0.25}
+    aci: 70
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4228043770718174703, guid: 07b0b0d26764a4d41a432e96ea72da94, type: 3}
+    kimlik: 
+    konum: {x: 0.15, y: 0.06, z: -0.65}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5553900117550203045, guid: a5eadae8da478a3409782cccb0251708, type: 3}
+    kimlik: 
+    konum: {x: 0.45, y: 0.012, z: 0.5}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
+    kimlik: 
+    konum: {x: 0.5, y: 0.01, z: -0.15}
+    aci: 70
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: oturuyor
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3092164513752715067, guid: 65fa2e661c688d04ea3cbdf6b72a38a0, type: 3}
+    kimlik: 
+    konum: {x: -0.6, y: 1.05, z: 1.44}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7063126702032983176, guid: 7a50b12f45bdb754d986a0e91c64bc3c, type: 3}
+    kimlik: 
+    konum: {x: 0.2, y: 0, z: -0.5}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: 1, y: 0, z: -1.2}
+  cocukAci: 330
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.72, g: 0.87, b: 0.81, a: 1}
+    duvarB: {r: 0.95, g: 0.95, b: 0.92, a: 1}
+    zemin: {r: 0.93, g: 0.93, b: 0.9, a: 1}
+    supurgelik: {r: 0.67499995, g: 0.6145, b: 0.557, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.95, g: 0.8, b: 0.35, a: 1}
+    fayans: {r: 0.7, g: 0.86, b: 0.8, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kedi
+  durumlar:
+  - kimlik: kedi
+    niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
+    niyetRenk: {r: 0.3, g: 0.46, b: 0.72, a: 1}
+    hedef: kedi
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.6
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 1.2
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kediBanyo
+    gecisler:
+    - olay: 2
+      esya: araba
+      yer: gitti
+      sonuc: 0
+      sonraki: kovala
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: sv31.bitis.araba
+        turkce: "Kedi araban\u0131n pe\u015Fine d\xFC\u015Ft\xFC, \xE7ocuk da kedinin:
+          kimse \u0131slanmad\u0131!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: kuvet
+      sonuc: 0
+      sonraki: ordek
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: sabun
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: kopukKedi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: kuvet
+      sonuc: 2
+      sonraki: 
+      kaza: islakKedi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yakalandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: yakalandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: yakalandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: sepet
+      sonuc: 2
+      sonraki: 
+      kaza: yakalandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: klozet
+      sonuc: 2
+      sonraki: 
+      kaza: yakalandi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: baloncukHalkasi
+      yer: ufuruldu
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: yn26.bitis.hava
+        turkce: "Baloncuk f\u0131rt\u0131nas\u0131! Kedi de \xE7ocuk da baloncuk
+          koval\u0131yor."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: araba
+      yer: 
+      yazi:
+        anahtar: sv31.ipucu.araba
+        turkce: "Sepetteki kurmal\u0131 arabaya \xFC\xE7 kez dokun: kedi pe\u015Fine
+          d\xFC\u015Fs\xFCn. \xD6rdek de i\u015Fe yarar!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - oyuncakAraba
+    - su
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: kovala
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 1, g: 0.84, b: 0.42, a: 1}
+    hedef: arabaDuragi
+    yaklasma: 0.75
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: kedi
+    hayvanHedef: arabaDuragi
+    hayvanKovalar: 1
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: baloncukHalkasi
+      yer: ufuruldu
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: yn26.bitis.hava
+        turkce: "Baloncuk f\u0131rt\u0131nas\u0131! Kedi de \xE7ocuk da baloncuk
+          koval\u0131yor."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv31.plan.araba
+      turkce: "Araba v\u0131nlad\u0131, kedi pe\u015Finde! \xC7ocuk da yar\u0131\u015F\u0131
+        izlemeye ko\u015Fuyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Alkis
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ordek
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 1, g: 0.84, b: 0.42, a: 1}
+    hedef: ordek
+    yaklasma: 0.6
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: baloncukHalkasi
+      yer: ufuruldu
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: yn26.bitis.hava
+        turkce: "Baloncuk f\u0131rt\u0131nas\u0131! Kedi de \xE7ocuk da baloncuk
+          koval\u0131yor."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv31.plan.ordek
+      turkce: "\xD6rdek k\xFCvette! Kedi unutuldu, \xF6rdekle oynamaya ko\u015Fuyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: kediBanyo
+    yazi:
+      anahtar: sv31.kaza.kediBanyo
+      turkce: "Kediyi kapt\u0131, k\xFCvete dald\u0131rd\u0131: t\u0131ss! Kedi havlulu\u011Fa
+        t\u0131rmand\u0131, banyo s\u0131r\u0131ls\u0131klam!"
+    kirilan: 
+    nereye: kuvet
+    yaklasma: 0.65
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: yakalandi
+    yazi:
+      anahtar: sv31.kaza.yakalandi
+      turkce: "Kedi yuma\u011Fa dal\u0131nca yakaland\u0131: hop k\xFCvete! K\xF6p\xFCkten
+        bir t\xFCy topu \xE7\u0131kt\u0131!"
+    kirilan: 
+    nereye: kuvet
+    yaklasma: 0.65
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: islakKedi
+    yazi:
+      anahtar: sv31.kaza.islakKedi
+      turkce: "Yumak k\xFCvete d\xFC\u015Ft\xFC, kedi de pe\u015Finden: s\u0131r\u0131ls\u0131klam
+        bir kedi, \xE7ok mutlu bir \xE7ocuk!"
+    kirilan: 
+    nereye: kuvet
+    yaklasma: 0.65
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: kopukKedi
+    yazi:
+      anahtar: sv31.kaza.kopukKedi
+      turkce: "Sabunu kapt\u0131: kedi k\xF6p\xFCkten bir buluta d\xF6nd\xFC, t\u0131slayarak
+        ka\xE7t\u0131!"
+    kirilan: 
+    nereye: kedi
+    yaklasma: 0.4
+    efekt: 2
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

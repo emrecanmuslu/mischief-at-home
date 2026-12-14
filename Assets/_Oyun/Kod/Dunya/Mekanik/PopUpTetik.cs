@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -13,7 +13,7 @@ namespace Yaramaz
     /// sağlanmadıysa nesne sallanır, "Dokunuldu kimlik kosulsuz" yayınlanır. Başarıda "Dokunuldu olayEsya olayYer", taşınca
     /// "Dokunuldu olayEsya tasti" yayınlanır; sonuç nesnesine (etkiKimlik, IMekanikSonucu) haber verilir. Bir kez başarılır.
     /// </summary>
-    public class PopUpTetik : MonoBehaviour, IDokunulur
+    public class PopUpTetik : MonoBehaviour, IDokunulur, ITestCozum
     {
         public PopUpModu mod;
         [Tooltip("Yayınlanacak olayın eşyası (boş: bu nesnenin kimliği)")]
@@ -46,6 +46,13 @@ namespace Yaramaz
                 return;
             }
             KecePopUp.Ac(mod, Sonuc, hedefAci, bant, sivi);
+        }
+
+        public void TestCoz()
+        {
+            if (bitti) return;
+            if (!string.IsNullOrEmpty(onKosulEsya) && !(son.TryGetValue(onKosulEsya, out var y) && y == onKosulYer)) { Dokun(); return; }
+            Sonuc(1);
         }
 
         void Sonuc(int s)

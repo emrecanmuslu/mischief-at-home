@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -11,7 +11,7 @@ namespace Yaramaz
     /// değilse yere düşer: kırılgansa kırılır ("Dokunuldu esya dustu" → kaza), kırılmazsa çocuk onu yeniden atar.
     /// Hepsi tutulunca "Dokunuldu kimlik hepsiTutuldu". Update yalnız sepeti parmağa doğru yumuşakça kaydırır.
     /// </summary>
-    public class SepetYakala : Etkilesimli, IGirisYakalayici
+    public class SepetYakala : Etkilesimli, IGirisYakalayici, ITestCozum
     {
         public string[] atilacaklar;
         public float aralik = 1.4f, ucusSure = 1.5f, tepe = 2.1f, hatZ = -0.65f, tutmaYaricap = 0.4f, baslamaGecikme = 2.2f;
@@ -88,6 +88,8 @@ namespace Yaramaz
             sira.Enqueue(e);
             if (sira.Count == 1) Tween.Delay(this, aralik, s => s.Siradaki());
         }
+
+        public void TestCoz() { if (bitti) return; bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "hepsiTutuldu"); }
 
         void Update()
         {

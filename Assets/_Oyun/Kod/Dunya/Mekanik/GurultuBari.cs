@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -12,11 +12,12 @@ namespace Yaramaz
     public class GurultuBari : Etkilesimli
     {
         public string[] gurultululer = { "ordek", "tavuk" };
-        public string sandikKimlik = "sandik", minderKimlik = "minder", muzikKimlik = "muzikKutusu";
-        public float yerSes = 60f, sandikSes = 55f, yumusakSes = 8f, yalitimYaricap = 0.6f, ninni = 25f, sonum = 3f;
+        public string sandikKimlik = "sandikIci", minderKimlik = "minder", muzikKimlik = "muzikKutusu";
+        public float yerSes = 45f, sandikSes = 15f, yumusakSes = 8f, yalitimYaricap = 0.6f, ninni = 25f, sonum = 3f;
         [Tooltip("Çubuğun dolan parçası (x ekseninde ölçeklenir, sol kenardan)")]
         public Transform dolgu; public Kutu3B dolguKutu;
         public float deger; bool muzik, uyandi;
+        readonly System.Collections.Generic.Dictionary<string, string> sonYer = new();
         Vector3 dolguOlcek;
 
         void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); }
@@ -28,6 +29,10 @@ namespace Yaramaz
             if (uyandi) return;
             if (o.tur == OlayTuru.Dokunuldu && o.esya == muzikKimlik && (o.yer == "calisti" || o.yer == "acik")) { muzik = true; return; }
             if (o.tur != OlayTuru.Konuldu || System.Array.IndexOf(gurultululer, o.esya) < 0) return;
+            // kapak kapanınca aynı eşya "sandikKapali" diye yeniden duyurulur: sandık içindeki her yer tek ses sayılır
+            bool sandikta = o.yer != null && o.yer.StartsWith("sandik");
+            sonYer.TryGetValue(o.esya, out var onceki); sonYer[o.esya] = o.yer;
+            if (sandikta && onceki != null && onceki.StartsWith("sandik")) return;
             var e = Etkilesimli.Bul(o.esya);
             bool yumusak = false;
             if (e != null && Etkilesimli.Bul(minderKimlik) is Etkilesimli m)
@@ -35,7 +40,7 @@ namespace Yaramaz
                 var d = m.transform.position - e.transform.position; d.y = 0;
                 yumusak = d.magnitude < yalitimYaricap;
             }
-            float ek = yumusak ? yumusakSes : o.yer == sandikKimlik ? sandikSes : o.yer == "cocuk" ? 0f : yerSes;
+            float ek = yumusak ? yumusakSes : sandikta ? sandikSes : o.yer == "cocuk" ? 0f : yerSes;
             if (ek <= 0f) return;
             Ekle(ek, e != null ? e.transform.position : transform.position);
         }
@@ -74,35 +79,4 @@ namespace Yaramaz
         }
     }
 
-    /// <summary>
-    /// Koşul birleştirici (2026-12-15, "iki koşul da tamamlanınca" adımları): her koşul "Tur esya yer" (ör. "Dokunuldu supurge temizledi",
-    /// "Konuldu pecete cocuk"); her eşyanın son olayına bakılır. Hepsi sağlanınca bir kez "Dokunuldu kimlik tamam" yayınlanır.
-    /// </summary>
-    public class KosulBirlestir : Etkilesimli
-    {
-        public string[] kosullar;
-        readonly System.Collections.Generic.Dictionary<string, string> son = new();
-        readonly System.Collections.Generic.HashSet<string> olanlar = new();
-        bool bitti;
-        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; }
-
-        void Duy(Olay o)
-        {
-            if (bitti || o.esya == kimlik) return;
-            string anahtar = o.tur + " " + o.esya;
-            if (o.tur == OlayTuru.Alindi) { son.Remove(OlayTuru.Konuldu + " " + o.esya); return; }
-            son[anahtar] = o.yer;
-            olanlar.Add(o.tur + " " + o.esya + " " + o.yer); // anlık olaylar (temizledi, yuzTemiz) kalıcı sayılır
-            foreach (var k in kosullar)
-            {
-                var p = k.Split(' ');
-                if (p.Length < 3) continue;
-                bool konum = p[0] == nameof(OlayTuru.Konuldu);
-                if (konum ? !(son.TryGetValue(p[0] + " " + p[1], out var y) && y == p[2]) : !olanlar.Contains(k)) return;
-            }
-            bitti = true;
-            Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "tamam");
-        }
-    }
 }

@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -126,6 +126,7 @@ namespace Yaramaz.Editor
         public static string Dokun(string kimlik)
         {
             var e = Etkilesimli.Bul(kimlik); if (e == null) return "yok: " + kimlik;
+            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is ITestCozum tc) { tc.TestCoz(); EditorApplication.QueuePlayerLoopUpdate(); return "çözüldü " + kimlik; }
             if (e is IDokunulur d) { d.Dokun(); EditorApplication.QueuePlayerLoopUpdate(); return "dokunuldu " + kimlik; }
             foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is IDokunulur dd) { dd.Dokun(); EditorApplication.QueuePlayerLoopUpdate(); return "dokunuldu* " + kimlik; }
             return "dokunulamaz: " + kimlik;

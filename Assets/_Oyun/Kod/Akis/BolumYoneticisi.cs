@@ -534,7 +534,8 @@ namespace Yaramaz
         }
 
         /// Dokunmanın bıraktığı kalıcı durumlar (anlık tepkiler değil: "kilitli", "pilsiz", "ufuruldu" sayılmaz).
-        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu" || s == "doldu" || s == "yolKesti";
+        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu" || s == "doldu" || s == "yolKesti"
+            || s == "temizledi" || s == "bantlandi" || s == "kilitlendi" || s == "izlendi" || s == "hepsiTutuldu" || s == "kesildi" || s == "temizlendi"; // yeni plan mekanikleri (2026-12-15)
 
         void Hatirla(Olay o)
         {
@@ -1296,7 +1297,7 @@ namespace Yaramaz
                     if (!sonDurum.TryGetValue(alt, out var ds)) continue;
                     // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
                     if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
-                    if (ds == "acik" || ds == "calisti" || ds == "acildi") return true;
+                    if (ds == "acik" || ds == "calisti" || ds == "acildi" || ds == "izlendi" || ds == "temizledi") return true;
                 }
                 return false;
             }

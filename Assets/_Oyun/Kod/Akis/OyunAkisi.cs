@@ -142,9 +142,19 @@ namespace Yaramaz
         }
         static int YildizOku(int i) => Mathf.Clamp(PlayerPrefs.GetInt(YildizAnahtar(i), 0), 0, 3);
 
+        // Dünya 1 yeniden yazıldı (2026-12-15, yeni 40 seviyelik plan): eski ilerleme tek sefer silinir (oyun yayımlanmadı).
+        // ipucu ve tek seferlik ödül kayıtları silinmez.
+        const string KayitSurum = "kayit.surum"; const int GuncelKayitSurum = 2;
+
         void KayitYukle()
         {
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;
+            if (PlayerPrefs.GetInt(KayitSurum, 0) < GuncelKayitSurum)
+            {
+                for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(YildizAnahtar(i));
+                PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik);
+                PlayerPrefs.SetInt(KayitSurum, GuncelKayitSurum); PlayerPrefs.Save();
+            }
             bolumNo = Mathf.Clamp(PlayerPrefs.GetInt(KayitBolum, 0), 0, Mathf.Max(0, n - 1));
             // açılan en son seviye: eski kayıtta yoksa son oynanan seviyeden
             acik = Mathf.Clamp(Mathf.Max(PlayerPrefs.GetInt(KayitAcik, 0), bolumNo), 0, Mathf.Max(0, n - 1));
