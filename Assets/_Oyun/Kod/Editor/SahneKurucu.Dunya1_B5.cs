@@ -334,10 +334,9 @@ namespace Yaramaz.Editor
         };
 
         // ================================================================ Sv33: Çocuk odası — Yastık Adası
-        /// Güdü: "Yer lav oldu!" Çocuk yatağa çıkıp halıdaki küp adalarına atlayacak (küp kayar, popo üstü). F5 zararsız kıl:
-        /// iki doğru yol. (1) Yatağın yastığını yanındaki iniş yerine koy → yumuşak iniş, çocuk pof diye atlar (başarı).
-        /// (2) Üç küpü de topla (hasır sepete, kule tepesine ya da yükseğe) → ada kalmaz, esneyip yatar. Gizli: ayıcığı iniş yerine
-        /// koy (can simidi ayı). Yanlış: küpü iniş yerine ya da yatağa koymak (tam basacağı yer), yastığı çocuğa vermek (yastık savaşı).
+        /// Güdü: "Yer lav oldu!" Çocuk yatağa çıkıp halıdaki küp adalarına atlayacak (küp kayar, popo üstü). Seviye 33 (2026-12-14,
+        /// §3d): tek doğru yol: üç küpü de topla (hasır sepete, kule tepesine ya da yükseğe) → ada kalmaz, esneyip yatar. İniş yeri,
+        /// yastık yolu ve ayıcık gizlisi kalktı (ayıcık 35'in çözümü). Yanlış: küpü yatağa koymak (tramplen), yastığı çocuğa vermek.
         static void Sv33(BolumVerisi b)
         {
             var kup = B5Simge("b5Kup");
@@ -347,23 +346,22 @@ namespace Yaramaz.Editor
             b.gorevSimge = kup;
             b.bitisYazisi = new Metin("sv33.bitis", "Lav söndü, kahraman uyudu.");
             B5Cocuk(b);
+            b.tema = T2; // gece (T7): çocuk odası teması karartılmış
             var yatak = new Vector3(1.38f, 0, 0.88f);
             b.yerlesimler = new[]
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = yatak },
                 Minder("YatakYastigi", "yatakYastigi", yatak),
-                // yatağın sol yanında iniş yeri (görünmez; ipucunda sarı)
-                new Yerlesim { prefab = Prefab("Esya/B5_InisYeri"), konum = new Vector3(0.45f, 0f, 1.15f) },
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.4f) },
                 // lav gölündeki adalar: yataktan halıya doğru üç küp
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.35f, 0.1f, 0.7f), aci = 15 },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.1f, 0.1f, 0.42f), aci = 40, renk = new Color(0.30f, 0.62f, 0.56f, 1f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup3", konum = new Vector3(-0.55f, 0.1f, 0.15f), aci = 70, renk = new Color(0.90f, 0.72f, 0.32f, 1f) },
                 new Yerlesim { prefab = Prefab("Esya/B5_KupToplayici"), konum = Vector3.zero },
-                // arka duvar: kedi kulesi (alt katında ayıcık, gizli), hasır sepet köşede, gece lambası ve uyku çizelgesi
-                new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(-0.3f, 0, 1.7f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(-0.42f, 0.745f, 1.69f), aci = 200 },
-                new Yerlesim { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(-1.45f, 0, 1.6f), aci = 10 },
+                // kedi kulesi sol duvarda (pencere ve perdelerden uzak); hasır sepet halının önünde (kadrajın ortası); gece lambası ve
+                // uyku çizelgesi arka duvarda
+                new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(-1.7f, 0, 0.9f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(0.4f, 0, -0.6f), aci = -10 },
                 new Yerlesim { prefab = Prefab("Esya/Sv8GeceLambasi"), konum = new Vector3(0.55f, 0.3f, 1.985f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Sv8UykuCizelgesi"), konum = new Vector3(1.12f, 1.5f, 1.985f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
@@ -374,16 +372,10 @@ namespace Yaramaz.Editor
             var gecis = new List<Gecis>
             {
                 B5Dokun("kupler", "toplandi", Sonuc.SonrakiDurum, "uyku"),
-                B5Koy("yatakYastigi", "inisYeri", Sonuc.SonrakiDurum, "pof"),
-                B5Koy("ayi", "inisYeri", Sonuc.SonrakiDurum, "pof", gizli: true),
                 B5Koy("yatakYastigi", "cocuk", Sonuc.Kaza, kaza: "yastikSavasi", hemen: true),
             };
-            foreach (var k in new[] { "kup1", "kup2", "kup3" })
-            {
-                // mantıklı ama yanlış: küp tam basacağı yerde
-                gecis.Add(B5Koy(k, "inisYeri", Sonuc.Kaza, kaza: "kupInis"));
-                gecis.Add(B5Koy(k, "yatak", Sonuc.Kaza, kaza: "kupYatak"));
-            }
+            // mantıklı ama yanlış: küp yatakta, tam basacağı yerde (tramplen)
+            foreach (var k in new[] { "kup1", "kup2", "kup3" }) gecis.Add(B5Koy(k, "yatak", Sonuc.Kaza, kaza: "kupYatak"));
             b.durumlar = new[]
             {
                 new Durum
@@ -391,21 +383,15 @@ namespace Yaramaz.Editor
                     kimlik = "ada", niyetSimge = kup, niyetRenk = kupRenk, hedef = "yatakKenari", yaklasma = 0.6f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ada",
                     gecisler = gecis.ToArray(),
-                    ipucuAdimlari = new[] { new IpucuAdim("yatakYastigi", "inisYeri", new Metin("sv33.ipucu.yastik", "Yatağın yastığını yanındaki iniş yerine koy: lava yumuşak iniş!")) },
-                },
-                new Durum
-                {
-                    // yastık (ya da ayıcık) iniş yerinde: çocuk oraya pof diye atlar, kıkırdar
-                    planYazisi = new Metin("sv33.plan.pof", "Lav gölüne yastık adası: pof diye inecek!"),
-                    kimlik = "pof", niyetSimge = B5Simge("b5Yatak"), niyetRenk = kupRenk, hedef = "inisYeri", yaklasma = 0.3f, hizCarpani = 0.8f,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
+                    ipucuAdimlari = new[] { new IpucuAdim("kup1", "oyuncakSepeti", new Metin("sv33.ipucu.kupler", "Halıdaki üç küpü hasır sepete topla.")) },
                 },
                 B5Uyku("uyku", "yatakKenari", new Metin("sv33.plan.uyku", "Adalar toplandı, lav kurudu: esneyerek yatağa!")),
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "ada", yazi = new Metin("sv33.kaza.ada", "Yataktan küp adasına atladı: ada kaydı, popo üstü pat!"), nereye = "kup1", yaklasma = 0.3f },
-                new Kaza { kimlik = "kupInis", yazi = new Metin("sv33.kaza.kupInis", "Tam iniş yerinde küp: ayak küpe, küp kaçtı, çocuk halıda!"), nereye = "inisYeri", yaklasma = 0.35f },
+                // yatağın sol kenarına tırmanır (Basamak), küp adasına doğru uzanır: ada kayar
+                new Kaza { kimlik = "ada", yazi = new Metin("sv33.kaza.ada", "Yatağa tırmandı, küp adasına atladı: ada kaydı, popo üstü pat!"), nereye = "yatakKenari", yaklasma = 0.6f,
+                    tirmanYeri = new Vector3(1.0f, 0.5f, 0.7f) },
                 new Kaza { kimlik = "kupYatak", yazi = new Metin("sv33.kaza.kupYatak", "Yataktaki küp tramplen oldu: küp tavana, çocuk yorganın altına!"), nereye = "yatakKenari", yaklasma = 0.6f },
                 new Kaza { kimlik = "yastikSavasi", yazi = new Metin("sv33.kaza.yastikSavasi", "Yastığı kaptı: yastık savaşı! Oda kuş tüyü kar küresi oldu."), kirilan = "yatakYastigi", yaklasma = 0.4f },
             };
@@ -729,9 +715,9 @@ namespace Yaramaz.Editor
         }
 
         // ================================================================ Sv38R: Salon — Saat Dokuz (nefes)
-        /// Güdü: "Daha saat yedi!" Çocuk televizyonu kendisi açmaya gidiyor (sesi sonuna kadar). F11 tersi + pil: duvar saati
-        /// pilsiz, 7'de durmuş; televizyon çekmecesindeki pili saate tak, saate iki kez dokun → 9 (uyku çizelgesindeki ay) → çocuk
-        /// esner, kanepeye kıvrılır. Ters köşe tuzak (Sv02 alışkanlığı): pili kumandaya takıp çalıştırmak (çizgi film maratonu).
+        /// Güdü: "Daha saat yedi!" Çocuk televizyonu kendisi açmaya gidiyor (sesi sonuna kadar). Seviye 34 (2026-12-14, §3d): duvar
+        /// saati pilli, 7'de; saate iki kez dokun → 9 (uyku çizelgesindeki ay) → çocuk esner, kanepeye kıvrılır. Pil adımı kalktı.
+        /// Ters köşe tuzak (Sv02 alışkanlığı): pilli kumandaya dokunmak (çizgi film maratonu).
         /// Yanlış: kumandayı vermek. Gizli: akvaryumun ışığını söndür (balıklar bile uyudu, çocuk esner).
         static void Sv38(BolumVerisi b)
         {
@@ -743,26 +729,32 @@ namespace Yaramaz.Editor
             b.gorevSimge = saat;
             b.bitisYazisi = new Metin("sv38.bitis", "Saat dokuz oldu, uyku da tam vaktinde geldi.");
             B5Salon(b);
-            var kanepe = new Vector3(-0.7f, 0, 1.9f);
+            b.tema = T3; // gece (T7): salon B teması karartılmış
+            // Seviye 34 (Salon B · L, 2026-12-14, §3d): sağ ön çeyrek bölmeyle kapalı. Arka duvarın sağı pencere: televizyon, üstünde saat
+            // ve uyku çizelgesi sağ duvarda (kameranın baktığı köşe), akvaryum arka duvarda pencerenin solunda. Pil adımı kalktı
+            // (saat ve kumanda pilli başlar)
+            var kanepe = new Vector3(-1.92f, 0, 0.15f);
             b.yerlesimler = new[]
             {
-                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe },
-                Minder("KanepeMinderiSol", "yastik1", kanepe),
-                Minder("KanepeMinderiSag", "yastik2", kanepe),
-                // arka duvar: pilsiz duvar saati (7'de durmuş) ve uyku çizelgesi kanepenin üstünde; sağda televizyon (çekmecesinde pil)
-                new Yerlesim { prefab = Prefab("Esya/Sv8DuvarSaati"), konum = new Vector3(-0.25f, 1.72f, 2.47f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Sv8UykuCizelgesi"), konum = new Vector3(-1.15f, 1.58f, 2.485f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(1.15f, 0, 2.27f) },
-                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(1.25f, 0.13f, 2.24f), aci = 80 },
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.15f, 0, 2.15f) },
-                // sağ duvar: akvaryum (ışığı açık; gizli çözüm)
-                new Yerlesim { prefab = Prefab("Mobilya/Sv8Akvaryum"), konum = new Vector3(2.25f, 0, 1.0f), aci = 90 },
-                // ortada masa, üstünde kumanda (ters köşe tuzak)
-                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.1f, 0, -0.6f) },
-                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(0f, 0.725f, -0.55f), aci = 70 },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.9f, 0.09f, 0.4f), aci = 20 },
+                Bolme(new Vector3(1.1f, 0, -1.2f), new Vector3(2.5f, 0, -1.2f)),
+                Bolme(new Vector3(1.1f, 0, -1.2f), new Vector3(1.1f, 0, -2.5f)),
+                // sol duvar: kanepe (uyku yeri)
+                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe, aci = 270f },
+                Minder("KanepeMinderiSol", "yastik1", kanepe, 270f),
+                Minder("KanepeMinderiSag", "yastik2", kanepe, 270f),
+                // sağ duvar (kapı ile pencere köşesi arası): uyku çizelgesi, televizyon ve üstünde pilli duvar saati (7'de)
+                new Yerlesim { prefab = Prefab("Mobilya/Sv8UykuCizelgesi"), konum = new Vector3(2.485f, 1.45f, 0.5f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(2.27f, 0, 1.4f), aci = 90 },
+                new Yerlesim { prefab = Prefab("Esya/Sv8DuvarSaati"), konum = new Vector3(2.47f, 1.55f, 1.4f), aci = 90, durum = "pilli" },
+                // arka duvar, pencerenin solu: akvaryum (ışığı açık; gizli çözüm) ve lamba
+                new Yerlesim { prefab = Prefab("Mobilya/Sv8Akvaryum"), konum = new Vector3(-0.05f, 0, 2.26f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-0.95f, 0, 2.15f) },
+                // kanepenin önünde masa, üstünde pilli kumanda (ters köşe tuzak)
+                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(-0.9f, 0, -0.25f) },
+                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(-0.95f, 0.725f, -0.2f), aci = 70, durum = "pilli" },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.3f, 0.09f, 0.9f), aci = 20 },
             };
-            b.cocukYeri = new Vector3(-1.3f, 0, -0.9f); b.cocukAci = 50f;
+            b.cocukYeri = new Vector3(0.3f, 0, -0.6f); b.cocukAci = 45f;
             b.ilkDurum = "tv";
             b.durumlar = new[]
             {
@@ -778,11 +770,7 @@ namespace Yaramaz.Editor
                         B5Dokun("kumanda", "calisti", Sonuc.Kaza, kaza: "tv", hemen: true),
                         B5Koy("kumanda", "cocuk", Sonuc.Kaza, kaza: "kumandaVer", hemen: true),
                     },
-                    ipucuAdimlari = new[]
-                    {
-                        new IpucuAdim("pil", "saatPil", new Metin("sv38.ipucu.pil", "Televizyon çekmecesindeki pili duvar saatine tak.")),
-                        new IpucuAdim("saat", null, new Metin("sv38.ipucu.saat", "Saate dokunarak ilerlet: uyku çizelgesindeki saate getir.")),
-                    },
+                    ipucuAdimlari = new[] { new IpucuAdim("saat", null, new Metin("sv38.ipucu.saat2", "Duvar saatine dokunarak ilerlet: uyku çizelgesindeki saate getir.")) },
                 },
                 B5Uyku("uyku", "kanepe", new Metin("sv38.plan.uyku", "Saat dokuz olmuş! Esneyerek kanepeye kıvrıldı."), 0.5f),
             };

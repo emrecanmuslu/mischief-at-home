@@ -44,14 +44,6 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 5291993555235305404, guid: 0214004590c83f44ca462837881d4b92, type: 3}
-    kimlik: 
-    konum: {x: 0.45, y: 0, z: 1.15}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
     kimlik: 
     konum: {x: -0.3, y: 0.002, z: 0.4}
@@ -94,24 +86,16 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5438973329936745075, guid: fa214a42bdb8f1d4b8d18d59a765c56f, type: 3}
     kimlik: 
-    konum: {x: -0.3, y: 0, z: 1.7}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 1100351593150454210, guid: 11af9da68eb333e4f93c670beac98f81, type: 3}
-    kimlik: 
-    konum: {x: -0.42, y: 0.745, z: 1.69}
-    aci: 200
+    konum: {x: -1.7, y: 0, z: 0.9}
+    aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2321359620126618581, guid: ffdf56488ffd1424cbb440b8184db420, type: 3}
     kimlik: 
-    konum: {x: -1.45, y: 0, z: 1.6}
-    aci: 10
+    konum: {x: 0.4, y: 0, z: -0.6}
+    aci: -10
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -145,13 +129,13 @@ MonoBehaviour:
   cocukElinde: {fileID: 0}
   gece: 1
   tema:
-    kullan: 0
-    duvarA: {r: 0, g: 0, b: 0, a: 0}
-    duvarB: {r: 0, g: 0, b: 0, a: 0}
-    zemin: {r: 0, g: 0, b: 0, a: 0}
-    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kullan: 1
+    duvarA: {r: 0.74, g: 0.8, b: 0.68, a: 1}
+    duvarB: {r: 0.62, g: 0.68, b: 0.52, a: 1}
+    zemin: {r: 0.84, g: 0.7, b: 0.5, a: 1}
+    supurgelik: {r: 0.5265, g: 0.493, b: 0.37699997, a: 1}
     kapi: {r: 0, g: 0, b: 0, a: 0}
-    hali: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.85, g: 0.66, b: 0.3, a: 1}
     fayans: {r: 0, g: 0, b: 0, a: 0}
   odaDurumu: 
   anneSure: 0
@@ -192,36 +176,6 @@ MonoBehaviour:
       bedel: 0
     - olay: 0
       esya: yatakYastigi
-      yer: inisYeri
-      sonuc: 0
-      sonraki: pof
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: ayi
-      yer: inisYeri
-      sonuc: 0
-      sonraki: pof
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: yatakYastigi
       yer: cocuk
       sonuc: 2
       sonraki: 
@@ -237,21 +191,6 @@ MonoBehaviour:
       bedel: 0
     - olay: 0
       esya: kup1
-      yer: inisYeri
-      sonuc: 2
-      sonraki: 
-      kaza: kupInis
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kup1
       yer: yatak
       sonuc: 2
       sonraki: 
@@ -267,40 +206,10 @@ MonoBehaviour:
       bedel: 0
     - olay: 0
       esya: kup2
-      yer: inisYeri
-      sonuc: 2
-      sonraki: 
-      kaza: kupInis
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kup2
       yer: yatak
       sonuc: 2
       sonraki: 
       kaza: kupYatak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kup3
-      yer: inisYeri
-      sonuc: 2
-      sonraki: 
-      kaza: kupInis
       gizli: 0
       hemen: 0
       karartir: 0
@@ -328,12 +237,11 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: yatakYastigi
-      yer: inisYeri
+    - esya: kup1
+      yer: oyuncakSepeti
       yazi:
-        anahtar: sv33.ipucu.yastik
-        turkce: "Yata\u011F\u0131n yast\u0131\u011F\u0131n\u0131 yan\u0131ndaki ini\u015F
-          yerine koy: lava yumu\u015Fak ini\u015F!"
+        anahtar: sv33.ipucu.kupler
+        turkce: "Hal\u0131daki \xFC\xE7 k\xFCp\xFC has\u0131r sepete topla."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -353,45 +261,7 @@ MonoBehaviour:
     saklanma: []
     bulunca: 
     buluncaYuksek: 
-  - kimlik: pof
-    niyetSimge: {fileID: 21300000, guid: 9c66b1f6ded767c4e854723b3d3e18fb, type: 3}
-    niyetRenk: {r: 0.85, g: 0.45, b: 0.32, a: 1}
-    hedef: inisYeri
-    yaklasma: 0.3
-    kosar: 0
-    hizCarpani: 0.8
-    varinca: 1
-    agirCekim: 0
-    agirCekimMesafe: 1.4
-    hayvan: 
-    hayvanHedef: 
-    hayvanKovalar: 0
-    sanilan: {fileID: 0}
-    sure: 0
-    sureDolunca: 
-    gecisler: []
-    ipucuEsya: 
-    ipucuYer: 
-    ipucuAdimlari: []
-    ipucuYazisi:
-      anahtar: 
-      turkce: 
-    planYazisi:
-      anahtar: sv33.plan.pof
-      turkce: "Lav g\xF6l\xFCne yast\u0131k adas\u0131: pof diye inecek!"
-    istek: []
-    varincaAl: 
-    bedel: 0
-    bitis:
-      anahtar: 
-      turkce: 
-    varincaTetik: 
-    varisHareketi: 
-    arama: []
-    aranan: 
-    saklanma: []
-    bulunca: 
-    buluncaYuksek: 
+    anneKaza: 
   - kimlik: uyku
     niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
     niyetRenk: {r: 0.42, g: 0.48, b: 0.72, a: 1}
@@ -431,35 +301,23 @@ MonoBehaviour:
     saklanma: []
     bulunca: 
     buluncaYuksek: 
+    anneKaza: 
   kazalar:
   - kimlik: ada
     yazi:
       anahtar: sv33.kaza.ada
-      turkce: "Yataktan k\xFCp adas\u0131na atlad\u0131: ada kayd\u0131, popo \xFCst\xFC
-        pat!"
+      turkce: "Yata\u011Fa t\u0131rmand\u0131, k\xFCp adas\u0131na atlad\u0131: ada
+        kayd\u0131, popo \xFCst\xFC pat!"
     kirilan: 
-    nereye: kup1
-    yaklasma: 0.3
+    nereye: yatakKenari
+    yaklasma: 0.6
     efekt: 0
     tasi: 
     alip: 
     once: 
     basina: 0
     tetik: 
-  - kimlik: kupInis
-    yazi:
-      anahtar: sv33.kaza.kupInis
-      turkce: "Tam ini\u015F yerinde k\xFCp: ayak k\xFCpe, k\xFCp ka\xE7t\u0131,
-        \xE7ocuk hal\u0131da!"
-    kirilan: 
-    nereye: inisYeri
-    yaklasma: 0.35
-    efekt: 0
-    tasi: 
-    alip: 
-    once: 
-    basina: 0
-    tetik: 
+    tirmanYeri: {x: 1, y: 0.5, z: 0.7}
   - kimlik: kupYatak
     yazi:
       anahtar: sv33.kaza.kupYatak
@@ -474,6 +332,7 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
   - kimlik: yastikSavasi
     yazi:
       anahtar: sv33.kaza.yastikSavasi
@@ -488,4 +347,5 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0

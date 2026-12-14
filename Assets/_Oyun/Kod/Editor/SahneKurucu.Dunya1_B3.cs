@@ -515,6 +515,7 @@ namespace Yaramaz.Editor
             b.gorevSimge = sulama;
             b.bitisYazisi = new Metin("sv20.bitis", "Çiçek suyunu içti, ayakkabılar kupkuru!");
             B3Koridor(b);
+            b.tema = T4; // Seviye 31 (Koridor A, 2026-12-14): hol/koridor teması
             b.cocukElinde = Prefab("Esya/B3_SulamaKabi");
             b.yerlesimler = new[]
             {
