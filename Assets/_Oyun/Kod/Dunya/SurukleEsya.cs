@@ -354,9 +354,8 @@ namespace Yaramaz
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
             if (dokunus) BalonYuvasi(null);
-            // kısa dokunuş (2026-12-14): önce yakından bakılır; açılmazsa (bakıldı, oyun yok) eskisi gibi hoplar
-            if (dokunus && Dokunma.YakindanIstegi != null && Dokunma.YakindanIstegi(this)) { Serbest(); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; return; }
-            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
+            // dokunuşu artık Dokunma ayırır (tutuş yalnız gerçek sürüklemede başlar); buraya düşen çok kısa tutuş yerinde bırakılır
+            if (dokunus) { Serbest(); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; return; }
             bekleyenKapak = null;
             // kabul eden yuvanın yakınında bırakıldı: yuvaya yumuşakça kayıp oturur (takma yerinde "Takıldı!")
             var yk = cocukUstunde || parmakHizi.magnitude >= 3f ? null : AdayBul(hedefTaban); // fırlatılan eşya yuvaya çekilmez
@@ -408,7 +407,23 @@ namespace Yaramaz
                 return;
             }
             Serbest();
-            rb.linearVelocity = Vector3.ClampMagnitude(parmakHizi, enCokFirlatma);
+            // bırakma (2026-12-14 telefon testi): yavaş bırakılan eşya yumuşakça iner, kalkışın/parmağın hızı aktarılmaz;
+            // yalnız bilerek hızlı savrulan eşya kısıtlı bir hızla fırlar (yukarı payı küçük)
+            var v = parmakHizi;
+            if (v.magnitude < FirlatmaEsigi) v = Vector3.zero;
+            else { v.y = Mathf.Min(v.y, 1f); v = Vector3.ClampMagnitude(v * 0.6f, Mathf.Min(enCokFirlatma, 4f)); }
+            rb.linearVelocity = v; rb.angularVelocity = Vector3.zero;
+        }
+
+        const float FirlatmaEsigi = 3f;
+
+        /// Kısa dokunuşta yakından bakış açılmadıysa: eşya yerinden kalkmaz, yalnız hafifçe kıpırdar (tık, küçük nabız).
+        public void Kipirda()
+        {
+            if (kirik || tutuluyor) return;
+            Tween.PunchScale(transform, basOlcek * 0.1f, 0.22f, 6);
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.4f, 1.2f, 6f);
+            Titresim.Cal(Titresim.Tur.Secim);
         }
 
         void Serbest()

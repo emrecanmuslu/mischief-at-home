@@ -46,6 +46,9 @@ namespace Yaramaz
         public const float KisaDokunus = 0.3f;
         float basZaman; ISuruklenir suruklenenVardi;
 
+        // basılan ama henüz sürüklenmeyen eşya (2026-12-14 telefon testi: basınca kalkış başlıyor, kısa dokunuşta eşya fırlıyor,
+        // yakından bakış açılmıyordu). Basışta eşyaya HİÇ dokunulmaz; parmak DokunusPayi'ndan fazla kayınca tutuş başlar.
+        ISuruklenir bekleyen;
         ISuruklenir suruklenen; IDokunulur dokunulacak; bool cevriliyor, kistirma; Vector2 sonYer, basYer; float kistirmaUzaklik;
         int ikinciParmak = -1; Vector2 ikinciSon; float kenarSure; // eşya tutarken kamerayı çeviren ikinci parmak
         const float DokunusPayi = 24f; // piksel: bundan az kayan basış dokunuş sayılır
@@ -53,12 +56,12 @@ namespace Yaramaz
         void Update()
         {
             var p = Pointer.current; if (p == null) return;
-            if (YakinBakis.Acik) { dokunulacak = null; cevriliyor = false; return; } // yakın bakış açık: dünyaya dokunuş geçmez
+            if (YakinBakis.Acik) { dokunulacak = null; bekleyen = null; cevriliyor = false; return; } // yakın bakış açık: dünyaya dokunuş geçmez
             if (Yakinlastirma()) return;
             Vector2 yer = p.position.ReadValue();
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
-                ISuruklenir s = null; dokunulacak = null;
+                ISuruklenir s = null; dokunulacak = null; bekleyen = null;
                 if (Physics.Raycast(dunyaKamera.ScreenPointToRay(yer), out var h, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide))
                 {
                     s = h.collider.GetComponentInParent<ISuruklenir>();
@@ -71,14 +74,19 @@ namespace Yaramaz
                 {
                     // aynı eşya dokunulabiliyorsa (kumanda: tutup taşınır, kısa dokunuşta kullanılır) dokunuş da beklenir
                     bool ayni = dokunulacak is Component dk && s is Component sk && dk.gameObject == sk.gameObject;
-                    suruklenen = s; if (!ayni) dokunulacak = null; s.Basla(yer);
-                    if (evKamerasi != null) evKamerasi.esyaTutuluyor = true;
+                    bekleyen = s; if (!ayni) dokunulacak = null;
                 }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
                 sonYer = basYer = yer; basZaman = Time.unscaledTime;
             }
             if (p.press.isPressed)
             {
+                if (bekleyen != null && (yer - basYer).magnitude >= DokunusPayi)
+                {
+                    // gerçek sürükleme başladı: eşya basılan noktadan tutulur, sonra parmağı izler
+                    suruklenen = bekleyen; bekleyen = null; suruklenen.Basla(basYer);
+                    if (evKamerasi != null) evKamerasi.esyaTutuluyor = true;
+                }
                 if (suruklenen != null)
                 {
                     if (evKamerasi != null) evKamerasi.KenarIt(ikinciParmak >= 0 ? Vector2.zero : KenarYonu(yer));
@@ -90,6 +98,20 @@ namespace Yaramaz
             if (p.press.wasReleasedThisFrame)
             {
                 suruklenenVardi = suruklenen;
+                if (bekleyen != null)
+                {
+                    // dokunuş: eşya yerinden oynamaz. Önce yakından bakılır; açılmazsa dokunulabilir eşya (kumanda, araba) çalışır,
+                    // öbürü yalnız hafifçe kıpırdar (yerinden kalkmaz)
+                    var b = bekleyen as Component; bekleyen = null;
+                    bool kisa = Time.unscaledTime - basZaman < KisaDokunus;
+                    bool acildi = !Kilitli && !YakinBakis.Acik && (dokunulacak == null || kisa) && YakindanIstegi != null && YakindanIstegi(b);
+                    if (!acildi && !Kilitli && !YakinBakis.Acik)
+                    {
+                        if (dokunulacak != null) dokunulacak.Dokun();
+                        else if (b is SurukleEsya se) se.Kipirda();
+                    }
+                    dokunulacak = null;
+                }
                 if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); IkinciBirak(); OkGoster(Vector2.zero); kenarSure = 0f; if (evKamerasi != null) evKamerasi.esyaTutuluyor = false; }
                 if (cevriliyor) { cevriliyor = false; evKamerasi.Birak(); }
                 if (dokunulacak != null && !Kilitli && !YakinBakis.Acik && (yer - basYer).magnitude < DokunusPayi)
@@ -108,7 +130,7 @@ namespace Yaramaz
         {
             if (evKamerasi == null || !evKamerasi.kontrol || Kilitli) { kistirma = false; return false; }
             var fare = Mouse.current;
-            if (fare != null && suruklenen == null)
+            if (fare != null && suruklenen == null && bekleyen == null)
             {
                 float t = fare.scroll.ReadValue().y;
                 if (Mathf.Abs(t) > 0.01f && !ArayuzUstunde()) evKamerasi.Yakinlas(t > 0 ? 1.1f : 1f / 1.1f);
@@ -125,7 +147,7 @@ namespace Yaramaz
             if (n >= 2 && suruklenen == null)
             {
                 float u = (a - b).magnitude;
-                if (!kistirma) { kistirma = true; cevriliyor = false; dokunulacak = null; evKamerasi.Birak(); }
+                if (!kistirma) { kistirma = true; cevriliyor = false; dokunulacak = null; bekleyen = null; evKamerasi.Birak(); }
                 else if (kistirmaUzaklik > 1f) evKamerasi.Yakinlas(u / kistirmaUzaklik);
                 kistirmaUzaklik = u;
                 return true;
