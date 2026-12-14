@@ -56,7 +56,7 @@ namespace Yaramaz.Editor
             Kutu(on, "KilitPlaka", new Vector3(0.05f, 0.06f, 0.006f), 0.4f, Kutu3B.Malzeme.Plastik, Pirinc, yer + new Vector3(0, 0, -0.003f), false);
             Kutu(on, "KilitDelik", new Vector3(0.008f, 0.022f, 0.004f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.12f, 0.10f, 0.08f), yer + new Vector3(0, -0.004f, -0.007f), false);
             var dy = Ekle<Yuva>(on, "AnahtarDeligi", yer + new Vector3(0, 0, -0.01f));
-            dy.kimlik = delikKimlik; dy.duvar = true; dy.kalici = true; dy.yaricap = 0.16f; dy.kabul = new[] { "anahtar" };
+            dy.kimlik = delikKimlik; dy.duvar = true; dy.kalici = true; dy.yaricap = 0.16f; dy.kabul = new[] { "anahtar" }; dy.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(dy.transform, false); isaret.localPosition = new Vector3(0, 0, -0.01f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = new Color(1f, 0.84f, 0.42f);
             isaret.localScale = Vector3.one * 0.3f; dy.isaret = isaret;

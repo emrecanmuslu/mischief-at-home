@@ -342,7 +342,7 @@ namespace Yaramaz.Editor
             // kolun yuvası milin üstünde; yuva aşağı bakar (kol takılınca sapı mile girer, kanadı yatay), kilit çeyrek tur döndürür
             var dy = Ekle<Yuva>(m, "KolYeri", new Vector3(0, 0.155f, -0.12f));
             dy.transform.localEulerAngles = new Vector3(90f, 0, 0);
-            dy.kimlik = "muslukYeri"; dy.duvar = true; dy.kalici = true; dy.yaricap = 0.22f; dy.kabul = new[] { "muslukKolu" };
+            dy.kimlik = "muslukYeri"; dy.duvar = true; dy.kalici = true; dy.yaricap = 0.22f; dy.kabul = new[] { "muslukKolu" }; dy.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(m, false); isaret.localPosition = new Vector3(0, 0.11f, -0.16f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = new Color(1f, 0.84f, 0.42f);
             isaret.localScale = Vector3.one * 0.4f; dy.isaret = isaret;

@@ -70,6 +70,15 @@ namespace Yaramaz
         {
             if (hazir) return;
             hazir = true;
+            // yaş/kitle dengesi (2026-12-14, kullanıcı kararı: önerilerle ilerle, gelir düşmesin): oyun çocuklara yönelik DEĞİL
+            // (hedef kitle 13+) → kişiselleştirilmiş reklam ve tüm teklifçiler açık (yüksek eCPM). Yetişkin (MA) reklamlar kapalı:
+            // bebek temalı oyunda müstehcen reklam mağaza incelemesinde sorun çıkarır; T ve altı reklam havuzunun neredeyse tamamı.
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
+            {
+                TagForChildDirectedTreatment = TagForChildDirectedTreatment.False,
+                TagForUnderAgeOfConsent = TagForUnderAgeOfConsent.False,
+                MaxAdContentRating = MaxAdContentRating.T,
+            });
             MobileAds.Initialize(_ => Ana(() => { OdulluYukle(); GecisYukle(); }));
         }
 

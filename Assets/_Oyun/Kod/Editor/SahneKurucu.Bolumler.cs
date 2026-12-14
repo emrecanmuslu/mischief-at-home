@@ -55,7 +55,7 @@ namespace Yaramaz.Editor
             Kutu(p, "Delik1", new Vector3(0.011f, 0.011f, 0.004f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.15f, 0.13f, 0.12f), new Vector3(-0.0095f, 0, -0.0125f), false);
             Kutu(p, "Delik2", new Vector3(0.011f, 0.011f, 0.004f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.15f, 0.13f, 0.12f), new Vector3(0.0095f, 0, -0.0125f), false);
             var y = p.gameObject.AddComponent<Yuva>(); y.kimlik = "priz"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f;
-            y.kabul = new[] { "kapak1", "kapak2" };
+            y.kabul = new[] { "kapak1", "kapak2" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             // ipucu işareti: prizin önünde sarı halka
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(p, false); isaret.localPosition = new Vector3(0, 0, -0.02f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = new Color(1f, 0.84f, 0.42f);
@@ -178,7 +178,7 @@ namespace Yaramaz.Editor
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "kumanda"; s.yaricap = 0.06f; s.boy = 0.03f; s.izBoyu = 0.2f; s.kaldirma = 0.05f; s.parcaRengi = govde;
             // pil kapağı (arka uçta, açık): pil buraya bırakılınca içine girer; pilsiz kumanda çalışmaz (birleştirme, 2026-12-13)
             Kutu(k, "PilKapagi", new Vector3(0.036f, 0.004f, 0.05f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.12f, 0.12f, 0.14f), new Vector3(0, 0.0225f, 0.05f), false);
-            var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.025f, 0.05f)); py.kimlik = "kumandaPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" };
+            var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.025f, 0.05f)); py.kimlik = "kumandaPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" }; py.verBalonu = true;
             k.gameObject.AddComponent<Kumanda>().pilYuva = py;
             Buyut(k, 1.25f, 0.15f); // 21 cm (büyük tuşlu kumanda)
             Kaydet(k, "Esya/Kumanda");

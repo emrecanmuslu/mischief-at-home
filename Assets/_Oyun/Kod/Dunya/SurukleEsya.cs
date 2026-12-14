@@ -127,7 +127,7 @@ namespace Yaramaz
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
             Katman(true);
             hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
-            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; yakalanan = null; bekleyenKapak = null;
+            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; yakalanan = null; bekleyenKapak = null; balonYuva = null;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
             else Olaylar.Yayinla(OlayTuru.Alindi, kimlik); // yuvasız yerden (koltuk, raf üstü): bölüm hafızası ve bekleyen kaza düzeltmesi için
             if (iz != null) iz.gameObject.SetActive(true);
@@ -178,23 +178,34 @@ namespace Yaramaz
         // Artık eşyayı kabul eden nokta yuva, ekranda parmak ucu kadar (~1,1 cm) yakınsa eşya onun üstüne kayar, zıplar, tıklar;
         // bırakınca takılır. Arada bir şey varsa (kapalı dolap kapağı) yakalamaz.
         Yuva yakalanan;
+        // Takma yeri balonu (2026-12-14, kullanıcı isteği): pil yeri gibi "verBalonu" yuvalarının üstüne HER eşya gelince
+        // çocuğa verir gibi "Tak!" balonu çıkar; doğru eşya (pil) yakalanıp takılır ("Takıldı!"), yanlışında çarpı + eşya seker.
+        // Yakalama alanı da 1,6 kat geniş: telefonda pili kumandaya götürmek kolay.
+        Yuva balonYuva;
+        const float BalonAlanKare = 1.6f * 1.6f;
         void Yakala(Vector2 ekran, bool engel, ref Vector3 p)
         {
-            Yuva en = null;
+            Yuva en = null, balon = null;
             if (!engel && kamera != null)
             {
                 float R = (Screen.dpi > 1f ? Screen.dpi * 1.1f / 2.54f : Screen.height * 0.04f) * (yakalanan != null ? 1.5f : 1f);
-                float enUz = R * R;
+                float enUz = R * R, balonUz = R * R;
                 foreach (var y in Yuva.Hepsi)
                 {
-                    if (y == null || y.serbest || !y.isActiveAndEnabled || !y.Kabul(kimlik) || (y.dolu != null && y.dolu != this)) continue;
+                    if (y == null || y.serbest || !y.isActiveAndEnabled || (y.dolu != null && y.dolu != this)) continue;
+                    bool kabul = y.Kabul(kimlik);
+                    if (!kabul && !y.verBalonu) continue;
                     if (y.transform.IsChildOf(transform)) continue;
                     var e = kamera.WorldToScreenPoint(y.transform.position); if (e.z <= 0f) continue;
-                    float d = ((Vector2)e - ekran).sqrMagnitude; if (d >= enUz) continue;
+                    float d = ((Vector2)e - ekran).sqrMagnitude;
+                    if (y.verBalonu) d /= BalonAlanKare;
+                    if (d >= (kabul ? enUz : balonUz)) continue;
                     if (!Gorunur(y)) continue;
-                    enUz = d; en = y;
+                    if (y.verBalonu) { balonUz = d; balon = y; }
+                    if (kabul) { enUz = d; en = y; }
                 }
             }
+            BalonYuvasi(balon, balon != null && balon == en);
             if (en != yakalanan)
             {
                 yakalanan = en;
@@ -208,6 +219,16 @@ namespace Yaramaz
             if (yakalanan == null) return;
             var yp = yakalanan.transform.position;
             p = yakalanan.duvar ? yp - Vector3.up * boy * 0.5f : yp;
+        }
+
+        void BalonYuvasi(Yuva b, bool dogru)
+        {
+            if (b == balonYuva) return;
+            balonYuva = b;
+            if (VerRozeti.Ornek == null) return;
+            if (b == null) { VerRozeti.Ornek.Gizle(); return; }
+            VerRozeti.Ornek.Goster(b.transform, Dil.T("ver.tak", "Tak!"), 0.12f);
+            if (!dogru) { Tween.PunchScale(transform, basOlcek * 0.1f, 0.2f, 6, useUnscaledTime: true); Ses.Cal3B(Ses.Tur.Tik, b.transform.position, 0.4f, 0.9f, 6f); }
         }
 
         bool Gorunur(Yuva y)
@@ -318,8 +339,28 @@ namespace Yaramaz
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
+            if (dokunus) BalonYuvasi(null, false);
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
             bekleyenKapak = null;
+            if (balonYuva != null && !cocukUstunde)
+            {
+                var b = balonYuva; balonYuva = null;
+                if (yakalanan == b) { if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi(Dil.T("ver.takildi", "Takıldı!")); Titresim.Cal(Titresim.Tur.Basari); }
+                else
+                {
+                    // yanlış eşya: çarpı, kumandanın yanına seker (kırılmaz)
+                    if (VerRozeti.Ornek != null) VerRozeti.Ornek.Reddetti();
+                    yakalanan = null; Serbest();
+                    var uzak = rb.position - b.transform.position; uzak.y = 0;
+                    uzak = uzak.sqrMagnitude > 0.0001f ? uzak.normalized : -kamera.transform.forward;
+                    korumaSure = 1.6f;
+                    rb.linearVelocity = uzak * 1.4f + Vector3.up * 2.0f;
+                    rb.angularVelocity = Random.onUnitSphere * 5f;
+                    Ses.Cal3B(Ses.Tur.Firlat, transform.position, 0.6f, 1.2f);
+                    Titresim.Cal(Titresim.Tur.Hata);
+                    return;
+                }
+            }
             if (yakalanan != null && !cocukUstunde)
             {
                 var yk = yakalanan; yakalanan = null; KollariIndir();

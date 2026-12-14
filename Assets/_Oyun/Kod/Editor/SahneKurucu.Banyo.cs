@@ -311,7 +311,7 @@ namespace Yaramaz.Editor
             var tc = new GameObject("TakiliCubuk").transform; tc.SetParent(k, false); tc.localPosition = new Vector3(0, 0.136f, 0);
             Kutu(tc, "Sap", new Vector3(0.007f, 0.09f, 0.007f), 0.4f, Kutu3B.Malzeme.Plastik, BnyTuruncu, new Vector3(0, 0.045f, 0), false);
             BnyHalka(tc, new Vector3(0, 0.112f, 0), 0.022f, true);
-            var y = Ekle<Yuva>(k, "Agiz", new Vector3(0, 0.136f, 0)); y.kimlik = "siseAgzi"; y.yaricap = 0.12f; y.kalici = true; y.kabul = new[] { "cubuk" };
+            var y = Ekle<Yuva>(k, "Agiz", new Vector3(0, 0.136f, 0)); y.kimlik = "siseAgzi"; y.yaricap = 0.12f; y.kalici = true; y.kabul = new[] { "cubuk" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(y.transform, false); isaret.localPosition = new Vector3(0, 0.004f, 0); isaret.localEulerAngles = new Vector3(90, 0, 0);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = BnySari; isaret.localScale = Vector3.one * 0.18f; y.isaret = isaret;
             var tut = new GameObject("Tutamak").transform; tut.SetParent(k, false); tut.localPosition = new Vector3(0, 0.06f, 0);

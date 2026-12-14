@@ -184,7 +184,7 @@ namespace Yaramaz.Editor
             Carpisma(k, "Izgara", "Cam", "FirinKol", "Dugme");
             // düğmelerin önü: düğme kapağı buraya takılır (priz kapağı gibi duvar yuvası)
             var y = Ekle<Yuva>(k, "DugmeYeri", new Vector3(0, 0.82f, -0.335f));
-            y.kimlik = "ocakDugmesi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "dugmeKapagi" };
+            y.kimlik = "ocakDugmesi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "dugmeKapagi" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(y.transform, false); isaret.localPosition = new Vector3(0, 0, -0.03f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = MtfSari;
             isaret.localScale = Vector3.one * 0.6f; y.isaret = isaret;

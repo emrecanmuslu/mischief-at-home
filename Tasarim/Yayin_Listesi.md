@@ -24,7 +24,13 @@
 - **Android imza anahtarı (keystore):** kullanıcı oluşturur, parolası depoya girmez; Play App Signing.
 - **Play hesabı:** kişisel yeni hesapsa üretimden önce 12 test kullanıcısıyla 14 gün kapalı test.
 - **iOS (Mac'siz):** `Yaramaz/Derle/iOS Xcode projesi` Windows'ta Xcode projesini üretir (Info.plist'e `ITSAppUsesNonExemptEncryption=false` eklenir) → zip, GitHub Release (`ios-xcode-N`) → `emrecanmuslu/mischief-at-home` deposunda **iOS TestFlight** iş akışı (macOS, bulutta imza, ASC API anahtarı gizli ayarlarda) TestFlight'a yükler. Satın alma ürünü ilk uygulama sürümüyle birlikte incelemeye gönderilmeli; inceleme ekran görüntüsü şimdilik ana ekran (satın alma ekranıyla değiştirilecek).
-- **Yaş/hedef kitle:** 13+ (GDD); mağaza metni çocuklara seslenmesin.
+- **Yaş/hedef kitle (2026-12-14 araştırma + kullanıcı kararı "önerilerle ilerle, reklam geliri düşmesin"):** iki ayrı ayar var.
+  - **İçerik derecesi:** anket dürüstçe doldurulur (muhtemelen App Store 4+/9+, Google Play IARC "Everyone"). Yapay 13+ yapılmaz: kitleyi daraltır, geliri korumaz.
+  - **Hedef kitle (gelir bunu belirler):** Google Play Console "Target audience" = **13–15, 16–17, 18+** (13 altı seçilmez); App Store'da **Kids kategorisi seçilmez**. Böylece kişiselleştirilmiş reklam ve tüm teklifçiler açık kalır.
+  - **Oyunda:** AdMob `TagForChildDirectedTreatment=False`, `TagForUnderAgeOfConsent=False`, `MaxAdContentRating=T` (yalnız yetişkin reklamlar kapalı; `Reklam.cs`).
+  - **Mağaza sayfası:** mizah ebeveynlere/yetişkinlere seslenir ("ev kaosu", "ebeveyn hayatı"); "çocuklar için" gibi sözler ve oyuncak görünümlü ikon yok (Apple 5.1.4 / 2.3.8, Google Families kuralları).
+  - **Google itiraz ederse (çocuklara hitap ediyor derse):** "karma kitle" + tarafsız yaş ekranı (doğum yılı); 13 altına kişiselleştirilmemiş reklam (sertifikalı SDK), öbürlerine tam reklam. Gelir büyük ölçüde korunur.
+  - **Gizlilik politikası:** COPPA/GDPR ve "çocuklara yönelik değildir" cümlesi açıkça yazılır.
 
 ## Sırada (Claude)
 - Hedef API (Android 35/36) kurulu SDK'ya göre sabitlenmeli.

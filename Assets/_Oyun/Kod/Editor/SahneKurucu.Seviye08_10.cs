@@ -273,7 +273,7 @@ namespace Yaramaz.Editor
             Kutu(k, "PilYuvasi", new Vector3(0.032f, 0.004f, 0.05f), 0.3f, Kutu3B.Malzeme.Duz, Sv8Koyu, new Vector3(0, 0.046f, -0.05f));
             KucukEsya(k, "fener", new Vector3(0, 0.033f, 0.02f), new Vector3(0.066f, 0.066f, 0.2f), 0.12f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), Sv8Kirmizi);
             var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.05f, -0.05f));
-            py.kimlik = "fenerPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" };
+            py.kimlik = "fenerPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" }; py.verBalonu = true;
             py.isaret = Kutu(py.transform, "Isaret", new Vector3(0.05f, 0.004f, 0.07f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8IsaretRengi, new Vector3(0, 0.003f, 0)).transform;
             var tv = cam.gameObject.AddComponent<Televizyon>(); tv.kimlik = "fenerIsigi"; tv.ekran = cam; tv.kapaliRenk = new Color(0.82f, 0.84f, 0.80f);
             var ku = k.gameObject.AddComponent<Kumanda>(); ku.pilYuva = py; ku.televizyon = "fenerIsigi";
@@ -307,7 +307,7 @@ namespace Yaramaz.Editor
             Kutu(k, "PilKutusu", new Vector3(0.09f, 0.035f, 0.03f), 0.3f, Kutu3B.Malzeme.Plastik, Sv8Koyu * 1.4f, new Vector3(0, -0.172f, -0.005f));
             Kutu(k, "PilKapagi", new Vector3(0.09f, 0.03f, 0.004f), 0.3f, Kutu3B.Malzeme.Plastik, Sv8Koyu * 1.4f, new Vector3(0, -0.2f, -0.03f)).transform.localEulerAngles = new Vector3(-60f, 0, 0);
             var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, -0.172f, -0.03f));
-            py.kimlik = "saatPil"; py.duvar = true; py.kalici = true; py.yaricap = 0.18f; py.kabul = new[] { "pil" };
+            py.kimlik = "saatPil"; py.duvar = true; py.kalici = true; py.yaricap = 0.18f; py.kabul = new[] { "pil" }; py.verBalonu = true;
             py.isaret = Sv8Halka(py.transform, new Vector3(0, 0, -0.01f), 0.3f);
             var col = k.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(0.3f, 0.3f, 0.06f); col.center = new Vector3(0, 0, -0.01f);
             var ds = k.gameObject.AddComponent<DuvarSaati>();
@@ -356,7 +356,7 @@ namespace Yaramaz.Editor
             Kutu(k, "KilitGobek", new Vector3(0.026f, 0.026f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0.03f, -0.014f));
             Kutu(k, "KilitDelik", new Vector3(0.004f, 0.012f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, Sv8Koyu, new Vector3(0, 0.03f, -0.02f));
             var y = Ekle<Yuva>(k, "AnahtarDeligi", new Vector3(0, 0.03f, -0.025f));
-            y.kimlik = "pencereKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" };
+            y.kimlik = "pencereKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             y.isaret = Sv8Halka(y.transform, new Vector3(0, 0, -0.01f), 0.3f);
             Kaydet(k, "Esya/Sv8PencereKolu");
         }

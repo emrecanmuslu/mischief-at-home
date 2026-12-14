@@ -153,7 +153,7 @@ namespace Yaramaz.Editor
             B5Canak(kubbe, "Baslik", new[] { new Vector2(0.046f, 0f), new Vector2(0.046f, 0.016f), new Vector2(0.042f, 0.026f), new Vector2(0.03f, 0.031f), new Vector2(0f, 0.033f) }, B5Lacivert, Vector3.zero);
             B5Hilal(kg, "Hilal", new Vector3(0.006f, 0f, 0.034f), 0.017f, 0.009f, 0.004f, B5AySarisi, KM.Duz, 5);
             var ky = Ekle<Yuva>(k, "KapakYeri", new Vector3(0, 0.0325f, 0.125f));
-            ky.kimlik = "fenerKapak"; ky.yaricap = 0.16f; ky.kalici = true; ky.kabul = new[] { "ayKapagi" };
+            ky.kimlik = "fenerKapak"; ky.yaricap = 0.16f; ky.kalici = true; ky.kabul = new[] { "ayKapagi" }; ky.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             ky.isaret = Kutu(ky.transform, "Isaret", new Vector3(0.08f, 0.08f, 0.004f), 0.5f, KM.Plastik, B5Isaret, new Vector3(0, 0, 0.01f)).transform;
             var fi = k.gameObject.AddComponent<B5_FenerIsigi>();
             fi.isik = L; fi.kapakYuva = ky; fi.kapak = "ayKapagi"; fi.kapakGorunum = kg.gameObject;

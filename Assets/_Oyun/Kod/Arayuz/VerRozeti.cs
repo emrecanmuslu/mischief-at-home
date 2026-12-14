@@ -20,18 +20,18 @@ namespace Yaramaz
         [Tooltip("İstemedi: yazı yerine çıkan çarpı (telefon testi 3, 2026-12-14)")]
         public Image carpi;
 
-        Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik;
+        Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik; float yukseklik = 0.25f;
 
         void Awake() { Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().transform; rozet.gameObject.SetActive(false); }
         void OnDestroy() { if (Ornek == this) Ornek = null; }
 
-        /// Çocuğun başı (ya da kökü) üstünde gösterir.
-        public void Goster(Transform bas)
+        /// Çocuğun başı (ya da kökü) üstünde gösterir. Takma yerinde (kumandanın pil yeri) metin "Tak!", yükseklik kısa.
+        public void Goster(Transform bas, string metin = null, float yuksek = 0.25f)
         {
-            hedef = bas; kam = Camera.main;
+            hedef = bas; kam = Camera.main; yukseklik = yuksek;
             if (acik) return;
             acik = true;
-            yazi.text = Dil.T("ver.ver", "Ver!"); yazi.gameObject.SetActive(true); el.gameObject.SetActive(true);
+            yazi.text = metin ?? Dil.T("ver.ver", "Ver!"); yazi.gameObject.SetActive(true); el.gameObject.SetActive(true);
             if (carpi != null) carpi.gameObject.SetActive(false);
             foreach (var y in yildizlar) y.gameObject.SetActive(false);
             rozet.gameObject.SetActive(true); Tween.StopAll(rozet); Izle();
@@ -54,11 +54,11 @@ namespace Yaramaz
         }
 
         /// Bırakıldı, çocuk aldı: "Aldı!", yıldız saçılır, kapanır.
-        public void Aldi()
+        public void Aldi(string metin = null)
         {
             if (!acik) return;
             acik = false; elTw.Stop(); Tween.StopAll(rozet);
-            yazi.text = Dil.T("ver.aldi", "Aldı!");
+            yazi.text = metin ?? Dil.T("ver.aldi", "Aldı!");
             Tween.PunchScale(rozet, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true);
             for (int i = 0; i < yildizlar.Length; i++)
             {
@@ -94,7 +94,7 @@ namespace Yaramaz
         void Izle()
         {
             if (hedef == null || kam == null) return;
-            var ek = kam.WorldToScreenPoint(hedef.position + Vector3.up * 0.25f);
+            var ek = kam.WorldToScreenPoint(hedef.position + Vector3.up * yukseklik);
             if (ek.z < 0f) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tuval, ek, null, out var yer);
             // başın sağ üstünde; ekran kenarından taşmaz

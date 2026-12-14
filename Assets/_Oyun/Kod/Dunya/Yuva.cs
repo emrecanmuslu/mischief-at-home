@@ -21,6 +21,8 @@ namespace Yaramaz
         public bool kalici;
         [Tooltip("Duvardaki yuva (priz): eşyanın kendisi bu yarıçap içine getirilince oturur; yuvanın yönünü alır")]
         public bool duvar;
+        [Tooltip("Takma yeri (pil yuvası): eşya üstüne gelince çocuğa verir gibi \"Tak!\" balonu çıkar; doğru eşya takılır, yanlışında çarpı (kullanıcı isteği 2026-12-14)")]
+        public bool verBalonu;
         [Tooltip("İpucunda parlayan işaret (yoksa gizli)")]
         public Transform isaret;
 

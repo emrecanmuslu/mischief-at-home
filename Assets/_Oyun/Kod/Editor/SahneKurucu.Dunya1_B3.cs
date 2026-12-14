@@ -164,7 +164,7 @@ namespace Yaramaz.Editor
             Kutu(k, "Karsilik", new Vector3(0.035f, 0.07f, 0.03f), 0.25f, KM.Plastik, B3Demir, new Vector3(0.15f, 0, -0.004f), true);
             Carpisma(k, "Plaka", "Delik", "Topuz", "DilParca");
             var y = Ekle<Yuva>(k, "AnahtarDeligi", new Vector3(0, 0, -0.03f));
-            y.kimlik = "kapiKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" };
+            y.kimlik = "kapiKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             y.isaret = Sv8Halka(y.transform, new Vector3(0, 0, -0.01f), 0.3f);
             var kb = k.gameObject.AddComponent<B3_KapiKilidi>(); kb.delik = y; kb.dil = dil; kb.anahtar = "anahtar";
             Kaydet(k, "Mobilya/B3_KapiKilidi");
@@ -198,7 +198,7 @@ namespace Yaramaz.Editor
             Carpisma(k, "Kanca", "Anahtar", "Pencere");
             var y = Ekle<Yuva>(k, "BosKanca", new Vector3(0, -0.12f, -0.035f));
             y.transform.localRotation = Quaternion.LookRotation(Vector3.down, Vector3.back); // anahtarın +z'si (dişler) aşağı, düz yüzü odaya
-            y.kimlik = "anahtarAskisi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "anahtar" };
+            y.kimlik = "anahtarAskisi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             y.isaret = Sv8Halka(k, new Vector3(0, -0.07f, -0.03f), 0.35f);
             Kaydet(k, "Mobilya/B3_AnahtarAskisi");
         }
