@@ -23,9 +23,6 @@
   .pano.sars{ animation:panoSars .3s; }
   @keyframes panoSars{ 30%{ transform:translateY(5px) scale(1.01,.985) } 70%{ transform:translateY(-2px) } }
   .serit{ position:absolute; left:50%; top:-26px; width:240px; margin-left:-120px; height:54px; border-radius:20px; font:800 26px/58px 'Baloo'; text-align:center; white-space:nowrap; z-index:3; outline-offset:-5px; }
-  .serit::before,.serit::after{ content:""; position:absolute; top:16px; width:30px; height:40px; background:inherit; background-color:inherit; filter:brightness(.78); z-index:-1; }
-  .serit::before{ left:-26px; clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%); }
-  .serit::after{ right:-26px; clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%); }
   .kapat{ position:absolute; right:-10px; top:-14px; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:4; outline-offset:-4px; cursor:pointer; }
   .kapat svg{ width:18px; height:18px; }
   .m{ position:absolute; left:0; right:0; text-align:center; }

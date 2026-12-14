@@ -180,6 +180,7 @@ namespace Yaramaz
                 kece.RenkAyarla(alindi ? new Color(0.62f, 0.56f, 0.50f) : bugunku ? ay.turuncu : kacan ? ay.mor : i == 6 ? ay.hardal : ay.camgobegi);
                 Tween.StopAll(k); k.localScale = Vector3.one; k.localEulerAngles = Vector3.zero;
                 if (bugunku) Tween.Scale(k, Vector3.one * 1.07f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
+                TakvimCanli(i, k, bugunku, kacan, alindi);
             }
             bool reklam = Reklam.OdulluHazir;
             if (bugun)
@@ -249,22 +250,24 @@ namespace Yaramaz
             Tween.Delay(this, 0.42f, a =>
                 {
                     a.TakvimCiz(); a.GunlukMenuYenile();
+                    a.takvimKutuTik[sira].gameObject.SetActive(false); // mühür, ödül açılışı kapanınca basılır
                     a.OdulGoster(KutuAcilisi.Tur.Hediye, Dil.F("takvim.gun", "{0}. gün", sira + 1),
-                        (not != null ? not + "\n" : "") + Dil.F("odul.ipucu", "+{0} ipucu", odul), odul, 3);
+                        (not != null ? not + "\n" : "") + Dil.F("odul.ipucu", "+{0} ipucu", odul), odul, 3, () => a.TakvimMuhur(sira));
                 }, useUnscaledTime: true);
         }
 
         // ================= ödül: kutu açılışı (tur7 · A) =================
         /// İpucu hemen hesaba eklenir (uygulama kapansa da kaybolmaz); kutu açılışı sayacı eskiden yeniye sayarak gösterir.
-        void OdulGoster(KutuAcilisi.Tur tur, string baslik, string yazi, int ipucuEk, int dokunus)
+        void OdulGoster(KutuAcilisi.Tur tur, string baslik, string yazi, int ipucuEk, int dokunus, Action sonra = null)
         {
             int once = ipucu;
             ipucu += ipucuEk; IpucuKaydet();
-            if (kutuAcilisi == null) { if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString(); Bildir(yazi); return; }
+            if (kutuAcilisi == null) { if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString(); Bildir(yazi); sonra?.Invoke(); return; }
             kutuAcilisi.Ac(tur, baslik, yazi, once, ipucuEk, dokunus, () =>
             {
                 if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString();
                 if (dukkanSayi != null) dukkanSayi.text = Dil.F("dukkan.sayi", "İpucun: {0}", ipucu);
+                sonra?.Invoke();
             });
         }
 
@@ -310,6 +313,7 @@ namespace Yaramaz
                 dukkanFiyat[i].text = string.IsNullOrEmpty(f) ? "—" : f;
             }
             PanoAc(dukkanPano);
+            DukkanCanli();
         }
 
         void DukkanKapat()
@@ -377,10 +381,10 @@ namespace Yaramaz
             if (teklifRozeti.gameObject.activeSelf != etkin)
             {
                 teklifRozeti.gameObject.SetActive(etkin);
-                if (etkin) { teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
+                if (etkin) { TeklifRozetSalla(); teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
             }
             if (etkin) teklifRozetSure.text = TeklifKalan();
-            if (teklifPano.Acik) teklifSure.text = Dil.F("teklif.sure", "Bitmesine: {0}", TeklifKalan());
+            if (teklifPano.Acik) KaroYaz(TeklifKalanSn(), true);
         }
 
         void TeklifAc()
@@ -388,8 +392,8 @@ namespace Yaramaz
             if (teklifPano?.ekran == null || !TeklifEtkin) return;
             string f = Magaza.UrunFiyati(Magaza.Urun.Baslangic);
             teklifFiyat.text = string.IsNullOrEmpty(f) ? Dil.T("teklif.al", "AL") : f;
-            teklifSure.text = Dil.F("teklif.sure", "Bitmesine: {0}", TeklifKalan());
             PanoAc(teklifPano);
+            TeklifCanli();
         }
 
         // ================= puan isteği =================
@@ -407,11 +411,12 @@ namespace Yaramaz
             PlayerPrefs.SetInt(KPuan, 1); PlayerPrefs.Save();
             PanoAc(puanPano);
             Tween.Delay(this, 0.35f, _ => Ses.Cal(Ses.Tur.Isilti, 0.55f), useUnscaledTime: true);
-            var kalp = puanPano.panel.Find("Kalp");
-            if (kalp != null) Tween.Scale(kalp, Vector3.one * 1.12f, 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 0.6f, useUnscaledTime: true);
+            PuanCanli();
         }
 
-        void PuanCevap(bool sevdi)
+        void PuanCevap(bool sevdi) => PuanTepki(sevdi, () => PuanCevapSon(sevdi));
+
+        void PuanCevapSon(bool sevdi)
         {
             PanoKapat(puanPano);
             if (!sevdi) { Bildir(Dil.T("puan.tesekkur", "Teşekkürler! Oyunu daha da güzelleştirmeye çalışıyoruz.")); return; }

@@ -15,7 +15,7 @@ namespace Yaramaz.Editor
         static void GunlukKur(Transform tuval, OyunAkisi akis, RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat" })
+            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat", "isin", "parilti", "kutu_hediyeGovde", "kutu_hediyeKapak", "kalpYuz_normal", "kalpYuz_mutlu", "kalpYuz_uzgun" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -43,8 +43,17 @@ namespace Yaramaz.Editor
             foreach (var g in nokta.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             foreach (var g in sr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             // Başlangıç paketi rozeti: pencerenin sağ üst köşesinde, hafif eğik, geri sayım
-            var tr = Kece(anaEkran, "TeklifRozeti", ay.kiremit, new Vector2(300, 120), UstSag, new Vector2(-40 - 150, -470), 50);
-            tr.localEulerAngles = new Vector3(0, 0, -6f);
+            // çiviye iple asılı, sallanır (tur7 · Başlangıç Paketi A): pivot üstte, ip ve çivi rozetin çocuğu
+            var tr = Kece(anaEkran, "TeklifRozeti", ay.kiremit, new Vector2(300, 120), UstSag, new Vector2(-40 - 150, -470 + 60), 50);
+            tr.pivot = new Vector2(0.5f, 1f);
+            Color ipRenk = new(0.42f, 0.29f, 0.23f);
+            for (int t = -1; t <= 1; t += 2)
+            {
+                var ip = Resim(tr, "Ip" + (t < 0 ? "Sol" : "Sag"), null, ipRenk, new Vector2(t * 45, 83), new Vector2(5, 105));
+                ip.rectTransform.localEulerAngles = new Vector3(0, 0, t * 58f); ip.rectTransform.SetAsFirstSibling(); ip.raycastTarget = false;
+            }
+            var civi = Kece(tr, "Civi", new Color(0.33f, 0.24f, 0.2f), new Vector2(26, 26), Orta, new Vector2(0, 112), 13);
+            var cvk = civi.GetComponent<Kece>(); cvk.dikis = false; cvk.golgeKayma = 2; cvk.Kur();
             Yazi(tr, "Baslik", "teklif.rozet", "Teklif!", 44, beyaz, true, new Vector2(0, 20), new Vector2(260, 56));
             var trS = Yazi(tr, "Sure", null, "71:59:59", 32, new Color(1, 1, 1, 0.92f), true, new Vector2(0, -26), new Vector2(260, 44));
             var trD = DugmeYap(tr, true);
@@ -82,13 +91,15 @@ namespace Yaramaz.Editor
 
             // ===== GÜNLÜK HEDİYE TAKVİMİ =====
             var (takvim, tp) = Pano("TakvimEkrani", new Vector2(860, 1260), ay.hardal, "takvim.baslik", "Günlük Hediye", true, out var takvimKapat);
-            var kutular = new RectTransform[7]; var miktar = new TMP_Text[7]; var adlar = new TMP_Text[7]; var tikler = new Image[7]; var videolar = new RectTransform[7]; var ampuller = new Image[7];
+            var kutular = new RectTransform[7]; var miktar = new TMP_Text[7]; var adlar = new TMP_Text[7]; var tikler = new Image[7]; var videolar = new RectTransform[7]; var ampuller = new Image[7]; var halkalar = new Image[7];
             for (int i = 0; i < 7; i++)
             {
                 bool yedi = i == 6;
                 // üst sıra 4 kutu, alt sıra 2 kutu + geniş 7. gün (iki sıra da 740 genişlik, ortalı: simetrik)
                 Vector2 yer = i < 4 ? new Vector2(-285 + i * 190, 340) : i < 6 ? new Vector2(-285 + (i - 4) * 190, 100) : new Vector2(190, 100);
                 Vector2 boy = yedi ? new Vector2(360, 220) : new Vector2(170, 220);
+                halkalar[i] = Resim(tp, "Halka" + i, Sprite_("Simgeler/parilti"), new Color(1f, 0.62f, 0.2f, 0f), yer, boy * 2.1f);
+                halkalar[i].raycastTarget = false;
                 var k = Kece(tp, "Kutu" + i, yedi ? ay.hardal : ay.camgobegi, boy, Orta, yer, 40);
                 adlar[i] = Yazi(k, "Ad", null, $"{i + 1}. gün", 32, beyaz, true, new Vector2(0, 76), new Vector2(boy.x - 24, 44));
                 ampuller[i] = Simge(k, "Simge", "ampul", yedi ? 104 : 84, new Vector2(yedi ? -60 : 0, 0), beyaz);
@@ -106,7 +117,7 @@ namespace Yaramaz.Editor
             Simge(takvimIki.transform, "Video", "oynat", 48, new Vector2(-262, 0), beyaz);
             var tiy = takvimIkiY.rectTransform; tiy.anchoredPosition = new Vector2(30, 2); tiy.sizeDelta = new Vector2(480, tiy.sizeDelta.y);
             akis.takvimPano = takvim; akis.takvimKutu = kutular; akis.takvimKutuMiktar = miktar; akis.takvimKutuAd = adlar;
-            akis.takvimKutuTik = tikler; akis.takvimKutuVideo = videolar; akis.takvimKutuSimge = ampuller;
+            akis.takvimKutuTik = tikler; akis.takvimKutuVideo = videolar; akis.takvimKutuSimge = ampuller; akis.takvimHalka = halkalar;
             akis.takvimAlDugmesi = takvimAl; akis.takvimAlYazi = takvimAlY; akis.takvimIkiKatDugmesi = takvimIki; akis.takvimIkiKatYazi = takvimIkiY;
             akis.takvimKapat = takvimKapat; akis.takvimBilgi = takvimBilgi;
 
@@ -160,7 +171,9 @@ namespace Yaramaz.Editor
 
             // ===== İPUCU DÜKKÂNI =====
             var (dukkan, dp) = Pano("DukkanEkrani", new Vector2(860, 1320), ay.camgobegi, "dukkan.baslik", "İpucu", true, out var dukkanKapat);
-            var dukkanSayi = Yazi(dp, "Sayi", null, "İpucun: 0", 50, ay.yaziKahve, true, new Vector2(0, 500), new Vector2(600, 70));
+            var dukkanAmpul = Simge(dp, "Ampul", "ampul", 76, new Vector2(-170, 500), ay.hardal);
+            var dukkanSayi = Yazi(dp, "Sayi", null, "İpucun: 0", 50, ay.yaziKahve, true, new Vector2(43, 500), new Vector2(560, 70));
+            dukkanSayi.fontSizeMin = 30; // ampul, yazının soluna çalışırken yerleşir (ikisi birlikte ortalı)
             var rek = Kece(dp, "ReklamSatiri", ay.mor, new Vector2(720, 150), Orta, new Vector2(0, 340), 75);
             Simge(rek, "Simge", "oynat", 70, new Vector2(-280, 0), beyaz);
             var rekY = Yazi(rek, "Yazi", null, "Reklam izle: +1 ipucu", 50, beyaz, true, new Vector2(40, 2), new Vector2(520, 110)); rekY.fontSizeMin = 28;
@@ -183,37 +196,63 @@ namespace Yaramaz.Editor
                 fiyat[i].fontSizeMin = 24;
                 if (etiketA[i] != null)
                 {
-                    var et = Kece(sat, "Etiket", i == 2 ? ay.kiremit : ay.mor, new Vector2(230, 56), Orta, new Vector2(215, 86), 28);
+                    // iki iple asılı etiket (tur7 · Dükkân A): pivot üstte, sallanır
+                    var et = Kece(sat, "Etiket", i == 2 ? ay.kiremit : ay.mor, new Vector2(230, 56), Orta, new Vector2(215, 86 + 28), 28);
+                    et.pivot = new Vector2(0.5f, 1f);
                     var ek = et.GetComponent<Kece>(); ek.dikis = false; ek.golgeKayma = 3; ek.Kur();
+                    foreach (int t in new[] { -1, 1 }) { var ip = Resim(et, "Ip", null, new Color(0.42f, 0.29f, 0.23f), new Vector2(t * 80, 41), new Vector2(4, 26)); ip.rectTransform.SetAsFirstSibling(); ip.raycastTarget = false; }
                     Yazi(et, "Yazi", etiketA[i], etiketM[i], 30, beyaz, true, new Vector2(0, 2), new Vector2(210, 44)).fontSizeMin = 18;
+                    if (i == 2) akis.dukkanEtiket = et;
                 }
                 paketD[i] = DugmeYap(sat, false);
             }
             Metin(dp, "Bilgi", "dukkan.bilgi", "İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir.", 38, ay.yaziKahve, new Vector2(0, -510), new Vector2(720, 110));
             akis.dukkanPano = dukkan; akis.dukkanKapat = dukkanKapat; akis.dukkanReklam = rekD; akis.dukkanReklamYazi = rekY; akis.dukkanSayi = dukkanSayi;
-            akis.dukkanPaket = paketD; akis.dukkanFiyat = fiyat;
+            akis.dukkanPaket = paketD; akis.dukkanFiyat = fiyat; akis.dukkanAmpul = dukkanAmpul;
 
             // ===== BAŞLANGIÇ PAKETİ =====
             var (teklif, kp) = Pano("TeklifEkrani", new Vector2(860, 1180), ay.kiremit, "teklif.baslik", "Başlangıç Paketi", true, out var teklifKapat);
-            RectTransform Madde(string ad, string simge, Color renk, string anahtar, string m, float y)
+            // tur7 · Başlangıç Paketi A "Hediye kutusu açılır": ışınlar, fiyonklu kutu (kapak fırlar), iki eşya kartı iki yana zıplar,
+            // "Tek seferlik fırsat!" mühür gibi basılır, kalan süre dönen karolarla
+            var tIsin = Resim(kp, "Isin", Sprite_("Simgeler/isin"), new Color(1f, 0.84f, 0.5f, 0f), new Vector2(0, 300), new Vector2(620, 620));
+            var tGovde = Resim(kp, "KutuGovde", Sprite_("Simgeler/kutu_hediyeGovde"), beyaz, new Vector2(0, 262), new Vector2(280, 177));
+            var tKapak = Resim(kp, "KutuKapak", Sprite_("Simgeler/kutu_hediyeKapak"), beyaz, new Vector2(0, 375), new Vector2(294, 140));
+            foreach (var g in new Graphic[] { tIsin, tGovde, tKapak }) g.raycastTarget = false;
+            RectTransform Kart(string ad, string simge, Color renk, string anahtar, string m, float x)
             {
-                var sat = Kece(kp, ad, new Color(0.54f, 0.42f, 0.33f, 0.14f), new Vector2(720, 150), Orta, new Vector2(0, y), 50);
-                var sk = sat.GetComponent<Kece>(); sk.dikis = false; sk.golge = false; sk.Kur();
-                Simge(sat, "Simge", simge, 96, new Vector2(-270, 0), renk);
-                var t = Yazi(sat, "Yazi", anahtar, m, 50, ay.yaziKahve, true, new Vector2(60, 2), new Vector2(520, 110));
-                t.alignment = TextAlignmentOptions.Left; t.fontSizeMin = 28;
-                return sat;
+                var k = Kece(kp, ad, new Color(0.54f, 0.42f, 0.33f, 0.16f), new Vector2(340, 250), Orta, new Vector2(x, 30), 46);
+                var kk = k.GetComponent<Kece>(); kk.dikis = false; kk.golge = false; kk.Kur();
+                Simge(k, "Simge", simge, 104, new Vector2(0, 52), renk);
+                var t = Yazi(k, "Yazi", anahtar, m, 36, ay.yaziKahve, true, new Vector2(0, -60), new Vector2(310, 136));
+                t.textWrappingMode = TextWrappingModes.Normal; t.enableAutoSizing = true; t.fontSizeMax = 32; t.fontSizeMin = 22; // iki kartta aynı boy (32), uzun dilde küçülür, taşmaz
+                return k;
             }
-            Madde("Ipucu", "ampul", ay.hardal, "teklif.ipucu", "10 ipucu", 340);
-            Madde("Reklamsiz", "kalkan", new Color(0.42f, 0.58f, 0.36f), "teklif.reklamsiz", "Reklamsız oyun, sonsuza dek", 170);
-            Metin(kp, "Firsat", "teklif.firsat", "Tek seferlik fırsat!", 56, ay.turuncu, new Vector2(0, 10), new Vector2(720, 80));
-            var teklifSure = Yazi(kp, "Sure", null, "Bitmesine: 71:59:59", 40, ay.yaziKahve, false, new Vector2(0, -80), new Vector2(720, 60));
-            var (teklifAl, teklifFiyat) = Dugme(kp, "AlDugmesi", ay.turuncu, new Vector2(640, 170), -300, null, "AL", 72, true);
+            var kart1 = Kart("Ipucu", "ampul", ay.hardal, "teklif.ipucu", "10 ipucu", -185);
+            var kart2 = Kart("Reklamsiz", "kalkan", new Color(0.42f, 0.58f, 0.36f), "teklif.reklamsiz", "Reklamsız oyun, sonsuza dek", 185);
+            var firsat = Kece(kp, "Firsat", ay.krem, new Vector2(560, 96), Orta, new Vector2(0, -168), 24);
+            DikisRengi(firsat, ay.turuncu);
+            firsat.localEulerAngles = new Vector3(0, 0, -4f);
+            var fy = Yazi(firsat, "Yazi", "teklif.firsat", "Tek seferlik fırsat!", 50, ay.turuncu, true, new Vector2(0, 2), new Vector2(520, 80)); fy.fontSizeMin = 28;
+            var teklifSure = Yazi(kp, "Sure", "teklif.bitmesine", "Bitmesine", 36, ay.yaziKahve, false, new Vector2(0, -262), new Vector2(600, 50));
+            var karolar = new TMP_Text[6];
+            float[] kx = { -217, -139, -39, 39, 139, 217 };
+            for (int i = 0; i < 6; i++)
+            {
+                var kr = Kece(kp, "Karo" + i, ay.kahve, new Vector2(70, 92), Orta, new Vector2(kx[i], -335), 16);
+                var krk = kr.GetComponent<Kece>(); krk.dikis = false; krk.golgeKayma = 4; krk.Kur();
+                karolar[i] = Yazi(kr, "Yazi", null, "0", 58, beyaz, true, new Vector2(0, 2), new Vector2(66, 84));
+            }
+            foreach (float x in new[] { -89f, 89f }) Yazi(kp, "Iki", null, ":", 58, ay.yaziKahve, true, new Vector2(x, -330), new Vector2(30, 84));
+            var (teklifAl, teklifFiyat) = Dugme(kp, "AlDugmesi", ay.turuncu, new Vector2(640, 150), -480, null, "AL", 70, true);
+            akis.teklifIsin = tIsin; akis.teklifKapak = tKapak; akis.teklifKart = new[] { kart1, kart2 }; akis.teklifFirsat = firsat; akis.teklifKaro = karolar;
             akis.teklifPano = teklif; akis.teklifAl = teklifAl; akis.teklifKapat = teklifKapat; akis.teklifFiyat = teklifFiyat; akis.teklifSure = teklifSure;
 
             // ===== PUAN İSTEĞİ =====
             var (puan, pp) = Pano("PuanEkrani", new Vector2(800, 860), ay.turuncu, "puan.baslik", "Beğendin mi?", false, out _);
-            Simge(pp, "Kalp", "kalp", 190, new Vector2(0, 190), ay.kiremit);
+            for (int i = 0; i < 4; i++) { var kk = Simge(pp, "KucukKalp" + i, "kalp", 54, new Vector2(i < 2 ? -150 : 150, 160), ay.kiremit); kk.color = new Color(ay.kiremit.r, ay.kiremit.g, ay.kiremit.b, 0f); }
+            var kalpIm = Simge(pp, "Kalp", "kalp", 210, new Vector2(0, 190), ay.kiremit);
+            var yuz = Resim(kalpIm.rectTransform, "Yuz", Sprite_("Simgeler/kalpYuz_normal"), beyaz, Vector2.zero, new Vector2(210, 210)); yuz.raycastTarget = false;
+            akis.puanYuz = yuz; akis.kalpYuzNormal = Sprite_("Simgeler/kalpYuz_normal"); akis.kalpYuzMutlu = Sprite_("Simgeler/kalpYuz_mutlu"); akis.kalpYuzUzgun = Sprite_("Simgeler/kalpYuz_uzgun");
             Metin(pp, "Yazi", "puan.soru", "Mischief at Home hoşuna gitti mi?", 54, ay.yaziKahve, new Vector2(0, 10), new Vector2(660, 150));
             var (puanEvet, _) = Dugme(pp, "EvetDugmesi", ay.turuncu, new Vector2(560, 150), -180, "puan.evet", "Çok sevdim!", 64, true);
             var hayir = Kece(pp, "HayirDugmesi", new Color(0.54f, 0.42f, 0.33f, 0.16f), new Vector2(400, 100), Orta, new Vector2(0, -330), 50);

@@ -179,3 +179,35 @@ if __name__ == "__main__":
                   ("kutu_hediyeKapak", hediye_kapak), ("isin", isin), ("parilti", parilti)):
         f().save(os.path.join(KOK, ad + ".png"))
     print("parçalar tamam")
+
+
+# ---- Puan isteği kalbinin yüzü (2026-12-14, kullanıcı seçimi tur7 · Puan A "Atan kalp, duygulu yüz"): kalp.png ile aynı çerçeve
+def _yuz(tur):
+    S = 4; W = 256 * S
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    koyu = (70, 34, 28, 255); yanak = (255, 170, 150, 150)
+    ex, ey = (96 * S, 160 * S), 118 * S
+    for x in ex:  # yanaklar
+        d.ellipse([x - 22 * S, ey + 26 * S, x + 22 * S, ey + 42 * S], fill=yanak)
+    if tur == "mutlu":
+        for x in ex:  # kapalı gülen gözler (^ ^)
+            d.arc([x - 15 * S, ey - 10 * S, x + 15 * S, ey + 16 * S], 200, 340, fill=koyu, width=6 * S)
+        d.chord([108 * S, 138 * S, 148 * S, 176 * S], 0, 180, fill=koyu)
+        d.ellipse([118 * S, 156 * S, 138 * S, 172 * S], fill=(230, 110, 100, 255))
+    else:
+        dy = 6 * S if tur == "uzgun" else 0
+        for x in ex:
+            d.ellipse([x - 11 * S, ey - 14 * S + dy, x + 11 * S, ey + 14 * S + dy], fill=koyu)
+            d.ellipse([x - 5 * S, ey - 9 * S + dy, x + 2 * S, ey - 2 * S + dy], fill=(255, 255, 255, 235))
+        if tur == "uzgun":
+            for x, s_ in ((ex[0], 1), (ex[1], -1)):  # düşük kaşlar
+                d.line([x - 14 * S, ey - 22 * S + (s_ * 6 * S), x + 14 * S, ey - 22 * S - (s_ * 6 * S)], fill=koyu, width=5 * S)
+            d.arc([110 * S, 162 * S, 146 * S, 186 * S], 200, 340, fill=koyu, width=6 * S)
+        else:
+            d.arc([110 * S, 140 * S, 146 * S, 168 * S], 20, 160, fill=koyu, width=6 * S)
+    return im.resize((256, 256), Image.LANCZOS)
+
+if __name__ == "__main__":
+    for t in ("normal", "mutlu", "uzgun"):
+        _yuz(t).save(os.path.join(KOK, "kalpYuz_" + t + ".png"))
+    print("yüzler tamam")
