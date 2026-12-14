@@ -33,7 +33,7 @@ namespace Yaramaz.Editor
             var verYazi = Yazi(verRozet, "Yazi", null, "Ver!", 66, beyaz, true, new Vector2(52, 4), new Vector2(190, 110)); verYazi.fontSizeMin = 34;
             var verCarpi = Simge(verRozet, "Carpi", "kapat", 104, new Vector2(0, 2), beyaz); verCarpi.gameObject.SetActive(false);
             var verYildiz = new Image[6];
-            for (int i = 0; i < verYildiz.Length; i++) { verYildiz[i] = Simge(verRozet, "Yildiz" + i, "yildiz", 54, Vector2.zero, ay.yildizSari); verYildiz[i].raycastTarget = false; verYildiz[i].gameObject.SetActive(false); }
+            for (int i = 0; i < verYildiz.Length; i++) { verYildiz[i] = Simge(verRozet, "Yildiz" + i, "yildiz3B", 58, Vector2.zero, Color.white); verYildiz[i].raycastTarget = false; verYildiz[i].gameObject.SetActive(false); }
             foreach (var g in verRozet.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
             var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz; vr.carpi = verCarpi;
 

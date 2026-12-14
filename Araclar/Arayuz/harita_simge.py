@@ -1,6 +1,5 @@
 """Harita simgeleri (2026-12-14, kullanıcı isteği: yıldızlar 3B ve belirgin; bonus seviyeler özel görünsün).
-  Simgeler/yildiz3B.png : yüzeyli (fasetli) 3B yıldız; her kol iki üçgen (sol açık, sağ koyu), koyu kenar,
-                          alta düşen yumuşak gölge. Beyaz-gri tonlarda: Image.color ile boyanır (sarı / sönük).
+  Simgeler/yildiz3B.png : parlak altın 3B yıldız (renkli; kazanılmamışta Image.color ile soluklaşır).
   Simgeler/fiyonk.png   : hediye kutusu fiyonku (iki ilmek + düğüm), beyaz-gri tonlarda, boyanır.
 Kullanım: python -I Araclar/Arayuz/harita_simge.py  (çıktı Assets/_Oyun/Arayuz/Doku/Simgeler)"""
 import math, os
@@ -13,9 +12,12 @@ def gri(v, a=255):
     v = int(max(0, min(1, v)) * 255); return (v, v, v, a)
 
 def yildiz():
+    """Parlak altın 3B yıldız (2026-12-14, kullanıcı isteği: oyundaki tüm yıldızlar 3B ve parlak). Renkli çizilir
+    (boyama beyazdan parlak olamaz): kollar iki yüzlü (açık/koyu altın), koyu kenar, üst kolda beyaz parlama, sol üstte ışıltı,
+    altta yumuşak gölge. Kazanılmamış yıldız Image.color ile soluklaştırılır."""
     im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     cx, cy = W / 2, W / 2 - 6 * S
-    R, r = W * 0.44, W * 0.19
+    R, r = W * 0.44, W * 0.20
     uc, ic = [], []
     for k in range(5):
         a = -math.pi / 2 + k * 2 * math.pi / 5
@@ -24,23 +26,36 @@ def yildiz():
         ic.append((cx + r * math.cos(b), cy + r * math.sin(b)))
     poly = []
     for k in range(5): poly += [uc[k], ic[k]]
-    # gölge
     g = Image.new("RGBA", (W, W), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
-    gd.polygon([(x, y + 14 * S) for x, y in poly], fill=(0, 0, 0, 110))
+    gd.polygon([(x, y + 14 * S) for x, y in poly], fill=(70, 40, 10, 120))
     g = g.filter(ImageFilter.GaussianBlur(7 * S)); im.alpha_composite(g)
     d = ImageDraw.Draw(im)
-    # kenar (biraz büyük koyu yıldız)
-    kenar = [(cx + (x - cx) * 1.06, cy + (y - cy) * 1.06) for x, y in poly]
-    d.polygon(kenar, fill=gri(0.62))
-    # yüzeyler: her uç için iki üçgen (merkez, uç, iç köşe)
+    kenar = [(cx + (x - cx) * 1.07, cy + (y - cy) * 1.07) for x, y in poly]
+    d.polygon(kenar, fill=(176, 104, 22, 255))
     merkez = (cx, cy + 2 * S)
+    def karis(c1, c2, t): return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3)) + (255,)
+    acik_a, acik_b = (255, 214, 92), (255, 238, 150)
+    koyu_a, koyu_b = (232, 160, 40), (250, 192, 64)
     for k in range(5):
         sol = ic[k - 1]; sag = ic[k]
-        # ışık sol üstten: uçların açısına göre ton
         a = -math.pi / 2 + k * 2 * math.pi / 5
         isik = 0.5 + 0.5 * math.cos(a - (-math.pi * 0.75))
-        d.polygon([merkez, sol, uc[k]], fill=gri(0.90 + 0.10 * isik))
-        d.polygon([merkez, uc[k], sag], fill=gri(0.74 + 0.12 * isik))
+        d.polygon([merkez, sol, uc[k]], fill=karis(acik_a, acik_b, isik))
+        d.polygon([merkez, uc[k], sag], fill=karis(koyu_a, koyu_b, isik))
+    # parlama: üst kolun ve sol üst kolun açık yüzünde ince beyaz şerit
+    p = Image.new("RGBA", (W, W), (0, 0, 0, 0)); pd = ImageDraw.Draw(p)
+    for k in (0, 4):
+        sol = ic[k - 1]; u = uc[k]
+        a1 = (merkez[0] * 0.55 + sol[0] * 0.45, merkez[1] * 0.55 + sol[1] * 0.45)
+        b1 = (u[0] * 0.88 + merkez[0] * 0.12, u[1] * 0.88 + merkez[1] * 0.12)
+        c1 = (sol[0] * 0.7 + u[0] * 0.3, sol[1] * 0.7 + u[1] * 0.3)
+        pd.polygon([a1, b1, c1], fill=(255, 255, 255, 150))
+    p = p.filter(ImageFilter.GaussianBlur(2 * S)); im.alpha_composite(p)
+    # ışıltı: sol üstte dört köşeli küçük parıltı
+    lx, ly, L = cx - R * 0.48, cy - R * 0.38, W * 0.07
+    pd2 = ImageDraw.Draw(im)
+    pd2.polygon([(lx, ly - L), (lx + L * 0.22, ly), (lx, ly + L), (lx - L * 0.22, ly)], fill=(255, 255, 240, 235))
+    pd2.polygon([(lx - L, ly), (lx, ly + L * 0.22), (lx + L, ly), (lx, ly - L * 0.22)], fill=(255, 255, 240, 235))
     return im.resize((N, N), Image.LANCZOS)
 
 def fiyonk():

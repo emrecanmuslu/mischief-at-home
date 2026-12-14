@@ -773,7 +773,7 @@ namespace Yaramaz.Editor
         {
             var kek = B3Simge("kek");
             b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("sv23.gorev", "Misafir keki masada, minik parmaklar yolda!");
+            b.gorev = new Metin("sv23.gorev", "Bonus! Misafir keki tehlikede: keki koru, biri yeter!");
             b.gorevSimge = kek;
             b.bitisYazisi = new Metin("sv23.bitis", "Kek bütün, misafir mutlu, çocuk da tok!");
             B3Salon(b);

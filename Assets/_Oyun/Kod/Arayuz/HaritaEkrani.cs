@@ -74,7 +74,7 @@ namespace Yaramaz
                 {
                     var im = yildizlar[i * 3 + s];
                     im.gameObject.SetActive(!kilitli);
-                    im.color = s < y ? ay.yildizSari : new Color(0.55f, 0.43f, 0.35f, 0.5f);
+                    im.color = s < y ? Color.white : OyunAkisi.YildizBos;
                 }
                 bool aktif = i == acik;
                 if (dugmeler[i].nabiz != aktif) { dugmeler[i].nabiz = aktif; dugmeler[i].gameObject.SetActive(false); dugmeler[i].gameObject.SetActive(true); }

@@ -735,7 +735,7 @@ namespace Yaramaz.Editor
             var kedi = Sprite_("Simgeler/kedi") ?? B4Simge("kalp"); var kopuk = Sprite_("Simgeler/kopuk") ?? kedi;
             var baloncuk = Sprite_("Simgeler/baloncuk") ?? kedi; var kalp = Sprite_("Simgeler/kalp");
             b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("sv31.gorev", "Kedi biraz tozlanmış: çocuk onu küvette yıkayacak!");
+            b.gorev = new Metin("sv31.gorev", "Bonus! Kediyi yıkayacak: çocuğu oyala, biri yeter!");
             b.gorevSimge = kedi;
             b.bitisYazisi = new Metin("sv31.bitis", "Kedi kupkuru, banyo da öyle!");
             b.oda = Prefab("Oda/Banyo");

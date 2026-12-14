@@ -152,7 +152,7 @@ namespace Yaramaz.Editor
                 var madIc = Kece(mad, "Ic", ay.krem, new Vector2(172, 172), Orta, Vector2.zero, 86); var mik = madIc.GetComponent<Kece>(); mik.golge = false; mik.Kur();
                 if (!yakinda)
                 {
-                    Simge(madIc, "Yildiz", "yildiz3B", 84, new Vector2(0, 36), ay.yildizSari);
+                    Simge(madIc, "Yildiz", "yildiz3B", 84, new Vector2(0, 36), Color.white);
                     grupYildiz[g] = Yazi(madIc, "Sayi", null, "0/15", 50, ay.yaziKahve, true, new Vector2(0, -28), new Vector2(160, 64)); grupYildiz[g].fontSizeMin = 30;
                 }
                 else
@@ -207,7 +207,7 @@ namespace Yaramaz.Editor
                     for (int s = 0; s < 3; s++)
                     {
                         // 3B yıldız (2026-12-14): yüzeyli, gölgeli; ortadaki büyük, yanlar hafif eğik
-                        var ys = Simge(d, "Yildiz" + s, "yildiz3B", s == 1 ? 74 : 62, new Vector2((s - 1) * 62, s == 1 ? -120 : -110), ay.yildizSari);
+                        var ys = Simge(d, "Yildiz" + s, "yildiz3B", s == 1 ? 74 : 62, new Vector2((s - 1) * 62, s == 1 ? -120 : -110), Color.white);
                         ys.rectTransform.localEulerAngles = new Vector3(0, 0, (1 - s) * 14);
                         yildizlar[sira * 3 + s] = ys;
                     }
@@ -239,7 +239,7 @@ namespace Yaramaz.Editor
             DikisRengi(baslik, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             Yazi(baslik, "Yazi", "harita.baslik", "Yaramaz Ev", 60, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(460, 90));
             var top = Kece(kok, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -90), 50);
-            Simge(top, "Yildiz", "yildiz", 58, new Vector2(-48, 2), ay.yildizSari);
+            Simge(top, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var topSayi = Yazi(top, "Sayi", null, "0", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
 
             h.kaydirma = sr; h.icerik = icerik; h.geriDugmesi = geri; h.toplamYildiz = topSayi;

@@ -128,7 +128,7 @@ namespace Yaramaz.Editor
             var kalpResim = new Image[5];
             for (int i = 0; i < 5; i++) kalpResim[i] = Simge(kalpler, "Kalp" + i, "kalp", 54, new Vector2(-116 + i * 58, 2), beyaz);
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
-            Simge(yildizR, "Yildiz", "yildiz", 58, new Vector2(-48, 2), ay.yildizSari);
+            Simge(yildizR, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
             // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
             var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 240), UstOrta, new Vector2(0, -275), 66);
@@ -161,7 +161,7 @@ namespace Yaramaz.Editor
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
             var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(34, 0), new Vector2(520, 110));
-            gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 30; gorevYazi.lineSpacing = -18;
+            gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 24; // uzun dillerde kesilmesin (2026-12-14) gorevYazi.lineSpacing = -18;
             var ipucu = YuvarlakDugme(bolumEkrani, "IpucuDugmesi", ay.hardal, "ampul", 186, AltSag, new Vector2(-42 - 93, 150));
             var rozet = Kece(ipucu.transform, "Rozet", beyaz, new Vector2(74, 74), Orta, new Vector2(64, 64), 37);
             var rk = rozet.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 5; rk.Kur();
@@ -173,16 +173,14 @@ namespace Yaramaz.Editor
             var panel = Kece(bitisEkrani, "Panel", ay.krem, new Vector2(860, 1080), Orta, new Vector2(0, -40), 70);
             DikisRengi(panel, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var serit = Kece(panel, "Serit", ay.turuncu, new Vector2(700, 170), Orta, new Vector2(0, 540), 85);
-            Yazi(serit, "Yazi", "bitis.baslik", "Harika!", 104, beyaz, true, new Vector2(0, 4), new Vector2(620, 140));
+            var bitisBaslik = Yazi(serit, "Yazi", null, "Harika!", 104, beyaz, true, new Vector2(0, 4), new Vector2(620, 140)); // kodla yazılır (bonusta "Bonus!")
             var yildizlar = new RectTransform[3];
             for (int i = 0; i < 3; i++)
             {
                 float b = i == 1 ? 270 : 220;
                 var y = Bos2("Yildiz" + i, panel); y.sizeDelta = new Vector2(b, b);
                 y.anchoredPosition = new Vector2((i - 1) * 250, i == 1 ? 300 : 260); y.localEulerAngles = new Vector3(0, 0, (1 - i) * 12);
-                Simge(y, "Golge", "yildiz", b * 1.04f, new Vector2(0, -12), new Color(0.27f, 0.16f, 0.08f, 0.28f));
-                Simge(y, "Kenar", "yildiz", b * 1.06f, Vector2.zero, new Color(0.80f, 0.52f, 0.16f));
-                Simge(y, "Yuz", "yildiz", b * 0.9f, new Vector2(0, 4), ay.yildizSari);
+                Simge(y, "Yuz", "yildiz3B", b * 1.08f, new Vector2(0, -4), Color.white); // parlak 3B (gölge, kenar, parlama resimde)
                 yildizlar[i] = y;
             }
             var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 54, ay.yaziKahve, true, new Vector2(0, 112), new Vector2(720, 96));
@@ -190,7 +188,7 @@ namespace Yaramaz.Editor
             // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
             var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 42), new Vector2(700, 54));
             var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);
-            Simge(odul, "Yildiz", "yildiz", 60, new Vector2(-56, 2), ay.yildizSari);
+            Simge(odul, "Yildiz", "yildiz3B", 66, new Vector2(-56, 2), Color.white);
             var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
             var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -230), 95);
             Yazi(devam, "Yazi", "bitis.devam", "DEVAM", 92, beyaz, true, new Vector2(0, 4), new Vector2(500, 120));
@@ -235,7 +233,7 @@ namespace Yaramaz.Editor
             akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi; akis.faturaYazisi = faturaYazi;
             akis.zoomYazisi = zoomYazi; akis.zoomDugmesi = zoomD;
             akis.yildizlar = yildizlar; akis.odul = odul; akis.odulMiktar = odulMiktar;
-            akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti;
+            akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti; akis.bitisSerit = serit; akis.bitisBaslik = bitisBaslik;
             akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;
             akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv;
             akis.menuArkaPlan = menuArka; akis.harita = harita; akis.dunyaKamera = anaKam;

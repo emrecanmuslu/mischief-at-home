@@ -481,7 +481,7 @@ namespace Yaramaz.Editor
         /// (uyku çizelgesi: saat 9 = uyku) → çocuk esner, yatağa gider. Pil ya fenere ya saate: oyuncu seçer.
         static void Seviye10(BolumVerisi b)
         {
-            var kurabiye = Sprite_("Simgeler/kurabiye"); var yildiz = Sprite_("Simgeler/yildiz"); var ampul = Sprite_("Simgeler/ampul"); var ay = Sv8Simge("ay");
+            var kurabiye = Sprite_("Simgeler/kurabiye"); var yildiz = Sprite_("Simgeler/yildiz3B"); var ampul = Sprite_("Simgeler/ampul"); var ay = Sv8Simge("ay");
             Color gece = new(0.42f, 0.48f, 0.72f);
             b.tur = BolumTuru.Zincirleme;
             b.gorev = new Metin("oyun.gorev.uyku", "Uyku vakti! Ama çocuğun aklında üç plan var...");

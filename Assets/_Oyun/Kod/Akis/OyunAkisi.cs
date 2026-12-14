@@ -61,6 +61,10 @@ namespace Yaramaz
         public TMP_Text odulMiktar;
         public KeceDugme devamDugmesi, tekrarDugmesi, evDugmesi;
         public KeceKonfeti konfeti;
+        /// Kazanılmamış yıldız: parlak 3B yıldız soluk ve yarı saydam.
+        public static readonly Color YildizBos = new(0.62f, 0.56f, 0.50f, 0.55f);
+        [Tooltip("Bitiş panosunun başlık şeridi ve yazısı (bonusta altın + \"Bonus!\")")] public RectTransform bitisSerit; public TMP_Text bitisBaslik;
+        Color seritAsil; bool seritOkundu;
 
         [Header("Kaza")]
         public RectTransform kazaEkrani;
@@ -501,6 +505,12 @@ namespace Yaramaz
             }
             bitisEkrani.gameObject.SetActive(true);
             Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a));
+            // bonus seviye (2026-12-14, kullanıcı isteği): altın şerit "Bonus!", bol konfeti (iki yandan da), daha coşkulu yıldızlar
+            bool bonus = v != null && v.ozel == BolumOzel.Bonus;
+            var seritKece = bitisSerit != null ? bitisSerit.GetComponent<Kece>() : null;
+            if (seritKece != null) { if (!seritOkundu) { seritAsil = seritKece.renk; seritOkundu = true; } seritKece.RenkAyarla(bonus ? new Color(0.91f, 0.68f, 0.24f) : seritAsil); }
+            if (bitisBaslik != null) bitisBaslik.text = bonus ? Dil.T("bitis.bonus", "Bonus!") : Dil.T("bitis.baslik", "Harika!");
+            if (bitisSerit != null) bitisSerit.localEulerAngles = Vector3.zero;
 
             bitisPaneli.localScale = Vector3.one;
             Vector2 yer = Vector2.zero;
@@ -512,7 +522,7 @@ namespace Yaramaz
             {
                 var y = yildizlar[i]; int no = i; bool kazandi = i < kazanilan;
                 var yuz = y.Find("Yuz")?.GetComponent<Image>();
-                if (yuz != null) yuz.color = kazandi ? ay.yildizSari : new Color(0.86f, 0.80f, 0.72f);
+                if (yuz != null) yuz.color = kazandi ? Color.white : YildizBos; // parlak 3B yıldız renkli çizili (2026-12-14)
                 y.localScale = Vector3.zero;
                 float z = y.localEulerAngles.z;
                 sira.Insert(t0, Tween.Scale(y, kazandi ? Vector3.one : Vector3.one * 0.85f, 0.45f, Ease.OutBack));
@@ -522,7 +532,14 @@ namespace Yaramaz
                     {
                         Ses.Cal(Ses.Tur.Yildiz, 1f, 1f + no * 0.12f);
                         Titresim.Cal(Titresim.Tur.Orta, 0.5f + no * 0.25f);
-                        Tween.PunchScale(bitisPaneli, Vector3.one * 0.03f, 0.25f, 10);
+                        Tween.PunchScale(bitisPaneli, Vector3.one * (bonus ? 0.05f : 0.03f), 0.25f, 10);
+                        if (bonus) // yıldız oturunca bir tur daha döner ve parlar
+                        {
+                            float zz = y.localEulerAngles.z;
+                            Tween.LocalEulerAngles(y, new Vector3(0, 0, zz), new Vector3(0, 0, zz + 360f), 0.5f, Ease.OutCubic);
+                            Tween.PunchScale(y, Vector3.one * 0.35f, 0.45f, 6);
+                            Ses.Cal(Ses.Tur.Isilti, 0.5f, 1f + no * 0.15f);
+                        }
                     });
                 t0 += 0.3f;
             }
@@ -547,7 +564,14 @@ namespace Yaramaz
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
             odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
             sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
-            sira.InsertCallback(0.5f, () => { konfeti.Patlat(); Ses.Cal(Ses.Tur.Konfeti, 0.75f); Ses.Cal(Ses.Tur.Isilti, 0.65f); }); // kullanıcı seçimi 2026-12-13: parti düdüğü + ışıltı
+            sira.InsertCallback(0.5f, () => { konfeti.Patlat(bonus); Ses.Cal(Ses.Tur.Konfeti, 0.75f); Ses.Cal(Ses.Tur.Isilti, 0.65f); }); // kullanıcı seçimi 2026-12-13: parti düdüğü + ışıltı
+            if (bonus)
+            {
+                // ikinci dalga: yıldızlar bitince bir kez daha patlar; şerit sallanır
+                sira.InsertCallback(t0 + 0.6f, () => { konfeti.Patlat(true); Ses.Cal(Ses.Tur.Konfeti, 0.6f, 1.1f); Titresim.Cal(Titresim.Tur.Basari); });
+                if (bitisSerit != null)
+                    sira.Insert(t0 + 0.6f, Tween.PunchLocalRotation(bitisSerit, new Vector3(0, 0, 8f), 0.7f, 6));
+            }
             sira.ChainCallback(() => Dokunma.Kilitli = false);
         }
 

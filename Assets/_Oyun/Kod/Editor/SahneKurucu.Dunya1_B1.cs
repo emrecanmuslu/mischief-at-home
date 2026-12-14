@@ -393,7 +393,7 @@ namespace Yaramaz.Editor
             var tv = B1Simge("cizgifilm");
             Color sikilmis = new(0.47f, 0.42f, 0.66f), tvRenk = new(0.90f, 0.48f, 0.55f);
             b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("sv07.gorev", "Canı sıkıldı: kanepeyi trambolin yapacak!");
+            b.gorev = new Metin("sv07.gorev", "Bonus! Kanepeyi trambolin yapacak: oyala, biri yeter!");
             b.gorevSimge = trambolin;
             b.bitisYazisi = new Metin("sv07.bitis", "Can sıkıntısı geçti, kanepe sapasağlam!");
             b.oda = Prefab("Oda/Salon");
