@@ -2,7 +2,7 @@
 
 Tarih: 2026-12-14. Kaynak: test oyuncusunun (tasarımcı kullanıcı) "çok tekrar ediyor" geri bildirimi.
 İlgili belgeler: `Dunya1_Plani.md` (eski sıra), `Seviye_Envanteri.md` (prefab ve motor kuralları), `Yaramazlik_Kutuphanesi.md`, `Seviyeler/*.md`.
-Bu belge **öneri**dir; kod, sahne ve varlık değişmedi.
+Bu belge önce öneri olarak yazıldı. **Seviye 1–10 uygulandı (2026-12-14)**: durum ve sapmalar için §5'e bakın.
 
 ---
 
@@ -379,3 +379,31 @@ Ortak notlar:
 3. Sistem 1 + 1a (görünür eylem; en büyük iş) → seviye 3 (geçici yolla önce de açılabilir).
 4. Sistem 5 (kurmalı araba) → seviye 10.
 5. Bölüm 2–5 için sistemler 7, 8, 9, 13, 14 → 10, 12, 11, 14.
+
+---
+
+## 5. Uygulama durumu (2026-12-14)
+
+**Bitti: Seviye 1–10** (`BolumListesi` yeni sırada: Bolum01, Bolum03, Bolum05, Sv02, Bolum06, Bolum04, Sv04, Bolum02, Bolum07, Yn10_Araba).
+Kurulum: menü *Yaramaz/Bölümleri Kur (yeni tasarım varlıkları + bölümler)* (`SahneKurucu.YeniTasarim.cs`); tam kurulumda da çağrılır.
+
+Eklenen sistemler:
+- **İlgi etiketi + otomatik ret** (sistem 2): etiketler prefab alanı yerine kimliğe bağlı kod tablosunda (`Veri/IlgiEtiketleri.cs`). `Durum.istek[]`. Etiketi uyuşan ama geçişi olmayan eşyada çocuk ilgilenir, bakar, bırakır (`Cocuk.Ilgilen`, CocukTepkisi = 2).
+- **Renk teması** (sistem 4): `BolumVerisi.tema` (`RenkTemasi`, SO değil, bölüm içinde). Duvar, zemin, süpürgelik, kapı, halı, fayans, bölme renkleri; mobilya ton çarpanı yok.
+- **Bölme** (3a): `Mobilya/Bolme` + `Yerlesim.olcek`. Kapı aralıklı sürüm yok.
+- **Bedel** (15): `Gecis.bedel`, `Durum.bedel`.
+- **Görünür eylem — geçici, genel uzantılar** (sistem 1'in yerine): `Kaza.alip` (önce eşyayı alır), `Kaza.once` (önce bir yere uğrar: çamur), `Kaza.basina` (eşyayı kafasına geçirir), `Durum.varincaAl` / `varincaTetik` / `bitis`, takas (`SonrakiDurum` + `alir`). Tam `Eylem` dizisi ve yeni klipler (1a) yapılmadı.
+- **Kurmalı araba** (5): `KurmaliAraba` (1–3 tur, duvar/engelde döner, varış noktası `arabaDuragi`, `Dokunuldu araba gitti|ocaga`). Kedi takibi yok.
+- **Müzik kutusu**: `MuzikKutusu` (iki kurma → kapak açılır, ay döner, ninni 3B çalar, `Dokunuldu muzikKutusu kuruldu`). Ortak ses yemi (sistem 6) ayrı yapılmadı.
+- 16 küçük bayraklar: bahçede `odaDurumu = "temiz"` (çocuk temiz başlar) + `CamurBirikintisi`.
+
+Sapmalar:
+- **Seviye 3**: geçici yol (eski `Kaza.tasi` taşı + tırman); ikinci "taşıma" durumu yok.
+- **Seviye 6**: Sv06 bu seviyeye gömüldü; `Sv06` varlığı listede değil, "Dünya 2 yedeği" olarak duruyor.
+- **Seviye 8**: tablo pencereyle çakıştığı için kaldırıldı.
+- **Seviye 10**: Mutfak B'de bölme yok (pencereyi ve tezgâhları kesiyordu); oda orta adayla bölünüyor. İpucu tek adım (arabayı kur + yönle).
+- **Seviye 1**: papatya demeti bardağa konmuyor; çocuk bardağı alıp sarılıyor.
+- Liste 40'ta kalsın diye henüz yapılmayan yeni yuvalar (12, 13, 28, 30, 36) geçici olarak eski seviyelerle dolu (Sv07, Sv14, Sv22, Sv30, Sv36); 11–40 arası eski seviyeler plandaki yerlerinde.
+- Bitiş panosu: uzun yol yazıları iki satıra sığsın diye en küçük yazı boyu 26.
+
+Sıradaki: §4.2 adım 3 (görünür eylem zinciri) ve Bölüm 2–5 seviyeleri.
