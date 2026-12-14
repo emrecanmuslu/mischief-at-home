@@ -331,6 +331,130 @@ Ortak notlar:
   - `KurmaliAraba` bileşeni (sistem 5).
   - Orta ada için MtfTezgahCekmeceli yeterli; yeni model gerekmez.
 
+
+## 3b. Seviye 11–18 — ayrıntılı tasarım (uygulandı)
+
+### Seviye 11 — Dans Pisti (Banyo C · T6) · kaynak `Sv10`
+- **Aha:** "Radyoyu aç: müzik çalınca sabunu unutur, dansa kalkar."
+- **Yerleşim:**
+  - Kamera sol önde (-0,62; 2,4; -1,35).
+  - Bölme x = -0,8, z -1,5…0,1: klozet köşesini ayırır.
+  - Küvet arka duvar boyunca (0,55; 0; 1,12), aci -90.
+  - Lavabo ve aynalı dolap sağ duvarda.
+  - Klozet sol arkada, radyo üstünde.
+  - Banyo rafı sağ duvarda, 1,55 m.
+  - Sepet sol önde, paspas küvet önünde.
+- **Başlangıç:** çocuk sağ önde (0,45; 0; -0,95), lavaboya bakar.
+- **Durumlar:**
+  1. **"sabun":** lavaboya yürür, sabunu alır (`Kaza.alip`), yere sürter → kaydırak kazası.
+     - Radyo açılırsa → "dans".
+  2. **"dans":** radyoya koşar, `varisHareketi = "Dans"` (heyecan, alkış, zıplama, iki dönüş; 3,1 sn) → Basari.
+- **Uzun yol:** sabun ve şampuan yükseğe.
+- **Gizli:** yün çorap ver.
+- **Ret:** ördek, havlu.
+
+### Seviye 12 — Saklambaç Hediyesi (Çocuk odası B · T5) · kaynak yeni `Yn12_Hediye`
+- **Aha:** "Hediyeyi çocuğun aklına gelmeyen yere sakla: sırayla arar, bulamazsa vazgeçer."
+- **Yerleşim:**
+  - L oda: bölmeler (0,8; 0; 0,8)–(2; 0; 0,8) ve (0,8; 0; 0,8)–(0,8; 0; 2) gardırop çıkıntısını oluşturur.
+  - Yatak sol duvarda.
+  - Masa arkada, üstünde hediye ve masa lambası.
+  - Çamaşır sepeti bölmenin dibinde.
+  - Kedi kulesi sağ arkada.
+  - Kapaklı dolap + raf sağ duvarda.
+  - Oval halı ortada, oyuncak sepeti (içinde küp) üstünde.
+  - Boş ayakkabı kutusu sol önde, tabure sol önde.
+- **Başlangıç:** çocuk sağ önde (0,85; 0; -1,35).
+- **Durumlar:**
+  1. **"hediye":** masaya yürür. Ağır çekim 20 sn / 2,5 m. Varınca kurdeleyi çeker → "acti" kazası.
+     - Kazada kapak uçar, konfeti, içinden tren çıkar (`PaketAcilir`).
+     - Hediye herhangi bir yere konulursa → "ara".
+     - Hediyeyi çocuğa vermek → "verdin" kazası (hemen açar).
+     - **Gizli:** küp boş kutuya konur → kapak kapanır, kurdele çıkar (`KutuDoldur`, kimlik `sahteHediye`). Sahte hediyeyi ver → açar, küp çıkar, güler.
+  2. **"ara":** "Hediye kayboldu" der, düşünür. Sırayla üç yere bakar, balonda yer simgesi:
+     - yatak kenarı (Ara, 1,05 m)
+     - oyuncak sepeti (Ara, 0,5 m)
+     - kule altı (Uzan, 0,5 m)
+     - Hediye bu yerlerden birindeyse bulur: "buldu" kazası. Kule tepesindeyse tabureyi taşır, tırmanır, açar: "kule" kazası.
+     - Çamaşır sepeti ya da kapalı dolap (`saklanma`) aranmaz.
+     - Başka yerde ama görünürse etrafa bakarken görür → "buldu".
+     - Bulamazsa somurtur → Basari ("saklandı" yazısı).
+- **Ret:** küp, ayı.
+
+### Seviye 13 — Kapıdaki Kedi (Koridor B · T3) · kaynak yeni `Yn13_Kapi`
+- **Aha:** "Kediyi kapının önünde besle: çocuk kediyi sevmeye çöker, anne kapıyı kapatır."
+- **Yerleşim:**
+  - `B3Koridor`; bölmeler (0,5; 0; -2,8)–(0,5; 0; -0,8) ve (0,5; 0; -0,8)–(1,2; 0; -0,8) ile L.
+  - Dış kapı **aralık** (`odaDurumu = "kapiAralik"`, `KapiKanadi` dışa açılır). Dışarıda loş merdiven sahanlığı.
+  - Ayakkabılık sağda; üstünde mama paketi ve anahtar.
+  - Portmanto sağ duvarda.
+  - Kedi sol önde oturur, kedi kabı yanında.
+  - Kapı önü yuvası paspasın önünde. Kargo paketi kapının yanında.
+- **Başlangıç:** çocuk dipte (-0,35; 0; -2,1).
+- **Durumlar:**
+  1. **"kapi":** kapıya yürür, kapı ardına kadar açılır, sokağa çıkar → "sokak" kazası.
+     - Mama kaba konursa: mama dökülür, boş paket yere iner, kedi kaba gider, yer (`KediKabi.Doldur`, `Hayvan.YemeGit`).
+     - Kap kapı önü yuvasında ve kedi yiyorsa → `Dokunuldu kediKabi yolKesti` → "sev".
+     - **Gizli:** kargo paketini ver → oturup açar.
+     - Ret / kaza: anahtarı vermek (kapıyı açar), mamayı vermek (paketi yırtar).
+  2. **"sev":** kediye yürür, `varisHareketi = "Sev"` (çömelir, okşar, mırıltı) → Basari. Anne kapıyı kapatır.
+- **İpucu (2 adım):** "Mamayı kedinin kabına koy." → "Kabı kapının önüne sürükle."
+
+### Seviye 14 — Örtü Numarası (Salon A · T2) · kaynak `Sv18`
+- **Yerleşim:** örtülü masa ortada, tepsi ve vazo üstünde; iki sandalye çevrede; kanepe sol duvarda.
+- **İstek:** `sapka`, `sihir`. Sihirbaz şapkası gizli; küp ret.
+- **Çözüm:** önce tepsiyi ve vazoyu kaldır → boş masada numara başarılı.
+
+### Seviye 15 — Ördek Denize (Banyo D · T6) · kaynak `Sv13`
+- **Yerleşim:** klozet sağ arka köşede 45°. Küvet sol arkada. Lavabo ve ayna sağ duvarda. Ara vana klozetin yanında, ana vana lavabo altında. Tabure önde.
+- **Çözüm:** ara vana → çocuk lavaboya döner → ana vana.
+- **Gizli:** baştan ana vana.
+- **Ret:** sabun.
+
+### Seviye 16F — Kurabiye Operasyonu (Mutfak A yeniden · T1) · kaynak `Bolum09`
+- **Yerleşim:**
+  - Buzdolabı, kapaklı dolap + duvar rafı, ocak arka duvarda.
+  - Kilitli tezgâh sağda.
+  - Masa sağ önde, kavanoz üstünde; iki sandalye.
+  - Tabure ocak önünde.
+  - Oyuncak sepeti sol önde, içinde kurmalı araba ve küp.
+- **Durumlar:** kavanoz → tabure → ocak (eski zincir).
+  - Ocakta araba ocaktan uzağa giderse → "kovala" (arabayı alır, Basari).
+  - Araba ocağa giderse → "arabaOcak" kazası.
+
+### Seviye 17 — Akvaryum Çizelgesi (Salon B · T3) · kaynak `Bolum08`
+- **Yerleşim:**
+  - Akvaryum sol arka girintide, bölmeler arasında; çizelge bölmede.
+  - Saksı girintinin ağzında.
+  - Kanepe arka duvarda (minderleriyle); tablo pencerenin solunda; lamba sağ köşede.
+  - Orta masa, küpler, ayı.
+  - Dolap ve yemlik sağ duvarda.
+- **İstek:** `balik`.
+
+### Seviye 18 — Kimin Terliği? (Koridor A · T4) · kaynak `Sv21`
+- **Yerleşim:** konsol + kaktüs. Kedili terlik konsol çekmecesinde. Ördekli terlik koridorda, babanınki paspasta. Topuklu ayakkabı kutusunda. Kedi resmi duvarda.
+- **Kilit/anahtar gizlisi kaldırıldı.** Tek konu terlikler.
+- Ördekli terliğin geçişi ve isteği yok → ret.
+- Kazalarda dış kapı ardına kadar açılır (`tetik = "kapiKanadi"`).
+
+### 3b.1 Bu seviyelerle gelen ortak sistemler
+- **Sakla-ara (sistem 7):** `Durum.arama[]` (`AramaAdim`: yer, simge, hareket, yarıçap, yaklaşma), `aranan`, `saklanma[]`, `bulunca`, `buluncaYuksek`.
+  - Eşya şu durumlarda gizli sayılır: etkin değil, kırık, elde, kilitli, ya da son yeri `saklanma`da.
+  - Arama bitince eşya görünürse bulunur. Görünmezse çocuk somurtur, seviye `bitis` yazısıyla başarılır.
+- **Hayvanı besle → yol kes (sistem 9):**
+  - `Hayvan.YemeGit/YemeyiBirak/Yiyor`.
+  - `KediKabi` (sürüklenir kap, mama yuvası): kap belli yuvadayken kedi yiyorsa `Dokunuldu <kap> yolKesti` yayınlar.
+  - `KaliciDurum`a "doldu" ve "yolKesti" eklendi.
+- **Varış hareketi:** `Durum.varisHareketi` + `Cocuk.Eylem(ad, bak)`:
+  - Dans: heyecan → alkış + zıplama → sevinç.
+  - Sev / Ara: Egil klibinden yarım çömelme.
+  - Uzan.
+  - Ayrıca `Cocuk.Hareket(ad)`.
+- **`Kaza.tetik`:** kaza anında bir nesnenin `IVarisTepkisi.CocukVardi()` çağrılır (kapı açılır, paket açılır).
+- **`KapiKanadi`:** dış kapı menteşeli kanat: "kapiAralik" başlangıcı, varışta ardına kadar açılma (gıcırtı), Basari'da annenin kapatması (çarpma). `S04KoridorKur` dış kapı boşluğu ve sahanlığı kurar.
+- **`PaketAcilir`:** kurdele gizlenir, kapak uçar, kâğıt parçaları, içerik görünür.
+- **`KutuDoldur`:** yuvaya konan küp kutuya girer, kapak kapanır, kurdele çıkar, kimlik değişir.
+
 ---
 
 ## 4. Gereken yeni sistemler
@@ -403,7 +527,20 @@ Sapmalar:
 - **Seviye 8**: tablo pencereyle çakıştığı için kaldırıldı.
 - **Seviye 10**: Mutfak B'de bölme yok (pencereyi ve tezgâhları kesiyordu); oda orta adayla bölünüyor. İpucu tek adım (arabayı kur + yönle).
 - **Seviye 1**: papatya demeti bardağa konmuyor; çocuk bardağı alıp sarılıyor.
-- Liste 40'ta kalsın diye henüz yapılmayan yeni yuvalar (12, 13, 28, 30, 36) geçici olarak eski seviyelerle dolu (Sv07, Sv14, Sv22, Sv30, Sv36); 11–40 arası eski seviyeler plandaki yerlerinde.
+- Liste 40'ta kalsın diye henüz yapılmayan yeni yuvalar (28, 30, 36) geçici olarak eski seviyelerle dolu (Sv22, Sv30, Sv36); 19–40 arası eski seviyeler plandaki yerlerinde.
 - Bitiş panosu: uzun yol yazıları iki satıra sığsın diye en küçük yazı boyu 26.
 
-Sıradaki: §4.2 adım 3 (görünür eylem zinciri) ve Bölüm 2–5 seviyeleri.
+**Bitti: Seviye 11–18** (ayrıntı §3b). Liste: Sv10, Yn12_Hediye, Yn13_Kapi, Sv18, Sv13, Bolum09, Bolum08, Sv21.
+- 12 ve 13 yuvalarındaki eski `Sv07` ve `Sv14` listeden çıktı. Varlıkları silinmedi, yedek olarak kuruluyor (yıldızlar varlık adına bağlı olduğu için yeni seviyeler yeni adla).
+- Eklenen sistemler: sakla-ara (7), hayvanı besle → yol kes (9), `Durum.varisHareketi` + `Cocuk.Eylem` (Dans / Sev / Ara / Uzan), `Kaza.tetik`, `KapiKanadi` (Koridor odasında gerçek dış kapı boşluğu + sahanlık), `PaketAcilir`, `KutuDoldur`.
+- Yeni prefablar: `Esya/HediyeKutusu`, `BosKutu`, `KargoPaketi`, `KediKabiTasinir`, `KapiOnu`.
+
+Sapmalar (11–18):
+- **Seviye 11**: dans tek klip değil; heyecan + alkış + zıplama + sevinç birleşimi.
+- **Seviye 12**: arama hareketleri Egil klibinin yarım çömelmesi ("Ara" klibi yok). Sakla yerleri çamaşır sepeti ve kapalı dolap (kilitli dolap yok).
+- **Seviye 13**: anne görünmez. Kapı Basari'da kendiliğinden kapanır (annenin kapattığı ses ve hareketle anlatılır).
+- **Seviye 16F**: kurmalı araba yalnız "ocak" adımında işe yarar; sepetteyken kurulursa duvara takılıp durur (önce yere koymak gerekir).
+- **Seviye 17**: kanepe arka duvara alındı; tablo pencerenin soluna, lamba sağ köşeye.
+- **Seviye 18**: anahtar/kilit gizlisi ve terlik isteği kaldırıldı. Ördekli terlik reddedilir.
+
+Sıradaki: Bölüm 3 (19–24) ve §4.2 adım 3 (tam görünür eylem zinciri).
