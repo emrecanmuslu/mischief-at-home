@@ -144,6 +144,11 @@ namespace Yaramaz
             bolumNo = Mathf.Clamp(PlayerPrefs.GetInt(KayitBolum, 0), 0, Mathf.Max(0, n - 1));
             // açılan en son seviye: eski kayıtta yoksa son oynanan seviyeden
             acik = Mathf.Clamp(Mathf.Max(PlayerPrefs.GetInt(KayitAcik, 0), bolumNo), 0, Mathf.Max(0, n - 1));
+            // seviyeler yeniden sıralanınca (yıldızlar veri adına bağlı) eski 'acik' sırası kayar: yıldızlı en ileri seviyenin
+            // bir sonrakisi her zaman açık olur (2026-12-14)
+            int enIleri = -1;
+            for (int i = 0; i < n; i++) if (YildizOku(i) > 0) enIleri = i;
+            acik = Mathf.Clamp(Mathf.Max(acik, enIleri + 1), 0, Mathf.Max(0, n - 1));
             ipucu = Mathf.Clamp(PlayerPrefs.GetInt(KayitIpucu, IlkIpucu), 0, 9999); // satın alınan/hediye ipucu üst sınırı aşar; sınır yalnız bedava kazançta
             YildizTopla();
         }
@@ -259,7 +264,7 @@ namespace Yaramaz
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
-            Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu;
+            Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu; Reklam.OdulluYuklendi -= OdulluReklamGeldi;
             Time.timeScale = 1f;
         }
 
@@ -340,13 +345,33 @@ namespace Yaramaz
 
         /// Oyna (2026-12-14, kullanıcı kararı): haritaya uğramadan kaldığın seviyeyi (açık olan bitmemiş seviye) başlatır;
         /// hepsi bittiyse haritayı açar. Bölümler düğmesi her zaman haritayı açar.
-        bool HepsiBitti => YildizOku(acik) > 0;
+        /// Her seviyede en az bir yıldız var (yeniden sıralamadan sonra arada yıldızsız seviye kalabilir).
+        bool HepsiBitti
+        {
+            get
+            {
+                var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 0;
+                if (n == 0) return false;
+                for (int i = 0; i < n; i++) if (YildizOku(i) <= 0) return false;
+                return true;
+            }
+        }
         void Oyna()
         {
             if (HepsiBitti) { HaritayaGec(); return; }
-            SeviyeSec(acik);
+            SeviyeSec(OynanacakSeviye);
         }
-        void OynaYazisi() { if (oynaAltYazi != null) oynaAltYazi.text = HepsiBitti ? Dil.T("ana.hepsiBitti", "Hepsi bitti!") : Dil.F("ana.seviye", "Seviye {0}", acik + 1); }
+        /// Oyna'nın açacağı seviye: açık son seviye bitmediyse o; bittiyse (yeniden sıralama sonrası) yıldızsız kalan ilk açık seviye.
+        int OynanacakSeviye
+        {
+            get
+            {
+                if (YildizOku(acik) <= 0) return acik;
+                for (int i = 0; i < acik; i++) if (YildizOku(i) <= 0) return i;
+                return acik;
+            }
+        }
+        void OynaYazisi() { if (oynaAltYazi != null) oynaAltYazi.text = HepsiBitti ? Dil.T("ana.hepsiBitti", "Hepsi bitti!") : Dil.F("ana.seviye", "Seviye {0}", OynanacakSeviye + 1); }
 
         // ---------------- Dünya haritası ----------------
         void HaritayaGec()
@@ -438,6 +463,14 @@ namespace Yaramaz
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.35f);
             yonetici.Kur(Veri);
             IpucuSeriBaslat(); // aynı seviye: ipucu durumu korunur
+            // plan kartı (2026-12-14): kazadan sonra baştan başlarken ilk planın yazısı ve simgesi geri gelir, kart açılır
+            var v = Veri;
+            if (v != null && gorevYazisi != null)
+            {
+                gorevYazisi.text = v.gorev.ToString();
+                if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
+                GorevAc(5f, true);
+            }
             Tween.Delay(this, 0.45f, t => { t.yonetici.Baslat(); Dokunma.Kilitli = false; }, useUnscaledTime: true);
         }
 
@@ -548,7 +581,7 @@ namespace Yaramaz
             Analiz.SeviyeBitti(bolumNo + 1, kazanilan, Mathf.RoundToInt(bolumSure), yonetici != null && yonetici.IpucuKullanildi);
             BolumuKapat();
             var v = Veri;
-            if (bitisYazisi != null && v != null) bitisYazisi.text = v.bitisYazisi.ToString();
+            if (bitisYazisi != null && v != null) bitisYazisi.text = (yonetici != null && yonetici.BasariYazisi != null ? yonetici.BasariYazisi : v.bitisYazisi).ToString(); // yolun kendi yazısı (gizli çözüm vb.)
             if (faturaYazisi != null)
             {
                 int h = yonetici.HasarSayisi;

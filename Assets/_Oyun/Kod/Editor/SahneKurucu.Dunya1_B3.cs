@@ -436,7 +436,7 @@ namespace Yaramaz.Editor
             {
                 l.Add(B3Ver("tepsi", Sonuc.Kaza, kaza: "tepsiVer"));
                 l.Add(B3Ver("vazo", Sonuc.Kaza, kaza: "vazoVer"));
-                l.Add(B3Ver("sapka", Sonuc.Basari, gizli: true, alir: true));
+                l.Add(B3Ver("sapka", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv18.bitis.sapka", "Sihirbaz şapkasını kaptı: örtü yerinde, gösteri şapkadan!"));
                 if (tepsiGitti) l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "tepsi", yer = "ortu", sonuc = Sonuc.Kaza, kaza = "ortuCek" });
                 if (vazoGitti) l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "ortu", sonuc = Sonuc.Kaza, kaza = "ortuCek" });
             }
@@ -807,7 +807,8 @@ namespace Yaramaz.Editor
             g.Add(B3Ver("kek", Sonuc.Kaza, kaza: "kekVer"));
             g.Add(B3Ver("elma", Sonuc.Basari, alir: true));
             g.Add(B3Ver("kurabiye", Sonuc.Kaza, kaza: "kurabiye"));
-            g.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "tv", gizli = true });
+            g.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "tv", gizli = true }
+                .BitisIle("sv23.bitis.tv", "Çizgi film başladı: kek bütün, misafir mutlu!"));
             b.durumlar = new[]
             {
                 new Durum

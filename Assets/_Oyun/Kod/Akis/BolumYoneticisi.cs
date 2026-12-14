@@ -38,6 +38,8 @@ namespace Yaramaz
         public event Action<string, Sprite> PlanDegisti;
 
         public BolumVerisi Veri { get; private set; }
+        /// Bu denemede kazandıran yolun kendi bitiş yazısı (Gecis.bitis); yoksa null → bölümün bitisYazisi.
+        public Metin BasariYazisi { get; private set; }
         public bool Oynaniyor => aktif;
         /// Bu bölümde yapılan kaza sayısı (akış yeni bölümde sıfırlar).
         [NonSerialized] public int kazaSayisi;
@@ -134,7 +136,7 @@ namespace Yaramaz
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
-            HasarSayisi = 0; Bedel = false; bekleyenKaza = bekleyenEsya = null;
+            HasarSayisi = 0; Bedel = false; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
         }
 
@@ -268,6 +270,8 @@ namespace Yaramaz
             var d = durum;
             // bu durumun bir geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) kısa bir duraksamayla uygulanır
             var hazir = HazirGecis(d);
+            // plan kartı her adım değişiminde güncellenir ve açılır (2026-12-14): adım kendiliğinden geçse de (hazır geçiş) yazısı görünür
+            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString(), d.niyetSimge);
             if (hazir != null) { Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.Uygula(hazir); }); return; }
             // hayvan (kedi) bu durumla birlikte bir yere kaçar
             if (!string.IsNullOrEmpty(d.hayvan) && Etkilesimli.Bul(d.hayvan) is Hayvan hv)
@@ -276,7 +280,6 @@ namespace Yaramaz
                 if (hh != null) hv.Kac(hh.transform.position);
             }
             cocuk.Niyet(d.niyetSimge, d.niyetRenk);
-            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString(), d.niyetSimge);
             var h = Etkilesimli.Bul(d.hedef);
             if (h == null) return;
             if (giris)
@@ -533,6 +536,7 @@ namespace Yaramaz
         void Uygula(Gecis g)
         {
             if (g.gizli) gizli = true;
+            if (g.bitis != null && !string.IsNullOrEmpty(g.bitis.turkce)) BasariYazisi = g.bitis; // zincirde önceki adımın yolu da taşınır
             if (g.karartir) { Bedel = true; Karart(); }
             IpucuKapat();
             AgirBitir();
@@ -610,10 +614,54 @@ namespace Yaramaz
             var kirilan = Etkilesimli.Bul(k.kirilan) as SurukleEsya;
             var hedef = Etkilesimli.Bul(string.IsNullOrEmpty(k.nereye) ? k.kirilan : k.nereye);
             var c = cocuk.transform;
+            // taşı (2026-12-14): çocuk tabureyi/kutuyu alır, hedefin önüne taşıyıp koyar, üstüne tırmanır; sonra kaza
+            var tasinan = !string.IsNullOrEmpty(k.tasi) ? Etkilesimli.Bul(k.tasi) as SurukleEsya : null;
+            if (tasinan != null && (!tasinan.gameObject.activeInHierarchy || tasinan.kirikMi || tasinan.Tutuluyor || tasinan.kilitli
+                                    || tasinan.transform.position.y > 0.35f)) tasinan = null; // yüksekte/kapalıda: zaten oradan tırmanır
+            if (tasinan != null) { TasiyipKaza(k, tasinan, kirilan, hedef); return; }
             var nokta = hedef != null ? hedef.Yaklasma(c.position, k.yaklasma) : c.position;
             float sure = Vector3.Distance(c.position, nokta) / kazaHizi;
             if (!string.IsNullOrEmpty(k.kirilan)) cocuk.KollariUzat(true, 0.15f);
-            cocuk.Yuru(nokta, sure).ChainCallback(() =>
+            cocuk.Yuru(nokta, sure).ChainCallback(() => KazaAni(k, kirilan, hedef));
+        }
+
+        /// Taşıyan kaza: eşyaya koşar, kucaklar (sarılmadan), hedefin önüne yürür, eşyayı önüne koyar, üstüne tırmanır, kaza oynar.
+        void TasiyipKaza(Kaza k, SurukleEsya tas, SurukleEsya kirilan, Etkilesimli hedef)
+        {
+            var c = cocuk.transform;
+            cocuk.KollariUzat(false, 0.1f);
+            cocuk.ElindekiniAt(); // elindeki (ör. ördek) yere düşer; iki eliyle taşıyacak
+            var alNokta = tas.Yaklasma(c.position, tas.yaricap + 0.2f);
+            var yol = new Vector2(alNokta.x - c.position.x, alNokta.z - c.position.z).sqrMagnitude > 0.04f
+                ? cocuk.Yuru(alNokta, 0f, true) : Sequence.Create().ChainDelay(0.05f);
+            yol.ChainCallback(this, t => t.cocuk.Al(tas, () => t.TasiVeTirman(k, tas, kirilan, hedef), saril: false));
+        }
+
+        void TasiVeTirman(Kaza k, SurukleEsya tas, SurukleEsya kirilan, Etkilesimli hedef)
+        {
+            var c = cocuk.transform;
+            var hp = hedef != null ? hedef.transform.position : c.position - c.forward;
+            var koy = hedef != null ? hedef.Yaklasma(c.position, k.yaklasma) : new Vector3(c.position.x, 0f, c.position.z) - c.forward * 0.4f;
+            var geri = koy - new Vector3(hp.x, 0f, hp.z); geri.y = 0f;
+            geri = geri.sqrMagnitude > 0.0001f ? geri.normalized : c.forward;
+            var dur = koy + geri * (tas.yaricap + 0.32f); // taburenin arkasında durur, önüne koyar
+            cocuk.Yuru(dur, 0f).ChainCallback(this, t =>
+            {
+                t.cocuk.BakDon(koy);
+                t.cocuk.ElindekiniSal();
+                tas.YereKoy(koy, 0.4f);
+                Tween.Delay(t, 0.5f, u =>
+                {
+                    var ust = new Vector3(koy.x, tas.UstYukseklik(), koy.z);
+                    u.cocuk.Tirman(ust, hp).ChainCallback(u, v => v.KazaAni(k, kirilan, hedef));
+                });
+            });
+        }
+
+        /// Kazanın kendisi (çocuk yerine vardı): zıplar, efekt, eşya fırlar ya da toz kalkar; sonra kaza panosu.
+        void KazaAni(Kaza k, SurukleEsya kirilan, Etkilesimli hedef)
+        {
+            var c = cocuk.transform;
             {
                 cocuk.BalonGizle();
                 cocuk.Zipla(0.5f);
@@ -632,7 +680,7 @@ namespace Yaramaz
                         t.KazaSonu(k);
                     }
                 });
-            });
+            }
         }
 
         void KazaEfektiYap(Kaza k, Etkilesimli hedef)

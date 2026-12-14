@@ -1,5 +1,5 @@
 """Koddaki ekran metinlerini dil tablosuna toplar: Assets/_Oyun/Resources/Dil/Arayuz.csv (anahtar, tr, en).
-Taranan kalıplar: Dil.T("k","tr"), Dil.F("k","tr",...), Metin("k","tr"), Yazi(x, "Ad", "k", "tr", ...), SatirDugme(..., "tr", y, "k").
+Taranan kalıplar: Dil.T("k","tr"), Dil.F("k","tr",...), Metin("k","tr"), BitisIle("k","tr"), Yazi(x, "Ad", "k", "tr", ...), SatirDugme(..., "tr", y, "k").
 Var olan çeviriler korunur; Türkçesi değişen anahtarın çevirisi silinir (yeniden çevrilsin). Kullanım: python -I Araclar/Dil/dil_cikar.py"""
 import csv, os, re, sys
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -10,6 +10,7 @@ S = r'"((?:[^"\\]|\\.)*)"'
 KALIPLAR = [
     (re.compile(r'Dil\.[TF]\(\s*' + S + r'\s*,\s*' + S), 1, 2),
     (re.compile(r'\bMetin\(\s*' + S + r'\s*,\s*' + S), 1, 2),
+    (re.compile(r'\bBitisIle\(\s*' + S + r'\s*,\s*' + S), 1, 2),  # yolun kendi bitiş yazısı (2026-12-14)
     (re.compile(r'\bMetin\([^,()"]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),  # SahneKurucu.Gunluk: Metin(ust, "Ad", "k", "tr", ...)
     (re.compile(r'\bYazi\([^,()]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),
     (re.compile(r'\bPano\(\s*' + S + r'\s*,\s*new Vector2\([^)]*\)\s*,[^,]+,\s*' + S + r'\s*,\s*' + S), 2, 3),  # SahneKurucu.Gunluk pano başlıkları

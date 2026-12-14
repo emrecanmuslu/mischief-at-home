@@ -19,6 +19,9 @@ namespace Yaramaz.Editor
     /// </summary>
     public static partial class SahneKurucu
     {
+        /// Geçişe kendi bitiş yazısını verir (2026-12-14): gizli/alternatif yolda bölümün genel bitiş yazısı yanlış düşmesin.
+        static Gecis BitisIle(this Gecis g, string anahtar, string turkce) { g.bitis = new Metin(anahtar, turkce); return g; }
+
         const string Kok = "Assets/_Oyun";
         const string SahneYolu = Kok + "/Sahneler/Oyun_EvKamerasi.unity";
 
@@ -157,7 +160,8 @@ namespace Yaramaz.Editor
             var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(660, 130), UstOrta, new Vector2(0, -328), 45);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
-            var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(34, 0), new Vector2(520, 110));
+            // simgeyle yazı arasında ~26 px boşluk (2026-12-14: yazı simgeye 8 px biniyordu): simge -282..-218, yazı -191..305
+            var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(57, 0), new Vector2(496, 110));
             gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 24; // uzun dillerde kesilmesin (2026-12-14) gorevYazi.lineSpacing = -18;
             var ipucu = YuvarlakDugme(bolumEkrani, "IpucuDugmesi", ay.hardal, "ampul", 186, AltSag, new Vector2(-42 - 93, 150));
             var rozet = Kece(ipucu.transform, "Rozet", beyaz, new Vector2(74, 74), Orta, new Vector2(64, 64), 37);

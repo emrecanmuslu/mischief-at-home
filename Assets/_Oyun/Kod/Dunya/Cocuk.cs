@@ -161,7 +161,7 @@ namespace Yaramaz
         ///  - küçük eşya yerde: "Incele" (Lifting) → sağ elle alır, kaldırıp bakar; masada/yüksekte: "AlTekEl" (Picking Up Object).
         /// Klip, en alçak anı (kavrama) tam zamanında gelecek hızda çalar; eller o ana doğru IK ile eşyaya yapışır.
         /// Bitince 'bitti' çağrılır. Yer tutucu bedende (Animator yok) eşya doğrudan önüne kalkar.
-        public void Al(SurukleEsya e, System.Action bitti = null)
+        public void Al(SurukleEsya e, System.Action bitti = null, bool saril = true)
         {
             ElindekiniAt(hemen: true);
             Dur(); KolAgirlik(0f);
@@ -269,7 +269,7 @@ namespace Yaramaz
             alma.ChainCallback(this, c =>
             {
                 if (c.animator != null) c.animator.speed = 1f;
-                if (buyuk) Tween.LocalRotation(t, t.localRotation * Quaternion.Euler(0, 0, 8f), 0.3f, Ease.InOutSine, 4, CycleMode.Yoyo);
+                if (buyuk) { if (saril) Tween.LocalRotation(t, t.localRotation * Quaternion.Euler(0, 0, 8f), 0.3f, Ease.InOutSine, 4, CycleMode.Yoyo); }
                 else
                 {
                     c.eller?.Birak();
@@ -277,6 +277,40 @@ namespace Yaramaz
                 }
                 bitti?.Invoke();
             });
+        }
+
+        /// Elindeki dünya eşyasını bırakmadan çözer (taşıdığı tabureyi yere koymadan önce, 2026-12-14): IK ve tutma pozu kapanır,
+        /// eşyanın kendisine dokunulmaz (SurukleEsya.YereKoy yerine taşır).
+        public void ElindekiniSal()
+        {
+            alma.Stop();
+            if (animator != null) animator.speed = 1f;
+            if (eller != null) eller.Birak();
+            kucakta = false; TutmaPozu(false);
+            elindeki = null;
+            Oynat("Bosta", 0.25f);
+        }
+
+        /// Önüne koyduğu taburenin/kutunun üstüne tırmanır (2026-12-14, Kaza.tasi): küçük bir sıçrayışla kavis çizerek çıkar,
+        /// 'bak' noktasına döner ve orada durur. Hareket dizisi döner (bitince kaza oynar).
+        public Sequence Tirman(Vector3 ust, Vector3 bak)
+        {
+            Dur(); KollariUzat(false, 0.1f);
+            var bas = transform.position;
+            var don = Yuzu(bak);
+            Oynat("Zipla", 0.1f);
+            Ses.Cal3B(Ses.Tur.Adim, transform.position, 0.5f, 0.9f, 9f);
+            hareket = Sequence.Create()
+                .ChainDelay(0.12f) // çömelip güç alır
+                .Chain(Tween.Custom(this, 0f, 1f, 0.45f, (c, t) =>
+                {
+                    float e = t * t * (3f - 2f * t);
+                    var p = Vector3.Lerp(bas, ust, e); p.y += Mathf.Sin(t * Mathf.PI) * 0.18f;
+                    c.transform.position = p;
+                    c.transform.rotation = Quaternion.Slerp(c.transform.rotation, don, 0.25f);
+                }))
+                .ChainCallback(this, c => { Ses.Cal3B(Ses.Tur.Adim, c.transform.position, 0.6f, 0.8f, 9f); c.Oynat("Bosta", 0.2f); });
+            return hareket;
         }
 
         /// Elindekini bırakır: yere düşer (hemen: siler).

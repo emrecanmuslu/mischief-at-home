@@ -455,6 +455,7 @@ namespace Yaramaz.Editor
             {
                 new Durum
                 {
+                    planYazisi = new Metin("ruj.plan.duvar", "Ruj elinde: bembeyaz duvara resim yapacak!"),
                     kimlik = "duvar", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "duvar",
                     gecisler = new[]
@@ -462,7 +463,8 @@ namespace Yaramaz.Editor
                         // doğru: boya kalemlerini çocuğa ver → ruju bırakır, kalemleri alır (gerçekten alınca başarı)
                         new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", sonuc = Sonuc.Basari, alir = true },
                         // gizli (taklit güdüsü): annenin topuklularını çocuğa ver → ruju bırakır, topuklulara koşup sarılır
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "topuklu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "topuklu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                            .BitisIle("ruj.bitis.topuklu", "Annenin topuklularıyla podyumda: ruj unutuldu, duvar tertemiz!"),
                         // yanlış (hemen): el çantası → pudra bulutu; ev anahtarı → dış kapıya koşar
                         new Gecis { olay = OlayTuru.Konuldu, esya = "elCantasi", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "elCantasi", hemen = true },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "evAnahtari", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "evAnahtari", hemen = true },

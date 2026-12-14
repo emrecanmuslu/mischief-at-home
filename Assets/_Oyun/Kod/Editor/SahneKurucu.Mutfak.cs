@@ -575,11 +575,11 @@ namespace Yaramaz.Editor
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.un.tirmandi", "Tabureden dolaba, dolaptan una: pof! Mutfağa kar yağdı!"), kirilan = "un", yaklasma = 0.85f },
+                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.un.tirmandi", "Tabureden dolaba, dolaptan una: pof! Mutfağa kar yağdı!"), kirilan = "un", yaklasma = 0.85f, tasi = "tabure" },
                 new Kaza { kimlik = "tabureTezgah", yazi = new Metin("kaza.un.tabureTezgah", "Tabure tezgâhta: çocuk sandalyeden tezgâha, oradan rafa. Pof, kar tatili!"), kirilan = "un", yaklasma = 0.85f },
                 new Kaza { kimlik = "tabureDolap", yazi = new Metin("kaza.un.tabureDolap", "Basamak dolabın üstünde hazır bekliyordu: hop hop, un kafasından aşağı!"), kirilan = "un", yaklasma = 0.85f },
-                new Kaza { kimlik = "tabureAlcak", yazi = new Metin("kaza.un.tabureAlcak", "Tabure hâlâ boyunda: kaptı, dayadı, tırmandı. Pof!"), kirilan = "un", yaklasma = 0.85f },
-                new Kaza { kimlik = "tabureCocuk", yazi = new Metin("kaza.un.tabureCocuk", "Taburesini eline verdin: teşekkür edip doğruca una tırmandı!"), kirilan = "un", yaklasma = 0.85f },
+                new Kaza { kimlik = "tabureAlcak", yazi = new Metin("kaza.un.tabureAlcak", "Tabure hâlâ boyunda: kaptı, dayadı, tırmandı. Pof!"), kirilan = "un", yaklasma = 0.85f, tasi = "tabure" },
+                new Kaza { kimlik = "tabureCocuk", yazi = new Metin("kaza.un.tabureCocuk", "Taburesini eline verdin: teşekkür edip doğruca una tırmandı!"), kirilan = "un", yaklasma = 0.85f, tasi = "tabure" },
                 new Kaza { kimlik = "unAlcak", yazi = new Metin("kaza.un.alcak", "Un tam boyunda: kucakladı, sıktı, pof! Kardan adam oldu!"), kirilan = "un", yaklasma = 0.45f },
                 new Kaza { kimlik = "unCocuk", yazi = new Metin("kaza.un.cocuk", "Un paketini kucağına verdin: pof! İkisi de bembeyaz."), kirilan = "un", yaklasma = 0.45f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.un.kirildi", "Pof! Un paketi düşüp patladı, mutfakta kar yağdı."), kirilan = "un" },
@@ -631,7 +631,12 @@ namespace Yaramaz.Editor
             b.ilkDurum = "kavanoz";
 
             // her adımda geçerli gizli çözüm: tek kurabiye ver (gidip alır, sevinir)
-            void Kurabiye(List<Gecis> l) => MtfHepsi(l, "kurabiye", MtfVerYerleri, Sonuc.Basari, gizli: true, alir: true);
+            void Kurabiye(List<Gecis> l)
+            {
+                int ilk = l.Count;
+                MtfHepsi(l, "kurabiye", MtfVerYerleri, Sonuc.Basari, gizli: true, alir: true);
+                for (int i = ilk; i < l.Count; i++) l[i].BitisIle("kavanoz.bitis.kurabiye", "Kurabiye adam eline geçti: operasyona gerek kalmadı!");
+            }
 
             // 1) kavanoz
             var g1 = new List<Gecis>();
@@ -694,9 +699,9 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "kavanozKapti", yazi = new Metin("kaza.kavanoz.kapti", "Kavanozu kaptı, kapağı açamadı, salladı: çat! Kurabiye yağmuru!"), kirilan = "kavanoz", yaklasma = 0.5f },
                 new Kaza { kimlik = "kavanozAlcak", yazi = new Metin("kaza.kavanoz.alcak", "Kavanoz tam boyunda: kucakladı, sevinçten zıpladı, çat!"), kirilan = "kavanoz", yaklasma = 0.5f },
                 new Kaza { kimlik = "kavanozCocuk", yazi = new Metin("kaza.kavanoz.cocuk", "Bütün kavanozu ona verdin: kurabiye bayramı! Çat!"), kirilan = "kavanoz", yaklasma = 0.5f },
-                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.kavanoz.tirmandi", "Tabureden tezgâha, tezgâhtan kavanoza: tepetaklak, çat!"), kirilan = "kavanoz", yaklasma = 0.85f },
-                new Kaza { kimlik = "tabureAlcak", yazi = new Metin("kaza.kavanoz.tabure", "Tabure hâlâ boyunda: hop hop yukarı, kavanoz aşağı, çat!"), kirilan = "kavanoz", yaklasma = 0.85f },
-                new Kaza { kimlik = "tabureCocuk", yazi = new Metin("kaza.kavanoz.tabureCocuk", "Taburesini eline verdin: dayadı, tırmandı, çat!"), kirilan = "kavanoz", yaklasma = 0.85f },
+                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.kavanoz.tirmandi", "Tabureden tezgâha, tezgâhtan kavanoza: tepetaklak, çat!"), kirilan = "kavanoz", yaklasma = 0.85f, tasi = "tabure" },
+                new Kaza { kimlik = "tabureAlcak", yazi = new Metin("kaza.kavanoz.tabure", "Tabure hâlâ boyunda: hop hop yukarı, kavanoz aşağı, çat!"), kirilan = "kavanoz", yaklasma = 0.85f, tasi = "tabure" },
+                new Kaza { kimlik = "tabureCocuk", yazi = new Metin("kaza.kavanoz.tabureCocuk", "Taburesini eline verdin: dayadı, tırmandı, çat!"), kirilan = "kavanoz", yaklasma = 0.85f, tasi = "tabure" },
                 new Kaza { kimlik = "ocak", yazi = new Metin("kaza.kavanoz.ocak", "Tık tık tık! Düğmeyi çevirdi, çakmak öttü: anne mutfağa uçarak geldi!"), nereye = "ocakDugmesi", yaklasma = 0.38f },
                 new Kaza { kimlik = "tencere", yazi = new Metin("kaza.kavanoz.tencere", "Tencere ocakta, aşçı hazır: \"Kurabiye pişiriyorum!\" Tık tık tık, anne koşarak geldi!"), nereye = "ocakDugmesi", yaklasma = 0.38f },
                 new Kaza { kimlik = "kapakCocuk", yazi = new Metin("kaza.kavanoz.kapakCocuk", "Kapağı oyuncak sandı, fırlattı, düğmeye uzandı: tık tık tık!"), nereye = "ocakDugmesi", yaklasma = 0.38f },

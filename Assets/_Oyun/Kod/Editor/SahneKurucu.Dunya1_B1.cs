@@ -135,7 +135,8 @@ namespace Yaramaz.Editor
             b.ilkDurum = "lamba";
 
             Gecis TvAc() => new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "cizgifilm" };
-            Gecis Kova() => new Gecis { olay = OlayTuru.Konuldu, esya = "kova", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true };
+            Gecis Kova() => new Gecis { olay = OlayTuru.Konuldu, esya = "kova", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                .BitisIle("sv02.bitis.kova", "Kovayı şapka yaptı, lamba kurtuldu!");
             Gecis Lamba(string yer, Sonuc s, string sonraki = null, string kaza = null, bool hemen = false) =>
                 new Gecis { olay = OlayTuru.Konuldu, esya = "lamba", yer = yer, sonuc = s, sonraki = sonraki, kaza = kaza, hemen = hemen };
             IpucuAdim[] Adimlar() => new[]
@@ -231,7 +232,8 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(1.5f, 0, -1.6f); b.cocukAci = 330f;
             b.ilkDurum = "davul";
 
-            Gecis Ayi() => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true };
+            Gecis Ayi() => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                .BitisIle("sv04.bitis.ayi", "Ayıcığa ninni söyledi, davul unutuldu: kedi hâlâ uyuyor!");
             // tuzak (Sv03'ün çözümü burada yanlış): yumak nereye konursa konsun kedi uyanıp peşine düşer
             Gecis YumakVer() => new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yumak", hemen = true };
             Gecis Yumak() => new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", sonuc = Sonuc.Kaza, kaza = "yumak", hemen = true };

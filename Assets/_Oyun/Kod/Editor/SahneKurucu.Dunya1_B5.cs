@@ -451,6 +451,7 @@ namespace Yaramaz.Editor
             {
                 new Durum
                 {
+                    planYazisi = new Metin("sv34.plan.korku", "Karanlıktan korktu: parmak uçlarında kapıya gidiyor!"),
                     kimlik = "korku", niyetSimge = kapi, niyetRenk = korku, hedef = "kapi", yaklasma = 0.3f, hizCarpani = 0.7f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kapi",
                     gecisler = new[]
@@ -458,7 +459,7 @@ namespace Yaramaz.Editor
                         // fener yandı: çocuk korkuyu unutur, fenere koşar, alır, sarılır
                         B5Dokun("fener", "calisti", Sonuc.Basari, alir: true),
                         B5Koy("fener", "cocuk", Sonuc.SonrakiDurum, erken: true), // sönük fener: sallar, yanmıyor, yoluna devam
-                        B5Koy("ayi", "cocuk", Sonuc.Basari, gizli: true, alir: true),
+                        B5Koy("ayi", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv34.bitis.ayi", "Nöbetçi ayı başında: canavarlar kaçtı, uyku geldi."),
                         B5Koy("lamba", "cocuk", Sonuc.Kaza, kaza: "lambaVer", hemen: true),
                         B5Koy("pil", "cocuk", Sonuc.Kaza, kaza: "pilVer", hemen: true),
                     },
@@ -682,7 +683,7 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(-0.6f, 0, -1.2f); b.cocukAci = 40f;
             b.ilkDurum = "lamba";
 
-            Gecis Ayi() => B5Koy("ayi", "cocuk", Sonuc.Basari, gizli: true, alir: true);
+            Gecis Ayi() => B5Koy("ayi", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv37.bitis.ayi", "Ayıcığına sarılıp yattı: hoplama bitti, horultu başladı.");
             Gecis YastikVer() => B5Koy("yatakYastigi", "cocuk", Sonuc.Kaza, kaza: "yastikSavasi", hemen: true);
             var lambaGecis = new List<Gecis>();
             foreach (var y in new[] { "kule", "yuksek", "dolapKapali" }) lambaGecis.Add(B5Koy("lamba", y, Sonuc.SonrakiDurum, "inis"));
@@ -855,7 +856,7 @@ namespace Yaramaz.Editor
                     gecisler = new[]
                     {
                         B5Dokun("salter", "acik", Sonuc.SonrakiDurum, "uyku"),
-                        B5Koy("fener", "cocuk", Sonuc.Basari, gizli: true, alir: true),
+                        B5Koy("fener", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv39.bitis.fener", "Işık elinde, korku gitti, uyku geldi."),
                     },
                     ipucuAdimlari = new[] { new IpucuAdim("sigortaKutusu", null, new Metin("sv39.ipucu.salter", "Sigorta kutusunu aç, kırmızı şalteri kaldır: ışıklar gelsin!")) },
                 },

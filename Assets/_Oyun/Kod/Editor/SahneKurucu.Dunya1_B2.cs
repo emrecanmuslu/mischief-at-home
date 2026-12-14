@@ -347,8 +347,8 @@ namespace Yaramaz.Editor
             var radyo = B2D("radyo", "calisti", Sonuc.SonrakiDurum, sonraki: "dans");
             void Corap(List<Gecis> l)
             {
-                l.Add(MtfG("corap", "cocuk", Sonuc.Basari, gizli: true, alir: true));
-                l.Add(MtfG("corap", "yer", Sonuc.Basari, gizli: true, alir: true));
+                l.Add(MtfG("corap", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv10.bitis.corap", "Yün çoraplarla kuru kaydırak: banyo sapasağlam!"));
+                l.Add(MtfG("corap", "yer", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv10.bitis.corap", "Yün çoraplarla kuru kaydırak: banyo sapasağlam!"));
             }
             // sabun çocuğun yetiştiği her yerde: yere özgü komik son
             void SabunYanlis(List<Gecis> l, bool hemen)
@@ -369,7 +369,7 @@ namespace Yaramaz.Editor
             Corap(g1);
 
             var g2 = new List<Gecis> { radyo };
-            foreach (var yer in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" }) g2.Add(MtfG("sampuan", yer, Sonuc.Basari));
+            foreach (var yer in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" }) g2.Add(MtfG("sampuan", yer, Sonuc.Basari).BitisIle("sv10.bitis.sampuan", "Sabun da şampuan da yukarıda: kaydırak iptal, pist kupkuru!"));
             foreach (var yer in new[] { "sepet", "kuvet", "klozet", "lavaboIci", "lavaboKapali", "yer", "alcak" }) g2.Add(BnyKoy("sampuan", yer, "sampuanAlcak"));
             g2.Add(BnyKoy("sampuan", "cocuk", "sampuanAlcak", hemen: true));
             SabunYanlis(g2, true); // sabunu yeniden boyuna indirmek: hemen kapar
@@ -450,7 +450,7 @@ namespace Yaramaz.Editor
             void Ortak(List<Gecis> l, bool hemen)
             {
                 // gizli: tencereyi çocuğa ver (su + kaşık = zararsız iksir kazanı)
-                l.Add(MtfG("tencere", "cocuk", Sonuc.Basari, gizli: true, alir: true));
+                l.Add(MtfG("tencere", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv12.bitis.tencere", "Boş tencere iksir kazanı oldu: temizlik dolabı güvende!"));
                 l.Add(MtfG("tencere", "ocakUstu", Sonuc.Kaza, kaza: "tencere"));
                 l.Add(MtfG("deterjan", "cocuk", Sonuc.Kaza, kaza: "deterjanCocuk", hemen: true));
                 MtfHepsi(l, "tozDeterjan", new[] { "yer", "alcak", "tezgah", "dolap", "ocakUstu" }, Sonuc.Kaza, kaza: "toz", hemen: hemen);
@@ -467,7 +467,8 @@ namespace Yaramaz.Editor
 
             // 2) yeşil şişe ("elma suyu")
             var g2 = new List<Gecis>();
-            foreach (var yer in new[] { "buzdolabi1", "buzdolabi2", "rafA1", "rafA2", "yuksek", "temizlikKapali" }) g2.Add(MtfG("deterjan", yer, Sonuc.Basari));
+            foreach (var yer in new[] { "buzdolabi1", "buzdolabi2", "rafA1", "rafA2", "yuksek", "temizlikKapali" })
+                g2.Add(yer == "temizlikKapali" ? MtfG("deterjan", yer, Sonuc.Basari) : MtfG("deterjan", yer, Sonuc.Basari).BitisIle("sv12.bitis.yuksek", "Deterjan yukarıda, dolap kapalı: iksir dükkânı kapandı!"));
             MtfHepsi(g2, "deterjan", MtfAlcakYerler, Sonuc.Kaza, kaza: "deterjanAlcak");
             // kapağı yeniden açmak: çocuk dolaba geri döner (kaza değil)
             g2.Add(B2D("temizlikDolabi", "acik", Sonuc.SonrakiDurum, sonraki: "iksir"));
@@ -593,8 +594,8 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "sifon", yazi = new Metin("sv13.kaza.sifon", "Gurul gurul! Ördek sifondan denize açıldı: vak... vak... gitti!"), nereye = "klozet", yaklasma = 0.5f },
                 new Kaza { kimlik = "lavaboTasti", yazi = new Metin("sv13.kaza.lavaboTasti", "Ördeği gidere tıktı, musluğu sonuna kadar açtı: lavabo taştı, banyo havuz!"), nereye = "kopukYeri", yaklasma = 0.45f },
                 new Kaza { kimlik = "rulo", yazi = new Metin("sv13.kaza.rulo", "Ruloyu kaptı: ördeğe kâğıttan sal yaptı, sal da ördek de sifona!"), kirilan = "rulo", nereye = "klozet", yaklasma = 0.5f },
-                new Kaza { kimlik = "tabure", yazi = new Metin("sv13.kaza.tabure", "Tabureye çıktı, sifona tepeden bastı: ördek kaptan köprüsünden el salladı!"), nereye = "klozet", yaklasma = 0.5f },
-                new Kaza { kimlik = "tabureLavabo", yazi = new Metin("sv13.kaza.tabureLavabo", "Tabureyi lavaboya dayadı: musluk sonuna kadar, lavabo şelale oldu!"), nereye = "kopukYeri", yaklasma = 0.45f },
+                new Kaza { kimlik = "tabure", yazi = new Metin("sv13.kaza.tabure", "Tabureye çıktı, sifona tepeden bastı: ördek kaptan köprüsünden el salladı!"), nereye = "klozet", yaklasma = 0.5f, tasi = "tabure" },
+                new Kaza { kimlik = "tabureLavabo", yazi = new Metin("sv13.kaza.tabureLavabo", "Tabureyi lavaboya dayadı: musluk sonuna kadar, lavabo şelale oldu!"), nereye = "kopukYeri", yaklasma = 0.45f, tasi = "tabure" },
             };
         }
 

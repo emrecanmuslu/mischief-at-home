@@ -176,6 +176,8 @@ namespace Yaramaz
         public bool alir;
         [Tooltip("Doğru eşya, erken (kullanıcı kararı 2026-12-13): kaza olmaz; çocuk şaşırır ('?'), eşya yerinde kalır ve doğru adımda sayılır, çocuk yoluna devam eder")]
         public bool erken;
+        [Tooltip("Bu yolla kazanılınca bitiş ekranında çıkan yazı (2026-12-14): boşsa bölümün bitisYazisi. Gizli/alternatif yollarda genel yazı yanlış düşmesin diye")]
+        public Metin bitis;
     }
 
     [Serializable]
@@ -190,5 +192,7 @@ namespace Yaramaz
         [Tooltip("O nesneye ne kadar yaklaşır (metre)")]
         public float yaklasma = 0.55f;
         public KazaEfekti efekt;
+        [Tooltip("Taşı (2026-12-14): kazadan önce çocuk bu eşyayı (tabure, sandalye, kutu) alır, hedefin önüne taşıyıp koyar, üstüne tırmanır; sonra kaza olur. Boş = doğrudan hedefe gider")]
+        public string tasi;
     }
 }

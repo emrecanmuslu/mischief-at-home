@@ -382,7 +382,7 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(-1.55f, 0, -0.9f); b.cocukAci = 43f;
             b.ilkDurum = "kaz";
 
-            Gecis Top() => B4Koy("top", "cocuk", Sonuc.Basari, gizli: true, alir: true);
+            Gecis Top() => B4Koy("top", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv26.bitis.top", "Plaj topunu kaptı, kürek unutuldu: papatyalar yerinde!");
             Gecis KovaCocuk() => B4Koy("kova", "cocuk", Sonuc.Kaza, kaza: "kovaTarh", hemen: true);
             Gecis KovaTarh() => B4Koy("kova", "tarh", Sonuc.Kaza, kaza: "kovaTarh");
             b.durumlar = new[]
@@ -631,7 +631,7 @@ namespace Yaramaz.Editor
                         // yukarı saklamak: çocuk yetişemez ama kedi yetişir, paketi devirir (çocuk dibine gider)
                         B4Koy("mama", "denizlik", Sonuc.Kaza, kaza: "kediDevirdi"),
                         B4Koy("mama", "yuksek", Sonuc.Kaza, kaza: "kediDevirdi"),
-                        B4Koy("elma", "cocuk", Sonuc.Basari, gizli: true, alir: true),
+                        B4Koy("elma", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv29.bitis.elma", "Elmayı kıtır kıtır yedi: mama da kediye kaldı!"),
                     },
                     ipucuEsya = "mama", ipucuYer = "mamaKabi", ipucuYazisi = new Metin("sv29.ipucu.mama", "Banktaki mama paketini kedinin boş kabına koy."),
                 },

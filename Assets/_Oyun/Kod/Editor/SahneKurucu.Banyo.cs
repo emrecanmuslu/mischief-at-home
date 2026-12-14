@@ -536,7 +536,7 @@ namespace Yaramaz.Editor
             b.kazalar = new[]
             {
                 new Kaza { kimlik = "aynaKopuk", yazi = new Metin("kaza.aynaKopuk", "Fışşş! Babası gibi tıraş oldu: ayna, lavabo, kendisi... hepsi köpük!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f },
-                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.tirmandi", "Tabureye çıktı, köpüğü yine buldu: fışşş! Ayna köpük dağı oldu!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f },
+                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.tirmandi", "Tabureye çıktı, köpüğü yine buldu: fışşş! Ayna köpük dağı oldu!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f, tasi = "tabure" }, // tabureyi taşıyıp lavabonun önüne koyar, tırmanır
                 new Kaza { kimlik = "sepet", yazi = new Metin("kaza.sepet", "Köpük sepetten çıktı: çoraplar köpükten kardan adam oldu!"), kirilan = "kopuk", nereye = "sepet", yaklasma = 0.45f },
                 new Kaza { kimlik = "kuvet", yazi = new Metin("kaza.kuvet", "Küvetteki köpüğü kaptı: banyo köpük denizine döndü!"), kirilan = "kopuk", nereye = "kuvet", yaklasma = 0.65f },
                 new Kaza { kimlik = "klozet", yazi = new Metin("kaza.klozet", "Klozet kapağı berber koltuğu oldu: köpükten sakal bıraktı!"), kirilan = "kopuk", nereye = "klozet", yaklasma = 0.5f },

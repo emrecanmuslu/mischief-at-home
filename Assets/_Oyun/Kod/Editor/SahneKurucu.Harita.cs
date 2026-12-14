@@ -26,6 +26,8 @@ namespace Yaramaz.Editor
                 new BolumGrubu { ad = new Metin("harita.b3", "Misafir Geliyor"), adet = 8, renk = ay.mor },
                 new BolumGrubu { ad = new Metin("harita.b4", "Bahçe Günü"), adet = 8, renk = ay.hardal },
                 new BolumGrubu { ad = new Metin("harita.b5", "Uyku Vakti"), adet = 8, renk = new Color(0.32f, 0.36f, 0.58f) },
+                // 6. bölüm (2026-12-14): henüz seviyesi yok → haritada kilitli "Yakında…" madalyonu (oyuncu devamının geleceğini görür)
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.kiremit },
             };
         }
 
