@@ -156,6 +156,19 @@ Ortak notlar:
 - "Görünür eylem" adımları sistem 1'in (`Eylem` dizisi) kullanımını gösterir. Sistem bitmeden önceki geçici yol da yazılır.
 - Her seviyede çocuğun ilgi etiketi (`istek`) verilir. Çocuk, verilen eşyada bu etiket yoksa eşyayı reddeder (sistem 2).
 
+### 3a. İlk oturum ve zorluk eğrisi düzeltmeleri (2026-12-15, uygulandı)
+Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: hata affedilir, yardım kendiliğinden gelir.
+- **Sıra:** 5 ile 6 yer değiştirdi (önce Koridor "Duvar Değil, Kâğıt", sonra Banyo "Köpük Sakal"). Yıldızlar varlık adına bağlı, kayıt bozulmaz.
+- **Seviye 1:** sürükleme öğreticisi (`BolumVerisi.ogretEsya/ogretYer`, `SurukleOgretici`): vazodan rafa sürükleyen el + "Vazoyu rafa sürükle". İlk sürüklemede kaybolur. O ana dek çocuk ağır çekim mesafesinde durup bekler, sayaç başlamaz. Yakından bak balonu S1'de yok, S2'de. Plastik bardak 1,9 kat ve canlı kırmızı.
+- **Seviye 2:** yanlış yerler artık hemen kaza değil (`Gecis.bekler`): balon sallanır, oyuncak geri alınırsa kurtulur.
+- **Seviye 3:** tabure açıkta (sandalyelerden uzak), `agirCekimMesafe` 2,5, ilk balon tabure simgesi (yanıltıcı balon S19'un).
+- **Seviye 4:** ayaklı lamba çıkmazı kalktı; masa lambası yukarı / kapalı dolaba = başarı (kendi bitiş yazısı). Pilsiz kumandaya dokununca pil kapağı sarı yanıp söner + ret sesi.
+- **Seviye 5 (Koridor):** boya kalemleri yerde açıkta. Bedelli yol (kâğıda rujla çizim) bitişte "Annenin ruju harcandı, Temiz ev yıldızı gitti. Daha iyisi var!" + sönük yıldızda ruj rozeti (`Durum/Gecis.bedelEsya, bedelSimge`).
+- **Seviye 6 (Banyo):** ışık düğmesi yolu kalktı; üfleme çubuğu paspasın altında değil, yerde açıkta. Gizli eşya ilk kez Seviye 8'de.
+- **Seviye 8F:** sigorta kutusu kadrajın sol kenarında (göze batmasın; şalter yolu bedelli, ampul rozeti). Yanlış sıra hemen kaza değil: "prizAKos" durumu, çocuk kendi prizine koşar, ağır çekim yeniden başlar; o prize de kapak takılırsa başarı.
+- **Seviye 10:** yerdeki arabanın önünde yön oku; Yakından bak'ta kurma anahtarı döner; çocuk ön ortada başlar (sepeti örtmez).
+- **Takılma yardımı (1–10):** ilk kazada kaza panosunda bir kez "Bedava ipucu" düğmesi (ipucu hakkı düşmez, yıldız için ipucu sayılır). İkinci kazada ipucu yazısı kendiliğinden çıkar. Kazadan sonra Tekrar dene Temiz ev kaybını sıfırlar.
+
 ### Seviye 1 — Çiçekler Vazoya (Salon A · T1) · kaynak `Bolum01`
 - **Aha:** "Vazoyu ondan uzaklaştır." Gizli yıldızın fikri ise "onun asıl isteği bir kap".
 - **Yerleşim:**
@@ -222,7 +235,7 @@ Ortak notlar:
 - **Ret:** küp ve minder. Sv02'deki küp kalır, ret alır.
 - **Eksik:** Bölme prefabı (sistem 3a), tema.
 
-### Seviye 5 — Köpük Sakal (Banyo A · T6) · kaynak `Seviye06`
+### Seviye 6 — Köpük Sakal (Banyo A · T6) · kaynak `Seviye06` (2026-12-15'ten beri 6.; ışık yolu yok, çubuk açıkta — §3a)
 - **Aha:** "Çubuk + şişe = baloncuk: köpük isteğine güvenli köpük."
 - **Yerleşim:** Seviye06'nın banyosu. **Tabure çıkar.** Paspas (altında çubuk) lavabonun önünde. Baloncuk şişesi küvet kenarında (yerden 0,55 m, açıkta). Tıraş köpüğü lavabonun üstünde (`kopukYeri`).
 - **Durumlar:**
@@ -240,7 +253,7 @@ Ortak notlar:
 - **İpucu (2 adım):** çubuğu şişeye tak → şişeyi çocuğa ver.
 - **Eksik:** yok. Seviye06'dan tabure durumu silinir.
 
-### Seviye 6 — Duvar Değil, Kâğıt (Koridor A · T5) · kaynak `Seviye04` + `Sv06`
+### Seviye 5 — Duvar Değil, Kâğıt (Koridor A · T5) · kaynak `Seviye04` + `Sv06` (2026-12-15'ten beri 5.; kalemler yerde — §3a)
 - **Aha:** "Sorun ruj değil, duvar: ona kâğıt ver."
 - **Yerleşim:** Seviye04 koridoru. Resim defteri **açıkta**, konsolun üstünde. Boya kalemleri sırt çantasında (portmanto). Yanlış hediyeler kalır: topuklu, el çantası, ev anahtarı.
 - **Başlangıç:** `cocukElinde = KrdRuj`.
@@ -802,7 +815,18 @@ Geçici dolgu `Sv36` (Ay Işığı) listeden çıkar, Dünya 2 yedeği olarak ku
 
 ## 5. Uygulama durumu (2026-12-14)
 
-**Bitti: Seviye 1–10** (`BolumListesi` yeni sırada: Bolum01, Bolum03, Bolum05, Sv02, Bolum06, Bolum04, Sv04, Bolum02, Bolum07, Yn10_Araba).
+**Bitti: Seviye 1–10** (`BolumListesi` yeni sırada: Bolum01, Bolum03, Bolum05, Sv02, Bolum04, Bolum06, Sv04, Bolum02, Bolum07, Yn10_Araba; 5↔6 2026-12-15).
+
+**İlk oturum düzeltmeleri (2026-12-15, ayrıntı §3a):**
+- Seviye değişiklikleri §3a'da. Yeni alanlar: `BolumVerisi.ogretEsya/ogretYer`, `Gecis.bekler/bedelEsya/bedelSimge`, `Durum.bedelEsya/bedelSimge`; `BolumYoneticisi.OgretimBekliyor`, `IpucuMetni()`.
+- **Reklam:** ilk geçiş reklamı 9. seviye bitince; kurulum gününde en az 6 seviye ve 180 sn arayla (`Reklam.KurulumGunu`, `KuralUyar`).
+- **Sandık:** eşikler 6, 21, sonra her 15 yıldız (`SandikEsikleri`); rekor tekdüze, eski kayıtta kalan yıldız 0..eşik arasında. Bitiş panosunda sandık çubuğu ("12/15"), sandık hazırsa pano üstünde açılır.
+- **Bitiş panosu:** 1340 yüksek; bedel satırı (iki satıra kadar) + sönük yıldızda eşya rozeti.
+- **Takvim:** hediye bekliyorsa günde bir kez seviye bitişi ile sonraki seviye arasında açılır. 10. seviye bitince bir kez "yarın" kancası (yarının kutusu "Yarın", nabız atar). Dönüş gününde menüde önce takvim, sonra teklif.
+- **Başlangıç teklifi:** 8 seviye bitmeden ve kurulum gününde çıkmaz; 72 sa sayacı ilk gösterimde başlar.
+- **Oyun hizmetleri:** ilk açılışta giriş yok; ilk seviye bitince (ya da sıralama açılınca) sessiz giriş, sonraki açılışlarda başta. Skor girişe dek kuyrukta.
+- **Harita:** sıradaki kilitli seviyenin yanında görev simgeli önizleme balonu (kilit rozetli, hafif sallanır).
+- **Değerlendirme:** projede Play In-App Review eklentisi yok; Android'de eski `market://` yolu kaldı (paket kurulmadı).
 Kurulum: menü *Yaramaz/Bölümleri Kur (yeni tasarım varlıkları + bölümler)* (`SahneKurucu.YeniTasarim.cs`); tam kurulumda da çağrılır.
 
 Eklenen sistemler:

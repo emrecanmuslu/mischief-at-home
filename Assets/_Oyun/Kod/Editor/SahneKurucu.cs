@@ -203,8 +203,8 @@ namespace Yaramaz.Editor
             // sandık çubuğu (2026-12-15): solda sandık, sağda yıldız (simetrik), ortada dolan çubuk ve "12/15"
             var sndSerit = Kece(panel, "SandikSeridi", ay.hardal, new Vector2(700, 84), Orta, new Vector2(0, -112), 42);
             var sndSk = sndSerit.GetComponent<Kece>(); sndSk.dikis = false; sndSk.golgeKayma = 4; sndSk.Kur();
-            Simge(sndSerit, "Sandik", "sandik", 60, new Vector2(-300, 2), beyaz);
-            Simge(sndSerit, "Yildiz", "yildiz3B", 58, new Vector2(300, 2), Color.white);
+            Simge(sndSerit, "Sandik", "sandik", 72, new Vector2(-300, 2), beyaz); // sandık simgesi ince çizimli: yıldızla aynı görsel ağırlıkta olsun
+            Simge(sndSerit, "Yildiz", "yildiz3B", 62, new Vector2(300, 2), Color.white);
             var sndYuva = Kece(sndSerit, "Yuva", new Color(0.45f, 0.32f, 0.20f, 0.45f), new Vector2(500, 48), Orta, Vector2.zero, 24);
             var syk = sndYuva.GetComponent<Kece>(); syk.dikis = false; syk.golge = false; syk.Kur();
             // dolgu: soldan büyüyen yuvarlak uçlu keçe şerit (genişliği kodla)

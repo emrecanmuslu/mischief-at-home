@@ -92,9 +92,10 @@ namespace Yaramaz
                 iz.anchoredPosition = a; iz.sizeDelta = new Vector2(d.magnitude, iz.sizeDelta.y);
                 iz.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
             }
-            // balon kaynağın üstünde, ekran kenarından taşmaz
+            // balon sürükleme yolunun ters yanında (hedef yukarıdaysa kaynağın altında; elin gövdesi de aşağı sarktığı için daha aşağıda),
+            // ekran kenarından taşmaz
             var r = tuval.rect; var bb = balon.sizeDelta * 0.5f;
-            var by = a + new Vector2(0f, 200f);
+            var by = a + new Vector2(0f, b.y > a.y ? -(bb.y + 200f) : bb.y + 110f);
             by.x = Mathf.Clamp(by.x, r.xMin + bb.x + 24f, r.xMax - bb.x - 24f);
             by.y = Mathf.Clamp(by.y, r.yMin + bb.y + 220f, r.yMax - bb.y - 480f);
             balon.anchoredPosition = by;
