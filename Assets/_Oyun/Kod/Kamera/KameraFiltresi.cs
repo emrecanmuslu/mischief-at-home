@@ -107,7 +107,8 @@ namespace Yaramaz
             if (sicakTon != null)
             {
                 Tween.StopAll(sicakTon);
-                Tween.Color(sicakTon, acik ? new Color(0.80f, 0.86f, 0.92f, 0.05f) : sicakRenk, 0.4f, useUnscaledTime: true);
+                var hedef = acik ? new Color(0.80f, 0.86f, 0.92f, 0.05f) : sicakRenk;
+                if (sicakTon.color != hedef) Tween.Color(sicakTon, hedef, 0.4f, useUnscaledTime: true);
             }
             if (!acik) { if (geceRozet != null) geceRozet.gameObject.SetActive(false); AnneYeri(); return; }
             if (geceRozet == null)
