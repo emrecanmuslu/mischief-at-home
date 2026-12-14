@@ -311,10 +311,10 @@ namespace Yaramaz.Editor
             b.yerlesimler = new[]
             {
                 YpY("Mobilya/YnAgacTop", new Vector3(1.4f, 0, 0.9f)),
-                YpY("Esya/BahceSaksi1", new Vector3(1.75f, 0, 0.45f), 0, "saksi1"),
-                YpY("Esya/BahceSaksi2", new Vector3(1.75f, 0.32f, 0.45f), 30, "saksi2", true),
-                YpY("Esya/BahceSaksi1", new Vector3(1.75f, 0.62f, 0.45f), 60, "saksi3", true),
-                YpY("Esya/YnHortum", new Vector3(-0.8f, 0, -1.3f), 30),
+                YpY("Esya/BahceSaksi1", new Vector3(1.0f, 0, 0.25f), 0, "saksi1"),
+                YpY("Esya/BahceSaksi2", new Vector3(1.0f, 0.32f, 0.25f), 30, "saksi2", true),
+                YpY("Esya/BahceSaksi1", new Vector3(1.0f, 0.62f, 0.25f), 60, "saksi3", true),
+                YpY("Esya/YnHortum", new Vector3(-0.35f, 0, -0.75f), 40),
                 YpY("Esya/YnKapiHedefi", new Vector3(BhcKapiYeri.x, 0, 2.2f)),
                 YpY("Mobilya/BahceBanki", new Vector3(-2.1f, 0, 0.3f), 90),
                 YpY("Mobilya/B4_BuyukSaksi", new Vector3(-2.0f, 0, 2.1f), 10),

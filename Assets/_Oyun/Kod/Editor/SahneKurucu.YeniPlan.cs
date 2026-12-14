@@ -287,7 +287,8 @@ namespace Yaramaz.Editor
             var top = Bos("Top", k, new Vector3(-0.5f, 1.68f, -0.12f), 0);
             Color[] dilim = { YpKirmizi, YpKrem, YpMavi, YpSari };
             var boyalar = new System.Collections.Generic.List<Renderer>();
-            for (int i = 0; i < 4; i++) { var p = Kutu(top, "Dilim", new Vector3(0.11f, 0.22f, 0.22f), 0.5f, KM.Plastik, dilim[i], new Vector3(-0.08f + i * 0.055f, 0, 0)); boyalar.Add(p.GetComponent<Renderer>()); }
+            float[] cap = { 0.15f, 0.22f, 0.22f, 0.15f }; // dilimler kenarlara doğru küçülür: yuvarlak plaj topu
+            for (int i = 0; i < 4; i++) { var p = Kutu(top, "Dilim", new Vector3(0.06f, cap[i], cap[i]), 0.5f, KM.Plastik, dilim[i], new Vector3(-0.0825f + i * 0.055f, 0, 0)); boyalar.Add(p.GetComponent<Renderer>()); }
             top.gameObject.AddComponent<Etkilesimli>().kimlik = "top";
             var camur = Bos("Camur", k, new Vector3(-0.5f, 0.005f, -0.12f), 0);
             for (int i = 0; i < 5; i++) Kutu(camur, "Camur", new Vector3(0.28f - i * 0.03f, 0.02f, 0.22f + i * 0.02f), 0.5f, KM.Duz, new Color(0.42f, 0.31f, 0.22f), new Vector3(-0.1f + i * 0.05f, 0.01f, (i % 2) * 0.05f));
