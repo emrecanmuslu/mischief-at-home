@@ -30,7 +30,11 @@ namespace Yaramaz
                 f.fallbackFontAssetTable.RemoveAll(x => x == null || x.name.StartsWith("Dil_"));
                 if (yeni != null && !f.fallbackFontAssetTable.Contains(yeni)) f.fallbackFontAssetTable.Insert(0, yeni);
             }
+            var eski = ekli;
             ekli = yeni;
+            // önceki dilin atlası bellekten çıkar (2026-12-14 performans: 2048'lik atlaslar birikmesin); gerekirse Resources yeniden yükler
+            if (eski != null && eski != yeni && eski.atlasTextures != null)
+                foreach (var t in eski.atlasTextures) if (t != null) Resources.UnloadAsset(t);
             // açık yazılar yeni yedekle yeniden çizilsin
             foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)) t.SetAllDirty();
         }

@@ -26,6 +26,46 @@ namespace Yaramaz
         Vector2[] dukkanSatirYer, teklifKartYer; Vector2 teklifKapakYer; bool teklifYerAlindi;
         string teklifKaroOnce = ""; bool puanCevaplandi; Sequence puanAtis;
 
+        /// Pano kapanınca (performans denetimi 2026-12-14) içindeki sonsuz döngüler durur, ölçü/açı/saydamlık ilk hâline döner;
+        /// yeniden açılınca *Canli yöntemleri baştan kurar (görünüş aynı).
+        void CanliDurdur(RectTransform ekran)
+        {
+            if (ekran == null) return;
+            if (takvimPano != null && ekran == takvimPano.ekran)
+            {
+                for (int i = 0; i < 7; i++)
+                {
+                    var h = takvimHalka != null && i < takvimHalka.Length ? takvimHalka[i] : null;
+                    if (h != null) { Tween.StopAll(h); Tween.StopAll(h.rectTransform); h.rectTransform.localScale = Vector3.one; var c = h.color; c.a = 0f; h.color = c; }
+                    var k = takvimKutu != null && i < takvimKutu.Length ? takvimKutu[i] : null;
+                    if (k != null) { Tween.StopAll(k); k.localScale = Vector3.one; k.localEulerAngles = Vector3.zero; }
+                    var v = takvimKutuVideo != null && i < takvimKutuVideo.Length ? takvimKutuVideo[i] : null;
+                    if (v != null) { Tween.StopAll(v); v.localScale = Vector3.one; }
+                }
+            }
+            else if (dukkanPano != null && ekran == dukkanPano.ekran)
+            {
+                if (dukkanEtiket != null) { Tween.StopAll(dukkanEtiket); dukkanEtiket.localEulerAngles = Vector3.zero; }
+                if (dukkanAmpul != null) { var a = dukkanAmpul.rectTransform; Tween.StopAll(a); a.localEulerAngles = Vector3.zero; a.localScale = Vector3.one; }
+            }
+            else if (teklifPano != null && ekran == teklifPano.ekran)
+            {
+                if (teklifIsin != null) { Tween.StopAll(teklifIsin); Tween.StopAll(teklifIsin.rectTransform); teklifIsin.rectTransform.localEulerAngles = Vector3.zero; var c = teklifIsin.color; c.a = 0f; teklifIsin.color = c; }
+            }
+            else if (puanPano != null && ekran == puanPano.ekran)
+            {
+                if (puanAtis.isAlive) puanAtis.Stop();
+                var kalp = puanPano.panel != null ? puanPano.panel.Find("Kalp") : null;
+                if (kalp != null) { Tween.StopAll(kalp); kalp.localScale = Vector3.one; kalp.localEulerAngles = Vector3.zero; }
+                for (int i = 0; i < 4 && puanPano.panel != null; i++)
+                {
+                    var kk = puanPano.panel.Find("KucukKalp" + i) as RectTransform; if (kk == null) continue;
+                    var im = kk.GetComponent<Image>(); Tween.StopAll(kk); Tween.StopAll(im);
+                    var c = im.color; c.a = 0f; im.color = c;
+                }
+            }
+        }
+
         // ================= takvim: halka, kıpırtı, video rozeti, mühür =================
         /// TakvimCiz'den: bugünkü kutunun ışık halkası atar ve kutu arada kıpırdar; kaçırılan günün video rozeti zıplar; 7. gün pırıldar.
         void TakvimCanli(int i, RectTransform k, bool bugunku, bool kacan, bool alindi)

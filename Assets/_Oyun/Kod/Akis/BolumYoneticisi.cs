@@ -111,7 +111,7 @@ namespace Yaramaz
                 if (v.kameraAdi != null && !string.IsNullOrEmpty(v.kameraAdi.turkce)) evKamerasi.kameraAdi = v.kameraAdi.ToString();
                 if (kameraFiltresi != null) kameraFiltresi.AdAyarla(evKamerasi.kameraAdi);
             }
-            if (v.oda != null) Instantiate(v.oda, bolumKok);
+            if (v.oda != null) OdaBirlestir(Instantiate(v.oda, bolumKok));
             foreach (var y in v.yerlesimler)
             {
                 if (y.prefab == null) continue;
@@ -184,6 +184,52 @@ namespace Yaramaz
             }
             Temizleniyor = false;
             esyalar.Clear();
+            foreach (var m in birlesikler) if (m != null) Destroy(m); // önceki odanın birleşik ağları birikmesin
+            birlesikler.Clear();
+        }
+
+        // ---- odanın durağan parçaları (performans denetimi 2026-12-14) ----
+        // Yalnız Kutu3B duvar/zemin/süs parçaları birleştirilir: nesnede ve oda köküne kadar üstlerinde Transform, ağ, Kutu3B ve
+        // çarpıştırıcıdan başka bileşen yoksa (eşya, yuva, kapı, akvaryum, su vb. hiçbir davranış bileşeni olan dal dahil edilmez).
+        // Kök oda nesnesidir: bölüm kökü sarsılınca birleşik parçalar da onunla birlikte sarsılır. Düşük kademede küçük süslerin gölgesi kapanır.
+        readonly List<Mesh> birlesikler = new();
+        readonly List<GameObject> birlesecek = new();
+        readonly List<Component> bilesenTampon = new();
+
+        bool Duragan(Transform t, Transform kok)
+        {
+            for (var x = t; x != null; x = x.parent)
+            {
+                x.GetComponents(bilesenTampon);
+                foreach (var c in bilesenTampon)
+                    if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Kutu3B || c is BoxCollider || c is MeshCollider)) return false;
+                if (x == kok) return true;
+            }
+            return false;
+        }
+
+        void OdaBirlestir(GameObject oda)
+        {
+            birlesecek.Clear();
+            bool dusuk = Performans.Dusuk;
+            foreach (var k in oda.GetComponentsInChildren<Kutu3B>())
+            {
+                if (!k.TryGetComponent<MeshFilter>(out var mf) || !k.TryGetComponent<MeshRenderer>(out var mr)) continue;
+                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mr.enabled || !Duragan(k.transform, oda.transform)) continue;
+                if (dusuk && mr.shadowCastingMode != ShadowCastingMode.Off)
+                {
+                    var b = mr.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.3f) mr.shadowCastingMode = ShadowCastingMode.Off;
+                }
+                k.enabled = false; // yeniden etkinleşirse ağı baştan kurup birleşik ağı bozmasın
+                birlesecek.Add(k.gameObject);
+            }
+            if (birlesecek.Count < 2) return;
+            StaticBatchingUtility.Combine(birlesecek.ToArray(), oda);
+            foreach (var g in birlesecek)
+            {
+                var m = g.GetComponent<MeshFilter>().sharedMesh;
+                if (m != null && m.name.StartsWith("Combined Mesh") && !birlesikler.Contains(m)) birlesikler.Add(m); // yalnız birleşik ağ (MeshUretici önbelleği silinmez)
+            }
         }
 
         public void Baslat()

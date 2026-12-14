@@ -421,6 +421,7 @@ namespace Yaramaz
             if (teklifRozeti.gameObject.activeSelf != etkin)
             {
                 teklifRozeti.gameObject.SetActive(etkin);
+                if (!etkin) { Tween.StopAll(teklifRozeti); teklifRozeti.localEulerAngles = Vector3.zero; teklifRozeti.localScale = Vector3.one; } // gizliyken sonsuz sallanma dursun
                 if (etkin) { TeklifRozetSalla(); teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
             }
             if (etkin) teklifRozetSure.text = TeklifKalan();

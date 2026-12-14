@@ -203,7 +203,7 @@ namespace Yaramaz
 
         void Awake()
         {
-            Application.targetFrameRate = 60;           // Android varsayılanı 30: sürükleme akıcı olsun
+            // kare hızı Performans'ta (2026-12-14): Orta/Yüksek her yerde 60, Düşük kademe menüde 30
             Screen.sleepTimeout = SleepTimeout.NeverSleep; // düşünürken ekran kararmasın
             Ayarlar.Yukle();
         }
@@ -283,18 +283,18 @@ namespace Yaramaz
             var v = l.bolumler[Mathf.Clamp(acik, 0, l.bolumler.Length - 1)];
             if (pencereVeri != v || yonetici.Veri != v) { yonetici.Kur(v); pencereVeri = v; } // oynanmış (dağınık) oda değil, temiz kurulum
             var rr = pencereResim.rectTransform.rect;
-            int w = 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), 320, 1280);
-            if (pencereDoku == null || pencereDoku.height != h)
+            int w = Performans.Dusuk ? 480 : 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), w / 2, w * 2);
+            if (pencereDoku == null || pencereDoku.height != h || pencereDoku.width != w)
             {
-                if (pencereDoku != null) pencereDoku.Release();
-                pencereDoku = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "PencereDoku", antiAliasing = 2 };
+                if (pencereDoku != null) { pencereDoku.Release(); Destroy(pencereDoku); }
+                pencereDoku = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "PencereDoku", antiAliasing = Performans.Dusuk ? 1 : 2 }; // düşük kademe: 480 px, MSAA yok, gölge yok
             }
             pencereAcik = true;
             if (pencereKamYazi != null && evKamerasi != null) pencereKamYazi.text = evKamerasi.kameraAdi; // kamera adları zaten büyük harf, çevrili
             pencereResim.texture = pencereDoku; pencereResim.color = Color.white;
             dunyaKamera.targetTexture = pencereDoku;
             if (asilMaske != 0) dunyaKamera.cullingMask = asilMaske;
-            var ek = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek != null) ek.renderShadows = asilGolge;
+            var ek = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek != null) ek.renderShadows = asilGolge && !Performans.Dusuk;
             if (evKamerasi != null) { evKamerasi.kontrol = false; evKamerasi.gezin = true; }
         }
 
@@ -302,6 +302,7 @@ namespace Yaramaz
         {
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
             Muzik.Menu(menu);
+            Performans.OyunDurumu(!menu);
             if (!menu) PencereCanli(false);
             if (dunyaKamera != null)
             {
@@ -791,7 +792,7 @@ namespace Yaramaz
             Tween.StopAll(kar); Tween.StopAll(panel);
             Ses.Cal(Ses.Tur.Sur, 0.4f, 0.85f);
             Tween.Custom(kar, kar.color.a, 0f, 0.2f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
-            Tween.Scale(panel, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(ekran, e => e.gameObject.SetActive(false));
+            Tween.Scale(panel, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(this, a => { ekran.gameObject.SetActive(false); a.CanliDurdur(ekran); });
         }
 
         /// "Reklamları kaldır" satın alımı (mağazanın kendi onay penceresi açılır).

@@ -226,8 +226,11 @@ namespace Yaramaz.Editor
                 var ti = (TextureImporter)AssetImporter.GetAtPath(yol);
                 bool normal = yol.Contains("NORMAL");
                 var tur = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                if (ti.textureType == tur && ti.maxTextureSize == 1024) continue;
-                ti.textureType = tur; ti.maxTextureSize = 1024; ti.mipmapEnabled = true;
+                // neredeyse düz renk dokular küçük (performans 2026-12-14; 1024 ile fark ölçüldü: 256'da en çok 12/255, 512'de p99 3/255)
+                int boy = yol.Contains("_RootNode1_") || yol.Contains("_RootNode2_") || yol.Contains("_lambert2_") ? 256
+                        : yol.Contains("_lambert3_") || yol.Contains("_lambert9_") ? 512 : 1024;
+                if (ti.textureType == tur && ti.maxTextureSize == boy) continue;
+                ti.textureType = tur; ti.maxTextureSize = boy; ti.mipmapEnabled = true;
                 ti.SaveAndReimport();
             }
         }
@@ -405,6 +408,7 @@ namespace Yaramaz.Editor
                 imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
                 imp.materialImportMode = ModelImporterMaterialImportMode.None;
                 imp.importAnimation = true;
+                imp.importCameras = false; imp.importLights = false; // yalnız hareket (performans 2026-12-14)
                 var kl = imp.defaultClipAnimations;
                 foreach (var c in kl)
                 {

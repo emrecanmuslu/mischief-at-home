@@ -42,8 +42,9 @@ namespace Yaramaz
             if (az && parazit != null) { parazitSure = 0f; parazit.gameObject.SetActive(false); }
             var p = kameraEfekti != null ? kameraEfekti.sharedProfile : null;
             if (p == null) return;
-            if (p.TryGet(out UnityEngine.Rendering.Universal.LensDistortion ld)) ld.active = !az;
-            if (p.TryGet(out UnityEngine.Rendering.Universal.FilmGrain fg)) fg.active = !az;
+            bool kapali = az || Performans.Dusuk; // düşük kademe cihazda balık gözü ve kumlanma hep kapalı (köşe kararması kalır)
+            if (p.TryGet(out UnityEngine.Rendering.Universal.LensDistortion ld)) ld.active = !kapali;
+            if (p.TryGet(out UnityEngine.Rendering.Universal.FilmGrain fg)) fg.active = !kapali;
         }
 
         void TaramaDose()

@@ -246,6 +246,7 @@ namespace Yaramaz.Editor
             PanellerKur(tuval.transform, akis);
             GunlukKur(tuval.transform, akis, anaEkran);
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
+            AltTuvallerKur(tuval.transform, akis, harita);
 
 
             EditorSceneManager.SaveScene(sahne, SahneYolu);
@@ -317,6 +318,7 @@ namespace Yaramaz.Editor
             kayitR.GetComponent<Kece>().dikis = true; DikisRengi(kayitR, dikis);
             var nokta = Resim(kayitR, "KayitNoktasi", Sprite_("Kece"), new Color(0.88f, 0.31f, 0.23f), new Vector2(-108, 0), new Vector2(26, 26));
             nokta.type = Image.Type.Sliced; nokta.pixelsPerUnitMultiplier = 96f / 13f;
+            AltTuval(nokta.transform); // sürekli yanıp söner: kendi tuvalinde (performans 2026-12-14)
             var kayit = Yazi(kayitR, "Kayit", "kamera.kayit", "KAYIT", 34, beyaz, true, new Vector2(-30, 2), new Vector2(120, 50));
             var saat = Yazi(kayitR, "Saat", null, "14:32", 34, beyaz, true, new Vector2(80, 2), new Vector2(100, 50));
             var adR = Kece(g, "KameraRozeti", ay.camgobegi, new Vector2(330, rozB), UstSag, new Vector2(-64 - 165, rozY), rozB / 2f);
@@ -380,6 +382,42 @@ namespace Yaramaz.Editor
             o.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; o.referenceResolution = new Vector2(1080, 1920);
             o.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; o.matchWidthOrHeight = 0f;
             return go;
+        }
+
+        /// Arayüzü alt tuvallere böler (performans denetimi 2026-12-14): her ekran/pano ve sürekli canlanan her öğe (nabız atan
+        /// düğme, harita işareti, takvim halkası, konfeti, kenar oku, "Ver!" rozeti) kendi tuvalinde yeniden çizilir; bir öğe
+        /// kıpırdayınca bütün arayüz yeniden kurulmaz. Sıralama devralınır (overrideSorting kapalı): çizim sırası aynı kalır.
+        static void AltTuvallerKur(Transform tuval, OyunAkisi akis, HaritaEkrani harita)
+        {
+            string[] ekranlar = { "AnaEkran", "BolumEkrani", "HaritaEkrani", "BitisEkrani", "KazaEkrani", "DuraklatEkrani", "AyarlarEkrani",
+                "EmekEkrani", "TakvimEkrani", "KutuAcilisi", "DukkanEkrani", "TeklifEkrani", "PuanEkrani", "SiralamaEkrani", "VerRozeti", "Bildirim", "KenarOku" };
+            foreach (var ad in ekranlar) { var t = Bul(tuval, ad); if (t != null) AltTuval(t); else Debug.LogWarning("[Kurucu] alt tuval için yok: " + ad); }
+            foreach (var d in tuval.GetComponentsInChildren<KeceDugme>(true)) if (d.nabiz) AltTuval(d.transform);
+            foreach (var k in tuval.GetComponentsInChildren<KeceKonfeti>(true)) AltTuval(k.transform);
+            if (harita != null && harita.isaret != null) AltTuval(harita.isaret);
+            if (akis.takvimHalka != null) foreach (var h in akis.takvimHalka) if (h != null) AltTuval(h.transform);
+            if (akis.takvimKutu != null) foreach (var k in akis.takvimKutu) if (k != null) AltTuval(k);
+            if (akis.teklifRozeti != null) AltTuval(akis.teklifRozeti);
+        }
+
+        static Transform Bul(Transform ust, string ad)
+        {
+            foreach (var t in ust.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t;
+            return null;
+        }
+
+        /// Nesneye iç içe tuval ekler; altında dokunulabilir (raycastTarget) bir öğe varsa kendi GraphicRaycaster'ı da olur
+        /// (iç tuvalin öğelerini üst tuvalin ışın atıcısı görmez).
+        static void AltTuval(Transform t)
+        {
+            var go = t.gameObject;
+            if (go.GetComponent<Canvas>() != null) return;
+            var ust = t.parent != null ? t.parent.GetComponentInParent<Canvas>(true) : null;
+            var c = go.AddComponent<Canvas>(); c.overrideSorting = false;
+            if (ust != null) c.additionalShaderChannels = ust.rootCanvas.additionalShaderChannels;
+            bool dokunma = false;
+            foreach (var g in go.GetComponentsInChildren<Graphic>(true)) if (g.raycastTarget) { dokunma = true; break; }
+            if (dokunma) go.AddComponent<GraphicRaycaster>();
         }
 
         static RectTransform Bos2(string ad, Transform ust)
@@ -500,9 +538,22 @@ namespace Yaramaz.Editor
             ti.spritePixelsPerUnit = ppu; ti.mipmapEnabled = mip; ti.alphaIsTransparency = true;
             ti.wrapMode = dose ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
+            MobilASTC(ti);
             var ayar = new TextureImporterSettings(); ti.ReadTextureSettings(ayar); ayar.spriteMeshType = SpriteMeshType.FullRect; ti.SetTextureSettings(ayar);
             ti.spriteBorder = new Vector4(kenar, kenar, kenar, kenar);
             ti.SaveAndReimport();
+        }
+
+        /// Telefonlarda ASTC 4x4 (en iyi kalite; 8 bit/piksel, RGBA32'nin dörtte biri; performans denetimi 2026-12-14). Masaüstü/editör sıkıştırmasız kalır.
+        static void MobilASTC(TextureImporter ti)
+        {
+            foreach (var pl in new[] { "Android", "iPhone" })
+            {
+                var ps = ti.GetPlatformTextureSettings(pl);
+                ps.overridden = true; ps.format = TextureImporterFormat.ASTC_4x4; ps.compressionQuality = 100;
+                ps.maxTextureSize = Mathf.Max(ps.maxTextureSize, 2048);
+                ti.SetPlatformTextureSettings(ps);
+            }
         }
 
         static Material Lit(string ad, Color renk, float parlaklik, float metal)

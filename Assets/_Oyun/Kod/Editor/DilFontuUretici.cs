@@ -41,7 +41,10 @@ namespace Yaramaz.Editor
 
                 string yol = Hedef + "Dil_" + kod + ".asset";
                 AssetDatabase.DeleteAsset(yol);
-                var fa = TMP_FontAsset.CreateFontAsset(font, 56, 6, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
+                // atlas harf sayısına göre (performans 2026-12-14): az harfli dil (ru ~200) 1024'lük atlasa sığar; örnekleme boyu (56) aynı,
+                // yazı keskinliği değişmez. Sığmazsa çoklu atlas ikinci sayfayı açar.
+                int boy = harf.Count <= 300 ? 1024 : 2048;
+                var fa = TMP_FontAsset.CreateFontAsset(font, 56, 6, GlyphRenderMode.SDFAA, boy, boy, AtlasPopulationMode.Dynamic, true);
                 fa.name = "Dil_" + kod;
                 fa.TryAddCharacters(sb.ToString(), out var eksik);
                 if (!string.IsNullOrEmpty(eksik)) Debug.LogWarning($"[DilFontu] {kod}: yazı tipinde olmayan {eksik.Length} harf");
@@ -51,13 +54,16 @@ namespace Yaramaz.Editor
                 {
                     var t = fa.atlasTextures[i]; if (t == null) continue;
                     t.name = fa.name + " Atlas " + i; AssetDatabase.AddObjectToAsset(t, fa);
+                    // durağan atlas oyunda okunmaz: CPU kopyası tutulmasın (bellek yarıya iner)
+                    var tso = new SerializedObject(t); var okunur = tso.FindProperty("m_IsReadable");
+                    if (okunur != null) { okunur.boolValue = false; tso.ApplyModifiedPropertiesWithoutUndo(); }
                 }
                 fa.material.name = fa.name + " Material"; AssetDatabase.AddObjectToAsset(fa.material, fa);
                 // kaynak TTF oyuna girmesin (durağan atlas onu kullanmaz)
                 var so = new SerializedObject(fa);
                 var p = so.FindProperty("m_SourceFontFile"); if (p != null) { p.objectReferenceValue = null; so.ApplyModifiedPropertiesWithoutUndo(); }
                 EditorUtility.SetDirty(fa);
-                Debug.Log($"[DilFontu] {kod}: {harf.Count} harf, {fa.atlasTextures.Length} atlas");
+                Debug.Log($"[DilFontu] {kod}: {harf.Count} harf, {fa.atlasTextures.Length} atlas ({boy})");
             }
             AssetDatabase.SaveAssets();
         }

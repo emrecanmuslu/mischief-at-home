@@ -22,7 +22,7 @@ namespace Yaramaz
 
         Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik; float yukseklik = 0.25f;
 
-        void Awake() { Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().transform; rozet.gameObject.SetActive(false); }
+        void Awake() { Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform; /* kök tuval: rozetin kendi alt tuvali olabilir */ rozet.gameObject.SetActive(false); }
         void OnDestroy() { if (Ornek == this) Ornek = null; }
 
         /// Çocuğun başı (ya da kökü) üstünde gösterir. Takma yerinde (kumandanın pil yeri) metin "Tak!", yükseklik kısa.
