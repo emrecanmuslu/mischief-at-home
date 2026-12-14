@@ -530,7 +530,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.3f, 0.09f, -0.6f), aci = 20 },
             });
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(1.0f, 0, 1.55f); b.cocukAci = 215f;
+            b.cocukYeri = new Vector3(1.0f, 0, 1.2f); b.cocukAci = 215f; // tezgâhın önünde, gövdesine girmeden (2026-12-14)
             b.ilkDurum = "tabure";
 
             var g = new List<Gecis>();

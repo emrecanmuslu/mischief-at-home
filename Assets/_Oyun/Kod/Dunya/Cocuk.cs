@@ -357,6 +357,7 @@ namespace Yaramaz
             float derin = ik != null ? ik.YariBoy(yon) : 0.1f;
             var duzMerkez = new Vector3(merkez.x, transform.position.y, merkez.z);
             var durak = duzMerkez - yon * (derin + (buyuk ? 0.12f : 0.1f)); // küçük eşyada klibin eli ayağın hemen önüne iner
+            durak = YolBulucu.Kirp(transform.position, durak); // eşya mobilyanın içinde/üstündeyse adım mobilyanın kenarında biter (iç içe geçme yok)
             float adim = Vector3.Distance(transform.position, durak);
             alma = Sequence.Create();
             if (adim > 0.03f)

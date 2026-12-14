@@ -22,20 +22,20 @@ namespace Yaramaz
         [Tooltip("Durak bu nesneye bu kadar yakınsa \"ocaga\" yayınlanır")] public string tehlike = "ocakDugmesi"; public float tehlikeMesafe = 1.3f;
         public string durakKimlik = "arabaDuragi";
 
-        SurukleEsya esya; int kurma, sira; bool suruyor; float yol, gidilen;
+        SurukleEsya esya; int kurma, sira; bool suruyor, hopluyor; float yol, gidilen;
         readonly List<Vector3> nokta = new(); int hedefNo;
         Etkilesimli durak;
         static readonly Collider[] tampon = new Collider[12];
 
         void Awake() { esya = GetComponent<SurukleEsya>(); }
         void OnEnable() => SurukleEsya.Birakildi += Birakildi;
-        void OnDisable() { SurukleEsya.Birakildi -= Birakildi; suruyor = false; }
+        void OnDisable() { SurukleEsya.Birakildi -= Birakildi; suruyor = hopluyor = false; }
 
         public bool Kurulu => kurma > 0;
 
         public void Dokun()
         {
-            if (esya == null || esya.kirikMi || suruyor) return;
+            if (esya == null || esya.kirikMi || suruyor || hopluyor) return;
             if (kurma < enCokTur) kurma++;
             if (anahtar != null) Tween.LocalRotation(anahtar, anahtar.localRotation * Quaternion.Euler(0f, 0f, 120f), 0.3f, Ease.OutBack);
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.8f + kurma * 0.12f, 6f); // yay gerilirken tıkırtı
@@ -54,11 +54,85 @@ namespace Yaramaz
 
         void Dene(int tekrar)
         {
-            if (kurma <= 0 || suruyor || esya.Tutuluyor || esya.kirikMi || !esya.isActiveAndEnabled) return;
+            if (kurma <= 0 || suruyor || hopluyor || esya.Tutuluyor || esya.kirikMi || !esya.isActiveAndEnabled) return;
             var rb = esya.Govde;
-            bool yerde = transform.position.y < 0.12f && (rb == null || rb.linearVelocity.sqrMagnitude < 0.05f);
-            if (!yerde) { if (tekrar < 4 && transform.position.y < 0.12f) { int s = sira; Tween.Delay(this, 0.3f, a => { if (a.sira == s) a.Dene(tekrar + 1); }); } return; }
+            bool duruk = rb == null || rb.linearVelocity.sqrMagnitude < 0.05f;
+            bool yerde = transform.position.y < 0.12f && duruk;
+            // alçak kabın (oyuncak sepeti) dibinde kuruldu: yerde sayılır ama duvarlar yolu kapar; hoplayıp kabın dışına iner
+            if (yerde && Kapta()) { if (!esya.kilitli && ZeminBul(out var disari)) Hopla(disari); return; }
+            if (!yerde)
+            {
+                if (!duruk || transform.position.y < 0.12f) { if (tekrar < 4) { int s = sira; Tween.Delay(this, 0.3f, a => { if (a.sira == s) a.Dene(tekrar + 1); }); } return; }
+                // sepette/alçak bir yerde kuruldu (2026-12-14, Seviye 16): yay boşalınca araba kabından hoplayıp önündeki boş zemine iner, yola çıkar
+                if (transform.position.y < 1.0f && !esya.kilitli && ZeminBul(out var iniş)) Hopla(iniş);
+                return;
+            }
             Basla();
+        }
+
+        static readonly RaycastHit[] asagi = new RaycastHit[6];
+        /// Araba küçük bir kabın içinde mi (altındaki parçanın kardeşleri onu çevreleyip üstünden yükseliyor)?
+        bool Kapta()
+        {
+            var p = transform.position;
+            int k = Physics.RaycastNonAlloc(p + Vector3.up * 0.1f, Vector3.down, asagi, 0.3f, ~0, QueryTriggerInteraction.Ignore);
+            Collider alt = null; float en = float.MaxValue;
+            for (int i = 0; i < k; i++)
+            {
+                var c = asagi[i].collider;
+                if (c.transform.IsChildOf(transform) || asagi[i].distance >= en) continue;
+                en = asagi[i].distance; alt = c;
+            }
+            if (alt == null || alt.transform.parent == null) return false;
+            var kok = alt.transform.parent;
+            if (kok.GetComponentInParent<SurukleEsya>() != null) return false;
+            bool ilk = true; Bounds b = default;
+            foreach (var c in kok.GetComponentsInChildren<Collider>())
+            {
+                if (c.isTrigger) continue;
+                if (ilk) { b = c.bounds; ilk = false; } else b.Encapsulate(c.bounds);
+            }
+            if (ilk || b.size.x > 1.2f || b.size.z > 1.2f || b.max.y < p.y + 0.1f) return false;
+            return p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z;
+        }
+
+        /// Arabanın altındaki sepetten/kutudan dışarıda, burnunun baktığı yöne en yakın boş zemin (bulamazsa öbür yönler).
+        bool ZeminBul(out Vector3 nokta)
+        {
+            var p = transform.position; p.y = 0.01f;
+            var ileri = Duz(transform.forward); ileri = ileri.sqrMagnitude > 0.001f ? ileri.normalized : Vector3.back;
+            for (int i = 0; i < 8; i++)
+            {
+                var yon = Quaternion.Euler(0f, (i + 1) / 2 * 45f * (i % 2 == 0 ? 1f : -1f), 0f) * ileri;
+                for (float m = 0.15f; m <= 1.0f; m += 0.05f)
+                {
+                    var n = p + yon * m;
+                    if (Bos(n) && Bos(n + yon * 0.12f) && Bos(n - yon * 0.12f)) { nokta = n; transform.rotation = Quaternion.LookRotation(yon, Vector3.up); return true; }
+                }
+            }
+            nokta = default; return false;
+        }
+
+        /// Kavisli hopla (keçe "zıp"): kabın kenarından aşar, yere değince küçük bir sekme ve toz; sonra yola çıkar.
+        void Hopla(Vector3 inis)
+        {
+            hopluyor = true; // hoplarken yeniden denenmesin
+            var rb = esya.Govde; if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+            var bas = transform.position; float tepe = Mathf.Max(Mathf.Max(bas.y, 0f) + 0.28f, 0.46f); // sepet ağzının (0,29 m) üstünden aşar
+            Ses.Cal3B(Ses.Tur.Zipla, bas, 0.55f, 1.35f, 8f);
+            Tween.Custom(this, 0f, 1f, 0.55f, (a, t) =>
+            {
+                if (a.esya.Tutuluyor) return; // oyuncu havada kaptı: elinde kalır
+                var q = Vector3.Lerp(bas, inis, t);
+                q.y = Mathf.Lerp(bas.y, inis.y, t) + Mathf.Sin(t * Mathf.PI) * (tepe - Mathf.Lerp(bas.y, inis.y, 0.5f));
+                a.transform.position = q;
+            }).OnComplete(this, a =>
+            {
+                Ses.Cal3B(Ses.Tur.CarpmaPlastik, inis, 0.6f, 1.2f, 8f);
+                Parcacik.Sac(inis + Vector3.up * 0.05f, new Color(0.93f, 0.88f, 0.80f), 6, 0.35f);
+                Tween.PunchScale(a.transform, new Vector3(0.08f, -0.12f, 0.08f) * a.transform.localScale.x, 0.3f, 6); // yere değince ezilip toparlanır
+                Tween.Delay(a, 0.35f, b => { b.hopluyor = false; if (b.esya.Tutuluyor || b.esya.kirikMi) { var r = b.esya.Govde; if (r != null) r.isKinematic = false; return; } b.Basla(); });
+            });
         }
 
         void Basla()

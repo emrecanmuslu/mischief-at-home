@@ -283,7 +283,8 @@ namespace Yaramaz
                 if (d < enIyi) { enIyi = d; enT = t; }
             }
             var kamYon = r.origin - ayak; kamYon.y = 0; kamYon = kamYon.sqrMagnitude > 0.001f ? kamYon.normalized : Vector3.back;
-            verNokta = ayak + kamYon * Mathf.Min(0.36f, 0.28f + yaricap * 0.5f); verNokta.y = ayak.y; // gövdenin önü, "ver" alanı içinde
+            // gövdenin önü, "ver" alanı içinde; o yan mobilyaysa (konsolun dibinde) boş yana (2026-12-14: iç içe geçme yok)
+            verNokta = YolBulucu.BosYer(ayak, kamYon, Mathf.Min(0.36f, 0.28f + yaricap * 0.5f)); verNokta.y = ayak.y;
             var yatayFark = new Vector2(p.x - ayak.x, p.z - ayak.z).magnitude;
             if (yatayFark < 0.45f && Mathf.Abs(p.y - ayak.y) < 0.4f) return true; // zaten dibinde (kilitteki anahtar gibi yakın sayılır)
             if (enIyi > 0.32f) return false;                                // parmak çocuğun üstünde değil

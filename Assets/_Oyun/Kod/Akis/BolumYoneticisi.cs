@@ -795,6 +795,7 @@ namespace Yaramaz
             var koy = hedef != null ? hedef.Yaklasma(c.position, k.yaklasma) : new Vector3(c.position.x, 0f, c.position.z) - c.forward * 0.4f;
             var geri = koy - new Vector3(hp.x, 0f, hp.z); geri.y = 0f;
             geri = geri.sqrMagnitude > 0.0001f ? geri.normalized : c.forward;
+            koy = BosaIt(koy, geri, tas); // tabure mobilyanın içine girmesin (2026-12-14: iç içe geçme yok; ör. klozetin gövdesi)
             var dur = koy + geri * (tas.yaricap + 0.32f); // taburenin arkasında durur, önüne koyar
             cocuk.Yuru(dur, 0f).ChainCallback(this, t =>
             {
@@ -807,6 +808,30 @@ namespace Yaramaz
                     u.cocuk.Tirman(ust, hp).ChainCallback(u, v => v.KazaAni(k, kirilan, hedef));
                 });
             });
+        }
+
+        static readonly Collider[] bosTampon = new Collider[16];
+
+        /// Taşınan eşyanın (tabure) konacağı yer doluysa (mobilya gövdesi) 'geri' yönünde 5 cm'lik adımlarla boş yere iter (en çok 0,6 m).
+        static Vector3 BosaIt(Vector3 koy, Vector3 geri, SurukleEsya tas)
+        {
+            var c = tas.GetComponent<Collider>(); if (c == null) return koy;
+            var yari = c.bounds.extents * 0.95f;
+            for (int i = 0; i <= 12; i++)
+            {
+                var p = koy + geri * (i * 0.05f);
+                int n = Physics.OverlapBoxNonAlloc(p + Vector3.up * (yari.y + 0.02f), yari, bosTampon, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                bool dolu = false;
+                for (int k = 0; k < n && !dolu; k++)
+                {
+                    var o = bosTampon[k];
+                    if (o.bounds.max.y < 0.08f || o.transform.IsChildOf(tas.transform)) continue;
+                    if (o.GetComponentInParent<SurukleEsya>() != null || o.GetComponentInParent<Cocuk>() != null || o.GetComponentInParent<Hayvan>() != null) continue;
+                    dolu = true;
+                }
+                if (!dolu) return p;
+            }
+            return koy;
         }
 
         /// Kazanın kendisi (çocuk yerine vardı): zıplar, efekt, eşya fırlar ya da toz kalkar; sonra kaza panosu.
