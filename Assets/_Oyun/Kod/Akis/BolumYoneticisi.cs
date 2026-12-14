@@ -163,6 +163,7 @@ namespace Yaramaz
             }
             Etkilesimli.KayitOnar(bolumKok);
             if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); OdaBirlestir(odaG); }
+            BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
             YolHaritasiKur();
@@ -206,6 +207,29 @@ namespace Yaramaz
                 }
             }
             foreach (var b in bolmeler) Boya(b, t.duvarB);
+        }
+
+        /// Ara duvarın (Bölme) iki yüzüne odanın duvarlarındaki gibi süpürgelik (2026-12-16, Seviye 4): bölme yan duvar renginde, süpürgelik
+        /// tema süpürgelik renginde. Bölme kurulurken bir kez; her bölme kendi süpürgeliğini taşır (seviye kalkınca birlikte gider).
+        static void BolmeSupurgeligi(List<Kutu3B> bolmeler, RenkTemasi t)
+        {
+            var renk = t != null && t.kullan && t.supurgelik.a > 0f ? new Color(t.supurgelik.r, t.supurgelik.g, t.supurgelik.b, 1f) : new Color(0.45f, 0.34f, 0.26f);
+            const float boy = 0.09f, kalin = 0.03f;
+            foreach (var b in bolmeler)
+            {
+                if (b == null || b.transform.Find("Supurgelik0") != null) continue;
+                bool x = b.boyut.x >= b.boyut.z;
+                float uzun = Mathf.Max(0.05f, (x ? b.boyut.x : b.boyut.z) - 0.02f), kal = x ? b.boyut.z : b.boyut.x;
+                for (int i = 0; i < 2; i++)
+                {
+                    float yan = (i == 0 ? 1f : -1f) * (kal / 2f + kalin / 2f);
+                    var g = new GameObject("Supurgelik" + i, typeof(MeshFilter), typeof(MeshRenderer));
+                    g.transform.SetParent(b.transform, false);
+                    g.transform.localPosition = new Vector3(x ? 0f : yan, -b.boyut.y / 2f + boy / 2f, x ? yan : 0f);
+                    var k = g.AddComponent<Kutu3B>(); k.boyut = x ? new Vector3(uzun, boy, kalin) : new Vector3(kalin, boy, uzun);
+                    k.kose = 0.05f; k.malzeme = Kutu3B.Malzeme.Duz; k.renk = renk; k.Kur();
+                }
+            }
         }
 
         static NavMeshBuildSettings? ajanAyari;
@@ -321,12 +345,13 @@ namespace Yaramaz
             if (Veri == null || cocuk == null) return 0f;
             var ilk = Veri.DurumBul(Veri.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
             var kam = Camera.main;
+            // önce kameraya adımlarıyla döner (2026-12-16), dönüş bitince kıkırdar (Oynat erteler), sonra hedefe uzanır
+            float don = kam != null ? cocuk.BakDon(new Vector3(kam.transform.position.x, cocuk.transform.position.y, kam.transform.position.z)) : 0f;
             cocuk.Kikir();
-            if (kam != null) cocuk.BakDon(new Vector3(kam.transform.position.x, cocuk.transform.position.y, kam.transform.position.z));
-            if (h == null) return 1.1f;
+            if (h == null) return 1.1f + don;
             var hp = h.transform.position;
-            Tween.Delay(this, 1.05f, t => { if (!t.aktif) { t.cocuk.Uzan(hp); Ses.Cal3B(Ses.Tur.Tepki, t.cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f); } });
-            return 1.85f;
+            Tween.Delay(this, 1.05f + don, t => { if (!t.aktif) { t.cocuk.Uzan(hp); Ses.Cal3B(Ses.Tur.Tepki, t.cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f); } });
+            return 1.85f + don;
         }
 
         public void Baslat()

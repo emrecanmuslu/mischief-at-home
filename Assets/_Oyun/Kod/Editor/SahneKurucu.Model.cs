@@ -22,6 +22,10 @@ namespace Yaramaz.Editor
         static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi";
         /// Kök hareketi poza gömülmez (yer değiştiren klipler): uygulanmadığı için atılır, yeri kod (tween) sürer; beden kökte kalır.
         static bool KokSerbest(string d) => d is "Basamak" or "Tirman";
+        /// Yerinde dönüş klipleri (2026-12-16): dönüş kökte kalır (poza gömülmez), kök hareketi uygulanmadığı için atılır;
+        /// gövdeyi kod döndürür (Cocuk.BakDon), klip yalnız adımları ve beden eğilmesini verir (çift dönme yok).
+        static readonly string[] CocukDonusleri = { "DonSol", "DonSag", "Don180" };
+        static bool DonusKlibi(string d) => d is "DonSol" or "DonSag" or "Don180";
 
         // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
         const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
@@ -413,7 +417,7 @@ namespace Yaramaz.Editor
             {
                 c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
                 bool serbest = KokSerbest(d);
-                c.lockRootRotation = true; c.lockRootHeightY = !serbest; c.lockRootPositionXZ = !serbest;
+                c.lockRootRotation = !DonusKlibi(d); c.lockRootHeightY = !serbest; c.lockRootPositionXZ = !serbest;
                 c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
                 // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
                 // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
@@ -422,6 +426,44 @@ namespace Yaramaz.Editor
             imp.clipAnimations = kl;
             imp.SaveAndReimport();
             return true;
+        }
+
+        /// Dönüş durumları (DonSol, DonSag, Don180 ve aynası Don180Sol): içe aktarma ayarı + taban katmanında durum; yoksa eklenir.
+        /// Çıkışı kod verir (Cocuk.DonBitti); kod kesilirse güvenlik için klip sonunda boşta duruşa geçer.
+        static void DonusDurumlari(AnimatorController ac, AnimatorStateMachine sm, AnimatorState bosta)
+        {
+            int i = 0;
+            foreach (var d in CocukDonusleri)
+            {
+                if (!CocukHareketAyari(d)) continue;
+                AnimationClip klip = null;
+                foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx")) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
+                foreach (var (ad, ayna) in d == "Don180" ? new[] { (d, false), ("Don180Sol", true) } : new[] { (d, false) })
+                {
+                    if (System.Array.Exists(sm.states, x => x.state.name == ad)) continue;
+                    var st = sm.AddState(ad, new Vector3(600, 60 * i++, 0));
+                    st.motion = klip; st.iKOnFeet = true; st.mirror = ayna;
+                    if (bosta != null)
+                    {
+                        var t = st.AddTransition(bosta);
+                        t.hasExitTime = true; t.exitTime = 0.97f; t.duration = 0.2f; t.hasFixedDuration = true;
+                    }
+                }
+            }
+            EditorUtility.SetDirty(ac);
+        }
+
+        /// Kurulu çocuğun denetleyicisine dönüş durumlarını ekler (tam yeniden kurulum gerekmeden; denetleyicinin kimliği değişmez).
+        [MenuItem("Yaramaz/Çocuk dönüş hareketlerini ekle")]
+        public static void CocukDonusleriEkle()
+        {
+            var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(CocukKlasor + "/Cocuk.controller");
+            if (ac == null) { Debug.LogWarning("[Kurucu] Cocuk.controller yok"); return; }
+            var sm = ac.layers[0].stateMachine;
+            var bosta = System.Array.Find(sm.states, x => x.state.name == "Bosta").state;
+            DonusDurumlari(ac, sm, bosta);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Kurucu] Çocuk dönüş hareketleri eklendi");
         }
 
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
@@ -456,6 +498,7 @@ namespace Yaramaz.Editor
                 var t = st.AddTransition(st.name == "AlIkiEl" && kucak != null ? kucak : bosta);
                 t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
             }
+            DonusDurumlari(ac, sm, bosta);
             KolKatmanlari(ac);
             // taban katmanında IK geçişi: eşya alma/sarılma (CocukElleri.OnAnimatorIK)
             var ls = ac.layers; ls[0].iKPass = true; ac.layers = ls;

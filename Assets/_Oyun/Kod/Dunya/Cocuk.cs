@@ -58,7 +58,7 @@ namespace Yaramaz
 
         public void Yerles(Vector3 p, float aci)
         {
-            Dur();
+            DonusKes(); Dur();
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, aci, 0));
             ilgiHedef = null; kameraBakis = 0f; bostaSure = 0f;
             CanlilikBaslat();
@@ -70,9 +70,10 @@ namespace Yaramaz
         /// Her hareketi keser, bedeni boşta sallanmaya döndürür.
         public void Dur()
         {
-            hareket.Stop(); uzanma.Stop(); donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
+            // adımlı dönüş sürerken kesilmez (2026-12-16): ardından gelen hareket dönüş bitince oynar (Oynat erteler)
+            hareket.Stop(); uzanma.Stop(); if (!DonuyorKlip) donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
             if (beden != null) beden.Sifirla();
-            animHiz = 1f; if (animator != null) animator.speed = 1f;
+            animHiz = 1f; if (animator != null) animator.speed = DonuyorKlip ? donHiz : 1f;
             Oynat("Bosta");
         }
 
@@ -122,6 +123,7 @@ namespace Yaramaz
         {
             if (animator == null || !animator.isActiveAndEnabled) return;
             int h = Durum(ad);
+            if (DonuyorKlip) { donSonra = h; donSonraGecis = gecis; return; } // dönüş adımları bitince
             var su = animator.GetCurrentAnimatorStateInfo(0);
             if (su.shortNameHash == h && !animator.IsInTransition(0)) return;
             animator.CrossFadeInFixedTime(h, gecis, 0);
@@ -196,6 +198,7 @@ namespace Yaramaz
         public void Hareket(string ad, float gecis = 0.2f)
         {
             if (animator == null) { if (beden != null) beden.Zipla(0.3f); return; }
+            if (DonuyorKlip) { KollariUzat(false, 0.15f); donSonra = Durum(ad); donSonraGecis = gecis; return; } // dönüş bitince oynar
             Dur(); KollariUzat(false, 0.15f);
             animator.speed = 1f;
             animator.CrossFadeInFixedTime(Durum(ad), gecis, 0);
@@ -207,7 +210,7 @@ namespace Yaramaz
         public float Eylem(string ad, Vector3 bak)
         {
             if (string.IsNullOrEmpty(ad)) return 0f;
-            BakDon(bak);
+            BakDon(bak, adimli: false); // eylemlerin kendi zamanlaması var (dans, sevme, arama): hızlı dönüş
             BalonGizle();
             var c = transform.position + Vector3.up;
             switch (ad)
@@ -338,7 +341,7 @@ namespace Yaramaz
         public void Al(SurukleEsya e, System.Action bitti = null, bool saril = true)
         {
             ElindekiniAt(hemen: true);
-            Dur(); KolAgirlik(0f);
+            DonusKes(); Dur(); KolAgirlik(0f);
             alma.Stop();
             var t = e.transform;
             if (t.TryGetComponent<Rigidbody>(out var rb)) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
@@ -353,7 +356,7 @@ namespace Yaramaz
             if (ik != null) ik.Hedefle(t, buyuk ? CocukElleri.Tur.Kucak : CocukElleri.Tur.TekEl, yon); // ağırlıklar 0: henüz etkisiz
 
             // 1) eşyaya dön, kollarının yetişeceği yere (eşyanın dibine) bir adım at
-            BakDon(transform.position + yon);
+            BakDon(transform.position + yon, adimli: false); // hemen ardından eşyaya adım atar
             float derin = ik != null ? ik.YariBoy(yon) : 0.1f;
             var duzMerkez = new Vector3(merkez.x, transform.position.y, merkez.z);
             var durak = duzMerkez - yon * (derin + (buyuk ? 0.12f : 0.1f)); // küçük eşyada klibin eli ayağın hemen önüne iner
@@ -473,7 +476,7 @@ namespace Yaramaz
         /// Klibin kökü serbest (yeri tween sürer); çömelme 0,28–0,375, havada 0,375–0,675 (normalleştirilmiş, klip 2,87 sn).
         public Sequence Tirman(Vector3 ust, Vector3 bak)
         {
-            Dur(); KollariUzat(false, 0.1f);
+            DonusKes(); Dur(); KollariUzat(false, 0.1f);
             var bas = transform.position;
             var don = Yuzu(bak);
             const float klip = 2.87f, hizB = 1.3f;
@@ -595,39 +598,157 @@ namespace Yaramaz
             return d.sqrMagnitude < 0.0001f ? transform.rotation : Quaternion.LookRotation(-d);
         }
 
-        public void BakDon(Vector3 nokta) { donus.Stop(); donus = Tween.Rotation(transform, Yuzu(nokta), 0.3f, Ease.OutQuad); }
+        // ---------------- yerinde dönüş (2026-12-16) ----------------
+        // 35°'den büyük dönüşte çocuk ayaklarıyla döner: Mixamo dönüş klibi (90° / 180°, sola dönüşler ayna) oynar, gövdeyi kod
+        // klibin süresince döndürür (klibin kendi dönüşü poza gömülü değil, atılır: çift dönme yok). Küçük dönüş: hızlı tween + başın öncülüğü.
+        const float DonEsik = 35f;
+        static readonly int H_DonSol = Animator.StringToHash("DonSol"), H_DonSag = Animator.StringToHash("DonSag"),
+            H_Don180 = Animator.StringToHash("Don180"), H_Don180Sol = Animator.StringToHash("Don180Sol");
+        int donHash, donSonra, donOnce; float donSonraGecis, donHiz = 1f, donY0, donA;
+        float don90Sure = -1f, don90Aci = 122f, don180Sure = 1.63f, don180Aci = 175f;
+
+        /// Dönüş klibi oynuyor ve gövdeyi kod döndürüyor.
+        bool DonuyorKlip => donHash != 0 && donus.isAlive;
+
+        /// Klip süreleri ve klibin kendi dönüş açısı (ilk kullanımda bir kez; kök açısal hızından).
+        void DonKlipleri()
+        {
+            if (don90Sure > 0f || animator == null || animator.runtimeAnimatorController == null) return;
+            don90Sure = 0.93f;
+            foreach (var k in animator.runtimeAnimatorController.animationClips)
+            {
+                if (k.name == "DonSag") { don90Sure = k.length; don90Aci = Mathf.Max(60f, Mathf.Abs(k.averageAngularSpeed) * k.length * Mathf.Rad2Deg); }
+                else if (k.name == "Don180") { don180Sure = k.length; don180Aci = Mathf.Max(120f, Mathf.Abs(k.averageAngularSpeed) * k.length * Mathf.Rad2Deg); }
+            }
+        }
+
+        bool KlipleDonebilir => animator != null && animator.isActiveAndEnabled && !kucakta && !hareket.isAlive && !alma.isAlive
+            && animator.HasState(0, H_DonSag);
+
+        /// Hedefe döner; döndüğü süreyi verir (hızlı dönüşte 0). adimli: false ise hep hızlı tween (eylemin kendi zamanlaması varsa).
+        public float BakDon(Vector3 nokta, bool adimli = true)
+        {
+            DonusKes();
+            var hedefR = Yuzu(nokta);
+            float a = Vector3.SignedAngle(transform.forward, hedefR * Vector3.forward, Vector3.up), m = Mathf.Abs(a);
+            if (!adimli || m < DonEsik || !KlipleDonebilir)
+            {
+                donus = Tween.Rotation(transform, hedefR, 0.3f, Ease.OutQuad);
+                if (m > 8f && animator != null) { basOnculuk = 0.32f; basOnculukAci = Mathf.Sign(a) * Mathf.Min(m, 35f) * 0.6f; }
+                return 0f;
+            }
+            float sure = DonKlibiBaslat(a, 1f, 0.12f);
+            var st = animator.GetCurrentAnimatorStateInfo(0); donOnce = st.shortNameHash;
+            donus = Tween.Custom(this, 0f, 1f, sure, (c, t) => c.DonAdim(t), Ease.InOutSine).OnComplete(this, c => c.DonBitti());
+            return sure;
+        }
+
+        /// Dönüş klibini seçip başlatır (sağ/sol işaretten, 90/180 büyüklükten), açıya göre hızlandırır; dönüş süresini verir.
+        /// hizli: yürüyüş başındaki dönüşte daha çevik (>1).
+        float DonKlibiBaslat(float a, float hizli, float gecis)
+        {
+            DonKlipleri();
+            float m = Mathf.Abs(a);
+            bool yarim = m > 145f;
+            float klipSure = yarim ? don180Sure : don90Sure, klipAci = yarim ? don180Aci : don90Aci;
+            float sure = Mathf.Max(0.38f, klipSure * Mathf.Clamp(m / klipAci, 0.55f, 1.1f) / (1.15f * hizli));
+            donHash = yarim ? (a > 0f ? H_Don180 : H_Don180Sol) : (a > 0f ? H_DonSag : H_DonSol);
+            donSonra = 0; donY0 = transform.eulerAngles.y; donA = a;
+            donHiz = klipSure / sure;
+            animator.speed = donHiz * hizOlcek;
+            animator.CrossFadeInFixedTime(donHash, gecis, 0, 0f);
+            return sure;
+        }
+
+        void DonAdim(float t) => transform.rotation = Quaternion.Euler(0f, donY0 + donA * t, 0f);
+
+        /// Dönüş bitti: ertelenen hareket (yoksa önceki duruş ya da boşta) yumuşakça başlar. Bu arada başka biri durumu değiştirdiyse dokunmaz.
+        void DonBitti()
+        {
+            int h = donHash; donHash = 0;
+            if (animator == null || h == 0) return;
+            var su = animator.GetCurrentAnimatorStateInfo(0);
+            bool hala = su.shortNameHash == h || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == h);
+            if (!hala) return;
+            animator.speed = animHiz * hizOlcek;
+            int sonra = donSonra != 0 ? donSonra : donOnce == H_Uzan || donOnce == Durum("Dusun") ? donOnce : H_Bosta;
+            animator.CrossFadeInFixedTime(sonra, donSonra != 0 ? Mathf.Max(0.15f, donSonraGecis) : 0.25f, 0);
+            donSonra = 0;
+        }
+
+        /// Süren dönüşü keser (ışınlama, tırmanma, eşya alma, yürüyüş kendi dönüşünü kurar).
+        void DonusKes() { donus.Stop(); donHash = 0; donSonra = 0; }
+
+        // baş dönüşe önden gider (küçük dönüş): LateUpdate'te animatörün üstüne eklenir, yalnız o kısa anda iş yapar
+        float basOnculuk, basOnculukAci;
 
         /// Hedefe yürür; süre 0 ise normal hızla (kosarak: koşu hızıyla). Bitince geriye dönen dizi tamamlanır.
         /// sinsi: planına sokulurken (bölüm yöneticisi) yürüyüş yerine "Sinsi" (sneak walk); koşu değişmez.
         public Sequence Yuru(Vector3 hedef, float sure = 0f, bool kosarak = false, float hizCarpani = 1f, bool sinsi = false)
         {
-            Dur();
+            DonusKes(); Dur();
+            bool klipOlur = KlipleDonebilir; // (dizi kurulmadan: kurulunca 'yürüyor' sayılır)
             var bas = transform.position;
             float uzunluk = YolBulucu.Bul(bas, hedef, noktalar);
+            bool sureVerildi = sure > 0f;
             if (sure <= 0f) sure = Mathf.Max(0.2f, uzunluk / ((kosarak ? kosu : hiz) * hizCarpani));
             hareket = Sequence.Create();
-            var onceki = bas;
             if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
+            bool kos = uzunluk / sure > kosmaHizi;
+            sinsi &= !kos;
+            // ilk yön arkada/yandaysa (2026-12-16): önce yerinde adımlı dönüş, sonra yürüyüşe yumuşak geçiş. Süre verilmişse (planın
+            // zamanlaması) dönüş o sürenin içinden düşülür: toplam süre ve kaza anı değişmez; sığmazsa eski hızlı dönüş.
+            float donSure = 0f;
+            if (!kos && klipOlur)
+            {
+                var ilk = Vector3.zero;
+                foreach (var n in noktalar) { var d0 = n - bas; d0.y = 0f; if (d0.sqrMagnitude >= 0.0001f) { ilk = d0; break; } }
+                float a = ilk == Vector3.zero ? 0f : Vector3.SignedAngle(transform.forward, -ilk, Vector3.up);
+                if (Mathf.Abs(a) >= DonEsik)
+                {
+                    float tahmin = Mathf.Clamp(Mathf.Abs(a) / 90f * 0.45f, 0.38f, 0.75f);
+                    if (!sureVerildi || sure - tahmin >= sure * 0.6f)
+                    {
+                        donSure = DonKlibiBaslat(a, 1.8f, 0.12f);
+                        donHash = 0; // yürüyüş dizisinin parçası: Oynat ertelemesi yok, dönüş adımlarını dizi sürer
+                        hareket.Chain(Tween.Custom(this, 0f, 1f, donSure, (c, t) => c.DonAdim(t), Ease.InOutSine));
+                    }
+                }
+            }
+            float yurume = sureVerildi ? Mathf.Max(0.2f, sure - donSure) : sure;
+            var onceki = bas;
+            bool ilkParca = true;
             foreach (var n in noktalar)
             {
                 var d = n - onceki; d.y = 0; float m = d.magnitude;
                 if (m < 0.01f) continue;
-                hareket.Chain(Tween.Position(transform, n, sure * m / uzunluk, Ease.Linear))
-                       .Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
+                hareket.Chain(Tween.Position(transform, n, yurume * m / uzunluk, Ease.Linear));
+                if (!(ilkParca && donSure > 0f)) hareket.Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
+                ilkParca = false;
                 onceki = n;
             }
-            bool kos = uzunluk / sure > kosmaHizi;
-            sinsi &= !kos;
-            Oynat(kos ? "Kos" : sinsi ? "Sinsi" : "Yuru");
-            // sokulurken ağır adım; sinsi yürüyüşte adım gerçek hıza eşit (ayak kaymasın: klip 1,1 m/sn'de birebir)
-            if (animator != null && !kos) animator.speed = animHiz = sinsi ? Mathf.Clamp(uzunluk / sure / hiz, 0.5f, 1.4f) : Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
-            if (animator != null) animator.speed *= hizOlcek;
+            yuruKos = kos; yuruSinsi = sinsi; yuruSinsiHiz = Mathf.Clamp(uzunluk / yurume / hiz, 0.5f, 1.4f); yuruCarpan = hizCarpani;
+            if (donSure > 0f) hareket.InsertCallback(donSure, this, c => c.YuruBasla(0.18f));
+            else YuruBasla(0.18f);
             // ayak sesleri: yürüyüşte 0,42 sn, koşuda 0,3 sn arayla, çocuğun ayağından (3B); sinsi adımlar seyrek ve kısık (parmak ucu)
-            sonAdim = 0f; adimArasi = kos ? 0.3f : sinsi ? 0.78f / animHiz : 0.42f / Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
+            sonAdim = 0f; adimArasi = kos ? 0.3f : sinsi ? 0.78f / Mathf.Clamp(uzunluk / yurume / hiz, 0.5f, 1.4f) : 0.42f / Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
             adimSes = kos ? 0.55f : sinsi ? 0.22f : 0.4f * Mathf.Clamp01(hizCarpani);
-            hareket.Insert(0f, Tween.Custom(this, 0f, sure, sure, (c, v) => c.AdimSay(v)));
+            float toplam = yurume + donSure;
+            hareket.Insert(0f, Tween.Custom(this, 0f, toplam, toplam, (c, v) => c.AdimSay(v)));
             hareket.ChainCallback(this, c => { c.animHiz = 1f; if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
             return hareket;
+        }
+
+        bool yuruKos, yuruSinsi; float yuruSinsiHiz = 1f, yuruCarpan = 1f;
+
+        /// Yürüyüş/koşu klibine geçer ve adımı gerçek hıza eşitler (yürüyüş başında ya da yerinde dönüşün ardından).
+        void YuruBasla(float gecis)
+        {
+            Oynat(yuruKos ? "Kos" : yuruSinsi ? "Sinsi" : "Yuru", gecis);
+            animHiz = 1f;
+            // sokulurken ağır adım; sinsi yürüyüşte adım gerçek hıza eşit (ayak kaymasın: klip 1,1 m/sn'de birebir)
+            if (animator != null && !yuruKos) animator.speed = animHiz = yuruSinsi ? yuruSinsiHiz : Mathf.Clamp(yuruCarpan, 0.6f, 1.3f);
+            if (animator != null) animator.speed = animHiz * hizOlcek;
         }
 
         /// Kalan yol (metre, düz çizgi değil köşelerle).
@@ -687,7 +808,8 @@ namespace Yaramaz
         /// Yürüyorsa planını bozmaz (durmaz, dönmez); yalnız baş sallanır.
         public void Reddet(Vector3 esya, string kimlik = null)
         {
-            if (!hareket.isAlive) BakDon(esya);
+            int reddetOnce = animator != null && animator.isActiveAndEnabled ? animator.GetCurrentAnimatorStateInfo(0).shortNameHash : 0;
+            float donSure = !hareket.isAlive ? BakDon(esya) : 0f;
             // eşyaya göre kendi tepkisi (2026-12-15, oda eşyaları): kitaba düşünüp vazgeçer, kaşığa/terliğe somurtur, topu iter
             string tepki = kimlik switch { "defter" => "Dusun", "kasik" => "Somurt", "babaTerlik" => "Somurt", _ => "KafaSalla" };
             float perde = kimlik switch { "defter" => 0.92f, "kasik" => 1.08f, "babaTerlik" => 0.85f, "top" => 1.12f, _ => 1f };
@@ -697,10 +819,10 @@ namespace Yaramaz
             // dururken (2026-12-14): bütün bedeniyle "hayır" (KafaSalla), sonra önceki duruşuna (uzanma/boşta) döner; yürürken yalnız baş sallanır
             if (!hareket.isAlive && !alma.isAlive && !kucakta && animator != null && animator.isActiveAndEnabled)
             {
-                int once = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
-                Oynat(tepki, 0.15f);
+                int once = reddetOnce;
+                Oynat(tepki, 0.15f); // dönüyorsa dönüş bitince
                 int th = Durum(tepki);
-                Tween.Delay(this, 1.5f, c =>
+                Tween.Delay(this, donSure + 1.5f, c =>
                 {
                     if (c.hareket.isAlive || c.alma.isAlive || c.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != th) return;
                     c.animator.CrossFadeInFixedTime(once == H_Uzan ? H_Uzan : H_Bosta, 0.3f, 0);
@@ -733,6 +855,12 @@ namespace Yaramaz
         float basSallaSure;
         void LateUpdate()
         {
+            if (basOnculuk > 0f && bas != null)
+            {
+                basOnculuk -= Time.deltaTime;
+                float u = 1f - Mathf.Clamp01(basOnculuk / 0.32f);
+                bas.localRotation *= Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI) * basOnculukAci, 0f);
+            }
             if (basSallaSure <= 0f || bas == null) return;
             basSallaSure -= Time.deltaTime;
             float t = 0.75f - basSallaSure, guc = Mathf.Clamp01(basSallaSure / 0.25f) * Mathf.Clamp01(t / 0.1f);
