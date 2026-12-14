@@ -320,6 +320,9 @@ namespace Yaramaz.Editor
             b.cocukElinde = null; b.gece = true;
         }
 
+        static IpucuAdim KupIpucu(string k) => new(k, "oyuncakSepeti", new Metin("sv33.ipucu.kupler", "Halıdaki üç küpü hasır sepete topla."));
+        static Metin SalterIpucu => new Metin("sv39.ipucu.salter", "Sigorta kutusunu aç, kırmızı şalteri kaldır: ışıklar gelsin!");
+
         static Gecis B5Koy(string esya, string yer, Sonuc s, string sonraki = null, string kaza = null, bool hemen = false, bool erken = false, bool gizli = false, bool alir = false) =>
             new Gecis { olay = OlayTuru.Konuldu, esya = esya, yer = yer, sonuc = s, sonraki = sonraki, kaza = kaza, hemen = hemen, erken = erken, gizli = gizli, alir = alir };
 
@@ -383,7 +386,7 @@ namespace Yaramaz.Editor
                     kimlik = "ada", niyetSimge = kup, niyetRenk = kupRenk, hedef = "yatakKenari", yaklasma = 0.6f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ada",
                     gecisler = gecis.ToArray(),
-                    ipucuAdimlari = new[] { new IpucuAdim("kup1", "oyuncakSepeti", new Metin("sv33.ipucu.kupler", "Halıdaki üç küpü hasır sepete topla.")) },
+                    ipucuAdimlari = new[] { KupIpucu("kup1"), KupIpucu("kup2"), KupIpucu("kup3") }, // üç küp üç adım (2026-12-15)
                 },
                 B5Uyku("uyku", "yatakKenari", new Metin("sv33.plan.uyku", "Adalar toplandı, lav kurudu: esneyerek yatağa!")),
             };
@@ -600,7 +603,7 @@ namespace Yaramaz.Editor
                         B5Dokun("salter", "acik", Sonuc.SonrakiDurum, "uyku"),
                         B5Koy("fener", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv39.bitis.fener", "Işık elinde, korku gitti, uyku geldi."),
                     },
-                    ipucuAdimlari = new[] { new IpucuAdim("sigortaKutusu", null, new Metin("sv39.ipucu.salter", "Sigorta kutusunu aç, kırmızı şalteri kaldır: ışıklar gelsin!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("sigortaKutusu", null, SalterIpucu), new IpucuAdim("salter", null, SalterIpucu) }, // kutu açılınca şalter parlar (2026-12-15)
                 },
                 B5Uyku("uyku", "odaYolu", new Metin("sv39.plan.uyku", "Işıklar geldi! Esneyerek odasına gidiyor."), 0.3f),
             };

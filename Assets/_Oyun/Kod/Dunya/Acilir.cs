@@ -29,7 +29,7 @@ namespace Yaramaz
         public string kapaliYer;
         public float sure = 0.35f;
 
-        Vector3 kapaliKonum; Quaternion kapaliAci; Kilit kilit; Tween hareket;
+        Vector3 kapaliKonum; Quaternion kapaliAci; Kilit kilit; Sequence hareket;
         readonly List<SurukleEsya> icerik = new();
         Vector3 olcek; Tween vurguTw;
 
@@ -93,6 +93,7 @@ namespace Yaramaz
             if (tur == Tur.Cekmece) s.Group(Tween.LocalPosition(parca, hk, sure, ac ? Ease.OutBack : Ease.InOutQuad));
             else s.Group(Tween.LocalRotation(parca, ha, sure * 1.2f, ac ? Ease.OutBack : Ease.InOutQuad));
             s.ChainCallback(this, a => a.Bitti(ac));
+            hareket = s; // hızlı aç-kapa (2026-12-15): yarım kalan açılış, kapanırken içeri konan eşyayı geri fırlatmasın
         }
 
         void Bitti(bool ac)

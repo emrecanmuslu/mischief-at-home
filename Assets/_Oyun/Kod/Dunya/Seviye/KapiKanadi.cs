@@ -31,8 +31,10 @@ namespace Yaramaz
         {
             base.OnDisable();
             if (BolumYoneticisi.Etkin != null) BolumYoneticisi.Etkin.Basarildi -= Basari;
-            tw.Stop();
+            tw.Stop(); kapanis.Stop(); // seviye sökülürken bekleyen çarpma sesi silinmiş kapıya düşmesin (2026-12-15)
         }
+
+        Tween kapanis;
 
         public void BaslangicDurumu(string durum)
         {
@@ -57,7 +59,7 @@ namespace Yaramaz
             // annesi kapıyı kapatır: önce yavaş, sonda tok bir çarpma
             tw.Stop();
             tw = Tween.LocalRotation(transform, kapali, 0.7f, Ease.InQuad, startDelay: 0.6f);
-            Tween.Delay(this, 1.3f, k =>
+            kapanis = Tween.Delay(this, 1.3f, k =>
             {
                 Ses.Cal3B(Ses.Tur.Kapak, k.transform.position, 1f, 0.8f, 16f);
                 Titresim.Cal(Titresim.Tur.Hafif, 0.5f);

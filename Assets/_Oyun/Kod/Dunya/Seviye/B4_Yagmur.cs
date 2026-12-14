@@ -26,7 +26,7 @@ namespace Yaramaz
         public Vector3 gokYeri = new(3f, 9f, 14f);
 
         Light gunes; float g0; Color a0, a1, a2; bool kayitli; float bas, simsek;
-        Tween isik; Sequence gok, sicrama; readonly List<Tween> dusus = new();
+        Tween isik; Sequence gok, sicrama; Tween[] dusus; // damla başına tek canlı tween (düşüş ya da bekleme): bölüm kapanınca hepsi durur
         static readonly Color Mavi = new(0.80f, 0.88f, 1f);
 
         void Start()
@@ -42,20 +42,20 @@ namespace Yaramaz
             if (damlalar == null) return;
             // damlalar sırayla devreye girer: yağmur çiseleyerek başlar, ~koyulaşma süresinde bastırır
             int n = damlalar.childCount;
+            dusus = new Tween[n];
             for (int i = 0; i < n; i++)
             {
                 var d = damlalar.GetChild(i);
                 d.gameObject.SetActive(false);
                 float gec = (i < 6 ? i * 0.4f : 2f + (float)i / n * koyulasma * 0.8f) + Random.value * 0.5f;
-                dusus.Add(Tween.Delay(d, gec, x => Dus(x)));
+                dusus[i] = Tween.Delay(d, gec, x => Dus(x));
             }
         }
 
         void OnDisable()
         {
             isik.Stop(); gok.Stop(); sicrama.Stop();
-            foreach (var t in dusus) t.Stop();
-            dusus.Clear();
+            if (dusus != null) foreach (var t in dusus) t.Stop();
             if (!kayitli) return;
             if (gunes != null) gunes.intensity = g0;
             RenderSettings.ambientSkyColor = a0; RenderSettings.ambientEquatorColor = a1; RenderSettings.ambientGroundColor = a2;
@@ -93,8 +93,10 @@ namespace Yaramaz
             float sure = 0.5f + Random.value * 0.12f;
             var t = Tween.Custom(d, tepe, 0f, sure, (x, y) => { var q = x.position; q.y = y; x.position = q; }, Ease.InQuad)
                 .OnComplete(this, k => k.Dus(d));
-            dusus.Add(t);
-            if (dusus.Count > 200) dusus.RemoveRange(0, 100); // biten tween kayıtları birikmesin
+            // eski kayıt temizliği bekleyen ilk damlaların gecikmelerini de listeden atıyordu: bölüm kapanınca durmuyor,
+            // sonraki seviyede silinmiş damlaya düşüp konsola hata yazıyordu (Seviye 33, 2026-12-15)
+            int i = d.GetSiblingIndex();
+            if (dusus != null && i < dusus.Length) dusus[i] = t;
         }
 
         void Sicra()

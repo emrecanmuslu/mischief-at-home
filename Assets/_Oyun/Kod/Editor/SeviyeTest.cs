@@ -22,11 +22,23 @@ namespace Yaramaz.Editor
         {
             var oa = OA; if (oa == null) return "OyunAkisi yok (Play?)";
             typeof(OyunAkisi).GetField("acik", F).SetValue(oa, 39);
+            PanolariKapat(oa);
             Dokunma.Kilitli = false;
             oa.kazaEkrani.gameObject.SetActive(false); oa.bitisEkrani.gameObject.SetActive(false); // önceki seviyenin sonucu kalmasın
             typeof(OyunAkisi).GetMethod("SeviyeSec", F).Invoke(oa, new object[] { no - 1 });
             EditorApplication.QueuePlayerLoopUpdate();
             return "açıldı " + no + " " + Y.Veri.name;
+        }
+
+        /// Seviyeler arası akış panoları (sandık açılışı, takvim, teklif, puan, dükkân, sıralama) test akışını kesmesin (2026-12-15):
+        /// açık olanlar kapanır, bitiş panosunda bekleyen sandık açılışı iptal edilir.
+        static void PanolariKapat(OyunAkisi oa)
+        {
+            typeof(OyunAkisi).GetField("sandikBitisteAcilacak", F)?.SetValue(oa, false);
+            if (KutuAcilisi.Ornek != null && KutuAcilisi.Ornek.Acik) KutuAcilisi.Ornek.Kapat();
+            foreach (var f in typeof(OyunAkisi).GetFields(F))
+                if (f.FieldType == typeof(PanoRef) && f.GetValue(oa) is PanoRef p && p.Acik) p.ekran.gameObject.SetActive(false);
+            if (oa.duraklatEkrani != null && oa.duraklatEkrani.gameObject.activeSelf) typeof(OyunAkisi).GetMethod("DevamEt", F).Invoke(oa, null);
         }
 
         public static string Durum()
@@ -55,12 +67,17 @@ namespace Yaramaz.Editor
         {
             var e = Esya(esya); if (e == null) return "eşya yok: " + esya;
             var y = YuvaBul(yuva); if (y == null) return "yuva yok: " + yuva;
+            // dolabın/çekmecenin iç yuvası (2026-12-15): oyuncu gibi önce açar, koyar, kapatır (kapalı yer = güvende/saklı)
+            Acilir kap = null;
+            foreach (var a in Object.FindObjectsByType<Acilir>(FindObjectsSortMode.None)) if (a.icYuva == y) { kap = a; break; }
+            if (kap != null && !kap.acik) kap.Dokun();
             Al(e);
             var p = y.transform.position + new Vector3(dx, 0.02f, dz);
             Tasi(e, p);
             typeof(SurukleEsya).GetMethod("Oturt", F).Invoke(e, new object[] { y, p, true });
+            if (kap != null && !string.IsNullOrEmpty(kap.kapaliYer) && kap.acik) kap.Dokun();
             EditorApplication.QueuePlayerLoopUpdate();
-            return "kondu " + esya + " → " + yuva;
+            return "kondu " + esya + " → " + yuva + (kap != null ? " (kapak kapandı)" : "");
         }
 
         /// Çocuğa verir (oyuncunun çocuğun üstüne bırakması: tepki + ayağının dibine iniş).
@@ -133,7 +150,7 @@ namespace Yaramaz.Editor
         public static bool RegresyonSuruyor { get; private set; }
         public static string RegresyonRaporu => rRapor == null ? "" : rRapor.ToString();
 
-        static int[] rListe; static int rSira;
+        static int[] rListe; static int rSira; static bool rBekliyor;
         /// Yalnız verilen seviyeler (ör. kalanları yeniden denemek için).
         public static string Regresyon(params int[] liste)
         {
@@ -150,11 +167,24 @@ namespace Yaramaz.Editor
             rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true;
             Application.logMessageReceived -= HataSay; Application.logMessageReceived += HataSay;
             EditorApplication.update -= RegAdim; EditorApplication.update += RegAdim;
-            SeviyeyiBaslat();
+            rHazir = false; rMenuZamani = 0; rBekliyor = true;
             return "başladı";
         }
 
         static void HataSay(string m, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error) { if (m.Contains("immutable folder")) return; rHata++; if (rRapor != null) rRapor.AppendLine("   ! " + m.Split('\n')[0]); } }
+
+        // oyun açılışı (stüdyo videosu → ana menü) bitmeden seviye açılmaz: açılışın sonunda ana menü kendi odasını kurup
+        // açık seviyenin üstüne yazıyordu (2026-12-15: Seviye 2 bu yüzden 40'ın odasında takılıyordu)
+        static bool rHazir; static double rMenuZamani;
+        static bool AcilisBitti(double t)
+        {
+            if (rHazir) return true;
+            var oa = OA;
+            if (oa == null || Object.FindFirstObjectByType<StudyoAcilisi>() != null || !oa.anaEkran.gameObject.activeSelf) { rMenuZamani = 0; return false; }
+            if (rMenuZamani == 0) rMenuZamani = t;
+            if (t - rMenuZamani < 1.6) return false; // menünün kendiliğinden açtığı panolar (takvim) da gelsin
+            rHazir = true; return true;
+        }
 
         static void SeviyeyiBaslat()
         {
@@ -189,6 +219,7 @@ namespace Yaramaz.Editor
             if (!EditorApplication.isPlaying) { EditorApplication.update -= RegAdim; RegresyonSuruyor = false; return; }
             EditorApplication.QueuePlayerLoopUpdate();
             double t = EditorApplication.timeSinceStartup;
+            if (rBekliyor) { if (!AcilisBitti(t)) return; rBekliyor = false; SeviyeyiBaslat(); return; }
             if (t < rAdimZamani) return;
             rAdimZamani = t + 0.7;
             var y = Y; var oa = OA; if (y == null || oa == null) return;
@@ -206,6 +237,7 @@ namespace Yaramaz.Editor
             var adimlar = d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
                 : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : null);
             if (adimlar == null) return; // bekleme durumu (süre, arama)
+            while (rAdim < adimlar.Length && y.AdimTamam(adimlar[rAdim])) rAdim++; // yapılmış adım yinelenmez (Seviye 31: saksıyı yeniden kaldırıyordu)
             if (rAdim >= adimlar.Length)
             {
                 if (t - rDurumZamani > 14 && rDeneme < 1) { rDeneme++; rAdim = 0; rDurumZamani = t; } // durum değişmediyse bir kez daha
@@ -213,10 +245,14 @@ namespace Yaramaz.Editor
             }
             var a = adimlar[rAdim++];
             string esya = (a.esya ?? "").Split('|')[0];
+            foreach (var alt in (a.esya ?? "").Split('|'))
+                if (!string.IsNullOrEmpty(a.yer) && !y.AdimTamam(new IpucuAdim(alt, a.yer))) { esya = alt; break; }
             string sonuc;
             try
             {
-                if (string.IsNullOrEmpty(a.yer)) { sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
+                if (string.IsNullOrEmpty(a.yer) && Etkilesimli.Bul(esya) is Acilir kp && !kp.acik && kp.icYuva != null && kp.icYuva.dolu != null)
+                    sonuc = "zaten kapalı " + esya; // eşyayı koyarken kapatıldı (Koy)
+                else if (string.IsNullOrEmpty(a.yer)) { sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
                 else if (a.yer == "cocuk") sonuc = Koy(esya, "cocuk");
                 else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
                 else { sonuc = Dokun(esya); if (Etkilesimli.Bul(a.yer) != null) sonuc += " / " + Dokun(a.yer); }

@@ -39,6 +39,12 @@ namespace Yaramaz.Editor
 
         static Sprite Sv8Simge(string ad) => Sprite_("Simgeler/" + ad) ?? Sprite_("Simgeler/kalp");
 
+        static IpucuAdim[] YemIpucu()
+        {
+            var m = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç.");
+            return new[] { new IpucuAdim("yemlik", "yemlikYeri", m), new IpucuAdim("bolmeYesil", null, m) };
+        }
+
         /// İpucu halkası (duvardaki yuva için; ipucunda parlar).
         static Transform Sv8Halka(Transform ust, Vector3 yer, float olcek)
         {
@@ -443,6 +449,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yemDoldu",
                     gecisler = yemGecis.ToArray(),
                     ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
+                    ipucuAdimlari = YemIpucu(), // iki adım (2026-12-15): yemlik kapağa, sonra yeşil bölme (tek adımda ikinci hamle hiç parlamıyordu)
                     istek = new[] { "balik" },
                 },
                 new Durum
@@ -452,6 +459,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "toprak",
                     gecisler = Ortak(),
                     ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
+                    ipucuAdimlari = YemIpucu(), // iki adım (2026-12-15): yemlik kapağa, sonra yeşil bölme (tek adımda ikinci hamle hiç parlamıyordu)
                 },
                 new Durum
                 {
