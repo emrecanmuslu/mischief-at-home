@@ -13,7 +13,7 @@
 - GDD ve CLAUDE.md güncellendi.
 
 ## Test (otomatik, ipucu adımlarıyla)
-- **1–40 tam tur: 39/40 geçti.**
+- **1–40 tam tur: 38/40 geçti.** Kalan ikisinden 36 düzeltildi, yeniden test edildi ve geçti.
 - **Sv20 (31. sıra):** saksıyı yere bırakma adımında bazen "saksı düştü" kazası çıkıyor. Seviye değişmedi; hata testin fizikle bırakmasından gibi duruyor. Elle denenmeli.
 - Yeni mekanikler (pop-up, joystick, akış, sepet) testte kısa yolla geçildi. **Parmakla gerçek his denenmedi**, ilk bakılacak yer burası.
 
