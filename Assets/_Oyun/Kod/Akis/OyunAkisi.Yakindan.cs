@@ -37,6 +37,7 @@ namespace Yaramaz
             if (dk != null) bakilanlar.Add(dk);
 
             yakinAcik = true;
+            BildirimKapat();
             yakinEskiZaman = Time.timeScale; Time.timeScale = 0f;
             if (evKamerasi != null) evKamerasi.kontrol = false;
             yonetici.YakinIsik(true);

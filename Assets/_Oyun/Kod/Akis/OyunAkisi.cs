@@ -158,6 +158,7 @@ namespace Yaramaz
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;
             yildiz = 0;
             for (int i = 0; i < n; i++) yildiz += YildizOku(i);
+            _ = SandikRekor; // sandık rekoru toplamla birlikte güncellenir
         }
 
         /// Bölüm bitti: en iyi yıldızı sakla; toplamda yalnız iyileşme sayılır. Kazanılan yeni yıldız sayısını döndürür.
@@ -307,6 +308,7 @@ namespace Yaramaz
 
         void MenuGoster(bool menu)
         {
+            BildirimKapat();
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
             Muzik.Menu(menu);
             Performans.OyunDurumu(!menu);
@@ -432,6 +434,7 @@ namespace Yaramaz
         void BolumeGec(bool yeniDeneme)
         {
             var v = Veri; if (v == null) return;
+            BildirimKapat();
             Dokunma.Kilitli = true;
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
             // ana ekranda gezinen kamera bölümün odağına (çocuk + hedef) yumuşakça döner
@@ -480,6 +483,7 @@ namespace Yaramaz
 
         void BolumuKapat()
         {
+            BildirimKapat();
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
         }
 
@@ -663,7 +667,7 @@ namespace Yaramaz
             }
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
             odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
-            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
+            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; _ = SandikRekor; });
             sira.InsertCallback(0.5f, () => { konfeti.Patlat(bonus); Ses.Cal(Ses.Tur.Konfeti, 0.75f); Ses.Cal(Ses.Tur.Isilti, 0.65f); }); // kullanıcı seçimi 2026-12-13: parti düdüğü + ışıltı
             if (bonus)
             {
@@ -806,6 +810,7 @@ namespace Yaramaz
 
         void PanoAc(RectTransform ekran, Image kar, RectTransform panel)
         {
+            BildirimKapat();
             ekran.gameObject.SetActive(true);
             ekran.SetAsLastSibling();
             Tween.StopAll(kar); Tween.StopAll(panel);
@@ -1010,6 +1015,7 @@ namespace Yaramaz
         void Bildir(string metin)
         {
             if (bildirim == null) return;
+            bildirimKok = bildirim;
             bildirimYazi.text = metin;
             // balon yazıya göre uzar (yazılı ipucu 2-3 satır olabilir; yazı balondan taşmaz), uzun yazı daha uzun kalır
             bildirimYazi.enableAutoSizing = false; bildirimYazi.fontSize = 44;
@@ -1079,10 +1085,23 @@ namespace Yaramaz
 
         static void Salla(Transform t) { Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8, useUnscaledTime: true); Titresim.Cal(Titresim.Tur.Uyari); Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); }
 
+        // ---------------- bildirim kapatma (2026-12-14 telefon testi) ----------------
+        static RectTransform bildirimKok;
+        /// Ekran/bağlam değişince (pano, harita, menü, bölüme giriş/çıkış, duraklatma, yakından bakış, ödül kutusu) açık bildirim
+        /// beklemeden kaybolur: eski ekranın sözü yeni ekranda asılı kalmasın. Ortak giriş/çıkış ve pano açma bunu çağırır.
+        static void BildirimKapat()
+        {
+            if (bildirimKok == null || !bildirimKok.gameObject.activeSelf) return;
+            Tween.StopAll(bildirimKok);
+            bildirimKok.localScale = Vector3.zero;
+            bildirimKok.gameObject.SetActive(false);
+        }
+
         // ---------------- Ortak giriş/çıkış ----------------
         /// Ekrandaki öğeleri sırayla "pıt pıt" getirir (ekran kökünün doğrudan çocukları).
         static void Getir(RectTransform kok, float gecikme)
         {
+            BildirimKapat();
             int i = 0;
             foreach (Transform c in kok)
             {
@@ -1095,6 +1114,7 @@ namespace Yaramaz
 
         static void Gotur(RectTransform kok, System.Action bitti)
         {
+            BildirimKapat();
             int i = 0, n = 0;
             foreach (Transform c in kok) if (c.gameObject.activeSelf) n++;
             if (n == 0) { bitti?.Invoke(); return; }

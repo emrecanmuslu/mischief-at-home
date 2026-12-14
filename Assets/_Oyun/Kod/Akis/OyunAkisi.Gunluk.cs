@@ -64,7 +64,7 @@ namespace Yaramaz
         static readonly int[] TakvimOdul = { 1, 1, 2, 1, 2, 2, 5 };
         const int SandikEsigi = 15, SandikOdul = 2, TeklifSaat = 72, PuanSeviye = 8, EnCokTelafi = 2;
         const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunGoster = "gunluk.gosterildi",
-            KSandik = "sandik.acilan", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
+            KSandik = "sandik.acilan", KSandikRekor = "sandik.yildizRekor", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
             KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun",
             KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn";
         static readonly Magaza.Urun[] DukkanUrun = { Magaza.Urun.Ipucu5, Magaza.Urun.Ipucu15, Magaza.Urun.Ipucu40 };
@@ -159,7 +159,7 @@ namespace Yaramaz
             if (sandikRozet != null)
             {
                 bool hazir = SandikHazir;
-                sandikRozetYazi.text = hazir ? "!" : $"{Mathf.Max(0, yildiz - SandikAcilan * SandikEsigi)}/{SandikEsigi}"; // sıfırlamadan sonra açılmış sandık geri gelmez
+                sandikRozetYazi.text = hazir ? "!" : $"{Mathf.Clamp(SandikRekor - SandikAcilan * SandikEsigi, 0, SandikEsigi)}/{SandikEsigi}"; // rekordan: sıfırlama/yeni bölümler ilerlemeyi geri almaz
                 sandikDugmesi.nabiz = hazir;
             }
             TeklifSaati();
@@ -310,6 +310,7 @@ namespace Yaramaz
             int once = ipucu;
             ipucu += ipucuEk; IpucuKaydet();
             if (kutuAcilisi == null) { if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString(); Bildir(yazi); sonra?.Invoke(); return; }
+            BildirimKapat();
             kutuAcilisi.Ac(tur, baslik, yazi, once, ipucuEk, dokunus, () =>
             {
                 if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString();
@@ -320,14 +321,27 @@ namespace Yaramaz
 
         // ================= yıldız sandığı =================
         static int SandikAcilan => PlayerPrefs.GetInt(KSandik, 0);
-        bool SandikHazir => yildiz >= (SandikAcilan + 1) * SandikEsigi;
+        /// Sandık ilerlemesi (2026-12-14): toplam yıldız bölümler yenilenince ya da ilerleme sıfırlanınca düşebilir; sandık
+        /// hep ulaşılmış en yüksek toplamdan (hiç düşmeyen rekor) sayılır. Eski kayıtta rekor yoksa açılmış sandıkların eşiğiyle başlar.
+        /// Sıfırlama rekoru silmez: aynı sandıklar yeniden açılamaz.
+        int SandikRekor
+        {
+            get
+            {
+                int kayit = PlayerPrefs.GetInt(KSandikRekor, -1);
+                int r = Mathf.Max(kayit, Mathf.Max(yildiz, SandikAcilan * SandikEsigi));
+                if (r != kayit) { PlayerPrefs.SetInt(KSandikRekor, r); PlayerPrefs.Save(); }
+                return r;
+            }
+        }
+        bool SandikHazir => SandikRekor >= (SandikAcilan + 1) * SandikEsigi;
 
         void SandikAc()
         {
             if (!SandikHazir)
             {
                 Salla(sandikDugmesi.transform);
-                int kalan = (SandikAcilan + 1) * SandikEsigi - yildiz;
+                int kalan = Mathf.Clamp((SandikAcilan + 1) * SandikEsigi - SandikRekor, 1, SandikEsigi);
                 Bildir(Dil.F("sandik.kalan", "Her {0} yıldızda bir sandık açılır! {1} yıldız daha topla.", SandikEsigi, kalan));
                 return;
             }
