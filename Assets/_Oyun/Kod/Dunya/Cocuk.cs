@@ -685,19 +685,24 @@ namespace Yaramaz
 
         /// İstemediği eşya verildi (telefon testi 3, 2026-12-14): eşyaya bakar, "ıh-ıh" der, başını iki yana sallar.
         /// Yürüyorsa planını bozmaz (durmaz, dönmez); yalnız baş sallanır.
-        public void Reddet(Vector3 esya)
+        public void Reddet(Vector3 esya, string kimlik = null)
         {
             if (!hareket.isAlive) BakDon(esya);
-            Ses.Cal3B(Ses.Tur.Ret, transform.position + Vector3.up, 0.85f, 1f, 10f);
+            // eşyaya göre kendi tepkisi (2026-12-15, oda eşyaları): kitaba düşünüp vazgeçer, kaşığa/terliğe somurtur, topu iter
+            string tepki = kimlik switch { "defter" => "Dusun", "kasik" => "Somurt", "babaTerlik" => "Somurt", _ => "KafaSalla" };
+            float perde = kimlik switch { "defter" => 0.92f, "kasik" => 1.08f, "babaTerlik" => 0.85f, "top" => 1.12f, _ => 1f };
+            if (kimlik == "top") Itele();
+            Ses.Cal3B(Ses.Tur.Ret, transform.position + Vector3.up, 0.85f, perde, 10f);
             if (balon.gameObject.activeSelf) BalonSalla();
             // dururken (2026-12-14): bütün bedeniyle "hayır" (KafaSalla), sonra önceki duruşuna (uzanma/boşta) döner; yürürken yalnız baş sallanır
             if (!hareket.isAlive && !alma.isAlive && !kucakta && animator != null && animator.isActiveAndEnabled)
             {
                 int once = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
-                Oynat("KafaSalla", 0.15f);
+                Oynat(tepki, 0.15f);
+                int th = Durum(tepki);
                 Tween.Delay(this, 1.5f, c =>
                 {
-                    if (c.hareket.isAlive || c.alma.isAlive || c.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != Durum("KafaSalla")) return;
+                    if (c.hareket.isAlive || c.alma.isAlive || c.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != th) return;
                     c.animator.CrossFadeInFixedTime(once == H_Uzan ? H_Uzan : H_Bosta, 0.3f, 0);
                 });
                 return;

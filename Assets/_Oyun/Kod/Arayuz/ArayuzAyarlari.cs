@@ -17,6 +17,7 @@ namespace Yaramaz
         public Sprite keceSprite;
         public Sprite dikisSprite;
         public Sprite golgeSprite;
+        [Tooltip("Başarıda çocuğun başındaki kalp (2026-12-15)")] public Sprite kalp;
 
         [Header("Yazı tipleri (Baloo 2, Türkçe harfler tam)")]
         public TMP_FontAsset baslikYazi;   // ExtraBold

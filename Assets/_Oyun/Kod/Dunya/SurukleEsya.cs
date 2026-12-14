@@ -318,7 +318,7 @@ namespace Yaramaz
         void Reddedildi(Cocuk c)
         {
             int sira = ++retSira;
-            Tween.Delay(this, 0.3f, e => { if (e.retSira == sira && !e.tutuluyor) c.Reddet(e.transform.position); });
+            Tween.Delay(this, 0.3f, e => { if (e.retSira == sira && !e.tutuluyor) c.Reddet(e.transform.position, e.kimlik); });
             Tween.Delay(this, 0.8f, e =>
             {
                 if (e.retSira != sira || e.tutuluyor || e.kilitli || e.kirikMi) return;

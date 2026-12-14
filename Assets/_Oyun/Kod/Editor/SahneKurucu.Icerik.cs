@@ -25,6 +25,7 @@ namespace Yaramaz.Editor
             Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
             B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari(); YeniTasarimPrefablari();
             BolumleriKur();
+            GrupC(); // Seviye 1-10 son düzenlemeleri (2026-12-15)
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
         }

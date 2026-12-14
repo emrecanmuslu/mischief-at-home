@@ -1,3 +1,4 @@
+using PrimeTween;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -43,6 +44,17 @@ namespace Yaramaz
         public float Zoom { get; private set; } = 1f;
         public event System.Action<float> ZoomDegisti;
         float zoomG = 1f; // gerçek (yumuşatılmış) yakınlaştırma
+        float anlik = 1f; Tween anlikTw; // anlık itme (2026-12-15): oyuncunun zoom'una dokunmaz, kendiliğinden geri döner
+
+        /// Kısa kamera itmesi (kaza yakın planı, başarı): görüş açısı bir an daralır, kal saniye kalır, sonra eski haline döner.
+        /// Oyuncunun yakınlaştırması (Zoom) değişmez; kamera sarsıntısı ayarı kapalıysa yarı güçte.
+        public void Ittir(float carpan, float gir = 0.35f, float kal = 0.6f, float cik = 0.6f)
+        {
+            if (Ayarlar.Sarsinti <= 0f) carpan = 1f + (carpan - 1f) * 0.5f;
+            anlikTw.Stop();
+            anlikTw = Tween.Custom(this, anlik, carpan, gir, (k, v) => k.anlik = v, Ease.OutCubic, useUnscaledTime: true)
+                .OnComplete(this, k => k.anlikTw = Tween.Custom(k, k.anlik, 1f, cik, (kk, v) => kk.anlik = v, Ease.InOutSine, startDelay: kal, useUnscaledTime: true));
+        }
 
         /// Oyuncu çevirebilir mi (bölüm içinde açık).
         public bool kontrol;
@@ -228,7 +240,7 @@ namespace Yaramaz
             if (cm == null) return;
             cm.transform.rotation = Quaternion.Euler(gPitch, gYaw, gYatma);
             // yakınlaştırma: görüş açısının tanjantı zoom'a bölünür (2x = yarı genişlik)
-            float z = Mathf.Max(1f, zoomG);
+            float z = Mathf.Max(1f, zoomG) * anlik;
             var l = cm.Lens; l.FieldOfView = 2f * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg; cm.Lens = l;
         }
     }

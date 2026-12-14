@@ -157,6 +157,7 @@ namespace Yaramaz
                 }
                 if (!string.IsNullOrEmpty(y.kimlik) && g.TryGetComponent<Etkilesimli>(out var e)) e.KimlikAyarla(y.kimlik);
                 if (y.renk.a > 0f && g.TryGetComponent<Kutu3B>(out var k)) k.RenkAyarla(new Color(y.renk.r, y.renk.g, y.renk.b, 1f));
+                else if (y.renk.a > 0f) Boya(g, y.renk); // dokulu model (kanepe): ana rengi tonlanır (2026-12-15, Seviye 8 salonu 1'den ayrı)
                 if (g.TryGetComponent<SurukleEsya>(out var se)) se.kilitli = y.kilitli;
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
             }
@@ -242,6 +243,18 @@ namespace Yaramaz
         /// Seviye sökülürken true (kapanan eşyalar kırılma efekti çıkarmasın).
         public static bool Temizleniyor { get; private set; }
 
+        static MaterialPropertyBlock boyaBlok;
+        static void Boya(GameObject g, Color c)
+        {
+            boyaBlok ??= new MaterialPropertyBlock();
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                r.GetPropertyBlock(boyaBlok);
+                boyaBlok.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f));
+                r.SetPropertyBlock(boyaBlok);
+            }
+        }
+
         void Temizle()
         {
             Temizleniyor = true;
@@ -299,6 +312,21 @@ namespace Yaramaz
                 var m = g.GetComponent<MeshFilter>().sharedMesh;
                 if (m != null && m.name.StartsWith("Combined Mesh") && !birlesikler.Contains(m)) birlesikler.Add(m); // yalnız birleşik ağ (MeshUretici önbelleği silinmez)
             }
+        }
+
+        /// Plan anı (2026-12-15): seviye başında çocuk kameraya bakar, sinsi sinsi kıkırdar, sonra yaramazlığının hedefini gösterir
+        /// (uzanır). Süresini döndürür; plan kartı ve oyun bundan sonra başlar.
+        public float PlanAni()
+        {
+            if (Veri == null || cocuk == null) return 0f;
+            var ilk = Veri.DurumBul(Veri.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
+            var kam = Camera.main;
+            cocuk.Kikir();
+            if (kam != null) cocuk.BakDon(new Vector3(kam.transform.position.x, cocuk.transform.position.y, kam.transform.position.z));
+            if (h == null) return 1.1f;
+            var hp = h.transform.position;
+            Tween.Delay(this, 1.05f, t => { if (!t.aktif) { t.cocuk.Uzan(hp); Ses.Cal3B(Ses.Tur.Tepki, t.cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f); } });
+            return 1.85f;
         }
 
         public void Baslat()
@@ -708,6 +736,7 @@ namespace Yaramaz
         void Uygula(Gecis g)
         {
             if (g.gizli) gizli = true;
+            if (g.sonuc == Sonuc.Basari) BasariYeriniKaydet(g);
             if (g.bitis != null && !string.IsNullOrEmpty(g.bitis.turkce)) BasariYazisi = g.bitis; // zincirde önceki adımın yolu da taşınır
             if (g.karartir) { Bedel = Karanlik = true; Karart(); }
             if (g.bedel) Bedel = true;
@@ -819,9 +848,38 @@ namespace Yaramaz
         }
 
         /// Başarı: seviyede kutlama (sistem 17, Seviye 40 finali) varsa önce o oynar, sonra bitiş panosu. Yalnız başarı anında arar.
+        // ---------------- başarı hissi (grup C, 2026-12-15) ----------------
+        Vector3 basariYeri; Transform basariEsya; bool basariVar;
+
+        void BasariYeriniKaydet(Gecis g)
+        {
+            var be = Etkilesimli.Bul(g.esya);
+            var by = string.IsNullOrEmpty(g.yer) || g.yer == "cocuk" ? null : Etkilesimli.Bul(g.yer);
+            var bh = durum != null ? Etkilesimli.Bul(durum.hedef) : null;
+            basariEsya = be != null ? be.transform : bh != null ? bh.transform : null;
+            basariYeri = by != null ? by.transform.position : be != null ? be.transform.position : bh != null ? bh.transform.position : cocuk.transform.position;
+            basariVar = true;
+        }
+
+        /// Başarı dünyada kutlanır: çözüm yerinde ışıltı ve 3B ses, çocuğun başında kalp; ilk 10 seviyede çocuk eşyayla kısa oynar.
+        float BasariHissi()
+        {
+            if (!basariVar) { basariYeri = cocuk.transform.position; basariEsya = null; }
+            basariVar = false;
+            KazaHissi.Isilti(basariYeri);
+            var ay = ArayuzAyarlari.Ornek;
+            if (ay != null && ay.kalp != null)
+            {
+                cocuk.Niyet(ay.kalp, new Color(0.80f, 0.36f, 0.32f));
+                Tween.Delay(this, 1.6f, t => t.cocuk.BalonGizle());
+            }
+            if (evKamerasi != null) evKamerasi.Ittir(1.12f, 0.6f, 1.6f, 0.8f); // yumuşak itme (sarsıntı kaza hissi veriyordu)
+            return KazaHissi.Oyna(Veri != null ? Veri.name : null, cocuk, basariEsya, basariYeri, this);
+        }
+
         void Kutlayip()
         {
-            float ek = 0f;
+            float ek = BasariHissi();
             foreach (var k in bolumKok.GetComponentsInChildren<IBasariKutlamasi>()) ek = Mathf.Max(ek, k.Kutla(cocuk));
             if (ek <= 0f) { Basarildi?.Invoke(Yildiz()); return; }
             Tween.Delay(this, ek, t => t.Basarildi?.Invoke(t.Yildiz()));
@@ -981,6 +1039,9 @@ namespace Yaramaz
                 cocuk.BalonGizle();
                 cocuk.Zipla(0.5f);
                 KazaEfektiYap(k, hedef);
+                SonKazaTuru = KazaHissi.TurBul(k);
+                // yazıda ne oluyorsa görünür (2026-12-15): minder uçar, kedi sıçrar, pudra/un bulutu, buhar, köpük...
+                bool ozelEfekt = KazaHissi.Oynat(SonKazaTuru, bolumKok, c.position, hedef != null ? hedef.transform.position : c.position, this);
                 Tepki(k.tetik)?.CocukVardi();
                 // abajur şapka (2026-12-14): kırılacak eşya önce çocuğun başına çıkar, bir an orada sallanır, sonra düşer
                 bool bas = k.basina && kirilan != null && kirilan.gameObject.activeInHierarchy && cocuk.bas != null;
@@ -1001,7 +1062,7 @@ namespace Yaramaz
                     else
                     {
                         // kırılacak eşya yoksa toz kalkar; eşya zaten kırıldıysa yalnız kıkırdar
-                        if (string.IsNullOrEmpty(k.kirilan) && k.efekt == KazaEfekti.Yok) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
+                        if (string.IsNullOrEmpty(k.kirilan) && k.efekt == KazaEfekti.Yok && !ozelEfekt) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
                         t.KazaSonu(k);
                     }
                 });
@@ -1032,11 +1093,25 @@ namespace Yaramaz
             }
         }
 
+        /// Son kazanın türü (kaza panosu sesi).
+        public KazaHissi.Tur SonKazaTuru { get; private set; }
+        bool dondu; float donmaOnce = 1f;
+        void ZamaniCoz() { if (!dondu) return; dondu = false; if (Time.timeScale == 0f) Time.timeScale = donmaOnce > 0f ? donmaOnce : 1f; }
+        void OnDisable() { ZamaniCoz(); }
+
         void KazaSonu(Kaza k)
         {
             if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kutla(); // yaramazlık oldu: alkış, heyecan ya da kıkırdama
-            Tween.Delay(this, 1.1f, t => t.KazaOldu?.Invoke(k));
+            // yakın plan ve "fotoğraf" (2026-12-15): kamera çocuğa 0,6 sn yaklaşır, kare donar (fotoğraf çekilir), sonra pano
+            if (evKamerasi != null) { evKamerasi.SonucOdak(true); evKamerasi.Ittir(1.3f, 0.35f, 0.9f, 0.6f); }
+            Tween.Delay(this, 0.75f, t =>
+            {
+                KazaHissi.FotoCek();
+                Ses.Cal(Ses.Tur.Tik, 0.9f, 0.55f); // deklanşör
+                if (!t.dondu) { t.dondu = true; t.donmaOnce = Time.timeScale; Time.timeScale = 0f; }
+                Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
+            });
         }
 
         /// Kimliği verilen nesnenin varış tepkisi (nesnenin kendisi ya da üstündeki bileşen); yoksa null.
@@ -1162,9 +1237,22 @@ namespace Yaramaz
         public string IpucuYazisi { get; private set; }
 
         /// Adım yapıldı mı: eşya (ya da seçeneklerinden biri) o yerde, yuva dolu ya da yer bir kilitse açık.
-        bool AdimTamam(IpucuAdim a)
+        public bool AdimTamam(IpucuAdim a)
         {
-            if (string.IsNullOrEmpty(a.yer)) return false;
+            // dokunma adımı (2026-12-15): kapak/kutu açıldıysa ya da alet çalıştıysa yapılmış sayılır; sonraki adım parlar
+            // (Seviye 39: kutu açılınca şalter; Seviye 17: yemlikten sonra bölme)
+            if (string.IsNullOrEmpty(a.yer))
+            {
+                if (string.IsNullOrEmpty(a.esya)) return false;
+                foreach (var alt in a.esya.Split('|'))
+                {
+                    if (!sonDurum.TryGetValue(alt, out var ds)) continue;
+                    // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
+                    if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
+                    if (ds == "acik" || ds == "calisti" || ds == "acildi") return true;
+                }
+                return false;
+            }
             if (sonDurum.TryGetValue(a.yer, out var st) && st == "acildi") return true;
             var yuva = Etkilesimli.Bul(a.yer) as Yuva;
             if (string.IsNullOrEmpty(a.esya)) return yuva != null && yuva.dolu != null;

@@ -463,17 +463,22 @@ namespace Yaramaz
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
             if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
-            GorevAc(5f, true);
             ipucuSayisi.text = ipucu.ToString();
             KalpleriGoster();
             Tween.Delay(this, 0.85f, t =>
             {
                 t.bolumEkrani.gameObject.SetActive(true);
                 Getir(t.bolumEkrani, 0f);
-                t.yonetici.Baslat();
-                Dokunma.Kilitli = false;
-                t.YakinIpucuPlanla();
-                t.OgretimBaslat();
+                // plan anı (2026-12-15): çocuk kameraya bakıp kıkırdar, hedefini gösterir; sonra plan kartı ve oyun
+                float plan = yeniDeneme ? t.yonetici.PlanAni() : 0f;
+                Tween.Delay(t, plan, u =>
+                {
+                    u.GorevAc(5f, true);
+                    u.yonetici.Baslat();
+                    Dokunma.Kilitli = false;
+                    u.YakinIpucuPlanla();
+                    u.OgretimBaslat();
+                }, useUnscaledTime: true);
             }, useUnscaledTime: true); // dokunma kilitliyken zaman durursa (arka plan) akış takılmasın
         }
 
@@ -604,21 +609,24 @@ namespace Yaramaz
             BildirimKapat();
             if (surukleOgretici != null) surukleOgretici.Gizle();
             seviyeKaza++;
+            if (kazaFoto == null) KazaFotoKur(); // düzen fotoğrafı da yerleştirsin (ilk kazada)
             // takılma yardımı (2026-12-15): öğretim bölgesinde ilk kazadan sonra bir kez bedava ipucu (zaten ödenmişse gerekmez)
             KazaDuzen(OgretimBolgesi && seviyeKaza == 1 && !bedavaIpucuVerildi && !ipucuOdendi);
             if (canSistemi && can > 0) can--;
             KalpleriGoster();
             if (canSayisi != null) Tween.PunchScale(canSayisi.transform.parent, Vector3.one * 0.3f, 0.4f, 8);
             kazaYazisi.text = k.yazi.ToString();
+            KazaFotografi(k);
             kazaEkrani.gameObject.SetActive(true);
-            Tween.Custom(this, 0f, 0.5f, 0.3f, (t, a) => t.kazaKarartma.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
+            // fotoğraf flaşı (2026-12-15): ekran bir an beyazlar, karartmaya döner
+            Tween.Custom(this, 0f, 1f, 0.45f, (t, a) => t.kazaKarartma.color = Color.Lerp(new Color(1f, 0.98f, 0.94f, 0.85f), KararmaRengi + new Color(0, 0, 0, 0.5f), a), Ease.OutQuad, useUnscaledTime: true);
             kazaPaneli.localScale = Vector3.zero;
             kazaPaneli.localEulerAngles = new Vector3(0, 0, -8);
             Sequence.Create(useUnscaledTime: true)
                 .Chain(Tween.Scale(kazaPaneli, Vector3.one, 0.45f, Ease.OutBack))
                 .Group(Tween.LocalEulerAngles(kazaPaneli, new Vector3(0, 0, -8), new Vector3(0, 0, 2), 0.45f, Ease.OutBack))
                 .ChainCallback(() => Dokunma.Kilitli = false);
-            Ses.Cal(Ses.Tur.Kaza);
+            KazaHissi.PanoSesi(yonetici.SonKazaTuru); // kazanın türüne uyan ses (cam, pat, tıslama, köpük...)
             Titresim.Cal(Titresim.Tur.Hata);
         }
 
@@ -627,13 +635,83 @@ namespace Yaramaz
         {
             if (kazaIpucuDugmesi == null) return;
             kazaIpucuDugmesi.gameObject.SetActive(ipucuVar);
-            float h = ipucuVar ? 880f : 720f, ust = h * 0.5f;
+            // kaza fotoğrafı (2026-12-15) şeridin altında: pano fotoğraf boyu (F) kadar uzar, öbürleri aynı aralıklarla aşağı kayar
+            const float F = 400f;
+            float h = (ipucuVar ? 880f : 720f) + F, ust = h * 0.5f;
             kazaPaneli.sizeDelta = new Vector2(kazaPaneli.sizeDelta.x, h);
             if (kazaSerit != null) kazaSerit.anchoredPosition = new Vector2(0f, ust);
-            kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f);
-            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, ipucuVar ? -20f : -120f);
-            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f);
+            if (kazaFoto != null) kazaFoto.anchoredPosition = new Vector2(0f, ust - 100f - F * 0.5f);
+            kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f - F);
+            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f);
+            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f);
             ((RectTransform)kazaEvDugmesi.transform).anchoredPosition = new Vector2(0f, -ust + 30f);
+        }
+
+        // ---- kaza fotoğrafı ve yaramazlık albümü (2026-12-15) ----
+        // Kazanın donmuş karesi şeridin altında, keçe çerçevede (hafif eğik polaroid); ilk kez görülen kazada köşede "Yeni!" rozeti,
+        // altında albüm sayacı (görülen / bütün kazalar). Arayüz bir kez kurulur; fotoğraf tek bir dokuya çizilir (KazaHissi).
+        RectTransform kazaFoto, kazaYeni; RawImage kazaFotoResim; TMP_Text kazaAlbumYazi, kazaYeniYazi; int albumToplam = -1;
+        const string KAlbum = "album_", KAlbumSayi = "albumSayi";
+
+        void KazaFotografi(Kaza k)
+        {
+            if (kazaFoto == null) KazaFotoKur();
+            var v = Veri;
+            bool yeni = false;
+            if (v != null && k != null)
+            {
+                string a = KAlbum + v.name + "_" + k.kimlik;
+                if (PlayerPrefs.GetInt(a, 0) == 0) { yeni = true; PlayerPrefs.SetInt(a, 1); PlayerPrefs.SetInt(KAlbumSayi, PlayerPrefs.GetInt(KAlbumSayi, 0) + 1); PlayerPrefs.Save(); }
+            }
+            if (albumToplam < 0) { albumToplam = 0; var l = BolumListesi.Ornek; if (l != null) foreach (var b in l.bolumler) if (b != null && b.kazalar != null) albumToplam += b.kazalar.Length; }
+            kazaFotoResim.texture = KazaHissi.Foto;
+            kazaFotoResim.enabled = KazaHissi.Foto != null;
+            kazaAlbumYazi.font = kazaYazisi.font;
+            kazaAlbumYazi.text = Dil.F("kaza.album", "Yaramazlık albümü: {0}/{1}", Mathf.Min(PlayerPrefs.GetInt(KAlbumSayi, 0), albumToplam), albumToplam);
+            kazaYeni.gameObject.SetActive(yeni);
+            if (yeni)
+            {
+                kazaYeniYazi.font = kazaYazisi.font;
+                kazaYeniYazi.text = Dil.T("kaza.yeni", "Yeni!");
+                kazaYeni.localScale = Vector3.zero;
+                Tween.Scale(kazaYeni, Vector3.one, 0.4f, Ease.OutBack, startDelay: 0.55f, useUnscaledTime: true);
+                Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.5f, 1.2f), useUnscaledTime: true);
+            }
+        }
+
+        void KazaFotoKur()
+        {
+            var ay = ArayuzAyarlari.Ornek;
+            kazaFoto = YeniKece("Fotograf", kazaPaneli, new Vector2(480f, 380f), ay != null ? ay.krem : Color.white, 18f);
+            kazaFoto.localEulerAngles = new Vector3(0, 0, -2.5f);
+            kazaFoto.SetSiblingIndex(kazaSerit != null ? kazaSerit.GetSiblingIndex() : 0); // şeridin altında kalsın
+            var ri = new GameObject("Resim", typeof(RectTransform), typeof(RawImage));
+            var rr = (RectTransform)ri.transform; rr.SetParent(kazaFoto, false);
+            rr.sizeDelta = new Vector2(440f, 300f); rr.anchoredPosition = new Vector2(0f, 22f);
+            kazaFotoResim = ri.GetComponent<RawImage>(); kazaFotoResim.raycastTarget = false; // doku 512x350: çerçevedeki 440x300 ile aynı oran
+            kazaAlbumYazi = YeniYazi("Album", kazaFoto, new Vector2(440f, 40f), new Vector2(0f, -158f), 28f, ay != null ? ay.yaziKahve : Color.black);
+            kazaYeni = YeniKece("Yeni", kazaFoto, new Vector2(150f, 64f), ay != null ? ay.hardal : new Color(0.89f, 0.64f, 0.26f), 22f);
+            kazaYeni.anchoredPosition = new Vector2(200f, 170f); kazaYeni.localEulerAngles = new Vector3(0, 0, 12f);
+            kazaYeniYazi = YeniYazi("Yazi", kazaYeni, new Vector2(130f, 56f), new Vector2(0f, 2f), 34f, Color.white);
+        }
+
+        static RectTransform YeniKece(string ad, Transform ust, Vector2 boy, Color renk, float yaricap)
+        {
+            var g = new GameObject(ad, typeof(RectTransform));
+            var r = (RectTransform)g.transform; r.SetParent(ust, false); r.sizeDelta = boy;
+            var k = g.AddComponent<Kece>(); k.renk = renk; k.yaricap = yaricap; k.golgeKayma = 6f; k.Kur();
+            return r;
+        }
+
+        static TMP_Text YeniYazi(string ad, Transform ust, Vector2 boy, Vector2 yer, float punto, Color renk)
+        {
+            var g = new GameObject(ad, typeof(RectTransform));
+            var r = (RectTransform)g.transform; r.SetParent(ust, false); r.sizeDelta = boy; r.anchoredPosition = yer;
+            var t = g.AddComponent<TextMeshProUGUI>();
+            t.alignment = TextAlignmentOptions.Center; t.color = renk; t.raycastTarget = false;
+            t.enableAutoSizing = true; t.fontSizeMax = punto; t.fontSizeMin = Mathf.Min(punto, 22f); t.fontSize = punto;
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.overflowMode = TextOverflowModes.Ellipsis;
+            return t;
         }
 
         void KazaKapat()
@@ -648,7 +726,7 @@ namespace Yaramaz
         void BolumBitti(int kazanilan)
         {
             Dokunma.Kilitli = true; bitisBekliyor = true;
-            Tween.ShakeLocalPosition(yonetici.bolumKok, new Vector3(0.06f, 0.06f, 0), 0.3f, 12);
+            // sarsıntı kaza hissi veriyordu (2026-12-15): başarıda kamera yumuşakça yaklaşır (BolumYoneticisi.BasariHissi)
             Ses.Cal(Ses.Tur.Basari);
             Titresim.Cal(Titresim.Tur.Basari);
             // gerçek zamanla (denetim 2026-12-14, iOS): dokunma kilitliyken uygulama arka plana gidip zaman dursa da bitiş gelir
@@ -683,6 +761,7 @@ namespace Yaramaz
                     : yonetici.Bedel ? BedelYazisi() : Dil.T("bitis.temiz", "Ev pırıl pırıl!");
                 faturaYazisi.color = h == 0 && !yonetici.Bedel ? new Color(0.30f, 0.52f, 0.36f) : new Color(0.78f, 0.25f, 0.16f);
             }
+            BitisDuzen(yonetici.HasarSayisi == 0 && yonetici.Bedel);
             bitisEkrani.gameObject.SetActive(true);
             Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
             // bonus seviye (2026-12-14, kullanıcı isteği): altın şerit "Bonus!", bol konfeti (iki yandan da), daha coşkulu yıldızlar
@@ -768,6 +847,36 @@ namespace Yaramaz
                     sira.Insert(t0 + 0.6f, Tween.PunchLocalRotation(bitisSerit, new Vector3(0, 0, 8f), 0.7f, 6));
             }
             sira.ChainCallback(() => { Dokunma.Kilitli = false; Tween.Delay(this, 0.35f, a => a.SandikBitisAc(), useUnscaledTime: true); });
+        }
+
+        // ---- bitiş panosu düzeni (2026-12-15): bedel satırı uzun (iki-üç satır), okunur puntoda; pano o kadar uzar, satırın
+        // üstündekiler yukarı, altındakiler aşağı yarı yarıya kayar (simetrik). Normal bitişte ilk düzene döner.
+        Vector2[] bitisIlk; float bitisIlkBoy, faturaIlkBoy, faturaIlkPunto;
+        const float BedelEk = 64f;
+
+        void BitisDuzen(bool uzun)
+        {
+            if (faturaYazisi == null) return;
+            var fr = faturaYazisi.rectTransform;
+            int n = bitisPaneli.childCount;
+            if (bitisIlk == null)
+            {
+                bitisIlk = new Vector2[n];
+                for (int i = 0; i < n; i++) bitisIlk[i] = ((RectTransform)bitisPaneli.GetChild(i)).anchoredPosition;
+                bitisIlkBoy = bitisPaneli.sizeDelta.y; faturaIlkBoy = fr.sizeDelta.y; faturaIlkPunto = faturaYazisi.fontSizeMax;
+            }
+            float d = uzun ? BedelEk : 0f, fy = bitisIlk[fr.GetSiblingIndex()].y;
+            for (int i = 0; i < n && i < bitisIlk.Length; i++)
+            {
+                var c = (RectTransform)bitisPaneli.GetChild(i);
+                if (c == fr || c == bitisBedelRozet || c.name == "Golge" || c.name == "Govde" || c.name == "Dikis") continue;
+                c.anchoredPosition = bitisIlk[i] + new Vector2(0f, bitisIlk[i].y > fy ? d * 0.5f : -d * 0.5f);
+            }
+            bitisPaneli.sizeDelta = new Vector2(bitisPaneli.sizeDelta.x, bitisIlkBoy + d);
+            fr.sizeDelta = new Vector2(fr.sizeDelta.x, faturaIlkBoy + d);
+            faturaYazisi.enableAutoSizing = true;
+            faturaYazisi.fontSizeMin = 28f;
+            faturaYazisi.fontSizeMax = uzun ? 34f : faturaIlkPunto;
         }
 
         /// Bedelli çözümün satırı (2026-12-15): harcanan eşya adıyla; karartmada ev karanlıkta.

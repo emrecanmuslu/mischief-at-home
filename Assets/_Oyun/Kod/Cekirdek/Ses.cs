@@ -59,7 +59,9 @@ namespace Yaramaz
             }
             siradaki = (siradaki + 1) % HavuzBoyu;
             s.transform.position = konum; s.maxDistance = erisim;
-            s.pitch = perde * Random.Range(0.93f, 1.07f) * Mathf.Lerp(0.55f, 1f, Time.timeScale); // ağır çekimde ses kalınlaşır
+            // çocuk sesi çeşitliliği (2026-12-15): tek klipli kıkırdama/ret/şaşırma her seferinde biraz farklı perdede (0,9–1,15)
+            bool cocukSesi = tur == Tur.Kikir || tur == Tur.Ret || tur == Tur.Tepki;
+            s.pitch = perde * (cocukSesi ? Random.Range(0.9f, 1.15f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
             s.PlayOneShot(k, ses);
         }
     }

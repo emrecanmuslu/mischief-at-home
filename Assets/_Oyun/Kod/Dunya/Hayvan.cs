@@ -63,6 +63,21 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.KediTisla, transform.position + Vector3.up * 0.2f, 0.9f, 1f, 12f);
         }
 
+        /// Korkup havaya fırlar (2026-12-15, Seviye 7 "kedi tavana fırladı"): gövde ~0,9 m sıçrar, bir an asılı kalır, iner; birkaç tüy uçuşur.
+        public void Firla(float boy = 0.9f)
+        {
+            var g = govde != null ? govde : transform;
+            Tween.StopAll(g); if (govde != null) govde.localScale = govdeOlcek;
+            var y0 = g.localPosition;
+            float yukari = boy / Mathf.Max(0.01f, g.lossyScale.y / Mathf.Max(0.0001f, g.localScale.y));
+            Sequence.Create()
+                .Chain(Tween.LocalPositionY(g, y0.y + yukari, 0.28f, Ease.OutQuad))
+                .Group(Tween.PunchScale(g, g.localScale * 0.3f, 0.5f, 4))
+                .Chain(Tween.LocalPositionY(g, y0.y, 0.32f, Ease.InQuad, startDelay: 0.08f))
+                .ChainCallback(this, h => { var gg = h.govde != null ? h.govde : h.transform; gg.localPosition = y0; Ses.Cal3B(Ses.Tur.Birak, h.transform.position, 0.6f, 1.3f, 10f); });
+            Parcacik.Tutam(transform.position + Vector3.up * 0.3f, new Color(0.86f, 0.62f, 0.40f), 5, 0.5f, 0.3f, 0.035f, 1.2f);
+        }
+
         /// Verilen noktaya kaçar (yüksekse üstüne sıçrar). Bitince boşta.
         public Sequence Kac(Vector3 nokta)
         {
