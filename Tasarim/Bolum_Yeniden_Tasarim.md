@@ -455,7 +455,7 @@ Ortak notlar:
 - **`PaketAcilir`:** kurdele gizlenir, kapak uçar, kâğıt parçaları, içerik görünür.
 - **`KutuDoldur`:** yuvaya konan küp kutuya girer, kapak kapanır, kurdele çıkar, kimlik değişir.
 
-## 3c. Seviye 19–26 (Bölüm 3 ve Bölüm 4 başı) — ayrıntılı tasarım
+## 3c. Seviye 19–26 (Bölüm 3 ve Bölüm 4 başı) — ayrıntılı tasarım (uygulandı)
 
 Ortak: ağır çekim 20 sn / 2,5 m (başka değer ayrıca yazılır). Bölüm 3'ün sırası 17–24; 25–26 Bölüm 4'ün ilk iki seviyesidir.
 Seviyeler eski varlık adlarını korur (yıldızlar ada bağlı): `Sv12, Sv23, Sv27, Sv19, Sv15, Sv24, Sv26, Sv31`. Liste değişmez (40).
@@ -650,4 +650,18 @@ Sapmalar (11–18):
 - **Seviye 17**: kanepe arka duvara alındı; tablo pencerenin soluna, lamba sağ köşeye.
 - **Seviye 18**: anahtar/kilit gizlisi ve terlik isteği kaldırıldı. Ördekli terlik reddedilir.
 
-Sıradaki: Bölüm 3 (19–24) ve §4.2 adım 3 (tam görünür eylem zinciri).
+**Bitti: Seviye 19–26** (ayrıntı §3c). Liste değişmedi (40): Sv12, Sv23, Sv27, Sv19, Sv15, Sv24, Sv26, Sv31. Varlık adları korundu (yıldızlar ada bağlı); 19, 20, 22, 24F ve 26 `SahneKurucu.Bolum3.cs`'de baştan kuruldu, 21, 23 ve 25 yerinde düzenlendi.
+- Eklenen sistemler: anne sayacı (8: `anneSure`/`anneYeri`, ekranın sol altında "Anne geliyor" rozeti, son 5 sn kırmızı ve tik sesi, anne kapıda adım + kapı sesiyle gelir), yanıltıcı balon (`Durum.sanilan`: çocuğun sandığı simge, ağır çekimde gerçeğine döner, `Cocuk.SimgeDegis`), `Durum.hayvanKovalar` (kedi kaçmak yerine hedefi kovalar), `Varis.Bekle` + `varisHareketi` (bekleyen çocuk da görünür eylem yapar), anne beklerken arama bitince çocuk somurtup bekler.
+- Yeni prefablar: `Esya/MeyveSuyuKutusu`, `Esya/BosSaksi`; simge `b3ElmaSuyu`. Yakından bak adları: elma suyu, boş saksı, kapı kilidi, anahtar askısı.
+- Hata düzeltmesi: `Etkilesimli.Bul("rulo")` boş dönüyordu. Aynı kimlikli ikinci kopya kaydı ezip yeniden adlanınca ilk kaydı da siliyordu; `Etkilesimli.KayitOnar` bölüm kurulunca eksik kayıtları onarır.
+
+Sapmalar (19–26):
+- **Seviye 19**: buzdolabı açılmadığı için gerçek elma suyu buzdolabının üstünde. Galeri yan çevrildi (bölme x = −0,25, kamera önde): portre ekranda tezgâh ve dolap birlikte görünsün.
+- **Seviye 20**: ağır çekim 14 sn (anne 25 sn'de gelir; çocuk pastaya anneden önce varabilsin). Pastayı açık dolapta bırakmak yetmez, kapağı kapatılmalı.
+- **Seviye 21**: boş saksı hortumun üstüne gelmesin diye (1,0; 0; 0,7)'de.
+- **Seviye 22**: bölme kaldırıldı (kameraya çok yakındı, saydamlaşınca ekranın yarısını örtüyordu).
+- **Seviye 23**: çamaşır sepeti (ördekle) odanın ortasına, kameraya yakın alındı.
+- **Seviye 25**: Bahçe odasında T8 teması yok; mevcut bahçe renkleri kaldı.
+- **Seviye 26**: kedi kapıdan çıkmaz, arabanın durduğu yeri (`arabaDuragi`) kovalar.
+
+Sıradaki: Bölüm 4'ün geri kalanı (27–32) ve §4.2 adım 3 (tam görünür eylem zinciri).
