@@ -876,4 +876,20 @@ Sapmalar (27–34):
 - **Seviye 34**: L çeyreği sağ önde (arka sağ köşe kameranın baktığı yer). Arka duvarın sağı pencere olduğu için televizyon, üstündeki saat ve
   uyku çizelgesi sağ duvarda; akvaryum arka duvarda pencerenin solunda; masa kanepenin önünde.
 
-Sıradaki: Bölüm 5'in geri kalanı (35–40) ve §4.2 adım 3 (tam görünür eylem zinciri).
+**Bitti: Seviye 35–40** (ayrıntı §3e). Liste 40: … Sv33, Sv38, Sv34, **Yn36_Sut**, Sv35, Sv37, Sv39, Bolum10. `Sv36` listeden çıktı,
+yedek olarak kuruluyor. 35–38 `SahneKurucu.Bolum5.cs`'de (eski Sv34/Sv35/Sv37 gövdeleri buraya taşındı, varlık adları aynı); 39 değişmedi;
+40 (`Bolum10`) yerinde: gece + T3, fener `B5_Fener`, final kutlaması.
+- Eklenen sistemler: karanlık oda (12: `KaranlikOda`; `Dokunma.Gorunur` kapısı, ışık alanı + yanan fenerin konisi dışındaki nesneye
+  dokunulmaz), `OdaLambasi` (ışık düğmesi tavan lambasını söndürür), başarı kutlaması (`IBasariKutlamasi` / `FinalKutlama`: bitiş panosu
+  kutlama bitince açılır), son seviyede "Büyük final!" başlığı (bonus görünümü, ipucu ödülü yalnız bonus seviyede).
+- **Gece görüşü** (2026-12-14, `Kamera/GeceGorusu`): gece seviyelerinde (33–40) ev kamerası IR kipine geçer: renk solar (hafif serin gri),
+  pozlama/karşıtlık artar, kenar kararır, ince kumlanma, lambalar parlar; 0,4 sn geçiş + tık. Karanlık seviyelerde (35, 39) menzil kısa.
+  Düşünce balonu efektsiz üst kamerada çizilir (renkli kalır). Sol altta ay simgeli "Gece görüşü" rozeti. Bölümden çıkınca kapanır.
+- Yeni prefablar: `Esya/SutBardagi`, `Esya/KaranlikOda`, `Esya/OdaLambasi`, `Esya/FinalKutlama`. Etiket: süt `icecek`. Yakından bak: süt bardağı.
+
+Sapmalar (35–40):
+- **Seviye 36**: buzdolabı açılmıyor; pasta kazası yazı + çocuğun buzdolabına yaklaşmasıyla anlatılıyor.
+- **Seviye 38**: ayıcık gizli çözümü kaldırıldı (L odada yer yoktu); komodin yanlış yer kaydı da kalktı.
+- **Seviye 30 düzeltmesi**: ayak izleri 1,3 kat, boya koyu mavi, halı açık ton (izler okunur).
+
+Sıradaki: §4.2 adım 3 (tam görünür eylem zinciri).
