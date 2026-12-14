@@ -324,6 +324,8 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 - **Çocuk davranışı:** adım tabanlı, deterministik durum makinesi. Zamanlı bölümde hareket süresi veriyle belirlenir.
 - **Performans:** düşük-orta telefon. Az ışık, birleştirilmiş statik oda, sınırlı animasyon, gereksiz her-kare güncellemesi yok.
 - **Ses:** dünya sesleri kaynağından (3B, izometrik kamerada hafif), arayüz ve müzik 2B.
+- **Ayak sesleri (2026-12-16):** çocuğun adımı ayağının yere bastığı anda çalar (ayak kemiğinin en alt noktası; koşu, sinsi yürüyüş, ağır çekim ve yerinde dönüşte 2-3 yumuşak adım). Zemine göre klip: halı/paspas/yolluk halı, salon/çocuk odası/koridor ahşap parke, mutfak ve banyo fayans (beton sesi), bahçe çim, bahçedeki basamak taşları ve eşik taş. Zemin seviye kurulurken oda türünden ve halıların sınırından bir kez çıkarılır (ışın yok). Telefonda duyulsun diye yürüyüş 0,65, koşu 0,8, sinsi 0,3; oda ölçeğinde özel sönüm (13 m), perde %±8 oynar, aynı klip art arda çalmaz, ağır çekimde kalınlaşır. Annenin kapıdaki adımları ahşap.
+- **Bahçe çalıları (2026-12-16):** bölüm verisinde `caliBoyu` (1 = şablon). Seviye 9'da 0,5: kamera köşesindeki sol ve ön çalılar alçalır ve dışarı itilir, kamera eve dönünce kadrajı örtmez; öbür bahçe seviyeleri değişmez.
 
 ## 12a. Arayüz (UI/UX) — karar 2026-12-13
 

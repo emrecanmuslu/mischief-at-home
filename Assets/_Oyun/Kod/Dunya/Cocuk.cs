@@ -51,6 +51,12 @@ namespace Yaramaz
         void Awake()
         {
             balonOlcek = balon.localScale;
+            if (animator != null && animator.isHuman)
+            {
+                ayakSol = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                ayakSag = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            }
+            ayakVar = ayakSol != null && ayakSag != null;
             CanlilikBaslat();
             balon.gameObject.SetActive(false);
             BalonIcerik(simge: false, unlemVar: false, soruVar: false, sayacVar: false);
@@ -488,7 +494,7 @@ namespace Yaramaz
                 cokme = (0.375f - 0.28f) * klip / hizB; havada = (0.675f - 0.375f) * klip / hizB;
             }
             else Oynat("Zipla", 0.1f);
-            Ses.Cal3B(Ses.Tur.Adim, transform.position, 0.5f, 0.9f, 9f);
+            Ses.Cal3B(Zemin.AdimSesi(transform.position), transform.position, 0.55f, 0.95f, AdimErisim);
             hareket = Sequence.Create()
                 .ChainDelay(cokme) // çömelip güç alır
                 .Chain(Tween.Custom(this, 0f, 1f, havada, (c, t) =>
@@ -498,7 +504,7 @@ namespace Yaramaz
                     c.transform.position = p;
                     c.transform.rotation = Quaternion.Slerp(c.transform.rotation, don, 0.25f);
                 }))
-                .ChainCallback(this, c => { Ses.Cal3B(Ses.Tur.Adim, c.transform.position, 0.6f, 0.8f, 9f); c.animHiz = 1f; if (c.animator != null) c.animator.speed = c.hizOlcek; c.Oynat("Bosta", 0.3f); });
+                .ChainCallback(this, c => { Ses.Cal3B(Ses.Tur.AdimAhsap, c.transform.position, 0.65f, 0.85f, AdimErisim); c.animHiz = 1f; if (c.animator != null) c.animator.speed = c.hizOlcek; c.Oynat("Bosta", 0.3f); });
             return hareket;
         }
 
@@ -730,9 +736,10 @@ namespace Yaramaz
             yuruKos = kos; yuruSinsi = sinsi; yuruSinsiHiz = Mathf.Clamp(uzunluk / yurume / hiz, 0.5f, 1.4f); yuruCarpan = hizCarpani;
             if (donSure > 0f) hareket.InsertCallback(donSure, this, c => c.YuruBasla(0.18f));
             else YuruBasla(0.18f);
-            // ayak sesleri: yürüyüşte 0,42 sn, koşuda 0,3 sn arayla, çocuğun ayağından (3B); sinsi adımlar seyrek ve kısık (parmak ucu)
+            // ayak sesleri (2026-12-16): gerçek modelde ayağın yere bastığı anda (LateUpdate, AyakIzle), yer tutucu bedende sabit arayla;
+            // zemine göre (halı/parke/fayans/çim), çocuğun ayağından (3B). Telefonda duyulsun: yürüyüş 0,65, koşu 0,8, sinsi 0,3 (parmak ucu)
             sonAdim = 0f; adimArasi = kos ? 0.3f : sinsi ? 0.78f / Mathf.Clamp(uzunluk / yurume / hiz, 0.5f, 1.4f) : 0.42f / Mathf.Clamp(hizCarpani, 0.6f, 1.3f);
-            adimSes = kos ? 0.55f : sinsi ? 0.22f : 0.4f * Mathf.Clamp01(hizCarpani);
+            adimSes = kos ? 0.8f : sinsi ? 0.3f : Mathf.Lerp(0.5f, 0.65f, Mathf.Clamp01(hizCarpani));
             float toplam = yurume + donSure;
             hareket.Insert(0f, Tween.Custom(this, 0f, toplam, toplam, (c, v) => c.AdimSay(v)));
             hareket.ChainCallback(this, c => { c.animHiz = 1f; if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
@@ -754,12 +761,75 @@ namespace Yaramaz
         /// Kalan yol (metre, düz çizgi değil köşelerle).
         public float KalanYol(Vector3 hedef) => YolBulucu.Bul(transform.position, hedef, noktalar);
 
-        float sonAdim, adimArasi = 0.42f, adimSes = 0.4f;
+        float sonAdim, adimArasi = 0.42f, adimSes = 0.65f;
+        /// Yer tutucu beden (ayak kemiği yok): sabit aralıklı adım.
         void AdimSay(float v)
         {
-            if (v - sonAdim < adimArasi) return;
+            if (ayakVar || v - sonAdim < adimArasi) return;
             sonAdim = v;
-            Ses.Cal3B(Ses.Tur.Adim, transform.position, adimSes, 1.15f, 9f);
+            AdimCal(transform.position, adimSes);
+        }
+
+        // ---------------- ayak sesi: ayağın yere basışı (2026-12-16) ----------------
+        // Yürürken / dönerken her karede iki ayak kemiğinin yüksekliğine bakılır (kökten, önbellekli kemik, çöp yok): inen ayak en alt
+        // noktasına varıp durunca ve yere yakınsa o ayağın adım sesi çalar. Böylece adım klibin ayak temasına oturur (koşu, sinsi,
+        // ağır çekim, hızlanan dönüş). Dönüş kliplerinde de yerinde 2-3 yumuşak adım. Durunca iş yapmaz.
+        /// Ayak sesinin duyulduğu en uzak mesafe (m): oda ölçeği, tavandaki kameradan rahat duyulur.
+        const float AdimErisim = 13f;
+        /// Geliştirici: her adımı konsola yazar (zemin, klip); Play testinde MCP ile açılır.
+        public static bool AdimGunlugu;
+        Transform ayakSol, ayakSag; bool ayakVar, ayakIzliyor;
+        float solY, sagY, solTepe, sagTepe, solT, sagT, sonAdimT, ayakTaban = 1f; bool solIniyor, sagIniyor;
+        int donAdim, sonDurum;
+
+        void AyakIzle()
+        {
+            bool yuruyor = hareket.isAlive;
+            bool don = false;
+            int h = 0;
+            if (animator != null && animator.isActiveAndEnabled)
+            {
+                h = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+                don = h == H_DonSag || h == H_DonSol || h == H_Don180 || h == H_Don180Sol;
+            }
+            if ((!yuruyor && !DonuyorKlip) || kucakta || Time.deltaTime <= 0f)
+            {
+                ayakIzliyor = false; return;
+            }
+            float koky = transform.position.y, olcek = transform.lossyScale.y;
+            float sy = (ayakSol.position.y - koky) / olcek, ry = (ayakSag.position.y - koky) / olcek;
+            if (!ayakIzliyor) { ayakIzliyor = true; solY = solTepe = sy; sagY = sagTepe = ry; solIniyor = sagIniyor = false; }
+            if (h != sonDurum) { sonDurum = h; if (don) donAdim = 0; }
+            ayakTaban = Mathf.Min(ayakTaban, Mathf.Min(sy, ry));
+            Ayak(sy, ref solY, ref solTepe, ref solIniyor, ref solT, don, ayakSol);
+            Ayak(ry, ref sagY, ref sagTepe, ref sagIniyor, ref sagT, don, ayakSag);
+        }
+
+        // ölçüm (Yuru klibi, kök 1): basan ayak bileği 0,040-0,065 m, salınımda 0,08-0,11 m; aynı ayak yürüyüşte ~1 sn'de bir basar.
+        // dönüş klibinde ayak yalnız 1,6-2 cm kalkar (yerinde sürüyerek adım).
+        // Adım = ayak en az 2,5 cm kalkıp inmiş ve yere yakın (en alt ölçülenin 5 cm içinde); aynı ayak 0,38 sn, iki ayak 0,12 sn ara.
+        void Ayak(float y, ref float onceki, ref float tepe, ref bool iniyor, ref float sonT, bool don, Transform kemik)
+        {
+            float dy = y - onceki; onceki = y;
+            if (dy < -0.00002f) { iniyor = true; return; } // eşik çok küçük: ağır çekimde ayak çok yavaş iner
+            if (dy < 0f) return;
+            if (!iniyor) { if (y > tepe) tepe = y; return; } // kalkıyor
+            iniyor = false; // en alt nokta
+            // tepe yalnız sayılan adımda sıfırlanır: havadaki küçük duraksama (koşuda salınımın ortası) kalkışı bölmesin
+            if (tepe - y < (don ? 0.01f : 0.025f) || y > ayakTaban + 0.05f || Time.time - sonT < 0.38f || Time.time - sonAdimT < 0.12f) return; // sürtünme, havada ya da çift temas
+            tepe = y;
+            sonT = sonAdimT = Time.time;
+            if (don) { if (donAdim >= 3) return; donAdim++; }
+            var p = kemik.position; p.y = transform.position.y;
+            AdimCal(p, don ? 0.32f : adimSes);
+        }
+
+        /// Zemine göre adım sesi; perde çocuk ayağına göre hafif, ağır çekimde (hareket hızı düşükken) kalınlaşır.
+        void AdimCal(Vector3 p, float ses)
+        {
+            var tur = Zemin.AdimSesi(p);
+            Ses.Cal3B(tur, p, ses, 1.1f * Mathf.Lerp(0.8f, 1f, hizOlcek), AdimErisim);
+            if (AdimGunlugu) Debug.Log($"[Adım] {name} zemin={Zemin.Bul(p)} klip={(Ses.SonKlip != null ? Ses.SonKlip.name : "-")} ses={ses:0.00} t={Time.time:0.00}");
         }
 
         /// Yürürken çarptığı serbest eşyayı tekmeler (tutulanı değil).
@@ -855,6 +925,7 @@ namespace Yaramaz
         float basSallaSure;
         void LateUpdate()
         {
+            if (ayakVar) AyakIzle();
             if (basOnculuk > 0f && bas != null)
             {
                 basOnculuk -= Time.deltaTime;

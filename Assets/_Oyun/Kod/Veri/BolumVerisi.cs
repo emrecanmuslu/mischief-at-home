@@ -46,6 +46,8 @@ namespace Yaramaz
         public RenkTemasi tema = new();
         [Tooltip("Odanın kendi başlangıç durumu (IBaslangicDurumu olan oda bileşenlerine verilir; ör. bahçe \"temiz\": çocuk çamursuz başlar)")]
         public string odaDurumu;
+        [Tooltip("Bahçe (2026-12-16): kamera köşesindeki sol ve ön çalıların boy çarpanı (1: şablon). Kamera kapıya/eve dönünce çalılar kadrajı örtüyorsa küçültülür, kenara itilir; şablon öbür bahçe seviyelerinde değişmez")]
+        [Range(0.3f, 1f)] public float caliBoyu = 1f;
         [Tooltip("Anne geliyor sayacı (sistem 8, 2026-12-14): >0 ise bölüm başında bu kadar saniyelik sayaç başlar; bitince kapıda anne sesi, kaza yoksa başarı")]
         public float anneSure;
         [Tooltip("Annenin geldiği kapının yeri (ayak sesi ve kapı sesi buradan çalar)")]

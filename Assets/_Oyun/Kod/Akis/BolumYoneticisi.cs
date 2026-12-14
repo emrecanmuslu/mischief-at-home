@@ -143,6 +143,7 @@ namespace Yaramaz
             }
             GameObject odaG = v.oda != null ? Instantiate(v.oda, bolumKok) : null;
             if (odaG != null && !string.IsNullOrEmpty(v.odaDurumu)) foreach (var bd in odaG.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(v.odaDurumu);
+            if (odaG != null && v.caliBoyu < 0.999f) CaliKucult(odaG.transform, v.caliBoyu);
             var bolmeler = new List<Kutu3B>();
             foreach (var y in v.yerlesimler)
             {
@@ -167,6 +168,7 @@ namespace Yaramaz
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
             YolHaritasiKur();
+            Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
             cocuk.Yerles(v.cocukYeri, v.cocukAci);
             cocuk.Tut(v.cocukElinde);
             if (evKamerasi != null)
@@ -181,6 +183,26 @@ namespace Yaramaz
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
+        }
+
+        /// Bahçe çalıları (2026-12-16, Seviye 9): kamera köşesindeki sol ve ön çalılar (CaliSol, CaliOn ve tepe kümeleri) alçalır ve
+        /// bahçe dışına doğru itilir; kamera eve/kapıya dönünce kadrajı örtmesinler. Yol sınırı (çarpıştırıcı) alçak boyla kalır.
+        /// Birleştirmeden önce, seviye başına bir kez; ağlar MeshUretici önbelleğinden.
+        static void CaliKucult(Transform oda, float s)
+        {
+            float it = 0.3f * (1f - s); // dışarı itme (m)
+            foreach (Transform c in oda)
+            {
+                var ad = c.name;
+                bool sol = ad.StartsWith("CaliSol"), on = ad.StartsWith("CaliOn");
+                if ((!sol && !on) || !c.TryGetComponent<Kutu3B>(out var k)) continue;
+                var b = k.boyut; b.y *= s;
+                if (sol) b.x *= Mathf.Lerp(0.6f, 1f, s); else b.z *= Mathf.Lerp(0.6f, 1f, s);
+                k.boyut = b; k.Kur();
+                var p = c.localPosition; p.y *= s;
+                if (sol) p.x -= it; else p.z -= it;
+                c.localPosition = p;
+            }
         }
 
         /// Renk teması (2026-12-14): odanın doğrudan parçaları adlarına göre boyanır (duvarlar, zemin, süpürgelik, kapı, fayans),
@@ -396,7 +418,7 @@ namespace Yaramaz
             {
                 // anne bu durumda geldi (Seviye 30: izler hâlâ ortada): kapıda ayak sesleri, kapı açılır, sonra kaza
                 var kp = Veri.anneYeri;
-                for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.Adim, kp + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+                for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kp + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
                 Tween.Delay(this, 1.2f, t =>
                 {
                     Ses.Cal3B(Ses.Tur.Kapak, kp + Vector3.up, 1f, 0.75f, 18f);
@@ -409,7 +431,7 @@ namespace Yaramaz
             aktif = false; durum = null; Kilitle(); IpucuKapat();
             var kapi = Veri.anneYeri;
             // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden)
-            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.Adim, kapi + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kapi + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
             Tween.Delay(this, 1.2f, t => Ses.Cal3B(Ses.Tur.Kapak, kapi + Vector3.up, 1f, 0.75f, 18f));
             cocuk.Dur(); cocuk.BalonGizle();
             cocuk.BakDon(kapi);

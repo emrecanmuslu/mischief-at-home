@@ -10,7 +10,9 @@ namespace Yaramaz
     /// </summary>
     public static class Ses
     {
-        public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim, Kikir, Kedi, KediTisla, Sigorta, AgirCekim, GeriSayim, Kapak, Konfeti, Isilti, Zipla, Ret, Tepki }
+        public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim, Kikir, Kedi, KediTisla, Sigorta, AgirCekim, GeriSayim, Kapak, Konfeti, Isilti, Zipla, Ret, Tepki,
+            // ayak sesleri zemine göre (2026-12-16): Adim = halı; klasörler Sesler/Adim/<Zemin>/ (her zemin ilk basışta yüklenir)
+            AdimAhsap, AdimFayans, AdimCim }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
@@ -19,9 +21,27 @@ namespace Yaramaz
         static readonly Dictionary<Tur, AudioClip[]> klipler = new();
         static readonly Dictionary<Tur, int> sonCalinan = new();
 
+        static string Klasor(Tur tur) => tur switch
+        {
+            Tur.Adim => "Sesler/Adim/Hali",
+            Tur.AdimAhsap => "Sesler/Adim/Ahsap",
+            Tur.AdimFayans => "Sesler/Adim/Fayans",
+            Tur.AdimCim => "Sesler/Adim/Cim",
+            _ => "Sesler/" + tur,
+        };
+
+        public static bool AdimMi(Tur tur) => tur == Tur.Adim || tur == Tur.AdimAhsap || tur == Tur.AdimFayans || tur == Tur.AdimCim;
+
+        /// Son çalınan dünya sesinin klibi (geliştirici günlüğü için; ayak sesi doğrulaması).
+        public static AudioClip SonKlip { get; private set; }
+
+        // ayak sesi sönümü (2026-12-16): logaritmik sönüm tavandaki kameraya (3-6 m) varınca sesi kısıyordu; oda ölçeğinde düz başlayıp
+        // yumuşakça inen özel eğri (erişime göre ölçeklenir): yakın tam, oda karşısı ~yarım, erişimde sıfır
+        static readonly AnimationCurve adimSonum = new(new Keyframe(0f, 1f), new Keyframe(0.12f, 1f), new Keyframe(0.4f, 0.72f), new Keyframe(0.7f, 0.35f), new Keyframe(1f, 0f));
+
         static AudioClip Sec(Tur tur)
         {
-            if (!klipler.TryGetValue(tur, out var k)) { k = Resources.LoadAll<AudioClip>("Sesler/" + tur); klipler[tur] = k; }
+            if (!klipler.TryGetValue(tur, out var k)) { k = Resources.LoadAll<AudioClip>(Klasor(tur)); klipler[tur] = k; }
             if (k == null || k.Length == 0) return null;
             if (k.Length == 1) return k[0];
             sonCalinan.TryGetValue(tur, out int son);
@@ -55,13 +75,17 @@ namespace Yaramaz
                 var g = new GameObject("DunyaSesi" + siradaki); Object.DontDestroyOnLoad(g);
                 s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f;
                 s.rolloffMode = AudioRolloffMode.Logarithmic; s.minDistance = 1.2f; s.dopplerLevel = 0f;
+                s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, adimSonum); // yalnız ayak seslerinde kullanılır
                 havuz[siradaki] = s;
             }
             siradaki = (siradaki + 1) % HavuzBoyu;
             s.transform.position = konum; s.maxDistance = erisim;
+            bool adim = AdimMi(tur);
+            s.rolloffMode = adim ? AudioRolloffMode.Custom : AudioRolloffMode.Logarithmic;
+            SonKlip = k;
             // çocuk sesi çeşitliliği (2026-12-15): tek klipli kıkırdama/ret/şaşırma her seferinde biraz farklı perdede (0,9–1,15)
             bool cocukSesi = tur == Tur.Kikir || tur == Tur.Ret || tur == Tur.Tepki;
-            s.pitch = perde * (cocukSesi ? Random.Range(0.9f, 1.15f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
+            s.pitch = perde * (cocukSesi ? Random.Range(0.9f, 1.15f) : adim ? Random.Range(0.92f, 1.08f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
             s.PlayOneShot(k, ses);
         }
     }
