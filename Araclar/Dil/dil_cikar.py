@@ -10,6 +10,7 @@ S = r'"((?:[^"\\]|\\.)*)"'
 KALIPLAR = [
     (re.compile(r'Dil\.[TF]\(\s*' + S + r'\s*,\s*' + S), 1, 2),
     (re.compile(r'\bMetin\(\s*' + S + r'\s*,\s*' + S), 1, 2),
+    (re.compile(r'\bMetin\([^,()"]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),  # SahneKurucu.Gunluk: Metin(ust, "Ad", "k", "tr", ...)
     (re.compile(r'\bYazi\([^,()]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),
     (re.compile(r'\bSatirDugme\([^,()]+,\s*' + S + r'\s*,[^,]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*[-\d.]+f?\s*,\s*' + S), 4, 3),
 ]

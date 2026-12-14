@@ -546,7 +546,7 @@ namespace Yaramaz
         int Yildiz()
         {
             int y = 1;
-            if (!ipucuKullanildi) y++;
+            if (!IpucuKullanildi) y++; // önceki denemelerdeki ipucu da sayılır
             if (kazaSayisi == 0 && HasarSayisi == 0 && !Bedel) y++; // Temiz ev: kaza yok, kırık yok, ev karanlıkta değil
             if (gizli) y++;
             return Mathf.Clamp(y, 1, 3);
@@ -705,7 +705,9 @@ namespace Yaramaz
         }
 
         public int IpucuKademesi => ipucuKademe;
-        public bool IpucuKullanildi => ipucuKullanildi;
+        /// Bu seviyenin önceki denemelerinde (Baştan / Tekrar) ipucu kullanıldı mı: OyunAkisi ayarlar, Kur() silmez (denetim 2026-12-14).
+        [System.NonSerialized] public bool oncekiIpucu;
+        public bool IpucuKullanildi => ipucuKullanildi || oncekiIpucu;
         public bool Aktif => aktif;
 
         void Parlat(Etkilesimli e) { if (vurgulu.Contains(e)) return; e.Vurgu(true); vurgulu.Add(e); }

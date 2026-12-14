@@ -46,11 +46,15 @@ namespace Yaramaz
 
         void SiralamaBirak() => Siralama.Degisti -= SiralamaDegisti;
 
-        /// Her kare (Update'ten): bölüm oynanırken geçen süre (duraklatma sayılmaz; oyun zamanı).
+        /// Her kare (Update'ten): bölüm oynanırken geçen GERÇEK süre (denetim 2026-12-14: oyunun ağır çekimi süreyi kısaltmasın).
+        /// Mola, zamanın durduğu anlar (dükkân, reklam) ve uygulamanın arka planda kaldığı süre sayılmaz.
         void SiralamaZaman()
         {
-            if (bolumEkrani != null && bolumEkrani.gameObject.activeSelf && !duraklatildi && yonetici != null && yonetici.Aktif) bolumSure += Time.deltaTime;
+            if (sureAtla) { sureAtla = false; return; } // arka plandan dönüşün ilk karesi: aradaki süre bu karenin içinde
+            if (bolumEkrani != null && bolumEkrani.gameObject.activeSelf && !duraklatildi && Time.timeScale > 0f && yonetici != null && yonetici.Aktif)
+                bolumSure += Time.unscaledDeltaTime;
         }
+        bool sureAtla;
 
         void SiralamaDegisti()
         {
@@ -110,6 +114,15 @@ namespace Yaramaz
             if (Siralama.Girisli) Siralama.Gonder(); // bekleyen puan varsa gönderir, sonra sırayı yeniler
         }
 
+        /// Adın ilk iki harfi (yazı öğesi olarak: emoji ve birleşik harfler bölünmez), büyük harfle.
+        static string BasHarf(string ad)
+        {
+            var e = System.Globalization.StringInfo.GetTextElementEnumerator(ad);
+            var sb = new System.Text.StringBuilder(); int n = 0;
+            while (n < 2 && e.MoveNext()) { sb.Append(e.GetTextElement()); n++; }
+            return sb.ToString().ToUpper(Kultur);
+        }
+
         static string KalanYaz(long sn)
         {
             long g = sn / 86400, s = sn / 3600 % 24, d = sn / 60 % 60;
@@ -156,9 +169,11 @@ namespace Yaramaz
                 var x = son.liste[i];
                 string ad = string.IsNullOrEmpty(x.ad) ? Dil.T("siralama.oyuncu", "Oyuncu") : x.ad;
                 siralamaSatirSira[i].text = x.s.ToString();
+                // oyuncu adları biçim etiketi taşıyamaz (denetim 2026-12-14); baş harfler emojiyi bölmez
+                siralamaSatirAd[i].richText = false; siralamaSatirBas[i].richText = false;
                 siralamaSatirAd[i].text = ad;
                 siralamaSatirPuan[i].text = Bin(x.p);
-                siralamaSatirBas[i].text = ad.Substring(0, Mathf.Min(2, ad.Length)).ToUpper(Kultur);
+                siralamaSatirBas[i].text = BasHarf(ad);
                 var k = siralamaSatir[i].GetComponent<Kece>();
                 Color yazi = x.ben ? Color.white : ay.yaziKahve;
                 if (k != null) k.RenkAyarla(x.ben ? ay.turuncu : new Color(0.54f, 0.42f, 0.33f, 0.14f));

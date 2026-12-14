@@ -66,6 +66,30 @@ namespace Yaramaz.Editor
             yetki.WriteToFile();
         }
 
+        /// iOS uygulama gizlilik bildirimi (2026-12-14, mağaza denetimi): Assets/Plugins/iOS/PrivacyInfo.xcprivacy ANA uygulama
+        /// hedefinin kaynaklarına konur. Unity Plugins/iOS dosyasını UnityFramework'e koyarsa oradan çıkarılır (UnityFramework'ün
+        /// Unity'nin kendi bildirimi var; aynı adlı iki dosya çakışırdı). Proje dosyada yoksa kopyalanıp eklenir.
+        [UnityEditor.Callbacks.PostProcessBuild(120)]
+        static void IosGizlilikBildirimi(BuildTarget hedef, string yol)
+        {
+            if (hedef != BuildTarget.iOS) return;
+            string kaynak = Path.Combine(Application.dataPath, "Plugins/iOS/PrivacyInfo.xcprivacy");
+            if (!File.Exists(kaynak)) { Debug.LogWarning("[Derleme] PrivacyInfo.xcprivacy yok"); return; }
+            string projYol = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(yol);
+            var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(projYol);
+            string ana = proj.GetUnityMainTargetGuid(), cati = proj.GetUnityFrameworkTargetGuid();
+            const string projIci = "Libraries/Plugins/iOS/PrivacyInfo.xcprivacy";
+            string dosya = proj.FindFileGuidByProjectPath(projIci);
+            if (dosya == null)
+            {
+                File.Copy(kaynak, Path.Combine(yol, "PrivacyInfo.xcprivacy"), true);
+                dosya = proj.FindFileGuidByProjectPath("PrivacyInfo.xcprivacy") ?? proj.AddFile("PrivacyInfo.xcprivacy", "PrivacyInfo.xcprivacy");
+            }
+            else proj.RemoveFileFromBuild(cati, dosya);
+            proj.AddFileToBuild(ana, dosya);
+            proj.WriteToFile(projYol);
+        }
+
         [MenuItem("Yaramaz/Derle/Android AAB (imzalı)")]
         public static void AndroidAab()
         {
@@ -86,6 +110,9 @@ namespace Yaramaz.Editor
                 PlayerSettings.Android.keystoreName = imza; PlayerSettings.Android.keystorePass = parola;
                 PlayerSettings.Android.keyaliasName = "mischief"; PlayerSettings.Android.keyaliasPass = parola;
                 EditorUserBuildSettings.buildAppBundle = true;
+                // her AAB'de sürüm kodu bir artar (Play aynı kodu ikinci kez kabul etmez; 2026-12-14)
+                PlayerSettings.Android.bundleVersionCode++;
+                AssetDatabase.SaveAssets();
                 var o = new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),

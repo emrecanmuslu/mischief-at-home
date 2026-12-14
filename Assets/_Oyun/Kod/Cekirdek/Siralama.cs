@@ -15,8 +15,10 @@ namespace Yaramaz
     /// Haftalık sıralama (kullanıcı kararı 2026-12-14, taslak tur8): iOS'ta Game Center'ın haftalık tekrarlayan tablosu, Android'de
     /// Google Play Games'in haftalık görünümü. Hafta iki platformda aynı: pazar 00:00 Pasifik saati (Play Games'in sabit sıfırlaması;
     /// Game Center tablosu pazar 08:00 UTC başlar). Puan = yıldız × 100 + ipucusuzsa 50 + hız payı (en çok 50; hedef süre bölümün zorluğuna göre: BolumVerisi.HizHedefi).
-    /// Her bölüm haftanın yalnız en iyi puanıyla sayılır; haftalık toplam cihazda tutulur ve Game Center'a gönderilir (bağlantı
-    /// yoksa bekletilir, sonra gönderilir). Editörde sahte verilerle çalışır.
+    /// Her bölüm haftanın yalnız en iyi puanıyla sayılır; haftalık toplam Game Center'a gönderilir (bağlantı yoksa bekletilir,
+    /// sonra gönderilir). Editörde sahte verilerle çalışır.
+    /// Denetim 2026-12-14: saklanan toplama güvenilmez; toplam her seferinde bölümlerin haftalık en iyilerinden (her biri 0..400'e
+    /// kırpılır) toplanır, seviye sayısı × 400'ü geçemez. Kayıt yazıları bozuksa 0 sayılır.
     /// </summary>
     public static class Siralama
     {
@@ -39,6 +41,17 @@ namespace Yaramaz
         const string KHafta = "siralama.hafta", KToplam = "siralama.toplam", KBolum = "siralama.b.", KBekleyen = "siralama.bekleyen",
             KSira = "siralama.sira", KGosterilen = "siralama.gosterilen";
         const int EnCokBolum = 300;
+        /// Bir bölümün en yüksek puanı: 3 yıldız × 100 + ipucusuz 50 + hız payı 50.
+        public const int BolumTavan = 3 * 100 + 50 + 50;
+        /// Oyundaki seviye sayısı (Resources/BolumListesi); yüklenemezse üst sınır.
+        static int BolumSayisi
+        {
+            get
+            {
+                var l = BolumListesi.Ornek;
+                return l != null && l.bolumler != null && l.bolumler.Length > 0 ? Mathf.Min(l.bolumler.Length, EnCokBolum) : EnCokBolum;
+            }
+        }
 
         static long SimdiSn => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         static TimeZoneInfo pasifik; static bool pasifikArandi;
@@ -85,8 +98,18 @@ namespace Yaramaz
             }
         }
 
-        public static long Toplam { get { HaftaKontrol(); return long.Parse(PlayerPrefs.GetString(KToplam, "0")); } }
-        public static int BolumEnIyi(int no) { HaftaKontrol(); return PlayerPrefs.GetInt(KBolum + no, 0); }
+        /// Haftalık toplam: bölümlerin haftalık en iyilerinin toplamı (her biri 0..400), en çok seviye sayısı × 400.
+        public static long Toplam
+        {
+            get
+            {
+                HaftaKontrol();
+                int n = BolumSayisi; long t = 0;
+                for (int i = 0; i < n; i++) t += Mathf.Clamp(PlayerPrefs.GetInt(KBolum + i, 0), 0, BolumTavan);
+                return Math.Min(t, (long)n * BolumTavan);
+            }
+        }
+        public static int BolumEnIyi(int no) { HaftaKontrol(); return Mathf.Clamp(PlayerPrefs.GetInt(KBolum + no, 0), 0, BolumTavan); }
         public static int SonSira => PlayerPrefs.GetInt(KSira, 0);
         /// Menü rozetinde en son gösterilen sıra (yükselince rozet zıplar).
         public static int GosterilenSira { get => PlayerPrefs.GetInt(KGosterilen, 0); set { PlayerPrefs.SetInt(KGosterilen, value); PlayerPrefs.Save(); } }
@@ -96,8 +119,9 @@ namespace Yaramaz
         {
             int h = HaftaNo;
             if (PlayerPrefs.GetInt(KHafta, -1) == h) return;
-            for (int i = 0; i < EnCokBolum; i++) PlayerPrefs.DeleteKey(KBolum + i);
-            PlayerPrefs.SetString(KToplam, "0"); PlayerPrefs.SetInt(KHafta, h);
+            int n = BolumSayisi;
+            for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(KBolum + i);
+            PlayerPrefs.DeleteKey(KToplam); PlayerPrefs.SetInt(KHafta, h); // eski sürümün saklanan toplamı artık kullanılmaz
             PlayerPrefs.SetInt(KSira, 0); PlayerPrefs.SetInt(KGosterilen, 0); PlayerPrefs.SetInt(KBekleyen, 0);
             PlayerPrefs.Save(); Son = null;
         }
@@ -106,20 +130,22 @@ namespace Yaramaz
         public static int Puan(int yildiz, bool ipucusuz, float sure, float hedef)
         {
             float h = Mathf.Max(5f, hedef);
-            int hiz = Mathf.RoundToInt(50f * Mathf.Clamp01((2f * h - sure) / h));
-            return yildiz * 100 + (ipucusuz ? 50 : 0) + hiz;
+            int hiz = Mathf.RoundToInt(50f * Mathf.Clamp01((2f * h - Mathf.Max(0f, sure)) / h));
+            return Mathf.Clamp(Mathf.Clamp(yildiz, 0, 3) * 100 + (ipucusuz ? 50 : 0) + hiz, 0, BolumTavan);
         }
 
         /// Bitişi yazar; bölümün haftalık en iyisini geçtiyse toplam artar ve gönderim bekletilir.
         public static (long eski, long yeni, int enIyi) Kaydet(int no, int puan)
         {
             HaftaKontrol();
-            long eski = Toplam; int enIyi = BolumEnIyi(no);
+            long eski = Toplam;
+            if (no < 0 || no >= BolumSayisi) return (eski, eski, 0);
+            int enIyi = BolumEnIyi(no);
+            puan = Mathf.Clamp(puan, 0, BolumTavan);
             if (puan <= enIyi) return (eski, eski, enIyi);
-            long yeni = eski + (puan - enIyi);
-            PlayerPrefs.SetInt(KBolum + no, puan); PlayerPrefs.SetString(KToplam, yeni.ToString()); PlayerPrefs.SetInt(KBekleyen, 1);
+            PlayerPrefs.SetInt(KBolum + no, puan); PlayerPrefs.SetInt(KBekleyen, 1);
             PlayerPrefs.Save();
-            return (eski, yeni, puan);
+            return (eski, Toplam, puan);
         }
 
         // ---------------- Game Center ----------------

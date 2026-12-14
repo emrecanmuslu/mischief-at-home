@@ -13,6 +13,13 @@ namespace Yaramaz
     /// 2026-12-14 (kullanıcı kararı): ipucu paketleri (5/15/40, tüketilir) ve başlangıç paketi (Reklamsız + 10 ipucu, tek sefer;
     /// RevenueCat'te "reklamsiz" yetkisine de bağlanır). Ürünler mevcut teklifte (offering) paket olarak durur; paket kimliği ya da
     /// mağaza ürün kimliği <see cref="Urun"/> adıyla eşleşir (ör. "ipucu5" ↔ com.mekansuzgames.mischiefathome.ipucu5).
+    /// Denetim 2026-12-14: (1) Ödenmiş ipucu kaybolmasın: her ürün için verilen alım sayısı cihazda tutulur; RevenueCat'in
+    /// müşteri bilgisi (açılışta, alımda, geri yüklemede) her geldiğinde mağazadaki alım sayısıyla karşılaştırılır, eksik kalan
+    /// alımın ipucusu verilir (uygulama alım sırasında kapansa da). Kimlik yerine sayı: alım sonucundaki işlem kimliği (mağazanın)
+    /// ile müşteri bilgisindeki (RevenueCat'in) aynı olmayabilir. Cihazdaki ilk müşteri bilgisi taban sayılır (eski alımlar
+    /// yeniden verilmez; yeni cihazda/yeniden kurulumda tüketilen ipuçları geri gelmez, mağazaların tüketilir ürün kuralı).
+    /// Başlangıç paketi tüketilmez (tek sefer): ipucusu cihaz başına bir kez. (2) Reklamsız, çevrimiçi gelen müşteri bilgisinde
+    /// yetki de reklamsız/başlangıç alımı da yoksa geri alınır (iade); bilgi alınamadıysa (çevrimdışı) dokunulmaz.
     /// </summary>
     public static class Magaza
     {
@@ -29,6 +36,10 @@ namespace Yaramaz
         /// Başlangıç paketi alındı (bir daha gösterilmez).
         public static bool BaslangicAlindi => PlayerPrefs.GetInt(KayitBaslangic, 0) == 1;
 
+        const string KayitTaban = "magaza.taban", KayitVerilen = "magaza.verilen.";
+        /// Müşteri bilgisinden çıkan, daha önce verilmemiş ipucu alımı (açılışta ya da geri yüklemede): oyun ipucuyu ekler.
+        public static event Action<Urun, int> IpucuGeldi;
+
         static Purchases rc;
         static Purchases.Package paket;
         static readonly System.Collections.Generic.Dictionary<Urun, Purchases.Package> urunler = new();
@@ -41,7 +52,7 @@ namespace Yaramaz
         public static event Action Degisti;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; urunler.Clear(); }
+        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; IpucuGeldi = null; urunler.Clear(); }
 
         static string Anahtar =>
 #if UNITY_IOS
@@ -84,12 +95,53 @@ namespace Yaramaz
             }, useUnscaledTime: true);
         }
 
-        static void Isle(Purchases.CustomerInfo bilgi)
+        /// Mağaza ürün kimliği hangi ürün (yoksa null).
+        static Urun? UrunBul(string kimlik)
         {
-            if (bilgi == null || Reklamsiz || !bilgi.Entitlements.Active.ContainsKey(Yetki)) return;
-            PlayerPrefs.SetInt(Kayit, 1); PlayerPrefs.Save();
-            Reklam.ReklamsizOldu();
-            Degisti?.Invoke();
+            if (string.IsNullOrEmpty(kimlik)) return null;
+            foreach (Urun u in Enum.GetValues(typeof(Urun)))
+            {
+                string ad = UrunAdi(u);
+                if (kimlik == ad || kimlik.EndsWith("." + ad)) return u;
+            }
+            return null;
+        }
+
+        static int Verilen(Urun u) => PlayerPrefs.GetInt(KayitVerilen + UrunAdi(u), 0);
+        static void VerilenYaz(Urun u, int n) => PlayerPrefs.SetInt(KayitVerilen + UrunAdi(u), n);
+
+        /// Çevrimiçi gelen müşteri bilgisi (null değil): reklamsız durumu ve eksik verilmiş ipucu alımları.
+        /// geriAlabilir: alım sonucunda false (yeni alım bilgiye henüz yansımamış olabilir; reklamsız yanlışlıkla geri alınmasın).
+        static void Isle(Purchases.CustomerInfo bilgi, bool geriAlabilir = true)
+        {
+            if (bilgi == null) return;
+            // ---- reklamsız: yetki ya da (yetkiye bağlanmamışsa diye) reklamsız/başlangıç alımı
+            bool yetki = bilgi.Entitlements?.Active != null && bilgi.Entitlements.Active.ContainsKey(Yetki);
+            if (!yetki && bilgi.AllPurchasedProductIdentifiers != null)
+                foreach (var k in bilgi.AllPurchasedProductIdentifiers)
+                    if (k == ReklamsizUrun || UrunBul(k) == Urun.Baslangic) { yetki = true; break; }
+            if (yetki && !Reklamsiz) { PlayerPrefs.SetInt(Kayit, 1); PlayerPrefs.Save(); Reklam.ReklamsizOldu(); Degisti?.Invoke(); }
+            else if (!yetki && Reklamsiz && geriAlabilir) { PlayerPrefs.SetInt(Kayit, 0); PlayerPrefs.Save(); Reklam.ReklamsizBitti(); Degisti?.Invoke(); } // iade
+
+            // ---- ipucu alımları: mağazadaki sayı ile verilen sayı
+            var sayi = new System.Collections.Generic.Dictionary<Urun, int>();
+            if (bilgi.NonSubscriptionTransactions != null)
+                foreach (var t in bilgi.NonSubscriptionTransactions)
+                    if (t != null && UrunBul(t.ProductIdentifier) is Urun u) sayi[u] = (sayi.TryGetValue(u, out int x) ? x : 0) + 1;
+            if (bilgi.AllPurchasedProductIdentifiers != null && !sayi.ContainsKey(Urun.Baslangic)) // tüketilmez ürün listede olmayabilir
+                foreach (var k in bilgi.AllPurchasedProductIdentifiers) if (UrunBul(k) == Urun.Baslangic) { sayi[Urun.Baslangic] = 1; break; }
+            if (sayi.TryGetValue(Urun.Baslangic, out int bs) && bs > 1) sayi[Urun.Baslangic] = 1; // tek sefer
+            if (sayi.ContainsKey(Urun.Baslangic) && !BaslangicAlindi) PlayerPrefs.SetInt(KayitBaslangic, 1);
+            bool taban = PlayerPrefs.GetInt(KayitTaban, 0) == 0;
+            foreach (Urun u in Enum.GetValues(typeof(Urun)))
+            {
+                int magazada = sayi.TryGetValue(u, out int m) ? m : 0, verilen = Verilen(u);
+                if (magazada <= verilen) continue;
+                VerilenYaz(u, magazada);
+                if (!taban) IpucuGeldi?.Invoke(u, (magazada - verilen) * IpucuAdedi(u)); // önce kaydedilir: iki kez verilmez
+            }
+            if (taban) PlayerPrefs.SetInt(KayitTaban, 1);
+            PlayerPrefs.Save();
         }
 
         /// "Reklamları kaldır" satın alımı (mağazanın kendi onay penceresi açılır); sonuç: alındı mı.
@@ -100,7 +152,7 @@ namespace Yaramaz
             rc.PurchasePackage(paket, s =>
             {
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
-                Isle(s.CustomerInfo);
+                if (s.Error == null) Isle(s.CustomerInfo, false);
                 sonuc?.Invoke(Reklamsiz);
             });
         }
@@ -117,13 +169,18 @@ namespace Yaramaz
             {
                 bool tamam = s.Error == null && !s.UserCancelled;
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
-                if (tamam && u == Urun.Baslangic)
+                if (tamam)
                 {
-                    PlayerPrefs.SetInt(KayitBaslangic, 1);
-                    PlayerPrefs.SetInt(Kayit, 1); PlayerPrefs.Save(); // paket reklamsızlığı da içerir
-                    Reklam.ReklamsizOldu();
+                    // bu alımın ipucusunu çağıran verir (kutu açılışıyla): sayaç önce ilerler, müşteri bilgisi ikinci kez vermez
+                    VerilenYaz(u, Verilen(u) + 1);
+                    if (u == Urun.Baslangic)
+                    {
+                        PlayerPrefs.SetInt(KayitBaslangic, 1);
+                        PlayerPrefs.SetInt(Kayit, 1); Reklam.ReklamsizOldu(); // paket reklamsızlığı da içerir
+                    }
+                    PlayerPrefs.Save();
+                    Isle(s.CustomerInfo, false);
                 }
-                Isle(s.CustomerInfo);
                 Degisti?.Invoke();
                 sonuc?.Invoke(tamam);
             });
@@ -133,7 +190,7 @@ namespace Yaramaz
         public static void GeriYukle(Action<bool> sonuc)
         {
             if (rc == null) { sonuc?.Invoke(false); return; }
-            rc.RestorePurchases((bilgi, hata) => { Isle(bilgi); sonuc?.Invoke(hata == null); });
+            rc.RestorePurchases((bilgi, hata) => { if (hata == null) Isle(bilgi); sonuc?.Invoke(hata == null); });
         }
     }
 }

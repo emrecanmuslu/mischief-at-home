@@ -141,6 +141,9 @@ namespace Yaramaz
         /// Reklamsız satın alındı: hazır bekleyen geçiş reklamı bırakılır.
         public static void ReklamsizOldu() { gecis?.Destroy(); gecis = null; }
 
+        /// Reklamsız yetkisi mağazada artık yok (iade vb.): geçiş reklamı yeniden yüklenir.
+        public static void ReklamsizBitti() => GecisYukle();
+
         /// Reklam olayları Android'de başka iş parçacığından gelebilir: Unity nesnelerine dokunmadan önce ana döngüye alınır.
         static void Ana(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
 

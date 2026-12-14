@@ -96,24 +96,28 @@ namespace Yaramaz.Editor
             var ayrSerit = Kece(ayrPanel, "Serit", ay.mor, new Vector2(640, 160), Orta, new Vector2(0, 850), 80);
             Yazi(ayrSerit, "Yazi", "ayarlar.baslik", "Ayarlar", 96, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
             var kapat = YuvarlakDugme(ayrPanel, "KapatDugmesi", ay.kiremit, "kapat", 130, Orta, new Vector2(390, 810));
-            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 666);
-            var (muzik, muzikY, _) = SatirDugme(ayrPanel, "MuzikSatiri", ay.turuncu, "muzik", "Müzik: Açık", 526);
-            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 246);
-            var (titresim, titresimY, _) = SatirDugme(ayrPanel, "TitresimSatiri", ay.mor, "titresim", "Titreşim: Açık", 386);
-            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 106);
+            // 11 satır (2026-12-14 mağaza denetimi: "Gizlilik politikası" ile "Reklam izinleri" ayrıldı): satır 118, aralık 128;
+            // y = 668 - 128 × sıra; ilk satırın üstü (727) ve son satırın altı (-671) eskisiyle aynı bantta. Oyunda görünür satırlar bu bantta ortalanarak
+            // yeniden dizilir (OyunAkisi.SatirlariDiz: reklam izinleri yalnız gerektiği bölgede görünür).
+            var (ses, sesY, sesS) = SatirDugme(ayrPanel, "SesSatiri", ay.camgobegi, "ses", "Ses: Açık", 668);
+            var (muzik, muzikY, _) = SatirDugme(ayrPanel, "MuzikSatiri", ay.turuncu, "muzik", "Müzik: Açık", 540);
+            var (titresim, titresimY, _) = SatirDugme(ayrPanel, "TitresimSatiri", ay.mor, "titresim", "Titreşim: Açık", 412);
+            var (efekt, efektY, _) = SatirDugme(ayrPanel, "EfektSatiri", ay.hardal, "cark", "Kamera efektleri: Tam", 284);
+            var (dil, dilY, _) = SatirDugme(ayrPanel, "DilSatiri", ay.turuncu, "dil", "Dil: Türkçe", 156);
             // satın alma (2026-12-13): reklamları kaldır + geri yükle (Apple şartı)
-            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", -34);
-            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", -174, "ayarlar.geriYukle");
-            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -314, "ayarlar.emek");
-            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kalkan", "Gizlilik politikası", -454, "ayarlar.gizlilik");
-            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -594);
+            var (reklamsiz, reklamsizY, _) = SatirDugme(ayrPanel, "ReklamsizSatiri", new Color(0.42f, 0.58f, 0.36f), "kalp", "Reklamları kaldır", 28);
+            var (geriYukle, _, _) = SatirDugme(ayrPanel, "GeriYukleSatiri", ay.camgobegi, "tekrar", "Satın alımları geri yükle", -100, "ayarlar.geriYukle");
+            var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -228, "ayarlar.emek");
+            var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kilit", "Gizlilik politikası", -356, "ayarlar.gizlilik");
+            var (reklamIzin, _, _) = SatirDugme(ayrPanel, "ReklamIzinSatiri", ay.hardal, "kalkan", "Reklam izinleri", -484, "ayarlar.reklamIzin");
+            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -612);
             var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -712), new Vector2(600, 50));
             var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -768), new Vector2(600, 56));
             akis.ayarMuzikDugmesi = muzik; akis.ayarMuzikYazi = muzikY;
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
-            akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarSifirlaDugmesi = sifirla; akis.ayarSifirlaYazi = sifirlaY;
+            akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarReklamIzinDugmesi = reklamIzin; akis.ayarSifirlaDugmesi = sifirla; akis.ayarSifirlaYazi = sifirlaY;
             akis.ayarReklamsizDugmesi = reklamsiz; akis.ayarReklamsizYazi = reklamsizY; akis.ayarGeriYukleDugmesi = geriYukle;
             akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;
 
@@ -161,7 +165,7 @@ namespace Yaramaz.Editor
         /// Ayarlar satırı: geniş keçe düğme, solda simge, yazı düğmenin tam ortasında (2026-12-14: iki yanda eşit boşluk, simgeye girmez).
         static (KeceDugme, TMP_Text, Image) SatirDugme(RectTransform panel, string ad, Color renk, string simge, string yazi, float y, string anahtar = null)
         {
-            var t = Kece(panel, ad, renk, new Vector2(700, 128), Orta, new Vector2(0, y), 64); // 10 satır sığsın (müzik eklendi 2026-12-13)
+            var t = Kece(panel, ad, renk, new Vector2(700, 118), Orta, new Vector2(0, y), 59); // 11 satır sığsın (2026-12-14)
             var s = Simge(t, "Simge", simge, 74, new Vector2(-270, 0), Color.white);
             var m = Yazi(t, "Yazi", anahtar, yazi, 52, Color.white, true, new Vector2(0, 2), new Vector2(450, 100));
             m.fontSizeMin = 30;

@@ -163,8 +163,8 @@ namespace Yaramaz
 
         long TeklifKalanSn()
         {
-            long bas = long.Parse(PlayerPrefs.GetString(KTeklifBasla, "0"));
-            return Math.Max(0, bas + TeklifSaat * 3600L - SimdiSn);
+            long bas = UzunOku(KTeklifBasla);
+            return Math.Max(0, bas + TeklifSaat * 3600L - TeklifSimdi);
         }
 
         /// Geri sayım karoları: değişen rakam takvim yaprağı gibi döner; son bir saatte her saniye çok hafif tık.

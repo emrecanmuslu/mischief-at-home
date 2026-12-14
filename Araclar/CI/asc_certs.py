@@ -12,7 +12,12 @@ Kimlik bilgileri ortamdan:
 
 Kullanım:
   python asc_certs.py --list
-  python asc_certs.py --revoke-distribution
+  python asc_certs.py --snapshot DOSYA      # build öncesi: mevcut sertifika kimliklerini yazar
+  python asc_certs.py --revoke-new DOSYA    # build sonrası: yalnız bu çalıştırmanın ürettiği (listede olmayan) sertifikaları siler
+  python asc_certs.py --revoke-distribution # elle: bütün dağıtım sertifikaları (dikkat: aynı ekipteki öbür uygulamalar)
+
+2026-12-14 (denetim): CI artık --revoke-all KULLANMAZ; o, aynı Apple ekibindeki bütün sertifikaları (öbür uygulamalarınkiler
+dahil) her çalıştırmada siliyordu. Şimdi yalnız bu çalıştırmanın kendi ürettiği sertifikalar build sonunda silinir.
 """
 import base64
 import os
@@ -73,26 +78,41 @@ def list_certs() -> list:
     return certs
 
 
+def _revoke(c) -> None:
+    r = requests.delete(f"{API}/certificates/{c['id']}", headers=_headers(), timeout=60)
+    ok = r.status_code in (204, 200)
+    print(f"  {'OK ' if ok else 'FAIL('+str(r.status_code)+') '}{c['id']} {c['attributes'].get('displayName')}")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--list"
     certs = list_certs()
+    if mode == "--snapshot":
+        with open(sys.argv[2], "w") as f:
+            f.write("\n".join(c["id"] for c in certs))
+        print(f"{len(certs)} sertifika kimliği yazıldı -> {sys.argv[2]}")
+        return
+    if mode == "--revoke-new":
+        try:
+            with open(sys.argv[2]) as f:
+                once = {s.strip() for s in f if s.strip()}
+        except OSError:
+            sys.exit("önceki liste yok: hiçbir şey silinmedi")
+        targets = [c for c in certs if c["id"] not in once]
+        print(f"Bu çalıştırmanın ürettiği sertifika: {len(targets)}")
+        for c in targets:
+            _revoke(c)
+        return
     print(f"Toplam sertifika: {len(certs)}")
     for c in certs:
         a = c["attributes"]
         print(f"  - {c['id']} | {a.get('certificateType')} | {a.get('displayName')} | exp {a.get('expirationDate')}")
 
-    if mode in ("--revoke-distribution", "--revoke-all"):
-        if mode == "--revoke-all":
-            # Tüm CI sertifikaları ephemeral (her build cloud imzalama ile yeniden
-            # üretir) → hepsini sil, dev+dist limiti hiç dolmasın.
-            targets = list(certs)
-        else:
-            targets = [c for c in certs if c["attributes"].get("certificateType") in DIST_TYPES]
+    if mode == "--revoke-distribution":
+        targets = [c for c in certs if c["attributes"].get("certificateType") in DIST_TYPES]
         print(f"\nRevoke edilecek sertifika: {len(targets)}")
         for c in targets:
-            r = requests.delete(f"{API}/certificates/{c['id']}", headers=_headers(), timeout=60)
-            ok = r.status_code in (204, 200)
-            print(f"  {'OK ' if ok else 'FAIL('+str(r.status_code)+') '}{c['id']} {c['attributes'].get('displayName')}")
+            _revoke(c)
         print("Tamam.")
 
 

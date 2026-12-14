@@ -32,6 +32,9 @@
   - **Google itiraz ederse (çocuklara hitap ediyor derse):** "karma kitle" + tarafsız yaş ekranı (doğum yılı); 13 altına kişiselleştirilmemiş reklam (sertifikalı SDK), öbürlerine tam reklam. Gelir büyük ölçüde korunur.
   - **Gizlilik politikası:** COPPA/GDPR ve "çocuklara yönelik değildir" cümlesi açıkça yazılır.
 
+## Mağazaya çıkınca (prod)
+- Mağazaya (prod) çıkınca: GitHub deposu emrecanmuslu/mischief-at-home gizli yapılacak; eski ios-xcode-* sürümleri silinecek (kullanıcı kararı 2026-12-14).
+
 ## Sırada (Claude)
 - Hedef API (Android 35/36) kurulu SDK'ya göre sabitlenmeli.
 - Mağaza materyali: ekran görüntüleri, öne çıkan görsel, kısa/uzun açıklama (TR+EN).

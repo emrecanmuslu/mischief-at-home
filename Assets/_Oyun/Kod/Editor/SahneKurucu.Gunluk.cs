@@ -206,7 +206,7 @@ namespace Yaramaz.Editor
                 }
                 paketD[i] = DugmeYap(sat, false);
             }
-            Metin(dp, "Bilgi", "dukkan.bilgi", "İpucu kullanmadan bitirdiğin her seviye +1 ipucu verir.", 38, ay.yaziKahve, new Vector2(0, -510), new Vector2(720, 110));
+            Metin(dp, "Bilgi", "dukkan.bilgiIlk", "İpucu kullanmadan ilk kez bitirdiğin her seviye +1 ipucu verir.", 38, ay.yaziKahve, new Vector2(0, -510), new Vector2(720, 110));
             akis.dukkanPano = dukkan; akis.dukkanKapat = dukkanKapat; akis.dukkanReklam = rekD; akis.dukkanReklamYazi = rekY; akis.dukkanSayi = dukkanSayi;
             akis.dukkanPaket = paketD; akis.dukkanFiyat = fiyat; akis.dukkanAmpul = dukkanAmpul;
 
@@ -283,9 +283,9 @@ namespace Yaramaz.Editor
                 sSira[i] = Yazi(st, "Sira", null, "10", 38, ay.yaziKahve, true, new Vector2(-288, 2), new Vector2(76, 60)); sSira[i].fontSizeMin = 22;
                 var daire = Kece(st, "Daire", ay.camgobegi, new Vector2(60, 60), Orta, new Vector2(-212, 0), 30);
                 var dk = daire.GetComponent<Kece>(); dk.dikis = false; dk.golgeKayma = 2; dk.Kur();
-                sBas[i] = Yazi(daire, "Bas", null, "DE", 26, beyaz, true, new Vector2(0, 1), new Vector2(56, 44)); sBas[i].fontSizeMin = 16;
+                sBas[i] = Yazi(daire, "Bas", null, "DE", 26, beyaz, true, new Vector2(0, 1), new Vector2(56, 44)); sBas[i].fontSizeMin = 16; sBas[i].richText = false;
                 sAd[i] = Yazi(st, "Ad", null, "Dede42", 36, ay.yaziKahve, true, new Vector2(-15, 2), new Vector2(300, 60));
-                sAd[i].alignment = TextAlignmentOptions.Left; sAd[i].fontSizeMin = 22; sAd[i].overflowMode = TextOverflowModes.Ellipsis;
+                sAd[i].alignment = TextAlignmentOptions.Left; sAd[i].fontSizeMin = 22; sAd[i].overflowMode = TextOverflowModes.Ellipsis; sAd[i].richText = false; // oyuncu adı etiket taşıyamaz
                 sPuan[i] = Yazi(st, "Puan", null, "15.600", 36, ay.yaziKahve, true, new Vector2(240, 2), new Vector2(170, 60));
                 sPuan[i].alignment = TextAlignmentOptions.Right; sPuan[i].fontSizeMin = 22;
                 satir[i] = st;

@@ -65,17 +65,45 @@ namespace Yaramaz
         const int SandikEsigi = 15, SandikOdul = 2, TeklifSaat = 72, PuanSeviye = 8, EnCokTelafi = 2;
         const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunGoster = "gunluk.gosterildi",
             KSandik = "sandik.acilan", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
-            KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun";
+            KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun",
+            KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn";
         static readonly Magaza.Urun[] DukkanUrun = { Magaza.Urun.Ipucu5, Magaza.Urun.Ipucu15, Magaza.Urun.Ipucu40 };
 
         static int Bugun => (int)(DateTime.Now.Date.Ticks / TimeSpan.TicksPerDay);
         static long SimdiSn => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        // ---- saat hilesine karşı (denetim 2026-12-14): görülen en ileri gün saklanır; saat geri alındıysa (bugün < en ileri gün)
+        // takvimde hiçbir şey alınamaz, kaçırılan gün de doğmaz. Kutu yalnız son alınan günden KESİN sonraki bir günde açılır.
+        static int GunEnBuyuk
+        {
+            get
+            {
+                int b = Bugun, e = PlayerPrefs.GetInt(KGunEnBuyuk, 0);
+                if (b > e) { PlayerPrefs.SetInt(KGunEnBuyuk, b); PlayerPrefs.Save(); return b; }
+                return e;
+            }
+        }
+        static bool SaatGeri => Bugun < GunEnBuyuk;
+
+        /// Başlangıç paketinin saati: görülen en ileri an (saat geri alınınca süre uzamaz).
+        static long TeklifSimdi
+        {
+            get
+            {
+                long s = SimdiSn, e = UzunOku(KTeklifEnBuyuk);
+                if (s > e) { PlayerPrefs.SetString(KTeklifEnBuyuk, s.ToString()); return s; }
+                return e;
+            }
+        }
+
+        /// PlayerPrefs'teki sayı yazısı (bozuksa 0).
+        static long UzunOku(string k) => long.TryParse(PlayerPrefs.GetString(k, "0"), out long v) ? v : 0;
         bool puanBekliyor, dukkanZamanDurdu;
 
         void GunlukBaslat()
         {
             // oynanan farklı gün sayısı (puan isteği için)
-            if (PlayerPrefs.GetInt(KOyunSon, 0) != Bugun)
+            if (Bugun > PlayerPrefs.GetInt(KOyunSon, 0) && !SaatGeri)
             {
                 PlayerPrefs.SetInt(KOyunSon, Bugun); PlayerPrefs.SetInt(KOyunGun, PlayerPrefs.GetInt(KOyunGun, 0) + 1); PlayerPrefs.Save();
             }
@@ -94,6 +122,7 @@ namespace Yaramaz
             if (puanEvet != null) puanEvet.tiklandi.AddListener(() => PuanCevap(true));
             if (puanHayir != null) puanHayir.tiklandi.AddListener(() => PuanCevap(false));
             Magaza.Degisti += GunlukMenuYenile;
+            Magaza.IpucuGeldi += MagazaIpucu;
             InvokeRepeating(nameof(TeklifSaati), 1f, 1f);
         }
 
@@ -129,7 +158,7 @@ namespace Yaramaz
             if (sandikRozet != null)
             {
                 bool hazir = SandikHazir;
-                sandikRozetYazi.text = hazir ? "!" : $"{yildiz - SandikAcilan * SandikEsigi}/{SandikEsigi}";
+                sandikRozetYazi.text = hazir ? "!" : $"{Mathf.Max(0, yildiz - SandikAcilan * SandikEsigi)}/{SandikEsigi}"; // sıfırlamadan sonra açılmış sandık geri gelmez
                 sandikDugmesi.nabiz = hazir;
             }
             TeklifSaati();
@@ -141,16 +170,16 @@ namespace Yaramaz
             if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
             if (puanBekliyor) { PuanSor(); return; }
             if (TeklifEtkin && PlayerPrefs.GetInt(KTeklifGoster, 0) == 0) { PlayerPrefs.SetInt(KTeklifGoster, 1); PlayerPrefs.Save(); TeklifAc(); return; }
-            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) != Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); }
+            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); }
         }
 
         // ================= takvim =================
         static int GunSira { get => PlayerPrefs.GetInt(KGunSira, 0); set => PlayerPrefs.SetInt(KGunSira, value); }
         static int GunTarih { get => PlayerPrefs.GetInt(KGunTarih, 0); set => PlayerPrefs.SetInt(KGunTarih, value); }
-        static int Telafi { get => GunTarih == Bugun ? Mathf.Min(PlayerPrefs.GetInt(KGunTelafi, 0), 7 - GunSira) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
-        static bool TakvimAlinabilir => GunTarih != Bugun;
+        static int Telafi { get => GunTarih == Bugun && !SaatGeri ? Mathf.Min(PlayerPrefs.GetInt(KGunTelafi, 0), 7 - GunSira) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
+        static bool TakvimAlinabilir => !SaatGeri && Bugun > GunTarih;
         /// Bugünkü kutu alınmadan önce, aradaki kaçırılan gün sayısı (yumuşak yol: takvim sıfırlanmaz, en çok 2'si reklamla alınır).
-        static int BekleyenTelafi => GunTarih <= 0 ? 0 : Mathf.Clamp(Bugun - GunTarih - 1, 0, EnCokTelafi);
+        static int BekleyenTelafi => GunTarih <= 0 || SaatGeri ? 0 : Mathf.Clamp(Bugun - GunTarih - 1, 0, EnCokTelafi);
 
         void TakvimAc()
         {
@@ -355,22 +384,31 @@ namespace Yaramaz
             });
         }
 
+        /// Önceden ödenmiş ama verilememiş ipucu (alım sırasında uygulama kapanmış vb.; açılışta ya da geri yüklemede bulunur).
+        void MagazaIpucu(Magaza.Urun u, int n)
+        {
+            if (!this || n <= 0) return;
+            IpucuEkle(n);
+            Bildir(Dil.F("odul.ipucu", "+{0} ipucu", n));
+            Ses.Cal(Ses.Tur.Odul);
+            GunlukMenuYenile();
+        }
+
         // ================= başlangıç paketi =================
         bool TeklifEtkin
         {
             get
             {
                 if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || acik < 3) return false;
-                long bas = long.Parse(PlayerPrefs.GetString(KTeklifBasla, "0"));
-                if (bas == 0) { PlayerPrefs.SetString(KTeklifBasla, SimdiSn.ToString()); PlayerPrefs.Save(); return true; }
-                return SimdiSn - bas < TeklifSaat * 3600L;
+                long bas = UzunOku(KTeklifBasla), simdi = TeklifSimdi;
+                if (bas <= 0) { PlayerPrefs.SetString(KTeklifBasla, simdi.ToString()); PlayerPrefs.Save(); return true; }
+                return simdi - bas < TeklifSaat * 3600L;
             }
         }
 
         string TeklifKalan()
         {
-            long bas = long.Parse(PlayerPrefs.GetString(KTeklifBasla, "0"));
-            long kalan = Math.Max(0, bas + TeklifSaat * 3600L - SimdiSn);
+            long kalan = TeklifKalanSn();
             return $"{kalan / 3600}:{kalan / 60 % 60:00}:{kalan % 60:00}";
         }
 
