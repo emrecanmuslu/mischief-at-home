@@ -12,6 +12,15 @@ static void Bildir(const char *yontem, NSString *m)
     dispatch_async(dispatch_get_main_queue(), ^{ UnitySendMessage("SiralamaAlici", yontem, kopya.UTF8String); });
 }
 
+/// NSError yutulmaz (2026-12-14): konsola yazılır ve C#'a "Hata" olarak gider (Debug.Log + Crashlytics izi).
+static void HataBildir(NSString *yer, NSError *hata)
+{
+    if (hata == nil) return;
+    NSString *m = [NSString stringWithFormat:@"%@: %@ (%ld) %@", yer, hata.domain, (long)hata.code, hata.localizedDescription ?: @""];
+    NSLog(@"[Siralama] %@", m);
+    Bildir("Hata", m);
+}
+
 @interface SiralamaKapatici : NSObject <GKGameCenterControllerDelegate>
 @end
 @implementation SiralamaKapatici
@@ -25,6 +34,7 @@ void Siralama_Giris()
 {
     GKLocalPlayer.localPlayer.authenticateHandler = ^(UIViewController *vc, NSError *hata) {
         if (vc != nil) { [UnityGetGLViewController() presentViewController:vc animated:YES completion:nil]; return; }
+        HataBildir(@"giris", hata);
         Bildir("Giris", GKLocalPlayer.localPlayer.isAuthenticated ? @"1" : @"0");
     };
 }
@@ -38,7 +48,7 @@ void Siralama_PuanGonder(const char *kimlik, long long puan)
     {
         NSString *k = [NSString stringWithUTF8String:kimlik];
         [GKLeaderboard submitScore:(NSInteger)puan context:0 player:GKLocalPlayer.localPlayer leaderboardIDs:@[k]
-                 completionHandler:^(NSError *hata) { Bildir("PuanSonuc", hata ? @"0" : @"1"); }];
+                 completionHandler:^(NSError *hata) { HataBildir(@"puan", hata); Bildir("PuanSonuc", hata ? @"0" : @"1"); }];
     }
     else Bildir("PuanSonuc", @"0");
 }
@@ -51,16 +61,17 @@ void Siralama_Yakin(const char *kimlik)
     {
         NSString *k = [NSString stringWithUTF8String:kimlik];
         [GKLeaderboard loadLeaderboardsWithIDs:@[k] completionHandler:^(NSArray<GKLeaderboard *> *tablolar, NSError *hata) {
-            if (hata != nil || tablolar.count == 0) { Bildir("Yakin", @""); return; }
+            if (hata != nil || tablolar.count == 0) { HataBildir(@"tablo", hata); if (hata == nil) Bildir("Hata", @"tablo: bulunamadi"); Bildir("Yakin", @""); return; }
             GKLeaderboard *lb = tablolar.firstObject;
             double bitis = lb.startDate != nil ? lb.startDate.timeIntervalSince1970 + lb.duration : 0;
             [lb loadEntriesForPlayerScope:GKLeaderboardPlayerScopeGlobal timeScope:GKLeaderboardTimeScopeAllTime range:NSMakeRange(1, 1)
                         completionHandler:^(GKLeaderboardEntry *ben, NSArray<GKLeaderboardEntry *> *ilk, NSInteger toplam, NSError *h2) {
-                if (h2 != nil) { Bildir("Yakin", @""); return; }
+                if (h2 != nil) { HataBildir(@"sira", h2); Bildir("Yakin", @""); return; }
                 NSInteger sira = ben != nil ? ben.rank : 0;
                 NSInteger bas = MAX(1, sira > 2 ? sira - 2 : 1);
                 [lb loadEntriesForPlayerScope:GKLeaderboardPlayerScopeGlobal timeScope:GKLeaderboardTimeScopeAllTime range:NSMakeRange(bas, 5)
                             completionHandler:^(GKLeaderboardEntry *ben2, NSArray<GKLeaderboardEntry *> *liste, NSInteger toplam2, NSError *h3) {
+                    HataBildir(@"yakin", h3);
                     NSMutableArray *satirlar = [NSMutableArray array];
                     NSString *benim = GKLocalPlayer.localPlayer.gamePlayerID;
                     for (GKLeaderboardEntry *g in liste)

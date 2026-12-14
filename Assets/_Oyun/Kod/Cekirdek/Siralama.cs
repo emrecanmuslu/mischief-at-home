@@ -151,7 +151,7 @@ namespace Yaramaz
         // ---------------- Game Center ----------------
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void Siralama_Giris();
-        [DllImport("__Internal")] static extern bool Siralama_Girisli();
+        [DllImport("__Internal")] [return: MarshalAs(UnmanagedType.U1)] static extern bool Siralama_Girisli(); // C++ bool 1 bayt
         [DllImport("__Internal")] static extern void Siralama_PuanGonder(string kimlik, long puan);
         [DllImport("__Internal")] static extern void Siralama_Yakin(string kimlik);
         [DllImport("__Internal")] static extern void Siralama_Goster(string kimlik);
@@ -279,7 +279,16 @@ namespace Yaramaz
         internal static void PuanGeldi(string m)
         {
             if (m == "1") { PlayerPrefs.SetInt(KBekleyen, 0); PlayerPrefs.Save(); Yukle(); return; }
-            Yukleniyor = false; SonHata = true; Degisti?.Invoke();
+            // gönderim olmadı (puan bekletilir, sonra yeniden gönderilir): sıra yine yüklenir, pano boş kalmasın (2026-12-14)
+            SonHata = true;
+            Yukle();
+        }
+
+        /// Yerel eklentinin bildirdiği hata (Game Center NSError): günlüğe ve çökme izine yazılır (2026-12-14, TestFlight teşhisi).
+        internal static void HataGeldi(string m)
+        {
+            Debug.Log("[Sıralama] hata: " + m);
+            Analiz.Iz("siralama hata: " + m);
         }
 
         internal static void YakinGeldi(string m)
@@ -320,6 +329,7 @@ namespace Yaramaz
         public void Giris(string m) => Siralama.GirisGeldi(m);
         public void PuanSonuc(string m) => Siralama.PuanGeldi(m);
         public void Yakin(string m) => Siralama.YakinGeldi(m);
+        public void Hata(string m) => Siralama.HataGeldi(m);
 #if UNITY_EDITOR
         public void SahteGonder() => Siralama.PuanGeldi("1");
         public void SahteYukle() => Siralama.YakinGeldi(Siralama.SahteJson());
