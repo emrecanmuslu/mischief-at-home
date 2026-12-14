@@ -37,6 +37,16 @@ namespace Yaramaz
             ["paspas"] = new[] { "kurulan" },
             ["araba"] = new[] { "oyuncakAraba" },
             ["lamba"] = new[] { "sapka" },
+            // Bölüm 2 (2026-12-14)
+            ["sapka"] = new[] { "sapka", "sihir" },
+            ["hediye"] = new[] { "hediye" },
+            ["sahteHediye"] = new[] { "hediye" },
+            ["bosKutu"] = new[] { "hediye" },
+            ["kargo"] = new[] { "kargo", "hediye" },
+            ["mama"] = new[] { "kedi" },
+            ["kediKabi"] = new[] { "kedi" },
+            ["yem"] = new[] { "balik" },
+            ["yemlik"] = new[] { "balik" },
         };
 
         public static string[] Bul(string kimlik) => kimlik != null && tablo.TryGetValue(kimlik, out var e) ? e : null;

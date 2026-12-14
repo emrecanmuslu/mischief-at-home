@@ -192,6 +192,58 @@ namespace Yaramaz
             animator.CrossFadeInFixedTime(Durum("Dusun"), 0.25f, 0, 0.5f);
         }
 
+        /// Bir hareketi oynatır (Mixamo durum adı: Heyecan, Alkis, Sevinc, Somurt, EtrafaBak, Dusun, Egil...).
+        public void Hareket(string ad, float gecis = 0.2f)
+        {
+            if (animator == null) { if (beden != null) beden.Zipla(0.3f); return; }
+            Dur(); KollariUzat(false, 0.15f);
+            animator.speed = 1f;
+            animator.CrossFadeInFixedTime(Durum(ad), gecis, 0);
+        }
+
+        /// Görünür eylem (Bölüm 2, 2026-12-14): planın son adımını bedeniyle yapar; süresini (sn) döndürür. Bitince boşta durur.
+        ///  Dans: müziğe sevinçle zıplar, alkışlar, döner (3 vuruş). Sev: hayvanın yanına çömelip okşar (eğilir, bir an kalır).
+        ///  Ara: eğilip altına bakar. Öbürleri: o hareketi bir kez oynar.
+        public float Eylem(string ad, Vector3 bak)
+        {
+            if (string.IsNullOrEmpty(ad)) return 0f;
+            BakDon(bak);
+            BalonGizle();
+            var c = transform.position + Vector3.up;
+            switch (ad)
+            {
+                case "Dans":
+                    Hareket("Heyecan", 0.15f);
+                    Ses.Cal3B(Ses.Tur.Kikir, c, 0.8f, 1.1f, 12f);
+                    Tween.Delay(this, 0.9f, k => { k.Hareket("Alkis", 0.15f); k.Zipla(0.3f); });
+                    Tween.Delay(this, 1.8f, k => { k.Hareket("Sevinc", 0.15f); Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine); });
+                    Tween.Delay(this, 2.5f, k => Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine));
+                    return 3.1f;
+                case "Sev":
+                case "Ara":
+                    {
+                        if (animator == null) { if (beden != null) beden.Zipla(0.2f); return 1.2f; }
+                        // Egil: kalça en alçakta 0,25 (klip 9,57 sn); oraya iner, bir an kalır (okşar / altına bakar), sonra hızla kalkar
+                        Dur(); KollariUzat(false, 0.1f);
+                        const float boy = 9.57f, bas = 0.08f, dip = 0.25f, hizK = 1.7f;
+                        animator.speed = hizK;
+                        animator.CrossFadeInFixedTime(Durum("Egil"), 0.15f, 0, bas * boy);
+                        float in_ = (dip - bas) * boy / hizK, kal = ad == "Sev" ? 1.6f : 1.1f;
+                        Tween.Delay(this, in_, k => { if (k.animator != null) k.animator.speed = 0.04f; if (ad == "Sev") Ses.Cal3B(Ses.Tur.Kedi, k.transform.position + Vector3.up * 0.3f, 0.45f, 0.8f, 8f); else Ses.Cal3B(Ses.Tur.Tepki, k.transform.position + Vector3.up * 0.5f, 0.5f, 1.2f, 9f); });
+                        Tween.Delay(this, in_ + kal, k => { if (k.animator != null) k.animator.speed = 2.2f; });
+                        Tween.Delay(this, in_ + kal + 1.3f, k => { if (k.animator != null) k.animator.speed = 1f; k.Oynat("Bosta", 0.3f); });
+                        return in_ + kal + 1.4f;
+                    }
+                case "Uzan":
+                    Uzan(bak);
+                    Ses.Cal3B(Ses.Tur.Tepki, c, 0.5f, 1.2f, 9f);
+                    return 1.3f;
+                default:
+                    Hareket(ad, 0.15f);
+                    return 1.6f;
+            }
+        }
+
         /// Planı bozuldu (oyuncu engelledi): "?" balonu ve tepki. uzgun: hedefi elinden alındı (somurtur, bazen kısacık ağlar);
         /// verildi: eline bir şey geçti (heyecanlanır); yoksa başını iki yana sallar ("ıh-ıh"). Sonraki plan bu tepkiyi keser.
         public void Bozuldu(bool uzgun, bool verildi)

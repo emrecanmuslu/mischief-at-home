@@ -185,6 +185,7 @@ namespace Yaramaz
                 else if (ad == "Zemin") Boya(k, t.zemin);
                 else if (ad.StartsWith("Supurgelik")) Boya(k, t.supurgelik);
                 else if (ad == "Kapi" || ad == "DisKapi") Boya(k, t.kapi);
+                else if (ad == "DisKapiKanat") { var dk = c.Find("DisKapi"); if (dk != null && dk.TryGetComponent<Kutu3B>(out var kk)) Boya(kk, t.kapi); } // menteşeli kanat (2026-12-14)
                 else if (ad.StartsWith("Fayans") || ad.StartsWith("Karo")) Boya(k, t.fayans);
                 else if (ad == "Hali" && t.hali.a > 0f)
                 {
@@ -335,6 +336,13 @@ namespace Yaramaz
                 if (hh != null) hv.Kac(hh.transform.position);
             }
             cocuk.Niyet(d.niyetSimge, d.niyetRenk);
+            // sakla-ara (sistem 7): hedefe yürümez, arama yerlerini sırayla gezer
+            if (d.arama != null && d.arama.Length > 0)
+            {
+                cocuk.Dusun();
+                Tween.Delay(this, giris ? 1.4f : 0.9f, t => { if (t.aktif && t.durum == d) t.AramaAdimi(d, 0); });
+                return;
+            }
             var h = Etkilesimli.Bul(d.hedef);
             if (h == null) return;
             cocuk.ilgiHedef = h.transform;
@@ -382,7 +390,7 @@ namespace Yaramaz
         }
 
         /// Dokunmanın bıraktığı kalıcı durumlar (anlık tepkiler değil: "kilitli", "pilsiz", "ufuruldu" sayılmaz).
-        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu";
+        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu" || s == "doldu" || s == "yolKesti";
 
         void Hatirla(Olay o)
         {
@@ -422,9 +430,16 @@ namespace Yaramaz
             }
             if (d.varinca == Varis.Basari)
             {
-                if (!string.IsNullOrEmpty(d.varincaTetik) && Etkilesimli.Bul(d.varincaTetik) is IVarisTepkisi vt) vt.CocukVardi();
+                Tepki(d.varincaTetik)?.CocukVardi();
                 var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
-                Tween.Delay(this, string.IsNullOrEmpty(d.varincaTetik) ? 0.5f : 1.6f, t => { if (t.aktif && t.durum == d) t.Uygula(bg); });
+                float bekle = string.IsNullOrEmpty(d.varincaTetik) ? 0.5f : 1.6f;
+                // görünür eylem (2026-12-14): dans eder, kediyi sever... sonra başarı
+                if (!string.IsNullOrEmpty(d.varisHareketi))
+                {
+                    var hh = Etkilesimli.Bul(d.hedef);
+                    bekle = Mathf.Max(bekle, cocuk.Eylem(d.varisHareketi, hh != null ? hh.transform.position : cocuk.transform.position - cocuk.transform.forward));
+                }
+                Tween.Delay(this, bekle, t => { if (t.aktif && t.durum == d) t.Uygula(bg); });
                 return;
             }
             bool kaza = d.varinca == Varis.Kaza || d.sure > 0f;
@@ -675,6 +690,7 @@ namespace Yaramaz
                     // alır (çömelir, uzanır, kavrar, kalkar); sonra kameraya döner (sarılma görülsün), kıkırdar; bitiş paneli biraz sonra
                     t.cocuk.Al(e, () =>
                     {
+                        if (e.TryGetComponent<IVarisTepkisi>(out var at)) at.CocukVardi(); // alınca açılan eşya (hediye paketi, kargo kutusu)
                         var k = Camera.main; if (k != null) t.cocuk.BakDon(k.transform.position);
                         Tween.Delay(t, 0.35f, u => u.cocuk.Sevin()); // küçük eşyada sevinç, kucakta sarılıp kıkırdar
                         Tween.Delay(t, 1.6f, u => u.Basarildi?.Invoke(u.Yildiz()));
@@ -801,6 +817,7 @@ namespace Yaramaz
                 cocuk.BalonGizle();
                 cocuk.Zipla(0.5f);
                 KazaEfektiYap(k, hedef);
+                Tepki(k.tetik)?.CocukVardi();
                 // abajur şapka (2026-12-14): kırılacak eşya önce çocuğun başına çıkar, bir an orada sallanır, sonra düşer
                 bool bas = k.basina && kirilan != null && kirilan.gameObject.activeInHierarchy && cocuk.bas != null;
                 if (bas)
@@ -856,6 +873,87 @@ namespace Yaramaz
             if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kutla(); // yaramazlık oldu: alkış, heyecan ya da kıkırdama
             Tween.Delay(this, 1.1f, t => t.KazaOldu?.Invoke(k));
+        }
+
+        /// Kimliği verilen nesnenin varış tepkisi (nesnenin kendisi ya da üstündeki bileşen); yoksa null.
+        static IVarisTepkisi Tepki(string kimlik)
+        {
+            var e = Etkilesimli.Bul(kimlik);
+            if (e == null) return null;
+            return e is IVarisTepkisi v ? v : e.GetComponent<IVarisTepkisi>();
+        }
+
+        // ---------------- sakla-ara (sistem 7, Bölüm 2, 2026-12-14) ----------------
+        // Çocuk arama yerlerini sırayla gezer: her yerde balonda o yerin simgesi, hareketi (eğilip altına bakar, uzanır); eşya o yerin
+        // yakınındaysa bulur (bulunca kazası). Liste bitince etrafına bakar: eşya açıktaysa (kapalı kapta / aklına gelmeyen yerde değil,
+        // oyuncunun elinde değil) görür ve alır (yüksekteyse tabureyle tırmanır); yoksa vazgeçer, somurtur: başarı.
+        // Oyuncu arama sürerken eşyayı başka yere (ör. az önce bakılan yere) taşıyabilir: her yerde o anki konum yoklanır.
+        void AramaAdimi(Durum d, int i)
+        {
+            if (!aktif || durum != d) return;
+            if (i >= d.arama.Length) { AramaSonu(d); return; }
+            var a = d.arama[i];
+            var yer = Etkilesimli.Bul(a.yer);
+            if (yer == null) { AramaAdimi(d, i + 1); return; }
+            cocuk.Niyet(a.simge != null ? a.simge : d.niyetSimge, d.niyetRenk);
+            cocuk.ilgiHedef = yer.transform;
+            var nokta = yer.Yaklasma(cocuk.transform.position, a.yaklasma);
+            cocuk.Yuru(nokta, 0f, d.kosar, d.hizCarpani).ChainCallback(this, t =>
+            {
+                if (!t.aktif || t.durum != d) return;
+                float s = t.cocuk.Eylem(a.hareket, yer.transform.position);
+                Tween.Delay(t, Mathf.Max(0.9f, s * 0.6f), u =>
+                {
+                    if (!u.aktif || u.durum != d) return;
+                    if (u.AramadaBuldu(d, a, yer.transform.position)) { u.AramaBuldu(d); return; }
+                    Tween.Delay(u, Mathf.Max(0.3f, s * 0.4f), w => w.AramaAdimi(d, i + 1));
+                });
+            });
+        }
+
+        /// Aranan eşya gizli mi (aklına gelmeyen yerde, kapalı kapta ya da oyuncunun elinde)?
+        bool Gizlide(Durum d, SurukleEsya e)
+        {
+            if (e == null || e.kirikMi || !e.gameObject.activeInHierarchy || e.Tutuluyor || e.kilitli) return true;
+            return d.saklanma != null && sonYer.TryGetValue(d.aranan, out var y) && System.Array.IndexOf(d.saklanma, y) >= 0;
+        }
+
+        bool AramadaBuldu(Durum d, AramaAdim a, Vector3 yer)
+        {
+            var e = Etkilesimli.Bul(d.aranan) as SurukleEsya;
+            if (Gizlide(d, e)) return false;
+            var f = e.transform.position - yer; f.y = 0f;
+            return f.magnitude <= a.yaricap;
+        }
+
+        void AramaBuldu(Durum d)
+        {
+            var e = Etkilesimli.Bul(d.aranan) as SurukleEsya;
+            bool yuksek = e != null && e.transform.position.y >= SurukleEsya.YetismeYuksekligi - 0.2f && !string.IsNullOrEmpty(d.buluncaYuksek);
+            cocuk.Heyecanlan();
+            var k = yuksek ? d.buluncaYuksek : d.bulunca;
+            Tween.Delay(this, 0.7f, t => { if (t.aktif && t.durum == d) t.KazaYap(k); });
+        }
+
+        /// Liste bitti: son kez etrafına bakar; görürse alır, göremezse vazgeçer (başarı).
+        void AramaSonu(Durum d)
+        {
+            cocuk.ilgiHedef = null;
+            cocuk.Hareket("EtrafaBak", 0.2f);
+            Tween.Delay(this, 1.6f, t =>
+            {
+                if (!t.aktif || t.durum != d) return;
+                var e = Etkilesimli.Bul(d.aranan) as SurukleEsya;
+                if (!t.Gizlide(d, e)) { t.AramaBuldu(d); return; }
+                // bulamadı: somurtur, omuz silker; bölüm biter
+                t.aktif = false; t.durum = null; t.Kilitle(); t.IpucuKapat();
+                if (t.evKamerasi != null) t.evKamerasi.SonucOdak(true);
+                t.cocuk.BalonGizle();
+                t.cocuk.Hareket("Somurt", 0.2f);
+                Ses.Cal3B(Ses.Tur.Ret, t.cocuk.transform.position + Vector3.up, 0.7f, 0.9f, 10f);
+                if (d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) t.BasariYazisi = d.bitis;
+                Tween.Delay(t, 1.8f, u => u.Basarildi?.Invoke(u.Yildiz()));
+            });
         }
 
         // ---------------- ipucu ----------------

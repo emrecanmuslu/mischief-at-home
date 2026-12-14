@@ -175,6 +175,34 @@ namespace Yaramaz
         public Metin bitis;
         [Tooltip("Varınca bu nesneye haber verilir (IVarisTepkisi): ör. karalama çizmeye başlar")]
         public string varincaTetik;
+        [Header("Görünür eylem (Bölüm 2, 2026-12-14)")]
+        [Tooltip("Varınca başarıdan önce çocuğun yaptığı hareket (Cocuk.Eylem): Dans, Sev, Ara, Heyecan, Alkis... Boş = yok")]
+        public string varisHareketi;
+        [Header("Sakla-ara (sistem 7)")]
+        [Tooltip("Çocuğun sırayla aradığı yerler; doluysa durum hedefe yürümez, bu yerleri gezer")]
+        public AramaAdim[] arama;
+        [Tooltip("Aranan eşyanın kimliği")]
+        public string aranan;
+        [Tooltip("Aklına gelmeyen yerler (eşyanın son konduğu yuva kimliği): buradaysa bulamaz")]
+        public string[] saklanma;
+        [Tooltip("Bulunca olan kaza; buluncaYuksek: eşya yüksekteyse (tabureyle tırmanır)")]
+        public string bulunca, buluncaYuksek;
+    }
+
+    /// <summary>Sakla-ara adımı: çocuk bu nesneye gider, hareketi yapar, balonda yerin simgesi; eşya yakınındaysa bulur.</summary>
+    [Serializable]
+    public class AramaAdim
+    {
+        public string yer;
+        public Sprite simge;
+        [Tooltip("Arama hareketi: Egil (altına bakar), EtrafaBak, Uzan (yukarı uzanır)")]
+        public string hareket = "Egil";
+        [Tooltip("Eşya bu yerin bu kadar yakınındaysa (yatay, metre) bulunur")]
+        public float yaricap = 0.6f;
+        public float yaklasma = 0.55f;
+        public AramaAdim() { }
+        public AramaAdim(string yer, Sprite simge, string hareket, float yaricap, float yaklasma = 0.55f)
+        { this.yer = yer; this.simge = simge; this.hareket = hareket; this.yaricap = yaricap; this.yaklasma = yaklasma; }
     }
 
     /// <summary>İpucu adımı: eşya → yer. Eşyada '|' ile seçenek yazılabilir (ör. "kapak1|kapak2"); yer boşsa eşya yalnız parlar.</summary>
@@ -233,5 +261,7 @@ namespace Yaramaz
         public string once;
         [Tooltip("Kırılan eşyayı önce başına geçirir (abajur şapka), sonra eşya düşer")]
         public bool basina;
+        [Tooltip("Kaza anında bu nesneye haber verilir (IVarisTepkisi): ör. hediye kutusu açılır, kapı ardına kadar açılır")]
+        public string tetik;
     }
 }

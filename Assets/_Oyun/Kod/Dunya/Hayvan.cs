@@ -67,7 +67,7 @@ namespace Yaramaz
         public Sequence Kac(Vector3 nokta)
         {
             Uyuyor = false;
-            hareket.Stop();
+            hareket.Stop(); yeme.Stop();
             Kabar();
             var bas = transform.position;
             bool yuksek = nokta.y > bas.y + 0.15f;
@@ -98,7 +98,7 @@ namespace Yaramaz
         }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; hareket.Stop(); }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; hareket.Stop(); yeme.Stop(); }
 
         void OlayGeldi(Olay o)
         {
@@ -108,10 +108,10 @@ namespace Yaramaz
         }
 
         /// Oyuncağa koşar; yüksekteyse dibinden (gerekirse ara basamaktan) sıçrar; varınca patiyle oynar.
-        public Sequence Kovala(Transform oyuncak)
+        public Sequence Kovala(Transform oyuncak, bool oyna = true)
         {
             Uyuyor = false;
-            hareket.Stop();
+            hareket.Stop(); yeme.Stop();
             var o = oyuncak.position;
             var bas = transform.position;
             var yon = bas - o; yon.y = 0; if (yon.sqrMagnitude < 0.0001f) yon = Vector3.back; yon.Normalize();
@@ -205,7 +205,7 @@ namespace Yaramaz
                 Tween.PunchLocalPosition(h.transform, h.transform.forward * 0.06f + Vector3.up * 0.04f, 0.35f, 2);
                 Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f);
                 // yerdeyse oyuncağı patiyle hafifçe iter
-                if (!yuksek && oyuncak != null && oyuncak.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
+                if (oyna && !yuksek && oyuncak != null && oyuncak.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
                 {
                     h.Oynat(Pati, 1f);
                     rb.AddForce((h.transform.forward + Vector3.up * 0.3f) * 0.25f, ForceMode.VelocityChange);
@@ -214,6 +214,35 @@ namespace Yaramaz
             });
             return hareket;
         }
+
+        // ---------------- yemek (sistem 9, Bölüm 2, 2026-12-14) ----------------
+        Sequence yeme;
+        /// Mama kabına gider (oyuncağa gider gibi, ama itmez), varınca başını eğip yer; 'yerken' çağrılır. Yemek, Dur ya da yeni bir
+        /// kovalama ile biter. Update yok: varış dizinin sonunda, yeme döngüsü tween.
+        public void YemeGit(Transform kap, System.Action yerken = null)
+        {
+            yeme.Stop();
+            Kovala(kap, oyna: false).ChainCallback(this, h => h.YemeBasla(kap, yerken));
+        }
+
+        void YemeBasla(Transform kap, System.Action yerken)
+        {
+            if (kap == null) return;
+            var bak = kap.position - transform.position; bak.y = 0f;
+            yeme = Sequence.Create(-1);
+            if (bak.sqrMagnitude > 0.0001f) yeme.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.2f, Ease.OutQuad));
+            yeme.Chain(Tween.PunchLocalPosition(transform, Vector3.down * 0.03f + transform.forward * 0.02f, 0.45f, 2))
+                .Chain(Tween.PunchLocalPosition(transform, Vector3.down * 0.03f + transform.forward * 0.02f, 0.45f, 2))
+                .ChainCallback(this, h => Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.15f, 0.3f, 1.35f, 8f))
+                .ChainDelay(0.6f);
+            yerken?.Invoke();
+        }
+
+        /// Yer mi (kabın başında)?
+        public bool Yiyor => yeme.isAlive;
+
+        /// Yemeyi bırakır, oturur (kap elinden alındı).
+        public void YemeyiBirak() { if (!yeme.isAlive) return; yeme.Stop(); Oynat(Oturuyor, 1f); }
 
         /// Sıçrayış: hafifçe çömelir, zıplama klibiyle (yukarı) ya da koşu klibiyle (aşağı) kavisle uçar, konunca yaylanır, koşuya döner.
         void Sicra(Vector3 a, Vector3 b)
