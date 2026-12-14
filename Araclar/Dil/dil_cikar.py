@@ -12,6 +12,10 @@ KALIPLAR = [
     (re.compile(r'\bMetin\(\s*' + S + r'\s*,\s*' + S), 1, 2),
     (re.compile(r'\bMetin\([^,()"]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),  # SahneKurucu.Gunluk: Metin(ust, "Ad", "k", "tr", ...)
     (re.compile(r'\bYazi\([^,()]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),
+    (re.compile(r'\bPano\(\s*' + S + r'\s*,\s*new Vector2\([^)]*\)\s*,[^,]+,\s*' + S + r'\s*,\s*' + S), 2, 3),  # SahneKurucu.Gunluk pano başlıkları
+    (re.compile(r'\bAd\([^,()"]+,\s*' + S + r'\s*,\s*' + S), 1, 2),  # alt menü sekme adları
+    (re.compile(r'\bDugme\([^,()]+,\s*' + S + r'\s*,[^,]+,\s*new Vector2\([^)]*\)\s*,\s*[-\d.]+f?\s*,\s*' + S + r'\s*,\s*' + S), 2, 3),
+    (re.compile(r'\bKart\(\s*' + S + r'\s*,\s*' + S + r'\s*,\s*(?:new Color\([^)]*\)|[^,]+)\s*,\s*' + S + r'\s*,\s*' + S), 3, 4),
     (re.compile(r'\bSatirDugme\([^,()]+,\s*' + S + r'\s*,[^,]+,\s*' + S + r'\s*,\s*' + S + r'\s*,\s*[-\d.]+f?\s*,\s*' + S), 4, 3),
 ]
 def coz(t): return t.encode('utf-8').decode('unicode_escape').encode('latin-1').decode('utf-8') if '\\' in t else t
@@ -26,6 +30,8 @@ for d, _, dosyalar in os.walk(KOD):
                 if not a: continue
                 if a in bulunan and bulunan[a] != t: print(f"UYARI: {a} iki farklı Türkçe ({f})")
                 bulunan.setdefault(a, t)
+# Dizide duran anahtarlar (kalıpla yakalanmaz): SahneKurucu.Gunluk etiketA/etiketM
+for a, tr in {"dukkan.populer": "Popüler", "dukkan.avantaj": "En avantajlı"}.items(): bulunan.setdefault(a, tr)
 eski = {}
 if os.path.exists(CSV):
     with open(CSV, encoding="utf-8-sig", newline="") as fh:
