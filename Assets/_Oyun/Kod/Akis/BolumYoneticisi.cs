@@ -133,6 +133,7 @@ namespace Yaramaz
                 var ilk = v.DurumBul(v.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
                 var bas = v.cocukYeri + Vector3.up * 0.6f;
                 if (h != null) evKamerasi.Odakla(bas, h.transform.position); else evKamerasi.Odakla(bas);
+                cocuk.ilgiHedef = h != null ? h.transform : null; // bölüm başında gözü yaramazlığının hedefinde
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
@@ -254,7 +255,7 @@ namespace Yaramaz
             Kilitle();
             IpucuKapat();
             Tween.StopAll(this);
-            if (cocuk != null) { cocuk.Dur(); cocuk.KollariUzat(false, 0f); }
+            if (cocuk != null) { cocuk.Dur(); cocuk.KollariUzat(false, 0f); cocuk.ilgiHedef = null; }
             if (evKamerasi != null) evKamerasi.SonucOdak(false);
         }
 
@@ -282,6 +283,7 @@ namespace Yaramaz
             cocuk.Niyet(d.niyetSimge, d.niyetRenk);
             var h = Etkilesimli.Bul(d.hedef);
             if (h == null) return;
+            cocuk.ilgiHedef = h.transform;
             if (giris)
             {
                 // açılış: çocuk hedefe bakar, kıkırdar; sonra yola koyulur
@@ -289,14 +291,16 @@ namespace Yaramaz
                 Tween.Delay(this, 1.4f, t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
                 return;
             }
-            Yola(d, h);
+            // yeni plan (2026-12-14, canlılık): yola çıkmadan bir an düşünür ("şimdi ne yapsam?"), hedefe bakar
+            cocuk.Dusun(); cocuk.BakDon(h.transform.position);
+            Tween.Delay(this, 0.8f, t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
         }
 
         void Yola(Durum d, Etkilesimli h)
         {
             var nokta = h.Yaklasma(cocuk.transform.position, d.yaklasma);
             if (d.agirCekim > 0f) AgirIzle(d, nokta);
-            cocuk.Yuru(nokta, d.sure, d.kosar, d.hizCarpani).ChainCallback(() =>
+            cocuk.Yuru(nokta, d.sure, d.kosar, d.hizCarpani, sinsi: true).ChainCallback(() =>
             {
                 if (!aktif || durum != d) return;
                 cocuk.Uzan(h.transform.position);
@@ -543,10 +547,16 @@ namespace Yaramaz
             switch (g.sonuc)
             {
                 case Sonuc.SonrakiDurum:
-                    durum = null; // tepki süresince yeni hamle beklenmez
-                    cocuk.Saskin();
-                    Tween.Delay(this, 1.0f, t => { if (t.aktif) t.DurumaGir(g.sonraki); });
-                    break;
+                    {
+                        // tepki (2026-12-14): hedefi elinden alındıysa somurtur (bazen kısacık ağlar), eline bir şey verildiyse heyecanlanır,
+                        // başka engelde başını sallar; sonra yeni planına geçer
+                        bool uzgun = durum != null && g.esya == durum.hedef && g.yer != "cocuk";
+                        bool verildi = g.olay == OlayTuru.Konuldu && g.yer == "cocuk";
+                        durum = null; // tepki süresince yeni hamle beklenmez
+                        cocuk.Bozuldu(uzgun, verildi);
+                        Tween.Delay(this, 1.4f, t => { if (t.aktif) t.DurumaGir(g.sonraki); });
+                        break;
+                    }
                 case Sonuc.Basari when g.alir && Etkilesimli.Bul(g.esya) is SurukleEsya al:
                     GidipAl(al);
                     break;
@@ -555,7 +565,7 @@ namespace Yaramaz
                     if (evKamerasi != null) evKamerasi.SonucOdak(true); // çocuk kadrajda: tepkisi görülsün
                     cocuk.Saskin();
                     cocuk.ElindekiniAt();
-                    Tween.Delay(this, 0.9f, t => { t.cocuk.Kikir(); t.Basarildi?.Invoke(t.Yildiz()); });
+                    Tween.Delay(this, 0.9f, t => { t.cocuk.Sevin(); t.Basarildi?.Invoke(t.Yildiz()); });
                     break;
                 case Sonuc.Kaza:
                     KazaYap(g.kaza);
@@ -570,8 +580,9 @@ namespace Yaramaz
             aktif = false; durum = null; Kilitle();
             e.kilitli = true;
             if (evKamerasi != null) evKamerasi.SonucOdak(true);
-            cocuk.Saskin();
-            Tween.Delay(this, 0.6f, t =>
+            cocuk.Heyecanlan(); // sevdiği şey geldi
+            cocuk.ilgiHedef = e.transform;
+            Tween.Delay(this, 0.9f, t =>
             {
                 t.cocuk.ElindekiniAt();
                 t.cocuk.BalonGizle();
@@ -586,7 +597,7 @@ namespace Yaramaz
                     t.cocuk.Al(e, () =>
                     {
                         var k = Camera.main; if (k != null) t.cocuk.BakDon(k.transform.position);
-                        Tween.Delay(t, 0.35f, u => u.cocuk.Kikir());
+                        Tween.Delay(t, 0.35f, u => u.cocuk.Sevin()); // küçük eşyada sevinç, kucakta sarılıp kıkırdar
                         Tween.Delay(t, 1.6f, u => u.Basarildi?.Invoke(u.Yildiz()));
                     });
                 });
@@ -710,7 +721,7 @@ namespace Yaramaz
         void KazaSonu(Kaza k)
         {
             if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
-            cocuk.Kikir();
+            cocuk.Kutla(); // yaramazlık oldu: alkış, heyecan ya da kıkırdama
             Tween.Delay(this, 1.1f, t => t.KazaOldu?.Invoke(k));
         }
 

@@ -43,6 +43,26 @@ namespace Yaramaz
 
         public void Birak() { esya = null; agirlik = 0; cokme = 0; bakis = 0; ayakKayitli = false; tasima = 0; }
 
+        // ---- ilgi bakışı (2026-12-14, canlılık): baş, Cocuk'un seyrek döngüsünün seçtiği noktaya yumuşakça döner (yalnız baş; gövde
+        // ağırlığı 0: el ölçümünü bozmasın). Eşya alırken/kucakta 'bakis' (eşyaya) önceliklidir.
+        Vector3 ilgiHedefP, ilgiP; float ilgiHedefW, ilgiW; bool ilgiVar;
+
+        /// Bakılacak nokta ve ağırlık (0: bakmaz; ağırlık yumuşakça iner).
+        public void Ilgi(Vector3 p, float w)
+        {
+            if (w > 0.001f) { ilgiHedefP = p; if (!ilgiVar) { ilgiP = p; ilgiVar = true; } }
+            ilgiHedefW = w;
+        }
+
+        void IlgiBak()
+        {
+            float k = 1f - Mathf.Exp(-Time.deltaTime * 3.5f);
+            ilgiW = Mathf.Lerp(ilgiW, ilgiHedefW, k);
+            ilgiP = Vector3.Lerp(ilgiP, ilgiHedefP, k);
+            if (ilgiW > 0.01f) { an.SetLookAtWeight(ilgiW, 0f, 0.75f, 0f, 0.55f); an.SetLookAtPosition(ilgiP); }
+            else an.SetLookAtWeight(0f);
+        }
+
         /// Eşyanın kendi uzayındaki sınırları (çizilen tüm parçalar).
         public static Bounds YerelSinir(Transform e)
         {
@@ -103,6 +123,7 @@ namespace Yaramaz
                 // IK kapalı: kemikler saf animasyon pozunda → el eksenleri burada ölçülür (bir kez)
                 if (!elOlcul[0]) ElOlc(0, AvatarIKGoal.LeftHand, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, false);
                 if (!elOlcul[1]) ElOlc(1, AvatarIKGoal.RightHand, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, true);
+                IlgiBak();
                 return;
             }
             var sagY = Vector3.Cross(Vector3.up, yuz);
@@ -156,8 +177,8 @@ namespace Yaramaz
                 an.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f); an.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
             }
 
-            if (bakis > 0.001f && esya != null) { an.SetLookAtWeight(bakis, 0.15f, 0.8f, 0f, 0.6f); an.SetLookAtPosition(Merkez); }
-            else an.SetLookAtWeight(0f);
+            if (bakis > 0.001f && esya != null) { an.SetLookAtWeight(bakis, 0.15f, 0.8f, 0f, 0.6f); an.SetLookAtPosition(Merkez); ilgiW = 0f; }
+            else IlgiBak();
         }
 
         static Vector3 Yatay(Vector3 v) { v.y = 0; return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward; }

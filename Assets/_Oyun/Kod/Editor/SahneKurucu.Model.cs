@@ -12,8 +12,16 @@ namespace Yaramaz.Editor
     {
         const string CocukKlasor = Kok + "/Modeller/Cocuk";
         // eşya alma (Mixamo, 2026-12-13): AlIkiEl = Picking Up, AlTekEl = Picking Up Object, Kucak = Box Idle, Incele = Lifting
-        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele" };
-        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak";
+        // canlılık (Mixamo, 2026-12-14; kullanıcı: "çocuk kaskatı, Sims gibi canlı olsun"): Sinsi = Sneak Walk (plana sinsi sokulma),
+        // EtrafaBak / Dusun = boşta çeşitleri, Sevinc / Heyecan / Alkis = sevinç tepkileri, KafaSalla / Somurt / Agla = planı bozulunca,
+        // Egil = yerden alma çeşidi, Basamak = tabureye adım atıp çıkma
+        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele",
+            "Sinsi", "EtrafaBak", "Dusun", "Sevinc", "Heyecan", "Alkis", "KafaSalla", "Somurt", "Agla", "Egil", "Basamak" };
+        /// İçe aktarılan ama denetleyicide durumu olmayan hareketler: Tirman (merdivene tırmanma) yüksek bir tırmanış eklenince kullanılacak.
+        static readonly string[] CocukYedekHareketler = { "Tirman" };
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi";
+        /// Kök hareketi poza gömülmez (yer değiştiren klipler): uygulanmadığı için atılır, yeri kod (tween) sürer; beden kökte kalır.
+        static bool KokSerbest(string d) => d is "Basamak" or "Tirman";
 
         // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
         const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
@@ -389,6 +397,33 @@ namespace Yaramaz.Editor
             an.Rebind();
         }
 
+        /// Bir Mixamo hareketinin içe aktarma ayarı (Humanoid, kendi avatarı; malzeme, kamera, ışık yok; kök poza gömülü ya da serbest).
+        static bool CocukHareketAyari(string d)
+        {
+            string f = $"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx";
+            var imp = (ModelImporter)AssetImporter.GetAtPath(f);
+            if (imp == null) return false;
+            imp.animationType = ModelImporterAnimationType.Human;
+            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            imp.materialImportMode = ModelImporterMaterialImportMode.None;
+            imp.importAnimation = true;
+            imp.importCameras = false; imp.importLights = false; imp.importBlendShapes = false; imp.importVisibility = false; // yalnız hareket (performans 2026-12-14)
+            var kl = imp.defaultClipAnimations;
+            foreach (var c in kl)
+            {
+                c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
+                bool serbest = KokSerbest(d);
+                c.lockRootRotation = true; c.lockRootHeightY = !serbest; c.lockRootPositionXZ = !serbest;
+                c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+                // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
+                // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
+                c.heightOffset = d == "Kos" ? -0.06f : d == "Yuru" ? -0.03f : 0f;
+            }
+            imp.clipAnimations = kl;
+            imp.SaveAndReimport();
+            return true;
+        }
+
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
         static AnimatorController CocukDenetleyici()
         {
@@ -399,33 +434,18 @@ namespace Yaramaz.Editor
             AnimatorState bosta = null;
             var tekSefer = new System.Collections.Generic.List<AnimatorState>();
             int i = 0;
+            foreach (var d in CocukYedekHareketler) CocukHareketAyari(d);
             foreach (var d in CocukDurumlari)
             {
                 string f = $"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx";
-                var imp = (ModelImporter)AssetImporter.GetAtPath(f);
-                if (imp == null) continue;
-                imp.animationType = ModelImporterAnimationType.Human;
-                imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-                imp.materialImportMode = ModelImporterMaterialImportMode.None;
-                imp.importAnimation = true;
-                imp.importCameras = false; imp.importLights = false; // yalnız hareket (performans 2026-12-14)
-                var kl = imp.defaultClipAnimations;
-                foreach (var c in kl)
-                {
-                    c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
-                    c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true;
-                    c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
-                    // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
-                    // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
-                    c.heightOffset = d == "Kos" ? -0.06f : d == "Yuru" ? -0.03f : 0f;
-                }
-                imp.clipAnimations = kl;
-                imp.SaveAndReimport();
+                if (!CocukHareketAyari(d)) continue;
                 AnimationClip klip = null;
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
                 var st = sm.AddState(d, new Vector3(300, 60 * i++, 0));
                 st.motion = klip; st.iKOnFeet = true;
                 if (d == "Yuru") st.speed = 1.15f;
+                // Sneak Walk: kaynağın kalça boyuyla ~2,15 boy/sn; çocukta (humanScale 0,48) ~1,04 m/sn → yürüme hızına (1,1) eşit adım
+                if (d == "Sinsi") st.speed = 1.06f;
                 if (d == "Bosta") { bosta = st; sm.defaultState = st; }
                 if (!Dongu(d)) tekSefer.Add(st);
             }
