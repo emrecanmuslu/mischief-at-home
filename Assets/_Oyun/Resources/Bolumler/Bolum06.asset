@@ -85,14 +85,6 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6013572135025017501, guid: 3364c5e6d84491c4783149b3b894fe0b, type: 3}
-    kimlik: 
-    konum: {x: 1.473, y: 1.1, z: -0.3}
-    aci: 90
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2397898169688760593, guid: 96f4bdb87cf0ab741be2a938ad632569, type: 3}
     kimlik: 
     konum: {x: -0.14, y: 0.822, z: 1.16}
@@ -127,7 +119,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5553900117550203045, guid: a5eadae8da478a3409782cccb0251708, type: 3}
     kimlik: 
-    konum: {x: 0.45, y: 0.012, z: 0.55}
+    konum: {x: -0.35, y: 0.012, z: 0.6}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -215,6 +207,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: aynaKapali
@@ -230,6 +225,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: banyoRafi
@@ -245,6 +243,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: yuksek
@@ -260,6 +261,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: sepet
@@ -275,6 +279,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: kuvet
@@ -290,6 +297,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: klozet
@@ -305,6 +315,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: lavaboIci
@@ -320,6 +333,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: lavaboKapali
@@ -335,6 +351,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: yer
@@ -350,6 +369,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: alcak
@@ -365,6 +387,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: kopukYeri
@@ -380,6 +405,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: cocuk
@@ -395,6 +423,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: baloncuk
       yer: cocuk
@@ -410,6 +441,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.baloncuk
         turkce: "K\xF6p\xFCk yerine baloncuk: banyo baloncuk doldu, ayna tertemiz!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sise
       yer: cocuk
@@ -425,6 +459,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 2
       esya: baloncuk
       yer: ufuruldu
@@ -440,30 +477,18 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
-    - olay: 2
-      esya: isik
-      yer: kapali
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 1
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: cubuk
       yer: siseAgzi
       yazi:
-        anahtar: ipucu.cubuk
-        turkce: "Paspas\u0131n alt\u0131ndaki \xFCfleme \xE7ubu\u011Funu k\xFCvetteki
-          baloncuk \u015Fi\u015Fesine tak."
+        anahtar: ipucu.cubukYer
+        turkce: "Yerdeki \xFCfleme \xE7ubu\u011Funu k\xFCvetteki baloncuk \u015Fi\u015Fesine
+          tak."
     - esya: baloncuk
       yer: cocuk
       yazi:
@@ -479,6 +504,8 @@ MonoBehaviour:
     - kopuk
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -522,6 +549,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.baloncuk
         turkce: "K\xF6p\xFCk yerine baloncuk: banyo baloncuk doldu, ayna tertemiz!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 2
       esya: baloncuk
       yer: ufuruldu
@@ -537,6 +567,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: aynaIci
@@ -552,6 +585,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.sabun
         turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: aynaKapali
@@ -567,6 +603,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.sabun
         turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: banyoRafi
@@ -582,6 +621,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.sabun
         turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: yuksek
@@ -597,6 +639,9 @@ MonoBehaviour:
         anahtar: bitis.kopuk.sabun
         turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sise
       yer: cocuk
@@ -612,6 +657,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: yer
@@ -627,6 +675,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: alcak
@@ -642,6 +693,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: kuvet
@@ -657,6 +711,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: klozet
@@ -672,6 +729,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: sepet
@@ -687,6 +747,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: lavaboIci
@@ -702,6 +765,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: kopukYeri
@@ -717,6 +783,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: sabun
       yer: cocuk
@@ -732,6 +801,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: sepet
@@ -747,6 +819,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: kuvet
@@ -762,6 +837,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: klozet
@@ -777,6 +855,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: lavaboIci
@@ -792,6 +873,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: lavaboKapali
@@ -807,6 +891,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: yer
@@ -822,6 +909,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: alcak
@@ -837,6 +927,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: kopukYeri
@@ -852,6 +945,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kopuk
       yer: cocuk
@@ -867,30 +963,18 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
-    - olay: 2
-      esya: isik
-      yer: kapali
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 1
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: cubuk
       yer: siseAgzi
       yazi:
-        anahtar: ipucu.cubuk
-        turkce: "Paspas\u0131n alt\u0131ndaki \xFCfleme \xE7ubu\u011Funu k\xFCvetteki
-          baloncuk \u015Fi\u015Fesine tak."
+        anahtar: ipucu.cubukYer
+        turkce: "Yerdeki \xFCfleme \xE7ubu\u011Funu k\xFCvetteki baloncuk \u015Fi\u015Fesine
+          tak."
     - esya: baloncuk
       yer: cocuk
       yazi:
@@ -906,6 +990,8 @@ MonoBehaviour:
     - kopuk
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -946,6 +1032,8 @@ MonoBehaviour:
     istek: []
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -1109,3 +1197,5 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

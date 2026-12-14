@@ -17,9 +17,13 @@ namespace Yaramaz
         public bool pilli;
         [Tooltip("Çalışınca açılan televizyon (kimlik)")]
         public string televizyon = "tv";
-        SurukleEsya esya;
+        SurukleEsya esya; Kutu3B pilKapagi; Color kapakRenk; Tween kapakTw;
 
-        void Awake() { esya = GetComponent<SurukleEsya>(); }
+        void Awake()
+        {
+            esya = GetComponent<SurukleEsya>();
+            var k = transform.Find("PilKapagi"); if (k != null && k.TryGetComponent(out pilKapagi)) kapakRenk = pilKapagi.renk;
+        }
         void OnEnable() => Olaylar.Oldu += OlayGeldi;
         void OnDisable() => Olaylar.Oldu -= OlayGeldi;
 
@@ -50,12 +54,25 @@ namespace Yaramaz
             if (pilYuva != null) pilYuva.gameObject.SetActive(false);
         }
 
+        /// Pilsiz dokunuş (2026-12-15, Seviye 4): boş pil yuvası üç kez sarı yanıp söner, "boş" bir ret sesi (kumandadan, 3B).
+        void PilYokGoster()
+        {
+            Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.6f, 0.8f, 8f);
+            if (pilKapagi == null) return;
+            kapakTw.Stop();
+            var sari = new Color(1f, 0.82f, 0.25f);
+            kapakTw = Tween.Custom(this, 0f, 1f, 0.28f, (a, x) => a.pilKapagi.RenkCanli(Color.Lerp(a.kapakRenk, sari, x)), Ease.InOutSine, 6, CycleMode.Yoyo)
+                .OnComplete(this, a => a.pilKapagi.RenkAyarla(a.kapakRenk));
+            Parcacik.Sac(pilKapagi.transform.position + Vector3.up * 0.03f, sari, 3, 0.1f);
+        }
+
         public void Dokun()
         {
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, pilli ? 1.2f : 0.8f, 8f);
             if (!pilli)
             {
                 Tween.ShakeLocalRotation(transform, new Vector3(0, 12f, 0), 0.3f, 12);
+                PilYokGoster();
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "pilsiz");
                 return;
             }

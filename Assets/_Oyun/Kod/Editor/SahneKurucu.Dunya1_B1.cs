@@ -123,8 +123,7 @@ namespace Yaramaz.Editor
                 Minder("KanepeMinderiSag", "yastik2", kanepe, -90f),
                 new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(-0.45f, 0, 2.27f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.45f, 1.62f, 2.45f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-1.55f, 0, 2.12f) },
-                new Yerlesim { prefab = Prefab("Esya/Sv8Isaret"), kimlik = "ayakliLamba", konum = new Vector3(-1.55f, 0, 2.12f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-1.55f, 0, 2.12f) }, // süs (2026-12-15: ikinci hedef değil)
                 // kilerin ağzında oyuncak kova (gizli: şapka)
                 new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(0.3f, 0, 1.5f), aci = 30 },
                 // çözümü değiştirmeyen fizik eşyası: çocuk yolda tekmeler; verilirse reddeder
@@ -152,22 +151,16 @@ namespace Yaramaz.Editor
                     gecisler = new[]
                     {
                         TvAc(),
-                        // mantıklı ama eksik: lamba yukarıda/kapalı dolapta güvende, ama çocuk başka lambaya döner
-                        Lamba("raf", Sonuc.SonrakiDurum, "ayakli"), Lamba("yuksek", Sonuc.SonrakiDurum, "ayakli"), Lamba("dolapKapali", Sonuc.SonrakiDurum, "ayakli"),
+                        // lamba yukarıda/kapalı dolapta güvende: başarı (2026-12-15: ayaklı lamba çıkmazı kalktı; çizgi film yine en keyifli yol)
+                        Lamba("raf", Sonuc.Basari).BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
+                        Lamba("yuksek", Sonuc.Basari).BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
+                        Lamba("dolapKapali", Sonuc.Basari).BitisIle("sv02.bitis.dolap", "Lamba dolapta: şapka planı suya düştü!"),
                         // yanlış: çocuğun yetiştiği yer
                         Lamba("yer", Sonuc.Kaza, kaza: "alcak"), Lamba("alcak", Sonuc.Kaza, kaza: "alcak"), Lamba("dolap", Sonuc.Kaza, kaza: "alcak"),
                         Lamba("komodin", Sonuc.Kaza, kaza: "alcak"), Lamba("dolapIci", Sonuc.Kaza, kaza: "alcak"),
                         Lamba("kanepe", Sonuc.Kaza, kaza: "kanepe"), Lamba("cocuk", Sonuc.Kaza, kaza: "alcak", hemen: true),
                         Kova(),
                     },
-                    istek = new[] { "sapka" }, ipucuAdimlari = Adimlar(),
-                },
-                new Durum
-                {
-                    planYazisi = new Metin("sv02.plan.ayakli", "Masa lambası yukarıda: şimdi ayaklı lambaya gidiyor!"),
-                    kimlik = "ayakli", niyetSimge = ampul, niyetRenk = lambaRenk, hedef = "ayakliLamba", yaklasma = 0.5f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ayakli",
-                    gecisler = new[] { TvAc(), Kova() },
                     istek = new[] { "sapka" }, ipucuAdimlari = Adimlar(),
                 },
                 new Durum
@@ -184,7 +177,6 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "lamba", yazi = new Metin("sv02.kaza.lamba", "Abajuru kafasına geçirdi: \"Şapkam!\" Lamba yere, çat!"), kirilan = "lamba", yaklasma = 0.4f, basina = true },
                 new Kaza { kimlik = "alcak", yazi = new Metin("sv02.kaza.alcak", "Lamba eline yetti: abajur şapka oldu, gövdesi yere uçtu!"), kirilan = "lamba", yaklasma = 0.4f, basina = true },
                 new Kaza { kimlik = "kanepe", yazi = new Metin("sv02.kaza.kanepe", "Lambalı kanepe trambolini: hop hop, lamba uçtu!"), kirilan = "lamba", nereye = "kanepe", yaklasma = 0.62f },
-                new Kaza { kimlik = "ayakli", yazi = new Metin("sv02.kaza.ayakli", "Ayaklı lambanın abajurunu kafasına taktı: lamba sallandı, devrildi, güm!"), nereye = "ayakliLamba", yaklasma = 0.45f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("sv02.kaza.kirildi", "Çat! Masa lambası paramparça."), kirilan = "lamba" },
             };
         }

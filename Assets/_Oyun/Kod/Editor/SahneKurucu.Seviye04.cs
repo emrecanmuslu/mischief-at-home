@@ -454,10 +454,10 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/KrdAyakkabilik"), konum = new Vector3(1.0f, 0, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdAyakkabiKutusu"), konum = new Vector3(1.0f, 0.55f, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdTopuklu"), konum = new Vector3(1.0f, 0.565f, -1.75f), aci = 0, kilitli = true },
-                // portmanto: askıda çocuğun sırt çantası, içinde boya kalemleri (dokununca kapak açılır)
+                // portmanto: askıda çocuğun sırt çantası; boya kalemleri altında yerde, açıkta (2026-12-15: Seviye 5'te gizli eşya yok)
                 new Yerlesim { prefab = Prefab("Mobilya/KrdPortmanto"), konum = new Vector3(1.2f, 0, -0.6f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdSirtCantasi"), konum = new Vector3(1.10f, 1.05f, -0.75f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(1.10f, 1.072f, -0.75f), aci = 90, kilitli = true },
+                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(0.78f, 0.0f, -0.35f), aci = 60 },
                 // konsol: üstünde el çantası (tuzak), açıkta resim defteri (çözüm), ev anahtarı
                 new Yerlesim { prefab = Prefab("Mobilya/KrdKonsol"), konum = new Vector3(0.94f, 0, 1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdElCantasi"), konum = new Vector3(0.93f, 0.8f, 1.42f), aci = 100 },
@@ -511,11 +511,11 @@ namespace Yaramaz.Editor
                     // kâğıt asılı: rujla kâğıda çizer → başarı ama ruj harcandı (Temiz ev gider); bu arada kalem verilirse takas, bedelsiz
                     planYazisi = new Metin("ruj.plan.kagit", "Kâğıt asılı: rujla resim yapacak!"),
                     kimlik = "kagit", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.9f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Basari, bedel = true, varincaTetik = "karalama",
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Basari, bedel = true, bedelEsya = "ruj", bedelSimge = ruj, varincaTetik = "karalama",
                     bitis = new Metin("ruj.bitis.kagit", "Ruj kâğıtta bitti: duvar tertemiz, ama annenin ruju artık yok!"),
                     gecisler = new[] { KalemTakas("resim"), elCantasi },
                     istek = istek,
-                    ipucuAdimlari = new[] { new IpucuAdim("boyaKalemi", "cocuk", new Metin("ruj.ipucu.kalem", "Sırt çantasındaki boya kalemlerini çocuğa ver: ruj da kurtulsun.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("boyaKalemi", "cocuk", new Metin("ruj.ipucu.kalemYer", "Yerdeki boya kalemlerini çocuğa ver: ruj da kurtulsun.")) },
                 },
                 new Durum
                 {
@@ -529,11 +529,11 @@ namespace Yaramaz.Editor
                     // defter elinde: yere açar, rujla çizer (bedelli); kalem verilirse takas
                     planYazisi = new Metin("ruj.plan.kagitYer", "Defteri yere açtı: rujla resim yapacak!"),
                     kimlik = "kagitYer", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "defter", yaklasma = 0.35f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Basari, bedel = true,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Basari, bedel = true, bedelEsya = "ruj", bedelSimge = ruj,
                     bitis = new Metin("ruj.bitis.kagit", "Ruj kâğıtta bitti: duvar tertemiz, ama annenin ruju artık yok!"),
                     gecisler = new[] { KalemBasari(), elCantasi },
                     istek = istek,
-                    ipucuAdimlari = new[] { new IpucuAdim("boyaKalemi", "cocuk", new Metin("ruj.ipucu.kalem", "Sırt çantasındaki boya kalemlerini çocuğa ver: ruj da kurtulsun.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("boyaKalemi", "cocuk", new Metin("ruj.ipucu.kalemYer", "Yerdeki boya kalemlerini çocuğa ver: ruj da kurtulsun.")) },
                 },
             };
             b.kazalar = new[]

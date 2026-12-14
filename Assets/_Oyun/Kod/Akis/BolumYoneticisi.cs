@@ -47,6 +47,14 @@ namespace Yaramaz
         public int HasarSayisi { get; private set; }
         /// Yarı doğru çözümün bedeli (şalteri indirip evi karartmak): Temiz ev yıldızı gider.
         public bool Bedel { get; private set; }
+        /// Bedelin harcanan eşyası (kimlik; karartmada boş) ve simgesi: bitiş panosunda "X harcandı" satırı ve sönük yıldızda rozet (2026-12-15).
+        public string BedelEsya { get; private set; }
+        public bool Karanlik { get; private set; }
+        public Sprite BedelSimge { get; private set; }
+        /// Sürükleme öğreticisi (Seviye 1, 2026-12-15): oyuncu ilk kez bir eşyayı tutana dek çocuk ağır çekim mesafesinde bekler, sayaç başlamaz.
+        public bool OgretimBekliyor { get; private set; }
+        public event Action OgretimBitti;
+        bool ogretimDurdu, bekleyenBekler;
         /// Yanlış yere konan eşyanın kazası: hemen olmaz, çocuk varınca / sayaç bitince olur (2026-12-13).
         string bekleyenKaza, bekleyenEsya;
 
@@ -168,7 +176,8 @@ namespace Yaramaz
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
-            HasarSayisi = 0; Bedel = false; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
+            HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
+            OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
         }
 
@@ -498,7 +507,7 @@ namespace Yaramaz
             if (d.varinca == Varis.Basari)
             {
                 Tepki(d.varincaTetik)?.CocukVardi();
-                var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
+                var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bedelEsya = d.bedelEsya, bedelSimge = d.bedelSimge, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
                 float bekle = string.IsNullOrEmpty(d.varincaTetik) ? 0.5f : 1.6f;
                 // görünür eylem (2026-12-14): dans eder, kediyi sever... sonra başarı
                 if (!string.IsNullOrEmpty(d.varisHareketi))
@@ -535,7 +544,18 @@ namespace Yaramaz
             if (!agirAktif)
             {
                 var f = cocuk.transform.position - izNokta; f.y = 0;
-                if (f.magnitude <= izlenen.agirCekimMesafe) AgirBasla();
+                if (f.magnitude > izlenen.agirCekimMesafe) return;
+                // öğretim (Seviye 1): oyuncu ilk sürüklemesini yapana dek çocuk burada durur, hedefine bakıp bekler (sayaç yok)
+                if (OgretimBekliyor)
+                {
+                    if (!ogretimDurdu)
+                    {
+                        ogretimDurdu = true; cocuk.Dur();
+                        var oh = Etkilesimli.Bul(izlenen.hedef); if (oh != null) cocuk.BakDon(oh.transform.position);
+                    }
+                    return;
+                }
+                AgirBasla();
                 return;
             }
             // ağır çekim sayacı (oyun zamanıyla: duraklatınca durur); son 5 sn balonda geri sayım
@@ -560,7 +580,7 @@ namespace Yaramaz
         void AgirBasla()
         {
             // yanlış yere konan eşyanın kazası bekliyorsa donma olmaz: çocuk eşyaya ulaştı, kaza olur
-            if (!string.IsNullOrEmpty(bekleyenKaza)) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
+            if (!string.IsNullOrEmpty(bekleyenKaza) && !bekleyenBekler) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
             agirAktif = true;
             // ağır çekim (kullanıcı kararı 2026-12-13): çocuk ~0,8 sn'de yavaşlar, kalan yolu 'agirCekim' saniyede alır; yetişirse kaza
             kalanSaniye = izlenen.agirCekim; sonSayi = -1;
@@ -624,6 +644,7 @@ namespace Yaramaz
         {
             if (!aktif) return;
             Hatirla(o);
+            if (OgretimBekliyor && o.tur == OlayTuru.Alindi) OgretimBit();
             IpucuAdimiBittiMi();
             if (durum != null)
             {
@@ -634,8 +655,9 @@ namespace Yaramaz
                     if (g.sonuc == Sonuc.Kaza && (g.olay == OlayTuru.Konuldu || g.olay == OlayTuru.Dokunuldu))
                     {
                         // yanlış yer / yanlış dokunuş: kaza hemen değil; oyuncu düzeltebilir, düzeltmezse çocuk varınca / sayaç bitince olur
-                        if (g.hemen || agirAktif) { HemenKaza(g.kaza); return; } // donmadaysa ya da 'hemen' ise sonuç hemen oynar
-                        bekleyenKaza = g.kaza; bekleyenEsya = o.esya;
+                        // öğretim seviyelerinde (g.bekler, 2026-12-15) ağır çekimde de beklenir: balon sallanır, eşya geri alınabilir
+                        if (g.hemen || (agirAktif && !g.bekler)) { HemenKaza(g.kaza); return; } // donmadaysa ya da 'hemen' ise sonuç hemen oynar
+                        bekleyenKaza = g.kaza; bekleyenEsya = o.esya; bekleyenBekler = g.bekler;
                         cocuk.BalonSalla();
                         if (o.tur == OlayTuru.Konuldu) HedefYerDegisti(o);
                         return;
@@ -687,8 +709,9 @@ namespace Yaramaz
         {
             if (g.gizli) gizli = true;
             if (g.bitis != null && !string.IsNullOrEmpty(g.bitis.turkce)) BasariYazisi = g.bitis; // zincirde önceki adımın yolu da taşınır
-            if (g.karartir) { Bedel = true; Karart(); }
+            if (g.karartir) { Bedel = Karanlik = true; Karart(); }
             if (g.bedel) Bedel = true;
+            if (g.karartir || g.bedel) { if (!string.IsNullOrEmpty(g.bedelEsya)) BedelEsya = g.bedelEsya; if (g.bedelSimge != null) BedelSimge = g.bedelSimge; }
             IpucuKapat();
             AgirBitir();
             switch (g.sonuc)
@@ -767,6 +790,32 @@ namespace Yaramaz
                     });
                 });
             });
+        }
+
+        /// Öğretim bu girişte gösterilmez (seviye önceden bitirilmiş): çocuk beklemez.
+        public void OgretimAtla() { if (OgretimBekliyor) OgretimBit(); }
+
+        /// Öğretim bitti (oyuncu ilk kez bir eşyayı tuttu): el animasyonu kapanır; çocuk bekliyorsa yoluna döner, ağır çekim başlar.
+        void OgretimBit()
+        {
+            OgretimBekliyor = false;
+            OgretimBitti?.Invoke();
+            if (!ogretimDurdu) return;
+            ogretimDurdu = false;
+            var d = durum; var h = d != null ? Etkilesimli.Bul(d.hedef) : null;
+            if (h != null) Yola(d, h);
+        }
+
+        /// Şu anki adımın yazılı ipucu (ipucu kullanılmış sayılmaz; takılınca kendiliğinden gösterilir, 2026-12-15). Yoksa null.
+        public string IpucuMetni()
+        {
+            if (!aktif || durum == null) return null;
+            var adimlar = Adimlar(durum);
+            if (adimlar.Length == 0) return null;
+            int n = adimlar.Length - 1;
+            for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
+            var yz = adimlar[n].yazi;
+            return yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
         }
 
         /// Başarı: seviyede kutlama (sistem 17, Seviye 40 finali) varsa önce o oynar, sonra bitiş panosu. Yalnız başarı anında arar.

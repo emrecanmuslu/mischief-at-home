@@ -234,6 +234,16 @@ namespace Yaramaz.Editor
 
             var isaret = Simge(icerik, "Isaret", "asagi", 96, Vector2.zero, ay.kiremit).rectTransform;
             isaret.anchorMin = isaret.anchorMax = UstOrta;
+            // sıradaki kilitli seviyenin önizlemesi (2026-12-15): krem keçe balon, içinde seviyenin simgesi, altında kilit rozeti
+            var oniz = Kece(icerik, "Onizleme", ay.krem, new Vector2(128, 128), UstOrta, Vector2.zero, 64);
+            DikisRengi(oniz, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var onizSimge = Simge(oniz, "Simge", "vazo", 82, new Vector2(0, 4), ay.yaziKahve);
+            var onizKilit = Kece(oniz, "Kilit", ay.kahve, new Vector2(54, 54), Orta, new Vector2(44, -44), 27);
+            var okk = onizKilit.GetComponent<Kece>(); okk.dikis = false; okk.golgeKayma = 3; okk.Kur();
+            Simge(onizKilit, "Simge", "kilit", 30, Vector2.zero, beyaz);
+            foreach (var gg in oniz.GetComponentsInChildren<Graphic>()) gg.raycastTarget = false;
+            oniz.gameObject.SetActive(false);
+            h.onizleme = oniz; h.onizlemeSimge = onizSimge;
 
             // ---- üst çubuk
             var geri = YuvarlakDugme(kok, "GeriDugmesi", ay.mor, "ev", 120, UstSol, new Vector2(36 + 60, -90));

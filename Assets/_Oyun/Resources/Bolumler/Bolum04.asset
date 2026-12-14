@@ -70,10 +70,10 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1523461440947228317, guid: 6a0ebf12e33844744bacb7850c7f79d0, type: 3}
     kimlik: 
-    konum: {x: 1.1, y: 1.072, z: -0.75}
-    aci: 90
+    konum: {x: 0.78, y: 0, z: -0.35}
+    aci: 60
     renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 1
+    kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1408955566391308873, guid: f915d426631c3fb468fc229adf9272d6, type: 3}
@@ -190,6 +190,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: defter
       yer: cocuk
@@ -205,6 +208,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: boyaKalemi
       yer: cocuk
@@ -220,6 +226,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: elCantasi
       yer: cocuk
@@ -235,6 +244,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -253,6 +265,8 @@ MonoBehaviour:
     - cizim
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -296,6 +310,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: defter
       yer: cocuk
@@ -312,6 +329,9 @@ MonoBehaviour:
         turkce: "K\xE2\u011F\u0131t ve boya kalemi: koridorda bir ressam do\u011Fdu,
           ruj da duvar da kurtuldu!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: elCantasi
       yer: cocuk
@@ -327,6 +347,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -345,6 +368,8 @@ MonoBehaviour:
     - cizim
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -388,6 +413,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: elCantasi
       yer: cocuk
@@ -403,15 +431,17 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: boyaKalemi
       yer: cocuk
       yazi:
-        anahtar: ruj.ipucu.kalem
-        turkce: "S\u0131rt \xE7antas\u0131ndaki boya kalemlerini \xE7ocu\u011Fa ver:
-          ruj da kurtulsun."
+        anahtar: ruj.ipucu.kalemYer
+        turkce: "Yerdeki boya kalemlerini \xE7ocu\u011Fa ver: ruj da kurtulsun."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -422,6 +452,8 @@ MonoBehaviour:
     - cizim
     varincaAl: 
     bedel: 1
+    bedelEsya: ruj
+    bedelSimge: {fileID: 21300000, guid: ce32b18e79cfa094c8c9708219e23b1a, type: 3}
     bitis:
       anahtar: ruj.bitis.kagit
       turkce: "Ruj k\xE2\u011F\u0131tta bitti: duvar tertemiz, ama annenin ruju art\u0131k
@@ -463,6 +495,8 @@ MonoBehaviour:
     istek: []
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: ruj.bitis.resim
       turkce: "K\xE2\u011F\u0131t ve boya kalemi: koridorda bir ressam do\u011Fdu,
@@ -508,6 +542,9 @@ MonoBehaviour:
         turkce: "K\xE2\u011F\u0131t ve boya kalemi: koridorda bir ressam do\u011Fdu,
           ruj da duvar da kurtuldu!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: elCantasi
       yer: cocuk
@@ -523,15 +560,17 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: boyaKalemi
       yer: cocuk
       yazi:
-        anahtar: ruj.ipucu.kalem
-        turkce: "S\u0131rt \xE7antas\u0131ndaki boya kalemlerini \xE7ocu\u011Fa ver:
-          ruj da kurtulsun."
+        anahtar: ruj.ipucu.kalemYer
+        turkce: "Yerdeki boya kalemlerini \xE7ocu\u011Fa ver: ruj da kurtulsun."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -542,6 +581,8 @@ MonoBehaviour:
     - cizim
     varincaAl: 
     bedel: 1
+    bedelEsya: ruj
+    bedelSimge: {fileID: 21300000, guid: ce32b18e79cfa094c8c9708219e23b1a, type: 3}
     bitis:
       anahtar: ruj.bitis.kagit
       turkce: "Ruj k\xE2\u011F\u0131tta bitti: duvar tertemiz, ama annenin ruju art\u0131k
@@ -601,3 +642,5 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

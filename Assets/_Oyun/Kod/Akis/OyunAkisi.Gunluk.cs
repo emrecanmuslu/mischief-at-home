@@ -19,14 +19,23 @@ namespace Yaramaz
     /// Bağlılık ve gelir (2026-12-14, kullanıcı kararları):
     /// • Günlük hediye: 7 günlük takvim, her gün bir kutu (ipucu). Gün kaçarsa takvim SIFIRLANMAZ (yumuşak yol); kaçırılan
     ///   gün(ler) bugünkü kutudan sonra reklam izlenerek alınır (en çok 2). Bugünkü kutu reklamla iki katı alınabilir.
-    /// • Yıldız sandığı: her 15 yıldızda bir sandık, açınca +2 ipucu.
+    /// • Yıldız sandığı: ilki 6 yıldızda, sonra her 15 yıldızda bir sandık, açınca +2 ipucu. Bitiş panosunda ilerleme çubuğu;
+    ///   sandık dolunca orada açılır (ilk oturum, 2026-12-15).
+    /// • Takvim akış içinde de (2026-12-15): günde bir, bir seviye bitince sonraki seviyeden önce açılır (hediye bekliyorsa);
+    ///   Seviye 10'un ilk bitişinde "yarın" kancası (yarınki kutu öne çıkar).
     /// • İpucu dükkânı: ipucu bitince açılır: reklamla +1, ya da 5/15/40 ipucu paketi.
-    /// • Başlangıç paketi: Reklamsız + 10 ipucu; 3. seviyeden sonra 72 saat görünür, menüde geri sayım rozeti.
+    /// • Başlangıç paketi: Reklamsız + 10 ipucu; en az 8 seviye bitmiş ve kurulum gününden sonraki bir günde (2. oyun günü);
+    ///   72 saatlik süre ilk gösterildiği an başlar, menüde geri sayım rozeti.
     /// • Puan isteği: hemen değil: en az 8 seviye açılmış, en az 2 farklı günde oynanmış, 3 yıldızlı bitişten sonra
     ///   menüye/haritaya dönünce bir kez sorulur. "Sevdim" → mağazanın kendi puan penceresi.
     /// </summary>
     public partial class OyunAkisi
     {
+        [Header("Bitiş panosu: sandık çubuğu (2026-12-15)")]
+        public RectTransform sandikSerit;
+        public Image sandikSeritDolgu;
+        public TMP_Text sandikSeritYazi;
+
         [Header("Günlük hediye / sandık / dükkân (2026-12-14)")]
         public KeceDugme gunlukDugmesi;
         public RectTransform gunlukNokta;
@@ -62,11 +71,13 @@ namespace Yaramaz
         public Sprite sandikSprite, ampulSprite, takvimSprite;
 
         static readonly int[] TakvimOdul = { 1, 1, 2, 1, 2, 2, 5 };
-        const int SandikEsigi = 15, SandikOdul = 2, TeklifSaat = 72, PuanSeviye = 8, EnCokTelafi = 2;
+        const int SandikAdim = 15, SandikOdul = 2, TeklifSaat = 72, TeklifSeviye = 8, PuanSeviye = 8, EnCokTelafi = 2;
+        /// Sandık eşikleri (toplam yıldız): ilki 6 (ilk oturumda görülsün), sonra her 15'te bir (21, 36, 51...).
+        static readonly int[] SandikEsikleri = { 6, 21 };
         const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunGoster = "gunluk.gosterildi",
             KSandik = "sandik.acilan", KSandikRekor = "sandik.yildizRekor", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
             KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun",
-            KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn";
+            KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn", KKanca = "gunluk.kancaSv10";
         static readonly Magaza.Urun[] DukkanUrun = { Magaza.Urun.Ipucu5, Magaza.Urun.Ipucu15, Magaza.Urun.Ipucu40 };
 
         static int Bugun => (int)(DateTime.Now.Date.Ticks / TimeSpan.TicksPerDay);
@@ -102,6 +113,7 @@ namespace Yaramaz
 
         void GunlukBaslat()
         {
+            _ = Reklam.KurulumGunu; // kurulum günü (ilk açılışta yazılır; gün sayacından önce: eski oyuncu eski sayılsın)
             // oynanan farklı gün sayısı (puan isteği için)
             if (Bugun > PlayerPrefs.GetInt(KOyunSon, 0) && !SaatGeri)
             {
@@ -109,7 +121,7 @@ namespace Yaramaz
             }
             if (gunlukDugmesi != null) gunlukDugmesi.tiklandi.AddListener(TakvimAc);
             if (sandikDugmesi != null) sandikDugmesi.tiklandi.AddListener(SandikAc);
-            if (takvimKapat != null) takvimKapat.tiklandi.AddListener(() => PanoKapat(takvimPano));
+            if (takvimKapat != null) takvimKapat.tiklandi.AddListener(TakvimKapat);
             if (takvimAlDugmesi != null) takvimAlDugmesi.tiklandi.AddListener(TakvimAl);
             if (takvimIkiKatDugmesi != null) takvimIkiKatDugmesi.tiklandi.AddListener(TakvimIkiKat);
             if (dukkanKapat != null) dukkanKapat.tiklandi.AddListener(DukkanKapat);
@@ -135,7 +147,7 @@ namespace Yaramaz
         {
             if (kutuAcilisi != null && kutuAcilisi.Acik) { kutuAcilisi.Kapat(); return true; }
             if (dukkanPano.Acik) { DukkanKapat(); return true; }
-            if (takvimPano.Acik) { PanoKapat(takvimPano); return true; }
+            if (takvimPano.Acik) { TakvimKapat(); return true; }
             if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
             if (puanPano.Acik) { PuanCevap(false); return true; }
             if (siralamaPano != null && siralamaPano.Acik) { PanoKapat(siralamaPano); return true; }
@@ -159,7 +171,8 @@ namespace Yaramaz
             if (sandikRozet != null)
             {
                 bool hazir = SandikHazir;
-                sandikRozetYazi.text = hazir ? "!" : $"{Mathf.Clamp(SandikRekor - SandikAcilan * SandikEsigi, 0, SandikEsigi)}/{SandikEsigi}"; // rekordan: sıfırlama/yeni bölümler ilerlemeyi geri almaz
+                SandikIlerleme(SandikRekor, out int ic, out int boy);
+                sandikRozetYazi.text = hazir ? "!" : $"{ic}/{boy}"; // rekordan: sıfırlama/yeni bölümler ilerlemeyi geri almaz
                 sandikDugmesi.nabiz = hazir;
             }
             TeklifSaati();
@@ -170,8 +183,9 @@ namespace Yaramaz
         {
             if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
             if (puanBekliyor) { PuanSor(); return; }
-            if (TeklifEtkin && PlayerPrefs.GetInt(KTeklifGoster, 0) == 0) { PlayerPrefs.SetInt(KTeklifGoster, 1); PlayerPrefs.Save(); TeklifAc(); return; }
-            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); }
+            // dönüş günlerinde önce takvim, teklif sonraki menü açılışında (2026-12-15)
+            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); return; }
+            if (TeklifEtkin && PlayerPrefs.GetInt(KTeklifGoster, 0) == 0) { PlayerPrefs.SetInt(KTeklifGoster, 1); PlayerPrefs.Save(); TeklifAc(); }
         }
 
         // ================= takvim =================
@@ -194,6 +208,32 @@ namespace Yaramaz
             Tween.Delay(this, 0.6f, t => { if (t.takvimPano.Acik) t.TakvimCiz(); }, useUnscaledTime: true); // sıralı belirişten sonra bugünkü kutu nabız atmaya başlar
         }
 
+        /// Takvim kapanınca akış sürer (seviye arası takvimde sonraki seviye).
+        Action takvimSonra;
+        void TakvimKapat()
+        {
+            PanoKapat(takvimPano);
+            var s = takvimSonra; takvimSonra = null;
+            if (s != null) Tween.Delay(this, 0.3f, _ => s(), useUnscaledTime: true);
+        }
+
+        /// Seviye arası (bitişten sonra, sonraki seviyeden önce): bugünkü hediye bekliyorsa (günde bir) ya da Seviye 10 ilk kez
+        /// bittiyse ("yarın" kancası) takvim açılır, kapanınca 'sonra'. Açılmadıysa false.
+        bool AkisTakvimi(Action sonra)
+        {
+            if (takvimPano?.ekran == null || acik < 1 || PanoAcikMi) return false;
+            bool bekliyor = TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun;
+            bool kanca = bolumNo == 9 && PlayerPrefs.GetInt(KKanca, 0) == 0 && !SaatGeri;
+            if (!bekliyor && !kanca) return false;
+            if (bekliyor) PlayerPrefs.SetInt(KGunGoster, Bugun);
+            if (kanca) PlayerPrefs.SetInt(KKanca, 1);
+            PlayerPrefs.Save();
+            takvimSonra = sonra;
+            TakvimAc();
+            KilidiAc(0.45f); // geçiş düğmesinin kilidi: takvim düğmeleri dokunulabilsin
+            return true;
+        }
+
         void TakvimCiz()
         {
             int sira = GunSira; bool bugun = TakvimAlinabilir;
@@ -213,6 +253,13 @@ namespace Yaramaz
                 Tween.StopAll(k); k.localScale = Vector3.one; k.localEulerAngles = Vector3.zero;
                 if (bugunku) Tween.Scale(k, Vector3.one * 1.07f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
                 TakvimCanli(i, k, bugunku, kacan, alindi);
+            }
+            // yarın kancası (2026-12-15): bugünkü alındıysa yarınki kutu "Yarın" yazar, hafifçe nabız atar
+            bool yarinVar = !bugun && telafi == 0 && sira < 7 && !SaatGeri;
+            if (yarinVar)
+            {
+                takvimKutuAd[sira].text = Dil.T("takvim.yarinKutu", "Yarın");
+                Tween.Scale(takvimKutu[sira], Vector3.one * 1.04f, 0.8f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
             }
             bool reklam = Reklam.OdulluHazir;
             if (bugun)
@@ -238,7 +285,8 @@ namespace Yaramaz
             IkiKatSoluk(!reklam);
             // tek düğme kaldıysa (kaçırılan gün) yukarı, AL'ın yerine geçer: altta boşluk kalmasın
             ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, takvimAlDugmesi.gameObject.activeSelf ? -440f : -300f);
-            takvimBilgi.text = !bugun && telafi == 0
+            takvimBilgi.text = yarinVar ? Dil.F("takvim.yarinOdul", "Yarın +{0} ipucu seni bekliyor!", TakvimOdul[sira])
+                : !bugun && telafi == 0
                 ? Dil.T("takvim.yarin", "Yarın yeni hediyen seni bekliyor!")
                 : Dil.T("takvim.bilgi", "Bir gün kaçırsan da takvim sıfırlanmaz.");
         }
@@ -321,6 +369,16 @@ namespace Yaramaz
 
         // ================= yıldız sandığı =================
         static int SandikAcilan => PlayerPrefs.GetInt(KSandik, 0);
+        /// n. sandığın (0'dan) eşiği; n < 0 → 0.
+        static int SandikEsik(int n) => n < 0 ? 0 : n < SandikEsikleri.Length ? SandikEsikleri[n]
+            : SandikEsikleri[SandikEsikleri.Length - 1] + (n - SandikEsikleri.Length + 1) * SandikAdim;
+        /// Sıradaki sandığın dilimi içindeki ilerleme (0..boy); eski kayıtta (15'lik eşikler) de hiç eksi ya da boydan büyük olmaz.
+        static void SandikIlerleme(int rekor, out int ic, out int boy)
+        {
+            int n = SandikAcilan, once = SandikEsik(n - 1);
+            boy = Mathf.Max(1, SandikEsik(n) - once);
+            ic = Mathf.Clamp(rekor - once, 0, boy);
+        }
         /// Sandık ilerlemesi (2026-12-14): toplam yıldız bölümler yenilenince ya da ilerleme sıfırlanınca düşebilir; sandık
         /// hep ulaşılmış en yüksek toplamdan (hiç düşmeyen rekor) sayılır. Eski kayıtta rekor yoksa açılmış sandıkların eşiğiyle başlar.
         /// Sıfırlama rekoru silmez: aynı sandıklar yeniden açılamaz.
@@ -329,31 +387,87 @@ namespace Yaramaz
             get
             {
                 int kayit = PlayerPrefs.GetInt(KSandikRekor, -1);
-                int r = Mathf.Max(kayit, Mathf.Max(yildiz, SandikAcilan * SandikEsigi));
+                int r = Mathf.Max(kayit, Mathf.Max(yildiz, SandikEsik(SandikAcilan - 1)));
                 if (r != kayit) { PlayerPrefs.SetInt(KSandikRekor, r); PlayerPrefs.Save(); }
                 return r;
             }
         }
-        bool SandikHazir => SandikRekor >= (SandikAcilan + 1) * SandikEsigi;
+        bool SandikHazir => SandikRekor >= SandikEsik(SandikAcilan);
 
-        void SandikAc()
+        void SandikAc() => SandikAc(null, null);
+
+        /// Sandığı açar (menüdeki düğme ya da bitiş panosundaki çubuk zıplar, sonra büyük sandık ekrana düşer); hazır değilse kalanı söyler.
+        void SandikAc(Transform kaynak, Action sonra)
         {
+            if (kaynak == null) kaynak = sandikDugmesi.transform;
             if (!SandikHazir)
             {
-                Salla(sandikDugmesi.transform);
-                int kalan = Mathf.Clamp((SandikAcilan + 1) * SandikEsigi - SandikRekor, 1, SandikEsigi);
-                Bildir(Dil.F("sandik.kalan", "Her {0} yıldızda bir sandık açılır! {1} yıldız daha topla.", SandikEsigi, kalan));
+                Salla(kaynak);
+                int kalan = Mathf.Max(1, SandikEsik(SandikAcilan) - SandikRekor);
+                Bildir(Dil.F("sandik.kalanYeni", "Sandığa {0} yıldız kaldı!", kalan));
                 return;
             }
             PlayerPrefs.SetInt(KSandik, SandikAcilan + 1); PlayerPrefs.Save();
             GunlukMenuYenile();
-            // menüdeki sandık zıplar, sonra büyük sandık ekrana düşer (dokun, sars, patlat)
-            var t = sandikDugmesi.transform;
             Ses.Cal(Ses.Tur.Zipla, 0.6f, 1.1f);
             Sequence.Create(useUnscaledTime: true)
-                .Chain(Tween.PunchScale(t, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true))
+                .Chain(Tween.PunchScale(kaynak, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true))
                 .ChainCallback(this, a => a.OdulGoster(KutuAcilisi.Tur.Sandik, Dil.T("sandik.baslik", "Yıldız sandığı!"),
-                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3));
+                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3, sonra));
+        }
+
+        // ---- bitiş panosundaki sandık çubuğu (2026-12-15): "12/15" + dolgu; bu bitişin yıldızları sayarak dolar; dolarsa sandık
+        // panonun üstünde açılır, kapanınca çubuk yeni dilime geçer
+        bool sandikBitisteAcilacak;
+
+        void SandikSeridi(Sequence sira, float t, int yeni)
+        {
+            sandikBitisteAcilacak = false;
+            if (sandikSerit == null) return;
+            int rOnce = SandikRekor, rSonra = Mathf.Max(rOnce, yildiz + yeni);
+            SandikIlerleme(rOnce, out int icOnce, out int boy);
+            SandikIlerleme(rSonra, out int icSonra, out _);
+            SandikCubuk(icOnce, boy);
+            sandikSerit.localScale = Vector3.zero;
+            sira.Insert(t, Tween.Scale(sandikSerit, Vector3.one, 0.4f, Ease.OutBack));
+            if (icSonra > icOnce)
+            {
+                sira.Insert(t + 0.35f, Tween.Custom(this, icOnce, icSonra, 0.6f, (a, x) => a.SandikCubuk(Mathf.RoundToInt(x), boy, x), Ease.OutCubic));
+                for (int i = 0; i < Mathf.Min(6, icSonra - icOnce); i++) { int n = i; sira.InsertCallback(t + 0.35f + i * 0.1f, () => Ses.Cal(Ses.Tur.Tik, 0.3f, 1.1f + n * 0.08f)); }
+            }
+            sandikBitisteAcilacak = rSonra >= SandikEsik(SandikAcilan);
+            if (sandikBitisteAcilacak)
+                sira.InsertCallback(t + 1.0f, () =>
+                {
+                    Ses.Cal(Ses.Tur.Isilti, 0.7f, 1.15f); Titresim.Cal(Titresim.Tur.Orta);
+                    Tween.PunchScale(sandikSerit, Vector3.one * 0.12f, 0.4f, 7);
+                });
+        }
+
+        /// Bitiş sırası bitti: çubuk dolduysa sandık orada açılır.
+        void SandikBitisAc()
+        {
+            if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf) return;
+            sandikBitisteAcilacak = false;
+            SandikAc(sandikSerit, () =>
+            {
+                if (sandikSerit == null) return;
+                SandikIlerleme(SandikRekor, out int ic, out int boy);
+                Tween.Custom(this, 0f, ic, 0.5f, (a, x) => a.SandikCubuk(Mathf.RoundToInt(x), boy, x), Ease.OutCubic, useUnscaledTime: true);
+            });
+        }
+
+        void SandikCubuk(int ic, int boy, float dolgu = -1f)
+        {
+            if (sandikSeritYazi != null) sandikSeritYazi.text = $"{ic}/{boy}";
+            if (sandikSeritDolgu != null)
+            {
+                // yuvanın içinde soldan büyür (4 px kenar); boşken görünmez, en az yuvarlak uç kadar
+                var r = sandikSeritDolgu.rectTransform; float tam = ((RectTransform)r.parent).sizeDelta.x - 8f;
+                float o = Mathf.Clamp01((dolgu < 0f ? ic : dolgu) / boy);
+                sandikSeritDolgu.enabled = o > 0.001f;
+                r.sizeDelta = new Vector2(Mathf.Max(r.sizeDelta.y, tam * o), r.sizeDelta.y);
+            }
         }
 
         // ================= ipucu dükkânı =================
@@ -425,15 +539,22 @@ namespace Yaramaz
         }
 
         // ================= başlangıç paketi =================
+        /// İlk oturumda yok (2026-12-15): en az 8 seviye bitmiş ve 2. oyun gününde (kurulum günü değil). Süre ilk gösterilişte başlar.
         bool TeklifEtkin
         {
             get
             {
-                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || acik < 3) return false;
-                long bas = UzunOku(KTeklifBasla), simdi = TeklifSimdi;
-                if (bas <= 0) { PlayerPrefs.SetString(KTeklifBasla, simdi.ToString()); PlayerPrefs.Save(); return true; }
-                return simdi - bas < TeklifSaat * 3600L;
+                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || acik < TeklifSeviye || PlayerPrefs.GetInt(KOyunGun, 0) < 2 || Reklam.KurulumGunuMu) return false;
+                long bas = UzunOku(KTeklifBasla);
+                return bas <= 0 || TeklifSimdi - bas < TeklifSaat * 3600L;
             }
+        }
+
+        /// Teklif ilk kez gösterildi (rozet ya da pano): 72 saat şimdi başlar.
+        void TeklifSureBaslat()
+        {
+            if (UzunOku(KTeklifBasla) > 0) return;
+            PlayerPrefs.SetString(KTeklifBasla, TeklifSimdi.ToString()); PlayerPrefs.Save();
         }
 
         string TeklifKalan()
@@ -454,13 +575,14 @@ namespace Yaramaz
                 if (!etkin) { Tween.StopAll(teklifRozeti); teklifRozeti.localEulerAngles = Vector3.zero; teklifRozeti.localScale = Vector3.one; } // gizliyken sonsuz sallanma dursun
                 if (etkin) { TeklifRozetSalla(); teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
             }
-            if (etkin) teklifRozetSure.text = TeklifKalan();
+            if (etkin) { TeklifSureBaslat(); teklifRozetSure.text = TeklifKalan(); }
             if (teklifPano.Acik) KaroYaz(TeklifKalanSn(), true);
         }
 
         void TeklifAc()
         {
             if (teklifPano?.ekran == null || !TeklifEtkin) return;
+            TeklifSureBaslat();
             string f = Magaza.UrunFiyati(Magaza.Urun.Baslangic);
             teklifFiyat.text = string.IsNullOrEmpty(f) ? Dil.T("teklif.al", "AL") : f;
             PanoAc(teklifPano);

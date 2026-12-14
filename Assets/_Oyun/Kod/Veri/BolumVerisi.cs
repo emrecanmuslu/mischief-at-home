@@ -60,6 +60,12 @@ namespace Yaramaz
         [Tooltip("Haftalık sıralama hız hedefi (sn). 0: çözüm adımlarından otomatik hesaplanır.")]
         public float hizHedef;
 
+        [Header("Öğretim (2026-12-15)")]
+        [Tooltip("Sürükleme öğreticisi: bu eşyadan (kimlik) ...")]
+        public string ogretEsya;
+        [Tooltip("... bu yere (kimlik) sürükleyen el animasyonu. Oyuncunun ilk sürüklemesine dek çocuğun ağır çekim sayacı başlamaz")]
+        public string ogretYer;
+
         /// Hız hedefi: elle verilmediyse çözümdeki oyuncu hamlesi sayısından (ipucu adımları) — kolay bölüm kısa, uzun zincir uzun.
         public float HizHedefi
         {
@@ -179,6 +185,9 @@ namespace Yaramaz
         public string varincaAl;
         [Tooltip("Varınca başarıysa: yarı doğru çözüm, Temiz ev yıldızı gider (ör. ruj kâğıda harcandı)")]
         public bool bedel;
+        [Tooltip("Bedelin harcanan eşyası (kimlik) ve simgesi: bitiş panosunda \"X harcandı\" satırı ve sönük yıldızda rozet (2026-12-15)")]
+        public string bedelEsya;
+        public Sprite bedelSimge;
         [Tooltip("Varınca başarıysa bitiş yazısı (boşsa bölümünkü)")]
         public Metin bitis;
         [Tooltip("Varınca bu nesneye haber verilir (IVarisTepkisi): ör. karalama çizmeye başlar")]
@@ -249,6 +258,12 @@ namespace Yaramaz
         public Metin bitis;
         [Tooltip("Çözer ama Temiz ev yıldızı gider (karartir'ın ışıksız genellemesi; ör. ruj kâğıda harcandı)")]
         public bool bedel;
+        [Tooltip("Bedelin harcanan eşyası (kimlik; bitiş panosunda \"X harcandı\" satırı, 2026-12-15). Boş + karartir: ev karanlıkta")]
+        public string bedelEsya;
+        [Tooltip("Bedelin simgesi (bitiş panosunda sönük yıldızın üstündeki rozet)")]
+        public Sprite bedelSimge;
+        [Tooltip("Öğretim (2026-12-15): yanlış yer ağır çekimde de hemen kaza olmaz; balon sallanır, oyuncu eşyayı geri alabilir, süre bitince olur")]
+        public bool bekler;
     }
 
     [Serializable]

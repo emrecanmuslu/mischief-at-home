@@ -134,7 +134,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 7225901644540459377, guid: d03b1a3428cb6f7458fe7266847ce949, type: 3}
     kimlik: 
-    konum: {x: -1, y: 1.55, z: 2.44}
+    konum: {x: -2.2, y: 1.75, z: 2.44}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -230,14 +230,17 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: 
       yer: prizB
-      sonuc: 2
-      sonraki: 
-      kaza: sigortaHizli
+      sonuc: 0
+      sonraki: prizAKos
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -245,6 +248,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: tencere
       yer: cocuk
@@ -261,6 +267,9 @@ MonoBehaviour:
         turkce: "\xC7atal tencereye girdi: k\xFC\xE7\xFCk a\u015F\xE7\u0131 yemek
           pi\u015Firiyor, prizler g\xFCvende!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 2
       esya: salter
       yer: kapali
@@ -276,6 +285,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
+      bekler: 0
     ipucuEsya: anahtar
     ipucuYer: kilit
     ipucuAdimlari:
@@ -301,6 +313,8 @@ MonoBehaviour:
     - catalOyunu
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -344,6 +358,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: tencere
       yer: cocuk
@@ -360,6 +377,9 @@ MonoBehaviour:
         turkce: "\xC7atal tencereye girdi: k\xFC\xE7\xFCk a\u015F\xE7\u0131 yemek
           pi\u015Firiyor, prizler g\xFCvende!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 2
       esya: salter
       yer: kapali
@@ -375,6 +395,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
+      bekler: 0
     ipucuEsya: kapak2
     ipucuYer: prizB
     ipucuAdimlari:
@@ -393,6 +416,112 @@ MonoBehaviour:
     - catalOyunu
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: prizAKos
+    niyetSimge: {fileID: 21300000, guid: cda453e1d3734ab4cb03b245d72ba02c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.38, b: 0.29, a: 1}
+    hedef: prizA
+    yaklasma: 0.42
+    kosar: 1
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: sigortaHizli
+    gecisler:
+    - olay: 0
+      esya: 
+      yer: prizA
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tencere
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: bitis.priz.tencere
+        turkce: "\xC7atal tencereye girdi: k\xFC\xE7\xFCk a\u015F\xE7\u0131 yemek
+          pi\u015Firiyor, prizler g\xFCvende!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: salter
+      yer: kapali
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 1
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
+      bekler: 0
+    ipucuEsya: kapak1
+    ipucuYer: prizA
+    ipucuAdimlari:
+    - esya: kapak1|kapak2
+      yer: prizA
+      yazi:
+        anahtar: ipucu.prizAKos
+        turkce: "\xD6b\xFCr kapa\u011F\u0131 da \xE7ocu\u011Fun ko\u015Ftu\u011Fu
+          prize tak."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: plan.prizAKos
+      turkce: "\xD6b\xFCr priz kapand\u0131: kendi prizine ko\u015Fuyor!"
+    istek:
+    - catalOyunu
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -449,3 +578,5 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

@@ -159,7 +159,15 @@ namespace Yaramaz
 
         static SiralamaAlici alici;
 
-        public static void Baslat()
+        /// Giriş bu açılışta denendi mi (sessiz giriş bir kez).
+        public static bool GirisDenendi { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Sifirla() { GirisDenendi = false; }
+
+        /// Açılış (ilk oturum, 2026-12-15): ilk açılışta izin formunun yanında Play Games / Game Center girişi açılmaz (giris = false);
+        /// giriş ilk seviye bitince ya da sıralama açılınca sessizce yapılır (SessizGiris). Sonraki açılışlarda açılışta denenir.
+        /// Giriş yokken puan bekletilir (Bekleyen), girişte gönderilir.
+        public static void Baslat(bool giris)
         {
             HaftaKontrol();
             if (alici == null)
@@ -167,7 +175,14 @@ namespace Yaramaz
                 var go = new GameObject("SiralamaAlici"); UnityEngine.Object.DontDestroyOnLoad(go);
                 alici = go.AddComponent<SiralamaAlici>();
             }
-            if (!Destekli) return;
+            if (giris) SessizGiris();
+        }
+
+        /// Sessiz giriş (bir kez): ilk seviye bitince, sıralama açılınca ya da sonraki açılışlarda.
+        public static void SessizGiris()
+        {
+            if (GirisDenendi || alici == null || !Destekli) return;
+            GirisDenendi = true;
 #if UNITY_IOS && !UNITY_EDITOR
             Siralama_Giris();
 #elif UNITY_ANDROID && !UNITY_EDITOR
@@ -227,6 +242,7 @@ namespace Yaramaz
         /// Girişli değilken "Giriş yap": Game Center girişini yeniden ister (iOS kendi penceresini açar ya da Ayarlar'a yönlendirir).
         public static void GirisIste()
         {
+            if (!GirisDenendi) { SessizGiris(); return; } // ilk kez: önce sessiz giriş (Play Games de etkinleşir)
 #if UNITY_IOS && !UNITY_EDITOR
             Siralama_Giris();
 #elif UNITY_ANDROID && !UNITY_EDITOR

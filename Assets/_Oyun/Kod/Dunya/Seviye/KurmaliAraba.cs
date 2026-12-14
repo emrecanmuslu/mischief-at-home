@@ -11,6 +11,7 @@ namespace Yaramaz
     /// Yol yola çıkarken bir kez hesaplanır: durak noktası "arabaDuragi" işaretine konur (çocuk oraya koşar) ve
     /// "Dokunuldu araba → gitti" ya da durak ocağın dibindeyse "ocaga" yayınlanır. Update yalnız sürerken iş yapar.
     /// Sürerken oyuncu arabayı tutarsa araba durur (kurgu biter).
+    /// Yön oku (2026-12-15): araba elde ya da yerdeyken (sepette değil) burnunun önünde sarı ok gidiş yönünü gösterir; sürerken söner.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
     public class KurmaliAraba : MonoBehaviour, IDokunulur
@@ -21,6 +22,8 @@ namespace Yaramaz
         [Tooltip("En yüksek hız (metre/sn)")] public float hiz = 1.1f;
         [Tooltip("Durak bu nesneye bu kadar yakınsa \"ocaga\" yayınlanır")] public string tehlike = "ocakDugmesi"; public float tehlikeMesafe = 1.3f;
         public string durakKimlik = "arabaDuragi";
+        [Tooltip("Burnun önündeki yön oku (elde/yerdeyken görünür)")] public GameObject yonOku;
+        bool yereKondu;
 
         SurukleEsya esya; int kurma, sira; bool suruyor, hopluyor; float yol, gidilen;
         readonly List<Vector3> nokta = new(); int hedefNo;
@@ -43,7 +46,13 @@ namespace Yaramaz
             Bekle(1.0f);
         }
 
-        void Birakildi(SurukleEsya e) { if (e == esya && kurma > 0) Bekle(0.7f); }
+        void Birakildi(SurukleEsya e)
+        {
+            if (e != esya) return;
+            if (kurma > 0) Bekle(0.7f);
+            yereKondu = false;
+            Tween.Delay(this, 0.6f, a => { if (!a.esya.Tutuluyor) a.yereKondu = a.transform.position.y < 0.12f && !a.Kapta(); });
+        }
 
         /// Kısa bekleyip yerdeyse yola çıkar (her yeni kurma/bırakma bekleyişi yeniler).
         void Bekle(float sure)
@@ -131,6 +140,7 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.CarpmaPlastik, inis, 0.6f, 1.2f, 8f);
                 Parcacik.Sac(inis + Vector3.up * 0.05f, new Color(0.93f, 0.88f, 0.80f), 6, 0.35f);
                 Tween.PunchScale(a.transform, new Vector3(0.08f, -0.12f, 0.08f) * a.transform.localScale.x, 0.3f, 6); // yere değince ezilip toparlanır
+                a.yereKondu = true;
                 Tween.Delay(a, 0.35f, b => { b.hopluyor = false; if (b.esya.Tutuluyor || b.esya.kirikMi) { var r = b.esya.Govde; if (r != null) r.isKinematic = false; return; } b.Basla(); });
             });
         }
@@ -198,6 +208,11 @@ namespace Yaramaz
 
         void Update()
         {
+            if (yonOku != null)
+            {
+                bool ok = !suruyor && !hopluyor && !esya.kirikMi && (esya.Tutuluyor || yereKondu);
+                if (yonOku.activeSelf != ok) yonOku.SetActive(ok);
+            }
             if (!suruyor) return;
             if (esya.Tutuluyor || esya.kirikMi) { suruyor = false; return; }
             // yay boşaldıkça yavaşlar: son %35'te hız düşer

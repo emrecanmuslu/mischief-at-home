@@ -65,6 +65,7 @@ namespace Yaramaz
         public static readonly Color YildizBos = new(0.62f, 0.56f, 0.50f, 0.55f);
         [Tooltip("Bitiş panosunun başlık şeridi ve yazısı (bonusta altın + \"Bonus!\")")] public RectTransform bitisSerit; public TMP_Text bitisBaslik;
         Color seritAsil; bool seritOkundu;
+        [Tooltip("Bedel rozeti (2026-12-15): bedelli çözümde sönük yıldızın üstünde harcanan eşyanın simgesi")] public RectTransform bitisBedelRozet; public Image bitisBedelSimge;
 
         [Header("Kaza")]
         public RectTransform kazaEkrani;
@@ -72,6 +73,9 @@ namespace Yaramaz
         public RectTransform kazaPaneli;
         public TMP_Text kazaYazisi;
         public KeceDugme kazaTekrarDugmesi, kazaEvDugmesi;
+        [Tooltip("Takılma yardımı (2026-12-15): Seviye 1–10'da ilk kazadan sonra bir kez bedava ipucu düğmesi")] public KeceDugme kazaIpucuDugmesi;
+        public RectTransform kazaSerit;
+        [Tooltip("Sürükleme öğreticisi (Seviye 1)")] public SurukleOgretici surukleOgretici;
 
         [Header("Duraklatma (2026-12-13)")]
         public RectTransform duraklatEkrani;
@@ -241,6 +245,8 @@ namespace Yaramaz
             tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
             kazaTekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); YenidenDene(); });
             kazaEvDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); });
+            if (kazaIpucuDugmesi != null) kazaIpucuDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; bedavaIpucuVerildi = true; KazaKapat(); YenidenDene(bedavaIpucu: true); });
+            yonetici.OgretimBitti += OgretimBitti;
             yonetici.Basarildi += BolumBitti;
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
@@ -400,10 +406,17 @@ namespace Yaramaz
             MenuGoster(true);
             YildizTopla();
             harita.gameObject.SetActive(true);
-            harita.Goster(acik, YildizOku);
+            harita.Goster(acik, YildizOku, OnizlemeSimgesi);
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
             if (puanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);
+        }
+
+        /// Haritada sıradaki kilitli seviyenin önizleme simgesi (görev simgesi).
+        static Sprite OnizlemeSimgesi(int i)
+        {
+            var l = BolumListesi.Ornek;
+            return l != null && i >= 0 && i < l.bolumler.Length && l.bolumler[i] != null ? l.bolumler[i].gorevSimge : null;
         }
 
         void SeviyeSec(int no)
@@ -441,7 +454,7 @@ namespace Yaramaz
             MenuGoster(false);
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
-            if (yeniDeneme) yonetici.kazaSayisi = 0;
+            if (yeniDeneme) { yonetici.kazaSayisi = 0; seviyeKaza = 0; bedavaIpucuVerildi = false; }
             YakinSifirla();
             pencereVeri = null;
             IpucuSeriBaslat();
@@ -460,13 +473,20 @@ namespace Yaramaz
                 t.yonetici.Baslat();
                 Dokunma.Kilitli = false;
                 t.YakinIpucuPlanla();
+                t.OgretimBaslat();
             }, useUnscaledTime: true); // dokunma kilitliyken zaman durursa (arka plan) akış takılmasın
         }
 
         /// Kazadan sonra aynı bölüm baştan (kaza sayısı korunur: yıldızı etkiler).
-        void YenidenDene()
+        /// Seviye 1–10 öğretim bölgesi (ilk oturum, 2026-12-15): takılma yardımı ve kazadan sonra Temiz ev yıldızının geri gelmesi.
+        bool OgretimBolgesi => bolumNo < 10;
+        int seviyeKaza; bool bedavaIpucuVerildi;
+
+        void YenidenDene(bool bedavaIpucu = false)
         {
             Dokunma.Kilitli = true;
+            // öğretim bölgesinde kazadan sonraki deneme temiz başlar: Temiz ev yıldızı yeniden kazanılabilir
+            if (OgretimBolgesi) yonetici.kazaSayisi = 0;
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.35f);
             yonetici.Kur(Veri);
             IpucuSeriBaslat(); // aynı seviye: ipucu durumu korunur
@@ -478,12 +498,56 @@ namespace Yaramaz
                 if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
                 GorevAc(5f, true);
             }
-            Tween.Delay(this, 0.45f, t => { t.yonetici.Baslat(); Dokunma.Kilitli = false; }, useUnscaledTime: true);
+            bool yazili = !bedavaIpucu && OgretimBolgesi && seviyeKaza >= 2;
+            Tween.Delay(this, 0.45f, t =>
+            {
+                t.yonetici.Baslat(); Dokunma.Kilitli = false;
+                t.OgretimBaslat();
+                if (bedavaIpucu) t.Tween_BedavaIpucu();
+                else if (yazili) t.Tween_YaziliIpucu();
+            }, useUnscaledTime: true);
         }
+
+        /// Bedava ipucu (kazadan sonra bir kez): ipucu hakkı düşmez; seviye için ödenmiş sayılır (sonraki basışlar da bedava).
+        void Tween_BedavaIpucu() => Tween.Delay(this, 0.9f, t =>
+        {
+            if (!t.yonetici.Aktif) return;
+            if (!t.ipucuOdendi) { t.ipucuOdendi = true; t.yonetici.oncekiIpucu = true; PlayerPrefs.SetInt(KIpucuOdendi, 1); PlayerPrefs.Save(); }
+            t.IpucuVer();
+            Ses.Cal(Ses.Tur.Isilti, 0.5f, 1.2f);
+        }, useUnscaledTime: true);
+
+        /// İkinci kazadan sonra: şu anki adımın yazılı ipucu kendiliğinden (ipucu kullanılmış sayılmaz).
+        void Tween_YaziliIpucu() => Tween.Delay(this, 1.4f, t =>
+        {
+            if (!t.yonetici.Aktif) return;
+            var m = t.yonetici.IpucuMetni();
+            if (!string.IsNullOrEmpty(m)) t.Bildir(m);
+        }, useUnscaledTime: true);
+
+        // ---------------- sürükleme öğreticisi (Seviye 1, 2026-12-15) ----------------
+        /// Bölüm verisinde öğretim varsa ve seviye daha önce bitirilmediyse el animasyonu başlar; bitirildiyse çocuk beklemez.
+        void OgretimBaslat()
+        {
+            if (yonetici == null || !yonetici.OgretimBekliyor) return;
+            var v = Veri;
+            if (surukleOgretici == null || v == null || YildizOku(bolumNo) > 0) { yonetici.OgretimAtla(); return; }
+            var a = Etkilesimli.Bul(v.ogretEsya); var b = Etkilesimli.Bul(v.ogretYer);
+            if (a == null || b == null) { yonetici.OgretimAtla(); return; }
+            float boy = a is SurukleEsya se ? se.boy * 0.6f : 0.1f;
+            Tween.Delay(this, 1.2f, t =>
+            {
+                if (t.yonetici.OgretimBekliyor && t.bolumEkrani.gameObject.activeSelf)
+                    t.surukleOgretici.Goster(a.transform, boy, b.transform, 0.05f, Dil.T("ogretim.surukle", "Vazoyu rafa sürükle"));
+            }, useUnscaledTime: true);
+        }
+
+        void OgretimBitti() { if (surukleOgretici != null) surukleOgretici.Gizle(); }
 
         void BolumuKapat()
         {
             BildirimKapat();
+            if (surukleOgretici != null) surukleOgretici.Gizle();
             GeceGorusu.Kapat(); // menü / harita / bitiş panosu gri kalmaz
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
         }
@@ -537,6 +601,11 @@ namespace Yaramaz
         {
             Analiz.Kaza(bolumNo + 1);
             Dokunma.Kilitli = true;
+            BildirimKapat();
+            if (surukleOgretici != null) surukleOgretici.Gizle();
+            seviyeKaza++;
+            // takılma yardımı (2026-12-15): öğretim bölgesinde ilk kazadan sonra bir kez bedava ipucu (zaten ödenmişse gerekmez)
+            KazaDuzen(OgretimBolgesi && seviyeKaza == 1 && !bedavaIpucuVerildi && !ipucuOdendi);
             if (canSistemi && can > 0) can--;
             KalpleriGoster();
             if (canSayisi != null) Tween.PunchScale(canSayisi.transform.parent, Vector3.one * 0.3f, 0.4f, 8);
@@ -551,6 +620,20 @@ namespace Yaramaz
                 .ChainCallback(() => Dokunma.Kilitli = false);
             Ses.Cal(Ses.Tur.Kaza);
             Titresim.Cal(Titresim.Tur.Hata);
+        }
+
+        /// Kaza panosu düzeni: bedava ipucu satırı varken pano uzar (simetrik: hepsi ortada, aynı aralıklar).
+        void KazaDuzen(bool ipucuVar)
+        {
+            if (kazaIpucuDugmesi == null) return;
+            kazaIpucuDugmesi.gameObject.SetActive(ipucuVar);
+            float h = ipucuVar ? 880f : 720f, ust = h * 0.5f;
+            kazaPaneli.sizeDelta = new Vector2(kazaPaneli.sizeDelta.x, h);
+            if (kazaSerit != null) kazaSerit.anchoredPosition = new Vector2(0f, ust);
+            kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f);
+            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, ipucuVar ? -20f : -120f);
+            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f);
+            ((RectTransform)kazaEvDugmesi.transform).anchoredPosition = new Vector2(0f, -ust + 30f);
         }
 
         void KazaKapat()
@@ -597,7 +680,7 @@ namespace Yaramaz
             {
                 int h = yonetici.HasarSayisi;
                 faturaYazisi.text = h > 0 ? Dil.F("bitis.hasar", "Kırılan eşya: {0}", h)
-                    : yonetici.Bedel ? Dil.T("bitis.karanlik", "Ev karanlıkta kaldı!") : Dil.T("bitis.temiz", "Ev pırıl pırıl!");
+                    : yonetici.Bedel ? BedelYazisi() : Dil.T("bitis.temiz", "Ev pırıl pırıl!");
                 faturaYazisi.color = h == 0 && !yonetici.Bedel ? new Color(0.30f, 0.52f, 0.36f) : new Color(0.78f, 0.25f, 0.16f);
             }
             bitisEkrani.gameObject.SetActive(true);
@@ -644,13 +727,16 @@ namespace Yaramaz
                     });
                 t0 += 0.3f;
             }
+            BedelRozeti(kazanilan, sira, t0);
             if (odulMiktar != null) odulMiktar.text = "+" + kazanilan;
             odul.localScale = Vector3.zero;
             sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
             Reklam.SeviyeBitti();
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
-            SiralamaBitis(kazanilan, sira, t0 + 0.55f); // haftalık puan şeridi (tur8)
+            SandikSeridi(sira, t0 + 0.45f, yeni); // sandık çubuğu (2026-12-15)
+            SiralamaBitis(kazanilan, sira, t0 + 0.65f); // haftalık puan şeridi (tur8)
+            Siralama.SessizGiris(); // ilk seviye bitince sessiz giriş (ilk açılışta form yanında açılmaz); bekleyen puan girişte gider
             if (kazanilan >= 3) PuanAday(); // puan isteği adayı (sonra, menü/haritada sorulur)
             // ipucusuz bitirmenin ödülü (kullanıcı kararı 2026-12-14): her seviyede yalnız İLK ipucusuz bitirişte +1 (tekrar oynamak vermez;
             // anahtar "İlerlemeyi sıfırla"da silinmez). Üst sınırdayken verilmez, hak sonraya kalır.
@@ -681,7 +767,35 @@ namespace Yaramaz
                 if (bitisSerit != null)
                     sira.Insert(t0 + 0.6f, Tween.PunchLocalRotation(bitisSerit, new Vector3(0, 0, 8f), 0.7f, 6));
             }
-            sira.ChainCallback(() => Dokunma.Kilitli = false);
+            sira.ChainCallback(() => { Dokunma.Kilitli = false; Tween.Delay(this, 0.35f, a => a.SandikBitisAc(), useUnscaledTime: true); });
+        }
+
+        /// Bedelli çözümün satırı (2026-12-15): harcanan eşya adıyla; karartmada ev karanlıkta.
+        string BedelYazisi()
+        {
+            if (!string.IsNullOrEmpty(yonetici.BedelEsya))
+                return Dil.F("bitis.bedel", "{0} harcandı, Temiz ev yıldızı gitti. Daha iyisi var!", EsyaBilgisi.Ad(yonetici.BedelEsya, null));
+            if (yonetici.Karanlik) return Dil.T("bitis.bedelKaranlik", "Ev karanlıkta kaldı, Temiz ev yıldızı gitti. Daha iyisi var!");
+            return Dil.T("bitis.bedelGenel", "Temiz ev yıldızı gitti. Daha iyisi var!");
+        }
+
+        /// Bedelli bitişte ilk sönük yıldızın üstüne harcanan eşyanın simgesi konur (yıldızla birlikte belirir).
+        void BedelRozeti(int kazanilan, Sequence sira, float t)
+        {
+            if (bitisBedelRozet == null) return;
+            bool goster = yonetici.Bedel && yonetici.HasarSayisi == 0 && kazanilan < yildizlar.Length;
+            bitisBedelRozet.gameObject.SetActive(goster);
+            if (!goster) return;
+            var y = yildizlar[Mathf.Clamp(kazanilan, 0, yildizlar.Length - 1)];
+            bitisBedelRozet.anchoredPosition = y.anchoredPosition + new Vector2(y.sizeDelta.x * 0.3f, -y.sizeDelta.y * 0.28f);
+            if (bitisBedelSimge != null)
+            {
+                var s = yonetici.BedelSimge != null ? yonetici.BedelSimge : ampulSprite;
+                bitisBedelSimge.sprite = s; bitisBedelSimge.enabled = s != null;
+            }
+            bitisBedelRozet.localScale = Vector3.zero;
+            sira.Insert(t, Tween.Scale(bitisBedelRozet, Vector3.one, 0.35f, Ease.OutBack));
+            sira.InsertCallback(t, () => Ses.Cal(Ses.Tur.Ret, 0.4f, 1.1f));
         }
 
         void BitisiKapat()
@@ -695,15 +809,18 @@ namespace Yaramaz
         {
             if (Mesgul()) return;
             BitisiKapat();
-            Reklam.GecisDene(bolumNo, HaritayaDon);
+            Reklam.GecisDene(acik, HaritayaDon);
         }
 
         void Devam()
         {
             if (Mesgul()) return;
             BitisiKapat();
+            // seviye arası takvim (2026-12-15): hediye bekliyorsa (günde bir) ya da Seviye 10 "yarın" kancası; kapanınca reklam denemesi
             // seyrek geçiş reklamı (2026-12-13): yalnız bitiş ekranından sonra, kural uyarsa; kapanınca sonraki seviye
-            Reklam.GecisDene(bolumNo, SonrakiSeviye);
+            void Reklamla() { Reklam.GecisDene(acik, SonrakiSeviye); }
+            if (AkisTakvimi(Reklamla)) return;
+            Reklamla();
         }
 
         void SonrakiSeviye()

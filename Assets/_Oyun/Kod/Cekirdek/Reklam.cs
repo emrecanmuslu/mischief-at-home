@@ -9,8 +9,8 @@ namespace Yaramaz
 {
     /// <summary>
     /// Reklam (kullanıcı kararı 2026-12-13): Google AdMob; ödüllü reklam (ipucu bitince "izle, +1 ipucu") ve seyrek geçiş reklamı.
-    /// Geçiş reklamı: 4. seviyeden önce yok, en az 3 seviye ve 2 dakika arayla, yalnız bitiş ekranından sonraki geçişte;
-    /// çözüm anını hiç bölmez. Hedef kitle 13 yaş ve üstü (çocuk etiketi konmaz). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
+    /// Geçiş reklamı (ilk oturum, 2026-12-15): 9. seviye bitmeden yok; en az 3 seviye ve 2 dakika arayla (kurulum gününde en az
+    /// 6 seviye ve 3 dakika), yalnız bitiş ekranından sonraki geçişte; çözüm anını hiç bölmez. Hedef kitle 13 yaş ve üstü (çocuk etiketi konmaz). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
     /// "Reklamları kaldır" satın alındıysa (Magaza) geçiş reklamı gösterilmez; ödüllü reklam isteğe bağlı kalır.
     /// Gerçek AdMob birimleri yalnız yayın (Development Build kapalı) derlemesinde; öbür durumda Google'ın test birimleri.
     /// Update yok; olaylar Unity ana iş parçacığına alınır.
@@ -29,8 +29,28 @@ namespace Yaramaz
         static bool Deneme => Debug.isDebugBuild;
         static string OdulluBirim => Deneme ? OdulluTest : OdulluGercek;
         static string GecisBirim => Deneme ? GecisTest : GecisGercek;
-        const int GecisIlkSeviye = 4, GecisSeviyeAraligi = 3;
-        const float GecisSureAraligi = 120f;
+        const int GecisIlkSeviye = 9, GecisSeviyeAraligi = 3, GecisSeviyeAraligiIlkGun = 6;
+        const float GecisSureAraligi = 120f, GecisSureAraligiIlkGun = 180f;
+        const string KKurulum = "kurulum.gun";
+
+        static int Bugun => (int)(DateTime.Now.Date.Ticks / TimeSpan.TicksPerDay);
+        /// Kurulum günü (yerel gün numarası). Kayıt yoksa: önceki sürümden gelen oyuncu (oynanmış gün kaydı var) eski sayılır, yeni oyuncu bugün.
+        public static int KurulumGunu
+        {
+            get
+            {
+                if (PlayerPrefs.HasKey(KKurulum)) return PlayerPrefs.GetInt(KKurulum);
+                int g = PlayerPrefs.HasKey("oyun.sonGun") ? 0 : Bugun;
+                PlayerPrefs.SetInt(KKurulum, g); PlayerPrefs.Save();
+                return g;
+            }
+        }
+        public static bool KurulumGunuMu => Bugun <= KurulumGunu;
+
+        /// Geçiş kuralı (saf; denetim/simülasyon için ayrı): tamamlanan seviye sayısı, son reklamdan beri biten seviye ve geçen süre.
+        public static bool KuralUyar(int tamamlanan, int sayac, float gecen, bool ilkGun) =>
+            tamamlanan >= GecisIlkSeviye && sayac >= (ilkGun ? GecisSeviyeAraligiIlkGun : GecisSeviyeAraligi)
+            && gecen >= (ilkGun ? GecisSureAraligiIlkGun : GecisSureAraligi);
 
         static bool basladi, hazir;
         static RewardedAd odullu;
@@ -143,11 +163,11 @@ namespace Yaramaz
         public static void SeviyeBitti() => seviyeSayaci++;
 
         /// Bitiş ekranından sonraki geçişte çağrılır: kural uyarsa geçiş reklamı gösterilir, kapanınca 'sonra' çalışır;
-        /// uymazsa 'sonra' hemen çalışır. seviyeNo: bitirilen seviyenin sırası (0'dan).
-        public static void GecisDene(int seviyeNo, Action sonra)
+        /// uymazsa 'sonra' hemen çalışır. tamamlanan: oyuncunun bitirdiği seviye sayısı (ilerleme; eski seviyeyi yeniden oynamak saymaz).
+        public static void GecisDene(int tamamlanan, Action sonra)
         {
-            bool uygun = !Magaza.Reklamsiz && seviyeNo + 1 >= GecisIlkSeviye && seviyeSayaci >= GecisSeviyeAraligi
-                         && Time.realtimeSinceStartup - sonGecis >= GecisSureAraligi && gecis != null && gecis.CanShowAd();
+            bool uygun = !Magaza.Reklamsiz && KuralUyar(tamamlanan, seviyeSayaci, Time.realtimeSinceStartup - sonGecis, KurulumGunuMu)
+                         && gecis != null && gecis.CanShowAd();
             if (!uygun) { sonra?.Invoke(); return; }
             var ad = gecis; gecis = null;
             seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;

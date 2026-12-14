@@ -37,6 +37,22 @@ namespace Yaramaz.Editor
             foreach (var g in verRozet.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
             var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz; vr.carpi = verCarpi;
 
+            // ===== SÜRÜKLEME ÖĞRETİCİSİ (Seviye 1, 2026-12-15): eşyadan yere sürükleyen el + iz + kısa yazı balonu =====
+            var ogKok = Bos2("SurukleOgretici", tuval); Doldur(ogKok);
+            var ogIc = Bos2("Ic", ogKok); Doldur(ogIc);
+            var ogIz = Resim(ogIc, "Iz", ay.keceSprite, new Color(1f, 0.97f, 0.90f, 0.85f), Vector2.zero, new Vector2(100, 18));
+            ogIz.type = Image.Type.Sliced; ogIz.pixelsPerUnitMultiplier = 3f;
+            ogIz.rectTransform.pivot = new Vector2(0f, 0.5f);
+            var ogEl = Simge(ogIc, "El", "el", 150, Vector2.zero, beyaz);
+            ogEl.rectTransform.pivot = new Vector2(0.42f, 0.92f); // parmak ucu noktada
+            var ogBalon = Kece(ogIc, "Balon", ay.krem, new Vector2(560, 120), Orta, Vector2.zero, 60);
+            DikisRengi(ogBalon, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var ogYazi = Yazi(ogBalon, "Yazi", null, "Vazoyu rafa sürükle", 48, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(500, 96));
+            ogYazi.fontSizeMin = 28; ogYazi.textWrappingMode = TextWrappingModes.Normal;
+            foreach (var g in ogKok.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+            var og = ogKok.gameObject.AddComponent<SurukleOgretici>(); og.kok = ogIc; og.el = ogEl.rectTransform; og.elResim = ogEl; og.iz = ogIz.rectTransform; og.balon = ogBalon; og.yazi = ogYazi;
+            akis.surukleOgretici = og;
+
             // ===== DURAKLATMA =====
             var dur = Bos2("DuraklatEkrani", tuval); Doldur(dur);
             var durKar = Karartma(dur);

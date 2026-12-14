@@ -361,7 +361,7 @@ namespace Yaramaz.Editor
             var sv36 = Yeni("Sv36", Sv36); // yedek (listede değil)
             liste.bolumler = new[]
             {
-                b1, b3, b5, Yeni("Sv02", Sv02), b6, b4, Yeni("Sv04", Sv04), b2,
+                b1, b3, b5, Yeni("Sv02", Sv02), b4, b6, Yeni("Sv04", Sv04), b2, // 2026-12-15: 5 ↔ 6 (koridor önce, banyo sonra; yıldızlar ada bağlı)
                 b7, Yeni("Yn10_Araba", Yn10Araba), Yeni("Sv10", Sv10), Yeni("Yn12_Hediye", Yn12Hediye), Yeni("Yn13_Kapi", Yn13Kapi), Yeni("Sv18", Sv18), Yeni("Sv13", Sv13), b9,
                 b8, Yeni("Sv21", Sv21), Yeni("Sv12", Sv12), Yeni("Sv23", Sv23), Yeni("Sv27", Sv27), Yeni("Sv19", Sv19), Yeni("Sv15", Sv15), Yeni("Sv24", Sv24),
                 Yeni("Sv26", Sv26), Yeni("Sv31", Sv31), Yeni("Sv28", Sv28), Yeni("Yn28_Ucurtma", Yn28Ucurtma), Yeni("Sv29", Sv29), Yeni("Yn30_Izler", Yn30Izler), Yeni("Sv20", Sv20), Yeni("Sv32", Sv32),
@@ -420,6 +420,8 @@ namespace Yaramaz.Editor
             };
             b.cocukYeri = new Vector3(0.05f, 0, 1.05f); b.cocukAci = 150f;
             b.ilkDurum = "vazo";
+            // sürükleme öğreticisi (ilk oturum, 2026-12-15): vazodan rafa sürükleyen el; ilk sürüklemeye dek ağır çekim sayacı başlamaz
+            b.ogretEsya = "vazo"; b.ogretYer = "raf";
             b.durumlar = new[]
             {
                 new Durum

@@ -9,7 +9,8 @@ namespace Yaramaz
     /// açıkken her şey durur (oyun zamanı 0: çocuk, ağır çekim sayacı, fizik; molanın yolu), kapanınca kaldığı yerden sürer.
     /// Çalışan bir nesneye (dolap, vana, düğme) bu seviyede bir kez bakıldıysa sonraki kısa dokunuş onu doğrudan çalıştırır
     /// (önce bak, sonra kullan; saat/şalter gibi art arda dokunulan nesnelerde akış bozulmaz). Sürüklenen eşyalar her dokunuşta açılır.
-    /// Öğretici: 1. ve 2. seviyede, oyuncu yakın bakışı hiç açmadıysa bir eşyanın üstünde "Bir eşyaya dokun: yakından bak" balonu.
+    /// Öğretici: 2. ve 3. seviyede (1. seviye yalnız sürüklemeyi öğretir, 2026-12-15), oyuncu yakın bakışı hiç açmadıysa bir eşyanın
+    /// üstünde "Bir eşyaya dokun: yakından bak" balonu.
     /// </summary>
     public partial class OyunAkisi
     {
@@ -66,10 +67,10 @@ namespace Yaramaz
         }
 
         // ---------------- öğretici ----------------
-        /// 1. ve 2. seviyede (oyuncu yakın bakışı hiç açmadıysa, en çok 3 kez) bölüm başlayınca bir eşyanın üstünde balon.
+        /// 2. ve 3. seviyede (oyuncu yakın bakışı hiç açmadıysa, en çok 3 kez) bölüm başlayınca bir eşyanın üstünde balon.
         void YakinIpucuPlanla()
         {
-            if (bolumNo > 1 || PlayerPrefs.GetInt(KYakinOgrendi, 0) != 0 || PlayerPrefs.GetInt(KYakinIpucu, 0) >= 3) return;
+            if (bolumNo < 1 || bolumNo > 2 || PlayerPrefs.GetInt(KYakinOgrendi, 0) != 0 || PlayerPrefs.GetInt(KYakinIpucu, 0) >= 3) return;
             Tween.Delay(this, 2.4f, a => a.YakinIpucuGoster()); // oyun zamanıyla: mola/yakın bakış sırasında beklemez
         }
 

@@ -383,7 +383,8 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/CekmeceliDolap"), konum = new Vector3(-1.0f, 0, 2.27f) },
                 new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(-1.1f, 0.6f, 2.27f) },
                 new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(-0.9f, 0.6f, 2.27f) },
-                new Yerlesim { prefab = Prefab("Esya/SigortaKutusu"), konum = new Vector3(-1.0f, 1.55f, 2.44f) },
+                // sigorta kutusu kadrajın kenarında, sol köşede (2026-12-15: ters köşe çözüm göze batmasın)
+                new Yerlesim { prefab = Prefab("Esya/SigortaKutusu"), konum = new Vector3(-2.2f, 1.75f, 2.44f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.12f, 0, 2.12f) },
                 // ön sol: koltuk sol duvarda
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = koltuk, aci = -90 },
@@ -399,7 +400,7 @@ namespace Yaramaz.Editor
             var tencere = new Gecis { olay = OlayTuru.Konuldu, esya = "tencere", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
                 .BitisIle("bitis.priz.tencere", "Çatal tencereye girdi: küçük aşçı yemek pişiriyor, prizler güvende!");
             // ters köşe (yarı doğru): sigorta kutusunda ana şalteri indir → prizlerde elektrik yok; ama ev kararır, Temiz ev yıldızı gider
-            var salter = new Gecis { olay = OlayTuru.Dokunuldu, esya = "salter", yer = "kapali", sonuc = Sonuc.Basari, karartir = true };
+            var salter = new Gecis { olay = OlayTuru.Dokunuldu, esya = "salter", yer = "kapali", sonuc = Sonuc.Basari, karartir = true, bedelSimge = Sprite_("Simgeler/ampul") };
             b.durumlar = new[]
             {
                 new Durum
@@ -409,8 +410,9 @@ namespace Yaramaz.Editor
                     gecisler = new[]
                     {
                         new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.SonrakiDurum, sonraki = "prizB" },
-                        // yanlış sıra: öbür priz kapanınca çocuk "benimki de kapanacak!" diye kendi prizine koşar — hemen kaza
-                        new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Kaza, kaza = "sigortaHizli", hemen = true },
+                        // yanlış sıra (2026-12-15, öğretim): öbür priz kapanınca çocuk "benimki de kapanacak!" diye kendi prizine koşar;
+                        // ağır çekim yeniden başlar, oyuncu bu prizi de kapatırsa kurtulur (eskiden hemen kazaydı)
+                        new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.SonrakiDurum, sonraki = "prizAKos" },
                         tencere, salter,
                     },
                     istek = new[] { "catalOyunu" },
@@ -424,6 +426,16 @@ namespace Yaramaz.Editor
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizB", sonuc = Sonuc.Basari }, tencere, salter }, istek = new[] { "catalOyunu" },
                     ipucuEsya = "kapak2", ipucuYer = "prizB",
                     ipucuAdimlari = new[] { new IpucuAdim("kapak1|kapak2", "prizB", new Metin("ipucu.prizB", "Öbür kapağı da diğer prize tak.")) },
+                },
+                new Durum
+                {
+                    // yanlış sıra: öbür priz kapandı, çocuk kendi prizine koşuyor (ağır çekim yeniden); bu prizi de kapat → başarı
+                    planYazisi = new Metin("plan.prizAKos", "Öbür priz kapandı: kendi prizine koşuyor!"), kimlik = "prizAKos", niyetSimge = priz, niyetRenk = Kiremit,
+                    hedef = "prizA", yaklasma = 0.42f, kosar = true,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sigortaHizli",
+                    gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, yer = "prizA", sonuc = Sonuc.Basari }, tencere, salter }, istek = new[] { "catalOyunu" },
+                    ipucuEsya = "kapak1", ipucuYer = "prizA",
+                    ipucuAdimlari = new[] { new IpucuAdim("kapak1|kapak2", "prizA", new Metin("ipucu.prizAKos", "Öbür kapağı da çocuğun koştuğu prize tak.")) },
                 },
             };
             b.kazalar = new[]
@@ -500,7 +512,8 @@ namespace Yaramaz.Editor
         }
 
         /// Kedi bölümü hamleleri. Kural: kedi oyuncağın peşinden gider, çocuk kedinin. Kedi çocuğun yetişemeyeceği yere (kule tepesi,
-        /// ~1,2 m üstü) çıkarsa başarı; yetişebileceği her yerde (yer, halı, yatak, komodin, sandalye, çocuğun dibi) kaza — hemen.
+        /// ~1,2 m üstü) çıkarsa başarı; yetişebileceği her yerde (yer, halı, yatak, komodin, sandalye, çocuğun dibi) kaza — öğretim seviyesi
+        /// olduğu için (2026-12-15) düzeltilebilir: balon sallanır, oyuncak geri alınırsa kaza olmaz, alınmazsa süre bitince olur.
         /// Gizli: ipli fareyi doğrudan çocuğa ver → çocuk ipi sallar, kedi peşinde zıplar: kuyruk çekmek yerine birlikte oynarlar.
         static Gecis[] KediGecisleri()
         {
@@ -513,13 +526,14 @@ namespace Yaramaz.Editor
             {
                 l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "kule", sonuc = Sonuc.SonrakiDurum, sonraki = "yukarida" });
                 l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yuksek", sonuc = Sonuc.SonrakiDurum, sonraki = "yukarida" });
-                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali", hemen = true });
-                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak", hemen = true });
-                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin", hemen = true });
-                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yer", sonuc = Sonuc.Kaza, kaza = "yerde", hemen = true });
-                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "alcak", sonuc = Sonuc.Kaza, kaza = "alcak", hemen = true });
+                // öğretim seviyesi (2026-12-15): yanlış yer hemen kaza değil; balon sallanır, oyuncu oyuncağı geri alıp düzeltebilir
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "hali", sonuc = Sonuc.Kaza, kaza = "hali", bekler = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yatak", sonuc = Sonuc.Kaza, kaza = "yatak", bekler = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "komodin", sonuc = Sonuc.Kaza, kaza = "komodin", bekler = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "yer", sonuc = Sonuc.Kaza, kaza = "yerde", bekler = true });
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = e, yer = "alcak", sonuc = Sonuc.Kaza, kaza = "alcak", bekler = true });
             }
-            l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yerde", hemen = true });
+            l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yerde", bekler = true });
             return l.ToArray();
         }
     }

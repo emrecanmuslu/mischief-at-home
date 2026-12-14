@@ -28,6 +28,7 @@ namespace Yaramaz
         public BolumGrubu[] gruplar;
         public int[] grupIlk, grupAdet;
         public RectTransform isaret;
+        [Tooltip("Sıradaki kilitli seviyenin önizlemesi (2026-12-15): düğümün yanında simgesi, kilit rozetiyle")] public RectTransform onizleme; public Image onizlemeSimge;
         public Color kilitRengi = new(0.74f, 0.68f, 0.62f);
 
         public event Action<int> Secildi;
@@ -58,7 +59,7 @@ namespace Yaramaz
         }
 
         /// acik: oynanabilen en son seviye (0 tabanlı); yildizAl(i): seviye i'nin en iyi yıldızı.
-        public void Goster(int acik, Func<int, int> yildizAl)
+        public void Goster(int acik, Func<int, int> yildizAl, Func<int, Sprite> simgeAl = null)
         {
             acikSon = acik;
             var ay = ArayuzAyarlari.Ornek;
@@ -98,8 +99,28 @@ namespace Yaramaz
                 ziplama.Stop();
                 ziplama = Tween.UIAnchoredPositionY(isaret, ust, ust + 26f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
             }
+            Onizle(acik + 1, simgeAl);
             KaydirAktife(acik);
         }
+
+        /// Sıradaki kilitli seviyenin yanında küçük önizleme balonu (seviyenin görev simgesi + kilit); hafifçe sallanır.
+        void Onizle(int no, Func<int, Sprite> simgeAl)
+        {
+            if (onizleme == null) return;
+            onizlemeTw.Stop();
+            var s = simgeAl != null && no >= 0 && no < dugmeler.Length ? simgeAl(no) : null;
+            bool goster = s != null;
+            onizleme.gameObject.SetActive(goster);
+            if (!goster) return;
+            if (onizlemeSimge != null) onizlemeSimge.sprite = s;
+            var d = (RectTransform)dugmeler[no].transform;
+            onizleme.SetParent(d.parent, false); onizleme.SetAsLastSibling();
+            float yon = d.anchoredPosition.x > 0f ? -1f : 1f;
+            onizleme.anchoredPosition = d.anchoredPosition + new Vector2(yon * (d.sizeDelta.x * 0.5f + 95f), 20f);
+            onizleme.localEulerAngles = Vector3.zero;
+            onizlemeTw = Tween.LocalEulerAngles(onizleme, new Vector3(0, 0, -6f), new Vector3(0, 0, 6f), 1.1f, Ease.InOutSine, -1, CycleMode.Yoyo);
+        }
+        Tween onizlemeTw;
 
         /// Liste en baştan başlar, kısa bir bekleyişten sonra aktif seviyeye yumuşakça kayar (kullanıcı isteği).
         /// Telefon testi 2026-12-13: ekran açıldığı karede düzen henüz oturmadığından normalleştirilmiş konum yanlış
@@ -136,6 +157,6 @@ namespace Yaramaz
                 Ease.InOutCubic, startDelay: 0.45f, useUnscaledTime: true);
         }
 
-        void OnDisable() { kayma.Stop(); ziplama.Stop(); kaydirRutin = null; }
+        void OnDisable() { kayma.Stop(); ziplama.Stop(); onizlemeTw.Stop(); kaydirRutin = null; }
     }
 }

@@ -26,6 +26,7 @@ namespace Yaramaz
             {
                 case "akvaryumIsigi": return Dil.T("esya.akvaryumIsigi", "Akvaryum ışığı");
                 case "anahtar": return Dil.T("esya.anahtar", "Anahtar");
+                case "ruj": return Dil.T("esya.ruj", "Annenin ruju");
                 case "evAnahtari": return Dil.T("esya.evAnahtari", "Ev anahtarı");
                 case "anaVana": return Dil.T("esya.anaVana", "Ana su vanası");
                 case "klozetVanasi": return Dil.T("esya.klozetVanasi", "Klozet vanası");

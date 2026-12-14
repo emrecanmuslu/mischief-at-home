@@ -73,14 +73,14 @@ namespace Yaramaz.Editor
         static void PlastikBardakKur()
         {
             var k = new GameObject("PlastikBardak").transform;
-            var renk = new Color(0.95f, 0.72f, 0.26f);
+            var renk = new Color(0.98f, 0.36f, 0.30f); // canlı kırmızı plastik (2026-12-15: krem dolap üstünde okunsun)
             B1Canak(k, "Govde", new[]
             {
                 new Vector2(0f, 0.002f), new Vector2(0.03f, 0.002f), new Vector2(0.034f, 0.008f), new Vector2(0.042f, 0.086f),
                 new Vector2(0.045f, 0.09f), new Vector2(0.041f, 0.091f), new Vector2(0.037f, 0.086f), new Vector2(0.03f, 0.012f), new Vector2(0f, 0.012f),
             }, renk, Vector3.zero);
             KucukEsya(k, "bardak", new Vector3(0, 0.045f, 0), new Vector3(0.09f, 0.09f, 0.09f), 0.1f, 0.05f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
-            Buyut(k, 1.4f, 0.06f);
+            Buyut(k, 1.9f, 0.06f); // 2026-12-15: okunurluk (Seviye 1, dolabın üstünde ekranda seçilsin)
             Kaydet(k, "Esya/PlastikBardak");
         }
 
@@ -173,9 +173,18 @@ namespace Yaramaz.Editor
             var anahtar = Bos("Anahtar", k, new Vector3(0, 0.035f, -0.075f), 0);
             Kutu(anahtar, "Mil", new Vector3(0.006f, 0.006f, 0.014f), 0.5f, KM.Plastik, Pirinc, new Vector3(0, 0, -0.004f));
             Kutu(anahtar, "Kanat", new Vector3(0.036f, 0.016f, 0.004f), 0.5f, KM.Plastik, Pirinc, new Vector3(0, 0, -0.012f));
+            // yön oku (2026-12-15): burnun önünde yere yakın sarı ok (iki çubuk ">"), elde/yerdeyken görünür
+            var ok = Bos("YonOku", k, new Vector3(0, 0.006f, 0.135f), 0);
+            foreach (var s in new[] { -1f, 1f })
+            {
+                var c = Kutu(ok, "Cubuk", new Vector3(0.012f, 0.006f, 0.05f), 0.5f, KM.Plastik, new Color(1f, 0.80f, 0.22f), new Vector3(s * 0.016f, 0, 0.0f));
+                c.transform.localEulerAngles = new Vector3(0, -s * 40f, 0);
+            }
+            Kutu(ok, "Sap", new Vector3(0.01f, 0.006f, 0.05f), 0.5f, KM.Plastik, new Color(1f, 0.80f, 0.22f), new Vector3(0, 0, -0.03f));
             KucukEsya(k, "araba", new Vector3(0, 0.038f, 0), new Vector3(0.08f, 0.076f, 0.15f), 0.11f, 0.15f, FizikMalzemesi("Plastik", 0.2f, 0.6f), kirmizi);
             Buyut(k, 1.4f, 0.2f);
             var a = k.gameObject.AddComponent<KurmaliAraba>(); a.anahtar = anahtar; a.tekerlekler = tekerlekler.ToArray();
+            a.yonOku = ok.gameObject; ok.gameObject.SetActive(false);
             Kaydet(k, "Oyuncak/KurmaliAraba");
         }
 
@@ -230,7 +239,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-1.1f, 0.09f, -0.85f), aci = 35, renk = new Color(0.30f, 0.62f, 0.56f, 1f) },
             });
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(-1.4f, 0, -1.55f); b.cocukAci = 8f;
+            b.cocukYeri = new Vector3(0.35f, 0, -1.55f); b.cocukAci = 335f; // ön ortada: sol öndeki sepeti kameradan örtmesin (2026-12-15)
             b.ilkDurum = "ocak";
             var arabaBitis = new Metin("yn10.bitis.araba", "Vınnn! Araba kaçtı, çocuk peşinden: ocak unutuldu!");
             b.durumlar = new[]

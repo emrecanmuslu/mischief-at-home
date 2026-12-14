@@ -171,39 +171,59 @@ namespace Yaramaz.Editor
             // ===== BÖLÜM TAMAM =====
             var karartma = Resim(bitisEkrani, "Karartma", null, new Color(0.16f, 0.10f, 0.07f, 0f), Vector2.zero, Vector2.zero);
             Doldur(karartma.rectTransform); karartma.raycastTarget = true;
-            var panel = Kece(bitisEkrani, "Panel", ay.krem, new Vector2(860, 1200), Orta, new Vector2(0, -40), 70); // 2026-12-14: sıralama şeridi için 120 uzadı
+            // 2026-12-14: sıralama şeridi için 120 uzadı; 2026-12-15: sandık çubuğu için 140 daha (üst kenar yerinde, aşağı uzar)
+            var panel = Kece(bitisEkrani, "Panel", ay.krem, new Vector2(860, 1340), Orta, new Vector2(0, -110), 70);
             DikisRengi(panel, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            var serit = Kece(panel, "Serit", ay.turuncu, new Vector2(700, 170), Orta, new Vector2(0, 600), 85);
+            var serit = Kece(panel, "Serit", ay.turuncu, new Vector2(700, 170), Orta, new Vector2(0, 670), 85);
             var bitisBaslik = Yazi(serit, "Yazi", null, "Harika!", 104, beyaz, true, new Vector2(0, 4), new Vector2(620, 140)); // kodla yazılır (bonusta "Bonus!")
             var yildizlar = new RectTransform[3];
             for (int i = 0; i < 3; i++)
             {
                 float b = i == 1 ? 270 : 220;
                 var y = Bos2("Yildiz" + i, panel); y.sizeDelta = new Vector2(b, b);
-                y.anchoredPosition = new Vector2((i - 1) * 250, i == 1 ? 300 : 260); y.localEulerAngles = new Vector3(0, 0, (1 - i) * 12);
+                y.anchoredPosition = new Vector2((i - 1) * 250, i == 1 ? 370 : 330); y.localEulerAngles = new Vector3(0, 0, (1 - i) * 12);
                 Simge(y, "Yuz", "yildiz3B", b * 1.08f, new Vector2(0, -4), Color.white); // parlak 3B (gölge, kenar, parlama resimde)
                 yildizlar[i] = y;
             }
-            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 54, ay.yaziKahve, true, new Vector2(0, 112), new Vector2(720, 96));
+            // bedel rozeti (2026-12-15): bedelli çözümde sönük yıldızın sağ altında harcanan eşyanın simgesi (kodla yerleşir)
+            var bedelRoz = Kece(panel, "BedelRozet", ay.kiremit, new Vector2(96, 96), Orta, Vector2.zero, 48);
+            var brk = bedelRoz.GetComponent<Kece>(); brk.golgeKayma = 4; brk.Kur();
+            var bedelSimge = Simge(bedelRoz, "Simge", "ruj", 58, Vector2.zero, beyaz);
+            bedelRoz.gameObject.SetActive(false);
+            var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 54, ay.yaziKahve, true, new Vector2(0, 170), new Vector2(720, 96));
             bitisYazi.textWrappingMode = TextWrappingModes.Normal; bitisYazi.fontSizeMin = 26; bitisYazi.lineSpacing = -18;
             // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
-            var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 42), new Vector2(700, 54));
-            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);
+            // bedel satırı iki satıra kadar sığar (2026-12-15)
+            var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 84), new Vector2(720, 70));
+            faturaYazi.textWrappingMode = TextWrappingModes.Normal; faturaYazi.fontSizeMin = 24; faturaYazi.lineSpacing = -14;
+            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -6), 52);
             Simge(odul, "Yildiz", "yildiz3B", 66, new Vector2(-56, 2), Color.white);
             var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
             // haftalık sıralama şeridi (tur8): "+240 haftalık puan · sıran 15 → 12"
-            var sirSerit = Kece(panel, "SiralamaSeridi", ay.kahve, new Vector2(700, 84), Orta, new Vector2(0, -158), 42);
+            // sandık çubuğu (2026-12-15): solda sandık, sağda yıldız (simetrik), ortada dolan çubuk ve "12/15"
+            var sndSerit = Kece(panel, "SandikSeridi", ay.hardal, new Vector2(700, 84), Orta, new Vector2(0, -112), 42);
+            var sndSk = sndSerit.GetComponent<Kece>(); sndSk.dikis = false; sndSk.golgeKayma = 4; sndSk.Kur();
+            Simge(sndSerit, "Sandik", "sandik", 60, new Vector2(-300, 2), beyaz);
+            Simge(sndSerit, "Yildiz", "yildiz3B", 58, new Vector2(300, 2), Color.white);
+            var sndYuva = Kece(sndSerit, "Yuva", new Color(0.45f, 0.32f, 0.20f, 0.45f), new Vector2(500, 48), Orta, Vector2.zero, 24);
+            var syk = sndYuva.GetComponent<Kece>(); syk.dikis = false; syk.golge = false; syk.Kur();
+            // dolgu: soldan büyüyen yuvarlak uçlu keçe şerit (genişliği kodla)
+            var sndDolgu = Resim(sndYuva, "Dolgu", ay.keceSprite, ay.krem, Vector2.zero, new Vector2(250, 40));
+            sndDolgu.type = Image.Type.Sliced; sndDolgu.pixelsPerUnitMultiplier = 2.4f; sndDolgu.raycastTarget = false;
+            var sdr = sndDolgu.rectTransform; sdr.anchorMin = sdr.anchorMax = new Vector2(0f, 0.5f); sdr.pivot = new Vector2(0f, 0.5f); sdr.anchoredPosition = new Vector2(4f, 0f);
+            var sndYazi = Yazi(sndYuva, "Yazi", null, "12/15", 38, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(300, 48)); sndYazi.fontSizeMin = 24;
+            var sirSerit = Kece(panel, "SiralamaSeridi", ay.kahve, new Vector2(700, 84), Orta, new Vector2(0, -212), 42);
             var sirSk = sirSerit.GetComponent<Kece>(); sirSk.dikis = false; sirSk.golgeKayma = 4; sirSk.Kur();
             Simge(sirSerit, "Kupa", "kupa", 52, new Vector2(-300, 2), ay.hardal);
             var sirSeritY = Yazi(sirSerit, "Yazi", null, "+240 haftalık puan · sıran 15 → 12", 36, beyaz, true, new Vector2(0, 2), new Vector2(540, 70)); // kupa ve okun tam ortası
             sirSeritY.fontSizeMin = 20;
             var sirSeritOk = Simge(sirSerit, "Ok", "asagi", 44, new Vector2(300, 2), new Color(0.55f, 0.78f, 0.45f));
             sirSeritOk.rectTransform.localEulerAngles = new Vector3(0, 0, 180f); sirSeritOk.gameObject.SetActive(false);
-            var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -325), 95);
+            var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -395), 95);
             Yazi(devam, "Yazi", "bitis.devam", "DEVAM", 92, beyaz, true, new Vector2(0, 4), new Vector2(500, 120));
             var devamD = DugmeYap(devam, true);
-            var tekrar = YuvarlakDugme(panel, "TekrarDugmesi", ay.camgobegi, "tekrar", 160, Orta, new Vector2(-120, -505));
-            var evD = YuvarlakDugme(panel, "EvDugmesi", ay.mor, "ev", 160, Orta, new Vector2(120, -505));
+            var tekrar = YuvarlakDugme(panel, "TekrarDugmesi", ay.camgobegi, "tekrar", 160, Orta, new Vector2(-120, -575));
+            var evD = YuvarlakDugme(panel, "EvDugmesi", ay.mor, "ev", 160, Orta, new Vector2(120, -575));
             var konfetiT = Bos2("Konfeti", bitisEkrani); konfetiT.anchoredPosition = new Vector2(0, -100);
             var konfeti = konfetiT.gameObject.AddComponent<KeceKonfeti>();
 
@@ -213,6 +233,12 @@ namespace Yaramaz.Editor
             var kazaPanel = Kece(kazaEkrani, "Panel", ay.krem, new Vector2(820, 720), Orta, new Vector2(0, 40), 70);
             DikisRengi(kazaPanel, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var kazaSerit = Kece(kazaPanel, "Serit", ay.kiremit, new Vector2(640, 160), Orta, new Vector2(0, 360), 80);
+            // bedava ipucu satırı (2026-12-15, takılma yardımı): Tekrar dene'nin altında, aynı biçimde (kodla gösterilir, pano uzar)
+            var kazaIpucu = Kece(kazaPanel, "IpucuDugmesi", ay.hardal, new Vector2(600, 140), Orta, new Vector2(0, -200), 70);
+            Simge(kazaIpucu, "Simge", "ampul", 72, new Vector2(-190, 0), beyaz);
+            var kazaIpucuY = Yazi(kazaIpucu, "Yazi", "kaza.bedavaIpucu", "Bedava ipucu", 60, beyaz, true, new Vector2(50, 4), new Vector2(400, 100)); kazaIpucuY.fontSizeMin = 30;
+            var kazaIpucuD = DugmeYap(kazaIpucu, true);
+            kazaIpucu.gameObject.SetActive(false);
             Yazi(kazaSerit, "Yazi", "kaza.baslik", "Eyvah!", 100, beyaz, true, new Vector2(0, 4), new Vector2(560, 130));
             var kazaYazi = Yazi(kazaPanel, "Aciklama", null, "Vazo top oldu: gol!", 60, ay.yaziKahve, true, new Vector2(0, 130), new Vector2(680, 200));
             kazaYazi.textWrappingMode = TextWrappingModes.Normal; kazaYazi.fontSizeMin = 40;
@@ -244,7 +270,9 @@ namespace Yaramaz.Editor
             akis.yildizlar = yildizlar; akis.odul = odul; akis.odulMiktar = odulMiktar;
             akis.devamDugmesi = devamD; akis.tekrarDugmesi = tekrar; akis.evDugmesi = evD; akis.konfeti = konfeti; akis.bitisSerit = serit; akis.bitisBaslik = bitisBaslik;
             akis.kazaEkrani = kazaEkrani; akis.kazaKarartma = kazaKarartma; akis.kazaPaneli = kazaPanel; akis.kazaYazisi = kazaYazi;
-            akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv;
+            akis.kazaTekrarDugmesi = kazaTekrarD; akis.kazaEvDugmesi = kazaEv; akis.kazaIpucuDugmesi = kazaIpucuD; akis.kazaSerit = kazaSerit;
+            akis.sandikSerit = sndSerit; akis.sandikSeritDolgu = sndDolgu; akis.sandikSeritYazi = sndYazi;
+            akis.bitisBedelRozet = bedelRoz; akis.bitisBedelSimge = bedelSimge;
             akis.menuArkaPlan = menuArka; akis.harita = harita; akis.dunyaKamera = anaKam;
             akis.kameraFiltresi.kameraEfekti = hacim;
             PanellerKur(tuval.transform, akis);
@@ -396,7 +424,7 @@ namespace Yaramaz.Editor
         static void AltTuvallerKur(Transform tuval, OyunAkisi akis, HaritaEkrani harita)
         {
             string[] ekranlar = { "AnaEkran", "BolumEkrani", "HaritaEkrani", "BitisEkrani", "KazaEkrani", "DuraklatEkrani", "AyarlarEkrani",
-                "EmekEkrani", "TakvimEkrani", "KutuAcilisi", "DukkanEkrani", "TeklifEkrani", "PuanEkrani", "SiralamaEkrani", "VerRozeti", "Bildirim", "KenarOku", "YakinBakis" };
+                "EmekEkrani", "TakvimEkrani", "KutuAcilisi", "DukkanEkrani", "TeklifEkrani", "PuanEkrani", "SiralamaEkrani", "VerRozeti", "SurukleOgretici", "Bildirim", "KenarOku", "YakinBakis" };
             foreach (var ad in ekranlar) { var t = Bul(tuval, ad); if (t != null) AltTuval(t); else Debug.LogWarning("[Kurucu] alt tuval için yok: " + ad); }
             foreach (var d in tuval.GetComponentsInChildren<KeceDugme>(true)) if (d.nabiz) AltTuval(d.transform);
             foreach (var k in tuval.GetComponentsInChildren<KeceKonfeti>(true)) AltTuval(k.transform);

@@ -40,7 +40,7 @@ namespace Yaramaz
             if (siralamaKapat != null) siralamaKapat.tiklandi.AddListener(() => PanoKapat(siralamaPano));
             if (siralamaTumu != null) siralamaTumu.tiklandi.AddListener(() => { if (Siralama.Girisli) Siralama.Goster(); else Siralama.GirisIste(); });
             Siralama.Degisti += SiralamaDegisti;
-            Siralama.Baslat();
+            Siralama.Baslat(acik >= 1 || YildizOku(0) > 0); // ilk açılışta giriş yok (izin formuyla üst üste binmesin); ilk seviye bitince
             SiralamaRozetYenile();
         }
 
@@ -110,6 +110,7 @@ namespace Yaramaz
         {
             if (siralamaPano?.ekran == null) return;
             PanoAc(siralamaPano);
+            Siralama.SessizGiris(); // henüz denenmediyse (ilk oturum)
             SiralamaDoldur(false);
             if (Siralama.Girisli) Siralama.Gonder(); // bekleyen puan varsa gönderir, sonra sırayı yeniler
         }

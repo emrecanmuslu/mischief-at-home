@@ -148,14 +148,6 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 4802226521258717638, guid: 3757053dabe0a9c419267871b067bc45, type: 3}
-    kimlik: ayakliLamba
-    konum: {x: -1.55, y: 0, z: 2.12}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8767588726091621500, guid: 9e000fd538cdc1344a1923b87681cef5, type: 3}
     kimlik: 
     konum: {x: 0.3, y: 0, z: 1.5}
@@ -222,11 +214,14 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: raf
-      sonuc: 0
-      sonraki: ayakli
+      sonuc: 1
+      sonraki: 
       kaza: 
       gizli: 0
       hemen: 0
@@ -234,14 +229,17 @@ MonoBehaviour:
       alir: 0
       erken: 0
       bitis:
-        anahtar: 
-        turkce: 
+        anahtar: sv02.bitis.yukari
+        turkce: "Lamba yukar\u0131da: \u015Fapka plan\u0131 suya d\xFC\u015Ft\xFC!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: yuksek
-      sonuc: 0
-      sonraki: ayakli
+      sonuc: 1
+      sonraki: 
       kaza: 
       gizli: 0
       hemen: 0
@@ -249,14 +247,17 @@ MonoBehaviour:
       alir: 0
       erken: 0
       bitis:
-        anahtar: 
-        turkce: 
+        anahtar: sv02.bitis.yukari
+        turkce: "Lamba yukar\u0131da: \u015Fapka plan\u0131 suya d\xFC\u015Ft\xFC!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: dolapKapali
-      sonuc: 0
-      sonraki: ayakli
+      sonuc: 1
+      sonraki: 
       kaza: 
       gizli: 0
       hemen: 0
@@ -264,9 +265,12 @@ MonoBehaviour:
       alir: 0
       erken: 0
       bitis:
-        anahtar: 
-        turkce: 
+        anahtar: sv02.bitis.dolap
+        turkce: "Lamba dolapta: \u015Fapka plan\u0131 suya d\xFC\u015Ft\xFC!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: yer
@@ -282,6 +286,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: alcak
@@ -297,6 +304,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: dolap
@@ -312,6 +322,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: komodin
@@ -327,6 +340,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: dolapIci
@@ -342,6 +358,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: kanepe
@@ -357,6 +376,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: lamba
       yer: cocuk
@@ -372,6 +394,9 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -387,6 +412,9 @@ MonoBehaviour:
         anahtar: sv02.bitis.kova
         turkce: "Kovay\u0131 \u015Fapka yapt\u0131, lamba kurtuldu!"
       bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -410,87 +438,8 @@ MonoBehaviour:
     - sapka
     varincaAl: 
     bedel: 0
-    bitis:
-      anahtar: 
-      turkce: 
-    varincaTetik: 
-    varisHareketi: 
-    arama: []
-    aranan: 
-    saklanma: []
-    bulunca: 
-    buluncaYuksek: 
-    anneKaza: 
-  - kimlik: ayakli
-    niyetSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
-    niyetRenk: {r: 0.9, g: 0.62, b: 0.28, a: 1}
-    hedef: ayakliLamba
-    yaklasma: 0.5
-    kosar: 0
-    hizCarpani: 1
-    varinca: 2
-    agirCekim: 20
-    agirCekimMesafe: 2.5
-    hayvan: 
-    hayvanHedef: 
-    hayvanKovalar: 0
-    sanilan: {fileID: 0}
-    sure: 0
-    sureDolunca: ayakli
-    gecisler:
-    - olay: 2
-      esya: kumanda
-      yer: calisti
-      sonuc: 0
-      sonraki: cizgifilm
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kova
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 1
-      erken: 0
-      bitis:
-        anahtar: sv02.bitis.kova
-        turkce: "Kovay\u0131 \u015Fapka yapt\u0131, lamba kurtuldu!"
-      bedel: 0
-    ipucuEsya: 
-    ipucuYer: 
-    ipucuAdimlari:
-    - esya: pil
-      yer: kumandaPil
-      yazi:
-        anahtar: sv02.ipucu.pil
-        turkce: "Masadaki pili kumandan\u0131n arkas\u0131na tak."
-    - esya: kumanda
-      yer: 
-      yazi:
-        anahtar: sv02.ipucu.kumanda
-        turkce: "Kumandaya dokun: \xE7izgi film ba\u015Flas\u0131n!"
-    ipucuYazisi:
-      anahtar: 
-      turkce: 
-    planYazisi:
-      anahtar: sv02.plan.ayakli
-      turkce: "Masa lambas\u0131 yukar\u0131da: \u015Fimdi ayakl\u0131 lambaya gidiyor!"
-    istek:
-    - sapka
-    varincaAl: 
-    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -531,6 +480,8 @@ MonoBehaviour:
     istek: []
     varincaAl: 
     bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
     bitis:
       anahtar: 
       turkce: 
@@ -585,21 +536,6 @@ MonoBehaviour:
     basina: 0
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
-  - kimlik: ayakli
-    yazi:
-      anahtar: sv02.kaza.ayakli
-      turkce: "Ayakl\u0131 lamban\u0131n abajurunu kafas\u0131na takt\u0131: lamba
-        salland\u0131, devrildi, g\xFCm!"
-    kirilan: 
-    nereye: ayakliLamba
-    yaklasma: 0.45
-    efekt: 0
-    tasi: 
-    alip: 
-    once: 
-    basina: 0
-    tetik: 
-    tirmanYeri: {x: 0, y: 0, z: 0}
   - kimlik: kirildi
     yazi:
       anahtar: sv02.kaza.kirildi
@@ -615,3 +551,5 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0
+  ogretEsya: 
+  ogretYer: 

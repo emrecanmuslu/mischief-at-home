@@ -520,7 +520,7 @@ namespace Yaramaz.Editor
             y.AddRange(new Yerlesim[]
             {
                 new() { prefab = Prefab("Esya/MtfUnPaketi"), konum = new Vector3(-0.32f, 1.55f, 2.115f) },        // rafA1
-                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(-0.2f, 0, -0.9f), aci = 20 },        // masanın yanında
+                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(0.55f, 0, -1.15f), aci = 20 },       // açıkta, sandalyelerden uzak (2026-12-15)
                 // çekmeceler (keşif): üstte tahta kaşık, ortada kar küresi, alt boş
                 new() { prefab = Prefab("Esya/MtfTahtaKasik"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 2), aci = 90 },
                 new() { prefab = Prefab("Oyuncak/MtfKarKuresi"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
@@ -530,7 +530,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.3f, 0.09f, -0.6f), aci = 20 },
             });
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(1.0f, 0, 1.2f); b.cocukAci = 215f; // tezgâhın önünde, gövdesine girmeden (2026-12-14)
+            b.cocukYeri = new Vector3(1.2f, 0, 1.55f); b.cocukAci = 200f; // tezgâhın köşesinde, gövdesine girmeden (2026-12-15: tabure 2,5 m'den uzak)
             b.ilkDurum = "tabure";
 
             var g = new List<Gecis>();
@@ -556,8 +556,9 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // zamanlı: parmak ucunda (yavaş, sabit sürede) taburesine sokulur; son 1,3 m'de 20 sn ağır çekim
-                    kimlik = "tabure", niyetSimge = un, niyetRenk = unRenk, hedef = "tabure", yaklasma = 0.45f, hizCarpani = 0.6f,
-                    agirCekim = 20f, agirCekimMesafe = 1.3f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
+                    // balon önce tabureyi gösterir (2026-12-15, okunurluk: "una değil, tabureye bak"); yanıltıcı balon Seviye 19'un
+                    kimlik = "tabure", niyetSimge = MtfSimge("tabure", "un"), niyetRenk = new Color(0.70f, 0.50f, 0.32f), hedef = "tabure", yaklasma = 0.45f, hizCarpani = 0.6f,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
                     gecisler = g.ToArray(), istek = new[] { "kar" },
                     ipucuEsya = "tabure", ipucuYer = "buzdolabi1", ipucuYazisi = new Metin("ipucu.tabure5", "Tabureyi çocuğun yetişemeyeceği bir yere kaldır: buzdolabının üstü olur."),
                 },

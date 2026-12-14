@@ -43,6 +43,8 @@ namespace Yaramaz
         Transform sahne, doner, klonKok; Camera kam; RenderTexture rt;
         readonly List<GameObject> havuz = new();
         readonly List<Mesh> pisirilen = new();
+        // dönen parça (2026-12-15): kurmalı arabanın kurma anahtarı yakından bakışta döner (kurulabildiği görülsün)
+        readonly List<Transform> donenParca = new(); Vector3 donenMerkez, donenEksen;
         int kullanilan;
         Quaternion taban; float yaw, pitch, bekle; bool suruklen;
         Action<bool> kapaninca; bool eylemIstendi, kapaniyor;
@@ -285,6 +287,9 @@ namespace Yaramaz
             klonKok.localPosition = Vector3.zero; klonKok.localRotation = Quaternion.identity; klonKok.localScale = Vector3.one;
             var tersM = kok.worldToLocalMatrix;
             bool ilk = true; var sinir = new Bounds();
+            donenParca.Clear();
+            var donenKok = kok.TryGetComponent<KurmaliAraba>(out var ka) ? ka.anahtar : null;
+            if (donenKok != null) { donenMerkez = tersM.MultiplyPoint3x4(donenKok.position); donenEksen = tersM.MultiplyVector(donenKok.forward).normalized; }
             foreach (var r in kok.GetComponentsInChildren<Renderer>())
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy || r.isPartOfStaticBatch) continue;
@@ -308,6 +313,7 @@ namespace Yaramaz
                 if (r is SkinnedMeshRenderer) yerel = tersM * Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one);
                 var t = g.transform;
                 t.localPosition = yerel.GetColumn(3); t.localRotation = yerel.rotation; t.localScale = yerel.lossyScale;
+                if (donenKok != null && r.transform.IsChildOf(donenKok)) donenParca.Add(t);
                 // sınır (kökün yerel uzayında)
                 var lb = m.bounds;
                 for (int i = 0; i < 8; i++)
@@ -365,7 +371,7 @@ namespace Yaramaz
         void KopyaBirak()
         {
             for (int i = 0; i < kullanilan; i++) { havuz[i].SetActive(false); havuz[i].GetComponent<MeshFilter>().sharedMesh = null; }
-            kullanilan = 0;
+            kullanilan = 0; donenParca.Clear();
             foreach (var m in pisirilen) if (m != null) Destroy(m);
             pisirilen.Clear();
         }
@@ -375,6 +381,11 @@ namespace Yaramaz
         {
             if (!Acik || kapaniyor) return;
             float dt = Time.unscaledDeltaTime;
+            if (donenParca.Count > 0)
+            {
+                var q = Quaternion.AngleAxis(150f * dt, donenEksen);
+                foreach (var t in donenParca) { t.localPosition = donenMerkez + q * (t.localPosition - donenMerkez); t.localRotation = q * t.localRotation; }
+            }
             if (!suruklen)
             {
                 if (bekle > 0f) bekle -= dt;
