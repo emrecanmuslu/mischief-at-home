@@ -124,5 +124,105 @@ namespace Yaramaz.Editor
         }
 
         public static string Ilerlet() { EditorApplication.QueuePlayerLoopUpdate(); return Durum(); }
+
+        // ---------------- otomatik gerileme testi (2026-12-14) ----------------
+        // Her seviyeyi açar, her durumda ipucu adımlarını (asıl çözüm) uygular; bitiş panosu = geçti, kaza / süre aşımı / hata = kaldı.
+        // Sonuç Kontrol/regresyon.txt'ye yazılır. Play'de: SeviyeTest.Regresyon(1, 40).
+        static int rNo, rSon, rHata; static double rBas, rAdimZamani, rDurumZamani; static string rDurum; static int rAdim, rDeneme;
+        static System.Text.StringBuilder rRapor; static bool rAcildi;
+        public static bool RegresyonSuruyor { get; private set; }
+        public static string RegresyonRaporu => rRapor == null ? "" : rRapor.ToString();
+
+        static int[] rListe; static int rSira;
+        /// Yalnız verilen seviyeler (ör. kalanları yeniden denemek için).
+        public static string Regresyon(params int[] liste)
+        {
+            rListe = liste; rSira = 0;
+            return Regresyon(liste[0], liste[0], true);
+        }
+
+        public static string Regresyon(int bas, int son) { rListe = null; return Regresyon(bas, son, true); }
+
+        static string Regresyon(int bas, int son, bool _)
+        {
+            if (!Application.isPlaying) return "Play değil";
+            Application.runInBackground = true;
+            rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true;
+            Application.logMessageReceived -= HataSay; Application.logMessageReceived += HataSay;
+            EditorApplication.update -= RegAdim; EditorApplication.update += RegAdim;
+            SeviyeyiBaslat();
+            return "başladı";
+        }
+
+        static void HataSay(string m, string st, LogType t) { if (t == LogType.Exception || t == LogType.Error) { if (m.Contains("immutable folder")) return; rHata++; if (rRapor != null) rRapor.AppendLine("   ! " + m.Split('\n')[0]); } }
+
+        static void SeviyeyiBaslat()
+        {
+            rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rAcildi = false;
+            rBas = EditorApplication.timeSinceStartup; rAdimZamani = rBas + 1.0;
+            try { Ac(rNo); } catch (System.Exception e) { rRapor.AppendLine($"{rNo:00} AÇILMADI {e.Message}"); Sonraki(); }
+        }
+
+        static void Sonraki()
+        {
+            if (rListe != null) { rSira++; if (rSira < rListe.Length) { rNo = rListe[rSira]; rSon = rNo; } else rNo = int.MaxValue; }
+            else rNo++;
+            if (rNo > rSon)
+            {
+                RegresyonSuruyor = false;
+                EditorApplication.update -= RegAdim; Application.logMessageReceived -= HataSay;
+                System.IO.File.WriteAllText(Klasor + "regresyon.txt", rRapor.ToString());
+                return;
+            }
+            SeviyeyiBaslat();
+        }
+
+        static void Bitir(string sonuc)
+        {
+            var y = Y;
+            rRapor.AppendLine($"{rNo:00} {(y != null && y.Veri != null ? y.Veri.name : "?")} {sonuc} hata={rHata} sure={EditorApplication.timeSinceStartup - rBas:F0}s");
+            Sonraki();
+        }
+
+        static void RegAdim()
+        {
+            if (!EditorApplication.isPlaying) { EditorApplication.update -= RegAdim; RegresyonSuruyor = false; return; }
+            EditorApplication.QueuePlayerLoopUpdate();
+            double t = EditorApplication.timeSinceStartup;
+            if (t < rAdimZamani) return;
+            rAdimZamani = t + 0.7;
+            var y = Y; var oa = OA; if (y == null || oa == null) return;
+            if (oa.bitisEkrani.gameObject.activeSelf) { Bitir("GEÇTİ"); return; }
+            if (oa.kazaEkrani.gameObject.activeSelf) { Bitir("KAZA «" + (oa.kazaYazisi != null ? oa.kazaYazisi.text : "") + "»"); return; }
+            if (t - rBas > 75) { Bitir("SÜRE AŞIMI durum=" + rDurum); return; }
+            if (oa.duraklatEkrani != null && oa.duraklatEkrani.gameObject.activeSelf)
+                typeof(OyunAkisi).GetMethod("DevamEt", F).Invoke(oa, null);
+            bool aktif = (bool)typeof(BolumYoneticisi).GetField("aktif", F).GetValue(y);
+            if (!aktif) return;
+            rAcildi = true;
+            var d = typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) as Durum;
+            if (d == null) return;
+            if (d.kimlik != rDurum) { rDurum = d.kimlik; rAdim = 0; rDeneme = 0; rDurumZamani = t; }
+            var adimlar = d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
+                : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : null);
+            if (adimlar == null) return; // bekleme durumu (süre, arama)
+            if (rAdim >= adimlar.Length)
+            {
+                if (t - rDurumZamani > 14 && rDeneme < 1) { rDeneme++; rAdim = 0; rDurumZamani = t; } // durum değişmediyse bir kez daha
+                return;
+            }
+            var a = adimlar[rAdim++];
+            string esya = (a.esya ?? "").Split('|')[0];
+            string sonuc;
+            try
+            {
+                if (string.IsNullOrEmpty(a.yer)) { sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
+                else if (a.yer == "cocuk") sonuc = Koy(esya, "cocuk");
+                else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
+                else { sonuc = Dokun(esya); if (Etkilesimli.Bul(a.yer) != null) sonuc += " / " + Dokun(a.yer); }
+            }
+            catch (System.Exception e) { sonuc = "istisna " + e.Message; }
+            rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] {esya}→{a.yer}: {sonuc}");
+        }
     }
 }

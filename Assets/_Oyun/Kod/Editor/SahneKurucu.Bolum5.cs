@@ -251,9 +251,8 @@ namespace Yaramaz.Editor
                     Gicirti(),
                     B5Koy(esya, "sandikKapali", Sonuc.SonrakiDurum, sonraki),
                     B5Koy(esya, "dolapKapali", Sonuc.SonrakiDurum, sonraki),
-                    // mantıklı ama yanlış: kapak açık kaldı / kanepe
-                    B5Koy(esya, "sandikIci", Sonuc.Kaza, kaza: "acikKalmis"),
-                    B5Koy(esya, "dolapIci", Sonuc.Kaza, kaza: "acikKalmis"),
+                    // açık sandığa / dolaba koymak tek başına kaza değil (ağır çekimde hemen oynardı, kapağı kapatmaya fırsat kalmazdı);
+                    // kapak açık kalırsa çocuk oyuncağa varır ve sıkar (durumun kendi kazası)
                     B5Koy(esya, "kanepe", Sonuc.Kaza, kaza: "kanepe"),
                     B5Koy(esya, "cocuk", Sonuc.Kaza, kaza: "verdin", hemen: true),
                     Kurdu(), KutuVer(),
