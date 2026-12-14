@@ -75,8 +75,7 @@ namespace Yaramaz
             // bebek temalı oyunda müstehcen reklam mağaza incelemesinde sorun çıkarır; T ve altı reklam havuzunun neredeyse tamamı.
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
-                TagForChildDirectedTreatment = TagForChildDirectedTreatment.False,
-                TagForUnderAgeOfConsent = TagForUnderAgeOfConsent.False,
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Unspecified, // çocuk/genç işareti yok (eski TFCD/TFUA'nın yerine)
                 MaxAdContentRating = MaxAdContentRating.T,
             });
             MobileAds.Initialize(_ => Ana(() => { OdulluYukle(); GecisYukle(); }));

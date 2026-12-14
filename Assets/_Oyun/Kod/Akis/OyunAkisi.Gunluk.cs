@@ -1,0 +1,426 @@
+using System;
+using PrimeTween;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Yaramaz
+{
+    /// Açılıp kapanan keçe pano (ekran + karartma + panel).
+    [Serializable]
+    public class PanoRef
+    {
+        public RectTransform ekran, panel;
+        public Image kar;
+        public bool Acik => ekran != null && ekran.gameObject.activeSelf;
+    }
+
+    /// <summary>
+    /// Bağlılık ve gelir (2026-12-14, kullanıcı kararları):
+    /// • Günlük hediye: 7 günlük takvim, her gün bir kutu (ipucu). Gün kaçarsa takvim SIFIRLANMAZ (yumuşak yol); kaçırılan
+    ///   gün(ler) bugünkü kutudan sonra reklam izlenerek alınır (en çok 2). Bugünkü kutu reklamla iki katı alınabilir.
+    /// • Yıldız sandığı: her 15 yıldızda bir sandık, açınca +2 ipucu.
+    /// • İpucu dükkânı: ipucu bitince açılır: reklamla +1, ya da 5/15/40 ipucu paketi.
+    /// • Başlangıç paketi: Reklamsız + 10 ipucu; 3. seviyeden sonra 72 saat görünür, menüde geri sayım rozeti.
+    /// • Puan isteği: hemen değil: en az 8 seviye açılmış, en az 2 farklı günde oynanmış, 3 yıldızlı bitişten sonra
+    ///   menüye/haritaya dönünce bir kez sorulur. "Sevdim" → mağazanın kendi puan penceresi.
+    /// </summary>
+    public partial class OyunAkisi
+    {
+        [Header("Günlük hediye / sandık / dükkân (2026-12-14)")]
+        public KeceDugme gunlukDugmesi;
+        public RectTransform gunlukNokta;
+        public KeceDugme sandikDugmesi;
+        public RectTransform sandikRozet;
+        public TMP_Text sandikRozetYazi;
+        public RectTransform teklifRozeti;
+        public TMP_Text teklifRozetSure;
+
+        public PanoRef takvimPano;
+        public RectTransform[] takvimKutu;
+        public TMP_Text[] takvimKutuMiktar, takvimKutuAd;
+        public Image[] takvimKutuTik, takvimKutuSimge;
+        public RectTransform[] takvimKutuVideo;
+        public KeceDugme takvimAlDugmesi, takvimIkiKatDugmesi, takvimKapat;
+        public TMP_Text takvimAlYazi, takvimIkiKatYazi, takvimBilgi;
+
+        public PanoRef odulPano;
+        public Image odulSimge;
+        public TMP_Text odulBaslik, odulYazi;
+        public KeceDugme odulTamam;
+        public KeceKonfeti odulKonfeti;
+
+        public PanoRef dukkanPano;
+        public KeceDugme dukkanKapat, dukkanReklam;
+        public TMP_Text dukkanReklamYazi, dukkanSayi;
+        public KeceDugme[] dukkanPaket;
+        public TMP_Text[] dukkanFiyat;
+
+        public PanoRef teklifPano;
+        public KeceDugme teklifAl, teklifKapat;
+        public TMP_Text teklifFiyat, teklifSure;
+
+        public PanoRef puanPano;
+        public KeceDugme puanEvet, puanHayir;
+
+        public Sprite sandikSprite, ampulSprite, takvimSprite;
+
+        static readonly int[] TakvimOdul = { 1, 1, 2, 1, 2, 2, 5 };
+        const int SandikEsigi = 15, SandikOdul = 2, TeklifSaat = 72, PuanSeviye = 8, EnCokTelafi = 2;
+        const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunGoster = "gunluk.gosterildi",
+            KSandik = "sandik.acilan", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
+            KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun";
+        static readonly Magaza.Urun[] DukkanUrun = { Magaza.Urun.Ipucu5, Magaza.Urun.Ipucu15, Magaza.Urun.Ipucu40 };
+
+        static int Bugun => (int)(DateTime.Now.Date.Ticks / TimeSpan.TicksPerDay);
+        static long SimdiSn => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        bool puanBekliyor, dukkanZamanDurdu;
+
+        void GunlukBaslat()
+        {
+            // oynanan farklı gün sayısı (puan isteği için)
+            if (PlayerPrefs.GetInt(KOyunSon, 0) != Bugun)
+            {
+                PlayerPrefs.SetInt(KOyunSon, Bugun); PlayerPrefs.SetInt(KOyunGun, PlayerPrefs.GetInt(KOyunGun, 0) + 1); PlayerPrefs.Save();
+            }
+            if (gunlukDugmesi != null) gunlukDugmesi.tiklandi.AddListener(TakvimAc);
+            if (sandikDugmesi != null) sandikDugmesi.tiklandi.AddListener(SandikAc);
+            if (takvimKapat != null) takvimKapat.tiklandi.AddListener(() => PanoKapat(takvimPano));
+            if (takvimAlDugmesi != null) takvimAlDugmesi.tiklandi.AddListener(TakvimAl);
+            if (takvimIkiKatDugmesi != null) takvimIkiKatDugmesi.tiklandi.AddListener(TakvimIkiKat);
+            if (odulTamam != null) odulTamam.tiklandi.AddListener(() => PanoKapat(odulPano));
+            if (dukkanKapat != null) dukkanKapat.tiklandi.AddListener(DukkanKapat);
+            if (dukkanReklam != null) dukkanReklam.tiklandi.AddListener(DukkanReklam);
+            if (dukkanPaket != null)
+                for (int i = 0; i < dukkanPaket.Length; i++) { int k = i; dukkanPaket[i].tiklandi.AddListener(() => PaketAl(DukkanUrun[k])); }
+            if (teklifAl != null) teklifAl.tiklandi.AddListener(() => PaketAl(Magaza.Urun.Baslangic));
+            if (teklifKapat != null) teklifKapat.tiklandi.AddListener(() => PanoKapat(teklifPano));
+            if (teklifRozeti != null) { var d = teklifRozeti.GetComponent<KeceDugme>(); if (d != null) d.tiklandi.AddListener(TeklifAc); }
+            if (puanEvet != null) puanEvet.tiklandi.AddListener(() => PuanCevap(true));
+            if (puanHayir != null) puanHayir.tiklandi.AddListener(() => PuanCevap(false));
+            Magaza.Degisti += GunlukMenuYenile;
+            InvokeRepeating(nameof(TeklifSaati), 1f, 1f);
+        }
+
+        void PanoAc(PanoRef p) { if (p?.ekran != null) PanoAc(p.ekran, p.kar, p.panel); }
+        void PanoKapat(PanoRef p) { if (p?.ekran != null) PanoKapat(p.ekran, p.kar, p.panel); }
+
+        /// Esc / geri tuşu: açık bağlılık panosunu kapatır.
+        bool GunlukGeri()
+        {
+            if (odulPano.Acik) { PanoKapat(odulPano); return true; }
+            if (dukkanPano.Acik) { DukkanKapat(); return true; }
+            if (takvimPano.Acik) { PanoKapat(takvimPano); return true; }
+            if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
+            if (puanPano.Acik) { PuanCevap(false); return true; }
+            return false;
+        }
+
+        bool PanoAcikMi => odulPano.Acik || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
+
+        void IpucuEkle(int n)
+        {
+            ipucu += n; IpucuKaydet();
+            if (ipucuSayisi != null) { ipucuSayisi.text = ipucu.ToString(); Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8); }
+            if (dukkanSayi != null) dukkanSayi.text = Dil.F("dukkan.sayi", "İpucun: {0}", ipucu);
+        }
+
+        // ================= menü =================
+        /// Menü açılınca: Günlük noktası, sandık rozeti, teklif rozeti; günde bir kendiliğinden açılan pano (önce puan, sonra teklif, sonra takvim).
+        void GunlukMenuYenile()
+        {
+            if (gunlukNokta != null) gunlukNokta.gameObject.SetActive(TakvimAlinabilir || Telafi > 0);
+            if (sandikRozet != null)
+            {
+                bool hazir = SandikHazir;
+                sandikRozetYazi.text = hazir ? "!" : $"{yildiz - SandikAcilan * SandikEsigi}/{SandikEsigi}";
+                sandikDugmesi.nabiz = hazir;
+            }
+            TeklifSaati();
+        }
+
+        void MenuOtomatikPano()
+        {
+            if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
+            if (puanBekliyor) { PuanSor(); return; }
+            if (TeklifEtkin && PlayerPrefs.GetInt(KTeklifGoster, 0) == 0) { PlayerPrefs.SetInt(KTeklifGoster, 1); PlayerPrefs.Save(); TeklifAc(); return; }
+            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) != Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); }
+        }
+
+        // ================= takvim =================
+        static int GunSira { get => PlayerPrefs.GetInt(KGunSira, 0); set => PlayerPrefs.SetInt(KGunSira, value); }
+        static int GunTarih { get => PlayerPrefs.GetInt(KGunTarih, 0); set => PlayerPrefs.SetInt(KGunTarih, value); }
+        static int Telafi { get => GunTarih == Bugun ? Mathf.Min(PlayerPrefs.GetInt(KGunTelafi, 0), 7 - GunSira) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
+        static bool TakvimAlinabilir => GunTarih != Bugun;
+        /// Bugünkü kutu alınmadan önce, aradaki kaçırılan gün sayısı (yumuşak yol: takvim sıfırlanmaz, en çok 2'si reklamla alınır).
+        static int BekleyenTelafi => GunTarih <= 0 ? 0 : Mathf.Clamp(Bugun - GunTarih - 1, 0, EnCokTelafi);
+
+        void TakvimAc()
+        {
+            if (takvimPano?.ekran == null) return;
+            if (TakvimAlinabilir && GunSira >= 7) { GunSira = 0; PlayerPrefs.Save(); } // hafta bitti: yeni takvim
+            TakvimCiz();
+            PanoAc(takvimPano);
+        }
+
+        void TakvimCiz()
+        {
+            int sira = GunSira; bool bugun = TakvimAlinabilir;
+            int telafi = bugun ? BekleyenTelafi : Telafi;
+            int telafiBas = bugun ? sira + 1 : sira;
+            for (int i = 0; i < 7; i++)
+            {
+                var k = takvimKutu[i]; var kece = k.GetComponent<Kece>();
+                takvimKutuMiktar[i].text = "+" + TakvimOdul[i];
+                takvimKutuAd[i].text = Dil.F("takvim.gun", "{0}. gün", i + 1);
+                bool alindi = i < sira, bugunku = bugun && i == sira, kacan = i >= telafiBas && i < telafiBas + telafi;
+                takvimKutuTik[i].gameObject.SetActive(alindi);
+                if (takvimKutuSimge != null && takvimKutuSimge[i] != null) takvimKutuSimge[i].gameObject.SetActive(!alindi);
+                takvimKutuVideo[i].gameObject.SetActive(kacan);
+                var ay = ArayuzAyarlari.Ornek;
+                kece.RenkAyarla(alindi ? new Color(0.62f, 0.56f, 0.50f) : bugunku ? ay.turuncu : kacan ? ay.mor : i == 6 ? ay.hardal : ay.camgobegi);
+                Tween.StopAll(k); k.localScale = Vector3.one; k.localEulerAngles = Vector3.zero;
+                if (bugunku) Tween.Scale(k, Vector3.one * 1.07f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
+            }
+            bool reklam = Reklam.OdulluHazir;
+            if (bugun)
+            {
+                takvimAlYazi.text = Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[sira]);
+                takvimAlDugmesi.gameObject.SetActive(true);
+                takvimIkiKatDugmesi.gameObject.SetActive(reklam);
+                takvimIkiKatYazi.text = Dil.T("takvim.ikiKat", "Reklam izle, 2 katı al");
+            }
+            else if (telafi > 0)
+            {
+                takvimAlDugmesi.gameObject.SetActive(false);
+                takvimIkiKatDugmesi.gameObject.SetActive(true);
+                takvimIkiKatYazi.text = reklam ? Dil.T("takvim.telafi", "Kaçırdığın günü al (reklam)") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
+            }
+            else
+            {
+                takvimAlDugmesi.gameObject.SetActive(false);
+                takvimIkiKatDugmesi.gameObject.SetActive(false);
+            }
+            // tek düğme kaldıysa (kaçırılan gün) yukarı, AL'ın yerine geçer: altta boşluk kalmasın
+            ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, takvimAlDugmesi.gameObject.activeSelf ? -440f : -300f);
+            takvimBilgi.text = !bugun && telafi == 0
+                ? Dil.T("takvim.yarin", "Yarın yeni hediyen seni bekliyor!")
+                : Dil.T("takvim.bilgi", "Bir gün kaçırsan da takvim sıfırlanmaz.");
+        }
+
+        void TakvimAl() => TakvimKutuAc(1);
+
+        void TakvimIkiKat()
+        {
+            bool bugun = TakvimAlinabilir;
+            if (!bugun && Telafi <= 0) return;
+            if (!Reklam.OdulluHazir) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+            Reklam.OdulluGoster(izledi =>
+            {
+                if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+                if (bugun) TakvimKutuAc(2);
+                else TelafiAc();
+            });
+        }
+
+        void TakvimKutuAc(int kat)
+        {
+            if (!TakvimAlinabilir) return;
+            int sira = Mathf.Clamp(GunSira, 0, 6);
+            int telafi = BekleyenTelafi;
+            int odul = TakvimOdul[sira] * kat;
+            GunSira = sira + 1; GunTarih = Bugun; Telafi = telafi; PlayerPrefs.Save();
+            KutuAcildi(sira, odul, kat > 1 ? Dil.T("takvim.ikiKatAlindi", "İki katı!") : null);
+        }
+
+        void TelafiAc()
+        {
+            int t = Telafi; if (t <= 0) return;
+            int sira = Mathf.Clamp(GunSira, 0, 6);
+            GunSira = sira + 1; Telafi = t - 1; PlayerPrefs.Save();
+            KutuAcildi(sira, TakvimOdul[sira], Dil.T("takvim.telafiAlindi", "Kaçırdığın gün geri geldi!"));
+        }
+
+        void KutuAcildi(int sira, int odul, string not)
+        {
+            var k = takvimKutu[sira];
+            Tween.StopAll(k); k.localScale = Vector3.one;
+            Ses.Cal(Ses.Tur.Kapak); Titresim.Cal(Titresim.Tur.Basari);
+            Sequence.Create(useUnscaledTime: true)
+                .Chain(Tween.PunchLocalRotation(k, new Vector3(0, 0, 14), 0.4f, 8, useUnscaledTime: true))
+                .ChainCallback(this, a =>
+                {
+                    a.TakvimCiz(); a.GunlukMenuYenile();
+                    a.OdulGoster(a.ampulSprite, Dil.F("takvim.gun", "{0}. gün", sira + 1),
+                        (not != null ? not + "\n" : "") + Dil.F("odul.ipucu", "+{0} ipucu", odul), odul);
+                });
+        }
+
+        // ================= ödül panosu =================
+        void OdulGoster(Sprite simge, string baslik, string yazi, int ipucuEk)
+        {
+            if (odulPano?.ekran == null) { IpucuEkle(ipucuEk); Bildir(yazi); return; }
+            odulSimge.sprite = simge; odulBaslik.text = baslik; odulYazi.text = yazi;
+            odulSimge.color = simge == ampulSprite ? ArayuzAyarlari.Ornek.hardal : Color.white; // ampul beyaz simge: krem panoda sarıya boyanır
+            PanoAc(odulPano);
+            var s = odulSimge.rectTransform; s.localScale = Vector3.zero;
+            Tween.Scale(s, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.2f, useUnscaledTime: true);
+            Tween.PunchLocalRotation(s, new Vector3(0, 0, 18), 0.6f, 8, startDelay: 0.6f, useUnscaledTime: true);
+            Tween.Delay(this, 0.45f, a =>
+            {
+                a.IpucuEkle(ipucuEk);
+                if (a.odulKonfeti != null) a.odulKonfeti.Patlat();
+                Ses.Cal(Ses.Tur.Isilti, 0.8f); Ses.Cal(Ses.Tur.Odul);
+            }, useUnscaledTime: true);
+        }
+
+        // ================= yıldız sandığı =================
+        static int SandikAcilan => PlayerPrefs.GetInt(KSandik, 0);
+        bool SandikHazir => yildiz >= (SandikAcilan + 1) * SandikEsigi;
+
+        void SandikAc()
+        {
+            if (!SandikHazir)
+            {
+                Salla(sandikDugmesi.transform);
+                int kalan = (SandikAcilan + 1) * SandikEsigi - yildiz;
+                Bildir(Dil.F("sandik.kalan", "Her {0} yıldızda bir sandık açılır! {1} yıldız daha topla.", SandikEsigi, kalan));
+                return;
+            }
+            PlayerPrefs.SetInt(KSandik, SandikAcilan + 1); PlayerPrefs.Save();
+            GunlukMenuYenile();
+            // sandık üç kez sarsılır, sonra açılır
+            var t = sandikDugmesi.transform;
+            Ses.Cal(Ses.Tur.Kapak, 0.7f, 0.8f);
+            Sequence.Create(useUnscaledTime: true)
+                .Chain(Tween.PunchLocalRotation(t, new Vector3(0, 0, 16), 0.55f, 10, useUnscaledTime: true))
+                .ChainCallback(this, a => a.OdulGoster(a.sandikSprite, Dil.T("sandik.baslik", "Yıldız sandığı!"),
+                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul));
+        }
+
+        // ================= ipucu dükkânı =================
+        void DukkanAc()
+        {
+            if (dukkanPano?.ekran == null) return;
+            if (bolumEkrani.gameObject.activeSelf && !duraklatildi && Time.timeScale > 0f)
+            {
+                Time.timeScale = 0f; dukkanZamanDurdu = true;
+                if (evKamerasi != null) evKamerasi.kontrol = false;
+            }
+            dukkanSayi.text = Dil.F("dukkan.sayi", "İpucun: {0}", ipucu);
+            bool reklam = Reklam.OdulluHazir;
+            dukkanReklamYazi.text = reklam ? Dil.T("dukkan.reklam", "Reklam izle: +1 ipucu") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
+            for (int i = 0; i < DukkanUrun.Length; i++)
+            {
+                string f = Magaza.UrunFiyati(DukkanUrun[i]);
+                dukkanFiyat[i].text = string.IsNullOrEmpty(f) ? "—" : f;
+            }
+            PanoAc(dukkanPano);
+        }
+
+        void DukkanKapat()
+        {
+            PanoKapat(dukkanPano);
+            if (dukkanZamanDurdu)
+            {
+                dukkanZamanDurdu = false;
+                if (!duraklatildi) Time.timeScale = 1f;
+                if (evKamerasi != null) evKamerasi.kontrol = true;
+            }
+        }
+
+        void DukkanReklam()
+        {
+            if (!Reklam.OdulluHazir) { Salla(dukkanReklam.transform); Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+            Reklam.OdulluGoster(izledi =>
+            {
+                if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+                DukkanKapat();
+                IpucuEkle(1);
+                if (bolumEkrani.gameObject.activeSelf) IpucuVer();
+            });
+        }
+
+        void PaketAl(Magaza.Urun u)
+        {
+            if (!Magaza.UrunHazir(u)) { Bildir(Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et.")); return; }
+            Magaza.UrunAl(u, tamam =>
+            {
+                if (!tamam) return;
+                int n = Magaza.IpucuAdedi(u);
+                if (u == Magaza.Urun.Baslangic) PanoKapat(teklifPano); else DukkanKapat();
+                OdulGoster(ampulSprite, Dil.T("magaza.tesekkur", "Teşekkürler!"),
+                    u == Magaza.Urun.Baslangic ? Dil.F("teklif.alindi", "Reklamlar kalktı ve +{0} ipucu!", n) : Dil.F("odul.ipucu", "+{0} ipucu", n), n);
+                GunlukMenuYenile(); AyarYazilari();
+            });
+        }
+
+        // ================= başlangıç paketi =================
+        bool TeklifEtkin
+        {
+            get
+            {
+                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || acik < 3) return false;
+                long bas = long.Parse(PlayerPrefs.GetString(KTeklifBasla, "0"));
+                if (bas == 0) { PlayerPrefs.SetString(KTeklifBasla, SimdiSn.ToString()); PlayerPrefs.Save(); return true; }
+                return SimdiSn - bas < TeklifSaat * 3600L;
+            }
+        }
+
+        string TeklifKalan()
+        {
+            long bas = long.Parse(PlayerPrefs.GetString(KTeklifBasla, "0"));
+            long kalan = Math.Max(0, bas + TeklifSaat * 3600L - SimdiSn);
+            return $"{kalan / 3600}:{kalan / 60 % 60:00}:{kalan % 60:00}";
+        }
+
+        /// Saniyede bir: menüdeki teklif rozeti ve açık teklif panosunun geri sayımı (yalnız görünürken yazar).
+        void TeklifSaati()
+        {
+            if (teklifRozeti == null) return;
+            bool menude = anaEkran != null && anaEkran.gameObject.activeSelf;
+            bool etkin = menude && TeklifEtkin;
+            if (teklifRozeti.gameObject.activeSelf != etkin) teklifRozeti.gameObject.SetActive(etkin);
+            if (etkin) teklifRozetSure.text = TeklifKalan();
+            if (teklifPano.Acik) teklifSure.text = Dil.F("teklif.sure", "Bitmesine: {0}", TeklifKalan());
+        }
+
+        void TeklifAc()
+        {
+            if (teklifPano?.ekran == null || !TeklifEtkin) return;
+            string f = Magaza.UrunFiyati(Magaza.Urun.Baslangic);
+            teklifFiyat.text = string.IsNullOrEmpty(f) ? Dil.T("teklif.al", "AL") : f;
+            teklifSure.text = Dil.F("teklif.sure", "Bitmesine: {0}", TeklifKalan());
+            PanoAc(teklifPano);
+        }
+
+        // ================= puan isteği =================
+        /// 3 yıldızlı bitişte çağrılır: koşullar tutuyorsa menüye/haritaya dönünce sorulur.
+        void PuanAday()
+        {
+            if (PlayerPrefs.GetInt(KPuan, 0) != 0 || acik < PuanSeviye || PlayerPrefs.GetInt(KOyunGun, 0) < 2) return;
+            puanBekliyor = true;
+        }
+
+        void PuanSor()
+        {
+            puanBekliyor = false;
+            if (puanPano?.ekran == null || PlayerPrefs.GetInt(KPuan, 0) != 0) return;
+            PlayerPrefs.SetInt(KPuan, 1); PlayerPrefs.Save();
+            PanoAc(puanPano);
+        }
+
+        void PuanCevap(bool sevdi)
+        {
+            PanoKapat(puanPano);
+            if (!sevdi) { Bildir(Dil.T("puan.tesekkur", "Teşekkürler! Oyunu daha da güzelleştirmeye çalışıyoruz.")); return; }
+#if UNITY_IOS && !UNITY_EDITOR
+            UnityEngine.iOS.Device.RequestStoreReview();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            Application.OpenURL("market://details?id=" + Application.identifier);
+#else
+            Debug.Log("[Puan] mağaza puan penceresi (editörde yok)");
+#endif
+        }
+    }
+}

@@ -140,10 +140,7 @@ namespace Yaramaz.Editor
             Yazi(oyna, "Yazi", "ana.oyna", "OYNA", 110, beyaz, true, new Vector2(0, 22), new Vector2(600, 120));
             var oynaAlt = Yazi(oyna, "Alt", null, "Seviye 1", 48, new Color(1, 1, 1, 0.92f), false, new Vector2(0, -60), new Vector2(500, 60));
             var oynaD = DugmeYap(oyna, true);
-            var bolumler = YuvarlakDugme(anaEkran, "BolumlerDugmesi", ay.camgobegi, "harita", 186, AltOrta, new Vector2(-135, 205));
-            var ayarlar = YuvarlakDugme(anaEkran, "AyarlarDugmesi", ay.mor, "cark", 186, AltOrta, new Vector2(135, 205));
-            Yazi(bolumler.transform, "Ad", "ana.bolumler", "Bölümler", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
-            Yazi(ayarlar.transform, "Ad", "ana.ayarlar", "Ayarlar", 40, ay.yaziKahve, false, new Vector2(0, -130), new Vector2(260, 50));
+            // Bölümler, Günlük, Sandık, Ayarlar: SahneKurucu.Gunluk.cs (2026-12-14)
 
             // ===== BÖLÜM İÇİ =====
             var durdur = YuvarlakDugme(bolumEkrani, "DurdurDugmesi", ay.mor, "dur", 130, UstSol, new Vector2(36 + 65, -80));
@@ -226,7 +223,6 @@ namespace Yaramaz.Editor
             akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur(); yon.kameraFiltresi = akis.kameraFiltresi;
             akis.pencereResim = pencereResim; akis.pencereKamYazi = pencereKam;
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
-            akis.bolumlerDugmesi = bolumler; akis.ayarlarDugmesi = ayarlar;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
@@ -239,6 +235,7 @@ namespace Yaramaz.Editor
             akis.menuArkaPlan = menuArka; akis.harita = harita; akis.dunyaKamera = anaKam;
             akis.kameraFiltresi.kameraEfekti = hacim;
             PanellerKur(tuval.transform, akis);
+            GunlukKur(tuval.transform, akis, anaEkran);
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
 
 

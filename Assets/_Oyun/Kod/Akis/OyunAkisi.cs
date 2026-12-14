@@ -10,7 +10,7 @@ namespace Yaramaz
     /// Ekranlar arası akış: Ana ekran → Bölüm → (Bölüm tamam | Kaza) → Devam / Tekrar / Ev.
     /// Bölümün kendisini BolumYoneticisi oynatır; bu sınıf ekranları, sayaçları (can, yıldız, ipucu) ve geçişleri yönetir.
     /// </summary>
-    public class OyunAkisi : MonoBehaviour
+    public partial class OyunAkisi : MonoBehaviour
     {
         [Header("Dünya")]
         public BolumYoneticisi yonetici;
@@ -142,7 +142,7 @@ namespace Yaramaz
             bolumNo = Mathf.Clamp(PlayerPrefs.GetInt(KayitBolum, 0), 0, Mathf.Max(0, n - 1));
             // açılan en son seviye: eski kayıtta yoksa son oynanan seviyeden
             acik = Mathf.Clamp(Mathf.Max(PlayerPrefs.GetInt(KayitAcik, 0), bolumNo), 0, Mathf.Max(0, n - 1));
-            ipucu = Mathf.Clamp(PlayerPrefs.GetInt(KayitIpucu, IlkIpucu), 0, EnCokIpucu);
+            ipucu = Mathf.Clamp(PlayerPrefs.GetInt(KayitIpucu, IlkIpucu), 0, 9999); // satın alınan/hediye ipucu üst sınırı aşar; sınır yalnız bedava kazançta
             YildizTopla();
         }
 
@@ -185,7 +185,7 @@ namespace Yaramaz
         void Start()
         {
             KayitYukle();
-            oynaDugmesi.tiklandi.AddListener(HaritayaGec);
+            oynaDugmesi.tiklandi.AddListener(Oyna);
             bolumlerDugmesi.tiklandi.AddListener(HaritayaGec);
             if (harita != null)
             {
@@ -194,6 +194,7 @@ namespace Yaramaz
             }
             ayarlarDugmesi.tiklandi.AddListener(AyarlariAc);
             PanolariBagla();
+            GunlukBaslat();
             if (evKamerasi != null)
             {
                 evKamerasi.ZoomDegisti += ZoomGoster; ZoomGoster(evKamerasi.Zoom);
@@ -289,12 +290,14 @@ namespace Yaramaz
         {
             MenuGoster(true);
             PencereCanli(true);
-            oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
+            OynaYazisi();
             yildizSayisi.text = yildiz.ToString();
             KalpleriGoster();
+            GunlukMenuYenile();
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
             KilidiAc(0.4f);
+            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf) a.MenuOtomatikPano(); }, useUnscaledTime: true);
         }
 
         /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.
@@ -304,6 +307,16 @@ namespace Yaramaz
             Dokunma.Kilitli = true; return false;
         }
         void KilidiAc(float sonra) => Tween.Delay(this, sonra, () => Dokunma.Kilitli = false, useUnscaledTime: true);
+
+        /// Oyna (2026-12-14, kullanıcı kararı): haritaya uğramadan kaldığın seviyeyi (açık olan bitmemiş seviye) başlatır;
+        /// hepsi bittiyse haritayı açar. Bölümler düğmesi her zaman haritayı açar.
+        bool HepsiBitti => YildizOku(acik) > 0;
+        void Oyna()
+        {
+            if (HepsiBitti) { HaritayaGec(); return; }
+            SeviyeSec(acik);
+        }
+        void OynaYazisi() { if (oynaAltYazi != null) oynaAltYazi.text = HepsiBitti ? Dil.T("ana.hepsiBitti", "Hepsi bitti!") : Dil.F("ana.seviye", "Seviye {0}", acik + 1); }
 
         // ---------------- Dünya haritası ----------------
         void HaritayaGec()
@@ -331,6 +344,7 @@ namespace Yaramaz
             harita.Goster(acik, YildizOku);
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
+            if (puanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);
         }
 
         void SeviyeSec(int no)
@@ -403,6 +417,7 @@ namespace Yaramaz
         /// Bir ipucu o denemenin bütün kademelerini açar (ilk dokunuşta 1 ipucu düşer, sonraki kademeler bedava).
         void IpucuVer()
         {
+            if (!ipucuOdendi && ipucu <= 0 && dukkanPano?.ekran != null) { DukkanAc(); return; } // ipucu dükkânı (2026-12-14)
             if (!ipucuOdendi && ipucu <= 0)
             {
                 // ipucu bitti (2026-12-13): reklam hazırsa ilk dokunuş sorar, 4 sn içinde ikinci dokunuş kısa reklamı oynatır (+1 ipucu)
@@ -437,7 +452,7 @@ namespace Yaramaz
             {
                 Time.timeScale = duraklatildi ? 0f : eski;
                 if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
-                ipucu = Mathf.Min(EnCokIpucu, ipucu + 1); IpucuKaydet();
+                ipucu++; IpucuKaydet();
                 ipucuSayisi.text = ipucu.ToString();
                 IpucuVer();
             });
@@ -549,6 +564,7 @@ namespace Yaramaz
             Reklam.SeviyeBitti();
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
+            if (kazanilan >= 3) PuanAday(); // puan isteği adayı (sonra, menü/haritada sorulur)
             if (!yonetici.IpucuKullanildi && ipucu < EnCokIpucu) { ipucu++; IpucuKaydet(); } // ipucusuz bitirmenin ödülü
             // bonus seviye ödülü (2026-12-14, kullanıcı kararı): ilk bitirişte +1 ipucu (üst sınırı aşabilir: hak edilmiş ödül)
             if (v != null && v.ozel == BolumOzel.Bonus && PlayerPrefs.GetInt(KayitBonus + v.name, 0) == 0)
@@ -663,7 +679,7 @@ namespace Yaramaz
             AyarYazilari(); SifirlaYazisi();
             Tween.Delay(this, 0.05f, t => t.SatirlariEsitle(), useUnscaledTime: true); // DilYazi'lı satırlar da yeni dile geçtikten sonra
             if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
-            oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
+            OynaYazisi();
             ZoomGoster(evKamerasi != null ? evKamerasi.Zoom : 1f);
             if (Acik(emekEkrani) && emekYazi != null) emekYazi.text = EmekMetni();
         }
@@ -802,11 +818,11 @@ namespace Yaramaz
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 0;
             for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(YildizAnahtar(i));
             if (l != null) foreach (var b in l.bolumler) if (b != null) PlayerPrefs.DeleteKey(KayitBonus + b.name);
-            PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik); PlayerPrefs.DeleteKey(KayitIpucu);
+            PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik); PlayerPrefs.DeleteKey(KSandik); // ipucu silinmez: satın alınmış olabilir (2026-12-14)
             PlayerPrefs.Save();
             KayitYukle();
             sifirlaOnay = -1f; SifirlaYazisi();
-            oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
+            OynaYazisi();
             yildizSayisi.text = yildiz.ToString();
             Bildir(Dil.T("ayarlar.sifirlandi", "İlerleme sıfırlandı."));
         }
@@ -894,6 +910,7 @@ namespace Yaramaz
         {
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+            if (GunlukGeri()) return;
             if (Acik(emekEkrani)) { EmekKapat(); return; }
             if (Acik(ayarlarEkrani)) { AyarlariKapat(); return; }
             if (duraklatildi) { DevamEt(); return; }

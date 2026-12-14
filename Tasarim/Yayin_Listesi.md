@@ -27,7 +27,7 @@
 - **Yaş/hedef kitle (2026-12-14 araştırma + kullanıcı kararı "önerilerle ilerle, reklam geliri düşmesin"):** iki ayrı ayar var.
   - **İçerik derecesi:** anket dürüstçe doldurulur (muhtemelen App Store 4+/9+, Google Play IARC "Everyone"). Yapay 13+ yapılmaz: kitleyi daraltır, geliri korumaz.
   - **Hedef kitle (gelir bunu belirler):** Google Play Console "Target audience" = **13–15, 16–17, 18+** (13 altı seçilmez); App Store'da **Kids kategorisi seçilmez**. Böylece kişiselleştirilmiş reklam ve tüm teklifçiler açık kalır.
-  - **Oyunda:** AdMob `TagForChildDirectedTreatment=False`, `TagForUnderAgeOfConsent=False`, `MaxAdContentRating=T` (yalnız yetişkin reklamlar kapalı; `Reklam.cs`).
+  - **Oyunda:** AdMob `AgeRestrictedTreatment=Unspecified` (çocuk/genç işareti yok), `MaxAdContentRating=T` (yalnız yetişkin reklamlar kapalı; `Reklam.cs`).
   - **Mağaza sayfası:** mizah ebeveynlere/yetişkinlere seslenir ("ev kaosu", "ebeveyn hayatı"); "çocuklar için" gibi sözler ve oyuncak görünümlü ikon yok (Apple 5.1.4 / 2.3.8, Google Families kuralları).
   - **Google itiraz ederse (çocuklara hitap ediyor derse):** "karma kitle" + tarafsız yaş ekranı (doğum yılı); 13 altına kişiselleştirilmemiş reklam (sertifikalı SDK), öbürlerine tam reklam. Gelir büyük ölçüde korunur.
   - **Gizlilik politikası:** COPPA/GDPR ve "çocuklara yönelik değildir" cümlesi açıkça yazılır.

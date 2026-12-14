@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 6. tur · Ana menü çeşitlendirme</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  /* ortak: bugünkü menü iskeleti (logo panosu, canlı pencere, OYNA) */
+  .logo{ position:absolute; left:34px; right:34px; top:100px; border-radius:24px; text-align:center; padding:12px 10px 10px; z-index:3; }
+  .pencere{ position:absolute; left:26px; right:26px; top:222px; height:290px; border-radius:30px; background:var(--ikon) center 46%/118% no-repeat; box-shadow:0 0 0 9px var(--krem), 0 0 0 11px rgba(170,120,90,.35), 0 12px 20px rgba(70,40,20,.28); overflow:hidden; }
+  .pencere::before{ content:""; position:absolute; inset:8px; border:2px dashed rgba(255,255,255,.7); border-radius:23px; z-index:2; }
+  .pencere .kam-rozet{ left:16px; bottom:14px; }
+  .oyna{ position:absolute; left:40px; right:40px; border-radius:28px; text-align:center; padding:12px 0 8px; z-index:4; }
+  .oyna b{ display:block; font:800 40px 'Baloo'; line-height:1; letter-spacing:1px; }
+  .oyna span{ font:800 16px 'Baloo'; opacity:.95; }
+  .yuvarlaklar{ position:absolute; left:0; right:0; display:flex; justify-content:center; }
+  .yuv{ color:#fff; }
+
+  /* ---------- A: Günün yaramazlığı ---------- */
+  .a .oyna{ top:560px; }
+  .a .yuvarlaklar{ top:672px; gap:26px; }
+  .a .not{ position:absolute; right:20px; top:440px; width:150px; padding:12px 10px 10px; transform:rotate(5deg); border-radius:14px; text-align:center; font:800 14px 'Baloo'; line-height:1.15; z-index:6; animation:salla 3.4s ease-in-out infinite; transform-origin:50% 0; }
+  .a .not small{ display:block; font:800 11px 'Baloo'; opacity:.85; margin-top:4px; }
+  .a .not .igne{ position:absolute; top:-8px; left:50%; margin-left:-8px; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ef8f72,#a8402a); box-shadow:0 2px 3px rgba(0,0,0,.3); }
+  @keyframes salla{ 0%,100%{ transform:rotate(5deg); } 50%{ transform:rotate(1deg); } }
+  .a .seri{ position:absolute; left:50%; top:46px; transform:translateX(-50%); z-index:20; }
+  .a .rozet-nok{ position:absolute; right:-4px; top:-4px; width:20px; height:20px; border-radius:50%; background:var(--kiremit); color:#fff; font:800 12px/21px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.25); }
+
+  /* ---------- B: Hatıra rafı ---------- */
+  .b .pencere{ height:250px; }
+  .b .raf-kutu{ position:absolute; left:22px; right:22px; top:500px; height:86px; z-index:3; }
+  .b .raf{ position:absolute; left:0; right:0; bottom:0; height:16px; border-radius:6px; background:#a8784f; box-shadow:0 6px 8px rgba(70,40,20,.3), inset 0 3px 0 #c79a6b; }
+  .b .raf-ad{ position:absolute; left:6px; top:-4px; font:800 12px 'Baloo'; color:#6b4a3a; opacity:.8; }
+  .b .esyalar{ position:absolute; left:10px; right:10px; bottom:16px; display:flex; justify-content:space-around; align-items:flex-end; }
+  .b .esya{ width:44px; height:44px; display:flex; align-items:center; justify-content:center; }
+  .b .esya svg{ width:40px; height:40px; }
+  .b .esya.bos{ width:34px; height:34px; border-radius:10px; border:2px dashed rgba(107,74,58,.45); color:rgba(107,74,58,.5); font:800 18px/30px 'Baloo'; text-align:center; }
+  .b .oyna{ top:606px; }
+  .b .yuvarlaklar{ top:700px; gap:18px; }
+  .b .yuv{ width:54px; height:54px; }
+  .b .yuv .ic{ width:24px; height:24px; }
+
+  /* ---------- C: Pencereden bakan çocuk ---------- */
+  .c .oyna{ top:575px; }
+  .c .balon{ position:absolute; left:40px; top:400px; max-width:190px; padding:10px 14px 8px; border-radius:18px; font:800 14px 'Baloo'; line-height:1.2; z-index:6; animation:bal 3s ease-in-out infinite; }
+  .c .balon::after{ content:""; position:absolute; left:34px; bottom:-12px; border:12px solid transparent; border-top-color:var(--krem); border-bottom:0; }
+  @keyframes bal{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  .c .yan{ position:absolute; display:flex; flex-direction:column; align-items:center; z-index:6; }
+  .c .yan .yuv{ width:56px; height:56px; }
+  .c .yan.sol{ left:18px; top:680px; } .c .yan.sag{ right:18px; top:680px; }
+  .c .hediye{ position:absolute; left:50%; top:668px; margin-left:-40px; width:80px; height:76px; border-radius:16px; z-index:6; display:flex; align-items:center; justify-content:center; animation:zipla 1.8s ease-in-out infinite; }
+  .c .hediye::before{ content:""; position:absolute; left:50%; top:0; bottom:0; width:14px; margin-left:-7px; background:var(--kiremit); }
+  .c .hediye::after{ content:""; position:absolute; top:50%; left:0; right:0; height:14px; margin-top:-7px; background:var(--kiremit); }
+  .c .hediye .fiyonk{ position:absolute; top:-14px; left:50%; margin-left:-22px; width:44px; height:22px; border-radius:50%; background:var(--kiremit); box-shadow:0 2px 2px rgba(0,0,0,.2); z-index:2; }
+  @keyframes zipla{ 0%,80%,100%{ transform:translateY(0) rotate(0); } 85%{ transform:translateY(-8px) rotate(-6deg); } 92%{ transform:translateY(-4px) rotate(5deg); } }
+  .c .hediye-ad{ position:absolute; left:0; right:0; top:752px; text-align:center; font:800 13px 'Baloo'; z-index:6; }
+  .c .goz{ position:absolute; right:40px; bottom:-6px; width:110px; height:80px; z-index:3; }
+</style>
+</head>
+<body>
+<script src="../tur4/ortak.js"></script>
+
+<div class="sayfa-bas"><h1>6. tur · Ana menü çeşitlendirme</h1></div>
+<p class="giris">Üçü de bugünkü menünün üstüne kurulur: keçe logo, odaya açılan canlı pencere ve OYNA yerinde kalır. Her biri menüye "her gün açmak için bir sebep" ekler. OYNA artık doğrudan kaldığın seviyeyi başlatır, Bölümler haritayı açar.</p>
+
+<div class="satir">
+
+<!-- ===================== A ===================== -->
+<div class="kolon a">
+  <div class="kolon-ad"><div class="harf">A</div><h2>Günün yaramazlığı</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>27</div>
+    </div>
+    <div class="kece rozet k-hardal seri" style="font-size:15px">3 gündür üst üste!</div>
+    <div class="kece krem logo logo-yazi"><b>Mischief</b><span>at Home</span></div>
+    <div class="pencere"><div class="kece kam-rozet k-camgobegi ince"><span class="kayit-nokta"></span>SALON · KAM 1</div></div>
+    <div class="kece not k-hardal"><span class="igne"></span>Günün yaramazlığı<br>Kek tehlikede!<small>Bitir: +1 ipucu</small></div>
+    <div class="kece oyna k-turuncu nabiz"><b>OYNA</b><span>Seviye 8</span></div>
+    <div class="yuvarlaklar">
+      <div style="position:relative"><div class="kece yuv k-camgobegi"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div><span class="rozet-nok">!</span></div>
+      <div><div class="kece yuv k-hardal"><svg class="ic"><use href="#i-yildiz"/></svg></div><div class="yuv-ad">Günlük</div></div>
+      <div><div class="kece yuv k-mor"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+    </div>
+  </div></div>
+  <div class="aciklama">
+    <p>Her gün değişen, panoya iğnelenmiş bir not: o günün özel seviyesi (eski bir seviyenin küçük bir değişikliği, ör. "kek tehlikede"). Bitirince +1 ipucu verir. Üstte kaç gündür üst üste oynandığı yazar.</p>
+    <ul>
+      <li class="arti">Oyuncunun her gün geri gelmesi için en güçlü sebep; ödüllü reklamla iyi çalışır.</li>
+      <li class="arti">Yeni seviye yazmadan mevcut 40 seviyeden üretilir.</li>
+      <li class="eksi">Günlük seviye kuralları için ek iş gerekir (orta büyüklükte).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="kolon b">
+  <div class="kolon-ad"><div class="harf">B</div><h2>Hatıra rafı</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>27</div>
+    </div>
+    <div class="kece krem logo logo-yazi"><b>Mischief</b><span>at Home</span></div>
+    <div class="pencere"><div class="kece kam-rozet k-camgobegi ince"><span class="kayit-nokta"></span>SALON · KAM 1</div></div>
+    <div class="raf-kutu">
+      <span class="raf-ad">Kurtarılanlar 7/40</span>
+      <div class="esyalar">
+        <div class="esya" style="color:#5f7fa8"><svg><use href="#i-vazo"/></svg></div>
+        <div class="esya" style="color:#a8784f"><svg><use href="#i-ayicik"/></svg></div>
+        <div class="esya" style="color:var(--hardal)"><svg><use href="#i-ampul"/></svg></div>
+        <div class="esya" style="color:var(--kiremit)"><svg><use href="#i-kalp"/></svg></div>
+        <div class="esya bos">?</div>
+        <div class="esya bos">?</div>
+      </div>
+      <div class="raf"></div>
+    </div>
+    <div class="kece oyna k-turuncu nabiz"><b>OYNA</b><span>Seviye 8</span></div>
+    <div class="yuvarlaklar">
+      <div><div class="kece yuv k-camgobegi"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+      <div><div class="kece yuv k-kahve"><svg class="ic"><use href="#i-vazo"/></svg></div><div class="yuv-ad">Raf</div></div>
+      <div><div class="kece yuv k-mor"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+    </div>
+  </div></div>
+  <div class="aciklama">
+    <p>Her seviyede kurtardığın eşya (vazo, ruj, kek…) penceredeki odanın altındaki ahşap rafa minik keçe süs olarak dizilir. Boşlar "?" görünür. Rafa dokununca tüm koleksiyon açılır, eşyaya dokununca küçük bir şaka cümlesi çıkar.</p>
+    <ul>
+      <li class="arti">"Hepsini topla" isteği uyandırır; ilerleme gözle görülür.</li>
+      <li class="arti">Mağaza görsellerinde çekici; yeni seviye eklenince raf uzar.</li>
+      <li class="eksi">40 eşya için küçük simge çizimi gerekir (bizim üretim).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="kolon c">
+  <div class="kolon-ad"><div class="harf">C</div><h2>Konuşan çocuk + günlük hediye</h2></div>
+  <div class="phone"><div class="screen duvar">
+    <div class="durum"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ust-cubuk">
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:#f08a6e"><use href="#i-kalp"/></svg>5</div>
+      <div class="kece rozet k-kahve"><svg class="ic" style="color:var(--hardal)"><use href="#i-yildiz"/></svg>27</div>
+    </div>
+    <div class="kece krem logo logo-yazi"><b>Mischief</b><span>at Home</span></div>
+    <div class="pencere"><div class="kece kam-rozet k-camgobegi ince"><span class="kayit-nokta"></span>SALON · KAM 1</div></div>
+    <div class="kece krem balon">Bugün duvarlar çok boş görünüyor…</div>
+    <div class="kece oyna k-turuncu nabiz"><b>OYNA</b><span>Seviye 8</span></div>
+    <div class="yan sol"><div class="kece yuv k-camgobegi"><svg class="ic"><use href="#i-harita"/></svg></div><div class="yuv-ad">Bölümler</div></div>
+    <div class="kece hediye k-hardal"><span class="fiyonk"></span></div>
+    <div class="hediye-ad">Günlük hediye!</div>
+    <div class="yan sag"><div class="kece yuv k-mor"><svg class="ic"><use href="#i-cark"/></svg></div><div class="yuv-ad">Ayarlar</div></div>
+  </div></div>
+  <div class="aciklama">
+    <p>Penceredeki çocuk menüde de canlı: ara ara kameraya bakıp el sallar, sıradaki seviyeye göre bir şaka balonu söyler ("duvarlar çok boş…"). Altta zıplayan hediye kutusu günde bir kez açılır (ipucu, yıldız ya da reklam izleyince iki katı).</p>
+    <ul>
+      <li class="arti">Menü yaşayan bir ev gibi; çocukla bağ kurar, merak uyandırır.</li>
+      <li class="arti">Günlük hediye en basit "geri gel" sebebi; az iş.</li>
+      <li class="eksi">Balon cümleleri 11 dile çevrilir; hediye dengesi ipucu ekonomisini etkiler.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
