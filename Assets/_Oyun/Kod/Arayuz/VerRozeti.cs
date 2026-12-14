@@ -29,7 +29,7 @@ namespace Yaramaz
         public void Goster(Transform bas, string metin = null, float yuksek = 0.25f)
         {
             hedef = bas; kam = Camera.main; yukseklik = yuksek;
-            if (acik) return;
+            if (acik) { yazi.text = metin ?? Dil.T("ver.ver", "Ver!"); return; } // açıkken başka hedefe geçti (çocuk ↔ takma yeri): yazı da değişir
             acik = true;
             yazi.text = metin ?? Dil.T("ver.ver", "Ver!"); yazi.gameObject.SetActive(true); el.gameObject.SetActive(true);
             if (carpi != null) carpi.gameObject.SetActive(false);

@@ -126,8 +126,17 @@ namespace Yaramaz
             rb.angularDamping = ilkDonmeSonumu;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
             Katman(true);
-            hedef = oncekiHedef = transform.position + Vector3.up * kaldirma; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
-            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; yakalanan = null; bekleyenKapak = null; balonYuva = null;
+            hedef = oncekiHedef = transform.position; parmakHizi = Vector3.zero; oncekiKonum = rb.position; takilma = 0f;
+            tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; aday = null; bekleyenKapak = null; balonYuva = null;
+            // tutuş (2026-12-14): dokununca eşya parmağın altında yerinde kalır (zıplamaz); ~0,2 sn'de yumuşakça kalkık duruşa geçer
+            tutmaOfset = Vector3.zero;
+            if (Esle(ekran, transform.position.y, out var ilkP, out _, out _))
+            {
+                ilkP.x = Mathf.Clamp(ilkP.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
+                ilkP.z = Mathf.Clamp(ilkP.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
+                tutmaOfset = transform.position - ilkP;
+            }
+            hedefTaban = transform.position - tutmaOfset;
             if (bulundugu != null) { var eski = bulundugu; bulundugu.dolu = null; bulundugu = null; Olaylar.Yayinla(OlayTuru.Alindi, kimlik, eski.kimlik); }
             else Olaylar.Yayinla(OlayTuru.Alindi, kimlik); // yuvasız yerden (koltuk, raf üstü): bölüm hafızası ve bekleyen kaza düzeltmesi için
             if (iz != null) iz.gameObject.SetActive(true);
@@ -140,8 +149,22 @@ namespace Yaramaz
         public void Surukle(Vector2 ekran)
         {
             enUzak = Mathf.Max(enUzak, (ekran - basEkran).magnitude);
-            var r = kamera.ScreenPointToRay(ekran);
-            Vector3 p; bool bulundu = true; Collider vurulan = null;
+            if (!Esle(ekran, hedefTaban.y, out var p, out var vurulan, out var r)) return;
+            bool ust = CocugaCek(r, ref p);
+            AdayGuncelle(ust, p); // önce takma balonu (çocuğun "Ver!" balonu aynı rozeti kullanır, sonra açılır)
+            CocukUstunde(ust);
+            KapakBekle(cocukUstunde || aday != null ? null : vurulan);
+            p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
+            p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
+            hedefTaban = p; // kalkıklık ve tutuş payı FixedUpdate'te eklenir
+        }
+
+        /// Parmağın gösterdiği yer: eşyanın tabanı parmak ışınının değdiği yüzeyde (dik yüzeyde önünde). duzlemY: hiçbir şeye
+        /// değmezse kullanılan yatay düzlem.
+        bool Esle(Vector2 ekran, float duzlemY, out Vector3 p, out Collider vurulan, out Ray r)
+        {
+            r = kamera.ScreenPointToRay(ekran);
+            bool bulundu = true; vurulan = null;
             if (Physics.Raycast(r, out var h, 300f, yuzeyKatmani & ~(1 << TutulanKatman), QueryTriggerInteraction.Ignore))
             {
                 vurulan = h.collider;
@@ -158,77 +181,67 @@ namespace Yaramaz
             }
             else
             {
-                float y0 = hedef.y - kaldirma;
-                var duzlem = new Plane(Vector3.up, new Vector3(0, y0, 0));
+                var duzlem = new Plane(Vector3.up, new Vector3(0, duzlemY, 0));
                 bulundu = duzlem.Raycast(r, out float d);
-                p = bulundu ? r.GetPoint(d) : hedef; p.y = y0;
+                p = bulundu ? r.GetPoint(d) : hedefTaban; p.y = duzlemY;
             }
-            if (!bulundu) return;
-            CocukUstunde(CocugaCek(r, ref p));
-            Yakala(ekran, cocukUstunde, ref p);
-            KapakBekle(cocukUstunde || yakalanan != null ? null : vurulan);
-            p.x = Mathf.Clamp(p.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
-            p.z = Mathf.Clamp(p.z, odaSiniri.z + yaricap, odaSiniri.w - yaricap);
-            p.y += kaldirma;
-            hedef = p;
+            return bulundu;
         }
 
-        // ---- telefon testi 3 (2026-12-14): takma işleri ekranda yakalanır, kapalı dolap üstünde beklenince açılır
-        // Takma yerleri (şişe ağzı, pil yeri, kilit, priz, musluk...) dünyada 12-13 cm yakınlık istiyordu: telefonda milimetrik isabet.
-        // Artık eşyayı kabul eden nokta yuva, ekranda parmak ucu kadar (~1,1 cm) yakınsa eşya onun üstüne kayar, zıplar, tıklar;
-        // bırakınca takılır. Arada bir şey varsa (kapalı dolap kapağı) yakalamaz.
-        Yuva yakalanan;
-        // Takma yeri balonu (2026-12-14, kullanıcı isteği): pil yeri gibi "verBalonu" yuvalarının üstüne HER eşya gelince
-        // çocuğa verir gibi "Tak!" balonu çıkar; doğru eşya (pil) yakalanıp takılır ("Takıldı!"), yanlışında çarpı + eşya seker.
-        // Yakalama alanı da 1,6 kat geniş: telefonda pili kumandaya götürmek kolay.
+        // ---- takma yeri seçimi (2026-12-14, kullanıcı kararı: sürüklerken hiçbir şey yapışmaz) ----
+        // Eşya sürüklerken parmağı hep serbestçe izler; yakındaki, eşyayı KABUL EDEN nokta yuva yalnız sezdirilir (tık + hafif
+        // titreşim; takma yeriyse "Tak!" balonu). Bırakınca eşya böyle bir yuvanın yakınındaysa (dünyada yarıçap + 0,3 m) yuvaya
+        // yumuşakça kayıp oturur; değilse normal bırakma (yuva alanı, mıknatıs, düşme). Kabul etmeyen yuva hiç tepki vermez.
+        Yuva aday;
         Yuva balonYuva;
-        const float BalonAlanKare = 1.6f * 1.6f;
-        void Yakala(Vector2 ekran, bool engel, ref Vector3 p)
+        const float BirakmaPayi = 0.3f;
+        Vector3 hedefTaban, tutmaOfset;
+        const float KalkisSuresi = 0.2f;
+
+        /// Eşyanın tabanı 'taban'dayken bırakılsa oturacağı, onu kabul eden en yakın görünür nokta/duvar yuva (yoksa null).
+        Yuva AdayBul(Vector3 taban)
         {
-            Yuva en = null, balon = null;
-            if (!engel && kamera != null)
+            if (kamera == null) return null;
+            Yuva en = null; float enUz = float.MaxValue;
+            var orta = taban + Vector3.up * boy * 0.5f;
+            foreach (var y in Yuva.Hepsi)
             {
-                float R = (Screen.dpi > 1f ? Screen.dpi * 1.1f / 2.54f : Screen.height * 0.04f) * (yakalanan != null ? 1.5f : 1f);
-                float enUz = R * R, balonUz = R * R;
-                foreach (var y in Yuva.Hepsi)
+                if (y == null || y.serbest || !y.isActiveAndEnabled || (y.dolu != null && y.dolu != this) || !y.Kabul(kimlik)) continue;
+                if (y.transform.IsChildOf(transform)) continue;
+                var yp = y.transform.position; float uz;
+                if (y.duvar) uz = Vector3.Distance(orta, yp);
+                else
                 {
-                    if (y == null || y.serbest || !y.isActiveAndEnabled || (y.dolu != null && y.dolu != this)) continue;
-                    bool kabul = y.Kabul(kimlik);
-                    if (!kabul && !y.verBalonu) continue;
-                    if (y.transform.IsChildOf(transform)) continue;
-                    var e = kamera.WorldToScreenPoint(y.transform.position); if (e.z <= 0f) continue;
-                    float d = ((Vector2)e - ekran).sqrMagnitude;
-                    if (y.verBalonu) d /= BalonAlanKare;
-                    if (d >= (kabul ? enUz : balonUz)) continue;
-                    if (!Gorunur(y)) continue;
-                    if (y.verBalonu) { balonUz = d; balon = y; }
-                    if (kabul) { enUz = d; en = y; }
+                    if (taban.y < yp.y - 0.3f || taban.y > yp.y + 0.45f) continue; // başka kat (raf altı/üstü) sayılmaz
+                    uz = new Vector2(taban.x - yp.x, taban.z - yp.z).magnitude;
                 }
+                if (uz >= y.yaricap + BirakmaPayi || uz >= enUz) continue;
+                if (!Gorunur(y)) continue; // kapalı kapak ardındaki yuva olmaz
+                enUz = uz; en = y;
             }
-            BalonYuvasi(balon, balon != null && balon == en);
-            if (en != yakalanan)
-            {
-                yakalanan = en;
-                if (en != null)
-                {
-                    Tween.PunchScale(transform, basOlcek * 0.15f, 0.22f, 6, useUnscaledTime: true);
-                    Ses.Cal3B(Ses.Tur.Tik, en.transform.position, 0.5f, 1.3f, 6f);
-                    Titresim.Cal(Titresim.Tur.Secim);
-                }
-            }
-            if (yakalanan == null) return;
-            var yp = yakalanan.transform.position;
-            p = yakalanan.duvar ? yp - Vector3.up * boy * 0.5f : yp;
+            return en;
         }
 
-        void BalonYuvasi(Yuva b, bool dogru)
+        void AdayGuncelle(bool engel, Vector3 taban)
+        {
+            var yeni = engel ? null : AdayBul(taban);
+            BalonYuvasi(yeni != null && yeni.verBalonu ? yeni : null);
+            if (yeni == aday) return;
+            aday = yeni;
+            if (aday == null) return;
+            // ince sezdirme: eşya yerinden oynamaz; yalnız tık, hafif titreşim, küçük nabız
+            Tween.PunchScale(transform, basOlcek * 0.08f, 0.18f, 5, useUnscaledTime: true);
+            Ses.Cal3B(Ses.Tur.Tik, aday.transform.position, 0.45f, 1.3f, 6f);
+            Titresim.Cal(Titresim.Tur.Secim);
+        }
+
+        void BalonYuvasi(Yuva b)
         {
             if (b == balonYuva) return;
             balonYuva = b;
             if (VerRozeti.Ornek == null) return;
             if (b == null) { VerRozeti.Ornek.Gizle(); return; }
             VerRozeti.Ornek.Goster(b.transform, Dil.T("ver.tak", "Tak!"), 0.12f);
-            if (!dogru) { Tween.PunchScale(transform, basOlcek * 0.1f, 0.2f, 6, useUnscaledTime: true); Ses.Cal3B(Ses.Tur.Tik, b.transform.position, 0.4f, 0.9f, 6f); }
         }
 
         bool Gorunur(Yuva y)
@@ -322,11 +335,11 @@ namespace Yaramaz
         }
         int retSira;
 
-        void KollariIndir()
+        void KollariIndir(bool balonGizle = true)
         {
             if (kollariBizActi && cocukRef != null) cocukRef.KollariUzat(false, 0.25f);
             kollariBizActi = false;
-            if (VerRozeti.Ornek != null) VerRozeti.Ornek.Gizle();
+            if (balonGizle && balonYuva == null && VerRozeti.Ornek != null) VerRozeti.Ornek.Gizle(); // takma yeri balonu açıksa o kalır
         }
 
         public void Birak(Vector2 ekran)
@@ -339,40 +352,31 @@ namespace Yaramaz
             bool dokunus = Time.unscaledTime - tutmaBaslangic < 0.25f && enUzak < 20f;
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
-            if (dokunus) BalonYuvasi(null, false);
+            if (dokunus) BalonYuvasi(null);
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
             bekleyenKapak = null;
-            if (balonYuva != null && !cocukUstunde)
+            // kabul eden yuvanın yakınında bırakıldı: yuvaya yumuşakça kayıp oturur (takma yerinde "Takıldı!")
+            var yk = cocukUstunde || parmakHizi.magnitude >= 3f ? null : AdayBul(hedefTaban); // fırlatılan eşya yuvaya çekilmez
+            aday = null;
+            if (yk != null)
             {
-                var b = balonYuva; balonYuva = null;
-                if (yakalanan == b) { if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi(Dil.T("ver.takildi", "Takıldı!")); Titresim.Cal(Titresim.Tur.Basari); }
-                else
+                if (balonYuva == yk)
                 {
-                    // yanlış eşya: çarpı, kumandanın yanına seker (kırılmaz)
-                    if (VerRozeti.Ornek != null) VerRozeti.Ornek.Reddetti();
-                    yakalanan = null; Serbest();
-                    var uzak = rb.position - b.transform.position; uzak.y = 0;
-                    uzak = uzak.sqrMagnitude > 0.0001f ? uzak.normalized : -kamera.transform.forward;
-                    korumaSure = 1.6f;
-                    rb.linearVelocity = uzak * 1.4f + Vector3.up * 2.0f;
-                    rb.angularVelocity = Random.onUnitSphere * 5f;
-                    Ses.Cal3B(Ses.Tur.Firlat, transform.position, 0.6f, 1.2f);
-                    Titresim.Cal(Titresim.Tur.Hata);
-                    return;
+                    balonYuva = null;
+                    if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi(Dil.T("ver.takildi", "Takıldı!"));
+                    Titresim.Cal(Titresim.Tur.Basari);
                 }
-            }
-            if (yakalanan != null && !cocukUstunde)
-            {
-                var yk = yakalanan; yakalanan = null; KollariIndir();
-                if (yk.duvar) { Serbest(); yerlesmeBekle = false; Oturt(yk, yk.transform.position); return; }
-                hedef = yk.transform.position + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
+                else BalonYuvasi(null);
+                KollariIndir(balonGizle: false);
+                Serbest(); yerlesmeBekle = false;
+                Oturt(yk, yk.transform.position);
                 return;
             }
-            yakalanan = null;
+            if (!cocukUstunde) BalonYuvasi(null);
             // çocuğun üstünde bırakıldı: kilitteki anahtar gibi önüne süzülüp iner, "çocuğa verildi" sayılır
             if (cocukUstunde)
             {
-                cocukUstunde = false;
+                cocukUstunde = false; BalonYuvasi(null);
                 // önce ayağının dibine iner; istediği eşyaysa alır ("Aldı!"), istemediğiyse başını sallar, "ıh-ıh" der, rozet çarpı olur
                 // ve eşyayı sağa ya da sola fırlatır (telefon testi 3: almadığı eşyada da "Aldı!" yazıyordu)
                 int tepki = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.CocukTepkisi(kimlik) : 0;
@@ -422,6 +426,12 @@ namespace Yaramaz
             if (korumaSure > 0f) korumaSure -= dt;
             if (tutuluyor)
             {
+                if (birakmaGecikme <= 0f)
+                {
+                    // tutuş: dokunduğu an parmağın altındaki yerinde, ~0,2 sn'de (yumuşak) kalkık duruşa ve parmağın gösterdiği yere geçer
+                    float k = Mathf.Clamp01((Time.unscaledTime - tutmaBaslangic) / KalkisSuresi); k = k * k * (3f - 2f * k);
+                    hedef = hedefTaban + tutmaOfset * (1f - k) + Vector3.up * (kaldirma * k);
+                }
                 // parmak hızı (fırlatma için, yumuşatılmış)
                 // ağır çekimde parmak gerçek zamanla hareket eder: tutulan eşya zamandan etkilenmesin
                 float zo = Mathf.Max(0.02f, Zaman.Olcek);
@@ -555,9 +565,10 @@ namespace Yaramaz
                 // nokta yuva: dik ve tam yerine oturur (duvar yuvası kendi yönünü verir)
                 rb.isKinematic = true;
                 var aci = y.duvar ? y.transform.rotation : dikAci;
+                float kayma = Mathf.Clamp(Vector3.Distance(rb.position, oturmaNoktasi) * 0.6f, 0.2f, 0.34f); // uzaktan bırakılınca da yumuşak kayar
                 oturma = Sequence.Create()
-                    .Chain(Tween.Position(transform, rb.position, oturmaNoktasi, 0.2f, Ease.OutQuad))
-                    .Group(Tween.Rotation(transform, aci, 0.2f, Ease.OutQuad))
+                    .Chain(Tween.Position(transform, rb.position, oturmaNoktasi, kayma, Ease.OutCubic))
+                    .Group(Tween.Rotation(transform, aci, kayma, Ease.OutCubic))
                     .Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.12f, basOlcek.y * 0.88f, basOlcek.z * 1.12f), 0.08f, Ease.OutQuad))
                     .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
@@ -630,6 +641,37 @@ namespace Yaramaz
             rb.angularVelocity = Random.onUnitSphere * 2f;
             korumaSure = sure + 0.3f; yerlesmeBekle = false; // kendiliğinden bir yuvaya "konuldu" sayılmasın (ör. fare yere düşüp gizli çözümü tetiklemesin)
             Tween.Delay(this, sure + 0.1f, t => { if (!t.tutuluyor && t.acik && !t.kirik) t.Vurgu(true); });
+        }
+
+        /// Çocuk taşıyıp yere koyar (Kaza.tasi, 2026-12-14): elinden çıkar, dik duruşla verilen yere yumuşakça iner, çarpıştırıcıları
+        /// açılır ama kinematik kalır (çocuk üstüne çıkınca kaymasın). Oyuncu alamaz (kaza sürüyor).
+        public void YereKoy(Vector3 taban, float sure = 0.35f)
+        {
+            oturma.Stop(); havaTw.Stop(); Tween.StopAll(transform);
+            acik = false; Vurgu(false);
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            transform.SetParent(ilkEbeveyn, true); transform.localScale = basOlcek;
+            rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; yerlesmeBekle = false;
+            foreach (var c in carpistiricilar) if (c != null) c.enabled = true;
+            Katman(false);
+            var aci = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(dikAci.eulerAngles.x, 0f, dikAci.eulerAngles.z);
+            oturma = Sequence.Create()
+                .Chain(Tween.Position(transform, taban, sure, Ease.InOutSine))
+                .Group(Tween.Rotation(transform, aci, sure, Ease.InOutSine))
+                .ChainCallback(this, e => { e.rb.position = e.transform.position; Ses.Cal3B(Ses.Tur.Birak, e.transform.position, 0.8f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f); });
+        }
+
+        /// Üst yüzeyinin yüksekliği (görünen ağdan; çocuk tırmanınca basacağı yer).
+        public float UstYukseklik()
+        {
+            float y = transform.position.y + boy;
+            bool var_ = false;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (r == null || !r.enabled || r.transform == (iz != null ? iz : null)) continue;
+                y = var_ ? Mathf.Max(y, r.bounds.max.y) : r.bounds.max.y; var_ = true;
+            }
+            return y;
         }
 
         /// Kaza: eşyayı fırlatır; ilk sert çarpışmada (en geç 1,5 sn sonra) kırılır.
