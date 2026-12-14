@@ -18,6 +18,9 @@ namespace Yaramaz
         {
             if (model != null && model.StartsWith("Sv8KurabiyeKutusu")) return Dil.T("esya.kurabiyeKutusu", "Kurabiye kutusu");
             if (model != null && model.StartsWith("B5_GicirtiliOrdek")) return Dil.T("esya.gicirtiliOrdek", "Gıcırtılı ördek");
+            if (model != null && model.StartsWith("SirtCantasi")) return Dil.T("esya.sirtCantasi", "Sırt çantası");
+            if (model != null && model.StartsWith("LastikOrdek")) return Dil.T("esya.ordek", "Lastik ördek");
+            if (model != null && model.StartsWith("MuzikKutusu")) return Dil.T("esya.muzikKutusu", "Müzik kutusu");
             if (model != null && model.StartsWith("MtfVana")) return Dil.T("esya.gazVanasi", "Gaz vanası");
             switch (kimlik)
             {
