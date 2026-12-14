@@ -619,12 +619,14 @@ namespace Yaramaz
                     : string.IsNullOrEmpty(Magaza.Fiyat) ? Dil.T("magaza.reklamsiz", "Reklamları kaldır") : Dil.F("magaza.reklamsizFiyat", "Reklamları kaldır · {0}", Magaza.Fiyat);
             if (ayarTitresimYazi != null) ayarTitresimYazi.text = Ayarlar.Titresim ? Dil.T("ayarlar.titresimAcik", "Titreşim: Açık") : Dil.T("ayarlar.titresimKapali", "Titreşim: Kapalı");
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
+            SatirlariEsitle();
         }
 
         /// Dil değişti: kodla yazılan ekran metinleri yenilenir (sabit yazılar DilYazi ile kendini yeniler).
         void DilDegisti()
         {
             AyarYazilari(); SifirlaYazisi();
+            Tween.Delay(this, 0.05f, t => t.SatirlariEsitle(), useUnscaledTime: true); // DilYazi'lı satırlar da yeni dile geçtikten sonra
             if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             oynaAltYazi.text = Dil.F("ana.seviye", "Seviye {0}", acik + 1);
             ZoomGoster(evKamerasi != null ? evKamerasi.Zoom : 1f);
@@ -710,6 +712,7 @@ namespace Yaramaz
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
             sifirlaOnay = -1f; SifirlaYazisi();
             PanoAc(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
+            SatirlariEsitle();
         }
 
         void AyarlariKapat() => PanoKapat(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
@@ -732,6 +735,25 @@ namespace Yaramaz
         {
             if (ayarSifirlaYazi != null)
                 ayarSifirlaYazi.text = sifirlaOnay > 0f ? Dil.T("ayarlar.sifirlaOnay", "Emin misin? Tekrar dokun") : Dil.T("ayarlar.sifirla", "İlerlemeyi sıfırla");
+            SatirlariEsitle();
+        }
+
+        /// Ayarlar satırlarının yazıları aynı boyda olsun (2026-12-14): her biri sığdığı en büyük boya göre ölçülür,
+        /// hepsi en küçüğüne çekilir; böylece uzun satır (ör. "Satın alımları geri yükle") ötekilerden küçük kalmaz, taşma da olmaz.
+        /// Dil değişince ve bir frame sonra (DilYazi'lar da güncellendikten sonra) yeniden ölçülür.
+        void SatirlariEsitle()
+        {
+            if (ayarlarPaneli == null) return;
+            float enKucuk = float.MaxValue; var liste = new System.Collections.Generic.List<TMP_Text>();
+            foreach (Transform satir in ayarlarPaneli)
+            {
+                if (!satir.name.EndsWith("Satiri")) continue;
+                var y = satir.Find("Yazi")?.GetComponent<TMP_Text>(); if (y == null) continue;
+                y.enableAutoSizing = true; y.ForceMeshUpdate();
+                enKucuk = Mathf.Min(enKucuk, y.fontSize); liste.Add(y);
+            }
+            if (liste.Count == 0) return;
+            foreach (var y in liste) { y.enableAutoSizing = false; y.fontSize = enKucuk; }
         }
 
         /// İlerlemeyi sıfırla: ilk dokunuş onay ister (3 sn), ikincisi seviyeleri, yıldızları ve ipuçlarını siler (ayarlar kalır).
