@@ -104,15 +104,9 @@ namespace Yaramaz.Editor
             var lens = cm.Lens; lens.ModeOverride = LensSettings.OverrideModes.Perspective; lens.FieldOfView = 74f; lens.NearClipPlane = 0.05f; lens.FarClipPlane = 60f; cm.Lens = lens;
             cm.Priority = 20;
             var evKam = cm.gameObject.AddComponent<EvKamerasi>(); evKam.cm = cm;
-            // kamera görüntüsü: balık gözü, kahve köşe kararması, ince kumlanma (renk ayarı yok)
+            // kamera görüntüsü (tasarım G): balık gözü, renk ayarı, nötr hafif köşe kararması
             var hacim = new GameObject("KameraEfekti").AddComponent<Volume>(); hacim.isGlobal = true;
-            var profil = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.14f); bal.scale.Override(1.03f); // 2026-12-13 telefon testi: filtre yarıya indi (göz yoruyordu)
-            var vin = profil.Add<Vignette>(); vin.intensity.Override(0.16f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.27f, 0.16f, 0.08f));
-            var gr = profil.Add<FilmGrain>(); gr.type.Override(FilmGrainLookup.Thin2); gr.intensity.Override(0.11f); gr.response.Override(0.6f);
-            AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
-            ProfilKaydet(profil, Kok + "/Sahneler/KameraEfekti.asset");
-            hacim.sharedProfile = profil;
+            hacim.sharedProfile = KameraProfili();
 
             // ---- Arayüz tuvali
             var tuval = TuvalKur("Arayuz", RenderMode.ScreenSpaceOverlay, 10);
@@ -292,15 +286,71 @@ namespace Yaramaz.Editor
         static Volume AgirCekimEfektiKur()
         {
             var v = new GameObject("AgirCekimEfekti").AddComponent<Volume>(); v.isGlobal = true; v.priority = 5; v.weight = 0f;
-            var p = ScriptableObject.CreateInstance<VolumeProfile>();
-            var ca = p.Add<ColorAdjustments>(); ca.saturation.Override(-22f); ca.contrast.Override(6f); ca.colorFilter.Override(new Color(1f, 0.965f, 0.92f)); // ağır çekim filtresi yarıya indi (2026-12-13)
-            var vi = p.Add<Vignette>(); vi.intensity.Override(0.25f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.18f, 0.08f, 0.04f));
-            var cr = p.Add<ChromaticAberration>(); cr.intensity.Override(0.12f);
-            AssetDatabase.DeleteAsset(Kok + "/Sahneler/AgirCekimEfekti.asset");
-            ProfilKaydet(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
-            v.sharedProfile = p;
+            v.sharedProfile = AgirCekimProfili();
             return v;
         }
+
+        /// Ağır çekim profili (kamera tasarımı G, 2026-12-14): renk solmaz; gerilim yalnız biraz daha koyu, nötr kenar kararmasıyla.
+        /// Renk ayarı (ColorAdjustments) bilerek yok: olsaydı öncelik 5 sahnenin +35 doygunluğunu geri çekerdi.
+        static VolumeProfile AgirCekimProfili()
+        {
+            var p = ScriptableObject.CreateInstance<VolumeProfile>();
+            var vi = p.Add<Vignette>(); vi.intensity.Override(0.34f); vi.smoothness.Override(0.55f); vi.color.Override(new Color(0.05f, 0.045f, 0.04f));
+            AssetDatabase.DeleteAsset(Kok + "/Sahneler/AgirCekimEfekti.asset");
+            ProfilKaydet(p, Kok + "/Sahneler/AgirCekimEfekti.asset");
+            return p;
+        }
+
+        /// Kamera görüntüsü (tasarım G, 2026-12-14): balık gözü + sahneye renk ayarı (keçe renkleri canlı, ten ve tahta doğal) + nötr hafif kenar kararması.
+        /// Kumlanma yok. Gece görüşü hacmi (öncelik 6) doygunluğu -100'e çekip bunu ezer.
+        static VolumeProfile KameraProfili()
+        {
+            var profil = ScriptableObject.CreateInstance<VolumeProfile>();
+            var bal = profil.Add<LensDistortion>(); bal.intensity.Override(0.14f); bal.scale.Override(1.03f); // 2026-12-13 telefon testi: filtre yarıya indi (göz yoruyordu)
+            var ca = profil.Add<ColorAdjustments>(); ca.saturation.Override(KameraDoygunluk); ca.contrast.Override(KameraKontrast); ca.postExposure.Override(KameraPoz);
+            var vin = profil.Add<Vignette>(); vin.intensity.Override(0.2f); vin.smoothness.Override(0.5f); vin.color.Override(new Color(0.05f, 0.045f, 0.04f));
+            AssetDatabase.DeleteAsset(Kok + "/Sahneler/KameraEfekti.asset");
+            ProfilKaydet(profil, Kok + "/Sahneler/KameraEfekti.asset");
+            return profil;
+        }
+        const float KameraDoygunluk = 35f, KameraKontrast = 12f, KameraPoz = 0.05f;
+
+        /// Kamera rozeti stili (tasarım A/G): yarı saydam koyu hap, dikişsiz, gölgesiz; yazı beyaz.
+        static void RozetStili(RectTransform r)
+        {
+            var k = r.GetComponent<Yaramaz.Kece>(); if (k == null) return;
+            k.renk = RozetRengi; k.dikis = false; k.golge = false; k.Kur();
+        }
+        static readonly Color RozetRengi = new(0.157f, 0.11f, 0.078f, 0.55f);
+
+        /// Kurulu sahneye kamera tasarımı G'yi uygular (tam yeniden kurulum gerekmeden): hacim profilleri, sıcak ton kapalı,
+        /// tarama çizgisi kaldırılır, rozetler yarı saydam hap olur. Yeni kurulum FiltreKur/KameraProfili ile zaten aynısını yapar.
+        [MenuItem("Yaramaz/Kamera görünümü (G) uygula")]
+        public static void KameraGorunumuG()
+        {
+            var sahne = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (sahne.path != SahneYolu) { Debug.LogWarning("[Kurucu] Önce oyun sahnesini aç: " + SahneYolu); return; }
+            foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (v.name == "KameraEfekti") v.sharedProfile = KameraProfili();
+                else if (v.name == "AgirCekimEfekti") v.sharedProfile = AgirCekimProfili();
+                EditorUtility.SetDirty(v);
+            }
+            var f = Object.FindFirstObjectByType<KameraFiltresi>(FindObjectsInactive.Include);
+            if (f != null)
+            {
+                var tuval = f.transform.parent;
+                var ton = tuval.Find("SicakTon")?.GetComponent<Image>(); if (ton != null) ton.color = SicakTonRengi;
+                var tr = tuval.Find("Tarama"); if (tr != null) Object.DestroyImmediate(tr.gameObject);
+                f.tarama = null;
+                foreach (var ad in new[] { "KayitRozeti", "KameraRozeti" }) if (f.transform.Find(ad) is RectTransform r) RozetStili(r);
+                EditorUtility.SetDirty(f);
+            }
+            EditorSceneManager.MarkSceneDirty(sahne);
+            EditorSceneManager.SaveScene(sahne);
+            Debug.Log("[Kurucu] Kamera görünümü G uygulandı");
+        }
+        static readonly Color SicakTonRengi = new(1f, 0.74f, 0.48f, 0f); // gündüz görünmez; GeceModu bundan serin griye geçip geri döner
 
         /// Hacim profili ve bileşenleri tek dosyada kaydedilir (bileşenler alt varlık olmazsa yeniden açılışta/derlemede kaybolur).
         static void ProfilKaydet(VolumeProfile p, string yol)
@@ -328,14 +378,12 @@ namespace Yaramaz.Editor
         /// Ev kamerası süsleri: köşe çerçevesi, ● KAYIT, saat, kamera adı, parazit (keçe arayüzün altında).
         static KameraFiltresi FiltreKur()
         {
-            // "Keçe gözetleyici" (tasarım E): sıcak ton, yumuşak tarama, dikişli keçe köşeler ve rozetler
+            // kamera tasarımı G (2026-12-14): ekranı soldurmayan ince krem köşeler + yarı saydam koyu hap rozetler.
+            // Sıcak ton katmanı gündüz görünmez (yalnız gece görüşünde serin griye döner), tarama çizgisi yok.
             var ay = ArayuzAyarlari.Ornek;
             var tuval = TuvalKur("KameraFiltresi", RenderMode.ScreenSpaceOverlay, 5);
             tuval.GetComponent<GraphicRaycaster>().enabled = false;
-            var ton = Resim(tuval.transform, "SicakTon", null, new Color(1f, 0.74f, 0.48f, 0.09f), Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
-            var tr = Bos2("Tarama", tuval.transform); Doldur(tr);
-            var tarama = tr.gameObject.AddComponent<RawImage>(); tarama.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Tarama.png");
-            tarama.color = new Color(0.27f, 0.16f, 0.08f, 0.05f); tarama.raycastTarget = false;
+            var ton = Resim(tuval.transform, "SicakTon", null, SicakTonRengi, Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
             var g = Bos2("Guvenli", tuval.transform); Doldur(g); g.gameObject.AddComponent<GuvenliAlan>();
             const float kb = 150, yan = 24, ust = -146, alt = 250;
             foreach (var (capa, sx, sy, y) in new[] { (UstSol, 1, 1, ust), (UstSag, -1, 1, ust), (AltSol, 1, -1, alt), (AltSag, -1, -1, alt) })
@@ -345,22 +393,22 @@ namespace Yaramaz.Editor
                 rt.anchoredPosition = new Vector2(sx * yan, y); rt.localScale = new Vector3(sx, sy, 1);
             }
             var f = g.gameObject.AddComponent<KameraFiltresi>();
-            Color beyaz = Color.white, dikis = new(1, 1, 1, 0.7f);
+            Color beyaz = Color.white;
             const float rozY = -214, rozB = 66;
             var kayitR = Kece(g, "KayitRozeti", ay.kahve, new Vector2(300, rozB), UstSol, new Vector2(64 + 150, rozY), rozB / 2f);
-            kayitR.GetComponent<Kece>().dikis = true; DikisRengi(kayitR, dikis);
+            RozetStili(kayitR);
             var nokta = Resim(kayitR, "KayitNoktasi", Sprite_("Kece"), new Color(0.88f, 0.31f, 0.23f), new Vector2(-108, 0), new Vector2(26, 26));
             nokta.type = Image.Type.Sliced; nokta.pixelsPerUnitMultiplier = 96f / 13f;
             AltTuval(nokta.transform); // sürekli yanıp söner: kendi tuvalinde (performans 2026-12-14)
             var kayit = Yazi(kayitR, "Kayit", "kamera.kayit", "KAYIT", 34, beyaz, true, new Vector2(-30, 2), new Vector2(120, 50));
             var saat = Yazi(kayitR, "Saat", null, "14:32", 34, beyaz, true, new Vector2(80, 2), new Vector2(100, 50));
             var adR = Kece(g, "KameraRozeti", ay.camgobegi, new Vector2(330, rozB), UstSag, new Vector2(-64 - 165, rozY), rozB / 2f);
-            adR.GetComponent<Kece>().dikis = true; DikisRengi(adR, dikis);
+            RozetStili(adR);
             var ad = Yazi(adR, "KameraAdi", "kamera.salon1", "SALON · KAM 1", 34, beyaz, true, new Vector2(0, 2), new Vector2(290, 50));
             var pz = Bos2("Parazit", tuval.transform); Doldur(pz);
             var raw = pz.gameObject.AddComponent<RawImage>(); raw.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Parazit.png");
             raw.color = new Color(1, 1, 1, 0.8f); raw.raycastTarget = false;
-            f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw; f.tarama = tarama;
+            f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw;
             f.geceSimge = Sv8Simge("ay"); // gece görüşü rozeti (2026-12-14)
             return f;
         }

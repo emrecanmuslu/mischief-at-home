@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Yaramaz
 {
     /// <summary>
-    /// Ev kamerası görüntüsünün süsleri (keçe gözetleyici): keçe köşeler, yanıp sönen ● KAYIT, saat, kamera adı rozeti, tarama çizgisi, sıcak ton ve geçişlerde kısa parazit.
+    /// Ev kamerası görüntüsünün süsleri (tasarım G, 2026-12-14): ince krem köşeler, yarı saydam hap rozetler (yanıp sönen ● KAYIT, saat, kamera adı)
+    /// ve geçişlerde kısa parazit. Ekranı soldurmaz: sıcak ton gündüz görünmez, tarama çizgisi yok (alan eski sahneler için duruyor).
     /// Saat dakikada bir, parazit yalnız oynarken güncellenir.
     /// </summary>
     public class KameraFiltresi : MonoBehaviour
@@ -36,7 +37,7 @@ namespace Yaramaz
 
         void OnDisable() { Ayarlar.Degisti -= AyarUygula; if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
 
-        /// Efekt azalt: tarama çizgisi, parazit, balık gözü ve kumlanma kapanır (köşe kararması ve rozetler kalır).
+        /// Efekt azalt: tarama çizgisi (varsa), parazit ve balık gözü kapanır (renk ayarı, köşe kararması ve rozetler kalır).
         void AyarUygula()
         {
             bool az = Ayarlar.EfektAzalt;
@@ -86,7 +87,7 @@ namespace Yaramaz
             if (anneYazi != null)
             {
                 anneYazi.text = saniye == 0 ? Dil.T("anne.geldi", "Anne geldi!") : Dil.F("anne.sayac", "Anne geliyor: {0}", saniye);
-                anneYazi.color = saniye <= 5 ? new Color(0.80f, 0.27f, 0.20f) : kameraAdi.color;
+                anneYazi.color = saniye <= 5 ? new Color(1f, 0.52f, 0.42f) : kameraAdi.color; // koyu yarı saydam hap üstünde okunur açık kiremit
             }
             if (saniye <= 5) { Tween.StopAll(anneRozet); anneRozet.localScale = Vector3.one; Tween.PunchScale(anneRozet, Vector3.one * 0.12f, 0.35f, 5, useUnscaledTime: true); }
         }
@@ -118,7 +119,7 @@ namespace Yaramaz
                 geceRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
                 geceRozet.anchoredPosition = -kaynak.anchoredPosition;
                 geceRozet.sizeDelta = new Vector2(kaynak.sizeDelta.x * 0.92f, kaynak.sizeDelta.y);
-                if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.27f, 0.29f, 0.33f); kece.Kur(); } // koyu gri keçe (IR)
+                if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.16f, 0.18f, 0.22f, 0.6f); kece.Kur(); } // yarı saydam serin gri hap (IR)
                 var yazi = geceRozet.GetComponentInChildren<TMP_Text>();
                 if (yazi != null)
                 {
