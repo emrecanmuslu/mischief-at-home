@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 7. tur · Sandık açılışı</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  .sahne{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .karart{ position:absolute; inset:0; background:rgba(40,25,15,.62); }
+  /* ---------- keçe sandık (CSS) ---------- */
+  .sandik{ position:absolute; left:50%; top:330px; width:190px; height:170px; margin-left:-95px; transform-origin:50% 100%; }
+  .govde{ position:absolute; left:0; right:0; bottom:0; height:104px; border-radius:16px 16px 22px 22px; background:#a8683a;
+    box-shadow:inset 0 -10px 0 rgba(0,0,0,.15), 0 10px 0 rgba(60,30,10,.35); outline:2px dashed rgba(255,230,200,.55); outline-offset:-7px; }
+  .govde::before,.govde::after{ content:""; position:absolute; top:0; bottom:0; width:22px; background:#e6a73c; box-shadow:inset 6px 0 0 #f7cd6b; }
+  .govde::before{ left:30px; } .govde::after{ right:30px; }
+  .kilit{ position:absolute; left:50%; top:-14px; width:40px; height:46px; margin-left:-20px; border-radius:9px; background:#f2bf4a; box-shadow:inset 0 -6px 0 #c98a1e, 0 3px 0 rgba(0,0,0,.25); z-index:3; }
+  .kilit::after{ content:""; position:absolute; left:15px; top:14px; width:10px; height:16px; border-radius:5px 5px 2px 2px; background:#6b3d16; }
+  .kapak{ position:absolute; left:-6px; right:-6px; bottom:96px; height:78px; border-radius:60px 60px 12px 12px; background:#b87543; transform-origin:50% 100%;
+    box-shadow:inset 0 10px 0 #d08d58, inset 0 -8px 0 rgba(0,0,0,.18); outline:2px dashed rgba(255,230,200,.55); outline-offset:-7px; z-index:2; }
+  .kapak::before,.kapak::after{ content:""; position:absolute; top:0; bottom:0; width:22px; background:#e6a73c; box-shadow:inset 6px 0 0 #f7cd6b; }
+  .kapak::before{ left:36px; } .kapak::after{ right:36px; }
+  .golge{ position:absolute; left:50%; top:490px; width:210px; height:26px; margin-left:-105px; border-radius:50%; background:rgba(0,0,0,.3); filter:blur(4px); }
+  .isin{ position:absolute; left:50%; top:400px; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; opacity:0;
+    background:repeating-conic-gradient(from 0deg, rgba(255,226,140,.55) 0 10deg, transparent 10deg 24deg);
+    -webkit-mask:radial-gradient(circle, #000 18%, transparent 68%); mask:radial-gradient(circle, #000 18%, transparent 68%); }
+  .parilti{ position:absolute; left:50%; top:400px; width:200px; height:200px; margin:-100px 0 0 -100px; border-radius:50%; opacity:0;
+    background:radial-gradient(circle, rgba(255,240,180,.95), rgba(255,200,90,.35) 45%, transparent 70%); }
+  .odul{ position:absolute; left:50%; top:380px; width:84px; height:84px; margin:-42px 0 0 -42px; opacity:0; color:var(--hardal); }
+  .odul svg{ width:84px; height:84px; filter:drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+  .sayac{ position:absolute; right:16px; top:52px; z-index:20; }
+  .yazi{ position:absolute; left:0; right:0; top:560px; text-align:center; font:800 34px 'Baloo'; color:#fff; opacity:0; text-shadow:0 3px 0 rgba(0,0,0,.3); }
+  .alt{ position:absolute; left:50%; top:640px; width:220px; margin-left:-110px; border-radius:24px; text-align:center; padding:10px 0 6px; font:800 26px 'Baloo'; opacity:0; }
+  .ipucu-not{ position:absolute; left:0; right:0; top:120px; text-align:center; font:800 22px 'Baloo'; color:#fff; opacity:.95; }
+  .kirinti{ position:absolute; left:50%; top:400px; width:14px; height:20px; border-radius:4px; opacity:0; }
+
+  /* ---------- A: Dokun, sars, patlat ---------- */
+  .a .sandik{ animation:dus .7s cubic-bezier(.3,1.5,.6,1) both; }
+  @keyframes dus{ 0%{ transform:translateY(-520px) rotate(-8deg); } 70%{ transform:translateY(0) scale(1.08,.88); } 100%{ transform:translateY(0) scale(1); } }
+  .a .sandik.s1{ animation:sars1 .35s; } .a .sandik.s2{ animation:sars2 .4s; } .a .sandik.s3{ animation:sars3 .5s; }
+  @keyframes sars1{ 0%,100%{ transform:rotate(0) } 25%{ transform:rotate(-6deg) scale(1.04) } 75%{ transform:rotate(6deg) scale(1.04) } }
+  @keyframes sars2{ 0%,100%{ transform:rotate(0) } 20%{ transform:rotate(-10deg) scale(1.08) } 50%{ transform:rotate(10deg) scale(1.1) } 80%{ transform:rotate(-6deg) } }
+  @keyframes sars3{ 0%{ transform:scale(1) } 30%{ transform:scale(1.18,.82) } 60%{ transform:scale(.9,1.15) translateY(-30px) } 100%{ transform:scale(1) } }
+  .a .catlak{ position:absolute; left:0; right:0; bottom:96px; height:8px; background:linear-gradient(90deg, transparent, #fff3c4, transparent); opacity:0; filter:blur(1px); z-index:4; }
+  .a.c1 .catlak{ opacity:.5 } .a.c2 .catlak{ opacity:1; height:14px; box-shadow:0 0 22px 8px rgba(255,230,150,.8); }
+  .a.acildi .kapak{ animation:kapakUc 1s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes kapakUc{ 0%{ transform:none } 40%{ transform:translate(40px,-170px) rotate(28deg) } 100%{ transform:translate(150px,260px) rotate(120deg); opacity:0 } }
+  .a.acildi .isin{ animation:isinAc .5s .1s forwards, don 9s linear infinite; }
+  @keyframes isinAc{ to{ opacity:1 } }
+  @keyframes don{ to{ transform:rotate(360deg) } }
+  .a.acildi .parilti{ animation:parla .9s forwards; }
+  @keyframes parla{ 0%{ opacity:0; transform:scale(.2) } 30%{ opacity:1; transform:scale(2.2) } 100%{ opacity:.55; transform:scale(1.4) } }
+  .a.acildi .odul{ animation:odulCik 1.6s .25s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  .a.acildi .odul.o2{ animation-delay:.4s; }
+  @keyframes odulCik{ 0%{ opacity:1; transform:translate(0,40px) scale(.2) } 35%{ opacity:1; transform:translate(var(--x),-120px) scale(1.25) rotate(var(--r)) } 60%{ opacity:1; transform:translate(var(--x),-110px) scale(1) }
+    100%{ opacity:0; transform:translate(120px,-330px) scale(.35) } }
+  .a.acildi .yazi{ animation:belir .4s 1.3s forwards; } .a.acildi .alt{ animation:belir .4s 1.6s forwards; }
+  @keyframes belir{ from{ opacity:0; transform:translateY(16px) scale(.8) } to{ opacity:1; transform:none } }
+  .a.acildi .sayac{ animation:sayacVur .5s 1.5s; }
+  @keyframes sayacVur{ 40%{ transform:scale(1.35) rotate(-6deg) } }
+  .a .dokun{ position:absolute; left:0; right:0; top:540px; text-align:center; font:800 28px 'Baloo'; color:#fff; animation:dokun 1s ease-in-out infinite; }
+  .a.acildi .dokun{ display:none; }
+  @keyframes dokun{ 50%{ transform:scale(1.12); } }
+  .a .el{ position:absolute; left:220px; top:470px; width:56px; height:56px; color:#fff; animation:el 1s ease-in-out infinite; z-index:6; }
+  .a.acildi .el{ display:none; }
+  @keyframes el{ 0%,100%{ transform:translate(0,0) } 50%{ transform:translate(-10px,-14px) scale(.9) } }
+
+  /* ---------- B: Anahtar ---------- */
+  .b .sandik{ animation:yuz 2.2s ease-in-out infinite; }
+  @keyframes yuz{ 50%{ transform:translateY(-8px) } }
+  .b .anahtar{ position:absolute; left:50%; top:330px; width:110px; height:44px; margin-left:-55px; color:var(--hardal); z-index:5; opacity:0; animation:anahtarGel 1.3s .3s cubic-bezier(.3,1.3,.5,1) forwards; }
+  .b .anahtar svg{ width:110px; height:44px; filter:drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+  @keyframes anahtarGel{ 0%{ opacity:0; transform:translate(-220px,-220px) rotate(-60deg) scale(.6) } 60%{ opacity:1; transform:translate(30px,58px) rotate(0) scale(1) }
+    75%{ transform:translate(18px,58px) } 100%{ opacity:1; transform:translate(18px,58px) rotateX(0) } }
+  .b.cevir .anahtar{ animation:anahtarCevir .5s forwards; opacity:1; }
+  @keyframes anahtarCevir{ 0%{ transform:translate(18px,58px) scaleY(1) } 50%{ transform:translate(18px,58px) scaleY(.15) } 100%{ transform:translate(18px,58px) scaleY(1) rotate(0); opacity:0 } }
+  .b.acildi .kapak{ animation:gicirda 1.4s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes gicirda{ 0%{ transform:none } 20%{ transform:rotateX(18deg) } 30%{ transform:rotateX(10deg) } 100%{ transform:translateY(-30px) rotateX(75deg) scaleY(.5) } }
+  .b.acildi .isin{ animation:isinAc .8s .5s forwards, don 14s linear infinite; }
+  .b.acildi .parilti{ animation:parla 1.4s .4s forwards; }
+  .b .sutun{ position:absolute; left:50%; top:120px; width:150px; height:300px; margin-left:-75px; opacity:0; background:linear-gradient(to top, rgba(255,226,140,.9), transparent); filter:blur(6px); }
+  .b.acildi .sutun{ animation:sutun 1.2s .5s forwards; }
+  @keyframes sutun{ 0%{ opacity:0; transform:scaleY(0); transform-origin:50% 100% } 100%{ opacity:1; transform:scaleY(1); transform-origin:50% 100% } }
+  .b.acildi .odul{ animation:yuksel 1.4s 1s cubic-bezier(.2,.9,.3,1.3) forwards; }
+  .b.acildi .odul.o2{ animation-delay:1.25s; }
+  @keyframes yuksel{ 0%{ opacity:0; transform:translate(0,30px) scale(.3) } 60%{ opacity:1; transform:translate(var(--x),-150px) scale(1.15) } 100%{ opacity:1; transform:translate(var(--x),-140px) scale(1) } }
+  .b.acildi .yazi{ animation:belir .4s 2s forwards; } .b.acildi .alt{ animation:belir .4s 2.3s forwards; }
+  .b .kivilcim{ position:absolute; width:8px; height:8px; border-radius:50%; background:#fff4c4; opacity:0; left:50%; top:360px; box-shadow:0 0 10px 3px rgba(255,220,120,.8); }
+  .b.acildi .kivilcim{ animation:kivil 1.6s infinite; }
+  @keyframes kivil{ 0%{ opacity:0; transform:translate(0,0) } 30%{ opacity:1 } 100%{ opacity:0; transform:translate(var(--x),-200px) } }
+
+  /* ---------- C: Kartlar yelpaze ---------- */
+  .c .sandik{ animation:dus .7s cubic-bezier(.3,1.5,.6,1) both, zipla 1.2s .8s ease-in-out; }
+  @keyframes zipla{ 0%,100%{ transform:none } 20%{ transform:scale(1.15,.85) } 45%{ transform:translateY(-70px) rotate(-6deg) } 70%{ transform:scale(1.1,.9) } }
+  .c.acildi .kapak{ animation:yay .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes yay{ to{ transform:translateY(-36px) rotate(-24deg) translateX(-30px) } }
+  .c.acildi .parilti{ animation:parla .9s forwards; }
+  .c .kart{ position:absolute; left:50%; top:330px; width:120px; height:160px; margin-left:-60px; border-radius:18px; opacity:0; transform-style:preserve-3d; z-index:6; }
+  .c .kart .yuz,.c .kart .arka{ position:absolute; inset:0; border-radius:18px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; font:800 22px 'Baloo'; }
+  .c .kart .arka{ background:var(--mor); outline:2px dashed rgba(255,255,255,.75); outline-offset:-7px; box-shadow:var(--golge); }
+  .c .kart .arka::after{ content:"?"; color:#fff; font:800 64px 'Baloo'; }
+  .c .kart .yuz{ background:var(--krem); transform:rotateY(180deg); outline:2px dashed rgba(170,120,90,.55); outline-offset:-7px; box-shadow:var(--golge); color:#6b4a3a; }
+  .c .kart .yuz svg{ width:64px; height:64px; color:var(--hardal); }
+  .c.acildi .kart{ animation:kartCik .7s cubic-bezier(.3,1.4,.5,1) forwards; animation-delay:var(--g); }
+  @keyframes kartCik{ 0%{ opacity:1; transform:translate(0,40px) scale(.3) } 100%{ opacity:1; transform:translate(var(--x),-200px) rotate(var(--r)) } }
+  .c .kart.cevrildi{ animation:none !important; opacity:1; transform:translate(var(--x),-200px) rotate(var(--r)) rotateY(180deg) !important; transition:transform .5s cubic-bezier(.3,1.4,.5,1); }
+  .c .kart.toplandi{ transition:transform .6s cubic-bezier(.6,-.3,.7,1), opacity .6s .2s; transform:translate(120px,-330px) scale(.2) rotateY(180deg) !important; opacity:0 !important; }
+  .c.acildi .yazi{ animation:belir .4s 1.2s forwards; }
+</style>
+</head>
+<body>
+<script src="../tur4/ortak.js"></script>
+
+<div class="sayfa-bas"><h1>7. tur · Sandık açılışı</h1></div>
+<p class="giris">Üçü de aynı keçe sandık. Her telefonun altındaki "Tekrar oynat" düğmesi animasyonu baştan başlatır; A ve C'de sandığa / kartlara tıklayarak kendin de deneyebilirsin. Seçilen dil öbür panolara da taşınır: takvim kutusu açılışı, satın alım teşekkürü ve bonus ödülü aynı hareketlerle oynar.</p>
+
+<div class="satir">
+
+<!-- ===================== A ===================== -->
+<div class="kolon">
+  <div class="kolon-ad"><div class="harf">A</div><h2>Dokun, sars, patlat</h2></div>
+  <div class="phone"><div class="screen duvar" id="ekranA"></div></div>
+  <button class="tekrar" onclick="kurA()">Tekrar oynat</button>
+  <div class="aciklama">
+    <p>Sandık yukarıdan düşüp yaylanır. Oyuncu üç kez dokunur: her dokunuşta daha sert sarsılır, kapak aralığından ışık sızar. Üçüncüde kapak uçar, arkada ışınlar döner, ampuller yay çizip üstteki ipucu sayacına uçar.</p>
+    <ul>
+      <li class="arti">Oyuncu açar: en tatmin edici, ödül "kazanılmış" hisseder.</li>
+      <li class="arti">Titreşim ve ses vurgusu için 3 doğal an.</li>
+      <li class="eksi">Her açılışta 3 dokunuş gerekir (çok sandık açan için uzun gelebilir).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="kolon">
+  <div class="kolon-ad"><div class="harf">B</div><h2>Anahtar çevrilir</h2></div>
+  <div class="phone"><div class="screen duvar" id="ekranB"></div></div>
+  <button class="tekrar" onclick="kurB()">Tekrar oynat</button>
+  <div class="aciklama">
+    <p>Sinematik: sandık havada süzülür, altın keçe anahtar dönerek gelip kilide girer ve çevrilir ("klik"). Kapak gıcırdayarak yavaşça açılır, içinden ışık sütunu yükselir, kıvılcımlar uçuşur, ampuller teker teker havaya kalkar.</p>
+    <ul>
+      <li class="arti">En "büyülü" ve sakin; oyunun sıcak tonuna uygun.</li>
+      <li class="arti">Dokunuş gerektirmez, kendiliğinden oynar (2,5 sn).</li>
+      <li class="eksi">Oyuncu izler, katılmaz; tekrarda biraz uzun.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="kolon">
+  <div class="kolon-ad"><div class="harf">C</div><h2>Kartlar yelpaze olur</h2></div>
+  <div class="phone"><div class="screen duvar" id="ekranC"></div></div>
+  <button class="tekrar" onclick="kurC()">Tekrar oynat</button>
+  <div class="aciklama">
+    <p>Sandık zıplayıp kapağı yaylanarak açılır; içinden ters dönmüş keçe kartlar yelpaze gibi saçılır. Oyuncu her karta dokunup çevirir (ödül görünür), sonra kartlar sayaca uçar. İleride görünüş/kıyafet gibi farklı ödüller de karta sığar.</p>
+    <ul>
+      <li class="arti">Merak duygusu: "kartın altında ne var?"</li>
+      <li class="arti">Birden çok ödül tipine hazır (ipucu, görünüş, yıldız).</li>
+      <li class="eksi">Şimdilik ödül tek tip (ipucu): kart çevirme sürprizi zayıf kalır.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<script>
+const ODUL = '<svg><use href="#i-ampul"/></svg>';
+function temel(id, cls){
+  const e = document.getElementById(id);
+  e.innerHTML = `<div class="sahne ${cls}" id="${id}S">
+    <div class="ust-cubuk"><span></span><div class="kece rozet k-kahve sayac"><svg class="ic" style="color:var(--hardal)"><use href="#i-ampul"/></svg><b class="say">3</b></div></div>
+    <div class="karart"></div>
+    <div class="isin"></div><div class="sutun"></div><div class="parilti"></div>
+    <div class="golge"></div>
+    <div class="sandik"><div class="kapak"></div><div class="govde"><div class="kilit"></div></div><div class="catlak"></div></div>
+    <div class="odul o1" style="--x:-60px;--r:-12deg">${ODUL}</div><div class="odul o2" style="--x:60px;--r:12deg">${ODUL}</div>
+    <div class="yazi">+2 ipucu</div>
+    <div class="kece alt k-turuncu">Harika!</div>
+  </div>`;
+  return document.getElementById(id + 'S');
+}
+function sayacArt(s, gecikme){ setTimeout(()=>{ s.querySelector('.say').textContent = '5'; }, gecikme); }
+
+function kurA(){
+  const s = temel('ekranA', 'a');
+  s.insertAdjacentHTML('beforeend', `<div class="ipucu-not">Yıldız sandığı!</div><div class="dokun">Dokun! (3)</div><svg class="el"><use href="#i-el"/></svg>`);
+  const sd = s.querySelector('.sandik'); let n = 0;
+  s.querySelector('.sandik').addEventListener('click', vur);
+  function vur(){
+    if (n >= 3) return; n++;
+    sd.style.animation = 'none'; void sd.offsetWidth; sd.style.animation = '';
+    sd.className = 'sandik s' + n;
+    s.classList.toggle('c1', n === 1); s.classList.toggle('c2', n === 2);
+    s.querySelector('.dokun').textContent = n < 3 ? `Dokun! (${3 - n})` : '';
+    for (let i = 0; i < 6; i++) kirinti(s, n);
+    if (n === 3) setTimeout(()=>{ s.classList.add('acildi'); for (let i = 0; i < 26; i++) kirinti(s, 5); sayacArt(s, 1500); }, 380);
+  }
+  // otomatik deneme: oyuncu dokunmazsa kendiliğinden göster
+  setTimeout(vur, 1300); setTimeout(vur, 2000); setTimeout(vur, 2800);
+}
+function kirinti(s, guc){
+  const k = document.createElement('i'); k.className = 'kirinti';
+  const renk = ['#c8604a','#5f9488','#7d6aa8','#e2a441','#fbf3e4'][Math.floor(Math.random()*5)];
+  k.style.background = renk; s.appendChild(k);
+  const a = Math.random()*Math.PI*2, d = 60 + guc*40*Math.random();
+  k.animate([{opacity:1, transform:'translate(0,0) rotate(0)'},{opacity:0, transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d - 60}px) rotate(${Math.random()*540}deg)`}], {duration:900 + guc*80, easing:'cubic-bezier(.2,.8,.3,1)'});
+  setTimeout(()=>k.remove(), 1500);
+}
+
+function kurB(){
+  const s = temel('ekranB', 'b');
+  s.insertAdjacentHTML('beforeend', `<div class="ipucu-not">Yıldız sandığı!</div><div class="anahtar"><svg viewBox="0 0 110 44"><circle cx="20" cy="22" r="16" fill="currentColor"/><circle cx="20" cy="22" r="7" fill="#7a4a1c"/><rect x="32" y="17" width="70" height="10" rx="4" fill="currentColor"/><rect x="82" y="25" width="8" height="12" rx="2" fill="currentColor"/><rect x="94" y="25" width="8" height="16" rx="2" fill="currentColor"/></svg></div>`);
+  for (let i = 0; i < 8; i++) s.insertAdjacentHTML('beforeend', `<i class="kivilcim" style="--x:${(Math.random()*240-120)|0}px;animation-delay:${(0.6+Math.random()*1.4).toFixed(2)}s"></i>`);
+  setTimeout(()=> s.classList.add('cevir'), 1700);
+  setTimeout(()=> { s.classList.add('acildi'); sayacArt(s, 2600); }, 2200);
+}
+
+function kurC(){
+  const s = temel('ekranC', 'c');
+  s.querySelectorAll('.odul').forEach(o => o.remove());
+  s.querySelector('.alt').remove();
+  s.insertAdjacentHTML('beforeend', `<div class="ipucu-not">Yıldız sandığı!</div>`);
+  const kartlar = [['-90px','-10deg','0.1s'],['0px','0deg','0.25s'],['90px','10deg','0.4s']];
+  kartlar.forEach(([x,r,g], i) => s.insertAdjacentHTML('beforeend',
+    `<div class="kart" style="--x:${x};--r:${r};--g:${g}"><div class="arka"></div><div class="yuz">${ODUL}<span>${i === 1 ? '+1' : '+1'}</span></div></div>`));
+  s.querySelector('.yazi').textContent = 'Kartlara dokun!';
+  setTimeout(()=> s.classList.add('acildi'), 1700);
+  let cevrilen = 0;
+  s.querySelectorAll('.kart').forEach((k, i) => {
+    const cevir = () => {
+      if (k.classList.contains('cevrildi')) return;
+      k.classList.add('cevrildi'); cevrilen++;
+      for (let j = 0; j < 8; j++) kirinti(s, 2);
+      if (cevrilen === 3) setTimeout(()=>{ s.querySelectorAll('.kart').forEach((kk, j) => setTimeout(()=> kk.classList.add('toplandi'), j*140)); sayacArt(s, 700); s.querySelector('.say').textContent='6'; }, 700);
+    };
+    k.addEventListener('click', cevir);
+    setTimeout(cevir, 2800 + i*450);
+  });
+}
+kurA(); kurB(); kurC();
+</script>
+</body>
+</html>

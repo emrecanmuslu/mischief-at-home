@@ -718,12 +718,26 @@ namespace Yaramaz
             Tween.Custom(kar, 0f, 0.55f, 0.25f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
             panel.localScale = Vector3.zero;
             Tween.Scale(panel, Vector3.one, 0.4f, Ease.OutBack, useUnscaledTime: true);
+            // canlı açılış (2026-12-14, kullanıcı isteği: animasyonlar basit olmasın, ekran sessiz kalmasın): pano hafif eğik gelip
+            // yerine oturur, içindekiler sırayla yaylanarak belirir; keçe kayma sesi
+            panel.localEulerAngles = new Vector3(0, 0, -5f);
+            Tween.LocalEulerAngles(panel, new Vector3(0, 0, -5f), Vector3.zero, 0.55f, Ease.OutBack, useUnscaledTime: true);
+            int i = 0;
+            foreach (Transform c in panel)
+            {
+                if (!c.gameObject.activeSelf || c.name == "Golge" || c.name == "Govde" || c.name == "Dikis") continue;
+                Tween.StopAll(c); c.localScale = Vector3.zero;
+                Tween.Scale(c, Vector3.one, 0.38f, Ease.OutBack, startDelay: 0.12f + i * 0.035f, useUnscaledTime: true);
+                i++;
+            }
+            Ses.Cal(Ses.Tur.Sur, 0.55f, 1.1f);
         }
 
         void PanoKapat(RectTransform ekran, Image kar, RectTransform panel)
         {
             if (!ekran.gameObject.activeSelf) return;
             Tween.StopAll(kar); Tween.StopAll(panel);
+            Ses.Cal(Ses.Tur.Sur, 0.4f, 0.85f);
             Tween.Custom(kar, kar.color.a, 0f, 0.2f, (k, a) => k.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
             Tween.Scale(panel, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(ekran, e => e.gameObject.SetActive(false));
         }
@@ -935,7 +949,7 @@ namespace Yaramaz
         void OnApplicationPause(bool durdu) { if (durdu && !Reklam.Gosteriyor) Duraklat(); }
         void OnApplicationFocus(bool odak) { if (!odak && !Application.isEditor && !Reklam.Gosteriyor) Duraklat(); }
 
-        static void Salla(Transform t) { Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8); Titresim.Cal(Titresim.Tur.Uyari); }
+        static void Salla(Transform t) { Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8, useUnscaledTime: true); Titresim.Cal(Titresim.Tur.Uyari); Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); }
 
         // ---------------- Ortak giriş/çıkış ----------------
         /// Ekrandaki öğeleri sırayla "pıt pıt" getirir (ekran kökünün doğrudan çocukları).

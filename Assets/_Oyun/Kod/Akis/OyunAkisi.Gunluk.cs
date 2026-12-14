@@ -44,11 +44,7 @@ namespace Yaramaz
         public KeceDugme takvimAlDugmesi, takvimIkiKatDugmesi, takvimKapat;
         public TMP_Text takvimAlYazi, takvimIkiKatYazi, takvimBilgi;
 
-        public PanoRef odulPano;
-        public Image odulSimge;
-        public TMP_Text odulBaslik, odulYazi;
-        public KeceDugme odulTamam;
-        public KeceKonfeti odulKonfeti;
+        public KutuAcilisi kutuAcilisi;
 
         public PanoRef dukkanPano;
         public KeceDugme dukkanKapat, dukkanReklam;
@@ -88,7 +84,6 @@ namespace Yaramaz
             if (takvimKapat != null) takvimKapat.tiklandi.AddListener(() => PanoKapat(takvimPano));
             if (takvimAlDugmesi != null) takvimAlDugmesi.tiklandi.AddListener(TakvimAl);
             if (takvimIkiKatDugmesi != null) takvimIkiKatDugmesi.tiklandi.AddListener(TakvimIkiKat);
-            if (odulTamam != null) odulTamam.tiklandi.AddListener(() => PanoKapat(odulPano));
             if (dukkanKapat != null) dukkanKapat.tiklandi.AddListener(DukkanKapat);
             if (dukkanReklam != null) dukkanReklam.tiklandi.AddListener(DukkanReklam);
             if (dukkanPaket != null)
@@ -108,7 +103,7 @@ namespace Yaramaz
         /// Esc / geri tuşu: açık bağlılık panosunu kapatır.
         bool GunlukGeri()
         {
-            if (odulPano.Acik) { PanoKapat(odulPano); return true; }
+            if (kutuAcilisi != null && kutuAcilisi.Acik) { kutuAcilisi.Kapat(); return true; }
             if (dukkanPano.Acik) { DukkanKapat(); return true; }
             if (takvimPano.Acik) { PanoKapat(takvimPano); return true; }
             if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
@@ -116,7 +111,7 @@ namespace Yaramaz
             return false;
         }
 
-        bool PanoAcikMi => odulPano.Acik || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
+        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
 
         void IpucuEkle(int n)
         {
@@ -161,6 +156,10 @@ namespace Yaramaz
             if (TakvimAlinabilir && GunSira >= 7) { GunSira = 0; PlayerPrefs.Save(); } // hafta bitti: yeni takvim
             TakvimCiz();
             PanoAc(takvimPano);
+            // kutular sırayla belirirken tık sesi yükselir; bugünkü kutu en son ışıltıyla
+            for (int i = 0; i < 7; i++) { int k = i; Tween.Delay(this, 0.14f + k * 0.035f, _ => Ses.Cal(Ses.Tur.Tik, 0.35f, 1f + k * 0.07f), useUnscaledTime: true); }
+            if (TakvimAlinabilir) Tween.Delay(this, 0.55f, _ => Ses.Cal(Ses.Tur.Isilti, 0.5f, 1.1f), useUnscaledTime: true);
+            Tween.Delay(this, 0.6f, t => { if (t.takvimPano.Acik) t.TakvimCiz(); }, useUnscaledTime: true); // sıralı belirişten sonra bugünkü kutu nabız atmaya başlar
         }
 
         void TakvimCiz()
@@ -246,32 +245,27 @@ namespace Yaramaz
             var k = takvimKutu[sira];
             Tween.StopAll(k); k.localScale = Vector3.one;
             Ses.Cal(Ses.Tur.Kapak); Titresim.Cal(Titresim.Tur.Basari);
-            Sequence.Create(useUnscaledTime: true)
-                .Chain(Tween.PunchLocalRotation(k, new Vector3(0, 0, 14), 0.4f, 8, useUnscaledTime: true))
-                .ChainCallback(this, a =>
+            Tween.PunchLocalRotation(k, new Vector3(0, 0, 14), 0.4f, 8, useUnscaledTime: true);
+            Tween.Delay(this, 0.42f, a =>
                 {
                     a.TakvimCiz(); a.GunlukMenuYenile();
-                    a.OdulGoster(a.ampulSprite, Dil.F("takvim.gun", "{0}. gün", sira + 1),
-                        (not != null ? not + "\n" : "") + Dil.F("odul.ipucu", "+{0} ipucu", odul), odul);
-                });
+                    a.OdulGoster(KutuAcilisi.Tur.Hediye, Dil.F("takvim.gun", "{0}. gün", sira + 1),
+                        (not != null ? not + "\n" : "") + Dil.F("odul.ipucu", "+{0} ipucu", odul), odul, 3);
+                }, useUnscaledTime: true);
         }
 
-        // ================= ödül panosu =================
-        void OdulGoster(Sprite simge, string baslik, string yazi, int ipucuEk)
+        // ================= ödül: kutu açılışı (tur7 · A) =================
+        /// İpucu hemen hesaba eklenir (uygulama kapansa da kaybolmaz); kutu açılışı sayacı eskiden yeniye sayarak gösterir.
+        void OdulGoster(KutuAcilisi.Tur tur, string baslik, string yazi, int ipucuEk, int dokunus)
         {
-            if (odulPano?.ekran == null) { IpucuEkle(ipucuEk); Bildir(yazi); return; }
-            odulSimge.sprite = simge; odulBaslik.text = baslik; odulYazi.text = yazi;
-            odulSimge.color = simge == ampulSprite ? ArayuzAyarlari.Ornek.hardal : Color.white; // ampul beyaz simge: krem panoda sarıya boyanır
-            PanoAc(odulPano);
-            var s = odulSimge.rectTransform; s.localScale = Vector3.zero;
-            Tween.Scale(s, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.2f, useUnscaledTime: true);
-            Tween.PunchLocalRotation(s, new Vector3(0, 0, 18), 0.6f, 8, startDelay: 0.6f, useUnscaledTime: true);
-            Tween.Delay(this, 0.45f, a =>
+            int once = ipucu;
+            ipucu += ipucuEk; IpucuKaydet();
+            if (kutuAcilisi == null) { if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString(); Bildir(yazi); return; }
+            kutuAcilisi.Ac(tur, baslik, yazi, once, ipucuEk, dokunus, () =>
             {
-                a.IpucuEkle(ipucuEk);
-                if (a.odulKonfeti != null) a.odulKonfeti.Patlat();
-                Ses.Cal(Ses.Tur.Isilti, 0.8f); Ses.Cal(Ses.Tur.Odul);
-            }, useUnscaledTime: true);
+                if (ipucuSayisi != null) ipucuSayisi.text = ipucu.ToString();
+                if (dukkanSayi != null) dukkanSayi.text = Dil.F("dukkan.sayi", "İpucun: {0}", ipucu);
+            });
         }
 
         // ================= yıldız sandığı =================
@@ -289,13 +283,13 @@ namespace Yaramaz
             }
             PlayerPrefs.SetInt(KSandik, SandikAcilan + 1); PlayerPrefs.Save();
             GunlukMenuYenile();
-            // sandık üç kez sarsılır, sonra açılır
+            // menüdeki sandık zıplar, sonra büyük sandık ekrana düşer (dokun, sars, patlat)
             var t = sandikDugmesi.transform;
-            Ses.Cal(Ses.Tur.Kapak, 0.7f, 0.8f);
+            Ses.Cal(Ses.Tur.Zipla, 0.6f, 1.1f);
             Sequence.Create(useUnscaledTime: true)
-                .Chain(Tween.PunchLocalRotation(t, new Vector3(0, 0, 16), 0.55f, 10, useUnscaledTime: true))
-                .ChainCallback(this, a => a.OdulGoster(a.sandikSprite, Dil.T("sandik.baslik", "Yıldız sandığı!"),
-                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul));
+                .Chain(Tween.PunchScale(t, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true))
+                .ChainCallback(this, a => a.OdulGoster(KutuAcilisi.Tur.Sandik, Dil.T("sandik.baslik", "Yıldız sandığı!"),
+                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3));
         }
 
         // ================= ipucu dükkânı =================
@@ -349,8 +343,8 @@ namespace Yaramaz
                 if (!tamam) return;
                 int n = Magaza.IpucuAdedi(u);
                 if (u == Magaza.Urun.Baslangic) PanoKapat(teklifPano); else DukkanKapat();
-                OdulGoster(ampulSprite, Dil.T("magaza.tesekkur", "Teşekkürler!"),
-                    u == Magaza.Urun.Baslangic ? Dil.F("teklif.alindi", "Reklamlar kalktı ve +{0} ipucu!", n) : Dil.F("odul.ipucu", "+{0} ipucu", n), n);
+                OdulGoster(KutuAcilisi.Tur.Hediye, Dil.T("magaza.tesekkurKisa", "Teşekkürler!"),
+                    u == Magaza.Urun.Baslangic ? Dil.F("teklif.alindi", "Reklamlar kalktı ve +{0} ipucu!", n) : Dil.F("odul.ipucu", "+{0} ipucu", n), n, 1);
                 GunlukMenuYenile(); AyarYazilari();
             });
         }
@@ -380,7 +374,11 @@ namespace Yaramaz
             if (teklifRozeti == null) return;
             bool menude = anaEkran != null && anaEkran.gameObject.activeSelf;
             bool etkin = menude && TeklifEtkin;
-            if (teklifRozeti.gameObject.activeSelf != etkin) teklifRozeti.gameObject.SetActive(etkin);
+            if (teklifRozeti.gameObject.activeSelf != etkin)
+            {
+                teklifRozeti.gameObject.SetActive(etkin);
+                if (etkin) { teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
+            }
             if (etkin) teklifRozetSure.text = TeklifKalan();
             if (teklifPano.Acik) teklifSure.text = Dil.F("teklif.sure", "Bitmesine: {0}", TeklifKalan());
         }
@@ -408,6 +406,9 @@ namespace Yaramaz
             if (puanPano?.ekran == null || PlayerPrefs.GetInt(KPuan, 0) != 0) return;
             PlayerPrefs.SetInt(KPuan, 1); PlayerPrefs.Save();
             PanoAc(puanPano);
+            Tween.Delay(this, 0.35f, _ => Ses.Cal(Ses.Tur.Isilti, 0.55f), useUnscaledTime: true);
+            var kalp = puanPano.panel.Find("Kalp");
+            if (kalp != null) Tween.Scale(kalp, Vector3.one * 1.12f, 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 0.6f, useUnscaledTime: true);
         }
 
         void PuanCevap(bool sevdi)

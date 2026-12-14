@@ -77,3 +77,105 @@ if __name__ == "__main__":
     for ad, f in (("takvim", takvim), ("sandik", sandik), ("tik", tik)):
         f().save(os.path.join(KOK, ad + ".png"))
     print("tamam")
+
+
+# ---- Kutu açılışı parçaları (2026-12-14, kullanıcı seçimi tur7 · A "Dokun, sars, patlat"): gövde ve kapak ayrı (kapak uçar)
+def _dikis(d, kutu, r, renk, kal):
+    x0, y0, x1, y1 = kutu; adim = kal * 3.2; uz = kal * 1.8
+    # yalnız yatay kenarlara kısa çizgiler (keçe dikişi)
+    x = x0 + r
+    while x < x1 - r:
+        d.line([x, y0, x + uz, y0], fill=renk, width=int(kal)); d.line([x, y1, x + uz, y1], fill=renk, width=int(kal)); x += adim
+
+
+def sandik_govde():
+    w, h = 400 * S // 2, 220 * S // 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w, h], radius=h * 0.16, fill=(122, 70, 36, 255))
+    d.rounded_rectangle([w * 0.03, h * 0.05, w * 0.97, h * 0.9], radius=h * 0.13, fill=(170, 102, 52, 255))
+    for i in range(3):
+        y = h * (0.3 + i * 0.2); d.line([w * 0.06, y, w * 0.94, y], fill=(140, 82, 40, 255), width=int(h * 0.025))
+    _dikis(d, (w * 0.07, h * 0.12, w * 0.93, h * 0.82), h * 0.05, (240, 205, 160, 200), h * 0.022)
+    for kx in (0.24, 0.76):
+        cx = w * kx; d.rectangle([cx - w * 0.05, 0, cx + w * 0.05, h * 0.93], fill=(232, 168, 52, 255)); d.rectangle([cx - w * 0.05, 0, cx - w * 0.02, h * 0.93], fill=(252, 206, 98, 255))
+    # kilit (gövdenin üst ortasında)
+    d.rounded_rectangle([w * 0.42, 0, w * 0.58, h * 0.42], radius=h * 0.06, fill=(176, 104, 22, 255))
+    d.rounded_rectangle([w * 0.435, h * 0.02, w * 0.565, h * 0.39], radius=h * 0.05, fill=(250, 196, 70, 255))
+    d.ellipse([w * 0.48, h * 0.1, w * 0.52, h * 0.18], fill=(110, 60, 20, 255)); d.rectangle([w * 0.49, h * 0.15, w * 0.51, h * 0.3], fill=(110, 60, 20, 255))
+    return im.resize((400, 220), Image.LANCZOS)
+
+
+def sandik_kapak():
+    w, h = 420 * S // 2, 170 * S // 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w, h], radius=h * 0.6, fill=(122, 70, 36, 255))
+    d.rectangle([0, h * 0.5, w, h], fill=(122, 70, 36, 255))
+    d.rounded_rectangle([w * 0.025, h * 0.06, w * 0.975, h * 0.9], radius=h * 0.5, fill=(190, 116, 60, 255))
+    d.rounded_rectangle([w * 0.1, h * 0.14, w * 0.6, h * 0.3], radius=h * 0.08, fill=(222, 150, 92, 255))
+    for kx in (0.25, 0.75):
+        cx = w * kx; d.rectangle([cx - w * 0.048, h * 0.02, cx + w * 0.048, h], fill=(232, 168, 52, 255)); d.rectangle([cx - w * 0.048, h * 0.02, cx - w * 0.02, h], fill=(252, 206, 98, 255))
+    return im.resize((420, 170), Image.LANCZOS)
+
+
+def hediye_govde():
+    w, h = 380 * S // 2, 240 * S // 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w, h], radius=h * 0.12, fill=(196, 140, 42, 255))
+    d.rounded_rectangle([w * 0.03, h * 0.04, w * 0.97, h * 0.9], radius=h * 0.1, fill=(232, 172, 64, 255))
+    _dikis(d, (w * 0.06, h * 0.1, w * 0.94, h * 0.84), h * 0.05, (255, 240, 200, 220), h * 0.02)
+    d.rectangle([w * 0.44, 0, w * 0.56, h], fill=(200, 76, 60, 255)); d.rectangle([w * 0.44, 0, w * 0.47, h], fill=(226, 112, 92, 255))
+    return im.resize((380, 240), Image.LANCZOS)
+
+
+def hediye_kapak():
+    w, h = 420 * S // 2, 200 * S // 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    ky = h * 0.5
+    d.rounded_rectangle([0, ky, w, h], radius=h * 0.12, fill=(196, 140, 42, 255))
+    d.rounded_rectangle([w * 0.02, ky + h * 0.04, w * 0.98, h * 0.94], radius=h * 0.1, fill=(240, 184, 76, 255))
+    d.rectangle([w * 0.44, ky, w * 0.56, h], fill=(200, 76, 60, 255))
+    # fiyonk: iki eğik ilmek (içi gölgeli) + düğüm
+    for s_ in (-1, 1):
+        L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); ld = ImageDraw.Draw(L)
+        cx, cy = w * 0.5 + s_ * w * 0.15, ky - h * 0.14
+        ld.ellipse([cx - w * 0.16, cy - h * 0.16, cx + w * 0.16, cy + h * 0.16], fill=(176, 58, 46, 255))
+        ld.ellipse([cx - w * 0.1 + s_ * w * 0.02, cy - h * 0.1, cx + w * 0.08 + s_ * w * 0.02, cy + h * 0.1], fill=(132, 40, 32, 255))
+        ld.ellipse([cx - w * 0.13, cy - h * 0.18, cx + w * 0.02, cy - h * 0.1], fill=(222, 110, 92, 255))
+        L = L.rotate(s_ * 18, center=(w * 0.5, ky), resample=Image.BICUBIC)
+        im.alpha_composite(L)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([w * 0.44, ky - h * 0.13, w * 0.56, ky + h * 0.08], radius=h * 0.05, fill=(200, 76, 60, 255))
+    return im.resize((420, 200), Image.LANCZOS)
+
+
+def isin():
+    import math
+    n = 512 * S // 2
+    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im)
+    c = n / 2
+    for k in range(16):
+        a0 = k * 2 * math.pi / 16; a1 = a0 + math.pi / 16 * 0.85
+        d.polygon([(c, c), (c + c * 1.5 * math.cos(a0), c + c * 1.5 * math.sin(a0)), (c + c * 1.5 * math.cos(a1), c + c * 1.5 * math.sin(a1))], fill=255)
+    maske = Image.new("L", (n, n), 0); md = ImageDraw.Draw(maske)
+    for i in range(60):
+        r = c * (1 - i / 60); v = int(255 * (i / 60) ** 0.8); md.ellipse([c - r, c - r, c + r, c + r], fill=v)
+    from PIL import ImageChops
+    a = ImageChops.multiply(im, maske).filter(ImageFilter.GaussianBlur(2 * S))
+    out = Image.new("RGBA", (n, n), (255, 255, 255, 0)); out.putalpha(a)
+    return out.resize((512, 512), Image.LANCZOS)
+
+
+def parilti():
+    n = 256
+    im = Image.new("RGBA", (n, n), (255, 255, 255, 0)); d = ImageDraw.Draw(im)
+    c = n / 2
+    for i in range(80):
+        r = c * (1 - i / 80); v = int(255 * (i / 80) ** 1.6); d.ellipse([c - r, c - r, c + r, c + r], fill=(255, 255, 255, v))
+    return im.filter(ImageFilter.GaussianBlur(3))
+
+
+if __name__ == "__main__":
+    for ad, f in (("kutu_sandikGovde", sandik_govde), ("kutu_sandikKapak", sandik_kapak), ("kutu_hediyeGovde", hediye_govde),
+                  ("kutu_hediyeKapak", hediye_kapak), ("isin", isin), ("parilti", parilti)):
+        f().save(os.path.join(KOK, ad + ".png"))
+    print("parçalar tamam")

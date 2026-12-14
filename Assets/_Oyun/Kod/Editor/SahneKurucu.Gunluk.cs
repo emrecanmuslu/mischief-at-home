@@ -110,15 +110,53 @@ namespace Yaramaz.Editor
             akis.takvimAlDugmesi = takvimAl; akis.takvimAlYazi = takvimAlY; akis.takvimIkiKatDugmesi = takvimIki; akis.takvimIkiKatYazi = takvimIkiY;
             akis.takvimKapat = takvimKapat; akis.takvimBilgi = takvimBilgi;
 
-            // ===== ÖDÜL PANOSU (takvim kutusu, sandık, satın alım) =====
-            var (odul, op) = Pano("OdulEkrani", new Vector2(760, 860), ay.turuncu, null, "1. gün", false, out _);
-            var odulBaslik = op.Find("Serit/Yazi").GetComponent<TMP_Text>();
-            var odulSimge = Simge(op, "Simge", "ampul", 280, new Vector2(0, 120), Color.white);
-            var odulYazi = Metin(op, "Yazi", null, "+1 ipucu", 60, ay.yaziKahve, new Vector2(0, -130), new Vector2(640, 170));
-            var (odulTamam, _) = Dugme(op, "TamamDugmesi", ay.turuncu, new Vector2(480, 140), -320, "odul.tamam", "Harika!", 64);
-            var kf = Bos2("Konfeti", odul.ekran); kf.anchoredPosition = new Vector2(0, -100);
-            var odulKonfeti = kf.gameObject.AddComponent<KeceKonfeti>();
-            akis.odulPano = odul; akis.odulSimge = odulSimge; akis.odulBaslik = odulBaslik; akis.odulYazi = odulYazi; akis.odulTamam = odulTamam; akis.odulKonfeti = odulKonfeti;
+            // ===== KUTU AÇILIŞI (tur7 · A "Dokun, sars, patlat": sandık, takvim hediyesi, satın alım) =====
+            foreach (var ad in new[] { "kutu_sandikGovde", "kutu_sandikKapak", "kutu_hediyeGovde", "kutu_hediyeKapak", "isin", "parilti", "el" })
+            {
+                string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
+                if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
+            }
+            var ka = Bos2("KutuAcilisi", tuval); Doldur(ka); ka.gameObject.AddComponent<CanvasGroup>();
+            var kaKar = Resim(ka, "Karartma", null, new Color(0.13f, 0.08f, 0.05f, 0f), Vector2.zero, Vector2.zero);
+            Doldur(kaKar.rectTransform); kaKar.raycastTarget = true;
+            var isin = Resim(ka, "Isin", Sprite_("Simgeler/isin"), new Color(1f, 0.86f, 0.55f, 0f), new Vector2(0, 120), new Vector2(1500, 1500));
+            var par = Resim(ka, "Parilti", Sprite_("Simgeler/parilti"), new Color(1f, 0.93f, 0.7f, 0f), new Vector2(0, 120), new Vector2(520, 520));
+            var kutuK = Bos2("Kutu", ka); Yerlestir(kutuK, Orta, Vector2.zero, new Vector2(440, 420)); kutuK.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            var golgeK = Resim(kutuK, "Golge", Sprite_("Simgeler/parilti"), new Color(0, 0, 0, 0.45f), new Vector2(0, -255), new Vector2(580, 90));
+            var gv = Resim(kutuK, "Govde", Sprite_("Simgeler/kutu_sandikGovde"), Color.white, new Vector2(0, -100), new Vector2(520, 286));
+            var cat = Resim(kutuK, "Catlak", Sprite_("Simgeler/parilti"), new Color(1f, 0.95f, 0.7f, 0f), new Vector2(0, 40), new Vector2(540, 110));
+            var kp2 = Resim(kutuK, "Kapak", Sprite_("Simgeler/kutu_sandikKapak"), Color.white, new Vector2(0, 118), new Vector2(546, 221));
+            _ = golgeK;
+            var kaBaslik = Yazi(ka, "Baslik", null, "Yıldız sandığı!", 92, beyaz, true, new Vector2(0, 640), new Vector2(900, 130));
+            var kaDokun = Yazi(ka, "Dokun", null, "Dokun! (3)", 70, beyaz, true, new Vector2(0, -380), new Vector2(800, 110));
+            var kaEl = Simge(ka, "El", "el", 130, new Vector2(240, -230), beyaz);
+            var kaOdul = Yazi(ka, "Odul", null, "+2 ipucu", 84, beyaz, true, new Vector2(0, -400), new Vector2(860, 200));
+            kaOdul.textWrappingMode = TextWrappingModes.Normal; kaOdul.fontSizeMin = 44;
+            var kaTamamK = Kece(ka, "TamamDugmesi", ay.turuncu, new Vector2(480, 150), Orta, new Vector2(0, -600), 75);
+            Yazi(kaTamamK, "Yazi", "odul.tamam", "Harika!", 68, beyaz, true, new Vector2(0, 2), new Vector2(420, 110));
+            var kaTamam = DugmeYap(kaTamamK, true);
+            var kaSayac = Kece(ka, "Sayac", ay.kahve, new Vector2(230, 100), UstSag, new Vector2(-36 - 115, -80), 50);
+            Simge(kaSayac, "Ampul", "ampul", 62, new Vector2(-58, 2), ay.hardal);
+            var kaSayi = Yazi(kaSayac, "Sayi", null, "3", 56, beyaz, true, new Vector2(34, 0), new Vector2(120, 80));
+            var kaAmpul = new Image[5];
+            for (int i = 0; i < kaAmpul.Length; i++) { kaAmpul[i] = Simge(ka, "Ampul" + i, "ampul", 120, Vector2.zero, ay.hardal); kaAmpul[i].gameObject.SetActive(false); }
+            var kaKir = new Image[18];
+            Color[] kirRenk = { ay.kiremit, ay.camgobegi, ay.mor, ay.hardal, ay.turuncu, ay.krem };
+            for (int i = 0; i < kaKir.Length; i++)
+            {
+                kaKir[i] = Resim(ka, "Kirinti" + i, ay.keceSprite, kirRenk[i % kirRenk.Length], Vector2.zero, i % 3 == 0 ? new Vector2(26, 26) : new Vector2(22, 34));
+                kaKir[i].gameObject.SetActive(false);
+            }
+            var kaKf = Bos2("Konfeti", ka); kaKf.anchoredPosition = new Vector2(0, -100);
+            var kaKonfeti = kaKf.gameObject.AddComponent<KeceKonfeti>();
+            foreach (var g in new Graphic[] { isin, par, golgeK, gv, cat, kp2, kaEl }) g.raycastTarget = false;
+            var kac = ka.gameObject.AddComponent<KutuAcilisi>();
+            kac.karartma = kaKar; kac.isin = isin; kac.parilti = par; kac.catlak = cat; kac.govde = gv; kac.kapak = kp2; kac.el = kaEl;
+            kac.kutu = kutuK; kac.sayac = kaSayac; kac.baslik = kaBaslik; kac.dokunYazi = kaDokun; kac.odulYazi = kaOdul; kac.sayacYazi = kaSayi;
+            kac.tamam = kaTamam; kac.ampuller = kaAmpul; kac.kirintilar = kaKir; kac.konfeti = kaKonfeti;
+            kac.sandikGovde = Sprite_("Simgeler/kutu_sandikGovde"); kac.sandikKapak = Sprite_("Simgeler/kutu_sandikKapak");
+            kac.hediyeGovde = Sprite_("Simgeler/kutu_hediyeGovde"); kac.hediyeKapak = Sprite_("Simgeler/kutu_hediyeKapak");
+            akis.kutuAcilisi = kac;
 
             // ===== İPUCU DÜKKÂNI =====
             var (dukkan, dp) = Pano("DukkanEkrani", new Vector2(860, 1320), ay.camgobegi, "dukkan.baslik", "İpucu", true, out var dukkanKapat);
