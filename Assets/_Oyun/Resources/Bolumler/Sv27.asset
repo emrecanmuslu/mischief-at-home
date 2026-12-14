@@ -36,6 +36,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: oturuyor
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8586551596386068053, guid: 286a9114e3aedb84d9ced77b2a0224f4, type: 3}
     kimlik: 
     konum: {x: 1.35, y: 1.8, z: 2.5}
@@ -43,6 +44,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 661688640501356450, guid: 8bc2821345638bb499a39e11e8c81445, type: 3}
     kimlik: 
     konum: {x: 0, y: 0, z: 0}
@@ -50,6 +52,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 340975957911278043, guid: 1c83712a2ce851242aad2d4f89304b26, type: 3}
     kimlik: 
     konum: {x: 0.75, y: 0, z: 1.6}
@@ -57,6 +60,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 9021085140681888202, guid: b88211d5fc63b96439bf05bdf40e21de, type: 3}
     kimlik: 
     konum: {x: 1.4, y: 0.13, z: 2.25}
@@ -64,6 +68,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1380213396880003771, guid: facaee411fb7e504f8d9862db7abeef8, type: 3}
     kimlik: 
     konum: {x: 2.15, y: 0, z: 1.05}
@@ -71,6 +76,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4228043770718174703, guid: 07b0b0d26764a4d41a432e96ea72da94, type: 3}
     kimlik: 
     konum: {x: 2.12, y: 0.5, z: 1.25}
@@ -78,6 +84,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4077188435219265714, guid: b587a517413307344af291955b1ed2ed, type: 3}
     kimlik: 
     konum: {x: 0.75, y: 0, z: -1.65}
@@ -85,6 +92,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8865065730504018259, guid: 986ed975530648848a200356c6fcd8e7, type: 3}
     kimlik: 
     konum: {x: 0.48, y: 0.115, z: -1.55}
@@ -92,6 +100,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4666854036000866784, guid: 695fafa77d0183b4da0bb10681a19728, type: 3}
     kimlik: 
     konum: {x: 2.2, y: 0, z: -0.85}
@@ -99,6 +108,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2093863520022999807, guid: 2b9acca39afd5624db26db2ba585bec3, type: 3}
     kimlik: 
     konum: {x: 0, y: 0, z: 0}
@@ -106,10 +116,21 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -1.2, y: 0, z: -0.8}
   cocukAci: 39
   cocukElinde: {fileID: 0}
   gece: 0
+  tema:
+    kullan: 0
+    duvarA: {r: 0, g: 0, b: 0, a: 0}
+    duvarB: {r: 0, g: 0, b: 0, a: 0}
+    zemin: {r: 0, g: 0, b: 0, a: 0}
+    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0, g: 0, b: 0, a: 0}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
   ilkDurum: kule
   durumlar:
   - kimlik: kule
@@ -141,6 +162,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: yumak
       yer: alcak
@@ -155,6 +177,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: yumak
       yer: kum
@@ -169,6 +192,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: yumak
       yer: tarh
@@ -183,6 +207,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: yumak
       yer: cocuk
@@ -197,6 +222,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -211,6 +237,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 2
       esya: pencere
       yer: acik
@@ -225,6 +252,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     ipucuEsya: yumak
     ipucuYer: yer
     ipucuAdimlari: []
@@ -235,6 +263,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: 
       turkce: 
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: oyna
     niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
     niyetRenk: {r: 0.66, g: 0.52, b: 0.86, a: 1}
@@ -259,6 +294,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: sv27.plan.oyna
       turkce: "Kedi indi, yuma\u011F\u0131n pe\u015Finde! \xC7ocuk da oyuna ko\u015Fuyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   kazalar:
   - kimlik: saksiKule
     yazi:
@@ -270,6 +312,9 @@ MonoBehaviour:
     yaklasma: 0.45
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: yumakCocuk
     yazi:
       anahtar: sv27.kaza.yumakCocuk
@@ -280,6 +325,9 @@ MonoBehaviour:
     yaklasma: 0.5
     efekt: 2
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kovaBasamak
     yazi:
       anahtar: sv27.kaza.kovaBasamak
@@ -290,4 +338,7 @@ MonoBehaviour:
     yaklasma: 0.45
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   hizHedef: 0

@@ -35,6 +35,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5911556241191684735, guid: e77944e8fe64f6a48829bdc41f8fe7b5, type: 3}
     kimlik: 
     konum: {x: 2.12, y: 0.445, z: 1.2}
@@ -42,6 +43,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4253703546707209977, guid: 28d11b1ea48b6e240888657fcf1b1834, type: 3}
     kimlik: 
     konum: {x: 0.4, y: 0, z: 1.7}
@@ -49,6 +51,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
     kimlik: 
     konum: {x: 0.82, y: 0.01, z: 1.72}
@@ -56,6 +59,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: oturuyor
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
     kimlik: 
     konum: {x: 1.75, y: 1.3560001, z: 2.37}
@@ -63,6 +67,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4077188435219265714, guid: b587a517413307344af291955b1ed2ed, type: 3}
     kimlik: 
     konum: {x: 0.75, y: 0, z: -1.65}
@@ -70,6 +75,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4666854036000866784, guid: 695fafa77d0183b4da0bb10681a19728, type: 3}
     kimlik: 
     konum: {x: 2.2, y: 0, z: -0.85}
@@ -77,6 +83,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2093863520022999807, guid: 2b9acca39afd5624db26db2ba585bec3, type: 3}
     kimlik: 
     konum: {x: 0, y: 0, z: 0}
@@ -84,10 +91,21 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -1, y: 0, z: -1.2}
   cocukAci: 52
   cocukElinde: {fileID: 0}
   gece: 0
+  tema:
+    kullan: 0
+    duvarA: {r: 0, g: 0, b: 0, a: 0}
+    duvarB: {r: 0, g: 0, b: 0, a: 0}
+    zemin: {r: 0, g: 0, b: 0, a: 0}
+    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0, g: 0, b: 0, a: 0}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
   ilkDurum: mama
   durumlar:
   - kimlik: mama
@@ -119,6 +137,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: mama
       yer: cocuk
@@ -133,6 +152,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: mama
       yer: denizlik
@@ -147,6 +167,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: mama
       yer: yuksek
@@ -161,6 +182,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: elma
       yer: cocuk
@@ -176,6 +198,7 @@ MonoBehaviour:
         anahtar: sv29.bitis.elma
         turkce: "Elmay\u0131 k\u0131t\u0131r k\u0131t\u0131r yedi: mama da kediye
           kald\u0131!"
+      bedel: 0
     ipucuEsya: mama
     ipucuYer: mamaKabi
     ipucuAdimlari: []
@@ -185,6 +208,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: 
       turkce: 
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: izle
     niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
     niyetRenk: {r: 0.66, g: 0.52, b: 0.86, a: 1}
@@ -209,6 +239,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: sv29.plan.izle
       turkce: "Kedi mamas\u0131na kavu\u015Ftu! \xC7ocuk onu izlemeye gidiyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   kazalar:
   - kimlik: mamaYedi
     yazi:
@@ -220,6 +257,9 @@ MonoBehaviour:
     yaklasma: 0.4
     efekt: 2
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: mamaCocuk
     yazi:
       anahtar: sv29.kaza.mamaCocuk
@@ -230,6 +270,9 @@ MonoBehaviour:
     yaklasma: 0.55
     efekt: 2
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kediDevirdi
     yazi:
       anahtar: sv29.kaza.kediDevirdi
@@ -240,4 +283,7 @@ MonoBehaviour:
     yaklasma: 0.45
     efekt: 2
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   hizHedef: 0

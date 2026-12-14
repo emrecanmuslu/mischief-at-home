@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -47,13 +47,13 @@ namespace Yaramaz.Editor
 
         // ---------------- oyuncak davul ----------------
         /// Oyuncak davul (çap 37 cm, boy 30 cm; çocuk odasının yerinde durur, taşınmaz): kiremit gövde, krem deri (hafif kubbe),
-        /// pirinç renkli iki çember, gövdede zikzak gergi ipi; yanında yerde iki tahta baget (süs). Kök tabanın ortası.
+        /// pirinç renkli iki çember, gövdede zikzak gergi ipi; bagetler ayrı eşya (Oyuncak/Bagetler). Kök tabanın ortası.
         /// Üstü nokta yuva "davulUstu" (yatağın yastığı ya da küp konur). Kök kimlik "davul" (B1_Davul: çocuk dibinde durunca çalar).
         static void B1DavulKur()
         {
             var k = new GameObject("B1_Davul").transform;
             Color kabuk = new(0.62f, 0.27f, 0.22f), deri = new(0.91f, 0.85f, 0.71f), cember = new(0.80f, 0.62f, 0.33f);
-            Color ip = new(0.92f, 0.88f, 0.78f), baget = new(0.74f, 0.56f, 0.38f), bagetBas = new(0.86f, 0.78f, 0.64f);
+            Color ip = new(0.92f, 0.88f, 0.78f);
             var gorsel = Bos("Gorsel", k, Vector3.zero, 0);
             B1Canak(gorsel, "Kabuk", new[] { new Vector2(0f, 0.012f), new Vector2(0.15f, 0.012f), new Vector2(0.168f, 0.03f), new Vector2(0.174f, 0.15f), new Vector2(0.17f, 0.272f) }, kabuk, Vector3.zero);
             B1Canak(gorsel, "Deri", new[] { new Vector2(0.168f, 0.276f), new Vector2(0.12f, 0.291f), new Vector2(0.06f, 0.297f), new Vector2(0f, 0.299f) }, deri, Vector3.zero);
@@ -71,14 +71,7 @@ namespace Yaramaz.Editor
                 B1Cubuk(gorsel, "Ip", al, u1, 0.008f, ip);
                 Kutu(gorsel, "Dugum", new Vector3(0.018f, 0.018f, 0.018f), 0.5f, Kutu3B.Malzeme.Duz, cember, u0);
             }
-            // iki baget, davulun arka-sağ yanında yerde (süs, çarpışmasız; davulla birlikte sarsılmaz)
-            var bg = Bos("Bagetler", k, new Vector3(0.2f, 0f, 0.2f), 0); bg.localEulerAngles = new Vector3(0, 45f, 0);
-            foreach (var (x, z, aci) in new[] { (0f, 0f, 12f), (0.05f, 0.06f, -18f) })
-            {
-                var b = Bos("Baget", bg, new Vector3(x, 0.011f, z), 0); b.localEulerAngles = new Vector3(0, aci, 0);
-                Kutu(b, "Sap", new Vector3(0.018f, 0.018f, 0.3f), 0.5f, Kutu3B.Malzeme.Duz, baget, Vector3.zero, true);
-                Kutu(b, "Bas", new Vector3(0.034f, 0.032f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, bagetBas, new Vector3(0, 0.003f, 0.15f), true);
-            }
+            // bagetler ayrı eşya (yeniden tasarım 2026-12-14: Oyuncak/Bagetler; çocuk önce onları alır)
             // gövde çarpıştırıcısı (yol haritasında engel; yastık üstüne oturur)
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.15f, 0); col.size = new Vector3(0.3f, 0.3f, 0.3f);
             // üst yuva: yastık (doğru: ses boğulur) ya da küp (yanlış: takırdar); ipucunda sarı işaret
@@ -107,31 +100,37 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Salon");
             b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri;
             b.cocukElinde = null; b.gece = false;
-            var kanepe = new Vector3(-0.4f, 0, 1.9f); // biraz sağda: sol köşedeki ayaklı lambaya yol kalsın
+            // yeniden tasarım (2026-12-14, Seviye 4 · Salon B (L) · T3): arka-sağ çeyrek iki bölmeyle kiler olur; komodin + masa lambası
+            // bölmenin önünde, TV arka duvarın solunda, kanepe sol duvarda, ayaklı lamba TV'nin yanında, kova kilerin ağzında
+            b.tema = T3;
+            var kanepe = new Vector3(-1.93f, 0, 0.35f);
             b.yerlesimler = new[]
             {
-                // sağ duvar: raf (1,4 m), altında komodin ve üstünde masa lambası (hedef); kapının önü boş
-                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(2.2f, 0, 1.0f) },
-                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(2.28f, 0.45f, 1.12f) },
-                new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.3f), aci = 90 },
+                // kiler pencereyi de içine alır (perde dışarıda kalmasın)
+                Bolme(new Vector3(0.51f, 0, 1.1f), new Vector3(2.5f, 0, 1.1f)),
+                Bolme(new Vector3(0.45f, 0, 1.04f), new Vector3(0.45f, 0, 2.5f)),
+                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, -0.2f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.6f, 0, 0.75f) },
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.68f, 0.45f, 0.84f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.4f), aci = 90 },
                 // ön ortada masa: kumanda ve pil yan yana (ilk öğretim: ikisi de açıkta)
-                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0f, 0, -0.9f) },
-                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(-0.2f, 0.725f, -0.82f), aci = 70 },
-                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(0.28f, 0.725f, -0.98f), aci = 20 },
-                // arka duvar: kanepe, televizyon, sağında oyuncak kova (gizli); sol köşede ayaklı lamba (zincirin ikinci hedefi)
-                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe },
-                Minder("KanepeMinderiSol", "yastik1", kanepe),
-                Minder("KanepeMinderiSag", "yastik2", kanepe),
-                new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.4f, 1.45f, 2.45f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(1.15f, 0, 2.27f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(1.95f, 0, 2.12f), aci = 30 },
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.15f, 0, 2.15f) },
-                new Yerlesim { prefab = Prefab("Esya/Sv8Isaret"), kimlik = "ayakliLamba", konum = new Vector3(-2.15f, 0, 2.15f) },
-                // çözümü değiştirmeyen fizik eşyası: çocuk yolda tekmeler
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.75f, 0.09f, 0.25f), aci = 20 },
+                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.1f, 0, -0.9f) },
+                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(-0.1f, 0.725f, -0.82f), aci = 70 },
+                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(0.38f, 0.725f, -0.98f), aci = 20 },
+                // sol duvar: kanepe (minderleriyle); arka duvarın solunda TV, yanında ayaklı lamba (zincirin ikinci hedefi)
+                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe, aci = -90 },
+                Minder("KanepeMinderiSol", "yastik1", kanepe, -90f),
+                Minder("KanepeMinderiSag", "yastik2", kanepe, -90f),
+                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(-0.45f, 0, 2.27f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.45f, 1.62f, 2.45f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-1.55f, 0, 2.12f) },
+                new Yerlesim { prefab = Prefab("Esya/Sv8Isaret"), kimlik = "ayakliLamba", konum = new Vector3(-1.55f, 0, 2.12f) },
+                // kilerin ağzında oyuncak kova (gizli: şapka)
+                new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(0.3f, 0, 1.5f), aci = 30 },
+                // çözümü değiştirmeyen fizik eşyası: çocuk yolda tekmeler; verilirse reddeder
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.75f, 0.09f, 0.1f), aci = 20 },
             };
-            b.cocukYeri = new Vector3(-1.4f, 0, -0.2f); b.cocukAci = 71f;
+            b.cocukYeri = new Vector3(-0.9f, 0, -1.5f); b.cocukAci = 50f;
             b.ilkDurum = "lamba";
 
             Gecis TvAc() => new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "cizgifilm" };
@@ -161,7 +160,7 @@ namespace Yaramaz.Editor
                         Lamba("kanepe", Sonuc.Kaza, kaza: "kanepe"), Lamba("cocuk", Sonuc.Kaza, kaza: "alcak", hemen: true),
                         Kova(),
                     },
-                    ipucuAdimlari = Adimlar(),
+                    istek = new[] { "sapka" }, ipucuAdimlari = Adimlar(),
                 },
                 new Durum
                 {
@@ -169,7 +168,7 @@ namespace Yaramaz.Editor
                     kimlik = "ayakli", niyetSimge = ampul, niyetRenk = lambaRenk, hedef = "ayakliLamba", yaklasma = 0.5f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ayakli",
                     gecisler = new[] { TvAc(), Kova() },
-                    ipucuAdimlari = Adimlar(),
+                    istek = new[] { "sapka" }, ipucuAdimlari = Adimlar(),
                 },
                 new Durum
                 {
@@ -182,8 +181,8 @@ namespace Yaramaz.Editor
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "lamba", yazi = new Metin("sv02.kaza.lamba", "Abajuru kafasına geçirdi: \"Şapkam!\" Lamba yere, çat!"), kirilan = "lamba", yaklasma = 0.4f },
-                new Kaza { kimlik = "alcak", yazi = new Metin("sv02.kaza.alcak", "Lamba eline yetti: abajur şapka oldu, gövdesi yere uçtu!"), kirilan = "lamba", yaklasma = 0.4f },
+                new Kaza { kimlik = "lamba", yazi = new Metin("sv02.kaza.lamba", "Abajuru kafasına geçirdi: \"Şapkam!\" Lamba yere, çat!"), kirilan = "lamba", yaklasma = 0.4f, basina = true },
+                new Kaza { kimlik = "alcak", yazi = new Metin("sv02.kaza.alcak", "Lamba eline yetti: abajur şapka oldu, gövdesi yere uçtu!"), kirilan = "lamba", yaklasma = 0.4f, basina = true },
                 new Kaza { kimlik = "kanepe", yazi = new Metin("sv02.kaza.kanepe", "Lambalı kanepe trambolini: hop hop, lamba uçtu!"), kirilan = "lamba", nereye = "kanepe", yaklasma = 0.62f },
                 new Kaza { kimlik = "ayakli", yazi = new Metin("sv02.kaza.ayakli", "Ayaklı lambanın abajurunu kafasına taktı: lamba sallandı, devrildi, güm!"), nereye = "ayakliLamba", yaklasma = 0.45f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("sv02.kaza.kirildi", "Çat! Masa lambası paramparça."), kirilan = "lamba" },
@@ -207,33 +206,38 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/CocukOdasi");
             b.kameraYeri = new Vector3(-1.8f, 2.45f, -1.8f); b.kameraAdi = new Metin("kam.cocukOdasi", "ÇOCUK ODASI · KAM 2"); b.odaSiniri = CocukOdasiSiniri;
             b.cocukElinde = null; b.gece = false;
-            var yatak = new Vector3(1.38f, 0, 0.88f);
+            // yeniden tasarım (2026-12-14, Seviye 7 · Çocuk odası D (köşe) · T4): yatak sol-arka köşede yan, kule sağ-arka köşede,
+            // halı 45° ortada; davul halının ortasında, kedi davulun sağında uyuyor. Bagetler yerde ayrı eşya (çocuk önce onları alır).
+            // Ayı çıktı; gizli: kulenin alt katındaki müzik kutusunu kur (iki dokunuş) → çocuk ninniyi dinlemeye gider
+            b.tema = T4;
+            var yatak = new Vector3(-0.95f, 0, 1.38f);
             b.yerlesimler = new[]
             {
-                // yatak (yastığı taşınır: doğru çözümün eşyası) ve üstünde oturan ayıcık (gizli)
-                new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = yatak },
-                Minder("YatakYastigi", "yatakYastigi", yatak),
-                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(1.12f, 0.38f, 0.35f), aci = 50 }, // yüzü kameraya
-                // komodin: kırılgan lamba (süs) ve yumak (tuzak: kedi uyanır)
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
-                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -0.38f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -0.66f) },
-                new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.8f) },
-                new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(0.22f, 0, 1.7f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(1.05f, 1.5f, 1.97f) },
-                // halının ortasında davul; kedi burnu davula dönük uyuyor
-                new Yerlesim { prefab = Prefab("Mobilya/B1_Davul"), konum = new Vector3(0.15f, 0, 0.75f) },
-                new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(-0.5f, 0.01f, 0.8f), aci = 100, durum = "uyuyor" },
-                // küpler: davula konursa takırdar (yanlış)
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-1.1f, 0.09f, -0.25f), aci = 20 },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.35f, 0.09f, -0.95f), aci = 35, renk = new Color(0.30f, 0.62f, 0.56f, 1f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = yatak, aci = 90 },
+                Minder("YatakYastigi", "yatakYastigi", yatak, 90f),
+                new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(1.62f, 0, 1.68f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/MuzikKutusu"), konum = new Vector3(1.50f, 0.74f, 1.70f), aci = 200 },
+                new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(0.1f, 0.002f, 0.15f), aci = 45 },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(0.45f, 1.5f, 1.97f) },
+                // halının ortasında davul; kedi davulun sağında, burnu davula dönük uyuyor; bagetler davulun önünde yerde
+                new Yerlesim { prefab = Prefab("Mobilya/B1_Davul"), konum = new Vector3(0.05f, 0, 0.2f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Bagetler"), konum = new Vector3(-0.35f, 0, -0.25f), aci = 60 },
+                new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(0.85f, 0.01f, 0.5f), aci = 260, durum = "uyuyor" },
+                // komodin ön sağda: kırılgan lamba (süs) ve yumak (tuzak: kedi uyanır)
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -1.3f) },
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -1.18f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -1.46f) },
+                // küpler: davula konursa takırdar (yanlış), çocuğa verilirse reddeder
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-1.3f, 0.09f, -0.6f), aci = 20 },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.6f, 0.09f, -1.3f), aci = 35, renk = new Color(0.30f, 0.62f, 0.56f, 1f) },
             };
-            b.cocukYeri = new Vector3(1.5f, 0, -1.6f); b.cocukAci = 330f;
+            b.cocukYeri = new Vector3(0.6f, 0, -1.6f); b.cocukAci = 330f;
             b.ilkDurum = "davul";
 
-            Gecis Ayi() => new Gecis { olay = OlayTuru.Konuldu, esya = "ayi", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
-                .BitisIle("sv04.bitis.ayi", "Ayıcığa ninni söyledi, davul unutuldu: kedi hâlâ uyuyor!");
+            var ninniBitis = new Metin("sv04.bitis.ninni", "Müzik kutusu ninni çaldı: çocuk da kedi de mışıl mışıl!");
+            // gizli (yeniden tasarım 2026-12-14): müzik kutusunu kur → çocuk ninniyi dinlemeye gider; ya da kutuyu ona ver
+            Gecis Ayi() => new Gecis { olay = OlayTuru.Dokunuldu, esya = "muzikKutusu", yer = "kuruldu", sonuc = Sonuc.SonrakiDurum, sonraki = "ninni", gizli = true };
+            Gecis KutuVer() => new Gecis { olay = OlayTuru.Konuldu, esya = "muzikKutusu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true, bitis = ninniBitis };
             // tuzak (Sv03'ün çözümü burada yanlış): yumak nereye konursa konsun kedi uyanıp peşine düşer
             Gecis YumakVer() => new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "yumak", hemen = true };
             Gecis Yumak() => new Gecis { olay = OlayTuru.Konuldu, esya = "yumak", sonuc = Sonuc.Kaza, kaza = "yumak", hemen = true };
@@ -251,9 +255,9 @@ namespace Yaramaz.Editor
                         // makul ama yanlış: davulun üstüne küp (sert) → çalınca takırdar
                         new Gecis { olay = OlayTuru.Konuldu, esya = "kup1", yer = "davulUstu", sonuc = Sonuc.Kaza, kaza = "kup" },
                         new Gecis { olay = OlayTuru.Konuldu, esya = "kup2", yer = "davulUstu", sonuc = Sonuc.Kaza, kaza = "kup" },
-                        YastikVer(), YumakVer(), Yumak(), Ayi(),
+                        YastikVer(), YumakVer(), Yumak(), Ayi(), KutuVer(),
                     },
-                    ipucuAdimlari = yastikAdim,
+                    istek = new[] { "muzik" }, ipucuAdimlari = yastikAdim,
                 },
                 new Durum
                 {
@@ -265,15 +269,24 @@ namespace Yaramaz.Editor
                     {
                         // yastık geri alındı: davul yine gümbürdeyecek
                         new Gecis { olay = OlayTuru.Alindi, esya = "yatakYastigi", yer = "davulUstu", sonuc = Sonuc.SonrakiDurum, sonraki = "davul" },
-                        YumakVer(), Yumak(), Ayi(),
+                        YumakVer(), Yumak(), Ayi(), KutuVer(),
                     },
+                    istek = new[] { "muzik" },
                     ipucuYazisi = new Metin("sv04.ipucu.pofpof", "Yastık davulda kalsın: pof pof!"),
+                },
+                new Durum
+                {
+                    // müzik kutusu çalıyor: çocuk davulu unutur, ninniyi dinlemeye gider, kutuyu alıp sallanır
+                    planYazisi = new Metin("sv04.plan.ninni", "Müzik kutusu çalıyor: ninniyi dinlemeye gidiyor!"),
+                    kimlik = "ninni", niyetSimge = Sprite_("Simgeler/muzik"), niyetRenk = new Color(0.55f, 0.45f, 0.70f), hedef = "muzikKutusu", yaklasma = 0.45f, kosar = true,
+                    varinca = Varis.Basari, varincaAl = "muzikKutusu", bitis = ninniBitis,
+                    gecisler = new[] { YumakVer(), Yumak() },
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "gum", yazi = new Metin("sv04.kaza.gum", "GÜM GÜM! Kedi tavana fırladı, çocuk kendi davulundan korktu!"), nereye = "davul", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "kup", yazi = new Metin("sv04.kaza.kup", "Küp davulda tak tak zıpladı: kedinin tüyleri diken diken!"), nereye = "davul", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir },
+                new Kaza { kimlik = "gum", yazi = new Metin("sv04.kaza.gum", "GÜM GÜM! Kedi tavana fırladı, çocuk kendi davulundan korktu!"), nereye = "davul", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir, alip = "baget" },
+                new Kaza { kimlik = "kup", yazi = new Metin("sv04.kaza.kup", "Küp davulda tak tak zıpladı: kedinin tüyleri diken diken!"), nereye = "davul", yaklasma = 0.45f, efekt = KazaEfekti.KediKabarir, alip = "baget" },
                 new Kaza { kimlik = "yumak", yazi = new Metin("sv04.kaza.yumak", "Yumağı gören kedi uyandı: kovalamaca başladı, uyku bitti!"), nereye = "kedi", yaklasma = 0.35f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "yastikVer", yazi = new Metin("sv04.kaza.yastikVer", "Yastığı kaptı: \"Yastık savaşı!\" Kedi tek gözünü açtı, kaçtı!"), nereye = "kedi", yaklasma = 0.4f, efekt = KazaEfekti.KediKabarir },
             };

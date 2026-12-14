@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -506,7 +506,10 @@ namespace Yaramaz.Editor
         {
             var un = MtfSimge("un"); var kurabiye = Sprite_("Simgeler/kurabiye");
             var unRenk = new Color(0.62f, 0.55f, 0.48f);
-            b.tur = BolumTuru.Zamanli;
+            // yeniden tasarım (2026-12-14, Seviye 3 · Mutfak A · T4): normal tür; tabure masanın yanında; zamanlayıcı çıktı (kar planıyla ilgisiz).
+            // Çocuk tabureye sokulur; yetişirse tabureyi rafın altına taşıyıp tırmanır (Kaza.tasi), una uzanır
+            b.tur = BolumTuru.Sirali;
+            b.tema = T4;
             b.gorev = new Metin("oyun.gorev.un", "Rafta un var, çocuğun aklında kar!");
             b.gorevSimge = un;
             b.bitisYazisi = new Metin("bitis.un", "Mutfakta kar yağmadı!");
@@ -517,8 +520,7 @@ namespace Yaramaz.Editor
             y.AddRange(new Yerlesim[]
             {
                 new() { prefab = Prefab("Esya/MtfUnPaketi"), konum = new Vector3(-0.32f, 1.55f, 2.115f) },        // rafA1
-                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(-0.1f, 0, 1.6f) },                 // dolabın önünde
-                new() { prefab = Prefab("Esya/MtfZamanlayici"), konum = new Vector3(1.85f, 0.9f, 0.42f), aci = 90 }, // tezgâhın üstünde
+                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(-0.2f, 0, -0.9f), aci = 20 },        // masanın yanında
                 // çekmeceler (keşif): üstte tahta kaşık, ortada kar küresi, alt boş
                 new() { prefab = Prefab("Esya/MtfTahtaKasik"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 2), aci = 90 },
                 new() { prefab = Prefab("Oyuncak/MtfKarKuresi"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
@@ -528,7 +530,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.3f, 0.09f, -0.6f), aci = 20 },
             });
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.7f, 0, -1.4f); b.cocukAci = 166f;
+            b.cocukYeri = new Vector3(1.0f, 0, 1.55f); b.cocukAci = 215f;
             b.ilkDurum = "tabure";
 
             var g = new List<Gecis>();
@@ -547,8 +549,7 @@ namespace Yaramaz.Editor
             g.Add(MtfG("un", "cocuk", Sonuc.Kaza, kaza: "unCocuk", hemen: true));
             // gizli 1: kar küresini çocuğa ver ya da önüne koy → gidip alır, sallar (güdü: kar yağdırmak)
             MtfHepsi(g, "karKuresi", MtfVerYerleri, Sonuc.Basari, gizli: true, alir: true);
-            // gizli 2 (ters köşe): zamanlayıcıyı kur → zil! "kurabiyeler hazır" sanıp masaya koşar
-            g.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "zamanlayici", yer = "acik", sonuc = Sonuc.SonrakiDurum, sonraki = "masum", gizli = true });
+            foreach (var kg in g) if (kg.esya == "karKuresi") kg.BitisIle("bitis.un.karKuresi", "Kar küresini salladı: kar küçük kürede yağdı, mutfak tertemiz!");
 
             b.durumlar = new[]
             {
@@ -556,20 +557,14 @@ namespace Yaramaz.Editor
                 {
                     // zamanlı: parmak ucunda (yavaş, sabit sürede) taburesine sokulur; son 1,3 m'de 20 sn ağır çekim
                     kimlik = "tabure", niyetSimge = un, niyetRenk = unRenk, hedef = "tabure", yaklasma = 0.45f, hizCarpani = 0.6f,
-                    sure = 9f, agirCekim = 20f, agirCekimMesafe = 1.3f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
-                    gecisler = g.ToArray(),
+                    agirCekim = 20f, agirCekimMesafe = 1.3f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
+                    gecisler = g.ToArray(), istek = new[] { "kar" },
                     ipucuEsya = "tabure", ipucuYer = "buzdolabi1", ipucuYazisi = new Metin("ipucu.tabure5", "Tabureyi çocuğun yetişemeyeceği bir yere kaldır: buzdolabının üstü olur."),
                 },
                 new Durum
                 {
                     // taburesi yok: rafın altına koşar, uzanır, yetişemez → başarı
                     planYazisi = new Metin("plan.unYetisemedi", "Taburesi yok: rafa uzanmaya gidiyor!"), kimlik = "yetisemedi", niyetSimge = un, niyetRenk = unRenk, hedef = "un", yaklasma = 0.85f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
-                },
-                new Durum
-                {
-                    // zamanlayıcının zili: kurabiye bekleyen uslu çocuk masaya oturur
-                    planYazisi = new Metin("plan.unMasum", "Zil çaldı: kurabiye için masaya koşuyor!"), kimlik = "masum", niyetSimge = kurabiye, niyetRenk = MtfKurabiyeRengi, hedef = "masa", yaklasma = 0.6f, kosar = true,
                     varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };

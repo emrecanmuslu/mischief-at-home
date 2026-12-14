@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -23,7 +23,7 @@ namespace Yaramaz.Editor
             Klasor(Kok + "/Resources/Bolumler");
             SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur(); YeniPrefablariKur();
             Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
-            B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari();
+            B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari(); YeniTasarimPrefablari();
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
@@ -348,22 +348,28 @@ namespace Yaramaz.Editor
             var b4 = Yeni("Bolum04", Seviye04); var b5 = Yeni("Bolum05", Seviye05); var b6 = Yeni("Bolum06", Seviye06);
             var b7 = Yeni("Bolum07", Seviye07); var b8 = Yeni("Bolum08", Seviye08); var b9 = Yeni("Bolum09", Seviye09);
             var b10 = Yeni("Bolum10", Seviye10);
-            // Dünya 1 (2026-12-14): 5 bölüm × 8 seviye; mevcut 10 seviye plandaki yerlerinde (Tasarim/Dunya1_Plani.md)
+            // Dünya 1 yeniden tasarım (2026-12-14, Tasarim/Bolum_Yeniden_Tasarim.md §2): ilk 10 seviye yeni sırada ve yeni haliyle.
+            // Yıldızlar veri adına bağlı: yerinden oynayan seviye adını korur; yeni Seviye 10 yeni ad (Yn10_Araba) alır.
+            // Henüz yapılmayan YENİ yuvalar (12, 13, 28, 30, 36) geçici olarak Dünya 2 yedeğindeki seviyelerle dolu (liste 40 oynanır kalsın);
+            // Sv06 Seviye 6'ya gömüldü: varlığı "Dünya 2 yedeği" olarak durur, listede yok.
+            var sv06 = Yeni("Sv06", Sv06); // yedek (listede değil)
             liste.bolumler = new[]
             {
-                b1, Yeni("Sv02", Sv02), b3, Yeni("Sv04", Sv04), b4, Yeni("Sv06", Sv06), Yeni("Sv07", Sv07), b2,
-                b6, Yeni("Sv10", Sv10), b5, Yeni("Sv12", Sv12), Yeni("Sv13", Sv13), Yeni("Sv14", Sv14), Yeni("Sv15", Sv15), b9,
-                b8, Yeni("Sv18", Sv18), Yeni("Sv19", Sv19), Yeni("Sv20", Sv20), Yeni("Sv21", Sv21), Yeni("Sv22", Sv22), Yeni("Sv23", Sv23), Yeni("Sv24", Sv24),
-                b7, Yeni("Sv26", Sv26), Yeni("Sv27", Sv27), Yeni("Sv28", Sv28), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv31", Sv31), Yeni("Sv32", Sv32),
-                Yeni("Sv33", Sv33), Yeni("Sv34", Sv34), Yeni("Sv35", Sv35), Yeni("Sv36", Sv36), Yeni("Sv37", Sv37), Yeni("Sv38", Sv38), Yeni("Sv39", Sv39), b10,
+                b1, b3, b5, Yeni("Sv02", Sv02), b6, b4, Yeni("Sv04", Sv04), b2,
+                b7, Yeni("Yn10_Araba", Yn10Araba), Yeni("Sv10", Sv10), Yeni("Sv07", Sv07), Yeni("Sv14", Sv14), Yeni("Sv18", Sv18), Yeni("Sv13", Sv13), b9,
+                b8, Yeni("Sv21", Sv21), Yeni("Sv12", Sv12), Yeni("Sv23", Sv23), Yeni("Sv27", Sv27), Yeni("Sv19", Sv19), Yeni("Sv15", Sv15), Yeni("Sv24", Sv24),
+                Yeni("Sv26", Sv26), Yeni("Sv31", Sv31), Yeni("Sv28", Sv28), Yeni("Sv22", Sv22), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv20", Sv20), Yeni("Sv32", Sv32),
+                Yeni("Sv33", Sv33), Yeni("Sv38", Sv38), Yeni("Sv34", Sv34), Yeni("Sv36", Sv36), Yeni("Sv35", Sv35), Yeni("Sv37", Sv37), Yeni("Sv39", Sv39), b10,
             };
-            // özel seviyeler (2026-12-14): Ters Gün (yardım et) ve Bonus (çok doğru yol, ilk bitirişte +1 ipucu)
+            // özel seviyeler: Ters Gün (yardım et) ve Bonus (çok doğru yol, ilk bitirişte +1 ipucu). Yeni planda 2 Bonus (Sv15, Sv31) +
+            // 1 Ters Gün (yuva 30); geçici yedekler (Sv07 Bonus, Sv14/Sv30 Ters Gün) kendi türünü korur
             foreach (var b in liste.bolumler)
             {
-                b.ozel = b.name is "Sv06" or "Sv14" or "Sv30" ? BolumOzel.TersGun
-                       : b.name is "Sv07" or "Sv15" or "Sv23" or "Sv31" ? BolumOzel.Bonus : BolumOzel.Normal;
+                b.ozel = b.name is "Sv14" or "Sv30" ? BolumOzel.TersGun
+                       : b.name is "Sv07" or "Sv15" or "Sv31" ? BolumOzel.Bonus : BolumOzel.Normal;
                 EditorUtility.SetDirty(b);
             }
+            sv06.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv06);
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 
@@ -379,7 +385,10 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("bitis.vazo", "Vazo kurtarıldı!");
             b.oda = Prefab("Oda/Salon");
             b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri;
-            b.cocukElinde = null;
+            // yeniden tasarım (2026-12-14, Seviye 1 · Salon A · T1): elinde papatya demeti; TV/pil/kumanda çıktı (Seviye 4'ün aha'sı),
+            // gizli yol: dolabın üstündeki plastik bardağı ver → papatyaları bardağa koyar (asıl isteği bir kap)
+            b.cocukElinde = Prefab("Esya/PapatyaDemeti");
+            b.tema = new RenkTemasi();
             b.yerlesimler = new[]
             {
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
@@ -391,11 +400,7 @@ namespace Yaramaz.Editor
                 // kapaklı dolap (2026-12-13): vazoyu içine koyup kapağı kapatmak da doğru çözüm; üstü (0,95 m) çocuğun yetiştiği yer
                 new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.6f, 1.45f, 2.45f) },
-                // televizyon (arka duvar, kanepe ile koltuk arası); sehpa çekmecesinde pil
-                new Yerlesim { prefab = Prefab("Mobilya/Televizyon"), konum = new Vector3(0.98f, 0, 2.27f) },
-                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(1.08f, 0.13f, 2.24f), aci = 80 },
-                // kanepenin kendi iki minderi (modelden ayrılmış); kumanda sağ minderin altında (koltuk arasına kaçmış)
-                new Yerlesim { prefab = Prefab("Esya/Kumanda"), kimlik = "kumanda", konum = new Vector3(0.02f, 0.35f, 1.86f), aci = 70 },
+                new Yerlesim { prefab = Prefab("Esya/PlastikBardak"), konum = new Vector3(2.27f, 0.95f, -1.3f), aci = 30 },
                 Minder("KanepeMinderiSol", "yastik1", new Vector3(-0.6f, 0, 1.9f)),
                 Minder("KanepeMinderiSag", "yastik2", new Vector3(-0.6f, 0, 1.9f), 0f, 0.035f),
                 Minder("KoltukMinderi", "yastik3", new Vector3(1.85f, 0, 1.55f), 90f),
@@ -423,16 +428,12 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "alcak", hemen = true },
                         // ikinci doğru çözüm: vazo kapaklı dolabın içinde, kapak kapalı (çocuk kilidi)
                         new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "dolapKapali", sonuc = Sonuc.Basari },
-                        // gizli: minder altındaki kumandaya sehpa çekmecesindeki pili tak, kumandaya dokun → TV açılır, çocuk çizgi filme koşar
-                        new Gecis { olay = OlayTuru.Dokunuldu, esya = "kumanda", yer = "calisti", sonuc = Sonuc.SonrakiDurum, sonraki = "cizgifilm", gizli = true },
+                        // gizli: dolabın üstündeki plastik bardağı ver → papatyaları bardağa koyar (vazo değil, kap istiyordu)
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "bardak", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                            .BitisIle("bitis.vazo.bardak", "Papatyalar bardağa kondu: vazo yerinde, çocuk kendi vazosunu buldu!"),
                     },
+                    istek = new[] { "kap", "cicek" },
                     ipucuEsya = "vazo", ipucuYer = "raf", ipucuYazisi = new Metin("ipucu.vazo", "Vazoyu duvardaki rafa kaldır."),
-                },
-                new Durum
-                {
-                    // çizgi film: çocuk TV'nin önüne koşar, oturur; vazo unutuldu
-                    planYazisi = new Metin("plan.cizgifilm", "Çizgi film başladı: televizyona koşuyor!"), kimlik = "cizgifilm", niyetSimge = Sprite_("Simgeler/kalp"), niyetRenk = new Color(0.90f, 0.48f, 0.55f), hedef = "tv", yaklasma = 1.0f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]

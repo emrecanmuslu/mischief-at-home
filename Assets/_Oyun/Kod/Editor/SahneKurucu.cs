@@ -185,7 +185,7 @@ namespace Yaramaz.Editor
                 yildizlar[i] = y;
             }
             var bitisYazi = Yazi(panel, "Aciklama", null, "Vazo kurtarıldı!", 54, ay.yaziKahve, true, new Vector2(0, 112), new Vector2(720, 96));
-            bitisYazi.textWrappingMode = TextWrappingModes.Normal; bitisYazi.fontSizeMin = 34; bitisYazi.lineSpacing = -18;
+            bitisYazi.textWrappingMode = TextWrappingModes.Normal; bitisYazi.fontSizeMin = 26; bitisYazi.lineSpacing = -18;
             // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
             var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 42), new Vector2(700, 54));
             var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);

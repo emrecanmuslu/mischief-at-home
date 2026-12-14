@@ -35,6 +35,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5861738940346215156, guid: f0ad16463e94d9e4698c319c4eb5beec, type: 3}
     kimlik: 
     konum: {x: 0.75, y: 0, z: -1.65}
@@ -42,6 +43,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 9021085140681888202, guid: b88211d5fc63b96439bf05bdf40e21de, type: 3}
     kimlik: 
     konum: {x: 1.4, y: 0.13, z: 2.25}
@@ -49,6 +51,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8865065730504018259, guid: 986ed975530648848a200356c6fcd8e7, type: 3}
     kimlik: 
     konum: {x: -1.3, y: 0, z: 1.55}
@@ -56,6 +59,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1877010640990955098, guid: 36530acfde3f7c0469950f8619c1b3c8, type: 3}
     kimlik: 
     konum: {x: -2.2, y: 0.005, z: 0.95}
@@ -63,6 +67,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1380213396880003771, guid: facaee411fb7e504f8d9862db7abeef8, type: 3}
     kimlik: 
     konum: {x: 2.15, y: 0, z: 1.05}
@@ -70,6 +75,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4666854036000866784, guid: 695fafa77d0183b4da0bb10681a19728, type: 3}
     kimlik: 
     konum: {x: 2.2, y: 0, z: -0.85}
@@ -77,6 +83,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2093863520022999807, guid: 2b9acca39afd5624db26db2ba585bec3, type: 3}
     kimlik: 
     konum: {x: 0, y: 0, z: 0}
@@ -84,10 +91,21 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -1.55, y: 0, z: -0.9}
   cocukAci: 43
   cocukElinde: {fileID: 1733987537607397883, guid: ae0790b392fd60b44a1bab8fba978f6e, type: 3}
   gece: 0
+  tema:
+    kullan: 0
+    duvarA: {r: 0, g: 0, b: 0, a: 0}
+    duvarB: {r: 0, g: 0, b: 0, a: 0}
+    zemin: {r: 0, g: 0, b: 0, a: 0}
+    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0, g: 0, b: 0, a: 0}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
   ilkDurum: kaz
   durumlar:
   - kimlik: kaz
@@ -119,6 +137,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: ortuUstu
@@ -133,6 +152,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -147,6 +167,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: tarh
@@ -161,6 +182,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: top
       yer: cocuk
@@ -175,6 +197,7 @@ MonoBehaviour:
       bitis:
         anahtar: sv26.bitis.top
         turkce: "Plaj topunu kapt\u0131, k\xFCrek unutuldu: papatyalar yerinde!"
+      bedel: 0
     ipucuEsya: ortu
     ipucuYer: 
     ipucuAdimlari: []
@@ -184,6 +207,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: 
       turkce: 
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: kum
     niyetSimge: {fileID: 21300000, guid: d0d4c92da7f6aa04c823557d9806710d, type: 3}
     niyetRenk: {r: 0.86, g: 0.66, b: 0.32, a: 1}
@@ -213,6 +243,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -227,6 +258,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: tarh
@@ -241,6 +273,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: top
       yer: cocuk
@@ -255,6 +288,7 @@ MonoBehaviour:
       bitis:
         anahtar: sv26.bitis.top
         turkce: "Plaj topunu kapt\u0131, k\xFCrek unutuldu: papatyalar yerinde!"
+      bedel: 0
     ipucuEsya: kova
     ipucuYer: kum
     ipucuAdimlari: []
@@ -265,6 +299,13 @@ MonoBehaviour:
       anahtar: sv26.plan.kum
       turkce: "Kum a\xE7\u0131ld\u0131! Havuza ko\u015Fuyor... ama kovas\u0131z kale
         olmaz."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: kale
     niyetSimge: {fileID: 21300000, guid: d0d4c92da7f6aa04c823557d9806710d, type: 3}
     niyetRenk: {r: 0.86, g: 0.66, b: 0.32, a: 1}
@@ -289,6 +330,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: sv26.plan.kale
       turkce: "Kova kumda: kale yapmaya ko\u015Fuyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   kazalar:
   - kimlik: tarhKazdi
     yazi:
@@ -300,6 +348,9 @@ MonoBehaviour:
     yaklasma: 0.5
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kovaTarh
     yazi:
       anahtar: sv26.kaza.kovaTarh
@@ -310,6 +361,9 @@ MonoBehaviour:
     yaklasma: 0.5
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: ortuKova
     yazi:
       anahtar: sv26.kaza.ortuKova
@@ -320,6 +374,9 @@ MonoBehaviour:
     yaklasma: 0.5
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kovaYok
     yazi:
       anahtar: sv26.kaza.kovaYok
@@ -330,4 +387,7 @@ MonoBehaviour:
     yaklasma: 0.5
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   hizHedef: 0

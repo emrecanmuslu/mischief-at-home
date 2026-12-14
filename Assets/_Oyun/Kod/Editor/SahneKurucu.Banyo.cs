@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -435,6 +435,9 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Banyo");
             b.kameraYeri = new Vector3(-1.3f, 2.4f, -1.3f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
             b.cocukElinde = null;
+            // yeniden tasarım (2026-12-14, Seviye 5 · Banyo A · T6): tabure çıktı; baloncuk şişesi küvetin kenarında açıkta;
+            // köpük kaldırılınca çocuk sabuna yönelir (ikinci plan "sabun")
+            b.tema = T6;
             b.yerlesimler = new[]
             {
                 // arka duvar: lavabo, üstünde aynalı dolap; solda klozet; sağda havlu askısı; sağ duvar boyunca küvet, üstünde raf
@@ -449,8 +452,8 @@ namespace Yaramaz.Editor
                 // köpük tezgâhta, kendi yerinde (kopukYeri); yanında sabun
                 new Yerlesim { prefab = Prefab("Esya/TirasKopugu"), konum = new Vector3(-0.14f, 0.822f, 1.16f), aci = 200 },
                 new Yerlesim { prefab = Prefab("Esya/Sabun"), konum = new Vector3(-0.13f, 0.822f, 1.36f), aci = 15 },
-                // babanın dolabında baloncuk şişesi (çocuk döküyor diye yukarıda); paspasın altında üfleme çubuğu (ucu görünür)
-                new Yerlesim { prefab = Prefab("Oyuncak/BaloncukSisesi"), konum = new Vector3(-0.45f, 1.312f, 1.38f) },
+                // küvetin kenarında baloncuk şişesi (açıkta); paspasın altında üfleme çubuğu (ucu görünür)
+                new Yerlesim { prefab = Prefab("Oyuncak/BaloncukSisesi"), konum = new Vector3(0.76f, 0.555f, 0.2f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/BaloncukCubugu"), konum = new Vector3(0.5f, 0.001f, 0.25f) },
                 new Yerlesim { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.45f, 0.012f, 0.55f) },
                 // lavabo dolabında iki rulo (aranır ama işe yaramaz); klozetin rezervuarında bir rulo
@@ -458,8 +461,6 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo3", konum = new Vector3(-0.3f, 0.062f, 1.24f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(-1.12f, 0.832f, 1.375f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.105f, 0.05f), aci = 220 },
-                // basamak taburesi kapının yanında (köpük kalkınca çocuğun aracı)
-                new Yerlesim { prefab = Prefab("Esya/Tabure"), konum = new Vector3(0.35f, 0, -1.15f), aci = 15 },
             };
             b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 331f; // kapıdan girmiş, gözü lavabodaki köpükte
             b.ilkDurum = "kopuk";
@@ -482,27 +483,26 @@ namespace Yaramaz.Editor
             // 1. durum: köpüğe sinsi sinsi gider
             var g1 = new List<Gecis>();
             foreach (var y in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" })
-                g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "kopuk", yer = y, sonuc = Sonuc.SonrakiDurum, sonraki = "tabure" });
+                g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "kopuk", yer = y, sonuc = Sonuc.SonrakiDurum, sonraki = "sabun" });
             KopukYanlis(g1);
-            // erken doğru eşya (2026-12-13): köpük dururken baloncuk → kaza değil, çocuk şaşırır; köpük kalkınca sayılır.
-            // Çubuksuz şişeyi vermek yine kaza
-            g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = "cocuk", erken = true });
-            g1.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = "kopukYeri", erken = true });
+            // doğru (yeniden tasarım 2026-12-14): çubuğu takılmış baloncuk şişesini ver → köpük yerine güvenli köpük; çubuksuz şişe kaza
+            var baloncukVer = new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = "cocuk", sonuc = Sonuc.Basari, alir = true }
+                .BitisIle("bitis.kopuk.baloncuk", "Köpük yerine baloncuk: banyo baloncuk doldu, ayna tertemiz!");
+            g1.Add(baloncukVer);
             g1.Add(BnyKoy("sise", "cocuk", "sise", hemen: true));
-            // gizli: köpük daha ortadayken hazır şişeye dokunup baloncuk üfle → çocuk baloncukların peşine düşer
+            // gizli: hazır şişeye dokunup baloncuk üfle → çocuk baloncukların peşine düşer
             g1.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "baloncuk", yer = "ufuruldu", sonuc = Sonuc.SonrakiDurum, sonraki = "kovala", gizli = true });
             g1.Add(isik);
 
-            // 2. durum: köpük yok; çocuk mızmızlanıp tabureye gider (tırmanıp dolaba uzanacak)
-            var g2 = new List<Gecis>();
-            foreach (var y in new[] { "kopukYeri", "cocuk", "yer", "alcak", "kuvet", "klozet", "sepet", "lavaboIci" })
-                g2.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "baloncuk", yer = y, sonuc = Sonuc.Basari, alir = true });
+            // 2. durum: köpük yok; çocuk lavabodaki sabunu köpürtmeye gider. Doğru: baloncuk ya da sabunu da yükseğe kaldırmak
+            var g2 = new List<Gecis> { baloncukVer };
             g2.Add(new Gecis { olay = OlayTuru.Dokunuldu, esya = "baloncuk", yer = "ufuruldu", sonuc = Sonuc.SonrakiDurum, sonraki = "kovala" });
-            // 5. seviyenin kuralı burada da geçer (2026-12-13): tabureyi yükseğe kaldırmak tırmanmayı önler
             foreach (var y in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" })
-                g2.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "tabure", yer = y, sonuc = Sonuc.Basari });
-            foreach (var y in new[] { "kopukYeri", "yer", "alcak" }) g2.Add(BnyKoy("sise", y, "sise"));
+                g2.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "sabun", yer = y, sonuc = Sonuc.Basari }
+                    .BitisIle("bitis.kopuk.sabun", "Köpük de sabun da yukarıda: lavabo kupkuru kaldı!"));
             g2.Add(BnyKoy("sise", "cocuk", "sise", hemen: true));
+            foreach (var y in new[] { "yer", "alcak", "kuvet", "klozet", "sepet", "lavaboIci", "kopukYeri" }) g2.Add(BnyKoy("sabun", y, "sabun"));
+            g2.Add(BnyKoy("sabun", "cocuk", "sabun", hemen: true));
             KopukYanlis(g2);
             g2.Add(isik);
 
@@ -512,19 +512,17 @@ namespace Yaramaz.Editor
                 {
                     kimlik = "kopuk", niyetSimge = kopukS, niyetRenk = BnyKopukMavi, hedef = "kopuk", yaklasma = 0.5f, hizCarpani = 0.7f,
                     agirCekim = 20f, agirCekimMesafe = 2.0f, varinca = Varis.Kaza, sureDolunca = "aynaKopuk", // yetişirse aynaya köpük
-                    gecisler = g1.ToArray(),
-                    ipucuEsya = "kopuk", ipucuYer = "aynaDolabi", ipucuYazisi = new Metin("ipucu.kopuk", "Tıraş köpüğünü aynalı dolabın içine kaldır."),
+                    gecisler = g1.ToArray(), istek = new[] { "kopuk" },
+                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi", new Metin("ipucu.cubuk", "Paspasın altındaki üfleme çubuğunu küvetteki baloncuk şişesine tak.")), new IpucuAdim("baloncuk", "cocuk", new Metin("ipucu.baloncukVer", "Baloncuk şişesini çocuğa ver.")) },
                 },
                 new Durum
                 {
-                    // köpük kalktı: çocuk mızmızlanır, tabureyi alıp lavaboya tırmanacak; "yerine" baloncuk ver
-                    // 2026-12-13 telefon testi: plan değişimi anlaşılmıyordu → balonda tabure + plan bildirimi
-                    kimlik = "tabure", niyetSimge = tabureS, niyetRenk = BnyKopukMavi, hedef = "tabure", yaklasma = 0.45f,
-                    planYazisi = new Metin("plan.kopukTabure", "Köpüğe yetişemedi: şimdi tabureyi kapıp tırmanacak!"),
-                    agirCekim = 20f, agirCekimMesafe = 1.2f, varinca = Varis.Kaza, sureDolunca = "tirmandi",
-                    gecisler = g2.ToArray(),
-                    ipucuEsya = "cubuk", ipucuYer = "siseAgzi",
-                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi", new Metin("ipucu.cubuk", "Paspasın altındaki üfleme çubuğunu aynalı dolaptaki baloncuk şişesine tak.")), new IpucuAdim("baloncuk", "cocuk", new Metin("ipucu.baloncukVer", "Baloncuk şişesini çocuğa ver.")) },
+                    // köpük kalktı: çocuk lavaboya döner, sabunu alıp ellerini köpürtecek; "yerine" baloncuk ver ya da sabunu kaldır
+                    kimlik = "sabun", niyetSimge = kopukS, niyetRenk = BnyKopukMavi, hedef = "sabun", yaklasma = 0.45f,
+                    planYazisi = new Metin("plan.kopukSabun", "Köpük yok mu? Sabunu köpürtecek!"),
+                    agirCekim = 20f, agirCekimMesafe = 2.0f, varinca = Varis.Kaza, sureDolunca = "sabun",
+                    gecisler = g2.ToArray(), istek = new[] { "kopuk" },
+                    ipucuAdimlari = new[] { new IpucuAdim("cubuk", "siseAgzi", new Metin("ipucu.cubuk", "Paspasın altındaki üfleme çubuğunu küvetteki baloncuk şişesine tak.")), new IpucuAdim("baloncuk", "cocuk", new Metin("ipucu.baloncukVer", "Baloncuk şişesini çocuğa ver.")) },
                 },
                 new Durum
                 {
@@ -536,7 +534,7 @@ namespace Yaramaz.Editor
             b.kazalar = new[]
             {
                 new Kaza { kimlik = "aynaKopuk", yazi = new Metin("kaza.aynaKopuk", "Fışşş! Babası gibi tıraş oldu: ayna, lavabo, kendisi... hepsi köpük!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f },
-                new Kaza { kimlik = "tirmandi", yazi = new Metin("kaza.tirmandi", "Tabureye çıktı, köpüğü yine buldu: fışşş! Ayna köpük dağı oldu!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f, tasi = "tabure" }, // tabureyi taşıyıp lavabonun önüne koyar, tırmanır
+                new Kaza { kimlik = "sabun", yazi = new Metin("kaza.kopukSabun", "Sabunu avuçlarında köpürttü, köpürttü: lavabo taştı, banyo köpük denizi!"), nereye = "sabun", yaklasma = 0.45f },
                 new Kaza { kimlik = "sepet", yazi = new Metin("kaza.sepet", "Köpük sepetten çıktı: çoraplar köpükten kardan adam oldu!"), kirilan = "kopuk", nereye = "sepet", yaklasma = 0.45f },
                 new Kaza { kimlik = "kuvet", yazi = new Metin("kaza.kuvet", "Küvetteki köpüğü kaptı: banyo köpük denizine döndü!"), kirilan = "kopuk", nereye = "kuvet", yaklasma = 0.65f },
                 new Kaza { kimlik = "klozet", yazi = new Metin("kaza.klozet", "Klozet kapağı berber koltuğu oldu: köpükten sakal bıraktı!"), kirilan = "kopuk", nereye = "klozet", yaklasma = 0.5f },

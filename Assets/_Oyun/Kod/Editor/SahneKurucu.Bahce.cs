@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -308,6 +308,7 @@ namespace Yaramaz.Editor
         static void BhcCamurKur(Transform oda)
         {
             var c = Bos("Camur", oda, BhcCamurYeri, 0);
+            c.gameObject.AddComponent<CamurBirikintisi>().kimlik = "camurBirikintisi"; // Seviye 9: kazada çocuk buraya zıplar, çamurlanır
             var camur = Lit("Bhc_Camur", BhcCamurRengi, 0.35f, 0f);
             var sulu = Lit("Bhc_CamurSu", new Color(0.33f, 0.23f, 0.15f), 0.85f, 0f);
             BhcLekeKoy(c, "CamurLeke", BhcLeke(3, 0.68f, 0.5f), 0.03f, camur, new Vector3(0, 0.004f, 0));
@@ -637,7 +638,10 @@ namespace Yaramaz.Editor
             var ev = Sprite_("Simgeler/ev"); var kalp = Sprite_("Simgeler/kalp");
             Color camurNiyet = new(0.58f, 0.40f, 0.26f), suNiyet = new(0.36f, 0.62f, 0.85f);
             b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("oyun.gorev.bahce", "Çamur banyosu bitti, sıra halıda!");
+            // yeniden tasarım (2026-12-14, Seviye 9 · Bahçe A · bahar): çocuk temiz başlar, gözü çamur birikintisinde. Doğru: ona daha
+            // eğlenceli bir su ver (musluk kolu sepette havlunun altında → fıskiye), sonra ıslak ayaklara paspas ya da havlu
+            b.odaDurumu = "temiz";
+            b.gorev = new Metin("sv9.gorev", "Gözü çamur birikintisinde: hop, sonra doğruca halıya!");
             b.gorevSimge = ev;
             b.bitisYazisi = new Metin("bitis.bahce", "Halı tertemiz kaldı!");
             b.oda = Prefab("Oda/Bahce");
@@ -651,44 +655,44 @@ namespace Yaramaz.Editor
                 // çamaşır ipi ve sepet; sepetin üstünde katlanmış havlu (gizli çözüm)
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirIpi"), konum = new Vector3(2.2f, 0, -0.85f) },
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirSepeti"), konum = new Vector3(1.6f, 0, -0.45f), aci = -15 },
+                // musluk kolu sepetin içinde, havlunun altında (yeniden tasarım 2026-12-14)
+                new Yerlesim { prefab = Prefab("Esya/BahceMuslukKolu"), konum = new Vector3(1.6f, 0.24f, -0.45f), aci = 20 },
                 new Yerlesim { prefab = Prefab("Esya/BahceHavlu"), konum = new Vector3(1.6f, 0.31f, -0.45f), aci = -15 },
                 // kum havuzu, kova, kürek, top: çözümü değiştirmeyen oyuncaklar
                 new Yerlesim { prefab = Prefab("Mobilya/BahceKumHavuzu"), konum = new Vector3(0.75f, 0, -1.65f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(0.48f, 0.115f, -1.55f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/BahceKurek"), konum = new Vector3(0.98f, 0.115f, -1.8f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/BahceTopu"), konum = new Vector3(-0.8f, 0.005f, 0.62f) },
-                // pencere denizliğinde iki saksı (1,35 m, çocuk yetişemez): solun altında musluğun kolu (anahtarı saksı altına saklamak gibi), sağın altı boş
-                new Yerlesim { prefab = Prefab("Esya/BahceMuslukKolu"), konum = new Vector3(1.08f, BhcDenizlikUst + 0.002f, 2.355f), aci = 15 },
-                new Yerlesim { prefab = Prefab("Esya/BahceSaksi1"), kimlik = "saksi1", konum = new Vector3(1.08f, BhcDenizlikUst + 0.03f, 2.37f), aci = 20 },
+                // pencere denizliğinde iki saksı (süs)
+                new Yerlesim { prefab = Prefab("Esya/BahceSaksi1"), kimlik = "saksi1", konum = new Vector3(1.08f, BhcDenizlikUst + 0.002f, 2.37f), aci = 20 },
                 new Yerlesim { prefab = Prefab("Esya/BahceSaksi2"), kimlik = "saksi2", konum = new Vector3(1.62f, BhcDenizlikUst + 0.002f, 2.37f), aci = -30 },
             };
-            b.cocukYeri = BhcCamurYeri; b.cocukAci = 8f;
-            b.ilkDurum = "eve";
+            b.cocukYeri = new Vector3(0.4f, 0f, 0.3f); b.cocukAci = 225f;
+            b.ilkDurum = "camur";
 
             // ortak hamleler
             Gecis KapiKapandi(string kaza) => new Gecis { olay = OlayTuru.Dokunuldu, esya = "kapi", yer = "kapali", sonuc = Sonuc.Kaza, kaza = kaza };
-            Gecis Havlu() => new Gecis { olay = OlayTuru.Konuldu, esya = "havlu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true };
+            Gecis Havlu() => new Gecis { olay = OlayTuru.Konuldu, esya = "havlu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                .BitisIle("sv9.bitis.havlu", "Havluya sarındı, kurulandı: halı tertemiz, çocuk sıcacık!");
 
             b.durumlar = new[]
             {
                 new Durum
                 {
-                    // çamurlu ayaklarla eve: kapıya yaklaşınca 20 sn ağır çekim; yetişirse halıya çamur
-                    kimlik = "eve", niyetSimge = ev, niyetRenk = camurNiyet, hedef = "kapi", yaklasma = 0.45f, hizCarpani = 0.75f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "camurHali",
+                    // çamura koşar: yetişirse zıplar, çamurlanır, eve koşar, halıya (kaza "camur")
+                    kimlik = "camur", niyetSimge = ev, niyetRenk = camurNiyet, hedef = "camurBirikintisi", yaklasma = 0.3f, kosar = true, hizCarpani = 0.7f,
+                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "camur",
                     gecisler = new[]
                     {
-                        // doğru 1. adım: kol musluğa takılınca musluk açılır (kilit kalıbı) → su oyunu
                         new Gecis { olay = OlayTuru.Dokunuldu, esya = "musluk", yer = "acik", sonuc = Sonuc.SonrakiDurum, sonraki = "su" },
-                        // erken doğru eşya (2026-12-13): paspas çamura yetmez; kaza değil, çocuk şaşırır ve yoluna devam eder.
-                        // Paspas kapının önünde kalırsa ıslak dönüşte sayılır
                         new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "kapiOnu", erken = true },
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "paspas", yer = "cocuk", erken = true },
-                        // havlu çamuru silmez: havlu kirlenir, çocuk yine içeri (hemen)
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "havlu", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "havluCamur", hemen = true },
                         KapiKapandi("kapiCamur"),
                     },
-                    ipucuEsya = "saksi1", ipucuYer = "muslukYeri", ipucuYazisi = new Metin("ipucu.muslukKolu", "Denizlikteki sol saksının altındaki musluk kolunu musluğa tak."),
+                    istek = new[] { "su" },
+                    ipucuAdimlari = new[]
+                    {
+                        new IpucuAdim("muslukKolu", "muslukYeri", new Metin("sv9.ipucu.kol", "Çamaşır sepetindeki havlunun altında musluk kolu var: musluğa tak.")),
+                    },
                 },
                 new Durum
                 {
@@ -723,6 +727,7 @@ namespace Yaramaz.Editor
             };
             b.kazalar = new[]
             {
+                new Kaza { kimlik = "camur", yazi = new Metin("sv9.kaza.camur", "Hop! Çamura daldı, sonra doğruca içeri: halı benek benek oldu!"), nereye = "evHalisi", yaklasma = 0.15f, once = "camurBirikintisi" },
                 new Kaza { kimlik = "camurHali", yazi = new Metin("kaza.bahce.camurHali", "Çamurlu ayaklar halıya bastı: halı benek benek oldu!"), nereye = "evHalisi", yaklasma = 0.15f },
                 new Kaza { kimlik = "kizak", yazi = new Metin("kaza.bahce.kizak", "Yeni paspas! Çocuk çamurlu ayaklarla üstüne atladı, paspas kızak oldu: vınn, halıya!"), nereye = "evHalisi", yaklasma = 0.15f },
                 new Kaza { kimlik = "havluCamur", yazi = new Metin("kaza.bahce.havluCamur", "Bembeyaz havlu çamur rengi oldu, ayaklar hâlâ çamurlu: halıya!"), nereye = "evHalisi", yaklasma = 0.15f },

@@ -35,6 +35,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 3421104591714860970, guid: afa45611002b73b419ca857d5da1c0d2, type: 3}
     kimlik: 
     konum: {x: 0, y: 0, z: 0}
@@ -42,6 +43,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4077188435219265714, guid: b587a517413307344af291955b1ed2ed, type: 3}
     kimlik: 
     konum: {x: 0.75, y: 0, z: -1.65}
@@ -49,6 +51,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8865065730504018259, guid: 986ed975530648848a200356c6fcd8e7, type: 3}
     kimlik: 
     konum: {x: 0.48, y: 0.115, z: -1.55}
@@ -56,6 +59,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1380213396880003771, guid: facaee411fb7e504f8d9862db7abeef8, type: 3}
     kimlik: 
     konum: {x: 2.15, y: 0, z: 1.05}
@@ -63,6 +67,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 3767995469908710538, guid: 0b10703230e382a41a720dc2150b94e7, type: 3}
     kimlik: 
     konum: {x: 2.12, y: 0.465, z: 1.05}
@@ -70,6 +75,7 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4666854036000866784, guid: 695fafa77d0183b4da0bb10681a19728, type: 3}
     kimlik: 
     konum: {x: 2.2, y: 0, z: -0.85}
@@ -77,10 +83,21 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.6, y: 0, z: 0.55}
   cocukAci: 324
   cocukElinde: {fileID: 5955860371239497231, guid: 45e17fbd187ebcf419ba98badb9952d2, type: 3}
   gece: 0
+  tema:
+    kullan: 0
+    duvarA: {r: 0, g: 0, b: 0, a: 0}
+    duvarB: {r: 0, g: 0, b: 0, a: 0}
+    zemin: {r: 0, g: 0, b: 0, a: 0}
+    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0, g: 0, b: 0, a: 0}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
   ilkDurum: sula
   durumlar:
   - kimlik: sula
@@ -112,6 +129,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 1
       esya: muslukKolu
       yer: 
@@ -126,6 +144,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 2
       esya: kapi
       yer: kapali
@@ -140,6 +159,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -154,6 +174,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     ipucuEsya: musluk
     ipucuYer: 
     ipucuAdimlari: []
@@ -163,6 +184,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: 
       turkce: 
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: musluk
     niyetSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
     niyetRenk: {r: 0.36, g: 0.62, b: 0.85, a: 1}
@@ -192,6 +220,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: muslukKolu
       yer: denizlik
@@ -206,6 +235,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: muslukKolu
       yer: yuksek
@@ -220,6 +250,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: muslukKolu
       yer: 
@@ -234,6 +265,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 2
       esya: musluk
       yer: acik
@@ -248,6 +280,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 2
       esya: kapi
       yer: kapali
@@ -262,6 +295,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -276,6 +310,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -290,6 +325,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: sv28.plan.musluk
       turkce: "Su kesildi! Muslu\u011Fu yeniden a\xE7maya gidiyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   - kimlik: kol
     niyetSimge: {fileID: 21300000, guid: 3c539b22a9882744c94891b5a866d256, type: 3}
     niyetRenk: {r: 0.36, g: 0.62, b: 0.85, a: 1}
@@ -319,6 +361,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: muslukKolu
       yer: yuksek
@@ -333,6 +376,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: muslukKolu
       yer: cocuk
@@ -347,6 +391,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 2
       esya: kapi
       yer: kapali
@@ -361,6 +406,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     - olay: 0
       esya: kova
       yer: cocuk
@@ -375,6 +421,7 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -389,6 +436,13 @@ MonoBehaviour:
     planYazisi:
       anahtar: sv28.plan.kol
       turkce: "Muslu\u011Fun kolu nerede? Kolu ar\u0131yor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
   kazalar:
   - kimlik: holYagmur
     yazi:
@@ -400,6 +454,9 @@ MonoBehaviour:
     yaklasma: 0.15
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kolsuzSu
     yazi:
       anahtar: sv28.kaza.kolsuzSu
@@ -410,6 +467,9 @@ MonoBehaviour:
     yaklasma: 0.15
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kapiSu
     yazi:
       anahtar: sv28.kaza.kapiSu
@@ -420,6 +480,9 @@ MonoBehaviour:
     yaklasma: 0.15
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: yenidenActi
     yazi:
       anahtar: sv28.kaza.yenidenActi
@@ -430,6 +493,9 @@ MonoBehaviour:
     yaklasma: 0.15
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   - kimlik: kolBuldu
     yazi:
       anahtar: sv28.kaza.kolBuldu
@@ -439,4 +505,7 @@ MonoBehaviour:
     yaklasma: 0.15
     efekt: 0
     tasi: 
+    alip: 
+    once: 
+    basina: 0
   hizHedef: 0
