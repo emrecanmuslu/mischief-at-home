@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — Uygulama ikonu tarz denemeleri</title>
+<style>
+  :root{
+    --kiremit:#c8604a; --turuncu:#d9704e; --camgobegi:#5f9488; --mor:#7d6aa8;
+    --hardal:#e2a441; --kahve:#8a6a55; --krem:#fbf3e4; --koyu:#4a382c;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI", "Trebuchet MS", system-ui, sans-serif; color:var(--koyu);
+    background-color:#e7dccb;
+    background-image:radial-gradient(circle at 13px 13px, rgba(176,136,96,.22) 2.5px, transparent 3px);
+    background-size:28px 28px; padding:34px 40px 80px; min-width:1240px;
+  }
+  h1{ font-size:32px; font-weight:800; letter-spacing:-.3px; }
+  .alt-baslik{ font-size:16px; opacity:.8; margin:4px 0 22px; max-width:1050px; line-height:1.45; }
+
+  .ust{ display:grid; grid-template-columns:1fr 360px; gap:26px; max-width:1180px; margin-bottom:34px; }
+  .kutu{ background:#f8f0e1; border-radius:22px; padding:18px 22px; box-shadow:0 3px 0 rgba(70,40,20,.14), 0 10px 24px rgba(70,40,20,.08); position:relative; }
+  .kutu::before{ content:""; position:absolute; inset:7px; border:2.5px dashed rgba(138,106,85,.35); border-radius:16px; pointer-events:none; }
+  .kutu h3{ font-size:19px; font-weight:800; margin-bottom:8px; color:var(--kiremit); }
+  .kutu ul{ list-style:none; columns:2; column-gap:28px; }
+  .kutu li{ position:relative; padding-left:20px; margin:4px 0; font-size:14.5px; line-height:1.4; break-inside:avoid; }
+  .kutu li::before{ content:""; position:absolute; left:3px; top:7px; width:9px; height:9px; border-radius:50%; background:var(--camgobegi); }
+  .simdiki{ display:flex; gap:16px; align-items:center; }
+  .simdiki img{ border-radius:22.37%; box-shadow:0 4px 10px rgba(0,0,0,.25); }
+  .simdiki p{ font-size:14px; line-height:1.4; }
+
+  .kart{ max-width:1180px; background:#fbf5ea; border-radius:28px; padding:26px 28px 24px; margin-bottom:34px;
+    box-shadow:0 4px 0 rgba(70,40,20,.16), 0 16px 34px rgba(70,40,20,.10); position:relative; }
+  .kart::before{ content:""; position:absolute; inset:9px; border:2.5px dashed rgba(138,106,85,.28); border-radius:21px; pointer-events:none; }
+  .kart-bas{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .no{ width:44px; height:44px; border-radius:50%; flex:none; color:#fff; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 rgba(0,0,0,.18); }
+  .kart-bas h2{ font-size:25px; font-weight:800; }
+  .kart-bas .fikir{ font-size:15.5px; opacity:.82; margin-top:1px; }
+
+  .govde{ display:grid; grid-template-columns:auto 1fr; gap:28px; }
+  .boylar{ display:flex; align-items:flex-start; gap:22px; align-self:start; }
+  .boy{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; opacity:.85; font-weight:600; }
+  .ikon{ display:block; border-radius:22.37%; overflow:hidden; box-shadow:0 2px 3px rgba(40,25,10,.18), 0 10px 22px rgba(40,25,10,.18); background:#ddd; }
+  .ikon.daire{ border-radius:50%; }
+  .ikon svg{ display:block; width:100%; height:100%; }
+
+  .metin{ font-size:14.5px; line-height:1.45; min-width:0; }
+  .metin .arti, .metin .risk{ padding-left:24px; position:relative; margin-bottom:6px; }
+  .metin .arti::before{ content:"+"; position:absolute; left:3px; top:-3px; font-weight:900; font-size:19px; color:var(--camgobegi); }
+  .metin .risk::before{ content:"!"; position:absolute; left:6px; top:-2px; font-weight:900; font-size:17px; color:var(--kiremit); }
+  .istem{ margin-top:12px; background:#2f2620; color:#f3e7d2; border-radius:14px; padding:12px 14px 12px; position:relative; }
+  .istem h4{ font-size:12px; letter-spacing:.8px; text-transform:uppercase; color:var(--hardal); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .istem pre{ white-space:pre-wrap; word-wrap:break-word; font-family:Consolas, "Cascadia Mono", monospace; font-size:12.2px; line-height:1.5; }
+  .istem pre + h4{ margin-top:10px; }
+  .istem pre.neg{ color:#e9a08f; }
+  .istem pre.on{ color:#a9d3c8; }
+  .kopya{ font:700 11.5px "Segoe UI", sans-serif; background:var(--hardal); color:var(--koyu); border:0; border-radius:9px; padding:3px 10px; cursor:pointer; text-transform:none; letter-spacing:0; }
+  .kopya:active{ transform:scale(.95); }
+  .kopya.ok{ background:var(--camgobegi); color:#fff; }
+
+  .seritler{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:20px; }
+  .ev{ border-radius:22px; padding:18px 10px 12px; display:flex; justify-content:space-around; position:relative; overflow:hidden; }
+  .ev.acik{ background:linear-gradient(160deg, #f1ece4 0%, #d9e1e6 55%, #c9d6dc 100%); color:#222; }
+  .ev.koyu{ background:linear-gradient(160deg, #232530 0%, #1a1b21 60%, #2a2530 100%); color:#f2f2f2; }
+  .ev .etiket{ position:absolute; left:14px; top:6px; font-size:10.5px; opacity:.55; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+  .uyg{ display:flex; flex-direction:column; align-items:center; gap:5px; width:76px; margin-top:8px; }
+  .uyg span{ font-size:11.5px; white-space:nowrap; }
+  .uyg .ikon{ box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .sahte{ width:60px; height:60px; border-radius:22.37%; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .sahte svg{ width:32px; height:32px; }
+
+  .not{ max-width:1180px; background:#4a382c; color:#f6ead6; border-radius:22px; padding:20px 26px; line-height:1.5; font-size:15px; }
+  .not h3{ color:var(--hardal); font-size:19px; margin-bottom:6px; }
+  .not ol{ padding-left:22px; }
+  .not li{ margin:4px 0; }
+  .not code{ background:rgba(255,255,255,.1); border-radius:5px; padding:0 5px; font-family:Consolas, monospace; font-size:13.5px; }
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     Çizim kütüphanesi: ortak parçalar + 8 ikon (1024×1024, tam taşma, köşe yok)
+     ===================================================================== -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <!-- keçe: lifli kenar + açık/koyu lif benekleri -->
+    <filter id="kece" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="buyuk"/>
+      <feDisplacementMap in="SourceGraphic" in2="buyuk" scale="7" xChannelSelector="R" yChannelSelector="G" result="kenar"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="2" result="ince"/>
+      <feColorMatrix in="ince" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -.55 .3" result="acik"/>
+      <feComposite in="acik" in2="kenar" operator="in" result="acikK"/>
+      <feColorMatrix in="ince" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.3" result="koyu"/>
+      <feComposite in="koyu" in2="kenar" operator="in" result="koyuK"/>
+      <feMerge><feMergeNode in="kenar"/><feMergeNode in="acikK"/><feMergeNode in="koyuK"/></feMerge>
+    </filter>
+    <!-- karton lifi (kenar bozulmaz) -->
+    <filter id="karton" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".6 .05" numOctaves="2" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .25  0 0 0 0 .15  0 0 0 0 .05  0 0 0 .7 -.25" result="lif"/>
+      <feComposite in="lif" in2="SourceGraphic" operator="in" result="lifK"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lifK"/></feMerge>
+    </filter>
+    <filter id="golge" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#3a2618" flood-opacity=".38"/>
+    </filter>
+    <filter id="golgeKil" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="10" dy="26" stdDeviation="22" flood-color="#5a2e18" flood-opacity=".38"/>
+    </filter>
+    <filter id="isilti" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="b"/>
+      <feFlood flood-color="#fff3cf" flood-opacity=".95"/>
+      <feComposite in2="b" operator="in" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bulanik"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="bulanik2"><feGaussianBlur stdDeviation="5"/></filter>
+
+    <pattern id="nokta" width="72" height="72" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="18" r="7" fill="#e3cda6"/><circle cx="54" cy="54" r="7" fill="#e3cda6"/>
+    </pattern>
+    <pattern id="noktaKoyu" width="80" height="80" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="8" fill="#b9543f"/><circle cx="60" cy="60" r="8" fill="#b9543f"/>
+    </pattern>
+    <pattern id="noktaSari" width="80" height="80" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="7" fill="#d4953a"/><circle cx="60" cy="60" r="7" fill="#d4953a"/>
+    </pattern>
+    <pattern id="noktaDuvar" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="4.5" fill="#dcc193"/><circle cx="30" cy="30" r="4.5" fill="#dcc193"/>
+    </pattern>
+
+    <radialGradient id="rgHardal" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#f0c066"/><stop offset="1" stop-color="#c6872c"/></radialGradient>
+    <radialGradient id="rgCamgobegi" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#78ad9f"/><stop offset="1" stop-color="#3b665c"/></radialGradient>
+    <radialGradient id="rgKiremit" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#e2805f"/><stop offset="1" stop-color="#a84a36"/></radialGradient>
+    <radialGradient id="rgKarton" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#d3a66f"/><stop offset="1" stop-color="#9a6d42"/></radialGradient>
+    <radialGradient id="isikKonisi" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#fff6dd" stop-opacity=".55"/><stop offset=".6" stop-color="#fff6dd" stop-opacity=".08"/><stop offset="1" stop-color="#fff6dd" stop-opacity="0"/></radialGradient>
+    <!-- kil -->
+    <linearGradient id="kilDuvar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9ae"/><stop offset="1" stop-color="#e5a874"/></linearGradient>
+    <radialGradient id="kilTen" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#ffe2c4"/><stop offset=".55" stop-color="#f0b48c"/><stop offset="1" stop-color="#c9805d"/></radialGradient>
+    <radialGradient id="kilSac" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#a86a45"/><stop offset=".6" stop-color="#6e3f27"/><stop offset="1" stop-color="#46261a"/></radialGradient>
+    <radialGradient id="kilKrem" cx="40%" cy="25%" r="80%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efdcbc"/><stop offset="1" stop-color="#cfb38c"/></radialGradient>
+    <linearGradient id="kilBoya" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e98a6c"/><stop offset=".45" stop-color="#c8604a"/><stop offset="1" stop-color="#8e3a2a"/></linearGradient>
+    <linearGradient id="kilBoyaKagit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fb9ad"/><stop offset=".45" stop-color="#5f9488"/><stop offset="1" stop-color="#3b665c"/></linearGradient>
+    <radialGradient id="kilAgiz" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#8a3328"/><stop offset="1" stop-color="#4d1a14"/></radialGradient>
+
+    <clipPath id="agizKlip"><path d="M-75,58 Q-5,150 90,48 Q10,80 -75,58Z"/></clipPath>
+    <clipPath id="vazoKlip"><path d="M-62,-232 L62,-232 L52,-176 C175,-118 205,40 128,165 L-128,165 C-205,40 -175,-118 -52,-176Z"/></clipPath>
+    <clipPath id="rozetKlip"><circle cx="512" cy="512" r="372"/></clipPath>
+    <clipPath id="yumakKlip"><circle cx="560" cy="770" r="215"/></clipPath>
+
+    <!-- el: bilek (0,0), parmaklar yukarı; renk <use> üstünden miras -->
+    <g id="el">
+      <rect x="-50" y="-168" width="26" height="82" rx="13"/>
+      <rect x="-22" y="-184" width="27" height="92" rx="13.5"/>
+      <rect x="7" y="-178" width="26" height="88" rx="13"/>
+      <rect x="34" y="-152" width="22" height="68" rx="11"/>
+      <rect x="-84" y="-112" width="28" height="74" rx="14" transform="rotate(-34 -70 -75)"/>
+      <rect x="-54" y="-108" width="110" height="114" rx="48"/>
+    </g>
+
+    <!-- karpuz dilimi -->
+    <g id="karpuz">
+      <path d="M-34,0 A34 34 0 0 0 34,0Z" fill="#d9574a"/>
+      <path d="M-34,0 A34 34 0 0 0 34,0" fill="none" stroke="#6f9a4e" stroke-width="8"/>
+      <circle cx="-11" cy="10" r="3.6" fill="#4a382c"/><circle cx="9" cy="14" r="3.6" fill="#4a382c"/>
+    </g>
+
+    <!-- keçe çocuk başı: merkez (0,0) -->
+    <g id="kafa">
+      <circle cx="-152" cy="12" r="34" fill="#e7a983"/>
+      <circle cx="152" cy="12" r="34" fill="#e7a983"/>
+      <ellipse cx="0" cy="0" rx="155" ry="145" fill="#f4c6a2"/>
+      <path d="M-138,14 A140 130 0 0 0 138,14" fill="none" stroke="#fbf3e4" stroke-width="5" stroke-dasharray="14 11" stroke-linecap="round" opacity=".75"/>
+      <path d="M-165,0 C-175,-120 -80,-190 10,-182 C110,-176 178,-110 165,5 C140,-50 110,-72 70,-62 C60,-96 20,-102 -5,-70 C-40,-102 -95,-82 -106,-45 C-130,-52 -150,-30 -165,0Z" fill="#7a4a32"/>
+      <path d="M8,-178 C-2,-232 62,-248 72,-212 C78,-190 52,-184 46,-200" fill="none" stroke="#7a4a32" stroke-width="24" stroke-linecap="round"/>
+      <path d="M-120,-60 C-90,-150 40,-170 110,-110" fill="none" stroke="#9a6446" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round" opacity=".9"/>
+      <path d="M-98,-40 Q-66,-60 -34,-36" fill="none" stroke="#4a382c" stroke-width="14" stroke-linecap="round"/>
+      <path d="M32,-50 Q70,-74 104,-54" fill="none" stroke="#4a382c" stroke-width="14" stroke-linecap="round"/>
+      <ellipse cx="-58" cy="-2" rx="21" ry="27" fill="#3a2a20"/>
+      <ellipse cx="70" cy="-4" rx="21" ry="27" fill="#3a2a20"/>
+      <circle cx="-51" cy="-12" r="7.5" fill="#fffaf0"/><circle cx="77" cy="-14" r="7.5" fill="#fffaf0"/>
+      <path d="M-86,-14 Q-58,-28 -30,-14 L-30,-44 L-86,-44Z" fill="#f4c6a2"/>
+      <path d="M-86,-14 Q-58,-28 -30,-14" fill="none" stroke="#3a2a20" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="-102" cy="46" r="28" fill="#e27d63" opacity=".45"/>
+      <circle cx="108" cy="44" r="28" fill="#e27d63" opacity=".45"/>
+      <ellipse cx="4" cy="26" rx="15" ry="10" fill="#e09474"/>
+      <path d="M-75,58 Q-5,150 90,48 Q10,80 -75,58Z" fill="#6b2a22"/>
+      <g clip-path="url(#agizKlip)">
+        <path d="M-60,58 Q10,84 82,50 L80,70 Q10,98 -56,74Z" fill="#fffaf0"/>
+        <ellipse cx="18" cy="108" rx="34" ry="18" fill="#e0705c"/>
+      </g>
+    </g>
+
+    <!-- ===================== 1 · Keçe yüz ===================== -->
+    <symbol id="k1" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#f1e0bf"/>
+      <rect width="1024" height="1024" fill="url(#nokta)"/>
+      <g filter="url(#golge)"><g filter="url(#kece)"><circle cx="512" cy="548" r="436" fill="#5f9488"/></g></g>
+      <circle cx="512" cy="548" r="404" fill="none" stroke="#fbf3e4" stroke-width="10" stroke-dasharray="28 20" stroke-linecap="round" opacity=".85"/>
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <path d="M110,1070 C118,880 300,800 512,800 C724,800 906,880 914,1070Z" fill="#fbf3e4"/>
+        <use href="#karpuz" transform="translate(300,930) rotate(-18) scale(1.3)"/>
+        <use href="#karpuz" transform="translate(730,925) rotate(15) scale(1.3)"/>
+        <use href="#karpuz" transform="translate(220,1020) rotate(8) scale(1.3)"/>
+        <use href="#karpuz" transform="translate(820,1015) rotate(-10) scale(1.3)"/>
+        <path d="M360,812 Q512,880 664,812" fill="none" stroke="#c8604a" stroke-width="26" stroke-linecap="round"/>
+      </g></g>
+      <g filter="url(#golge)"><g filter="url(#kece)"><use href="#kafa" transform="translate(512,500) scale(2)"/></g></g>
+    </symbol>
+
+    <!-- ===================== 2 · Suçüstü ===================== -->
+    <symbol id="k2" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#rgHardal)"/>
+      <rect width="1024" height="1024" fill="url(#noktaSari)" opacity=".55"/>
+      <ellipse cx="512" cy="872" rx="270" ry="34" fill="#4a382c" opacity=".25"/>
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <rect x="290" y="420" width="444" height="445" rx="132" fill="#5f9488"/>
+        <rect x="352" y="398" width="320" height="58" rx="18" fill="#4c7d71"/>
+        <rect x="318" y="344" width="388" height="76" rx="38" fill="#8a6a55"/>
+        <circle cx="512" cy="334" r="40" fill="#8a6a55"/>
+        <circle cx="512" cy="652" r="112" fill="#d9a25a"/>
+        <circle cx="470" cy="612" r="15" fill="#6b4232"/><circle cx="552" cy="626" r="13" fill="#6b4232"/>
+        <circle cx="490" cy="690" r="14" fill="#6b4232"/><circle cx="560" cy="700" r="11" fill="#6b4232"/><circle cx="525" cy="575" r="10" fill="#6b4232"/>
+      </g></g>
+      <rect x="318" y="450" width="388" height="386" rx="108" fill="none" stroke="#fbf3e4" stroke-width="8" stroke-dasharray="22 16" stroke-linecap="round" opacity=".85"/>
+      <path d="M350,382 L674,382" stroke="#e9d6b6" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round" opacity=".8"/>
+      <!-- çocuk kolu + eli -->
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <path d="M110,1110 Q170,820 278,628" fill="none" stroke="#fbf3e4" stroke-width="118"/>
+        <use href="#karpuz" transform="translate(190,860) rotate(-20) scale(1.2)"/>
+        <use href="#karpuz" transform="translate(150,1000) rotate(10) scale(1.2)"/>
+        <path d="M250,690 L290,616" stroke="#c8604a" stroke-width="124"/>
+        <use href="#el" transform="translate(292,606) rotate(24) scale(1.15)" fill="#f4c6a2" stroke="#d58e70" stroke-width="5"/>
+      </g></g>
+      <!-- görünmez (ebeveyn) el -->
+      <g filter="url(#isilti)" opacity=".96">
+        <path d="M1160,-120 L770,206" stroke="#fffaf0" stroke-width="176" stroke-linecap="round"/>
+        <use href="#el" transform="translate(770,206) rotate(-134) scale(1.8)" fill="#fffaf0" stroke="#eadcc3" stroke-width="4"/>
+      </g>
+      <g stroke="#fbf3e4" stroke-width="16" stroke-linecap="round" opacity=".95">
+        <path d="M232,420 L196,388"/><path d="M220,480 L172,474"/><path d="M262,372 L246,326"/>
+      </g>
+    </symbol>
+
+    <!-- ===================== 3 · Düşen vazo ===================== -->
+    <symbol id="k3" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#rgCamgobegi)"/>
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <rect x="770" y="560" width="300" height="46" rx="10" fill="#8a6a55"/>
+        <path d="M850,606 L850,690 L900,606Z" fill="#6f5443"/>
+      </g></g>
+      <g fill="none" stroke="#fbf3e4" stroke-linecap="round" opacity=".85">
+        <path d="M760,540 Q770,420 700,320" stroke-width="24"/>
+        <path d="M840,520 Q860,370 770,250" stroke-width="20"/>
+        <path d="M700,560 Q700,480 660,420" stroke-width="18"/>
+      </g>
+      <g transform="translate(500,520) rotate(-28) scale(1.05)">
+        <g filter="url(#golge)"><g filter="url(#kece)">
+          <path d="M0,-225 Q-14,-300 -46,-360" fill="none" stroke="#6f9a4e" stroke-width="18" stroke-linecap="round"/>
+          <path d="M12,-225 Q34,-300 82,-336" fill="none" stroke="#6f9a4e" stroke-width="18" stroke-linecap="round"/>
+          <path d="M-6,-225 Q-2,-320 6,-410" fill="none" stroke="#6f9a4e" stroke-width="18" stroke-linecap="round"/>
+          <g transform="translate(-46,-366)" fill="#c8604a"><circle cx="0" cy="-34" r="30"/><circle cx="32" cy="-10" r="30"/><circle cx="20" cy="28" r="30"/><circle cx="-20" cy="28" r="30"/><circle cx="-32" cy="-10" r="30"/><circle r="20" fill="#e2a441"/></g>
+          <g transform="translate(88,-340)" fill="#7d6aa8"><circle cx="0" cy="-30" r="26"/><circle cx="28" cy="-9" r="26"/><circle cx="18" cy="25" r="26"/><circle cx="-18" cy="25" r="26"/><circle cx="-28" cy="-9" r="26"/><circle r="17" fill="#e2a441"/></g>
+          <g transform="translate(6,-420)" fill="#fbf3e4"><circle cx="0" cy="-30" r="26"/><circle cx="28" cy="-9" r="26"/><circle cx="18" cy="25" r="26"/><circle cx="-18" cy="25" r="26"/><circle cx="-28" cy="-9" r="26"/><circle r="17" fill="#e2a441"/></g>
+          <path d="M-62,-232 L62,-232 L52,-176 C175,-118 205,40 128,165 L-128,165 C-205,40 -175,-118 -52,-176Z" fill="#d9704e"/>
+          <g clip-path="url(#vazoKlip)">
+            <rect x="-220" y="-48" width="440" height="84" fill="#fbf3e4"/>
+            <path d="M-220,-6 L-180,-34 L-140,-6 L-100,-34 L-60,-6 L-20,-34 L20,-6 L60,-34 L100,-6 L140,-34 L180,-6 L220,-34" fill="none" stroke="#5f9488" stroke-width="16" stroke-linejoin="round"/>
+            <rect x="-220" y="110" width="440" height="60" fill="#b8553f"/>
+          </g>
+          <rect x="-78" y="-252" width="156" height="36" rx="18" fill="#c8604a"/>
+        </g></g>
+        <path d="M-150,40 C-175,-80 -120,-150 -50,-170" fill="none" stroke="#fbf3e4" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <g fill="#bfe3d8">
+        <path d="M330,270 q-22,-40 0,-64 q22,24 0,64Z"/>
+        <path d="M262,330 q-18,-32 0,-52 q18,20 0,52Z"/>
+        <path d="M372,190 q-14,-26 0,-42 q14,16 0,42Z"/>
+      </g>
+      <g filter="url(#isilti)" opacity=".96">
+        <path d="M590,1260 L560,1115" stroke="#fffaf0" stroke-width="190" stroke-linecap="round"/>
+        <use href="#el" transform="translate(560,1115) rotate(-6) scale(2.15)" fill="#fffaf0" stroke="#eadcc3" stroke-width="4"/>
+      </g>
+    </symbol>
+
+    <!-- ===================== 4 · Kanepe ardından (rozet) ===================== -->
+    <symbol id="k4" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#c8604a"/>
+      <rect width="1024" height="1024" fill="url(#noktaKoyu)"/>
+      <g filter="url(#golge)"><g filter="url(#kece)"><circle cx="512" cy="512" r="432" fill="#e2a441"/></g></g>
+      <circle cx="512" cy="512" r="402" fill="none" stroke="#fbf3e4" stroke-width="11" stroke-dasharray="30 20" stroke-linecap="round"/>
+      <g clip-path="url(#rozetKlip)">
+        <rect width="1024" height="1024" fill="#f4e4c4"/>
+        <rect width="1024" height="1024" fill="url(#noktaDuvar)"/>
+        <g filter="url(#kece)"><use href="#kafa" transform="translate(512,560) scale(1.5)"/></g>
+        <g filter="url(#golge)"><g filter="url(#kece)">
+          <rect x="90" y="612" width="844" height="420" rx="84" fill="#5f9488"/>
+          <rect x="60" y="690" width="170" height="340" rx="70" fill="#4c7d71"/>
+          <rect x="794" y="690" width="170" height="340" rx="70" fill="#4c7d71"/>
+        </g></g>
+        <path d="M150,640 Q512,618 874,640" fill="none" stroke="#fbf3e4" stroke-width="8" stroke-dasharray="20 15" stroke-linecap="round" opacity=".85"/>
+        <path d="M512,680 L512,900" stroke="#3f6b61" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+        <g fill="#f4c6a2" stroke="#d58e70" stroke-width="5" filter="url(#kece)">
+          <rect x="318" y="582" width="30" height="64" rx="15"/><rect x="350" y="576" width="31" height="70" rx="15.5"/><rect x="383" y="578" width="30" height="68" rx="15"/><rect x="415" y="586" width="27" height="58" rx="13.5"/>
+          <rect x="582" y="586" width="27" height="58" rx="13.5"/><rect x="611" y="578" width="30" height="68" rx="15"/><rect x="643" y="576" width="31" height="70" rx="15.5"/><rect x="676" y="582" width="30" height="64" rx="15"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- ===================== 5 · Kavanoz simgesi (2 renk, düz) ===================== -->
+    <symbol id="k5" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#c8604a"/>
+      <rect x="292" y="420" width="440" height="470" rx="146" fill="#fbf3e4"/>
+      <rect x="354" y="384" width="316" height="80" rx="22" fill="#fbf3e4"/>
+      <rect x="326" y="452" width="372" height="404" rx="114" fill="none" stroke="#c8604a" stroke-width="12" stroke-dasharray="26 18" stroke-linecap="round"/>
+      <circle cx="512" cy="664" r="118" fill="#c8604a"/>
+      <circle cx="606" cy="586" r="44" fill="#fbf3e4"/>
+      <circle cx="465" cy="622" r="17" fill="#fbf3e4"/><circle cx="540" cy="680" r="15" fill="#fbf3e4"/><circle cx="470" cy="712" r="14" fill="#fbf3e4"/><circle cx="560" cy="736" r="11" fill="#fbf3e4"/>
+      <!-- içeriden kapağı kaldıran minik el -->
+      <g transform="rotate(-15 330 330)">
+        <rect x="318" y="262" width="390" height="78" rx="39" fill="#fbf3e4" stroke="#c8604a" stroke-width="10"/>
+        <circle cx="513" cy="246" r="40" fill="#fbf3e4"/>
+      </g>
+      <use href="#el" transform="translate(575,445) rotate(12) scale(1.05)" fill="#fbf3e4" stroke="#c8604a" stroke-width="11"/>
+      <g stroke="#fbf3e4" stroke-width="20" stroke-linecap="round">
+        <path d="M760,250 L812,206"/><path d="M790,322 L856,316"/><path d="M712,196 L726,134"/>
+      </g>
+    </symbol>
+
+    <!-- ===================== 6 · Kil (3B) ===================== -->
+    <symbol id="k6" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#kilDuvar)"/>
+      <!-- duvardaki boya karalamaları -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M640,300 m-20,0 a20,20 0 1,1 40,0 a46,46 0 1,1 -92,0 a78,78 0 1,1 156,0 a110,110 0 1,1 -220,0" stroke="#7d6aa8" stroke-width="30"/>
+        <path d="M640,300 m-20,0 a20,20 0 1,1 40,0 a46,46 0 1,1 -92,0 a78,78 0 1,1 156,0 a110,110 0 1,1 -220,0" stroke="#a796cc" stroke-width="8" transform="translate(-5,-6)" opacity=".7"/>
+        <path d="M120,200 L190,120 L260,200 L330,120 L400,200" stroke="#5f9488" stroke-width="30"/>
+        <path d="M120,200 L190,120 L260,200 L330,120 L400,200" stroke="#9cc8bd" stroke-width="8" transform="translate(-4,-6)" opacity=".7"/>
+        <g stroke="#e2a441" stroke-width="20"><path d="M850,62 L850,30"/><path d="M850,238 L850,270"/><path d="M762,150 L730,150"/><path d="M938,150 L970,150"/><path d="M788,88 L766,66"/><path d="M912,88 L934,66"/><path d="M788,212 L766,234"/><path d="M912,212 L934,234"/></g>
+      </g>
+      <circle cx="850" cy="150" r="58" fill="#e2a441"/>
+      <path d="M925,330 C970,380 900,410 940,470 C975,520 910,550 950,600" fill="none" stroke="#c8604a" stroke-width="26" stroke-linecap="round" opacity=".9"/>
+      <ellipse cx="420" cy="980" rx="330" ry="60" fill="#7a3d22" opacity=".25" filter="url(#bulanik)"/>
+      <g filter="url(#golgeKil)">
+        <!-- gövde -->
+        <ellipse cx="360" cy="1010" rx="300" ry="210" fill="url(#kilKrem)"/>
+        <g opacity=".95">
+          <path d="M170,920 A44 44 0 0 0 258,920Z" fill="#d9574a"/><path d="M170,920 A44 44 0 0 0 258,920" fill="none" stroke="#6f9a4e" stroke-width="10"/>
+          <path d="M420,960 A44 44 0 0 0 508,960Z" fill="#d9574a"/><path d="M420,960 A44 44 0 0 0 508,960" fill="none" stroke="#6f9a4e" stroke-width="10"/>
+        </g>
+        <!-- kol -->
+        <path d="M560,960 C650,880 700,760 735,600" fill="none" stroke="url(#kilKrem)" stroke-width="112" stroke-linecap="round"/>
+        <!-- pastel boya -->
+        <g transform="translate(750,560) rotate(32)">
+          <rect x="-34" y="-260" width="68" height="300" rx="16" fill="url(#kilBoya)"/>
+          <path d="M-34,-250 L0,-330 L34,-250Z" fill="url(#kilBoya)"/>
+          <rect x="-36" y="-180" width="72" height="140" rx="10" fill="url(#kilBoyaKagit)"/>
+          <rect x="-20" y="-300" width="12" height="230" rx="6" fill="#fff" opacity=".35"/>
+        </g>
+        <circle cx="744" cy="580" r="74" fill="url(#kilTen)"/>
+        <ellipse cx="698" cy="588" rx="34" ry="44" fill="url(#kilTen)" transform="rotate(-20 698 588)"/>
+        <!-- baş --><g transform="translate(-70,10)">
+        <circle cx="240" cy="640" r="52" fill="url(#kilTen)"/>
+        <circle cx="400" cy="630" r="240" fill="url(#kilTen)"/>
+        <path d="M168,620 C150,430 290,360 420,368 C560,376 650,460 636,590 C600,520 540,490 480,500 C470,450 420,440 390,480 C350,440 280,450 260,500 C220,500 190,560 168,620Z" fill="url(#kilSac)"/>
+        <circle cx="430" cy="372" r="46" fill="url(#kilSac)"/>
+        <ellipse cx="350" cy="420" rx="70" ry="24" fill="#fff" opacity=".22" transform="rotate(-18 350 420)"/>
+        <!-- yüz: boyaya bakan gözler -->
+        <ellipse cx="420" cy="620" rx="40" ry="50" fill="#fffaf0"/>
+        <ellipse cx="560" cy="612" rx="38" ry="48" fill="#fffaf0"/>
+        <circle cx="438" cy="604" r="25" fill="#3a2a20"/><circle cx="576" cy="596" r="24" fill="#3a2a20"/>
+        <circle cx="446" cy="594" r="8" fill="#fff"/><circle cx="584" cy="586" r="8" fill="#fff"/>
+        <path d="M380,548 Q420,524 462,544" fill="none" stroke="#6e3f27" stroke-width="16" stroke-linecap="round"/>
+        <path d="M528,530 Q566,506 604,532" fill="none" stroke="#6e3f27" stroke-width="16" stroke-linecap="round"/>
+        <ellipse cx="340" cy="700" rx="46" ry="30" fill="#ef8a72" opacity=".55" filter="url(#bulanik2)"/>
+        <ellipse cx="590" cy="694" rx="40" ry="28" fill="#ef8a72" opacity=".5" filter="url(#bulanik2)"/>
+        <ellipse cx="500" cy="664" rx="18" ry="13" fill="#e59576"/>
+        <path d="M410,728 Q500,820 600,712 Q500,752 410,728Z" fill="url(#kilAgiz)"/>
+        <path d="M425,732 Q500,752 585,718 L582,732 Q500,768 428,746Z" fill="#fffaf0"/>
+        <ellipse cx="300" cy="520" rx="60" ry="34" fill="#fff" opacity=".35" filter="url(#bulanik2)" transform="rotate(-30 300 520)"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- ===================== 7 · Karton diorama ===================== -->
+    <symbol id="k7" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#rgKarton)" filter="url(#karton)"/>
+      <!-- oda -->
+      <polygon points="130,150 894,150 714,318 310,318" fill="#9c7046"/>
+      <polygon points="130,150 310,318 310,650 130,890" fill="#d8b27e"/>
+      <polygon points="130,150 310,318 310,650 130,890" fill="url(#noktaDuvar)" opacity=".7"/>
+      <polygon points="894,150 714,318 714,650 894,890" fill="#c49763"/>
+      <rect x="310" y="318" width="404" height="332" fill="#f0dcb5"/>
+      <rect x="310" y="318" width="404" height="332" fill="url(#noktaDuvar)"/>
+      <polygon points="310,650 714,650 894,890 130,890" fill="#a7774c"/>
+      <g stroke="#8e6038" stroke-width="5"><path d="M412,650 L320,890"/><path d="M512,650 L512,890"/><path d="M612,650 L704,890"/></g>
+      <!-- pencere -->
+      <rect x="346" y="356" width="128" height="128" rx="10" fill="#a9d1c8" stroke="#fbf3e4" stroke-width="12"/>
+      <path d="M410,356 L410,484 M346,420 L474,420" stroke="#fbf3e4" stroke-width="10"/>
+      <!-- priz -->
+      <rect x="612" y="512" width="64" height="80" rx="14" fill="#fbf3e4" stroke="#8a6a55" stroke-width="5"/>
+      <circle cx="634" cy="552" r="8" fill="#4a382c"/><circle cx="654" cy="552" r="8" fill="#4a382c"/>
+      <!-- halı + gölge -->
+      <ellipse cx="500" cy="812" rx="230" ry="48" fill="#7d6aa8"/>
+      <ellipse cx="500" cy="812" rx="200" ry="36" fill="none" stroke="#c9bde6" stroke-width="5" stroke-dasharray="14 10"/>
+      <ellipse cx="452" cy="806" rx="92" ry="20" fill="#3a2618" opacity=".35"/>
+      <!-- çocuk -->
+      <g filter="url(#kece)">
+        <rect x="392" y="622" width="124" height="170" rx="50" fill="#fbf3e4"/>
+        <use href="#karpuz" transform="translate(430,690) scale(.7)"/>
+        <use href="#karpuz" transform="translate(480,740) scale(.7)"/>
+        <rect x="402" y="760" width="42" height="50" rx="18" fill="#f4c6a2"/>
+        <rect x="466" y="760" width="42" height="50" rx="18" fill="#f4c6a2"/>
+        <path d="M500,668 L582,600" stroke="#fbf3e4" stroke-width="44" stroke-linecap="round"/>
+        <circle cx="590" cy="594" r="24" fill="#f4c6a2"/>
+        <use href="#kafa" transform="translate(450,566) scale(.6)"/>
+      </g>
+      <!-- çatal -->
+      <g stroke="#e9eef0" stroke-linecap="round">
+        <path d="M594,592 L626,560" stroke-width="11"/>
+        <path d="M624,562 L636,548 M630,566 L644,554 M618,558 L628,542" stroke-width="6"/>
+      </g>
+      <!-- üstten ışık -->
+      <polygon points="430,150 594,150 860,890 164,890" fill="url(#isikKonisi)"/>
+      <!-- kesik karton kenarı -->
+      <rect x="130" y="150" width="764" height="740" fill="none" stroke="#e6c08b" stroke-width="26"/>
+      <rect x="130" y="150" width="764" height="740" fill="none" stroke="#7d5733" stroke-width="7" stroke-dasharray="3 9"/>
+      <rect x="148" y="168" width="728" height="704" fill="none" stroke="#3a2618" stroke-width="10" opacity=".25"/>
+    </symbol>
+
+    <!-- ===================== 8 · Kedi + çocuk kaosu ===================== -->
+    <symbol id="k8" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#rgKiremit)"/>
+      <rect width="1024" height="1024" fill="url(#noktaKoyu)" opacity=".5"/>
+      <!-- kabarık kuyruk -->
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <path d="M900,1080 C990,900 1010,720 900,560" fill="none" stroke="#8f8580" stroke-width="96" stroke-linecap="round"/>
+        <path d="M900,1080 C990,900 1010,720 900,560" fill="none" stroke="#8f8580" stroke-width="130" stroke-linecap="round" stroke-dasharray="6 26"/>
+        <path d="M918,700 L996,720" stroke="#6e6560" stroke-width="18" stroke-linecap="round"/>
+        <path d="M930,820 L1000,846" stroke="#6e6560" stroke-width="18" stroke-linecap="round"/>
+      </g></g>
+      <!-- çocuk -->
+      <g filter="url(#golge)"><g filter="url(#kece)"><use href="#kafa" transform="translate(318,420) rotate(-10) scale(1.08)"/></g></g>
+      <!-- kedi başı -->
+      <g filter="url(#golge)"><g filter="url(#kece)" transform="translate(742,452) rotate(8)">
+        <path d="M-150,-40 L-130,-205 L-30,-128Z" fill="#8f8580"/>
+        <path d="M150,-40 L130,-205 L30,-128Z" fill="#8f8580"/>
+        <path d="M-124,-70 L-116,-160 L-62,-118Z" fill="#e3998a"/>
+        <path d="M124,-70 L116,-160 L62,-118Z" fill="#e3998a"/>
+        <path d="M-160,0 L-210,-10 L-170,30 L-215,52 L-162,66 L-190,100 L-130,96 L0,150 L130,96 L190,100 L162,66 L215,52 L170,30 L210,-10 L160,0Z" fill="#8f8580"/>
+        <ellipse cx="0" cy="0" rx="165" ry="142" fill="#8f8580"/>
+        <path d="M-30,-130 L-24,-88 M0,-138 L0,-92 M30,-130 L24,-88" stroke="#6e6560" stroke-width="14" stroke-linecap="round"/>
+        <ellipse cx="0" cy="70" rx="92" ry="66" fill="#d9d0c3"/>
+        <circle cx="-62" cy="-8" r="50" fill="#fbf3e4"/><circle cx="62" cy="-8" r="50" fill="#fbf3e4"/>
+        <circle cx="-56" cy="-4" r="16" fill="#3a2a20"/><circle cx="56" cy="-4" r="16" fill="#3a2a20"/>
+        <path d="M-14,38 L14,38 L0,56Z" fill="#c9705e"/>
+        <ellipse cx="0" cy="92" rx="18" ry="24" fill="#4a382c"/>
+        <path d="M-70,58 L-196,36 M-70,74 L-196,92 M70,58 L196,36 M70,74 L196,92" stroke="#fbf3e4" stroke-width="9" stroke-linecap="round"/>
+      </g></g>
+      <!-- yumak ipi -->
+      <path d="M-30,300 C140,150 400,170 470,280 C540,390 470,560 600,560 C730,560 640,300 840,300 C1000,300 1040,470 930,560" fill="none" stroke="#e2a441" stroke-width="20" stroke-linecap="round" filter="url(#golge)"/>
+      <!-- yumak -->
+      <g filter="url(#golge)"><g filter="url(#kece)">
+        <circle cx="560" cy="770" r="222" fill="#e2a441"/>
+        <g clip-path="url(#yumakKlip)" fill="none" stroke="#bd8226" stroke-width="13">
+          <ellipse cx="560" cy="770" rx="250" ry="90" transform="rotate(-30 560 770)"/>
+          <ellipse cx="560" cy="770" rx="250" ry="130" transform="rotate(-30 560 770)"/>
+          <ellipse cx="560" cy="770" rx="250" ry="70" transform="rotate(40 560 770)"/>
+          <ellipse cx="560" cy="770" rx="250" ry="120" transform="rotate(40 560 770)"/>
+          <ellipse cx="560" cy="770" rx="250" ry="40" transform="rotate(80 560 770)"/>
+        </g>
+      </g></g>
+      <path d="M380,820 C300,860 240,820 210,900 C180,980 260,1040 230,1080" fill="none" stroke="#e2a441" stroke-width="20" stroke-linecap="round"/>
+      <path d="M170,700 C260,640 320,720 380,820" fill="none" stroke="#e2a441" stroke-width="20" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<h1>Uygulama ikonu · 8 tarz denemesi</h1>
+<p class="alt-baslik">Mischief at Home (Mekansuz Games). Her tarz önce büyük (iOS köşe maskesiyle), sonra mağaza listesi boyu (120 px) ve ana ekran boyu (60 px), ayrıca Android yuvarlak maskede gösterilir. Altındaki şeritler, ikonu açık ve koyu telefon ana ekranında başka uygulamaların arasında gösterir. Buradaki çizimler <b>yön göstermek için taslaktır</b>; asıl ikon seçilen tarzın İngilizce istemiyle yapay zekâda üretilecek.</p>
+
+<div class="ust">
+  <div class="kutu">
+    <h3>Ortak kurallar</h3>
+    <ul>
+      <li>İkonda <b>yazı yok</b>: harf, rakam, logo, oyun adı konmaz (adı mağaza zaten yazar).</li>
+      <li><b>Tek odak:</b> bir ana özne; geri kalan her şey onu destekler.</li>
+      <li><b>60 px'te okunmalı:</b> telefonda gerçek boyut budur; bulanık bakınca bile anlaşılmalı.</li>
+      <li><b>İnce çizgi yok:</b> bıyık, dikiş, hareket çizgisi kalın tutulur; küçükte kaybolur.</li>
+      <li><b>Saf beyaz zemin yok:</b> iOS'ta beyaz ikon açık ekranda kaybolur; krem ya da renkli zemin.</li>
+      <li><b>Kenarlık/çerçeve yok, köşe yuvarlatılmaz:</b> mağaza kendisi maskeler; resim kareyi tam doldurur.</li>
+      <li><b>Oyundaki keçe diliyle uyumlu:</b> kiremit, turuncu, çamgöbeği, hardal, kahve, krem; neon ve şeker pastel yok.</li>
+      <li><b>Taklit yok:</b> başka oyunların karakterine, logosuna, marka renk düzenine benzemez.</li>
+      <li><b>Kenarlara önemli şey konmaz:</b> Android maskesi kenarlardan ~%17 kırpabilir; yüz ve eller ortada.</li>
+      <li><b>Kontrast:</b> özne ile zemin arasında belirgin açık-koyu farkı (gri tonlamada da ayrılmalı).</li>
+    </ul>
+  </div>
+  <div class="kutu">
+    <h3>Şu anki ikon (karşılaştırma)</h3>
+    <div class="simdiki">
+      <img src="../../Assets/_Oyun/Arayuz/Ikon/Ikon_1024.png" width="120" height="120" alt="Şu anki ikon">
+      <img src="../../Assets/_Oyun/Arayuz/Ikon/Ikon_1024.png" width="60" height="60" alt="Şu anki ikon küçük">
+    </div>
+    <p style="font-size:13.5px;line-height:1.4;margin-top:10px">Neden zayıf: içinde kendi çerçevesi var (dikişli kenar, köşe yaprakları), çok fazla parça (perde, raf, kedi, el, iki vazo, kitaplar), oyunun keçe değil parlak 3B görünümü. 60 px'te yalnız "turuncu bir yüz" kalıyor.</p>
+  </div>
+</div>
+
+<div id="kartlar"></div>
+
+<div class="not">
+  <h3>Seçtikten sonra</h3>
+  <ol>
+    <li>Beğendiğin tarzı söyle; istemi (gerekirse ayrıntılarını değiştirip) yapay zekâda üret. Birkaç sonuç alıp en iyisini seç.</li>
+    <li>Üretilen resim <b>1024×1024 PNG, saydamlıksız</b> olmalı (iOS saydam ikonu kabul etmez); köşeleri kare, çerçevesiz.</li>
+    <li>Ben onu <code>Assets/_Oyun/Arayuz/Ikon/Ikon_1024.png</code> olarak yerleştiririm ve Android <b>uyarlanabilir ikon</b> katmanlarını (ön plan + arka plan) çıkarırım.</li>
+    <li>Bu yüzden her istemin altında bir de <b>"ön plan" satırı</b> var: aynı özneyi <b>saydam zemin üstünde</b>, ortadaki güvenli alanda üretir. Arka plan katmanı düz renk/desen olarak benden çıkar. İkisini birlikte üretirsen katmanlar birebir tutar.</li>
+    <li>Son kontrol: 60 px ve 48 px'te açık/koyu ekranda bakarız; okunmazsa özneyi büyütür, ayrıntı atarız.</li>
+  </ol>
+</div>
+
+<script>
+(function(){
+  var PALET = "Palette from the game: terracotta #c8604a, warm orange #d9704e, teal #5f9488, mustard #e2a441, plum #7d6aa8, brown #8a6a55, cream #fbf3e4, dark brown #4a382c.";
+  var SON = "Centered composition, one clear focal subject, big bold readable shapes, strong silhouette, high contrast at small sizes, app icon, 1024x1024, square. No text, no letters, no numbers, no logo, no UI frame, no border, no rounded corners, full-bleed background filling the entire square.";
+  var NEG = "Negative: text, letters, words, numbers, watermark, signature, logo, border, frame, rounded corners, drop-shadow frame, pure white background, neon colors, candy pastel colors, thin lines, tiny details, cluttered background, photorealistic, creepy, scary, injury, existing cartoon characters, brand imitation";
+  var ON = "Android adaptive foreground variant: the same subject only, centered inside the middle 66% safe zone, on a fully transparent background (PNG with alpha), no background color or pattern, no frame.";
+
+  var K = [
+    { renk:"#5f9488", ad:"Keçe yüz", fikir:"Yaramaz çocuğun keçeden dikilmiş yakın planı; tek bakışta \"bu çocuk bir şey çeviriyor\".",
+      arti:"Yüz, küçük boyda en iyi okunan şekildir; kurnaz bakış ve kalkık kaş oyunun ruhunu verir. Oyundaki keçe arayüzle birebir aynı dil.",
+      risk:"Ev, kaza, engelleme gibi oyunun konusunu anlatmaz; ifade zayıf kalırsa sıradan \"sevimli çocuk\" ikonlarına karışır.",
+      istem:"Mobile game app icon. Extreme close-up of a mischievous 4-year-old toddler's face made of stitched felt fabric: big round head filling most of the frame, messy brown felt hair with one curl on top, sly sideways glance with one half-closed eye, one eyebrow raised, wide cheeky grin showing tiny teeth, rosy felt cheeks, cream pajama collar with small watermelon-slice print at the bottom edge. Behind the head a large teal felt circle patch (#5f9488) with a cream running stitch along its edge, on a warm cream background (#f1e0bf) with subtle polka dots. Handmade felt-craft style, visible felt fibers, soft fuzzy fabric edges, stitched seams, cozy tactile toy look. Soft warm top-left light, gentle soft shadows under each felt layer.",
+      neg:", multiple characters, open background scenery" },
+    { renk:"#e2a441", ad:"Suçüstü", fikir:"Kurabiye kavanozuna uzanan küçük el ve kapağı bastıran görünmez el: oyunun özü tek karede.",
+      arti:"Oyunun mekaniğini (görünmez el yaramazlığı engeller) doğrudan anlatır; iki elin büyük-küçük ve renk farkı komik bir gerilim kurar.",
+      risk:"60 px'te iki el birbirine karışabilir; ellerin boyu ve rengi çok farklı tutulmalı (çocuk eli ten, ebeveyn eli parlayan krem). Yüz yok, karakter sıcaklığı azalır.",
+      istem:"Mobile game app icon. A big teal felt cookie jar (#5f9488) with a brown felt lid in the center, a large felt cookie with chocolate chips on its front. A small chubby toddler hand in a cream watermelon-print pajama sleeve sneaks in from the bottom-left and grabs the lid, while a big glowing semi-transparent cream 'invisible' parent hand (#fffaf0, soft warm glow) comes from the top-right and presses the lid down firmly. Caught-red-handed comedic moment, little cream emphasis marks near the small hand. Stitched felt-craft style, visible fibers, cream running stitches on the jar, soft fabric edges. Warm mustard background (#e2a441) with a lighter center and subtle polka dots. Soft top light, gentle shadows.",
+      neg:", faces, full bodies, extra hands, realistic skin" },
+    { renk:"#3f6d63", ad:"Düşen vazo", fikir:"Raftan devrilen vazo havada donmuş, alttan görünmez el yetişiyor: slapstick an.",
+      arti:"Gerilim ve merak çok güçlü (\"yakalayabilecek mi?\"); yatık vazo ve hareket çizgileri bir bakışta \"kaza\" der.",
+      risk:"Çocuk yok; \"kırılan vazo\" ev/temizlik ya da sigorta uygulamalarına benzeyebilir. Hareket çizgileri ve su damlaları küçükte kaybolmasın diye kalın olmalı.",
+      istem:"Mobile game app icon. Freeze-frame slapstick moment: a round orange felt vase (#d9704e) with a cream zigzag band tips over in mid-air at a 30-degree angle after falling off a brown wooden shelf on the right, three felt flowers (terracotta, plum, cream with mustard centers) popping out, a few water droplets flying. Thick cream curved motion lines show the fall. From the bottom, a big glowing semi-transparent cream 'invisible' hand (#fffaf0) reaches up, palm open, just about to catch it. Stitched felt-craft style with visible fibers and running stitches. Deep teal background (#5f9488) with a lighter center. Soft warm light, gentle drop shadows, sense of suspense and comedy.",
+      neg:", broken shards, mess on floor, people, faces" },
+    { renk:"#c8604a", ad:"Kanepe ardından (rozet)", fikir:"Kanepenin arkasından yalnız gözleri ve parmakları görünen çocuk, büyük keçe rozetin içinde.",
+      arti:"Saklanan, bir şey planlayan gözler = yaramazlık. Yuvarlak rozet Android'in daire maskesine de iyi oturur; siluet çok sade.",
+      risk:"Rozet + kare zemin iki katman, \"çerçeve\" gibi algılanabilir: rozet alanın çoğunu kaplamalı. Ağız gizli olduğu için ifade yalnız kaş ve gözle verilmeli.",
+      istem:"Mobile game app icon. A large round mustard felt badge (#e2a441) with a thick cream running stitch ring fills most of the square. Inside the badge: a mischievous toddler with messy brown felt hair peeks over the back of a teal felt sofa (#5f9488) — only the top of the head, raised eyebrows and sly sideways-looking eyes are visible, eight little chubby fingers gripping the sofa edge. Cream polka-dot wallpaper behind. Bold simple silhouette, stitched felt-craft sticker style, visible fibers, soft fuzzy edges. Terracotta background (#c8604a) with darker polka dots around the badge. Soft top light, soft shadow under the badge.",
+      neg:", visible mouth, full body, multiple badges, outer frame" },
+    { renk:"#a84a36", ad:"Kavanoz simgesi", fikir:"İki renkli düz simge: kurabiye kavanozunun kapağını içeriden kaldıran minik el.",
+      arti:"60 px'te en net tarz; marka gibi akılda kalır. Android ön plan katmanı en kolay bu tarzdan çıkar. Isırılmış kurabiye ince bir şaka.",
+      risk:"Karakter ve yüz yok; casual oyuncuya \"oyun mu, tarif uygulaması mı?\" dedirtebilir. Düz tarz oyundaki keçe sıcaklığını tam vermez.",
+      istem:"Mobile game app icon, minimal flat two-color symbol. Solid terracotta background (#c8604a) and a single cream shape (#fbf3e4): a chunky rounded cookie jar silhouette with a bitten cookie cut out of its front in terracotta, a dashed stitch line inset along the jar's edge, the lid tilted and lifted on one side by a tiny cute hand popping out from inside the jar. Three short thick cream 'pop' accent strokes near the lid. Flat vector style, no gradients, no texture, bold geometric shapes, generous negative space, sticker-like simplicity.",
+      neg:", gradients, 3d shading, extra colors, texture, face, characters" },
+    { renk:"#d9704e", ad:"Kil çocuk (3B)", fikir:"Pixar havasında yumuşak kil: dev pastel boyayla duvara karalama yapan çocuk.",
+      arti:"Mağazada en çok tıklanan 3B karakter havası; ışık-gölge derinlik ve \"sıcaklık\" verir. Duvara boya, her ebeveynin tanıdığı yaramazlık.",
+      risk:"Oyundaki düz keçe arayüzden kopar (oyun içi görüntüyle uyumsuz). Yapay zekâ birbirine benzeyen \"genel 3B çocuk\" üretebilir; karpuz pijama ve kahve saç bukleyle ayırt edilmeli.",
+      istem:"Mobile game app icon, soft 3D clay / plasticine render, Pixar-like but original. A mischievous 4-year-old toddler seen from the chest up in the lower-left, messy brown clay hair with a curl, big glossy eyes looking up at a giant terracotta crayon (#c8604a, teal paper wrapper #5f9488) he holds high, drawing thick scribbles on the wall: a plum spiral (#7d6aa8), a teal zigzag, a mustard sun (#e2a441). Cream pajama with watermelon-slice print, cheeky open grin, rosy cheeks. Warm peach-to-orange wall background (#f6d9ae to #e5a874). Fingerprint-soft clay surfaces, subsurface scattering, soft global illumination, warm key light from top-left, gentle rim light, soft contact shadow, shallow depth of field.",
+      neg:", plastic shine, hard specular, realistic human, uncanny, existing animated movie characters" },
+    { renk:"#8a6a55", ad:"Karton diorama", fikir:"Karton kutudan kesilmiş küçük oda, üstten ışık; içinde yaramazlığın tam ortasındaki çocuk.",
+      arti:"Ev kamerası ve maket fikriyle çok uyumlu; el yapımı, \"oyuncak dünya\" hissi güçlü. Mağaza ekran görüntüleriyle tutarlı bir seri olabilir.",
+      risk:"60 px'te en zayıf tarz: çocuk küçük kalıyor, oda parçaları kalabalık. Priz-çatal mağazada \"tehlikeli davranış\" gibi okunabilir; istersen istemde duvara boya ile değiştir.",
+      istem:"Mobile game app icon. A cardboard diorama: a small room cut out of a corrugated cardboard box, seen straight-on, with visible torn corrugated edges around the opening. Inside, a cream polka-dot back wall with a little window, warm wooden floor, a plum rug, and a small toddler in watermelon-print cream pajamas sneakily reaching toward a wall socket with a fork. A soft warm spotlight from the top illuminates the room like a stage, darker corners. Handmade papercraft and felt style, layered paper depth, visible cardboard texture. Cardboard tan (#c99a62) and brown (#8a6a55) frame filling the whole square, accents of terracotta, teal, mustard, plum. Tilt-shift miniature feel.",
+      neg:", outdoor scenery, adults, realistic danger, sparks, electricity" },
+    { renk:"#b5503b", ad:"Kedi + çocuk kaosu", fikir:"Yumağa dolanmış çocuk ve tüyleri diken diken kedi: tam kaos.",
+      arti:"Kedi mağazada çok çeker, enerji ve mizah en yüksek tarz. Kabarık kuyruk ve kocaman kedi gözleri küçükte bile komik.",
+      risk:"İki karakter + yumak kalabalık; 60 px'te kedi ve çocuk birbirine karışabilir. Kedi baskın olursa ikon oyunu \"kedi oyunu\" gibi gösterir.",
+      istem:"Mobile game app icon. Comic chaos duo: a giggling mischievous toddler head (messy brown felt hair, cheeky grin, rosy cheeks) on the left and a startled grey felt cat (#8f8580) on the right with huge round eyes, open 'o' mouth and a puffed-up bristling tail, both tangled in a long mustard yarn strand (#e2a441) that loops around them and leads to a big mustard yarn ball in the lower center. Stitched felt-craft style, visible fibers, soft fuzzy fabric edges, thick cream whiskers. Warm terracotta background (#d9704e) with darker polka dots and a lighter center. Soft warm light, gentle shadows, playful energetic composition.",
+      neg:", dog, multiple cats, sharp claws, angry, scary" }
+  ];
+
+  function ikon(n, boy, daire){
+    return '<span class="ikon' + (daire ? ' daire' : '') + '" style="width:' + boy + 'px;height:' + boy + 'px">' +
+           '<svg viewBox="0 0 1024 1024"><use href="#k' + n + '"/></svg></span>';
+  }
+  var sahteler = [
+    { ad:"Takvim", bg:"linear-gradient(#fff,#eee)", svg:'<rect x="4" y="7" width="24" height="21" rx="4" fill="#e9463a"/><rect x="4" y="13" width="24" height="15" rx="2" fill="#fff"/><circle cx="11" cy="20" r="2.4" fill="#444"/><circle cx="21" cy="20" r="2.4" fill="#444"/>' },
+    { ad:"Harita", bg:"linear-gradient(135deg,#7ccf7a,#3d9be0)", svg:'<path d="M16 4c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fff"/><circle cx="16" cy="13" r="3.5" fill="#3d9be0"/>' },
+    { ad:"Müzik", bg:"linear-gradient(135deg,#fb5c74,#f0303f)", svg:'<path d="M12 6l14-3v17a4 4 0 1 1-2-3.4V8l-10 2v13a4 4 0 1 1-2-3.4z" fill="#fff"/>' },
+    { ad:"Kamera", bg:"linear-gradient(#bfc3c8,#8d9298)", svg:'<rect x="3" y="9" width="26" height="18" rx="4" fill="#2b2d31"/><circle cx="16" cy="18" r="6" fill="#55585e"/><circle cx="16" cy="18" r="3.5" fill="#1a1b1e"/>' }
+  ];
+  function sahte(s){
+    return '<div class="uyg"><div class="sahte" style="background:' + s.bg + '"><svg viewBox="0 0 32 32">' + s.svg + '</svg></div><span>' + s.ad + '</span></div>';
+  }
+  function serit(n, tur){
+    var a = sahte(sahteler[0]) + '<div class="uyg">' + ikon(n, 60) + '<span>Mischief</span></div>' + sahte(sahteler[1]) + sahte(sahteler[2]) + sahte(sahteler[3]);
+    return '<div class="ev ' + tur + '"><div class="etiket">' + (tur === 'acik' ? 'Açık ana ekran' : 'Koyu ana ekran') + '</div>' + a + '</div>';
+  }
+  function kacis(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  var html = '';
+  K.forEach(function(k, i){
+    var n = i + 1;
+    var istem = k.istem + ' ' + PALET + ' ' + SON;
+    var neg = NEG + k.neg;
+    html += '<section class="kart">' +
+      '<div class="kart-bas"><div class="no" style="background:' + k.renk + '">' + n + '</div>' +
+      '<div><h2>' + k.ad + '</h2><div class="fikir">' + k.fikir + '</div></div></div>' +
+      '<div class="govde">' +
+        '<div class="boylar">' +
+          '<div class="boy">' + ikon(n, 300) + 'Büyük · iOS maskesi</div>' +
+          '<div style="display:flex;flex-direction:column;gap:20px;align-items:center">' +
+            '<div class="boy">' + ikon(n, 120) + '120 px · mağaza</div>' +
+            '<div style="display:flex;gap:16px">' +
+              '<div class="boy">' + ikon(n, 60) + '60 px</div>' +
+              '<div class="boy">' + ikon(n, 60, true) + 'Android</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="metin">' +
+          '<div class="arti"><b>Neden işe yarar:</b> ' + k.arti + '</div>' +
+          '<div class="risk"><b>Küçük boyda risk:</b> ' + k.risk + '</div>' +
+          '<div class="istem">' +
+            '<h4>Yapay zekâ istemi (İngilizce) <button class="kopya" data-hedef="i' + n + '">Kopyala</button></h4>' +
+            '<pre id="i' + n + '">' + kacis(istem) + '</pre>' +
+            '<h4>Olumsuz istem <button class="kopya" data-hedef="n' + n + '">Kopyala</button></h4>' +
+            '<pre class="neg" id="n' + n + '">' + kacis(neg) + '</pre>' +
+            '<h4>Android ön plan katmanı için ek satır <button class="kopya" data-hedef="o' + n + '">Kopyala</button></h4>' +
+            '<pre class="on" id="o' + n + '">' + kacis(ON) + '</pre>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="seritler">' + serit(n, 'acik') + serit(n, 'koyu') + '</div>' +
+    '</section>';
+  });
+  document.getElementById('kartlar').innerHTML = html;
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.kopya'); if (!b) return;
+    var metin = document.getElementById(b.getAttribute('data-hedef')).textContent;
+    var bitti = function(){ b.textContent = 'Kopyalandı'; b.classList.add('ok'); setTimeout(function(){ b.textContent = 'Kopyala'; b.classList.remove('ok'); }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin).then(bitti, function(){ yedek(metin); bitti(); });
+    else { yedek(metin); bitti(); }
+  });
+  function yedek(t){ var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); }
+})();
+</script>
+</body>
+</html>
