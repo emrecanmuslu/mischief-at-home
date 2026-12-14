@@ -415,6 +415,7 @@ namespace Yaramaz
             pencereVeri = null;
             IpucuSeriBaslat();
             bolumSure = 0f; // haftalık sıralamanın hız payı için
+            Analiz.SeviyeBasladi(bolumNo + 1); Analiz.Iz($"sv{bolumNo + 1:00} basladi");
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
             if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
@@ -492,6 +493,7 @@ namespace Yaramaz
         // ---------------- Kaza ----------------
         void KazaGoster(Kaza k)
         {
+            Analiz.Kaza(bolumNo + 1);
             Dokunma.Kilitli = true;
             if (canSistemi && can > 0) can--;
             KalpleriGoster();
@@ -543,6 +545,7 @@ namespace Yaramaz
         void BitisiGoster(int kazanilan)
         {
             bitisBekliyor = false;
+            Analiz.SeviyeBitti(bolumNo + 1, kazanilan, Mathf.RoundToInt(bolumSure), yonetici != null && yonetici.IpucuKullanildi);
             BolumuKapat();
             var v = Veri;
             if (bitisYazisi != null && v != null) bitisYazisi.text = v.bitisYazisi.ToString();

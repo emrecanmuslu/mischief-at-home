@@ -21,6 +21,8 @@ namespace Yaramaz.Editor
         {
             string yer = Path.Combine(Cikti, "ios");
             string sonuc;
+            Directory.CreateDirectory(Cikti);
+            if (!HedefDogru(BuildTarget.iOS, "sonuc_ios.txt")) return;
             try
             {
                 if (Directory.Exists(yer)) Directory.Delete(yer, true);
@@ -39,6 +41,28 @@ namespace Yaramaz.Editor
             Directory.CreateDirectory(Cikti);
             File.WriteAllText(Path.Combine(Cikti, "sonuc_ios.txt"), sonuc);
             Debug.Log("[Derleme] " + sonuc);
+        }
+
+        /// Etkin platform derlenen platformla aynı olmalı (2026-12-14, TestFlight 7 açılış çökmesi): paketlerin platforma özel
+        /// derleme adımları (#if UNITY_IOS / UNITY_ANDROID; ör. AdMob'un Info.plist'e ve manifeste uygulama kimliği yazması) yalnız
+        /// etkin platformda derlenir. Unity Android'deyken iOS derlenirse AdMob kimliği yazılmaz ve uygulama açılışta çöker.
+        static bool HedefDogru(BuildTarget hedef, string sonucDosyasi)
+        {
+            if (EditorUserBuildSettings.activeBuildTarget == hedef) return true;
+            string s = $"DURDU: etkin platform {EditorUserBuildSettings.activeBuildTarget}, derlenen {hedef}. Önce File > Build Profiles'tan {hedef}'a geç, derleme bitince yeniden çalıştır.";
+            File.WriteAllText(Path.Combine(Cikti, sonucDosyasi), s);
+            Debug.LogError("[Derleme] " + s);
+            return false;
+        }
+
+        /// iOS: AdMob uygulama kimliği Info.plist'e yazılmış mı? Yoksa uygulama açılışta çöker; derleme başarısız sayılır.
+        [UnityEditor.Callbacks.PostProcessBuild(999)]
+        static void IosAdMobDenetim(BuildTarget hedef, string yol)
+        {
+            if (hedef != BuildTarget.iOS) return;
+            string metin = File.ReadAllText(Path.Combine(yol, "Info.plist"));
+            if (!metin.Contains("GADApplicationIdentifier"))
+                throw new UnityEditor.Build.BuildFailedException("Info.plist'te GADApplicationIdentifier yok (AdMob) — uygulama açılışta çöker. Etkin platform iOS mu?");
         }
 
         /// iOS Info.plist: şifreleme beyanı (yalnız standart HTTPS) — TestFlight her yüklemede sormasın.
@@ -93,6 +117,8 @@ namespace Yaramaz.Editor
         [MenuItem("Yaramaz/Derle/Android AAB (imzalı)")]
         public static void AndroidAab()
         {
+            Directory.CreateDirectory(Cikti);
+            if (!HedefDogru(BuildTarget.Android, "sonuc.txt")) return;
             string imza = Environment.GetEnvironmentVariable("MISCHIEF_KEYSTORE");
             string parola = Environment.GetEnvironmentVariable("MISCHIEF_KEYSTORE_PASS");
             string klasor = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "MischiefAtHome_Imza");
