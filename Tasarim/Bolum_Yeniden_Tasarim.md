@@ -516,8 +516,8 @@ Seviyeler eski varlık adlarını korur (yıldızlar ada bağlı): `Sv12, Sv23, 
 
 ### Seviye 22 — Pijamalı Kaçak (Koridor E · koridor + çocuk odası kapısı · T3) · kaynak `Sv19`
 - **Yerleşim (E):**
-  - Bölme z = −1,4, iki parça: x −1,2…−0,35 ve 0,45…1,2. Arkada (kamera tarafında) çocuk odasının girişi: halı, oyuncak sepeti, tabure.
-  - Çocuk odadan kapı aralığından koridora çıkar. Bölme kamerayla çocuk arasına girince saydamlaşır.
+  - Önde (kamera tarafında) çocuğun köşesi: oyuncak sepeti, tabure. Çocuk oradan koridor boyunca kapıya koşar.
+  - *Sapma:* planlanan bölme (z = −1,4, kapı aralıklı) kaldırıldı: kameraya çok yakındı, saydamlaşınca ekranın yarısını örtüyordu.
   - Koridor: konsol (anahtar), kapı kilidi, anahtar askısı sağ duvarda, portmanto. Kedi resmi duvarda.
   - **Kedi ve yumak çıkar** (yumak gizlisi kalktı).
 - **Başlangıç:** çocuk odada (−0,3; 0; −2,2).
@@ -525,7 +525,7 @@ Seviyeler eski varlık adlarını korur (yıldızlar ada bağlı): `Sv12, Sv23, 
   - Kaçış kazalarında dış kapı ardına kadar açılır (`tetik = "kapiKanadi"`).
 
 ### Seviye 23 — Mumya Müzesi (Banyo A · T6, Bonus) · kaynak `Sv15`
-- **Yerleşim:** Sv15 banyosu, tema T6. Çamaşır sepeti ön ortada (içinde ördek), baloncuk şişesi rafta, çubuk paspasın yanında, radyo lavaboda.
+- **Yerleşim:** Sv15 banyosu, tema T6. Çamaşır sepeti odanın ortasında, kameraya yakın (içinde ördek), baloncuk şişesi rafta, çubuk paspasın yanında, radyo lavaboda.
 - **Değişen:** havlu gizlisi kalkar. Üç oyalayıcı (radyo, baloncuk, ördek küvete) aynen; biri yeter.
 - **Açık hata:** `Etkilesimli.Bul("rulo")` boş dönüyordu.
   - Neden: ikinci ve üçüncü rulo prefabdan "rulo" kimliğiyle doğup kaydı ezer, sonra "rulo2/rulo3"e çevrilirken kaydı siler.

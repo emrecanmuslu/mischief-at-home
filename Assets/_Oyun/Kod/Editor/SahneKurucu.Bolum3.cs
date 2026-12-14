@@ -260,9 +260,7 @@ namespace Yaramaz.Editor
             b.tema = T3;
             var l = new List<Yerlesim>
             {
-                // çocuk odasının girişi: bölmede 0,8 m kapı aralığı; arkada oyuncak sepeti ve tabure
-                Bolme(new Vector3(-1.2f, 0, -1.4f), new Vector3(-0.35f, 0, -1.4f)),
-                Bolme(new Vector3(0.45f, 0, -1.4f), new Vector3(1.2f, 0, -1.4f)),
+                // çocuğun köşesi (önde): oyuncak sepeti ve tabure. Bölme kaldırıldı (2026-12-14): kameraya çok yakındı, saydamlaşınca ekranın yarısını örtüyordu
                 B3Y("Mobilya/B5_OyuncakSepeti", new Vector3(0.75f, 0, -2.35f), 10),
                 B3Y("Oyuncak/Kup", new Vector3(0.7f, 0.11f, -2.35f), 20, "kup1"),
                 B3Y("Esya/MtfTabure", new Vector3(-0.85f, 0, -2.3f), 25),

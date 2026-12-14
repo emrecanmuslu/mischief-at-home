@@ -658,7 +658,7 @@ namespace Yaramaz.Editor
             y.RemoveAll(e => e.prefab != null && e.prefab.name == "CamasirSepeti");
             y.AddRange(new Yerlesim[]
             {
-                new() { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(0.25f, 0, -1.1f) },
+                new() { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(-0.25f, 0, -0.3f) },
                 // hedef: rezervuardaki rulo; lavabo dolabında iki yedek
                 new() { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(-1.12f, 0.832f, 1.375f) },
                 new() { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo2", konum = new Vector3(-0.5f, 0.062f, 1.22f) },
@@ -667,7 +667,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Esya/B2_Radyo"), konum = new Vector3(-0.115f, 0.82f, 1.36f) },
                 new() { prefab = Prefab("Oyuncak/BaloncukSisesi"), konum = new Vector3(1.35f, 1.565f, 0.88f) },
                 new() { prefab = Prefab("Oyuncak/BaloncukCubugu"), konum = new Vector3(0.3f, 0.001f, 0.15f), aci = 30 },
-                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(0.25f, 0.47f, -1.1f), aci = 120 },
+                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(-0.25f, 0.47f, -0.3f), aci = 120 },
             });
             b.yerlesimler = y.ToArray();
             b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 317f; // gözü rezervuardaki ruloda
