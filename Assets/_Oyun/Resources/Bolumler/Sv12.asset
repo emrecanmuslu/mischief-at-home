@@ -16,69 +16,47 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: sv12.gorev
-    turkce: "Temizlik dolab\u0131 a\xE7\u0131k kalm\u0131\u015F: \xE7ocuk iksir yapacak!"
-  gorevSimge: {fileID: 21300000, guid: 77c1516ff1b43f34fb345365cbccd7a0, type: 3}
+    turkce: "\xC7ocuk susad\u0131: tezg\xE2htaki ye\u015Fil \u015Fi\u015Feyi elma
+      suyu sand\u0131!"
+  gorevSimge: {fileID: 21300000, guid: f3c7a251cee34e18a2c8f4decdece854, type: 3}
   bitisYazisi:
     anahtar: sv12.bitis
-    turkce: "Dolap kilitli, iksir d\xFCkk\xE2n\u0131 kapand\u0131!"
+    turkce: "Ger\xE7ek elma suyu elinde, temizlik dolab\u0131 kilitli: iksir d\xFCkk\xE2n\u0131
+      kapand\u0131!"
   oda: {fileID: 5131886414026949456, guid: c3c8f59c17d9b294a85679fa579a5df3, type: 3}
-  kameraYeri: {x: -2.05, y: 2.5, z: -2.05}
+  kameraYeri: {x: -0.05, y: 2.45, z: -2.1}
   kameraAdi:
     anahtar: kam.mutfak
     turkce: "MUTFAK \xB7 KAM 3"
-  odaSiniri: {x: -2.25, y: 2.25, z: -2.25, w: 2.25}
+  odaSiniri: {x: -0.17, y: 2.25, z: -2.25, w: 2.25}
   yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -0.25, y: 1.35, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0.12, y: 2.7, z: 4.5}
   - prefab: {fileID: 5999131658159356094, guid: 60d98eb1e2a7ddf4d9121b4a96a1d171, type: 3}
     kimlik: 
-    konum: {x: -1.85, y: 0, z: 1.9}
-    aci: 0
+    konum: {x: 0.16, y: 0, z: 1.75}
+    aci: 270
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2833430840959031626, guid: d4372ef95abfbde4cb7d3f300f726c55, type: 3}
+    kimlik: 
+    konum: {x: 0.14, y: 1.75, z: 1.9}
+    aci: 290
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2438171973099719215, guid: 239b1cc8f3732014b8fcdc6fbcb350f0, type: 3}
     kimlik: 
-    konum: {x: -1.1, y: 0, z: 1.93}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 4594187027229264962, guid: ae4b3bb96a01e00439362eb40410db7d, type: 3}
-    kimlik: 
-    konum: {x: -0.1, y: 1.55, z: 2.125}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 8414132333229436384, guid: 1a2cb31013489da419db5b9b52b9277a, type: 3}
-    kimlik: 
-    konum: {x: 1.95, y: 0, z: 0.75}
-    aci: 90
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
-    kimlik: 
-    konum: {x: -0.7, y: 0, z: -0.4}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
-    kimlik: 
-    konum: {x: -0.7, y: 0, z: -0.98}
-    aci: 180
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
-    kimlik: 
-    konum: {x: -1.28, y: 0, z: -0.4}
+    konum: {x: 0.14, y: 0, z: 0.85}
     aci: 270
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -86,16 +64,24 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 7869707318787132218, guid: 1e54cae53e131c5489bd2e830dadd204, type: 3}
     kimlik: 
-    konum: {x: -0.1, y: 0, z: 2.03}
-    aci: 0
+    konum: {x: 0.04, y: 0, z: -0.2}
+    aci: 270
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4811434000667614877, guid: 0ab06d8ad6f7ea64da3327f25657389a, type: 3}
     kimlik: 
-    konum: {x: -0.22, y: 0.06, z: 2.02}
-    aci: 10
+    konum: {x: 0.05, y: 0.06, z: -0.32}
+    aci: 280
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3736729208336691028, guid: 95f59b62c4ebff040b68d84e16c6bb5e, type: 3}
+    kimlik: 
+    konum: {x: 0.04, y: 0.95, z: -0.05}
+    aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -108,67 +94,142 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 3736729208336691028, guid: 95f59b62c4ebff040b68d84e16c6bb5e, type: 3}
+  - prefab: {fileID: 8414132333229436384, guid: 1a2cb31013489da419db5b9b52b9277a, type: 3}
     kimlik: 
-    konum: {x: -0.85, y: 0.725, z: -0.45}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
-    kimlik: 
-    konum: {x: -0.45, y: 0.725, z: -0.2}
-    aci: 0
+    konum: {x: 1.95, y: 0, z: 0.75}
+    aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
     kimlik: kup1
-    konum: {x: 0.2, y: 0.09, z: -0.9}
+    konum: {x: 1.1, y: 0.09, z: -0.9}
     aci: 35
     renk: {r: 0.3, g: 0.62, b: 0.56, a: 1}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  cocukYeri: {x: 0.8, y: 0, z: -1.5}
-  cocukAci: 346
+  cocukYeri: {x: 1.25, y: 0, z: -1.6}
+  cocukAci: 350
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
-    kullan: 0
-    duvarA: {r: 0, g: 0, b: 0, a: 0}
-    duvarB: {r: 0, g: 0, b: 0, a: 0}
-    zemin: {r: 0, g: 0, b: 0, a: 0}
-    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kullan: 1
+    duvarA: {r: 0.84, g: 0.66, b: 0.64, a: 1}
+    duvarB: {r: 0.9, g: 0.8, b: 0.74, a: 1}
+    zemin: {r: 0.74, g: 0.7, b: 0.66, a: 1}
+    supurgelik: {r: 0.6525, g: 0.547, b: 0.47599998, a: 1}
     kapi: {r: 0, g: 0, b: 0, a: 0}
-    hali: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.3, g: 0.36, b: 0.55, a: 1}
     fayans: {r: 0, g: 0, b: 0, a: 0}
   odaDurumu: 
-  ilkDurum: iksir
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: deterjan
   durumlar:
-  - kimlik: iksir
+  - kimlik: deterjan
     niyetSimge: {fileID: 21300000, guid: 77c1516ff1b43f34fb345365cbccd7a0, type: 3}
-    niyetRenk: {r: 0.42, g: 0.56, b: 0.66, a: 1}
-    hedef: temizlikDolabi
-    yaklasma: 0.55
+    niyetRenk: {r: 0.48, g: 0.62, b: 0.3, a: 1}
+    hedef: deterjan
+    yaklasma: 0.45
     kosar: 0
-    hizCarpani: 0.85
+    hizCarpani: 0.9
     varinca: 2
     agirCekim: 20
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 21300000, guid: f3c7a251cee34e18a2c8f4decdece854, type: 3}
     sure: 0
-    sureDolunca: iksir
+    sureDolunca: elmaSuyu
     gecisler:
-    - olay: 2
-      esya: temizlikDolabi
-      yer: kapali
+    - olay: 0
+      esya: meyveSuyu
+      yer: cocuk
       sonuc: 0
-      sonraki: deterjan
+      sonraki: iksir
       kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+    - olay: 0
+      esya: deterjan
+      yer: buzdolabi1
+      sonuc: 0
+      sonraki: iksir
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: sv12.bitis.yuksek
+        turkce: "Deterjan yukar\u0131da, dolap kilitli: iksir d\xFCkk\xE2n\u0131
+          kapand\u0131!"
+      bedel: 0
+    - olay: 0
+      esya: deterjan
+      yer: buzdolabi2
+      sonuc: 0
+      sonraki: iksir
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: sv12.bitis.yuksek
+        turkce: "Deterjan yukar\u0131da, dolap kilitli: iksir d\xFCkk\xE2n\u0131
+          kapand\u0131!"
+      bedel: 0
+    - olay: 0
+      esya: deterjan
+      yer: yuksek
+      sonuc: 0
+      sonraki: iksir
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: sv12.bitis.yuksek
+        turkce: "Deterjan yukar\u0131da, dolap kilitli: iksir d\xFCkk\xE2n\u0131
+          kapand\u0131!"
+      bedel: 0
+    - olay: 0
+      esya: deterjan
+      yer: temizlikKapali
+      sonuc: 0
+      sonraki: iksir
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: sv12.bitis.yuksek
+        turkce: "Deterjan yukar\u0131da, dolap kilitli: iksir d\xFCkk\xE2n\u0131
+          kapand\u0131!"
+      bedel: 0
+    - olay: 0
+      esya: deterjan
+      yer: tezgah
+      sonuc: 2
+      sonraki: 
+      kaza: deterjanAlcak
       gizli: 0
       hemen: 0
       karartir: 0
@@ -180,10 +241,10 @@ MonoBehaviour:
       bedel: 0
     - olay: 0
       esya: deterjan
-      yer: temizlikKapali
-      sonuc: 1
+      yer: dolap
+      sonuc: 2
       sonraki: 
-      kaza: 
+      kaza: deterjanAlcak
       gizli: 0
       hemen: 0
       karartir: 0
@@ -194,26 +255,41 @@ MonoBehaviour:
         turkce: 
       bedel: 0
     - olay: 0
-      esya: tencere
-      yer: cocuk
-      sonuc: 1
+      esya: deterjan
+      yer: alcak
+      sonuc: 2
       sonraki: 
-      kaza: 
-      gizli: 1
+      kaza: deterjanAlcak
+      gizli: 0
       hemen: 0
       karartir: 0
-      alir: 1
+      alir: 0
       erken: 0
       bitis:
-        anahtar: sv12.bitis.tencere
-        turkce: "Bo\u015F tencere iksir kazan\u0131 oldu: temizlik dolab\u0131 g\xFCvende!"
+        anahtar: 
+        turkce: 
       bedel: 0
     - olay: 0
-      esya: tencere
+      esya: deterjan
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: deterjanAlcak
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+    - olay: 0
+      esya: deterjan
       yer: ocakUstu
       sonuc: 2
       sonraki: 
-      kaza: tencere
+      kaza: deterjanAlcak
       gizli: 0
       hemen: 0
       karartir: 0
@@ -331,25 +407,20 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: deterjan
-      yer: temizlikIci
+    - esya: meyveSuyu
+      yer: cocuk
       yazi:
-        anahtar: sv12.ipucu.deterjanIceri
-        turkce: "Tezg\xE2htaki ye\u015Fil \u015Fi\u015Feyi de temizlik dolab\u0131na
-          koy."
-    - esya: temizlikDolabi
-      yer: 
-      yazi:
-        anahtar: sv12.ipucu.kapat
-        turkce: "\u015Eimdi dolab\u0131n kapa\u011F\u0131n\u0131 kapat: \xE7ocuk
-          kilidi t\u0131k!"
+        anahtar: sv12.ipucu.elmaSuyu
+        turkce: "Ye\u015Fil \u015Fi\u015Fe deterjan! Buzdolab\u0131n\u0131n \xFCst\xFCndeki
+          ger\xE7ek elma suyunu ona ver."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: 
       turkce: 
-    istek: []
+    istek:
+    - icecek
     varincaAl: 
     bedel: 0
     bitis:
@@ -362,24 +433,26 @@ MonoBehaviour:
     saklanma: []
     bulunca: 
     buluncaYuksek: 
-  - kimlik: deterjan
+  - kimlik: iksir
     niyetSimge: {fileID: 21300000, guid: 77c1516ff1b43f34fb345365cbccd7a0, type: 3}
-    niyetRenk: {r: 0.48, g: 0.62, b: 0.3, a: 1}
-    hedef: deterjan
-    yaklasma: 0.45
+    niyetRenk: {r: 0.42, g: 0.56, b: 0.66, a: 1}
+    hedef: temizlikDolabi
+    yaklasma: 0.55
     kosar: 0
-    hizCarpani: 1
+    hizCarpani: 0.9
     varinca: 2
     agirCekim: 20
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
-    sureDolunca: elmaSuyu
+    sureDolunca: iksir
     gecisler:
-    - olay: 0
-      esya: deterjan
-      yer: buzdolabi1
+    - olay: 2
+      esya: temizlikDolabi
+      yer: kapali
       sonuc: 1
       sonraki: 
       kaza: 
@@ -389,73 +462,8 @@ MonoBehaviour:
       alir: 0
       erken: 0
       bitis:
-        anahtar: sv12.bitis.yuksek
-        turkce: "Deterjan yukar\u0131da, dolap kapal\u0131: iksir d\xFCkk\xE2n\u0131
-          kapand\u0131!"
-      bedel: 0
-    - olay: 0
-      esya: deterjan
-      yer: buzdolabi2
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: sv12.bitis.yuksek
-        turkce: "Deterjan yukar\u0131da, dolap kapal\u0131: iksir d\xFCkk\xE2n\u0131
-          kapand\u0131!"
-      bedel: 0
-    - olay: 0
-      esya: deterjan
-      yer: rafA1
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: sv12.bitis.yuksek
-        turkce: "Deterjan yukar\u0131da, dolap kapal\u0131: iksir d\xFCkk\xE2n\u0131
-          kapand\u0131!"
-      bedel: 0
-    - olay: 0
-      esya: deterjan
-      yer: rafA2
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: sv12.bitis.yuksek
-        turkce: "Deterjan yukar\u0131da, dolap kapal\u0131: iksir d\xFCkk\xE2n\u0131
-          kapand\u0131!"
-      bedel: 0
-    - olay: 0
-      esya: deterjan
-      yer: yuksek
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: sv12.bitis.yuksek
-        turkce: "Deterjan yukar\u0131da, dolap kapal\u0131: iksir d\xFCkk\xE2n\u0131
-          kapand\u0131!"
+        anahtar: 
+        turkce: 
       bedel: 0
     - olay: 0
       esya: deterjan
@@ -471,6 +479,21 @@ MonoBehaviour:
       bitis:
         anahtar: 
         turkce: 
+      bedel: 0
+    - olay: 0
+      esya: tencere
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: sv12.bitis.tencere
+        turkce: "Bo\u015F tencere iksir kazan\u0131 oldu: temizlik dolab\u0131 g\xFCvende!"
       bedel: 0
     - olay: 0
       esya: deterjan
@@ -538,51 +561,6 @@ MonoBehaviour:
       sonuc: 2
       sonraki: 
       kaza: deterjanAlcak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 2
-      esya: temizlikDolabi
-      yer: acik
-      sonuc: 0
-      sonraki: iksir
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: tencere
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 1
-      erken: 0
-      bitis:
-        anahtar: sv12.bitis.tencere
-        turkce: "Bo\u015F tencere iksir kazan\u0131 oldu: temizlik dolab\u0131 g\xFCvende!"
-      bedel: 0
-    - olay: 0
-      esya: tencere
-      yer: ocakUstu
-      sonuc: 2
-      sonraki: 
-      kaza: tencere
       gizli: 0
       hemen: 0
       karartir: 0
@@ -697,17 +675,24 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
-    ipucuEsya: deterjan
-    ipucuYer: buzdolabi1
-    ipucuAdimlari: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: temizlikDolabi
+      yer: 
+      yazi:
+        anahtar: sv12.ipucu.kapat
+        turkce: "\u015Eimdi dolab\u0131n kapa\u011F\u0131n\u0131 kapat: \xE7ocuk
+          kilidi t\u0131k!"
     ipucuYazisi:
-      anahtar: sv12.ipucu.buzdolabi
-      turkce: "Ye\u015Fil \u015Fi\u015Fe elma suyu de\u011Fil: buzdolab\u0131n\u0131n
-        \xFCst\xFCne kald\u0131r."
+      anahtar: 
+      turkce: 
     planYazisi:
-      anahtar: sv12.plan.deterjan
-      turkce: "Dolap kapand\u0131: \u015Fimdi tezg\xE2htaki \"elma suyuna\" gidiyor!"
-    istek: []
+      anahtar: sv12.plan.iksir
+      turkce: "Temizlik dolab\u0131 h\xE2l\xE2 a\xE7\u0131k: i\xE7indekilerle iksir
+        yapacak!"
+    istek:
+    - icecek
     varincaAl: 
     bedel: 0
     bitis:
@@ -784,20 +769,6 @@ MonoBehaviour:
         melek!"
     kirilan: tozDeterjan
     nereye: 
-    yaklasma: 0.45
-    efekt: 0
-    tasi: 
-    alip: 
-    once: 
-    basina: 0
-    tetik: 
-  - kimlik: tencere
-    yazi:
-      anahtar: sv12.kaza.tencere
-      turkce: "Tencere ocakta: \"\u0130ksir kaynat\u0131yorum!\" D\xFC\u011Fmeye
-        uzand\u0131, anne ko\u015Farak geldi!"
-    kirilan: 
-    nereye: ocakUstu
     yaklasma: 0.45
     efekt: 0
     tasi: 

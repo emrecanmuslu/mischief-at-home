@@ -46,6 +46,10 @@ namespace Yaramaz
         public RenkTemasi tema = new();
         [Tooltip("Odanın kendi başlangıç durumu (IBaslangicDurumu olan oda bileşenlerine verilir; ör. bahçe \"temiz\": çocuk çamursuz başlar)")]
         public string odaDurumu;
+        [Tooltip("Anne geliyor sayacı (sistem 8, 2026-12-14): >0 ise bölüm başında bu kadar saniyelik sayaç başlar; bitince kapıda anne sesi, kaza yoksa başarı")]
+        public float anneSure;
+        [Tooltip("Annenin geldiği kapının yeri (ayak sesi ve kapı sesi buradan çalar)")]
+        public Vector3 anneYeri;
 
         [Header("Akış")]
         public string ilkDurum;
@@ -149,6 +153,10 @@ namespace Yaramaz
         [Tooltip("Hareket eden hayvan (kimlik) ve gideceği yer (kimlik)")]
         public string hayvan;
         public string hayvanHedef;
+        [Tooltip("Hayvan hedefe kaçmaz, oyuncak gibi kovalar (kabarmadan; ör. kurmalı arabanın durağı)")]
+        public bool hayvanKovalar;
+        [Tooltip("Yanıltıcı balon (sistem 14): çocuğun sandığı şeyin simgesi; ağır çekim başlayınca balon titreyip asıl simgeye (niyetSimge) döner")]
+        public Sprite sanilan;
         [Header("Zamanlı")]
         [Tooltip("0: normal hızla gider ve bekler. >0: hedefe bu sürede varır, varınca 'sureDolunca' kazası olur")]
         public float sure;

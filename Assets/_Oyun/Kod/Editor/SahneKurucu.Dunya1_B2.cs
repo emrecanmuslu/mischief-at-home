@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -424,99 +424,6 @@ namespace Yaramaz.Editor
             };
         }
 
-        // ================================================================ Sv12: Mutfak — Deterjan Dolabı
-        /// Güdü: temizlik dolabı açık unutulmuş; çocuk içindekilerle "iksir" yapacak. Kural (F2 tersi + kilit): tehlikeli şey açıkta;
-        /// kapat ve çocuk kilidine güven. 1) Dolabın kapağını kapat (çocuk kilitli) → çocuk tezgâhtaki yeşil bulaşık deterjanına yönelir
-        /// ("elma suyu"!). 2) Deterjanı yükseğe (buzdolabı, raf) kaldır ya da kilitli dolaba koyup kapat → başarı. En temiz yol: daha
-        /// baştan deterjanı açık dolaba koy, sonra kapat (iki iş tek hamlede). Kapağı yeniden açmak çocuğu dolaba geri çağırır.
-        /// Yanlış: deterjanı/toz deterjanı alçağa, çocuğa; tencereyi ocağa. Gizli: masadaki tencereyi çocuğa ver → "iksir kazanı".
-        static void Sv12(BolumVerisi b)
-        {
-            var deterjanS = B2Simge("b2Deterjan");
-            Color iksirRenk = new(0.42f, 0.56f, 0.66f), deterjanRenk = new(0.48f, 0.62f, 0.30f);
-            b.tur = BolumTuru.Zincirleme;
-            b.gorev = new Metin("sv12.gorev", "Temizlik dolabı açık kalmış: çocuk iksir yapacak!");
-            b.gorevSimge = deterjanS;
-            b.bitisYazisi = new Metin("sv12.bitis", "Dolap kilitli, iksir dükkânı kapandı!");
-            b.oda = Prefab("Oda/Mutfak");
-            b.kameraYeri = MtfKamera; b.kameraAdi = new Metin("kam.mutfak", "MUTFAK · KAM 3"); b.odaSiniri = MtfSinir;
-            b.cocukElinde = null; b.gece = false;
-            var y = MtfOrtakYerlesim("MtfTezgahCekmeceli");
-            // kapaklı dolabın yerine temizlik dolabı (aynı ölçü, başta açık)
-            y.RemoveAll(e => e.prefab != null && e.prefab.name == "KapakliDolap");
-            y.AddRange(new Yerlesim[]
-            {
-                new() { prefab = Prefab("Mobilya/B2_TemizlikDolabi"), konum = new Vector3(-0.1f, 0, 2.03f) },
-                new() { prefab = Prefab("Esya/B2_TozDeterjan"), konum = new Vector3(-0.22f, 0.06f, 2.02f), aci = 10 },  // dolabın tabanında
-                new() { prefab = Prefab("Esya/B2_Deterjan"), konum = new Vector3(0.85f, 0.9f, 1.98f), aci = 15 },       // arka tezgâhta, lavabonun solunda
-                new() { prefab = Prefab("Esya/MtfTencere"), konum = new Vector3(-0.85f, 0.725f, -0.45f) },               // masada (gizli)
-                new() { prefab = Prefab("Esya/MtfElma"), konum = new Vector3(-0.45f, 0.725f, -0.2f) },
-                new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.2f, 0.09f, -0.9f), aci = 35, renk = new Color(0.30f, 0.62f, 0.56f, 1f) },
-            });
-            b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.8f, 0, -1.5f); b.cocukAci = 346f;
-            b.ilkDurum = "iksir";
-
-            void Ortak(List<Gecis> l, bool hemen)
-            {
-                // gizli: tencereyi çocuğa ver (su + kaşık = zararsız iksir kazanı)
-                l.Add(MtfG("tencere", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv12.bitis.tencere", "Boş tencere iksir kazanı oldu: temizlik dolabı güvende!"));
-                l.Add(MtfG("tencere", "ocakUstu", Sonuc.Kaza, kaza: "tencere"));
-                l.Add(MtfG("deterjan", "cocuk", Sonuc.Kaza, kaza: "deterjanCocuk", hemen: true));
-                MtfHepsi(l, "tozDeterjan", new[] { "yer", "alcak", "tezgah", "dolap", "ocakUstu" }, Sonuc.Kaza, kaza: "toz", hemen: hemen);
-                l.Add(MtfG("tozDeterjan", "cocuk", Sonuc.Kaza, kaza: "toz", hemen: true));
-            }
-
-            // 1) açık dolap
-            var g1 = new List<Gecis>
-            {
-                B2D("temizlikDolabi", "kapali", Sonuc.SonrakiDurum, sonraki: "deterjan"),
-                MtfG("deterjan", "temizlikKapali", Sonuc.Basari),
-            };
-            Ortak(g1, false);
-
-            // 2) yeşil şişe ("elma suyu")
-            var g2 = new List<Gecis>();
-            foreach (var yer in new[] { "buzdolabi1", "buzdolabi2", "rafA1", "rafA2", "yuksek", "temizlikKapali" })
-                g2.Add(yer == "temizlikKapali" ? MtfG("deterjan", yer, Sonuc.Basari) : MtfG("deterjan", yer, Sonuc.Basari).BitisIle("sv12.bitis.yuksek", "Deterjan yukarıda, dolap kapalı: iksir dükkânı kapandı!"));
-            MtfHepsi(g2, "deterjan", MtfAlcakYerler, Sonuc.Kaza, kaza: "deterjanAlcak");
-            // kapağı yeniden açmak: çocuk dolaba geri döner (kaza değil)
-            g2.Add(B2D("temizlikDolabi", "acik", Sonuc.SonrakiDurum, sonraki: "iksir"));
-            Ortak(g2, true);
-
-            b.durumlar = new[]
-            {
-                new Durum
-                {
-                    kimlik = "iksir", niyetSimge = deterjanS, niyetRenk = iksirRenk, hedef = "temizlikDolabi", yaklasma = 0.55f, hizCarpani = 0.85f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "iksir",
-                    gecisler = g1.ToArray(),
-                    ipucuAdimlari = new[]
-                    {
-                        new IpucuAdim("deterjan", "temizlikIci", new Metin("sv12.ipucu.deterjanIceri", "Tezgâhtaki yeşil şişeyi de temizlik dolabına koy.")),
-                        new IpucuAdim("temizlikDolabi", null, new Metin("sv12.ipucu.kapat", "Şimdi dolabın kapağını kapat: çocuk kilidi tık!")),
-                    },
-                },
-                new Durum
-                {
-                    planYazisi = new Metin("sv12.plan.deterjan", "Dolap kapandı: şimdi tezgâhtaki \"elma suyuna\" gidiyor!"),
-                    kimlik = "deterjan", niyetSimge = deterjanS, niyetRenk = deterjanRenk, hedef = "deterjan", yaklasma = 0.45f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "elmaSuyu",
-                    gecisler = g2.ToArray(),
-                    ipucuEsya = "deterjan", ipucuYer = "buzdolabi1", ipucuYazisi = new Metin("sv12.ipucu.buzdolabi", "Yeşil şişe elma suyu değil: buzdolabının üstüne kaldır."),
-                },
-            };
-            b.kazalar = new[]
-            {
-                new Kaza { kimlik = "iksir", yazi = new Metin("sv12.kaza.iksir", "Dolaptaki şişeleri karıştırdı: \"İksir hazır!\" Mutfak köpük bulutuna döndü!"), nereye = "temizlikDolabi", yaklasma = 0.55f },
-                new Kaza { kimlik = "elmaSuyu", yazi = new Metin("sv12.kaza.elmaSuyu", "Elma suyu sandı, kapağını açtı: fokur fokur köpük, mutfak baloncuk dolu!"), kirilan = "deterjan", yaklasma = 0.45f },
-                new Kaza { kimlik = "deterjanAlcak", yazi = new Metin("sv12.kaza.deterjanAlcak", "Yeşil şişe tam boyunda: kaptı, sıktı, masaya köpükten dağ kurdu!"), kirilan = "deterjan", yaklasma = 0.45f },
-                new Kaza { kimlik = "deterjanCocuk", yazi = new Metin("sv12.kaza.deterjanCocuk", "Şişeyi eline verdin: fışş! Çocuk yürüyen baloncuk makinesi oldu!"), kirilan = "deterjan", yaklasma = 0.4f },
-                new Kaza { kimlik = "toz", yazi = new Metin("sv12.kaza.toz", "Toz deterjanı serpti: mutfakta kar yağdı, yerde kardan melek!"), kirilan = "tozDeterjan", yaklasma = 0.45f },
-                new Kaza { kimlik = "tencere", yazi = new Metin("sv12.kaza.tencere", "Tencere ocakta: \"İksir kaynatıyorum!\" Düğmeye uzandı, anne koşarak geldi!"), nereye = "ocakUstu", yaklasma = 0.45f },
-            };
-        }
-
         // ================================================================ Sv13: Banyo — Ördek Sifonu
         /// Güdü: çocuk lastik ördeğini elinde tutuyor; ördeği sifonla "denize" gönderecek. Kural (F10, kaynağı kes): eşyayı alamazsın
         /// (çocuğun elinde), suyu kes. 1) Klozetin yanındaki ara vanayı kapat → sifon boşa basar; çocuk vazgeçmez, lavaboya yönelir
@@ -744,10 +651,14 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("sv15.bitis", "Rulolar yerinde, şenlik başka yerde!");
             b.oda = Prefab("Oda/Banyo");
             b.kameraYeri = new Vector3(-1.3f, 2.4f, -1.3f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
-            b.cocukElinde = null; b.gece = false;
+            b.cocukElinde = null; b.gece = false; b.odaDurumu = null;
+            // Seviye 23 (Banyo A · T6, 2026-12-14): çamaşır sepeti ön ortaya alındı (ördek içinde); havlu gizlisi kalktı
+            b.tema = T6;
             var y = B2BanyoTemel();
+            y.RemoveAll(e => e.prefab != null && e.prefab.name == "CamasirSepeti");
             y.AddRange(new Yerlesim[]
             {
+                new() { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(0.25f, 0, -1.1f) },
                 // hedef: rezervuardaki rulo; lavabo dolabında iki yedek
                 new() { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(-1.12f, 0.832f, 1.375f) },
                 new() { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo2", konum = new Vector3(-0.5f, 0.062f, 1.22f) },
@@ -756,9 +667,7 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Esya/B2_Radyo"), konum = new Vector3(-0.115f, 0.82f, 1.36f) },
                 new() { prefab = Prefab("Oyuncak/BaloncukSisesi"), konum = new Vector3(1.35f, 1.565f, 0.88f) },
                 new() { prefab = Prefab("Oyuncak/BaloncukCubugu"), konum = new Vector3(0.3f, 0.001f, 0.15f), aci = 30 },
-                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(-1.15f, 0.47f, 0.5f), aci = 120 },
-                // gizli: klozet kapağında katlı havlu
-                new() { prefab = Prefab("Esya/BahceHavlu"), konum = new Vector3(-1.12f, 0.405f, 1.09f), aci = 5 },
+                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(0.25f, 0.47f, -1.1f), aci = 120 },
             });
             b.yerlesimler = y.ToArray();
             b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 317f; // gözü rezervuardaki ruloda
@@ -771,7 +680,6 @@ namespace Yaramaz.Editor
                 l.Add(B2D("baloncuk", "ufuruldu", Sonuc.SonrakiDurum, sonraki: "kovala"));
                 l.Add(MtfG("baloncuk", "cocuk", Sonuc.Basari, alir: true));
                 l.Add(MtfG("ordek", "kuvet", Sonuc.SonrakiDurum, sonraki: "ordek"));
-                l.Add(MtfG("havlu", "cocuk", Sonuc.Basari, gizli: true, alir: true));
                 l.Add(BnyKoy("sise", "cocuk", "sise", hemen: true));
                 l.Add(BnyKoy("ordek", "cocuk", "ordekKlozet", hemen: true));
                 l.Add(BnyKoy("rulo2", "cocuk", "alcak", hemen: true));

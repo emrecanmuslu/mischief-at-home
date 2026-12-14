@@ -27,6 +27,19 @@ namespace Yaramaz
 
         public static Etkilesimli Bul(string k) => !string.IsNullOrEmpty(k) && kayit.TryGetValue(k, out var e) ? e : null;
 
+        static readonly List<Etkilesimli> onarTampon = new();
+
+        /// Yerleşim bitince kaydı boş kalan kimlikleri onarır (Seviye 23 hatası, 2026-12-14): aynı prefabdan ikinci kopya önce
+        /// prefabın kimliğiyle kaydolup birincinin kaydını ezer, sonra yeni kimliğe çevrilince o kaydı siler ("rulo" bulunamıyordu).
+        /// Bölüm kurulurken bir kez çağrılır.
+        public static void KayitOnar(Transform kok)
+        {
+            kok.GetComponentsInChildren(onarTampon);
+            foreach (var e in onarTampon)
+                if (e.isActiveAndEnabled && !string.IsNullOrEmpty(e.kimlik) && !kayit.ContainsKey(e.kimlik)) kayit[e.kimlik] = e;
+            onarTampon.Clear();
+        }
+
         /// İpucu parlaması.
         public virtual void Vurgu(bool acik) { }
 

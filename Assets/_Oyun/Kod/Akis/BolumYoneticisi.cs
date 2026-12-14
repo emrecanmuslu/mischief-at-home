@@ -151,6 +151,7 @@ namespace Yaramaz
                 if (g.TryGetComponent<SurukleEsya>(out var se)) se.kilitli = y.kilitli;
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
             }
+            Etkilesimli.KayitOnar(bolumKok);
             if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); OdaBirlestir(odaG); }
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
@@ -298,6 +299,46 @@ namespace Yaramaz
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
             DurumaGir(Veri.ilkDurum, giris: true);
+            // anne geliyor sayacı (sistem 8)
+            anneAktif = Veri.anneSure > 0f; anneKalan = Veri.anneSure; anneSon = -1;
+        }
+
+        // ---------------- anne geliyor (sistem 8, Seviye 20, 2026-12-14) ----------------
+        // Bölüm başında sayaç başlar (oyun zamanıyla: duraklatınca durur). Ekranda kamera rozetinin altında geri sayım, son 5 sn tık.
+        // Süre bitince kapıda ayak sesleri ve kapı sesi; o ana dek kaza olmadıysa başarı (çocuğun o anki durumunun bitiş yazısıyla).
+        // Oyalama hamleleri (sakla-ara, elma) çocuğun pastaya varışını geciktirir; arama boşa çıkınca çocuk somurtup anneyi bekler.
+        bool anneAktif; float anneKalan; int anneSon;
+
+        void AnneGuncelle()
+        {
+            if (!aktif) { anneAktif = false; if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(-1); return; }
+            anneKalan -= Time.deltaTime;
+            int n = Mathf.Max(0, Mathf.CeilToInt(anneKalan));
+            if (n != anneSon)
+            {
+                anneSon = n;
+                if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(n);
+                if (n > 0 && n <= 5) Ses.Cal(Ses.Tur.GeriSayim, 0.6f, 0.85f);
+            }
+            if (anneKalan <= 0f) AnneGeldi();
+        }
+
+        void AnneGeldi()
+        {
+            anneAktif = false;
+            var d = durum;
+            AgirBitir(hemen: true);
+            aktif = false; durum = null; Kilitle(); IpucuKapat();
+            var kapi = Veri.anneYeri;
+            // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden)
+            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.Adim, kapi + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+            Tween.Delay(this, 1.2f, t => Ses.Cal3B(Ses.Tur.Kapak, kapi + Vector3.up, 1f, 0.75f, 18f));
+            cocuk.Dur(); cocuk.BalonGizle();
+            cocuk.BakDon(kapi);
+            if (evKamerasi != null) evKamerasi.SonucOdak(true);
+            if (d != null && d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) BasariYazisi = d.bitis;
+            Tween.Delay(this, 1.4f, t => t.cocuk.Saskin());
+            Tween.Delay(this, 2.2f, t => { t.cocuk.Sevin(); if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1); t.Basarildi?.Invoke(t.Yildiz()); });
         }
 
         // bölüm başında eşyalar parlamaz (kullanıcı 2026-12-13): oyuncu neyin oynadığını kendi keşfeder; ipucu düğmesi yardım eder
@@ -306,6 +347,7 @@ namespace Yaramaz
         {
             AgirBitir(hemen: true);
             aktif = false; durum = null;
+            anneAktif = false; if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(-1);
             Olaylar.Oldu -= OlayGeldi;
             Kilitle();
             IpucuKapat();
@@ -327,15 +369,17 @@ namespace Yaramaz
             // bu durumun bir geçişi zaten sağlanmışsa (ör. ikinci priz önceden kapatıldı) kısa bir duraksamayla uygulanır
             var hazir = HazirGecis(d);
             // plan kartı her adım değişiminde güncellenir ve açılır (2026-12-14): adım kendiliğinden geçse de (hazır geçiş) yazısı görünür
-            if (!giris && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce)) PlanDegisti?.Invoke(d.planYazisi.ToString(), d.niyetSimge);
+            // hazır geçiş başarıysa (ör. dolap önceden kapatıldı) artık geçersiz planın kartı açılmaz (2026-12-14, Seviye 19)
+            if (!giris && (hazir == null || hazir.sonuc != Sonuc.Basari) && d.planYazisi != null && !string.IsNullOrEmpty(d.planYazisi.turkce))
+                PlanDegisti?.Invoke(d.planYazisi.ToString(), d.sanilan != null ? d.sanilan : d.niyetSimge);
             if (hazir != null) { Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.Uygula(hazir); }); return; }
             // hayvan (kedi) bu durumla birlikte bir yere kaçar
             if (!string.IsNullOrEmpty(d.hayvan) && Etkilesimli.Bul(d.hayvan) is Hayvan hv)
             {
                 var hh = Etkilesimli.Bul(d.hayvanHedef);
-                if (hh != null) hv.Kac(hh.transform.position);
+                if (hh != null) { if (d.hayvanKovalar) hv.Kovala(hh.transform); else hv.Kac(hh.transform.position); }
             }
-            cocuk.Niyet(d.niyetSimge, d.niyetRenk);
+            cocuk.Niyet(d.sanilan != null ? d.sanilan : d.niyetSimge, d.niyetRenk);
             // sakla-ara (sistem 7): hedefe yürümez, arama yerlerini sırayla gezer
             if (d.arama != null && d.arama.Length > 0)
             {
@@ -428,6 +472,13 @@ namespace Yaramaz
                 Tween.Delay(this, 0.6f, t => { if (t.aktif && t.durum == d) t.KazaYap(k); });
                 return;
             }
+            if (d.varinca == Varis.Bekle && !string.IsNullOrEmpty(d.varisHareketi))
+            {
+                // bekleyen durumda da görünür eylem (Seviye 20: elmayı alıp kanepede sevinçle bekler)
+                var hb = Etkilesimli.Bul(d.hedef);
+                cocuk.Eylem(d.varisHareketi, hb != null ? hb.transform.position : cocuk.transform.position - cocuk.transform.forward);
+                return;
+            }
             if (d.varinca == Varis.Basari)
             {
                 Tepki(d.varincaTetik)?.CocukVardi();
@@ -462,6 +513,7 @@ namespace Yaramaz
 
         void Update()
         {
+            if (anneAktif) AnneGuncelle();
             if (!izle) return;
             if (!aktif || durum != izlenen) { AgirBitir(); return; }
             if (!agirAktif)
@@ -496,6 +548,8 @@ namespace Yaramaz
             agirAktif = true;
             // ağır çekim (kullanıcı kararı 2026-12-13): çocuk ~0,8 sn'de yavaşlar, kalan yolu 'agirCekim' saniyede alır; yetişirse kaza
             kalanSaniye = izlenen.agirCekim; sonSayi = -1;
+            // yanıltıcı balon (sistem 14): yaklaşınca sandığı şey asıl şeye döner
+            if (izlenen.sanilan != null) cocuk.SimgeDegis(izlenen.niyetSimge, izlenen.niyetRenk);
             float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, izlenen.agirCekim - 0.8f), 0.02f, 1f);
             cocuk.Yavasla(olcek, 0.8f);
             // kollar yalnız kırılacak bir şeye uzanırken öne açılır (priz, kedi: eller serbest)
@@ -970,6 +1024,13 @@ namespace Yaramaz
                 if (!t.aktif || t.durum != d) return;
                 var e = Etkilesimli.Bul(d.aranan) as SurukleEsya;
                 if (!t.Gizlide(d, e)) { t.AramaBuldu(d); return; }
+                // anne geliyorsa: bulamadı, somurtup kanepede bekler; başarıyı annenin gelişi verir
+                if (t.anneAktif)
+                {
+                    t.cocuk.BalonGizle(); t.cocuk.Hareket("Somurt", 0.2f);
+                    Ses.Cal3B(Ses.Tur.Ret, t.cocuk.transform.position + Vector3.up, 0.7f, 0.9f, 10f);
+                    return;
+                }
                 // bulamadı: somurtur, omuz silker; bölüm biter
                 t.aktif = false; t.durum = null; t.Kilitle(); t.IpucuKapat();
                 if (t.evKamerasi != null) t.evKamerasi.SonucOdak(true);

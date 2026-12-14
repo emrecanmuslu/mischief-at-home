@@ -130,6 +130,11 @@ namespace Yaramaz
                 case "bosKutu": return Dil.T("esya.bosKutu", "Boş ayakkabı kutusu");
                 case "kargo": return Dil.T("esya.kargo", "Kargo kutusu");
                 case "kediKabi": return Dil.T("esya.kediKabi", "Kedi mama kabı");
+                // Bölüm 3 (2026-12-14)
+                case "meyveSuyu": return Dil.T("esya.meyveSuyu", "Elma suyu");
+                case "bosSaksi": return Dil.T("esya.bosSaksi", "Boş saksı");
+                case "kapiKilidi": return Dil.T("esya.kapiKilidi", "Kapı kilidi");
+                case "anahtarAskisi": return Dil.T("esya.anahtarAskisi", "Anahtar askısı");
             }
             return Dil.T("esya.bilinmeyen", "Eşya");
         }

@@ -28,6 +28,7 @@ namespace Yaramaz.Editor
             BolmeKur(); PlastikBardakKur(); PapatyaDemetiKur(); MuzikKutusuKur(); KurmaliArabaKur(); BagetKur();
             S04KoridorKur(); // menteşeli dış kapı + sahanlık (Bölüm 2, 2026-12-14)
             Bolum2Prefablari();
+            Bolum3Prefablari(); // elma suyu kutusu, ters boş saksı (Bölüm 3, 2026-12-14)
         }
 
         // ------------------------------------------------------------------ temalar (§1.1)

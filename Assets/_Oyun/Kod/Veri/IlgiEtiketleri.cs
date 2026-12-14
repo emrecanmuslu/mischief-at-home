@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Yaramaz
 {
@@ -47,6 +47,11 @@ namespace Yaramaz
             ["kediKabi"] = new[] { "kedi" },
             ["yem"] = new[] { "balik" },
             ["yemlik"] = new[] { "balik" },
+            // Bölüm 3 (2026-12-14)
+            ["meyveSuyu"] = new[] { "icecek" },
+            ["elma"] = new[] { "yiyecek" },
+            ["kurabiye"] = new[] { "yiyecek" },
+            ["kek"] = new[] { "yiyecek" },
         };
 
         public static string[] Bul(string kimlik) => kimlik != null && tablo.TryGetValue(kimlik, out var e) ? e : null;

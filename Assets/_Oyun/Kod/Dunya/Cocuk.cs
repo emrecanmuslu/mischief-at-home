@@ -546,6 +546,17 @@ namespace Yaramaz
             BalonAc();
         }
 
+        /// Yanıltıcı balon (sistem 14, 2026-12-14): sandığı şey asıl şeye döner. Balon yeniden açılır, titrer, şaşkın bir ses.
+        public void SimgeDegis(Sprite simge, Color renk)
+        {
+            Niyet(simge, renk);
+            Tween.Delay(this, 0.4f, k =>
+            {
+                Tween.ShakeLocalRotation(k.balon, new Vector3(0f, 0f, 16f), 0.55f, 10);
+                Ses.Cal3B(Ses.Tur.Tepki, k.transform.position + Vector3.up, 0.6f, 1.25f, 9f);
+            });
+        }
+
         void BalonAc()
         {
             Tween.StopAll(balon);

@@ -23,12 +23,28 @@ MonoBehaviour:
     anahtar: sv27.bitis
     turkce: "Kedi indi, kule kurulmad\u0131: ikisi de \xE7imde yuvarlan\u0131yor!"
   oda: {fileID: 3949536430710028393, guid: 5b7828b6190375f459030ea770122c66, type: 3}
-  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraYeri: {x: -0.5, y: 2.5, z: -2.3}
   kameraAdi:
     anahtar: kam.bahce
     turkce: "BAH\xC7E \xB7 KAM 3"
-  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  odaSiniri: {x: -0.64, y: 2.5, z: -2.5, w: 2.5}
   yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -0.7, y: 1.35, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0.12, y: 2.7, z: 5}
+  - prefab: {fileID: 536945669126434313, guid: bbe21b4eac675fd47b82ec99314fa608, type: 3}
+    kimlik: 
+    konum: {x: 1, y: 0, z: 0.7}
+    aci: 10
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
     kimlik: 
     konum: {x: 1.5, y: 1.3560001, z: 2.37}
@@ -117,8 +133,8 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  cocukYeri: {x: -1.2, y: 0, z: -0.8}
-  cocukAci: 39
+  cocukYeri: {x: 0.35, y: 0, z: -0.75}
+  cocukAci: 10
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
@@ -131,12 +147,14 @@ MonoBehaviour:
     hali: {r: 0, g: 0, b: 0, a: 0}
     fayans: {r: 0, g: 0, b: 0, a: 0}
   odaDurumu: 
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
   ilkDurum: kule
   durumlar:
   - kimlik: kule
     niyetSimge: {fileID: 21300000, guid: 0651a9c2658a32641bd2d3482258a7b1, type: 3}
     niyetRenk: {r: 0.8, g: 0.46, b: 0.31, a: 1}
-    hedef: saksilar
+    hedef: bosSaksi
     yaklasma: 0.5
     kosar: 0
     hizCarpani: 0.8
@@ -145,6 +163,8 @@ MonoBehaviour:
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: saksiKule
     gecisler:
@@ -288,6 +308,8 @@ MonoBehaviour:
     agirCekimMesafe: 1.4
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
     gecisler: []
@@ -317,13 +339,14 @@ MonoBehaviour:
   - kimlik: saksiKule
     yazi:
       anahtar: sv27.kaza.saksiKule
-      turkce: "Saks\u0131lar\u0131 \xFCst \xFCste dizdi, t\u0131rmand\u0131... kule
-        salland\u0131, \xE7ocuk tarh\u0131n ortas\u0131na oturdu!"
+      turkce: "Saks\u0131y\u0131 pencerenin alt\u0131na ta\u015F\u0131d\u0131, \xFCst\xFCne
+        \xE7\u0131kt\u0131, kediye uzand\u0131... saks\u0131 devrildi, \xE7ocuk tarh\u0131n
+        ortas\u0131na oturdu!"
     kirilan: 
-    nereye: saksilar
-    yaklasma: 0.45
+    nereye: kedi
+    yaklasma: 0.55
     efekt: 0
-    tasi: 
+    tasi: bosSaksi
     alip: 
     once: 
     basina: 0

@@ -12,15 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
   m_Name: Sv23
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
-  tur: 0
+  tur: 1
   ozel: 0
   gorev:
     anahtar: sv23.gorev
-    turkce: 'Bonus! Misafir keki tehlikede: keki koru, biri yeter!'
+    turkce: "Anne birazdan gelecek: \xE7ocuk pastan\u0131n kremas\u0131na parmak
+      dald\u0131racak!"
   gorevSimge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
   bitisYazisi:
     anahtar: sv23.bitis
-    turkce: "Kek b\xFCt\xFCn, misafir mutlu, \xE7ocuk da tok!"
+    turkce: "Anne geldi: pasta b\xFCt\xFCn, krema yerli yerinde!"
   oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
   kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
   kameraAdi:
@@ -28,9 +29,25 @@ MonoBehaviour:
     turkce: "SALON \xB7 KAM 1"
   odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
   yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -1.475, y: 1.35, z: 0.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 2.05, y: 2.7, z: 0.12}
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: 1.525, y: 1.35, z: 0.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 1.95, y: 2.7, z: 0.12}
   - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
     kimlik: 
-    konum: {x: 0.2, y: 0, z: -0.3}
+    konum: {x: 0.9, y: 0, z: 1.55}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -38,103 +55,23 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 7777060656793544682, guid: 13426f64d3ca14b4f8d419cf01efeab4, type: 3}
     kimlik: 
-    konum: {x: 0.2, y: 0.72, z: -0.3}
+    konum: {x: 0.9, y: 0.72, z: 1.55}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 4201457245493030456, guid: cc361c6d1d527e445a1c6beec3e5d6ec, type: 3}
+  - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
     kimlik: 
-    konum: {x: 0.6, y: 0.725, z: -0.45}
-    aci: 20
+    konum: {x: 0.9, y: 0, z: 1}
+    aci: 180
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 5039746517402112880, guid: 409865301471fa344b9997940603701d, type: 3}
+  - prefab: {fileID: 2426724256754575470, guid: 54aea4d83ab36694692c42486bf31851, type: 3}
     kimlik: 
-    konum: {x: 2.35, y: 1.4, z: 0.5}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 238149110916536478, guid: 4d0db994f0db8394a9c0ca746ac555e5, type: 3}
-    kimlik: 
-    konum: {x: 2.27, y: 0, z: -1.3}
-    aci: 90
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 4985941378282902343, guid: 05fd86995f91c114aa2c3a224290c1c0, type: 3}
-    kimlik: 
-    konum: {x: 0.98, y: 0, z: 2.27}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 9088779494136545136, guid: 4267b7ced5d8f0b43b44f6dabb4bb6a5, type: 3}
-    kimlik: 
-    konum: {x: 1.08, y: 0.13, z: 2.24}
-    aci: 80
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
-    kimlik: 
-    konum: {x: 1.36, y: 0.45, z: 2.2}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
-    kimlik: 
-    konum: {x: -0.6, y: 0, z: 1.9}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 5841437858935550434, guid: ae2b476b86466074bbedbf155b4fa0b5, type: 3}
-    kimlik: kumanda
-    konum: {x: 0.02, y: 0.35, z: 1.86}
-    aci: 70
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 3329764251456359687, guid: dbc1f87f508b42048be29f91707fb48e, type: 3}
-    kimlik: yastik1
-    konum: {x: -1.2384392, y: 0.35725915, z: 1.900001}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 7765921653306413331, guid: 19918d3cb99969a45867ae19a27e16c7, type: 3}
-    kimlik: yastik2
-    konum: {x: 0.02155757, y: 0.37160084, z: 1.900001}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 3644936059982090831, guid: fd31dc0aa42725c4ba39e2ae39925a2b, type: 3}
-    kimlik: 
-    konum: {x: 1.85, y: 0, z: 1.55}
-    aci: 90
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 7952665726832004486, guid: 66537f7257153aa49ade9ff6da1f3e55, type: 3}
-    kimlik: yastik3
-    konum: {x: 1.8500011, y: 0.33660084, z: 1.3484423}
+    konum: {x: 1.5, y: 0, z: 1.55}
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -156,142 +93,105 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  cocukYeri: {x: -1.9, y: 0, z: 1}
-  cocukAci: 122
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -1.95, y: 0, z: -1}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3329764251456359687, guid: dbc1f87f508b42048be29f91707fb48e, type: 3}
+    kimlik: yastik1
+    konum: {x: -1.9499991, y: 0.35725915, z: -0.36156088}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7765921653306413331, guid: 19918d3cb99969a45867ae19a27e16c7, type: 3}
+    kimlik: yastik2
+    konum: {x: -1.949999, y: 0.37160084, z: -1.6215575}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2321359620126618581, guid: ffdf56488ffd1424cbb440b8184db420, type: 3}
+    kimlik: 
+    konum: {x: -0.45, y: 0, z: -1.55}
+    aci: -15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
+    kimlik: kup1
+    konum: {x: -0.5, y: 0.11, z: -1.55}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 238149110916536478, guid: 4d0db994f0db8394a9c0ca746ac555e5, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0, z: -1.65}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0.95, z: -1.45}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4201457245493030456, guid: cc361c6d1d527e445a1c6beec3e5d6ec, type: 3}
+    kimlik: 
+    konum: {x: 2.27, y: 0.955, z: -1.85}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -1, y: 0, z: -1.6}
+  cocukAci: 40
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
-    kullan: 0
-    duvarA: {r: 0, g: 0, b: 0, a: 0}
-    duvarB: {r: 0, g: 0, b: 0, a: 0}
-    zemin: {r: 0, g: 0, b: 0, a: 0}
-    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kullan: 1
+    duvarA: {r: 0.93, g: 0.87, b: 0.77, a: 1}
+    duvarB: {r: 0.88, g: 0.8, b: 0.68, a: 1}
+    zemin: {r: 0.8, g: 0.62, b: 0.4, a: 1}
+    supurgelik: {r: 0.6435, g: 0.547, b: 0.449, a: 1}
     kapi: {r: 0, g: 0, b: 0, a: 0}
-    hali: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.42, g: 0.56, b: 0.7, a: 1}
     fayans: {r: 0, g: 0, b: 0, a: 0}
   odaDurumu: 
-  ilkDurum: kek
+  anneSure: 25
+  anneYeri: {x: 2.4, y: 0, z: -0.36}
+  ilkDurum: pasta
   durumlar:
-  - kimlik: kek
+  - kimlik: pasta
     niyetSimge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
     niyetRenk: {r: 0.74, g: 0.22, b: 0.22, a: 1}
     hedef: kek
     yaklasma: 0.45
-    kosar: 1
-    hizCarpani: 1
+    kosar: 0
+    hizCarpani: 0.85
     varinca: 2
-    agirCekim: 20
+    agirCekim: 14
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
-    sureDolunca: kekYedi
+    sureDolunca: krema
     gecisler:
-    - olay: 0
-      esya: kek
-      yer: raf
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: yuksek
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: dolapKapali
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: yer
-      sonuc: 2
-      sonraki: 
-      kaza: kekAlcak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: kanepe
-      sonuc: 2
-      sonraki: 
-      kaza: kekAlcak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: alcak
-      sonuc: 2
-      sonraki: 
-      kaza: kekAlcak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: kek
-      yer: dolap
-      sonuc: 2
-      sonraki: 
-      kaza: kekAlcak
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
     - olay: 0
       esya: kek
       yer: cocuk
@@ -302,21 +202,6 @@ MonoBehaviour:
       hemen: 1
       karartir: 0
       alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: elma
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 1
       erken: 0
       bitis:
         anahtar: 
@@ -337,36 +222,53 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
-    - olay: 2
-      esya: kumanda
-      yer: calisti
+    - olay: 0
+      esya: elma
+      yer: cocuk
       sonuc: 0
-      sonraki: tv
+      sonraki: elma
       kaza: 
-      gizli: 1
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+    - olay: 0
+      esya: kek
+      yer: 
+      sonuc: 0
+      sonraki: ara
+      kaza: 
+      gizli: 0
       hemen: 0
       karartir: 0
       alir: 0
       erken: 0
       bitis:
-        anahtar: sv23.bitis.tv
-        turkce: "\xC7izgi film ba\u015Flad\u0131: kek b\xFCt\xFCn, misafir mutlu!"
+        anahtar: 
+        turkce: 
       bedel: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: kek
-      yer: raf
+      yer: dolapIci
       yazi:
-        anahtar: sv23.ipucu.kek
-        turkce: "Keki duvardaki rafa kald\u0131r. Ba\u015Fka yollar da var!"
+        anahtar: sv23.ipucu.sakla
+        turkce: "Zaman kazan: pastay\u0131 kapakl\u0131 dolaba sakla ve kapa\u011F\u0131n\u0131
+          kapat. Elma da i\u015Fe yarar!"
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: 
       turkce: 
-    istek: []
+    istek:
+    - yiyecek
     varincaAl: 
     bedel: 0
     bitis:
@@ -379,21 +281,131 @@ MonoBehaviour:
     saklanma: []
     bulunca: 
     buluncaYuksek: 
-  - kimlik: tv
-    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
-    niyetRenk: {r: 0.9, g: 0.48, b: 0.55, a: 1}
-    hedef: tv
-    yaklasma: 1
-    kosar: 1
+  - kimlik: ara
+    niyetSimge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
+    niyetRenk: {r: 0.48, g: 0.58, b: 0.72, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
     hizCarpani: 1
-    varinca: 1
+    varinca: 0
     agirCekim: 0
     agirCekimMesafe: 1.4
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
-    gecisler: []
+    gecisler:
+    - olay: 0
+      esya: kek
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: kekVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+    - olay: 0
+      esya: kurabiye
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: kurabiye
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: kek
+      yer: dolapIci
+      yazi:
+        anahtar: sv23.ipucu.dolap
+        turkce: "Bakmad\u0131\u011F\u0131 yere sakla: kapakl\u0131 dolab\u0131n i\xE7i
+          (kapa\u011F\u0131 kapat)."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: sv23.plan.ara
+      turkce: 'Pasta kayboldu: her yeri arayacak!'
+    istek:
+    - yiyecek
+    varincaAl: 
+    bedel: 0
+    bitis:
+      anahtar: sv23.bitis.saklandi
+      turkce: "Arad\u0131, tarad\u0131, bulamad\u0131: anne geldi, pasta sapasa\u011Flam!"
+    varincaTetik: 
+    varisHareketi: 
+    arama:
+    - yer: kanepe
+      simge: {fileID: 21300000, guid: ae6af5560dcd17d429d5ead11678a307, type: 3}
+      hareket: Ara
+      yaricap: 0.9
+      yaklasma: 0.7
+    - yer: oyuncakSepeti
+      simge: {fileID: 21300000, guid: 16de96e1f2ea403409a97b2e1c8c5c8a, type: 3}
+      hareket: Ara
+      yaricap: 0.5
+      yaklasma: 0.55
+    - yer: masa
+      simge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+      hareket: Ara
+      yaricap: 0.75
+      yaklasma: 0.6
+    aranan: kek
+    saklanma:
+    - dolapKapali
+    - sepet
+    bulunca: buldu
+    buluncaYuksek: 
+  - kimlik: elma
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.8, g: 0.32, b: 0.26, a: 1}
+    hedef: kanepe
+    yaklasma: 0.6
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 1.4
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 0
+      esya: kek
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: kekVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari: []
@@ -401,26 +413,28 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: sv23.plan.tv
-      turkce: "\xC7izgi film ba\u015Flad\u0131: kek unutuldu!"
+      anahtar: sv23.plan.elma
+      turkce: "Elmay\u0131 kapt\u0131: kanepede k\u0131t\u0131r k\u0131t\u0131r yiyecek!"
     istek: []
     varincaAl: 
     bedel: 0
     bitis:
-      anahtar: 
-      turkce: 
+      anahtar: sv23.bitis.elma
+      turkce: "Elmas\u0131n\u0131 k\u0131t\u0131r k\u0131t\u0131r yedi, anne geldi:
+        pasta b\xFCt\xFCn!"
     varincaTetik: 
-    varisHareketi: 
+    varisHareketi: Sevinc
     arama: []
     aranan: 
     saklanma: []
     bulunca: 
     buluncaYuksek: 
   kazalar:
-  - kimlik: kekYedi
+  - kimlik: krema
     yazi:
-      anahtar: sv23.kaza.kekYedi
-      turkce: "Misafirden \xF6nce ilk tad\u0131m: y\xFCz\xFC krema, kek yar\u0131m!"
+      anahtar: sv23.kaza.krema
+      turkce: "Parma\u011F\u0131 kremaya dald\u0131rd\u0131: pastan\u0131n tepesinde
+        koca bir oyuk, annenin sesi kap\u0131da!"
     kirilan: kek
     nereye: 
     yaklasma: 0.45
@@ -430,23 +444,11 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
-  - kimlik: kekAlcak
-    yazi:
-      anahtar: sv23.kaza.kekAlcak
-      turkce: "Keki indirdin, o da 'bana getirdiler' sand\u0131: parmaklar kremada!"
-    kirilan: kek
-    nereye: 
-    yaklasma: 0.4
-    efekt: 0
-    tasi: 
-    alip: 
-    once: 
-    basina: 0
-    tetik: 
   - kimlik: kekVer
     yazi:
       anahtar: sv23.kaza.kekVer
-      turkce: "Keki kuca\u011F\u0131na verdin: misafire kalan, tabakta tek bir \xE7ilek!"
+      turkce: "Pastay\u0131 kuca\u011F\u0131na verdin: anneye kalan, tabakta tek
+        bir \xE7ilek!"
     kirilan: kek
     nereye: 
     yaklasma: 0.4
@@ -460,7 +462,21 @@ MonoBehaviour:
     yazi:
       anahtar: sv23.kaza.kurabiye
       turkce: "Kurabiye i\u015Ftah\u0131n\u0131 a\xE7t\u0131: tatl\u0131n\u0131n
-        \xFCst\xFCne tatl\u0131, kek da\u011F\u0131ld\u0131!"
+        \xFCst\xFCne tatl\u0131, pastaya dald\u0131!"
+    kirilan: kek
+    nereye: kek
+    yaklasma: 0.45
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+  - kimlik: buldu
+    yazi:
+      anahtar: sv23.kaza.buldu
+      turkce: "Buldum! Pastay\u0131 sakland\u0131\u011F\u0131 yerden kapt\u0131:
+        krema her yerde!"
     kirilan: kek
     nereye: 
     yaklasma: 0.45
@@ -473,7 +489,7 @@ MonoBehaviour:
   - kimlik: kirildi
     yazi:
       anahtar: sv23.kaza.kirildi
-      turkce: "Kek yere kapakland\u0131: misafire 'ters kek' ikram edilecek!"
+      turkce: "Pasta yere kapakland\u0131: anneye \"ters pasta\" ikram edilecek!"
     kirilan: 
     nereye: 
     yaklasma: 0.55

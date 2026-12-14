@@ -455,6 +455,113 @@ Ortak notlar:
 - **`PaketAcilir`:** kurdele gizlenir, kapak uçar, kâğıt parçaları, içerik görünür.
 - **`KutuDoldur`:** yuvaya konan küp kutuya girer, kapak kapanır, kurdele çıkar, kimlik değişir.
 
+## 3c. Seviye 19–26 (Bölüm 3 ve Bölüm 4 başı) — ayrıntılı tasarım
+
+Ortak: ağır çekim 20 sn / 2,5 m (başka değer ayrıca yazılır). Bölüm 3'ün sırası 17–24; 25–26 Bölüm 4'ün ilk iki seviyesidir.
+Seviyeler eski varlık adlarını korur (yıldızlar ada bağlı): `Sv12, Sv23, Sv27, Sv19, Sv15, Sv24, Sv26, Sv31`. Liste değişmez (40).
+
+### Seviye 19 — Elma Suyu Değil! (Mutfak C · dar galeri · T5) · kaynak `Sv12`
+- **Aha:** "Balon yalan söylüyor: çocuk yeşil şişeyi elma suyu sanıyor. Ona gerçeğini ver."
+- **Yerleşim (C, galeri):**
+  - Bölme x = −0,25 boyunca: sol şerit kapanır, oda 2,5 × 4,5 galeri olur (portre ekrana uygun). Kamera önde (−0,05; 2,45; −2,1), galerinin boyunca bakar.
+  - Bölmeye dayalı, önleri sağa dönük: buzdolabı (üstünde **elma suyu kutusu**, `buzdolabi1`), ocak, **açık temizlik dolabı** (içinde toz deterjan; üstünde tencere).
+  - Yeşil bulaşık deterjanı arka tezgâhta, lavabonun solunda. Sağ duvarda çekmeceli tezgâh. Masa, sandalyeler ve duvar rafı çıkar.
+- **Başlangıç:** çocuk önde (1,25; 0; −1,6), tezgâha bakar.
+- **Durumlar:**
+  1. **"deterjan"** (yeni sistem 14, yanıltıcı balon): balonda **elma suyu** simgesi (`Durum.sanilan`). Çocuk şişeye sokulur.
+     Ağır çekim başlayınca balon titrer, simge **deterjana** döner (çocuk da oyuncu da yanlışı o an görür).
+     - elma suyu → çocuk = takas: kutuyu gidip alır → "iksir".
+     - deterjan → buzdolabı üstü / raf / yüksek / temizlik dolabı (kapalı) → "iksir" (uzun yol).
+     - Yanlış: deterjan alçağa ya da çocuğa; toz deterjan alçağa ya da çocuğa.
+  2. **"iksir"** ("Elma suyu elinde ama temizlik dolabı açık: iksir yapacak!"): dolaba yürür.
+     - Temizlik dolabını kapat = Basari. Kapak önceden kapandıysa adım hemen başarıyla biter (plan kartı açılmaz).
+     - **Gizli:** tencereyi ver → "iksir kazanı" (alır).
+     - Yetişirse kaza "iksir".
+- **İstek:** `icecek`. Etiketler: elma suyu `icecek`.
+- **İpucu:** 1) "Buzdolabının üstündeki gerçek elma suyunu ona ver." 2) "Temizlik dolabının kapağını kapat."
+- **Yeni varlık:** `Esya/MeyveSuyuKutusu` (8 × 5 × 13 cm karton kutu, büyütme 1,4; açık yeşil, kırmızı elma resmi, kâğıt pipet). Kimlik `meyveSuyu`.
+- **Sapma:** buzdolabının kapağı açılmadığı için elma suyu buzdolabının **üstündedir** (annenin sakladığı yer).
+
+### Seviye 20 — Anne Geliyor! (Salon E · iki oda · T1) · kaynak `Sv23` (Bonus → normal, zamanlı)
+- **Aha:** "Annenin gelmesine 25 saniye var: pastayı koruma, **zaman kazan**."
+- **Yerleşim (E):**
+  - Bölme z = 0,55, iki parça: x −2,5…−0,45 ve 0,55…2,5. Aradaki 1 m kapı aralığı salonu (önde) yemek köşesinden (arkada) ayırır.
+  - Yemek köşesi: masa (0,9; 0; 1,5), üstünde pasta (`kek`); iki sandalye; tablo arka duvarda.
+  - Salon: kanepe sol duvara dik (minderli), koltuk sağ önde (minderli), kapaklı dolap sağ duvarda; dolabın üstünde elma ve kurabiye.
+  - Oyuncak sepeti halının üstünde. Yüksek raf yok (kolay "yükseğe koy" çözümü yok).
+- **Anne sayacı (yeni sistem 8):** `BolumVerisi.anneSure = 25`, `anneYeri` salon kapısı.
+  - Ekranda kamera rozetinin altında "Anne geliyor: 25" sayacı; son 5 saniye tık sesi.
+  - Süre bitince kapıda ayak sesleri ve kapı sesi duyulur. Kaza yoksa Basari (o anki durumun `bitis` yazısıyla).
+- **Durumlar:**
+  1. **"pasta":** yemek köşesine sinsi yürür. Ağır çekim **14 sn** (anneden önce yetişsin), varınca kaza "krema".
+     - Pasta herhangi bir yere kondu → "ara".
+     - elma → çocuk = takas → "elma".
+     - Yanlış: kurabiye → çocuk (iştahı açılır, pastaya koşar), pasta → çocuk.
+  2. **"ara"** (sakla-ara): kanepe → oyuncak sepeti → koltuk.
+     - Kapaklı dolabın içi (kapalı) aklına gelmez: bulamazsa somurtup bekler, anne gelince Basari ("Aradı, bulamadı…").
+     - Görünür yerdeyse bulur: kaza "buldu".
+  3. **"elma":** elmayı alıp kanepeye gider, sevinçle bekler (`varisHareketi` artık Bekle varışında da oynar). Anne gelince Basari.
+- **İstek:** `yiyecek` (elma, kurabiye etiketi).
+- **Gizli:** yok (ipucusuz + temiz = 3 yıldız). Seviye artık Bonus değil.
+
+### Seviye 21 — Denizlikteki Kedi (Bahçe B · yan bahçe, dar şerit) · kaynak `Sv27` (koru)
+- **Yerleşim (dar):**
+  - Bölme x = −0,7 boyunca (komşu evin duvarı). Bahçe 3,2 m'lik şerit olur. Kamera şeridin ön-solunda (−0,5; 2,5; −2,3).
+  - Pencere + denizlikte kedi, tarh, büyük saksı kulesi, bank (yumak), kum havuzu (kova), çamaşır ipi şeritte kalır.
+  - **Eklenen:** ters çevrilmiş büyük boş saksı (`Esya/BosSaksi`, taşınır, kimlik `bosSaksi`), kulenin önünde.
+- **Görünür eylem:** çocuk saksıya yürür. Yetişirse saksıyı kucaklar, pencerenin altına taşır, bırakır, üstüne tırmanır, kediye uzanır → kaza (`Kaza.tasi`).
+- **Geçişler:** Sv27 aynen (yumak yere/çime/kuma/tarha → kedi iner; gizli: pencereye dokun).
+- **Yeni varlık:** `Esya/BosSaksi` (kiremit toprak saksı, 34 cm, ters; üstü düz basamak).
+- **Sapma:** bahçede renk teması (T8) yok; bahçe kendi renginde.
+
+### Seviye 22 — Pijamalı Kaçak (Koridor E · koridor + çocuk odası kapısı · T3) · kaynak `Sv19`
+- **Yerleşim (E):**
+  - Bölme z = −1,4, iki parça: x −1,2…−0,35 ve 0,45…1,2. Arkada (kamera tarafında) çocuk odasının girişi: halı, oyuncak sepeti, tabure.
+  - Çocuk odadan kapı aralığından koridora çıkar. Bölme kamerayla çocuk arasına girince saydamlaşır.
+  - Koridor: konsol (anahtar), kapı kilidi, anahtar askısı sağ duvarda, portmanto. Kedi resmi duvarda.
+  - **Kedi ve yumak çıkar** (yumak gizlisi kalktı).
+- **Başlangıç:** çocuk odada (−0,3; 0; −2,2).
+- **Durumlar:** Sv19 aynen. Anahtarı kilide tak → kilitteki anahtara yönelir → askıya as (sıra).
+  - Kaçış kazalarında dış kapı ardına kadar açılır (`tetik = "kapiKanadi"`).
+
+### Seviye 23 — Mumya Müzesi (Banyo A · T6, Bonus) · kaynak `Sv15`
+- **Yerleşim:** Sv15 banyosu, tema T6. Çamaşır sepeti ön ortada (içinde ördek), baloncuk şişesi rafta, çubuk paspasın yanında, radyo lavaboda.
+- **Değişen:** havlu gizlisi kalkar. Üç oyalayıcı (radyo, baloncuk, ördek küvete) aynen; biri yeter.
+- **Açık hata:** `Etkilesimli.Bul("rulo")` boş dönüyordu.
+  - Neden: ikinci ve üçüncü rulo prefabdan "rulo" kimliğiyle doğup kaydı ezer, sonra "rulo2/rulo3"e çevrilirken kaydı siler.
+  - Düzeltme: yerleşim bitince boş kalan kimlikler yeniden kaydedilir (`Etkilesimli.KayitOnar`).
+
+### Seviye 24F — Hoş Geldiniz! (Koridor B · L · T5) · kaynak `Sv24`
+- **Yerleşim (L):**
+  - Sağ ön köşe iki bölmeyle kapalı: (0,5; −2,8)–(0,5; −0,8) ve (0,5; −0,8)–(1,2; −0,8).
+  - Konsol sağ duvarda: üst çekmecede kedili terlik, alt çekmecede defter, üstünde el çantası.
+  - İnterkom kapının sağında, zil kapının solunda. Yanlış terlikler koridorda.
+  - Kilit, anahtar, askı **çıkar**.
+- **Durumlar:**
+  1. "terlik": kedili terliği ver.
+  2. "duvar": defteri duvara as → rujla "Hoş geldiniz" kâğıda.
+  3. "kapi": kapıya koşar. İnterkoma dokun → "interkom": koşar, misafirle konuşur (`varisHareketi = "Heyecan"`) → Basari.
+     - Yetişirse kapıyı ardına kadar açar (kaza, `tetik = kapiKanadi`).
+- **İpucu (3. adım):** "Kapının yanındaki interkoma bas: misafirle oradan konuşsun."
+
+### Seviye 25 — Kum Kalesi (Bahçe A · bahar) · kaynak `Sv26` (koru)
+- Sv26 aynen (branda → kova kuma; gizli plaj topu).
+- **Görünür:** kalede çocuk kumun başına çömelir, kazar (`varisHareketi = "Ara"`), sonra başarı.
+
+### Seviye 26 — Islak Kedi (Banyo C · dar · T6, Bonus) · kaynak `Sv31`
+- **Yerleşim (C):**
+  - Bölme x = 0,75, z −1,5…−0,35: sağ ön köşe (çamaşır dolabı çıkıntısı) kapanır.
+  - Küvet arka duvar boyunca. Lavabo + aynalı dolap sol duvarda. Klozet sol önde. Banyo rafı arka duvarda.
+  - Kedi ortada oturur. Oyuncak sepeti solda (içinde kurmalı araba). Lastik ördek rafta. Yumak sepetin yanında (tuzak). Sabun lavaboda.
+- **Durumlar:**
+  1. **"kedi":** sinsi yürür (0,6), ağır çekim 20 sn / 1,2 m.
+     - Arabayı kur ve sür (`Dokunuldu araba gitti`) → "kovala": kedi arabanın durağına koşar, çocuk peşlerinden koşar, alkışlar → Basari.
+     - Ördek → küvet → "ordek" (oynamaya koşar). Ördek → çocuk = Basari (alır).
+     - Yanlış: yumak yere/sepete/küvete/çocuğa (kedi yumağa koşar, çocuk yakalar), sabun → çocuk.
+- **Yeni küçük sistem:** `Durum.hayvanKovalar`: durumun hayvanı hedefe kaçmaz, **kovalar** (kabarmadan, oynayarak).
+- **Kalkanlar:** baloncuk gizlisi ve "yumağı ver" yolu (bu eşyalar Dünya 1'de iki kez çözüm oldu).
+- **Sapma:** kedi kapıdan çıkmaz; arabanın durduğu yere koşup onunla oynar.
+
 ---
 
 ## 4. Gereken yeni sistemler
@@ -539,7 +646,7 @@ Sapmalar (11–18):
 - **Seviye 11**: dans tek klip değil; heyecan + alkış + zıplama + sevinç birleşimi.
 - **Seviye 12**: arama hareketleri Egil klibinin yarım çömelmesi ("Ara" klibi yok). Sakla yerleri çamaşır sepeti ve kapalı dolap (kilitli dolap yok).
 - **Seviye 13**: anne görünmez. Kapı Basari'da kendiliğinden kapanır (annenin kapattığı ses ve hareketle anlatılır).
-- **Seviye 16F**: kurmalı araba yalnız "ocak" adımında işe yarar; sepetteyken kurulursa duvara takılıp durur (önce yere koymak gerekir).
+- **Seviye 16F**: kurmalı araba yalnız "ocak" adımında işe yarar. Sepetteyken kurulursa araba sepetten hoplayıp yere iner, oradan yola çıkar (yere koymak gerekmez).
 - **Seviye 17**: kanepe arka duvara alındı; tablo pencerenin soluna, lamba sağ köşeye.
 - **Seviye 18**: anahtar/kilit gizlisi ve terlik isteği kaldırıldı. Ördekli terlik reddedilir.
 

@@ -6,6 +6,7 @@ Kullanım: python -I b3_simge.py <Arayuz/Doku klasoru>
 - Simgeler/terlik.png : bir çift terlik (Sv21 Kimin Terliği?, Sv24 1. adım)
 - Simgeler/kek.png    : katlı, kremalı, çilekli kek (Sv23 Misafir Keki)
 - Simgeler/zil.png    : kapı zili ve ses dalgaları (Sv24 Zil Çaldı!)
+- Simgeler/b3ElmaSuyu.png : pipetli meyve suyu kutusu, önünde elma (yeni Seviye 19 yanıltıcı balon: çocuğun sandığı)
 seviye08_10_simge.py ile aynı biçim (256 px, 4x örnekleme, yumuşak kenar).
 """
 import sys, os
@@ -107,4 +108,16 @@ def zil(d, s):
         d.arc([((18 - r * 14) * s, (70 - r * 16) * s), ((58 - r * 14) * s, (170 + r * 16) * s)], 120, 240, fill=255, width=10 * s)
         d.arc([((198 + r * 14) * s, (70 - r * 16) * s), ((238 + r * 14) * s, (170 + r * 16) * s)], 300, 60, fill=255, width=10 * s)
 simge("zil", zil)
+
+def elmaSuyu(d, s):
+    # kutu gövdesi ve üst kat (çatı), eğik pipet; gövdede elma kesiği (içi boş elma, sapı ve yaprağı dolu)
+    d.rounded_rectangle([(62 * s, 78 * s), (176 * s, 236 * s)], radius=14 * s, fill=255)
+    d.polygon([(62 * s, 82 * s), (176 * s, 82 * s), (160 * s, 56 * s), (78 * s, 56 * s)], fill=255)
+    d.line([(140 * s, 60 * s), (182 * s, 14 * s)], fill=255, width=12 * s)
+    d.line([(182 * s, 14 * s), (210 * s, 16 * s)], fill=255, width=12 * s)
+    d.ellipse([(84 * s, 132 * s), (154 * s, 202 * s)], fill=0)
+    d.ellipse([(98 * s, 146 * s), (140 * s, 190 * s)], fill=255)
+    d.rectangle([(116 * s, 112 * s), (124 * s, 140 * s)], fill=0)
+    d.ellipse([(124 * s, 112 * s), (150 * s, 128 * s)], fill=0)
+simge("b3ElmaSuyu", elmaSuyu)
 print("tamam")

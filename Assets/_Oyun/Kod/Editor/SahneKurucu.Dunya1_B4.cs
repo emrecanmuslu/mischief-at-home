@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -414,7 +414,7 @@ namespace Yaramaz.Editor
                 {
                     planYazisi = new Metin("sv26.plan.kale", "Kova kumda: kale yapmaya koşuyor!"),
                     kimlik = "kale", niyetSimge = kova, niyetRenk = kumRenk, hedef = "kum", yaklasma = 0.65f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
+                    varinca = Varis.Basari, varisHareketi = "Ara", gecisler = new Gecis[0], // Seviye 25: kumun başına çömelir, kazar
                 },
             };
             b.kazalar = new[]
@@ -440,10 +440,15 @@ namespace Yaramaz.Editor
             b.gorevSimge = kedi;
             b.bitisYazisi = new Metin("sv27.bitis", "Kedi indi, kule kurulmadı: ikisi de çimde yuvarlanıyor!");
             b.oda = Prefab("Oda/Bahce");
-            b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3"); b.odaSiniri = BhcSinir;
-            b.cocukElinde = null; b.gece = false;
+            // Seviye 21 (Bahçe B · yan bahçe, dar şerit, 2026-12-14): solda komşu evin duvarı (bölme), kamera şeridin ön-solunda
+            b.kameraYeri = new Vector3(-0.5f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3");
+            b.odaSiniri = new Vector4(-0.64f, 2.5f, -2.5f, 2.5f);
+            b.cocukElinde = null; b.gece = false; b.ozel = BolumOzel.Normal; b.odaDurumu = null;
             b.yerlesimler = new[]
             {
+                Bolme(new Vector3(-0.7f, 0, -2.5f), new Vector3(-0.7f, 0, 2.5f)),
+                // ters çevrilmiş büyük boş saksı (basamak): çocuk kucaklayıp pencerenin altına taşıyacak
+                B4Yer("Esya/BosSaksi", new Vector3(1.0f, 0, 0.7f), 10f),
                 // kedi denizlikte (pencerenin önünde, yan dönmüş oturuyor); pencerenin açılır kanatları
                 B4Yer("Karakter/Kedi", new Vector3(1.5f, BhcDenizlikUst + 0.001f, 2.37f), -90f, durum: "oturuyor"),
                 B4Yer("Esya/B4_Pencere", new Vector3(1.35f, 1.8f, 2.5f)),
@@ -459,7 +464,7 @@ namespace Yaramaz.Editor
                 B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
                 B4Yer("Esya/B4_Bahce", Vector3.zero),
             };
-            b.cocukYeri = new Vector3(-1.2f, 0, -0.8f); b.cocukAci = 39f;
+            b.cocukYeri = new Vector3(0.35f, 0, -0.75f); b.cocukAci = 10f;
             b.ilkDurum = "kule";
 
             var g = new List<Gecis>();
@@ -471,7 +476,7 @@ namespace Yaramaz.Editor
             {
                 new Durum
                 {
-                    kimlik = "kule", niyetSimge = saksi, niyetRenk = tirmanRenk, hedef = "saksilar", yaklasma = 0.5f, hizCarpani = 0.8f,
+                    kimlik = "kule", niyetSimge = saksi, niyetRenk = tirmanRenk, hedef = "bosSaksi", yaklasma = 0.5f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "saksiKule",
                     gecisler = g.ToArray(),
                     ipucuEsya = "yumak", ipucuYer = "yer", ipucuYazisi = new Metin("sv27.ipucu.yumak", "Banktaki yumağı yere, çimenin üstüne at: kedi peşinden iner."),
@@ -485,7 +490,8 @@ namespace Yaramaz.Editor
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "saksiKule", yazi = new Metin("sv27.kaza.saksiKule", "Saksıları üst üste dizdi, tırmandı... kule sallandı, çocuk tarhın ortasına oturdu!"), nereye = "saksilar", yaklasma = 0.45f },
+                // görünür (2026-12-14): saksıyı kucaklar, pencerenin altına taşır, üstüne çıkar, kediye uzanır
+                new Kaza { kimlik = "saksiKule", yazi = new Metin("sv27.kaza.saksiKule", "Saksıyı pencerenin altına taşıdı, üstüne çıktı, kediye uzandı... saksı devrildi, çocuk tarhın ortasına oturdu!"), nereye = "kedi", yaklasma = 0.55f, tasi = "bosSaksi" },
                 new Kaza { kimlik = "yumakCocuk", yazi = new Metin("sv27.kaza.yumakCocuk", "Yumağı kediye salladı: kedi tepeden üstüne atladı, ikisi birden tarha yuvarlandı!"), nereye = "tarh", yaklasma = 0.5f, efekt = KazaEfekti.KediKabarir },
                 new Kaza { kimlik = "kovaBasamak", yazi = new Metin("sv27.kaza.kovaBasamak", "Kovayı ters çevirip kuleye ekledi: kule daha yüksek, düşüş daha gürültülü!"), nereye = "saksilar", yaklasma = 0.45f },
             };
@@ -722,89 +728,6 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "kolCocukta", yazi = new Metin("sv30.kaza.kolCocukta", "Kolu taktı, sonuna kadar çevirdi: fıskiye çılgına döndü, herkes sırılsıklam!"), nereye = "fiskiye", yaklasma = 0.5f },
                 new Kaza { kimlik = "fiskiyeTarh", yazi = new Metin("sv30.kaza.fiskiyeTarh", "Kap yok diye fıskiyeyi tarhın ortasına sürükledi: çiçekler yattı, tarh göl oldu!"), nereye = "tarh", yaklasma = 0.5f },
                 new Kaza { kimlik = "kovaSel", yazi = new Metin("sv30.kaza.kovaSel", "Koca kovayı tek papatyanın tepesine boşalttı: papatya yüzme öğrendi!"), nereye = "tarh", yaklasma = 0.5f },
-            };
-        }
-
-        // ================================================================ Sv31: Banyo — Bonus: Islak Kedi
-        /// Bonus (nefes, çoklu doğru): kedi banyonun ortasında oturuyor; çocuk onu küvette yıkayacak.
-        /// Doğru yollar: raftaki lastik ördeği küvete at (ördekle oynamaya koşar) ya da çocuğa ver; sepetteki yumağı çocuğa ver
-        /// (kediyle yumak oynar); gizli: aynalı dolaptaki baloncuk şişesine paspasın altındaki çubuğu tak, dokun (baloncuk kovalar).
-        /// Yanlış (makul): yumağı yere / sepete / küvete atmak (kedi peşinden koşar, yakalanır), sabunu ya da çubuksuz şişeyi vermek.
-        static void Sv31(BolumVerisi b)
-        {
-            var kedi = Sprite_("Simgeler/kedi") ?? B4Simge("kalp"); var kopuk = Sprite_("Simgeler/kopuk") ?? kedi;
-            var baloncuk = Sprite_("Simgeler/baloncuk") ?? kedi; var kalp = Sprite_("Simgeler/kalp");
-            b.tur = BolumTuru.Sirali;
-            b.gorev = new Metin("sv31.gorev", "Bonus! Kediyi yıkayacak: çocuğu oyala, biri yeter!");
-            b.gorevSimge = kedi;
-            b.bitisYazisi = new Metin("sv31.bitis", "Kedi kupkuru, banyo da öyle!");
-            b.oda = Prefab("Oda/Banyo");
-            b.kameraYeri = new Vector3(-1.3f, 2.4f, -1.3f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
-            b.cocukElinde = null; b.gece = false;
-            b.yerlesimler = new[]
-            {
-                B4Yer("Mobilya/Lavabo", new Vector3(-0.35f, 0, 1.24f)),
-                B4Yer("Mobilya/AynaDolabi", new Vector3(-0.35f, 1.25f, 1.39f)),
-                B4Yer("Mobilya/Klozet", new Vector3(-1.12f, 0, 1.47f)),
-                B4Yer("Mobilya/HavluAskisi", new Vector3(0.36f, 1.05f, 1.47f)),
-                B4Yer("Mobilya/Kuvet", new Vector3(1.095f, 0, 0.67f)),
-                B4Yer("Mobilya/BanyoRafi", new Vector3(1.37f, 1.55f, 0.95f)),
-                B4Yer("Mobilya/CamasirSepeti", new Vector3(-1.15f, 0, 0.5f)),
-                // raf: lastik ördek (çocuk yetişemez); tezgâh: sabun; sepetin üstünde yumak
-                B4Yer("Oyuncak/LastikOrdek", new Vector3(1.35f, 1.567f, 0.85f), -90f),
-                B4Yer("Esya/Sabun", new Vector3(-0.13f, 0.822f, 1.36f), 15f),
-                B4Yer("Oyuncak/Yumak", new Vector3(-1.12f, 0.53f, 0.5f)),
-                // gizli yol: aynalı dolapta baloncuk şişesi, paspasın altında üfleme çubuğu (Seviye 6 ile aynı yerler)
-                B4Yer("Oyuncak/BaloncukSisesi", new Vector3(-0.45f, 1.312f, 1.38f)),
-                B4Yer("Oyuncak/BaloncukCubugu", new Vector3(0.5f, 0.001f, 0.25f)),
-                B4Yer("Esya/BanyoPaspasi", new Vector3(0.45f, 0.012f, 0.55f)),
-                // kedi lavabonun önünde oturuyor
-                B4Yer("Karakter/Kedi", new Vector3(-0.35f, 0.01f, 0.35f), 90f, durum: "oturuyor"),
-            };
-            b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 310f;
-            b.ilkDurum = "kedi";
-
-            var g = new List<Gecis>
-            {
-                B4Koy("ordek", "kuvet", Sonuc.SonrakiDurum, "ordek"),
-                B4Koy("ordek", "cocuk", Sonuc.Basari, alir: true),
-                B4Koy("yumak", "cocuk", Sonuc.Basari, alir: true),
-                B4Dokun("baloncuk", "ufuruldu", Sonuc.SonrakiDurum, "kovala", gizli: true),
-                B4Koy("yumak", "kuvet", Sonuc.Kaza, kaza: "islakKedi", hemen: true),
-                B4Koy("sabun", "cocuk", Sonuc.Kaza, kaza: "kopukKedi", hemen: true),
-                B4Koy("sise", "cocuk", Sonuc.Kaza, kaza: "siseKedi", hemen: true),
-            };
-            // yumak yerde: kedi peşinden koşar, oyuna dalınca yakalanır
-            foreach (var y in new[] { "yer", "alcak", "sepet", "klozet" }) g.Add(B4Koy("yumak", y, Sonuc.Kaza, kaza: "yakalandi", hemen: true));
-            b.durumlar = new[]
-            {
-                new Durum
-                {
-                    kimlik = "kedi", niyetSimge = kopuk, niyetRenk = BnyKopukMavi, hedef = "kedi", yaklasma = 0.45f, hizCarpani = 0.6f,
-                    agirCekim = 20f, agirCekimMesafe = 1.2f, varinca = Varis.Kaza, sureDolunca = "kediBanyo",
-                    gecisler = g.ToArray(),
-                    ipucuAdimlari = new[] { new IpucuAdim("ordek", "kuvet", new Metin("sv31.ipucu.ordek", "Raftaki lastik ördeği küvete at: çocuk ördekle oynasın.")) },
-                },
-                new Durum
-                {
-                    planYazisi = new Metin("sv31.plan.ordek", "Ördek küvette! Kedi unutuldu, ördekle oynamaya koşuyor."),
-                    kimlik = "ordek", niyetSimge = kalp, niyetRenk = BnySari, hedef = "ordek", yaklasma = 0.6f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
-                },
-                new Durum
-                {
-                    planYazisi = new Metin("sv31.plan.baloncuk", "Baloncuklar uçuşuyor: kedi de çocuk da peşinde!"),
-                    kimlik = "kovala", niyetSimge = baloncuk, niyetRenk = BnyBaloncukMor, hedef = "baloncuk", yaklasma = 0.55f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
-                },
-            };
-            b.kazalar = new[]
-            {
-                new Kaza { kimlik = "kediBanyo", yazi = new Metin("sv31.kaza.kediBanyo", "Kediyi kaptı, küvete daldırdı: tıss! Kedi havluluğa tırmandı, banyo sırılsıklam!"), nereye = "kuvet", yaklasma = 0.65f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "yakalandi", yazi = new Metin("sv31.kaza.yakalandi", "Kedi yumağa dalınca yakalandı: hop küvete! Köpükten bir tüy topu çıktı!"), nereye = "kuvet", yaklasma = 0.65f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "islakKedi", yazi = new Metin("sv31.kaza.islakKedi", "Yumak küvete düştü, kedi de peşinden: sırılsıklam bir kedi, çok mutlu bir çocuk!"), nereye = "kuvet", yaklasma = 0.65f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "kopukKedi", yazi = new Metin("sv31.kaza.kopukKedi", "Sabunu kaptı: kedi köpükten bir buluta döndü, tıslayarak kaçtı!"), nereye = "kedi", yaklasma = 0.4f, efekt = KazaEfekti.KediKabarir },
-                new Kaza { kimlik = "siseKedi", yazi = new Metin("sv31.kaza.siseKedi", "Çubuksuz şişeyi kedinin sırtına boşalttı: baloncuk suyuyla yıkanan ilk kedi!"), kirilan = "sise", nereye = "kedi", yaklasma = 0.4f, efekt = KazaEfekti.KediKabarir },
             };
         }
 

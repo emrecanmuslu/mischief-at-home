@@ -79,7 +79,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 128503329733839890, guid: e8846fe8dfa14bc4793b619edaf3d325, type: 3}
     kimlik: 
-    konum: {x: -1.15, y: 0, z: 0.5}
+    konum: {x: 0.25, y: 0, z: -1.1}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -135,16 +135,8 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 3510463550097427951, guid: 904e02e3766107c48a9f15eb276058fc, type: 3}
     kimlik: 
-    konum: {x: -1.15, y: 0.47, z: 0.5}
+    konum: {x: 0.25, y: 0.47, z: -1.1}
     aci: 120
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 1841206219962188379, guid: e5c082946722b554bbe3046704e1901e, type: 3}
-    kimlik: 
-    konum: {x: -1.12, y: 0.405, z: 1.09}
-    aci: 5
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -154,15 +146,17 @@ MonoBehaviour:
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
-    kullan: 0
-    duvarA: {r: 0, g: 0, b: 0, a: 0}
-    duvarB: {r: 0, g: 0, b: 0, a: 0}
-    zemin: {r: 0, g: 0, b: 0, a: 0}
-    supurgelik: {r: 0, g: 0, b: 0, a: 0}
+    kullan: 1
+    duvarA: {r: 0.72, g: 0.87, b: 0.81, a: 1}
+    duvarB: {r: 0.95, g: 0.95, b: 0.92, a: 1}
+    zemin: {r: 0.93, g: 0.93, b: 0.9, a: 1}
+    supurgelik: {r: 0.67499995, g: 0.6145, b: 0.557, a: 1}
     kapi: {r: 0, g: 0, b: 0, a: 0}
-    hali: {r: 0, g: 0, b: 0, a: 0}
-    fayans: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.95, g: 0.8, b: 0.35, a: 1}
+    fayans: {r: 0.7, g: 0.86, b: 0.8, a: 1}
   odaDurumu: 
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
   ilkDurum: rulo
   durumlar:
   - kimlik: rulo
@@ -177,6 +171,8 @@ MonoBehaviour:
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: sargi
     gecisler:
@@ -235,21 +231,6 @@ MonoBehaviour:
       hemen: 0
       karartir: 0
       alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: havlu
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 1
       erken: 0
       bitis:
         anahtar: 
@@ -530,6 +511,8 @@ MonoBehaviour:
     agirCekimMesafe: 2.5
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: yedek
     gecisler:
@@ -588,21 +571,6 @@ MonoBehaviour:
       hemen: 0
       karartir: 0
       alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-    - olay: 0
-      esya: havlu
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 1
       erken: 0
       bitis:
         anahtar: 
@@ -823,6 +791,8 @@ MonoBehaviour:
     agirCekimMesafe: 1.4
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
     gecisler: []
@@ -860,6 +830,8 @@ MonoBehaviour:
     agirCekimMesafe: 1.4
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
     gecisler: []
@@ -897,6 +869,8 @@ MonoBehaviour:
     agirCekimMesafe: 1.4
     hayvan: 
     hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
     gecisler: []

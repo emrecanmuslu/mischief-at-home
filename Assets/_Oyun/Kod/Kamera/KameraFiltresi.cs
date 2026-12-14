@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -59,6 +59,34 @@ namespace Yaramaz
         void SaatYaz() { if (saat != null) saat.text = System.DateTime.Now.ToString("HH:mm"); }
 
         public void AdAyarla(string ad) { if (kameraAdi != null) kameraAdi.text = ad; }
+
+        RectTransform anneRozet; TMP_Text anneYazi;
+
+        /// Anne geliyor sayacı (sistem 8, 2026-12-14): kamera rozetinin altında ikinci keçe rozet. saniye &lt; 0: gizle; 0: "Anne geldi!".
+        /// Rozet ilk kullanımda kamera rozetinden kopyalanır; saniyede bir güncellenir (her kare değil).
+        public void AnneSayaci(int saniye)
+        {
+            if (saniye < 0) { if (anneRozet != null) anneRozet.gameObject.SetActive(false); return; }
+            if (anneRozet == null)
+            {
+                if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return;
+                anneRozet = Instantiate(kaynak, kaynak.parent);
+                anneRozet.name = "AnneRozeti";
+                // sol alt köşe (kamera adının aynası): üstteki plan kartı ve bildirimler onu örtmez
+                anneRozet.anchorMin = anneRozet.anchorMax = new Vector2(1f - kaynak.anchorMin.x, 1f - kaynak.anchorMin.y);
+                anneRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
+                anneRozet.anchoredPosition = -kaynak.anchoredPosition;
+                anneYazi = anneRozet.GetComponentInChildren<TMP_Text>();
+                if (anneYazi != null && anneYazi.TryGetComponent<DilYazi>(out var dy)) Destroy(dy); // metni sayaç yazar
+            }
+            anneRozet.gameObject.SetActive(true);
+            if (anneYazi != null)
+            {
+                anneYazi.text = saniye == 0 ? Dil.T("anne.geldi", "Anne geldi!") : Dil.F("anne.sayac", "Anne geliyor: {0}", saniye);
+                anneYazi.color = saniye <= 5 ? new Color(0.80f, 0.27f, 0.20f) : kameraAdi.color;
+            }
+            if (saniye <= 5) { Tween.StopAll(anneRozet); anneRozet.localScale = Vector3.one; Tween.PunchScale(anneRozet, Vector3.one * 0.12f, 0.35f, 5, useUnscaledTime: true); }
+        }
 
         /// Kısa sinyal paraziti (kamera değişimi, bölüm geçişi).
         public void Parazit(float sure = 0.35f)
