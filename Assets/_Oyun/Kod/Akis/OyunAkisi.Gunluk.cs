@@ -613,13 +613,8 @@ namespace Yaramaz
         {
             PanoKapat(puanPano);
             if (!sevdi) { Bildir(Dil.T("puan.tesekkur", "Teşekkürler! Oyunu daha da güzelleştirmeye çalışıyoruz.")); return; }
-#if UNITY_IOS && !UNITY_EDITOR
-            UnityEngine.iOS.Device.RequestStoreReview();
-#elif UNITY_ANDROID && !UNITY_EDITOR
-            Application.OpenURL("market://details?id=" + Application.identifier);
-#else
-            Debug.Log("[Puan] mağaza puan penceresi (editörde yok)");
-#endif
+            // Android: Play uygulama içi değerlendirme (oyundan çıkmadan); iOS: SKStoreReviewController (2026-12-15)
+            PlayDegerlendirme.Ac();
         }
     }
 }
