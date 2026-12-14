@@ -333,6 +333,7 @@ namespace Yaramaz.Editor
             var raw = pz.gameObject.AddComponent<RawImage>(); raw.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Arayuz/Doku/Parazit.png");
             raw.color = new Color(1, 1, 1, 0.8f); raw.raycastTarget = false;
             f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw; f.tarama = tarama;
+            f.geceSimge = Sv8Simge("ay"); // gece görüşü rozeti (2026-12-14)
             return f;
         }
 

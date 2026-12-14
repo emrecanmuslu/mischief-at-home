@@ -20,6 +20,8 @@ namespace Yaramaz
         public float taramaAdim = 20f;
         [Tooltip("Kamera görüntüsü hacmi (balık gözü, kumlanma): Ayarlar'da efekt azaltılınca bunlar kapanır")]
         public UnityEngine.Rendering.Volume kameraEfekti;
+        [Tooltip("Gece görüşü rozetinin ay simgesi")]
+        public Sprite geceSimge;
 
         float parazitSure, saatSayac;
 
@@ -79,6 +81,7 @@ namespace Yaramaz
                 anneYazi = anneRozet.GetComponentInChildren<TMP_Text>();
                 if (anneYazi != null && anneYazi.TryGetComponent<DilYazi>(out var dy)) Destroy(dy); // metni sayaç yazar
             }
+            AnneYeri();
             anneRozet.gameObject.SetActive(true);
             if (anneYazi != null)
             {
@@ -86,6 +89,66 @@ namespace Yaramaz
                 anneYazi.color = saniye <= 5 ? new Color(0.80f, 0.27f, 0.20f) : kameraAdi.color;
             }
             if (saniye <= 5) { Tween.StopAll(anneRozet); anneRozet.localScale = Vector3.one; Tween.PunchScale(anneRozet, Vector3.one * 0.12f, 0.35f, 5, useUnscaledTime: true); }
+        }
+
+        RectTransform geceRozet; Graphic sicakTon; Color sicakRenk; bool sicakKayitli;
+
+        /// Gece görüşü göstergesi (2026-12-14): sol altta ay simgeli "Gece görüşü" rozeti; sıcak ton serin griye döner.
+        /// Rozet ilk kullanımda kamera rozetinden kopyalanır (anne sayacıyla aynı yol).
+        public void GeceModu(bool acik)
+        {
+            if (!sicakKayitli)
+            {
+                sicakKayitli = true;
+                var t = transform.parent != null ? transform.parent.Find("SicakTon") : null;
+                if (t != null && t.TryGetComponent(out sicakTon)) sicakRenk = sicakTon.color;
+            }
+            if (sicakTon != null)
+            {
+                Tween.StopAll(sicakTon);
+                Tween.Color(sicakTon, acik ? new Color(0.80f, 0.86f, 0.92f, 0.05f) : sicakRenk, 0.4f, useUnscaledTime: true);
+            }
+            if (!acik) { if (geceRozet != null) geceRozet.gameObject.SetActive(false); AnneYeri(); return; }
+            if (geceRozet == null)
+            {
+                if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return;
+                geceRozet = Instantiate(kaynak, kaynak.parent);
+                geceRozet.name = "GeceRozeti";
+                geceRozet.anchorMin = geceRozet.anchorMax = new Vector2(1f - kaynak.anchorMin.x, 1f - kaynak.anchorMin.y);
+                geceRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
+                geceRozet.anchoredPosition = -kaynak.anchoredPosition;
+                geceRozet.sizeDelta = new Vector2(kaynak.sizeDelta.x * 0.92f, kaynak.sizeDelta.y);
+                if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.27f, 0.29f, 0.33f); kece.Kur(); } // koyu gri keçe (IR)
+                var yazi = geceRozet.GetComponentInChildren<TMP_Text>();
+                if (yazi != null)
+                {
+                    if (yazi.TryGetComponent<DilYazi>(out var dy)) Destroy(dy);
+                    var yr = yazi.rectTransform; yr.anchoredPosition += new Vector2(22f, 0f); yr.sizeDelta = new Vector2(yr.sizeDelta.x - 50f, yr.sizeDelta.y);
+                    yazi.enableAutoSizing = true; yazi.fontSizeMin = 20f; yazi.fontSizeMax = yazi.fontSize;
+                }
+                if (geceSimge != null)
+                {
+                    var s = new GameObject("Ay", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    s.transform.SetParent(geceRozet, false); s.sprite = geceSimge; s.preserveAspect = true; s.raycastTarget = false;
+                    s.color = new Color(0.92f, 0.94f, 0.97f);
+                    var sr = s.rectTransform; sr.anchorMin = sr.anchorMax = new Vector2(0f, 0.5f); sr.pivot = new Vector2(0f, 0.5f);
+                    sr.anchoredPosition = new Vector2(18f, 0f); sr.sizeDelta = new Vector2(40f, 40f);
+                }
+            }
+            var gy = geceRozet.GetComponentInChildren<TMP_Text>();
+            if (gy != null) gy.text = Dil.T("kamera.geceGorusu", "Gece görüşü");
+            geceRozet.gameObject.SetActive(true);
+            Tween.StopAll(geceRozet); geceRozet.localScale = Vector3.one * 0.85f;
+            Tween.Scale(geceRozet, 1f, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            AnneYeri();
+        }
+
+        /// Gece rozeti açıkken anne sayacı onun üstüne çıkar (üst üste binmesin).
+        void AnneYeri()
+        {
+            if (anneRozet == null || !(kameraAdi != null && kameraAdi.transform.parent is RectTransform kaynak)) return;
+            bool gece = geceRozet != null && geceRozet.gameObject.activeSelf;
+            anneRozet.anchoredPosition = -kaynak.anchoredPosition + (gece ? new Vector2(0f, kaynak.sizeDelta.y + 14f) : Vector2.zero);
         }
 
         /// Kısa sinyal paraziti (kamera değişimi, bölüm geçişi).

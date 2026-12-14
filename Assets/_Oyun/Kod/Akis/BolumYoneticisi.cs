@@ -124,6 +124,7 @@ namespace Yaramaz
             Durdur();
             Temizle();
             IsigiAc();
+            GeceGorusu.Kapat(true); // gece görüşü bölüm başlayınca (Baslat) açılır; harita önizlemesi renkli kalır
             Veri = v;
             if (v.gece) GeceYap();
             if (evKamerasi != null)
@@ -299,6 +300,8 @@ namespace Yaramaz
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
             DurumaGir(Veri.ilkDurum, giris: true);
+            // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; karanlık odada IR menzili kısa
+            if (Veri.gece) GeceGorusu.Ac(bolumKok.GetComponentInChildren<KaranlikOda>() != null || bolumKok.GetComponentInChildren<B5_Karanlik>() != null);
             // anne geliyor sayacı (sistem 8)
             anneAktif = Veri.anneSure > 0f; anneKalan = Veri.anneSure; anneSon = -1;
         }

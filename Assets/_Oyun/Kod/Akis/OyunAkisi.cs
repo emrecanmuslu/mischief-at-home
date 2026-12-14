@@ -484,6 +484,7 @@ namespace Yaramaz
         void BolumuKapat()
         {
             BildirimKapat();
+            GeceGorusu.Kapat(); // menü / harita / bitiş panosu gri kalmaz
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
         }
 
