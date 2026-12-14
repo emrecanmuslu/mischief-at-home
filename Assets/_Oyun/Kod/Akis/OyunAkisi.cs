@@ -225,6 +225,7 @@ namespace Yaramaz
             }
             ayarlarDugmesi.tiklandi.AddListener(AyarlariAc);
             PanolariBagla();
+            YakinBagla();
             GunlukBaslat();
             SiralamaBaslat();
             if (evKamerasi != null)
@@ -260,6 +261,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             SiralamaBirak();
+            YakinBirak();
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
@@ -437,6 +439,7 @@ namespace Yaramaz
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (yeniDeneme) yonetici.kazaSayisi = 0;
+            YakinSifirla();
             pencereVeri = null;
             IpucuSeriBaslat();
             bolumSure = 0f; // haftalık sıralamanın hız payı için
@@ -453,6 +456,7 @@ namespace Yaramaz
                 Getir(t.bolumEkrani, 0f);
                 t.yonetici.Baslat();
                 Dokunma.Kilitli = false;
+                t.YakinIpucuPlanla();
             }, useUnscaledTime: true); // dokunma kilitliyken zaman durursa (arka plan) akış takılmasın
         }
 
@@ -844,6 +848,8 @@ namespace Yaramaz
         /// Bölüm içinde mola: oyun zamanı durur (ağır çekim sayacı, çocuk, fizik), dokunma kapanır, mola panosu açılır.
         void Duraklat()
         {
+            YakinKapat(true); // yakın bakış açıksa önce kapanır, zaman geri gelir; sonra mola
+
             // geçiş sürerken (dokunma kilitli) ya da bitiş/kaza panosu gelmek üzereyken mola açılmaz (denetim 2026-12-14, iOS):
             // açılsaydı kilitli dokunma yüzünden "Devam"a basılamaz, zaman 0'da kalırdı
             if (duraklatildi || duraklatEkrani == null || !bolumEkrani.gameObject.activeSelf || Acik(kazaEkrani) || Acik(bitisEkrani)
@@ -1046,6 +1052,7 @@ namespace Yaramaz
             if (GunlukGeri()) return;
             if (Acik(emekEkrani)) { EmekKapat(); return; }
             if (Acik(ayarlarEkrani)) { AyarlariKapat(); return; }
+            if (YakinKapat(false)) return;
             if (duraklatildi) { DevamEt(); return; }
             if (Dokunma.Kilitli) return; // geçiş sürüyor
             if (Acik(kazaEkrani)) { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); return; }

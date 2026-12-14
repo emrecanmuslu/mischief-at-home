@@ -543,6 +543,10 @@ namespace Yaramaz.Editor
             Kutu(k, "Kanat", new Vector3(0.13f, 0.02f, 0.026f), 0.45f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.01f, 0), true);
             Kutu(k, "Sap", new Vector3(0.022f, 0.02f, 0.06f), 0.4f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.01f, 0.043f), false);
             Kutu(k, "Yuva", new Vector3(0.03f, 0.022f, 0.02f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.011f, 0.073f), false);
+            // vana kolu okunsun (yakından bak, 2026-12-14): kanat uçları tombul tutamak, ortada metal göbek (saksının altına sığar: 2,6 cm)
+            Kutu(k, "UcSol", new Vector3(0.03f, 0.026f, 0.036f), 0.5f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(-0.056f, 0.013f, 0), false);
+            Kutu(k, "UcSag", new Vector3(0.03f, 0.026f, 0.036f), 0.5f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0.056f, 0.013f, 0), false);
+            Kutu(k, "Gobek", new Vector3(0.034f, 0.026f, 0.034f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0.004f), false);
             KucukEsya(k, "muslukKolu", new Vector3(0, 0.011f, 0.035f), new Vector3(0.13f, 0.022f, 0.09f), 0.1f, 0.08f, FizikMalzemesi("Metal", 0.2f, 0.5f), BhcKolRengi);
             Kaydet(k, "Esya/BahceMuslukKolu");
         }

@@ -39,6 +39,12 @@ namespace Yaramaz
 
         /// Geçiş animasyonlarında dokunmayı kapatır (arayüz düğmeleri de dinler).
         public static bool Kilitli;
+        /// "Yakından bak" isteği (2026-12-14, OyunAkisi bağlar): etkileşimli nesneye kısa dokunuş. true: yakın bakış açıldı
+        /// (dokunuşun eski işi yapılmaz); false: açılmadı (oyun yok, ya da bu nesneye bu seviyede zaten bakıldı) → nesne çalışır.
+        public static System.Func<Component, bool> YakindanIstegi;
+        /// Yakın bakışa sayılan en uzun dokunuş (sn); daha uzun basıp bırakmak nesneyi doğrudan çalıştırır.
+        public const float KisaDokunus = 0.3f;
+        float basZaman; ISuruklenir suruklenenVardi;
 
         ISuruklenir suruklenen; IDokunulur dokunulacak; bool cevriliyor, kistirma; Vector2 sonYer, basYer; float kistirmaUzaklik;
         int ikinciParmak = -1; Vector2 ikinciSon; float kenarSure; // eşya tutarken kamerayı çeviren ikinci parmak
@@ -47,6 +53,7 @@ namespace Yaramaz
         void Update()
         {
             var p = Pointer.current; if (p == null) return;
+            if (YakinBakis.Acik) { dokunulacak = null; cevriliyor = false; return; } // yakın bakış açık: dünyaya dokunuş geçmez
             if (Yakinlastirma()) return;
             Vector2 yer = p.position.ReadValue();
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
@@ -68,7 +75,7 @@ namespace Yaramaz
                     if (evKamerasi != null) evKamerasi.esyaTutuluyor = true;
                 }
                 else if (evKamerasi != null && evKamerasi.kontrol) { cevriliyor = true; evKamerasi.Ortala(); }
-                sonYer = basYer = yer;
+                sonYer = basYer = yer; basZaman = Time.unscaledTime;
             }
             if (p.press.isPressed)
             {
@@ -82,9 +89,15 @@ namespace Yaramaz
             }
             if (p.press.wasReleasedThisFrame)
             {
+                suruklenenVardi = suruklenen;
                 if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); IkinciBirak(); OkGoster(Vector2.zero); kenarSure = 0f; if (evKamerasi != null) evKamerasi.esyaTutuluyor = false; }
                 if (cevriliyor) { cevriliyor = false; evKamerasi.Birak(); }
-                if (dokunulacak != null && !Kilitli && (yer - basYer).magnitude < DokunusPayi) dokunulacak.Dokun();
+                if (dokunulacak != null && !Kilitli && !YakinBakis.Acik && (yer - basYer).magnitude < DokunusPayi)
+                {
+                    // kısa dokunuş önce yakından bakar (sürüklenen eşyada bunu eşyanın kendisi sorar: Birak)
+                    bool kisa = suruklenenVardi == null && Time.unscaledTime - basZaman < KisaDokunus;
+                    if (!(kisa && YakindanIstegi != null && YakindanIstegi(dokunulacak as Component))) dokunulacak.Dokun();
+                }
                 dokunulacak = null;
             }
         }

@@ -24,6 +24,11 @@ namespace Yaramaz
         static MaterialPropertyBlock mpb;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         float sayac;
+        static Saydamlastirici ornek;
+        void OnEnable() => ornek = this;
+
+        /// Şu an saydamlaştırılmış çizicinin asıl (opak) malzemesi; saydam değilse null (yakından bakış kopyası opak görünsün).
+        public static Material AsilMalzeme(Renderer r) => ornek != null && r != null && ornek.durumlar.TryGetValue(r, out var d) ? d.asil : null;
 
         void LateUpdate()
         {

@@ -28,6 +28,7 @@ namespace Yaramaz
         /// Çocuğun başı (ya da kökü) üstünde gösterir. Takma yerinde (kumandanın pil yeri) metin "Tak!", yükseklik kısa.
         public void Goster(Transform bas, string metin = null, float yuksek = 0.25f)
         {
+            Genis(false);
             hedef = bas; kam = Camera.main; yukseklik = yuksek;
             if (acik) { yazi.text = metin ?? Dil.T("ver.ver", "Ver!"); return; } // açıkken başka hedefe geçti (çocuk ↔ takma yeri): yazı da değişir
             acik = true;
@@ -44,6 +45,30 @@ namespace Yaramaz
                 .Chain(Tween.LocalEulerAngles(el, new Vector3(0, 0, 16), new Vector3(0, 0, -12), 0.3f, Ease.InOutSine, useUnscaledTime: true))
                 .Chain(Tween.LocalEulerAngles(el, new Vector3(0, 0, -12), Vector3.zero, 0.22f, Ease.InOutSine, useUnscaledTime: true));
         }
+
+        // ---- öğretici balon (2026-12-14, "Yakından bak"): aynı keçe balon, iki satırlık yazıya göre geniş ----
+        Vector2 asilRozet, asilYazi, asilYaziYer, asilEl; bool olculdu, genis;
+
+        void Genis(bool ac)
+        {
+            if (!olculdu) { olculdu = true; asilRozet = rozet.sizeDelta; asilYazi = yazi.rectTransform.sizeDelta; asilYaziYer = yazi.rectTransform.anchoredPosition; asilEl = el.anchoredPosition; }
+            if (genis == ac) return;
+            genis = ac;
+            rozet.sizeDelta = ac ? new Vector2(600f, 190f) : asilRozet;
+            yazi.rectTransform.sizeDelta = ac ? new Vector2(420f, 150f) : asilYazi;
+            yazi.rectTransform.anchoredPosition = ac ? new Vector2(60f, 2f) : asilYaziYer;
+            yazi.textWrappingMode = ac ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            el.anchoredPosition = ac ? new Vector2(-205f, -30f) : asilEl;
+        }
+
+        /// Bir nesnenin üstünde öğretici balon (iki satıra kadar yazı, sallanan el). Gizle ile kapanır.
+        public void Ipucu(Transform nesne, string metin, float yuksek)
+        {
+            Goster(nesne, metin, yuksek);
+            Genis(true);
+            yazi.text = metin;
+        }
+        public bool IpucuAcik => acik && genis;
 
         /// Eşya çocuktan uzaklaştı: söner.
         public void Gizle()

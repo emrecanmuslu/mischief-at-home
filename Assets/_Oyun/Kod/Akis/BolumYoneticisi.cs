@@ -99,6 +99,25 @@ namespace Yaramaz
             RenderSettings.ambientSkyColor = ortamUst; RenderSettings.ambientEquatorColor = ortamOrta; RenderSettings.ambientGroundColor = ortamAlt;
         }
 
+        /// Yakından bakış açıkken (2026-12-14) ışık geçici olarak normal gündüz aydınlığına çıkar (gece/karanlık seviyede kopya
+        /// kararmasın); kapanınca o anki ışık geri gelir. Arka plan zaten karartılmış olduğundan odada fark görünmez.
+        float yakinGunes; Color yakinUst, yakinOrta, yakinAlt; bool yakinIsik;
+        public void YakinIsik(bool ac)
+        {
+            if (ac == yakinIsik || !isikKayitli) return;
+            yakinIsik = ac;
+            if (ac)
+            {
+                yakinGunes = gunes != null ? gunes.intensity : 1f;
+                yakinUst = RenderSettings.ambientSkyColor; yakinOrta = RenderSettings.ambientEquatorColor; yakinAlt = RenderSettings.ambientGroundColor;
+                if (gunes != null) gunes.intensity = gunesGucu;
+                RenderSettings.ambientSkyColor = ortamUst; RenderSettings.ambientEquatorColor = ortamOrta; RenderSettings.ambientGroundColor = ortamAlt;
+                return;
+            }
+            if (gunes != null) gunes.intensity = yakinGunes;
+            RenderSettings.ambientSkyColor = yakinUst; RenderSettings.ambientEquatorColor = yakinOrta; RenderSettings.ambientGroundColor = yakinAlt;
+        }
+
         // ---------------- kurulum ----------------
         public void Kur(BolumVerisi v)
         {

@@ -353,6 +353,8 @@ namespace Yaramaz
             // bırakıldığı an eşya hâlâ bir mobilyanın arkasında/yanında kalmışsa parmağın gösterdiği yere (önüne) geçer
             if (!dokunus && parmakHizi.magnitude < 3f && (hedef - rb.position).sqrMagnitude > 0.15f * 0.15f) { rb.position = hedef; transform.position = hedef; }
             if (dokunus) BalonYuvasi(null);
+            // kısa dokunuş (2026-12-14): önce yakından bakılır; açılmazsa (bakıldı, oyun yok) eskisi gibi hoplar
+            if (dokunus && Dokunma.YakindanIstegi != null && Dokunma.YakindanIstegi(this)) { Serbest(); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; return; }
             if (dokunus) { Serbest(); rb.linearVelocity = Vector3.up * hoplama; rb.angularVelocity = Random.onUnitSphere * 3f; Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.6f, 1.15f); Ses.Cal3B(Ses.Tur.Zipla, transform.position, 0.3f, 1.3f, 8f); return; }
             bekleyenKapak = null;
             // kabul eden yuvanın yakınında bırakıldı: yuvaya yumuşakça kayıp oturur (takma yerinde "Takıldı!")
