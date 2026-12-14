@@ -14,7 +14,7 @@ namespace Yaramaz.Editor
     public static partial class SahneKurucu
     {
         static readonly Color B45Ceviz = new(0.56f, 0.40f, 0.28f), B45CevizKoyu = new(0.42f, 0.29f, 0.20f), B45Mese = new(0.74f, 0.58f, 0.40f),
-            B45Boya = new(0.20f, 0.38f, 0.76f), B45Kilim = new(0.70f, 0.36f, 0.28f);
+            B45Boya = new(0.13f, 0.29f, 0.70f), B45Kilim = new(0.70f, 0.36f, 0.28f);
 
         static void Bolum4Prefablari()
         {
@@ -206,6 +206,7 @@ namespace Yaramaz.Editor
         }
 
         static Mesh izTaban, izParmak; static Material izMalzeme;
+        const float IzOlcek = 1.3f;
 
         /// Ayak izi ağları (bir kez kurulur, varlık olarak kaydedilir; bütün izler paylaşır): kabartılmış taban (topukta dar, belde
         /// hafif içe kıvrık, parmak tabanında geniş) ve oval parmak. x-y düzleminde, +y ileri.
@@ -249,6 +250,7 @@ namespace Yaramaz.Editor
         {
             if (izTaban == null) IzAglari();
             var t = Bos(ad, ust, yer, 0); t.localEulerAngles = new Vector3(0, aci, 0);
+            t.localScale = Vector3.one * IzOlcek; // 2026-12-14: telefonda küçük okunuyordu (taban 20 cm)
             IzParca(t, "Taban", izTaban, new Vector3(0, 0.002f, 0), Vector3.one);
             float[,] p = { { -0.03f, 0.09f, 0.02f }, { -0.011f, 0.098f, 0.024f }, { 0.009f, 0.097f, 0.021f }, { 0.026f, 0.091f, 0.018f }, { 0.04f, 0.081f, 0.015f } };
             for (int i = 0; i < 5; i++)
@@ -274,7 +276,7 @@ namespace Yaramaz.Editor
             var havuz = new List<Transform>();
             for (int i = 0; i < 14; i++) { var t = AyakIzi(k, "YeniIz" + i, Vector3.zero, 0); t.gameObject.SetActive(false); havuz.Add(t); }
             var b = k.gameObject.AddComponent<BoyaIzi>(); b.yuva = y; b.hazir = hazir.ToArray(); b.havuz = havuz.ToArray(); b.alan = new Vector2(0.9f, 0.6f);
-            b.yanPay = 0.075f;
+            b.yanPay = 0.085f;
             Kaydet(k, "Esya/BoyaIzleri");
         }
 
@@ -361,7 +363,8 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("yn30.bitis", "Anne geldi: \"Ne güzel, halı da kanepe de tertemiz!\"");
             B3Salon(b);
             b.cocukElinde = null; b.odaDurumu = null;
-            b.tema = T5;
+            // halı lacivertti, mavi izler karışıyordu (2026-12-14): bu seviyede halı krem-bej
+            var tema = T5; tema.hali = new Color(0.90f, 0.82f, 0.66f); b.tema = tema;
             b.anneSure = 20f; b.anneYeri = new Vector3(2.4f, 0f, -0.36f); // salon kapısı (sağ duvar)
             var kanepe = new Vector3(-0.55f, 0, 1.9f); // pencere perdesinin solunda
             b.yerlesimler = new[]
