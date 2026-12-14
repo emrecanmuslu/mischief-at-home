@@ -122,7 +122,7 @@ namespace Yaramaz
         }
 
         // ---------------- yerel kayıt (bölüm, en iyi yıldızlar) ----------------
-        const string KayitBolum = "kayit.bolum", KayitYildiz = "kayit.yildiz.", KayitAcik = "kayit.acik", KayitIpucu = "kayit.ipucu";
+        const string KayitBolum = "kayit.bolum", KayitYildiz = "kayit.yildiz.", KayitAcik = "kayit.acik", KayitIpucu = "kayit.ipucu", KayitBonus = "kayit.bonus.";
 
         /// Yıldız anahtarı seviyenin kimliğine (veri adı) bağlı: seviyeler yeniden sıralanınca yıldızlar kaymaz.
         static string YildizAnahtar(int i)
@@ -533,6 +533,17 @@ namespace Yaramaz
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
             if (!yonetici.IpucuKullanildi && ipucu < EnCokIpucu) { ipucu++; IpucuKaydet(); } // ipucusuz bitirmenin ödülü
+            // bonus seviye ödülü (2026-12-14, kullanıcı kararı): ilk bitirişte +1 ipucu (üst sınırı aşabilir: hak edilmiş ödül)
+            if (v != null && v.ozel == BolumOzel.Bonus && PlayerPrefs.GetInt(KayitBonus + v.name, 0) == 0)
+            {
+                PlayerPrefs.SetInt(KayitBonus + v.name, 1); ipucu++; IpucuKaydet();
+                if (faturaYazisi != null)
+                {
+                    faturaYazisi.text = Dil.T("bitis.bonusIpucu", "Bonus ödülü: +1 ipucu!");
+                    faturaYazisi.color = new Color(0.30f, 0.52f, 0.36f);
+                    sira.InsertCallback(t0 + 0.5f, () => { Ses.Cal(Ses.Tur.Isilti, 0.8f); Tween.PunchScale(faturaYazisi.transform, Vector3.one * 0.25f, 0.4f, 8); });
+                }
+            }
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
             odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
             sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; });
@@ -766,6 +777,7 @@ namespace Yaramaz
             }
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 0;
             for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(YildizAnahtar(i));
+            if (l != null) foreach (var b in l.bolumler) if (b != null) PlayerPrefs.DeleteKey(KayitBonus + b.name);
             PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik); PlayerPrefs.DeleteKey(KayitIpucu);
             PlayerPrefs.Save();
             KayitYukle();

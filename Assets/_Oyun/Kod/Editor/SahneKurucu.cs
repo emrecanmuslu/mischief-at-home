@@ -477,7 +477,15 @@ namespace Yaramaz.Editor
             ti.SaveAndReimport();
         }
 
-        static Sprite Sprite_(string ad) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/{ad}.png");
+        /// Doku sprite olarak içe alınmamışsa (yeni üretilen simge: varsayılan "Default" tür) bir kez sprite'a çevrilir (2026-12-14).
+        static Sprite Sprite_(string ad)
+        {
+            string yol = $"{Kok}/Arayuz/Doku/{ad}.png";
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>(yol);
+            if (sp == null && AssetImporter.GetAtPath(yol) is TextureImporter ti && ti.textureType != TextureImporterType.Sprite)
+            { SpriteAyarlaYol(yol); sp = AssetDatabase.LoadAssetAtPath<Sprite>(yol); }
+            return sp;
+        }
 
         static void SpriteAyarla(string ad, float kenar, bool dose, bool mip, float ppu = 100)
         {

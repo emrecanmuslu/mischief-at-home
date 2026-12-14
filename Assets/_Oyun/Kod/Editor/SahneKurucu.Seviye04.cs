@@ -412,8 +412,10 @@ namespace Yaramaz.Editor
         }
 
         // ---------------- Seviye 4 verisi ----------------
-        /// Seviye 4 (Koridor): ruj → duvar. Durumlar: "duvar" (ruj elde, çizim yerine; 20 sn ağır çekim) → defter asılınca "kagit"
-        /// (aynı yere, kâğıda; yeni 20 sn) → kalem verilince başarı. Her durumda: topuklu (gizli), el çantası ve anahtar (kaza).
+        /// Seviye 4 (Koridor): ruj → duvar. Tek adım (2026-12-14 yeniden tasarım, kullanıcı kararı "tek adım, sade"):
+        /// test eden oyuncu iki çanta + "defteri duvara as" adımında takıldı. Artık konsolun üstünde açıkta duran boya kalemlerini
+        /// çocuğa vermek yeter: ruju bırakır, kalemleri alır. Sırt çantası ve resim defteri bu seviyeden çıktı (asma adımı yok).
+        /// Her durumda: topuklu (gizli), el çantası ve anahtar (kaza). Duvara varırsa ya da süre dolarsa ruj duvara.
         static void Seviye04(BolumVerisi b)
         {
             var ruj = Sprite_("Simgeler/ruj");
@@ -431,14 +433,12 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/KrdAyakkabilik"), konum = new Vector3(1.0f, 0, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdAyakkabiKutusu"), konum = new Vector3(1.0f, 0.55f, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdTopuklu"), konum = new Vector3(1.0f, 0.565f, -1.75f), aci = 0, kilitli = true },
-                // portmanto; sırt çantası +0,15'teki kancada, içinde boya kalemleri
+                // portmanto (boş, süs)
                 new Yerlesim { prefab = Prefab("Mobilya/KrdPortmanto"), konum = new Vector3(1.2f, 0, -0.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdSirtCantasi"), konum = new Vector3(1.10f, 1.05f, -0.75f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(1.10f, 1.072f, -0.75f), aci = 90, kilitli = true },
-                // konsol (çizim yerinin ötesinde): alt çekmecede resim defteri, üst çekmece boş; üstünde el çantası, anahtar tepsisi, kaktüs
+                // konsol: üstünde el çantası (tuzak), açıkta boya kalemleri (çözüm), anahtar tepsisi, kaktüs
                 new Yerlesim { prefab = Prefab("Mobilya/KrdKonsol"), konum = new Vector3(0.94f, 0, 1.75f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdResimDefteri"), konum = new Vector3(0.955f, 0.448f, 1.75f) },
                 new Yerlesim { prefab = Prefab("Esya/KrdElCantasi"), konum = new Vector3(0.93f, 0.8f, 1.47f), aci = 100 },
+                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(0.94f, 0.802f, 1.72f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/Anahtar"), kimlik = "evAnahtari", konum = new Vector3(0.94f, 0.818f, 1.94f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Mobilya/Kaktus"), konum = new Vector3(0.94f, 0.8f, 2.12f) },
                 // arka duvar: çocuğun kedi resmi (çerçeveli), kapının solunda
@@ -451,48 +451,28 @@ namespace Yaramaz.Editor
             b.cocukYeri = new Vector3(-0.35f, 0, -1.2f); b.cocukAci = 38f;
             b.ilkDurum = "duvar";
 
-            // gizli (taklit güdüsü): annenin topuklularını çocuğa ver → ruju bırakır, topuklulara koşup sarılır
-            Gecis Topuklu() => new Gecis { olay = OlayTuru.Konuldu, esya = "topuklu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true };
-            // yanlış (her durumda, hemen): el çantası → pudra bulutu; ev anahtarı → dış kapıya koşar
-            Gecis Canta() => new Gecis { olay = OlayTuru.Konuldu, esya = "elCantasi", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "elCantasi", hemen = true };
-            Gecis Anahtar() => new Gecis { olay = OlayTuru.Konuldu, esya = "evAnahtari", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "evAnahtari", hemen = true };
             b.durumlar = new[]
             {
                 new Durum
                 {
-                    // 1. adım: duvar açıkta. Çocuk çizim yerinin 1 m önünde durur (uzanır); ikinci adımda kâğıda 0,42 m yaklaşacağı için
-                    // yeni ağır çekimin yürüyecek yolu kalır (çocuk varmışken kâğıt asılsa bile 20 sn olur)
                     kimlik = "duvar", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "duvar",
                     gecisler = new[]
                     {
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "defter", yer = "cizimYeri", sonuc = Sonuc.SonrakiDurum, sonraki = "kagit" },
-                        // erken doğru eşya (2026-12-13): kâğıt yokken kalemler → kaza değil; çocuk şaşırır, kalemler ayağının dibinde
-                        // bekler, kâğıt asılınca sayılır (çocuk kalemleri alır)
-                        new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", erken = true },
-                        Topuklu(), Canta(), Anahtar(),
-                    },
-                    ipucuEsya = "defter", ipucuYer = "cizimYeri", ipucuYazisi = new Metin("ipucu.defter", "Konsolun alt çekmecesindeki resim defterini çocuğun çizeceği duvara as."), // defter kapalı çekmecedeyse önce çekmece parlar
-                },
-                new Durum
-                {
-                    // 2. adım: kâğıt duvarda; çocuk ona yönelir ama elinde hâlâ ruj var
-                    planYazisi = new Metin("plan.rujKagit", "Kâğıdı gördü: ruju ona sürecek!"), kimlik = "kagit", niyetSimge = ruj, niyetRenk = S04RujRengi, hedef = "cizimYeri", yaklasma = 0.42f, hizCarpani = 0.9f,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "rujKagit",
-                    gecisler = new[]
-                    {
                         // doğru: boya kalemlerini çocuğa ver → ruju bırakır, kalemleri alır (gerçekten alınca başarı)
                         new Gecis { olay = OlayTuru.Konuldu, esya = "boyaKalemi", yer = "cocuk", sonuc = Sonuc.Basari, alir = true },
-                        Topuklu(), Canta(), Anahtar(),
+                        // gizli (taklit güdüsü): annenin topuklularını çocuğa ver → ruju bırakır, topuklulara koşup sarılır
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "topuklu", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true },
+                        // yanlış (hemen): el çantası → pudra bulutu; ev anahtarı → dış kapıya koşar
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "elCantasi", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "elCantasi", hemen = true },
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "evAnahtari", yer = "cocuk", sonuc = Sonuc.Kaza, kaza = "evAnahtari", hemen = true },
                     },
-                    ipucuEsya = "boyaKalemi", ipucuYer = "cocuk", ipucuYazisi = new Metin("ipucu.kalem", "Portmantodaki sırt çantasından boya kalemlerini çıkarıp çocuğa ver."), // kalemler kapalı sırt çantasındaysa önce çanta parlar
+                    ipucuEsya = "boyaKalemi", ipucuYer = "cocuk", ipucuYazisi = new Metin("ipucu.kalemKonsol", "Konsolun üstündeki boya kalemlerini çocuğa ver: ruju bırakıp kalemleri alacak."),
                 },
             };
             b.kazalar = new[]
             {
                 new Kaza { kimlik = "duvar", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.rujDuvar", "Ruj duvarla buluştu: koridorda kocaman kırmızı bir güneş doğdu!"), nereye = "karalama", yaklasma = 0.38f },
-                new Kaza { kimlik = "rujKagit", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.rujKagit", "Duvar kurtuldu ama annenin ruju kâğıtta ezilip kütük oldu!"), nereye = "karalama", yaklasma = 0.38f },
-                new Kaza { kimlik = "kalemDuvar", efekt = KazaEfekti.Cizim, yazi = new Metin("kaza.kalemDuvar", "Kâğıt yoktu, kalemler vardı: duvar rengârenk bir sergi oldu!"), nereye = "karalama", yaklasma = 0.38f },
                 new Kaza { kimlik = "elCantasi", yazi = new Metin("kaza.elCantasi", "Annenin çantasından pudra fışkırdı: koridor pembe bulut, çocuk palyaço!"), nereye = "elCantasi", yaklasma = 0.32f },
                 new Kaza { kimlik = "evAnahtari", yazi = new Metin("kaza.evAnahtari", "Anahtarları kapıp dış kapıya koştu: kilide bile ruj sürdü!"), nereye = "disKapi", yaklasma = 0.45f },
             };

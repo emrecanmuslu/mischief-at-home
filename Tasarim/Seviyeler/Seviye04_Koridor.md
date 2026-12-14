@@ -1,5 +1,7 @@
 # Seviye 4 — Koridor: "Ruj sanatçısı"
 
+> **2026-12-14 yeniden tasarım (kullanıcı kararı: "tek adım, sade"):** test oyuncusu iki çanta ve "defteri duvara as" adımında takıldı. Artık tek adım var: konsolun üstünde açıkta duran boya kalemlerini çocuğa ver. Sırt çantası ve resim defteri bu seviyeden çıktı. Topuklu (gizli), el çantası ve anahtar (kaza) aynı. Aşağıdaki eski iki adımlı anlatım geçmiş içindir.
+
 Kod: `Assets/_Oyun/Kod/Editor/SahneKurucu.Seviye04.cs` (prefablar + veri), `Assets/_Oyun/Kod/Dunya/Karalama.cs` (yeni, kazada duvara çizim).
 Simge: `Assets/_Oyun/Arayuz/Doku/Simgeler/ruj.png` (beyaz siluet; Hazırlık menüsü sprite yapar).
 Tür: Sıralı, 2 adım. Zorluk: orta-kolay (öğreticiden sonraki ilk iki adımlı bölüm). Öğrettiği: **değiştirme (takas) + sıra**.

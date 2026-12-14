@@ -4,6 +4,8 @@ using UnityEngine;
 namespace Yaramaz
 {
     public enum BolumTuru { Sirali, Zamanli, Zincirleme }
+    /// Seviyenin özel türü (2026-12-14): haritada farklı görünür; Bonus ilk bitirişte +1 ipucu verir.
+    public enum BolumOzel { Normal, TersGun, Bonus }
     public enum Sonuc { SonrakiDurum, Basari, Kaza }
     /// Çocuk hedefine varınca ne olur: bekler (uzanır), bölüm biter ya da kaza olur.
     public enum Varis { Bekle, Basari, Kaza }
@@ -21,6 +23,7 @@ namespace Yaramaz
     {
         [Header("Kimlik")]
         public BolumTuru tur;
+        public BolumOzel ozel;
         public Metin gorev;
         public Sprite gorevSimge;
         public Metin bitisYazisi;

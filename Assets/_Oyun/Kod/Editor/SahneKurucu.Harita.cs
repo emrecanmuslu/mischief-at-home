@@ -152,7 +152,7 @@ namespace Yaramaz.Editor
                 var madIc = Kece(mad, "Ic", ay.krem, new Vector2(172, 172), Orta, Vector2.zero, 86); var mik = madIc.GetComponent<Kece>(); mik.golge = false; mik.Kur();
                 if (!yakinda)
                 {
-                    Simge(madIc, "Yildiz", "yildiz", 76, new Vector2(0, 36), ay.yildizSari);
+                    Simge(madIc, "Yildiz", "yildiz3B", 84, new Vector2(0, 36), ay.yildizSari);
                     grupYildiz[g] = Yazi(madIc, "Sayi", null, "0/15", 50, ay.yaziKahve, true, new Vector2(0, -28), new Vector2(160, 64)); grupYildiz[g].fontSizeMin = 30;
                 }
                 else
@@ -176,11 +176,38 @@ namespace Yaramaz.Editor
                         var dk = dot.GetComponent<Kece>(); dk.dikis = false; dk.golge = false; dk.Kur();
                     }
                     onceki = p;
-                    var d = Kece(icerik, "Seviye" + (sira + 1), renk, new Vector2(DugumCap, DugumCap), UstOrta, p, DugumCap / 2f);
-                    numaralar[sira] = Yazi(d, "No", null, (sira + 1).ToString(), 92, beyaz, true, new Vector2(0, 6), new Vector2(150, 120));
+                    // özel seviyeler (2026-12-14): Bonus = altın hediye kutusu (köşeli keçe, çapraz kurdele, tepede fiyonk);
+                    // Ters Gün = yeşil düğüm, tepede kalp rozeti. Süsler tepede ortada: düğüm simetrik kalır.
+                    var ozel = liste.bolumler[sira] != null ? liste.bolumler[sira].ozel : BolumOzel.Normal;
+                    var dRenk = yakinda ? renk : ozel == BolumOzel.Bonus ? new Color(0.91f, 0.68f, 0.24f) : ozel == BolumOzel.TersGun ? new Color(0.36f, 0.62f, 0.40f) : renk;
+                    var d = Kece(icerik, "Seviye" + (sira + 1), dRenk, new Vector2(DugumCap, DugumCap), UstOrta, p, ozel == BolumOzel.Bonus ? 44f : DugumCap / 2f);
+                    if (ozel == BolumOzel.Bonus)
+                    {
+                        var kurdeleRenk = new Color(0.80f, 0.30f, 0.24f);
+                        foreach (var boyut in new[] { new Vector2(40, DugumCap - 6), new Vector2(DugumCap - 6, 40) })
+                        {
+                            var kd = Kece(d, "Kurdele", kurdeleRenk, boyut, Orta, Vector2.zero, 8);
+                            var kdk = kd.GetComponent<Kece>(); kdk.golge = false; kdk.Kur();
+                        }
+                        Simge(d, "Fiyonk", "fiyonk", 118, new Vector2(0, DugumCap / 2f + 4f), kurdeleRenk);
+                    }
+                    else if (ozel == BolumOzel.TersGun)
+                    {
+                        var roz = Kece(d, "KalpRozet", new Color(0.86f, 0.42f, 0.46f), new Vector2(74, 74), Orta, new Vector2(0, DugumCap / 2f + 2f), 37);
+                        Simge(roz, "Kalp", "kalp", 42, Vector2.zero, beyaz);
+                    }
+                    if (ozel == BolumOzel.Bonus)
+                    {
+                        // numara kurdelenin ortasındaki krem etikette (kurdele üstünde okunmuyordu)
+                        var et = Kece(d, "Etiket", ay.krem, new Vector2(116, 116), Orta, Vector2.zero, 58);
+                        DikisRengi(et, new Color(0.80f, 0.30f, 0.24f, 0.9f));
+                        numaralar[sira] = Yazi(et, "No", null, (sira + 1).ToString(), 76, ay.yaziKahve, true, new Vector2(0, 4), new Vector2(100, 96));
+                    }
+                    else numaralar[sira] = Yazi(d, "No", null, (sira + 1).ToString(), 92, beyaz, true, new Vector2(0, 6), new Vector2(150, 120));
                     for (int s = 0; s < 3; s++)
                     {
-                        var ys = Simge(d, "Yildiz" + s, "yildiz", s == 1 ? 62 : 52, new Vector2((s - 1) * 58, s == 1 ? -118 : -108), ay.yildizSari);
+                        // 3B yıldız (2026-12-14): yüzeyli, gölgeli; ortadaki büyük, yanlar hafif eğik
+                        var ys = Simge(d, "Yildiz" + s, "yildiz3B", s == 1 ? 74 : 62, new Vector2((s - 1) * 62, s == 1 ? -120 : -110), ay.yildizSari);
                         ys.rectTransform.localEulerAngles = new Vector3(0, 0, (1 - s) * 14);
                         yildizlar[sira * 3 + s] = ys;
                     }

@@ -51,8 +51,8 @@ Zorluk 1–10 (Z). Seviye sırası haritadaki sıradır. Mevcut 10 seviye (E1–
 | 2 | Çizgi Film Saati | Salon | F2 + pil | pili kumandaya tak, dokun: TV açılır, çocuk lambayı bırakıp TV'ye koşar | 1 | yeni |
 | 3 | Kedinin Kuyruğu | Çocuk odası | F3 | yumak / fare kediyi kaçırır | 2 | E2 |
 | 4 | Uykucu Kedi | Çocuk odası | F5 | uyuyan kedinin dibinde davul: yastığı davula koy, "pof pof" | 3 | yeni |
-| 5 | Ruj | Koridor | F4 + sıra | önce defteri as, sonra kalemleri ver | 4 | E4 |
-| 6R | Ters Gün: Anneye Resim | Koridor | F4 tersi | yardım et: defteri as, kalemleri ver; ruj/çanta değil | 2 | yeni |
+| 5 | Ruj | Koridor | F4 (takas) | tek adım: konsoldaki boya kalemlerini ver (2026-12-14 sadeleşti: test oyuncusu "defteri as" adımında takıldı) | 3 | E4 |
+| 6R | Ters Gün: Anneye Resim | Koridor | F4 tersi | yardım et: defteri sarı çerçeveye as, açıktaki kalemleri ver; ruj/çanta değil (asmayı ilk burada öğretir) | 3 | yeni |
 | 7R | Bonus: Canı Sıkıldı | Salon | çoklu doğru | kanepeyi trambolin yapacak: TV, ayı, küpler — 3 yoldan biri (gizli yıldız) | 2 | yeni |
 | 8F | İki Priz | Çocuk odası | F6 + sıra | önce çocuğun gittiği priz | 5 | E3 |
 | **Bölüm 2 · Öğle Telaşı** (Mutfak, Banyo) |||||||

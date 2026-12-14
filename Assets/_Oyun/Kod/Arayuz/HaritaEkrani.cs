@@ -40,16 +40,16 @@ namespace Yaramaz
                 if (grupBaslik[g] != null) grupBaslik[g].text = Dil.F("harita.bolum", "Bölüm {0}", g + 1);
                 if (grupAd[g] != null) grupAd[g].text = grupAdet[g] > 0 ? gruplar[g].ad.ToString() : Dil.T("harita.yakinda", "Yakında…");
             }
-            asil = new Color[dugmeler.Length];
+            asil = new Color[dugmeler.Length]; numaraRenk = new Color[dugmeler.Length];
             for (int i = 0; i < dugmeler.Length; i++)
             {
-                asil[i] = dugmeler[i].GetComponent<Kece>().renk;
+                asil[i] = dugmeler[i].GetComponent<Kece>().renk; numaraRenk[i] = numaralar[i].color; // bonus etiketinde kahve
                 int no = i;
                 dugmeler[i].tiklandi.AddListener(() => Tiklandi(no));
             }
         }
 
-        int acikSon;
+        int acikSon; Color[] numaraRenk;
 
         void Tiklandi(int no)
         {
@@ -69,12 +69,12 @@ namespace Yaramaz
                 int y = yildizAl(i); toplam += y;
                 var k = dugmeler[i].GetComponent<Kece>();
                 k.RenkAyarla(kilitli ? kilitRengi : asil[i]);
-                numaralar[i].color = new Color(1, 1, 1, kilitli ? 0.55f : 1f);
+                var nr = numaraRenk[i]; nr.a = kilitli ? 0.55f : 1f; numaralar[i].color = nr;
                 for (int s = 0; s < 3; s++)
                 {
                     var im = yildizlar[i * 3 + s];
                     im.gameObject.SetActive(!kilitli);
-                    im.color = s < y ? ay.yildizSari : new Color(0.55f, 0.43f, 0.35f, 0.35f);
+                    im.color = s < y ? ay.yildizSari : new Color(0.55f, 0.43f, 0.35f, 0.5f);
                 }
                 bool aktif = i == acik;
                 if (dugmeler[i].nabiz != aktif) { dugmeler[i].nabiz = aktif; dugmeler[i].gameObject.SetActive(false); dugmeler[i].gameObject.SetActive(true); }

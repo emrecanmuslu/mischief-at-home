@@ -357,6 +357,13 @@ namespace Yaramaz.Editor
                 b7, Yeni("Sv26", Sv26), Yeni("Sv27", Sv27), Yeni("Sv28", Sv28), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv31", Sv31), Yeni("Sv32", Sv32),
                 Yeni("Sv33", Sv33), Yeni("Sv34", Sv34), Yeni("Sv35", Sv35), Yeni("Sv36", Sv36), Yeni("Sv37", Sv37), Yeni("Sv38", Sv38), Yeni("Sv39", Sv39), b10,
             };
+            // özel seviyeler (2026-12-14): Ters Gün (yardım et) ve Bonus (çok doğru yol, ilk bitirişte +1 ipucu)
+            foreach (var b in liste.bolumler)
+            {
+                b.ozel = b.name is "Sv06" or "Sv14" or "Sv30" ? BolumOzel.TersGun
+                       : b.name is "Sv07" or "Sv15" or "Sv23" or "Sv31" ? BolumOzel.Bonus : BolumOzel.Normal;
+                EditorUtility.SetDirty(b);
+            }
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 

@@ -302,11 +302,11 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/KrdAyakkabiKutusu"), konum = new Vector3(1.0f, 0.55f, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdTopuklu"), konum = new Vector3(1.0f, 0.565f, -1.75f), aci = 0, kilitli = true },
                 new Yerlesim { prefab = Prefab("Mobilya/KrdPortmanto"), konum = new Vector3(1.2f, 0, -0.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdSirtCantasi"), konum = new Vector3(1.10f, 1.05f, -0.75f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(1.10f, 1.072f, -0.75f), aci = 90, kilitli = true },
                 new Yerlesim { prefab = Prefab("Mobilya/KrdKonsol"), konum = new Vector3(0.94f, 0, 1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdResimDefteri"), konum = new Vector3(0.955f, 0.448f, 1.75f) },
                 new Yerlesim { prefab = Prefab("Esya/KrdElCantasi"), konum = new Vector3(0.93f, 0.8f, 1.47f), aci = 100 },
+                // boya kalemleri açıkta, konsolun üstünde (2026-12-14: sırt çantası kalktı; iki çanta oyuncunun kafasını karıştırıyordu)
+                new Yerlesim { prefab = Prefab("Esya/KrdBoyaKalemi"), konum = new Vector3(0.94f, 0.802f, 1.72f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/Anahtar"), kimlik = "evAnahtari", konum = new Vector3(0.94f, 0.818f, 1.94f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Mobilya/Kaktus"), konum = new Vector3(0.94f, 0.8f, 2.12f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(-0.85f, 1.5f, 2.77f) },
@@ -328,8 +328,8 @@ namespace Yaramaz.Editor
                 var l = new List<Gecis>(ek) { Ver("elCantasi", "pudra"), Ver("evAnahtari", "anahtar"), Ver("topuklu", "topuklu") };
                 return l.ToArray();
             }
-            var defterAdim = new IpucuAdim("defter", "cizimYeri", new Metin("sv06.ipucu.defter", "Konsolun alt çekmecesindeki resim defterini duvardaki çizim yerine as."));
-            var kalemAdim = new IpucuAdim("boyaKalemi", "cocuk", new Metin("sv06.ipucu.kalem", "Portmantodaki sırt çantasından boya kalemlerini çıkarıp çocuğa ver."));
+            var defterAdim = new IpucuAdim("defter", "cizimYeri", new Metin("sv06.ipucu.defter", "Konsolun alt çekmecesindeki resim defterini al, duvarda beliren sarı çerçeveye bırak."));
+            var kalemAdim = new IpucuAdim("boyaKalemi", "cocuk", new Metin("sv06.ipucu.kalem", "Konsolun üstündeki boya kalemlerini çocuğa ver."));
             b.durumlar = new[]
             {
                 new Durum

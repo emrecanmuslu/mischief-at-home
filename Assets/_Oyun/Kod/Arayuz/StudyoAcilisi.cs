@@ -43,6 +43,7 @@ namespace Yaramaz
             // dikey ekranda video enine sığar (logo ekranın ortasında, yanları kararan karede)
             var oran = resim.gameObject.AddComponent<AspectRatioFitter>();
             oran.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight; oran.aspectRatio = klip.width / (float)klip.height;
+            r.localScale = Vector3.one * 1.25f; // logo %25 büyük (kullanıcı isteği 2026-12-14); videonun zemini siyah, taşan kenar görünmez
 
             vp = gameObject.AddComponent<VideoPlayer>();
             vp.playOnAwake = false; vp.isLooping = false; vp.clip = klip; vp.renderMode = VideoRenderMode.RenderTexture; vp.targetTexture = rt;
