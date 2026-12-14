@@ -353,10 +353,12 @@ namespace Yaramaz.Editor
             // Henüz yapılmayan YENİ yuvalar (12, 13, 28, 30, 36) geçici olarak Dünya 2 yedeğindeki seviyelerle dolu (liste 40 oynanır kalsın);
             // Sv06 Seviye 6'ya gömüldü: varlığı "Dünya 2 yedeği" olarak durur, listede yok.
             var sv06 = Yeni("Sv06", Sv06); // yedek (listede değil)
+            // Bölüm 2 (2026-12-14): yuva 12 ve 13 yeni seviyeler (Yn12_Hediye, Yn13_Kapi); geçici dolgular Sv07, Sv14 Dünya 2 yedeğine döndü
+            var sv07 = Yeni("Sv07", Sv07); var sv14 = Yeni("Sv14", Sv14); // yedek (listede değil)
             liste.bolumler = new[]
             {
                 b1, b3, b5, Yeni("Sv02", Sv02), b6, b4, Yeni("Sv04", Sv04), b2,
-                b7, Yeni("Yn10_Araba", Yn10Araba), Yeni("Sv10", Sv10), Yeni("Sv07", Sv07), Yeni("Sv14", Sv14), Yeni("Sv18", Sv18), Yeni("Sv13", Sv13), b9,
+                b7, Yeni("Yn10_Araba", Yn10Araba), Yeni("Sv10", Sv10), Yeni("Yn12_Hediye", Yn12Hediye), Yeni("Yn13_Kapi", Yn13Kapi), Yeni("Sv18", Sv18), Yeni("Sv13", Sv13), b9,
                 b8, Yeni("Sv21", Sv21), Yeni("Sv12", Sv12), Yeni("Sv23", Sv23), Yeni("Sv27", Sv27), Yeni("Sv19", Sv19), Yeni("Sv15", Sv15), Yeni("Sv24", Sv24),
                 Yeni("Sv26", Sv26), Yeni("Sv31", Sv31), Yeni("Sv28", Sv28), Yeni("Sv22", Sv22), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv20", Sv20), Yeni("Sv32", Sv32),
                 Yeni("Sv33", Sv33), Yeni("Sv38", Sv38), Yeni("Sv34", Sv34), Yeni("Sv36", Sv36), Yeni("Sv35", Sv35), Yeni("Sv37", Sv37), Yeni("Sv39", Sv39), b10,
@@ -370,6 +372,8 @@ namespace Yaramaz.Editor
                 EditorUtility.SetDirty(b);
             }
             sv06.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv06);
+            sv07.ozel = BolumOzel.Bonus; EditorUtility.SetDirty(sv07);
+            sv14.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv14);
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 

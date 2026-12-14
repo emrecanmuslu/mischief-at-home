@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -387,29 +387,34 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Salon");
             b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri;
             b.cocukElinde = null;
+            // Salon B (Bölüm 2 · Seviye 17, 2026-12-14): L oda, sol arka köşe kapalı (iki bölme); akvaryum bölmenin önünde, köşenin
+            // içinde, yem çizelgesi bölmede akvaryumun üstünde. Dolap ve raf sağ duvarda, oturma köşesi sağ arkada. T3.
+            b.tema = T3;
             b.yerlesimler = new[]
             {
+                Bolme(new Vector3(-2.5f, 0, 1.0f), new Vector3(-1.0f, 0, 1.0f)),
+                Bolme(new Vector3(-1.0f, 0, 1.0f), new Vector3(-1.0f, 0, 2.5f)),
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
-                // akvaryum sağ duvarda (önü odaya); yem kutusu sehpanın açık ucunda (0,71 m: çocuk yetişir)
-                new Yerlesim { prefab = Prefab("Mobilya/Sv8Akvaryum"), konum = new Vector3(2.25f, 0, 1.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/Sv8BalikYemi"), konum = new Vector3(2.23f, 0.712f, 1.27f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/Sv8YemCizelgesi"), konum = new Vector3(2.49f, 1.62f, 1.6f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/Sv8Saksi"), konum = new Vector3(1.25f, 0, 2.15f), aci = 20 },
+                // akvaryum bölmenin önünde (önü odaya); yem kutusu sehpanın açık ucunda (0,71 m: çocuk yetişir)
+                new Yerlesim { prefab = Prefab("Mobilya/Sv8Akvaryum"), konum = new Vector3(-1.75f, 0, 0.69f) },
+                new Yerlesim { prefab = Prefab("Esya/Sv8BalikYemi"), konum = new Vector3(-1.42f, 0.712f, 0.67f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Sv8YemCizelgesi"), konum = new Vector3(-1.75f, 1.62f, 0.93f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Sv8Saksi"), konum = new Vector3(-0.55f, 0, 1.4f), aci = 20 },
                 // kapaklı dolap (çocuk kilitli kapak): içinde haftalık yemlik (tatil için alınmış, henüz kurulmamış)
                 new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/Sv8Yemlik"), konum = new Vector3(2.27f, 0.065f, -1.3f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(-1.0f, 0, 1.9f) },
-                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.0f, 0, 1.9f)),
-                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.0f, 0, 1.9f)),
-                new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-1.0f, 1.45f, 2.45f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.2f, 0, 2.2f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.2f, 0, -0.3f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = new Vector3(0.75f, 0, 1.9f) },
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(0.75f, 0, 1.9f)),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(0.75f, 0, 1.9f)),
+                new Yerlesim { prefab = Prefab("Mobilya/Tablo"), konum = new Vector3(-0.2f, 1.5f, 2.45f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(2.18f, 0, 1.72f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.45f, 0, -0.55f) },
                 // çözümü değiştirmeyen fizik oyuncakları
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.2f, 0.81f, -0.3f), aci = 15 },
-                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.6f, 0.09f, 0.7f), aci = 30, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(-1.5f, 0.42f, 1.72f), aci = 30 },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.45f, 0.81f, -0.55f), aci = 15 },
+                new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup2", konum = new Vector3(-0.4f, 0.09f, -0.1f), aci = 30, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/Ayi"), konum = new Vector3(0.25f, 0.42f, 1.72f), aci = 30 },
             };
-            b.cocukYeri = new Vector3(-1.1f, 0, -0.7f); b.cocukAci = 59f;
+            b.cocukYeri = new Vector3(0.2f, 0, -1.6f); b.cocukAci = 320f;
             b.ilkDurum = "yem";
 
             // her durumda geçerli: bugünün öğünü (doğru), yanlış bölme, ışığı söndürmek (gizli), yemliği çocuğa vermek
@@ -438,6 +443,7 @@ namespace Yaramaz.Editor
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yemDoldu",
                     gecisler = yemGecis.ToArray(),
                     ipucuEsya = "yemlik", ipucuYer = "yemlikYeri", ipucuYazisi = new Metin("ipucu.yemlik", "Sağdaki dolaptan haftalık yemliği akvaryumun kapağına koy, sonra çizelgede bugünün rengindeki bölmeyi aç."),
+                    istek = new[] { "balik" },
                 },
                 new Durum
                 {

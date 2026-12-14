@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
@@ -404,15 +404,18 @@ namespace Yaramaz.Editor
             b.tur = BolumTuru.Zincirleme;
             b.gorev = new Metin("sv18.gorev", "Küçük sihirbaz örtü numarası yapacak, ama masa dolu!");
             b.gorevSimge = sapka;
+            b.tema = T2; // Salon A (Bölüm 2 · Seviye 14, 2026-12-14): örtülü masa ortada, arkasında ve sağında sandalyeler
             b.bitisYazisi = new Metin("sv18.bitis", "Abrakadabra! Örtü uçtu, tek bardak bile kırılmadı.");
             B3Salon(b);
             b.cocukElinde = null;
             b.yerlesimler = new[]
             {
                 // örtülü masa ortada; üstünde çay tepsisi (solda) ve vazo (sağda)
-                B3Y("Mobilya/B3_OrtuluMasa", new Vector3(0.5f, 0, -0.2f)),
-                B3Y("Esya/B3_CayTepsisi", new Vector3(0.28f, 0.732f, -0.22f), 90), // uzun kenarı z boyunca: rafa ve dolaba sığar
-                B3Y("Esya/Vazo", new Vector3(0.82f, 0.732f, -0.1f)),
+                B3Y("Mobilya/B3_OrtuluMasa", new Vector3(0.2f, 0, 0.1f)),
+                B3Y("Mobilya/Sandalye", new Vector3(0.2f, 0, 0.78f), 0),
+                B3Y("Mobilya/Sandalye", new Vector3(1.08f, 0, 0.1f), 90),
+                B3Y("Esya/B3_CayTepsisi", new Vector3(-0.02f, 0.732f, 0.08f), 90), // uzun kenarı z boyunca: rafa ve dolaba sığar
+                B3Y("Esya/Vazo", new Vector3(0.52f, 0.732f, 0.2f)),
                 // güvenli yerler: duvar rafı (1,46 m) ve kapaklı dolap (çocuk kilitli); dolapta sihirbaz şapkası
                 B3Y("Mobilya/Raf", new Vector3(2.35f, 1.4f, 0.5f)),
                 B3Y("Mobilya/KapakliDolap", new Vector3(2.27f, 0, -1.3f), 90),
@@ -464,21 +467,21 @@ namespace Yaramaz.Editor
                     // örtünün yanına gidip numarayı yapacak; masada tepsi ve vazo
                     kimlik = "sihir", niyetSimge = sapka, niyetRenk = B3Sihir, hedef = "ortu", yaklasma = 0.8f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ortuCek",
-                    gecisler = sihir.ToArray(),
+                    gecisler = sihir.ToArray(), istek = new[] { "sapka", "sihir" },
                     ipucuAdimlari = new[] { ipVazo, ipTepsi },
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv18.plan.vazoKaldi", "Tepsi kurtuldu! Vazo hâlâ örtünün üstünde."), kimlik = "vazoKaldi", niyetSimge = sapka, niyetRenk = B3Sihir,
                     hedef = "ortu", yaklasma = 0.8f, hizCarpani = 0.9f, agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ortuVazo",
-                    gecisler = vazoKaldi.ToArray(),
+                    gecisler = vazoKaldi.ToArray(), istek = new[] { "sapka", "sihir" },
                     ipucuAdimlari = new[] { ipVazo },
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv18.plan.tepsiKaldi", "Vazo kurtuldu! Çay tepsisi hâlâ örtünün üstünde."), kimlik = "tepsiKaldi", niyetSimge = sapka, niyetRenk = B3Sihir,
                     hedef = "ortu", yaklasma = 0.8f, hizCarpani = 0.9f, agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ortuTepsi",
-                    gecisler = tepsiKaldi.ToArray(),
+                    gecisler = tepsiKaldi.ToArray(), istek = new[] { "sapka", "sihir" },
                     ipucuAdimlari = new[] { ipTepsi },
                 },
                 new Durum
@@ -639,7 +642,8 @@ namespace Yaramaz.Editor
         // ================================================================ Sv21 Kimin Terliği? (Koridor)
         /// Çocuk yalınayak dışarı çıkacak. Doğru: kendi terliğini ver — kedili terlik (duvardaki kedi resmi onun; terlik konsolun üst
         /// çekmecesinde). Kuzeninin ördekli terliğini verirsen "benim değil" der, fırlatır (Ret). Babanın terliği ve annenin topukluları kaza.
-        /// Gizli: kapıyı kilitle → anahtarı çevirmeye gider → anahtarı askıya as.
+        /// Bölüm 2 · Seviye 18 (2026-12-14): kilit/anahtar gizli yolu kaldırıldı (gözlem + ret); çocuk kapıdan çıkınca (kaza) dış kapı
+        /// ardına kadar açılır. T4.
         static void Sv21(BolumVerisi b)
         {
             var terlik = B3Simge("terlik"); var kapi = B3Simge("kapi");
@@ -650,14 +654,15 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("sv21.bitis", "Kedili terlikler ayağında: miyav!");
             B3Koridor(b);
             b.cocukElinde = null;
-            var l = new List<Yerlesim>();
-            B3KapiKosesi(l);
+            b.tema = T4;
+            // konsol (kilit ve askı yok: tek konu terlikler)
+            var l = new List<Yerlesim> { B3Y("Mobilya/KrdKonsol", new Vector3(0.94f, 0, 1.75f), 90), B3Y("Mobilya/Kaktus", new Vector3(0.94f, 0.8f, 2.12f)) };
             l.AddRange(new[]
             {
                 // kedili terlik konsolun üst çekmecesinde; ördekli terlik koridorda, babanınki paspasta
                 B3Y("Esya/B3_TerlikKedi", new Vector3(0.955f, 0.632f, 1.75f), 90),
                 B3Y("Esya/B3_TerlikOrdek", new Vector3(-0.55f, 0, 1.2f), 160),
-                B3Y("Esya/B3_TerlikBaba", new Vector3(-0.3f, 0.02f, 2.45f), 190),
+                B3Y("Esya/B3_TerlikBaba", new Vector3(-0.72f, 0.02f, 2.4f), 190),
                 // annenin topukluları ayakkabı kutusunda
                 B3Y("Mobilya/KrdAyakkabilik", new Vector3(1.0f, 0, -1.75f), 90),
                 B3Y("Esya/KrdAyakkabiKutusu", new Vector3(1.0f, 0.55f, -1.75f), 90),
@@ -683,19 +688,16 @@ namespace Yaramaz.Editor
                         B3Ver("babaTerlik", Sonuc.Kaza, kaza: "babaTerlik"),
                         B3Ver("topuklu", Sonuc.Kaza, kaza: "topuklu"),
                         // ördekli terliğin geçişi yok: çocuk "benim değil" der, fırlatır
-                        B3Dokun("kapiKilidi", "kapali", Sonuc.SonrakiDurum, sonraki: "anahtar", gizli: true),
                     },
                     ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv21.ipucu.terlik", "Duvardaki resme bak: kedili terlikler onun. Konsolun üst çekmecesinde.")) },
                 },
-                B3AnahtarDurumu("sv21", kapi, ayak, new Metin("sv21.plan.anahtar", "Kapı kilitli! Kilitteki anahtarı çevirmeye gidiyor."), new List<Gecis> { kediVer }),
             };
             var kazalar = new List<Kaza>
             {
-                new Kaza { kimlik = "yalinayak", yazi = new Metin("sv21.kaza.yalinayak", "Yalınayak kapının önünde: soğuk mermer, 'Buz pateni!' diye kaydı."), nereye = "disKapi", yaklasma = 0.45f },
-                new Kaza { kimlik = "babaTerlik", yazi = new Metin("sv21.kaza.babaTerlik", "Babasının terliklerini giydi: iki adımda kayak yaptı, kapıya kadar kaydı!"), nereye = "disKapi", yaklasma = 0.45f },
-                new Kaza { kimlik = "topuklu", yazi = new Metin("sv21.kaza.topuklu", "Annesinin topukluları! Tak tak tak, kapıdan çıkıp merdivende defile."), nereye = "disKapi", yaklasma = 0.45f },
+                new Kaza { kimlik = "yalinayak", yazi = new Metin("sv21.kaza.yalinayak", "Yalınayak kapının önünde: soğuk mermer, 'Buz pateni!' diye kaydı."), nereye = "disKapi", yaklasma = 0.45f, tetik = "kapiKanadi" },
+                new Kaza { kimlik = "babaTerlik", yazi = new Metin("sv21.kaza.babaTerlik", "Babasının terliklerini giydi: iki adımda kayak yaptı, kapıya kadar kaydı!"), nereye = "disKapi", yaklasma = 0.45f, tetik = "kapiKanadi" },
+                new Kaza { kimlik = "topuklu", yazi = new Metin("sv21.kaza.topuklu", "Annesinin topukluları! Tak tak tak, kapıdan çıkıp merdivende defile."), nereye = "disKapi", yaklasma = 0.45f, tetik = "kapiKanadi" },
             };
-            kazalar.AddRange(B3AnahtarKazalari("sv21"));
             b.kazalar = kazalar.ToArray();
         }
 

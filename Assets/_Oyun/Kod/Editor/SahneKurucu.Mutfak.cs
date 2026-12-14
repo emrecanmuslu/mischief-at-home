@@ -601,11 +601,24 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Mutfak");
             b.kameraYeri = MtfKamera; b.kameraAdi = new Metin("kam.mutfak", "MUTFAK · KAM 3"); b.odaSiniri = MtfSinir;
             b.cocukElinde = null;
-            var y = MtfOrtakYerlesim("MtfTezgahKilitli");
+            // Mutfak A, yeni düzen (Bölüm 2 · Seviye 16F final, 2026-12-14): arka duvarda buzdolabı · kapaklı dolap (üstünde raf) · ocak;
+            // masa sağ önde, kurmalı arabalı oyuncak sepeti ön ortada. T1.
+            b.tema = T1;
+            var y = new List<Yerlesim>
+            {
+                new() { prefab = Prefab("Mobilya/MtfBuzdolabi"), konum = new Vector3(-1.85f, 0, 1.9f) },
+                new() { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(-1.1f, 0, 2.03f) },
+                new() { prefab = Prefab("Mobilya/MtfDuvarRafi"), konum = new Vector3(-1.1f, 1.55f, 2.125f) },
+                new() { prefab = Prefab("Mobilya/MtfOcak"), konum = new Vector3(-0.35f, 0, 1.93f) },
+                new() { prefab = Prefab("Mobilya/MtfTezgahKilitli"), konum = MtfTezgahYeri, aci = 90 },
+                new() { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.75f, 0, -0.55f) },
+                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(0.75f, 0, -1.13f), aci = 180 },
+                new() { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(1.33f, 0, -0.55f), aci = 90 },
+            };
             y.AddRange(new Yerlesim[]
             {
-                new() { prefab = Prefab("Esya/MtfKavanoz"), konum = new Vector3(-0.75f, 0.725f, -0.45f) },          // masada
-                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(0.45f, 0, 1.45f), aci = 15 },        // dolap ile lavabo arası
+                new() { prefab = Prefab("Esya/MtfKavanoz"), konum = new Vector3(0.62f, 0.725f, -0.6f) },          // masada
+                new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(0.3f, 0, 1.55f), aci = 15 },        // ocak ile lavabolu tezgâh arası
                 // mıknatıs anahtar buzdolabı kapağında, süs mıknatısların arasında (yetişkin boyu, 1,3 m)
                 new() { prefab = Prefab("Esya/MtfMiknatis"), konum = new Vector3(-1.99f, 1.3f, 1.568f) },
                 // mıknatıs kilitli üst çekmece: düğme kapağı; orta: tahta kaşık; alt: boş
@@ -615,14 +628,17 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Esya/MtfEkmekKutusu"), konum = new Vector3(0.98f, 0.9f, 1.98f) },
                 new() { prefab = Prefab("Esya/MtfKurabiye"), konum = new Vector3(0.98f, 0.925f, 1.98f), kilitli = true },
                 // doğalgaz vanası: arka duvarda, ocak ile dolap arasında, 1,35 m
-                new() { prefab = Prefab("Esya/MtfVana"), konum = new Vector3(-0.62f, 1.35f, 2.25f) },
+                new() { prefab = Prefab("Esya/MtfVana"), konum = new Vector3(-0.72f, 1.35f, 2.25f) },
                 // fizik oyuncakları
                 new() { prefab = Prefab("Esya/MtfTencere"), konum = new Vector3(1.95f, 0.9f, 1.95f) },
-                new() { prefab = Prefab("Esya/MtfElma"), konum = new Vector3(-0.45f, 0.725f, -0.2f) },
-                new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(0.2f, 0.09f, -0.9f), aci = 35, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
+                new() { prefab = Prefab("Esya/MtfElma"), konum = new Vector3(0.95f, 0.725f, -0.4f) },
+                // ön ortada oyuncak sepeti: kurmalı araba (3. adımın yeni yolu) ve küp
+                new() { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(-0.55f, 0, -1.4f) },
+                new() { prefab = Prefab("Oyuncak/KurmaliAraba"), konum = new Vector3(-0.69f, 0.03f, -1.4f), aci = 90 },
+                new() { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.43f, 0.11f, -1.4f), aci = 35, renk = new Color(0.30f, 0.75f, 0.63f, 1f) },
             });
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.8f, 0, -1.5f); b.cocukAci = 124f;
+            b.cocukYeri = new Vector3(-0.95f, 0, -0.55f); b.cocukAci = 100f;
             b.ilkDurum = "kavanoz";
 
             // her adımda geçerli gizli çözüm: tek kurabiye ver (gidip alır, sevinir)
@@ -655,6 +671,9 @@ namespace Yaramaz.Editor
             var g3 = new List<Gecis>
             {
                 MtfG("dugmeKapagi", "ocakDugmesi", Sonuc.Basari),
+                // kurmalı araba (Seviye 10'un kuralı, finalde hatırlanır): ocaktan uzağa giderse çocuk peşinden koşar
+                new() { olay = OlayTuru.Dokunuldu, esya = "araba", yer = "gitti", sonuc = Sonuc.SonrakiDurum, sonraki = "kovala" },
+                new() { olay = OlayTuru.Dokunuldu, esya = "araba", yer = "ocaga", sonuc = Sonuc.Kaza, kaza = "arabaOcak" },
                 // ters köşe: kaynağı kapat (gaz vanası) → düğme dönse de ocak yanmaz
                 new() { olay = OlayTuru.Dokunuldu, esya = "vana", yer = "kapali", sonuc = Sonuc.Basari, gizli = true },
                 // yanlış: tencereyi ocağa koymak "yemek yapma" oyununu davet eder
@@ -685,8 +704,14 @@ namespace Yaramaz.Editor
                 {
                     planYazisi = new Metin("plan.kavanozOcak", "Şimdi ocağın düğmesine gidiyor!"), kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
-                    gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit",
+                    gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit", istek = new[] { "oyuncakAraba" },
                     ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.miknatis", "Buzdolabı kapağındaki mıknatıs anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
+                },
+                new Durum
+                {
+                    planYazisi = new Metin("yn10.plan.kovala", "Araba kaçıyor: peşinden koşuyor!"),
+                    kimlik = "kovala", niyetSimge = Sprite_("Simgeler/kalp"), niyetRenk = new Color(0.80f, 0.26f, 0.22f), hedef = "arabaDuragi", yaklasma = 0.35f, kosar = true,
+                    varinca = Varis.Basari, varincaAl = "araba", bitis = new Metin("kavanoz.bitis.araba", "Araba kaçtı, aşçı peşinden: ocak unutuldu, operasyon bitti!"), gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]
@@ -699,6 +724,7 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "tabureCocuk", yazi = new Metin("kaza.kavanoz.tabureCocuk", "Taburesini eline verdin: dayadı, tırmandı, çat!"), kirilan = "kavanoz", yaklasma = 0.85f, tasi = "tabure" },
                 new Kaza { kimlik = "ocak", yazi = new Metin("kaza.kavanoz.ocak", "Tık tık tık! Düğmeyi çevirdi, çakmak öttü: anne mutfağa uçarak geldi!"), nereye = "ocakDugmesi", yaklasma = 0.38f },
                 new Kaza { kimlik = "tencere", yazi = new Metin("kaza.kavanoz.tencere", "Tencere ocakta, aşçı hazır: \"Kurabiye pişiriyorum!\" Tık tık tık, anne koşarak geldi!"), nereye = "ocakDugmesi", yaklasma = 0.38f },
+                new Kaza { kimlik = "arabaOcak", yazi = new Metin("yn10.kaza.arabaOcak", "Araba ocağın dibinde durdu: çocuk arabayı aldı, gözü yine düğmede. Tık tık tık!"), alip = "araba", nereye = "ocakDugmesi", yaklasma = 0.38f },
                 new Kaza { kimlik = "kapakCocuk", yazi = new Metin("kaza.kavanoz.kapakCocuk", "Kapağı oyuncak sandı, fırlattı, düğmeye uzandı: tık tık tık!"), nereye = "ocakDugmesi", yaklasma = 0.38f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("kaza.kavanoz.kirildi", "Çat! Kurabiye kavanozu paramparça, kırıntılar her yerde."), kirilan = "kavanoz" },
             };

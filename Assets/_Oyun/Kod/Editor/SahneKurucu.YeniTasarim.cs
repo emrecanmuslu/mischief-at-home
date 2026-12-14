@@ -26,6 +26,8 @@ namespace Yaramaz.Editor
         static void YeniTasarimPrefablari()
         {
             BolmeKur(); PlastikBardakKur(); PapatyaDemetiKur(); MuzikKutusuKur(); KurmaliArabaKur(); BagetKur();
+            S04KoridorKur(); // menteşeli dış kapı + sahanlık (Bölüm 2, 2026-12-14)
+            Bolum2Prefablari();
         }
 
         // ------------------------------------------------------------------ temalar (§1.1)

@@ -325,23 +325,33 @@ namespace Yaramaz.Editor
             b.gorevSimge = sabunS;
             b.bitisYazisi = new Metin("sv10.bitis", "Pist kupkuru, dans kralı sahnede!");
             b.oda = Prefab("Oda/Banyo");
-            b.kameraYeri = new Vector3(-1.3f, 2.4f, -1.3f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
+            b.kameraYeri = new Vector3(-0.62f, 2.4f, -1.35f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
             b.cocukElinde = null; b.gece = false;
-            var y = B2BanyoTemel();
-            y.AddRange(new Yerlesim[]
+            // Banyo C (Bölüm 2 · Seviye 11, 2026-12-14): dar banyo. Sol önde bölme (kapalı şerit), küvet arka duvar boyunca, lavabo ve
+            // aynalı dolap sağ duvarda, klozet sol arkada (radyo rezervuarında), çamaşır sepeti bölmenin ucunda. T6, sarı vurgu.
+            b.tema = T6;
+            var y = new List<Yerlesim>
             {
-                // sabun lavabonun sağ arkasında; radyo klozetin rezervuarında (ayakları sifon düğmesinin iki yanında)
-                new() { prefab = Prefab("Esya/Sabun"), konum = new Vector3(-0.13f, 0.822f, 1.36f), aci = 15 },
+                Bolme(new Vector3(-0.8f, 0, -1.5f), new Vector3(-0.8f, 0, 0.1f)),
+                new() { prefab = Prefab("Mobilya/Kuvet"), konum = new Vector3(0.55f, 0, 1.12f), aci = -90 },
+                new() { prefab = Prefab("Mobilya/Lavabo"), konum = new Vector3(1.24f, 0, 0.05f), aci = 90 },
+                new() { prefab = Prefab("Mobilya/AynaDolabi"), konum = new Vector3(1.39f, 1.25f, 0.05f), aci = 90 },
+                new() { prefab = Prefab("Mobilya/Klozet"), konum = new Vector3(-1.12f, 0, 1.47f) },
+                new() { prefab = Prefab("Mobilya/HavluAskisi"), konum = new Vector3(-0.58f, 1.05f, 1.47f) },
+                new() { prefab = Prefab("Mobilya/BanyoRafi"), konum = new Vector3(1.37f, 1.55f, 1.05f) },
+                new() { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(-1.2f, 0, 0.55f) },
+                // sabun lavabonun kenarında; radyo klozetin rezervuarında (ayakları sifon düğmesinin iki yanında)
+                new() { prefab = Prefab("Esya/Sabun"), konum = new Vector3(1.36f, 0.822f, -0.17f), aci = 105 },
                 new() { prefab = Prefab("Esya/B2_Radyo"), konum = new Vector3(-1.12f, 0.83f, 1.375f) },
                 // küvette ballı şampuan (ikinci plan) ve lastik ördek (fizik oyuncağı)
-                new() { prefab = Prefab("Esya/B2_Sampuan"), konum = new Vector3(1.2f, 0.105f, 1.2f), aci = 200 },
-                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.05f, 0.105f, 0.1f), aci = 220 },
+                new() { prefab = Prefab("Esya/B2_Sampuan"), konum = new Vector3(0.05f, 0.105f, 1.2f), aci = 110 },
+                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.105f, 1.08f), aci = 220 },
                 // çamaşır sepetinin üstünde yün çorap (gizli)
-                new() { prefab = Prefab("Esya/B2_Corap"), konum = new Vector3(-1.17f, 0.47f, 0.5f), aci = 20 },
-                new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.45f, 0.012f, 0.55f) },
-            });
+                new() { prefab = Prefab("Esya/B2_Corap"), konum = new Vector3(-1.22f, 0.47f, 0.55f), aci = 20 },
+                new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.5f, 0.012f, 0.42f), aci = 90 },
+            };
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 333f; // kapıdan girmiş, gözü lavabodaki sabunda
+            b.cocukYeri = new Vector3(0.45f, 0, -0.95f); b.cocukAci = 60f; // kapıdan girmiş, gözü lavabodaki sabunda
             b.ilkDurum = "sabun";
 
             var radyo = B2D("radyo", "calisti", Sonuc.SonrakiDurum, sonraki: "dans");
@@ -396,13 +406,13 @@ namespace Yaramaz.Editor
                 {
                     planYazisi = new Metin("sv10.plan.dans", "Müzik başladı: banyo dans pisti oldu!"),
                     kimlik = "dans", niyetSimge = muzik, niyetRenk = muzikRenk, hedef = "radyo", yaklasma = 0.75f, kosar = true,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
+                    varinca = Varis.Basari, varisHareketi = "Dans", gecisler = new Gecis[0],
                     ipucuYazisi = new Metin("sv10.ipucu.dans", "Dans başladı: arkana yaslan, izle!"),
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "kaydirak", yazi = new Metin("sv10.kaza.kaydirak", "Sabunu yere sürttü: banyo buz pisti oldu, popo üstü vınnn!"), yaklasma = 0.45f },
+                new Kaza { kimlik = "kaydirak", yazi = new Metin("sv10.kaza.kaydirak", "Sabunu yere sürttü: banyo buz pisti oldu, popo üstü vınnn!"), alip = "sabun", nereye = "yer", yaklasma = 0.3f },
                 new Kaza { kimlik = "sampuanKaydirak", yazi = new Metin("sv10.kaza.sampuanKaydirak", "Şampuanı yere boşalttı: köpüklü kaydırak açıldı, bal kokulu vınnn!"), kirilan = "sampuan", yaklasma = 0.6f },
                 new Kaza { kimlik = "sepet", yazi = new Metin("sv10.kaza.sepet", "Sabun sepette: çoraplarla ayakkabı cilası yaptı, yer pırıl pırıl kaygan!"), nereye = "sepet", yaklasma = 0.45f },
                 new Kaza { kimlik = "kuvet", yazi = new Metin("sv10.kaza.kuvet", "Sabun küvette: küvet kaydırak oldu, kıyafetle içine daldı!"), nereye = "kuvet", yaklasma = 0.65f },
@@ -523,22 +533,30 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/Banyo");
             b.kameraYeri = new Vector3(-1.3f, 2.4f, -1.3f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
             b.cocukElinde = Prefab("Esya/B2_OrdekGorsel"); b.gece = false;
-            var y = B2BanyoTemel();
-            y.AddRange(new Yerlesim[]
+            // Banyo D (Bölüm 2 · Seviye 15, 2026-12-14): köşe klozet (sağ arka köşede, odaya çapraz bakar), küvet sol arkada arka duvar
+            // boyunca, lavabo ve aynalı dolap sağ duvarda; klozetin ara vanası sağ duvarda lavabo ile klozet arasında. T6.
+            b.tema = T6;
+            var y = new List<Yerlesim>
             {
-                // klozetin ara vanası: arka duvarda, klozet ile lavabo arasında, 22 cm; hortumu klozete gider
-                new() { prefab = Prefab("Esya/B2_SuVanasi"), konum = new Vector3(-0.81f, 0.22f, 1.475f) },
-                // ana vana lavabo dolabının içinde, arka duvarda; yanında bir yedek rulo (işe yaramaz)
-                new() { prefab = Prefab("Esya/B2_AnaVana"), konum = new Vector3(-0.17f, 0.4f, 1.45f) },
-                new() { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo2", konum = new Vector3(-0.52f, 0.062f, 1.22f) },
+                new() { prefab = Prefab("Mobilya/Klozet"), konum = new Vector3(1.3f, 0, 1.3f), aci = 45 },
+                new() { prefab = Prefab("Mobilya/Kuvet"), konum = new Vector3(-0.55f, 0, 1.12f), aci = -90 },
+                new() { prefab = Prefab("Mobilya/Lavabo"), konum = new Vector3(1.24f, 0, 0f), aci = 90 },
+                new() { prefab = Prefab("Mobilya/AynaDolabi"), konum = new Vector3(1.39f, 1.25f, 0f), aci = 90 },
+                new() { prefab = Prefab("Mobilya/HavluAskisi"), konum = new Vector3(0.55f, 1.05f, 1.47f) },
+                new() { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(-1.15f, 0, 0.3f) },
+                // klozetin ara vanası: sağ duvarda, lavabo ile köşe klozet arasında, 22 cm
+                new() { prefab = Prefab("Esya/B2_SuVanasi"), konum = new Vector3(1.475f, 0.22f, 0.55f), aci = 90 },
+                // ana vana lavabo dolabının içinde, duvarda; yanında bir yedek rulo (işe yaramaz)
+                new() { prefab = Prefab("Esya/B2_AnaVana"), konum = new Vector3(1.45f, 0.4f, -0.18f), aci = 90 },
+                new() { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo2", konum = new Vector3(1.22f, 0.062f, 0.17f), aci = 90 },
                 // rezervuarda rulo; lavaboda sabun (süs)
-                new() { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(-1.12f, 0.832f, 1.375f) },
-                new() { prefab = Prefab("Esya/Sabun"), konum = new Vector3(-0.13f, 0.822f, 1.36f), aci = 15 },
-                new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.45f, 0.012f, 0.55f) },
-                new() { prefab = Prefab("Esya/Tabure"), konum = new Vector3(0.35f, 0, -1.15f), aci = 15 },
-            });
+                new() { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(1.233f, 0.832f, 1.233f), aci = 45 },
+                new() { prefab = Prefab("Esya/Sabun"), konum = new Vector3(1.36f, 0.822f, -0.22f), aci = 105 },
+                new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(-0.55f, 0.012f, 0.45f), aci = 90 },
+                new() { prefab = Prefab("Esya/Tabure"), konum = new Vector3(-0.35f, 0, -1.1f), aci = 15 },
+            };
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 317f; // ördek elinde, gözü klozette
+            b.cocukYeri = new Vector3(0.15f, 0, -0.85f); b.cocukAci = 35f; // ördek elinde, gözü köşedeki klozette
             b.ilkDurum = "sifon";
 
             var g1 = new List<Gecis>

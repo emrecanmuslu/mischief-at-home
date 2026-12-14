@@ -37,7 +37,10 @@ namespace Yaramaz.Editor
             var oda = new GameObject("Koridor").transform;
             Kutu(oda, "Zemin", new Vector3(2.4f, 0.3f, 5.6f), 0.02f, KM.Duz, zemin, new Vector3(0, -0.15f, 0), true);
             Kutu(oda, "DuvarSag", new Vector3(0.3f, 2.7f, 5.9f), 0.02f, KM.Duz, duvarA, new Vector3(1.35f, 1.35f, 0.15f), true);
-            Kutu(oda, "DuvarArka", new Vector3(2.4f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0f, 1.35f, 2.95f), true);
+            // arka duvar üç parça (kapı boşluğu açık: aralık kapıdan merdiven sahanlığı görünür, 2026-12-14); hepsi "DuvarArka" (tema boyar)
+            Kutu(oda, "DuvarArka", new Vector3(0.825f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(-0.7875f, 1.35f, 2.95f), true);
+            Kutu(oda, "DuvarArka", new Vector3(0.625f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0.8875f, 1.35f, 2.95f), true);
+            Kutu(oda, "DuvarArka", new Vector3(0.95f, 0.65f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0.1f, 2.375f, 2.95f), true);
             // kameranın köşesindeki iki duvar ve tavan gölge vermez
             Kutu(oda, "DuvarSol", new Vector3(0.3f, 2.7f, 5.9f), 0.02f, KM.Duz, duvarB, new Vector3(-1.35f, 1.35f, -0.15f), false);
             Kutu(oda, "DuvarOn", new Vector3(2.4f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarA, new Vector3(0f, 1.35f, -2.95f), false);
@@ -49,7 +52,10 @@ namespace Yaramaz.Editor
 
             // dış kapı (arka duvar, koridorun sonu): kasa, iki gömme pano, pirinç kol, dürbün
             Color kapi = new(0.56f, 0.34f, 0.22f), kasa = new(0.95f, 0.92f, 0.86f);
-            Kutu(oda, "DisKapi", new Vector3(0.95f, 2.05f, 0.06f), 0.05f, KM.Duz, kapi, new Vector3(0.1f, 1.025f, 2.77f), true);
+            // kanat menteşede (sol kenar): KapiKanadi açar/aralar/kapatır; pano, kol ve dürbün kanatla döner
+            var kanat = Bos("DisKapiKanat", oda, new Vector3(-0.375f, 1.025f, 2.77f), 0);
+            Kutu(kanat, "DisKapi", new Vector3(0.95f, 2.05f, 0.06f), 0.05f, KM.Duz, kapi, new Vector3(0.475f, 0f, 0f), true);
+            var kk = kanat.gameObject.AddComponent<KapiKanadi>(); kk.kimlik = "kapiKanadi"; kk.aralik = -24f; kk.acik = -82f; // dışarı (sahanlığa) açılır
             Kutu(oda, "KapiKasaSol", new Vector3(0.07f, 2.12f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(-0.41f, 1.06f, 2.765f), true);
             Kutu(oda, "KapiKasaSag", new Vector3(0.07f, 2.12f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(0.61f, 1.06f, 2.765f), true);
             Kutu(oda, "KapiKasaUst", new Vector3(1.09f, 0.07f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(0.1f, 2.085f, 2.765f), true);
@@ -64,10 +70,21 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 9; i++)
                 foreach (float z in new[] { -2.235f, 1.435f })
                     Kutu(oda, "Puskul", new Vector3(0.022f, 0.006f, 0.07f), 0.4f, KM.Duz, serit, new Vector3(-0.41f + i * 0.09f, 0.004f, z));
-            Kutu(oda, "KapiPanoUst", new Vector3(0.62f, 0.72f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 1.45f, 2.734f));
-            Kutu(oda, "KapiPanoAlt", new Vector3(0.62f, 0.62f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 0.55f, 2.734f));
-            Kutu(oda, "KapiKolu", new Vector3(0.12f, 0.03f, 0.05f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.47f, 1.0f, 2.715f));
-            Kutu(oda, "KapiDurbunu", new Vector3(0.026f, 0.026f, 0.012f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.1f, 1.58f, 2.733f));
+            var kb = new Vector3(-0.375f, 1.025f, 2.77f); // kanadın yerel kökü
+            Kutu(kanat, "KapiPanoUst", new Vector3(0.62f, 0.72f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 1.45f, 2.734f) - kb);
+            Kutu(kanat, "KapiPanoAlt", new Vector3(0.62f, 0.62f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 0.55f, 2.734f) - kb);
+            Kutu(kanat, "KapiKolu", new Vector3(0.12f, 0.03f, 0.05f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.47f, 1.0f, 2.715f) - kb);
+            Kutu(kanat, "KapiDurbunu", new Vector3(0.026f, 0.026f, 0.012f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.1f, 1.58f, 2.733f) - kb);
+            // kapının dışı: loş merdiven sahanlığı (taş zemin, karşı duvar, inen basamaklar, demir korkuluk); yalnız kapı aralanınca görünür
+            Color sahanlik = new(0.46f, 0.43f, 0.40f), karsi = new(0.52f, 0.47f, 0.42f), demir = new(0.22f, 0.20f, 0.19f);
+            Kutu(oda, "SahanlikZemin", new Vector3(1.6f, 0.3f, 1.3f), 0.05f, KM.Duz, sahanlik, new Vector3(0.1f, -0.15f, 3.75f), false);
+            Kutu(oda, "SahanlikDuvar", new Vector3(1.8f, 2.8f, 0.2f), 0.05f, KM.Duz, karsi, new Vector3(0.1f, 1.3f, 4.45f), false);
+            Kutu(oda, "SahanlikYan", new Vector3(0.2f, 2.8f, 1.4f), 0.05f, KM.Duz, karsi * 0.9f, new Vector3(-0.75f, 1.3f, 3.75f), false);
+            for (int i = 0; i < 4; i++)
+                Kutu(oda, "SahanlikBasamak", new Vector3(0.7f, 0.16f, 0.28f), 0.1f, KM.Duz, sahanlik * (0.92f - i * 0.06f), new Vector3(0.62f, -0.08f - i * 0.16f, 3.35f + i * 0.28f), false);
+            Kutu(oda, "SahanlikKorkuluk", new Vector3(0.04f, 0.04f, 1.2f), 0.4f, KM.Plastik, demir, new Vector3(0.25f, 0.9f, 3.75f), false).transform.localEulerAngles = new Vector3(-20f, 0, 0);
+            for (int i = 0; i < 4; i++)
+                Kutu(oda, "SahanlikDikme", new Vector3(0.025f, 0.9f - i * 0.1f, 0.025f), 0.4f, KM.Plastik, demir, new Vector3(0.25f, 0.45f - i * 0.12f, 3.3f + i * 0.3f), false);
             // interkom (kapının sağı) ve ışık düğmesi (kapının solu): süs
             Kutu(oda, "Interkom", new Vector3(0.11f, 0.2f, 0.04f), 0.3f, KM.Plastik, new Color(0.93f, 0.90f, 0.83f), new Vector3(0.95f, 1.45f, 2.78f));
             Kutu(oda, "InterkomAhize", new Vector3(0.05f, 0.16f, 0.03f), 0.5f, KM.Plastik, new Color(0.80f, 0.76f, 0.68f), new Vector3(0.93f, 1.45f, 2.75f));
