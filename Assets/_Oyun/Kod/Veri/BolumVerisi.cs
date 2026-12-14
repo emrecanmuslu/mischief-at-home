@@ -195,6 +195,8 @@ namespace Yaramaz
         public string[] saklanma;
         [Tooltip("Bulunca olan kaza; buluncaYuksek: eşya yüksekteyse (tabureyle tırmanır)")]
         public string bulunca, buluncaYuksek;
+        [Tooltip("Anne geliyor sayacı (sistem 8) bu durumdayken biterse başarı yerine bu kaza olur (Seviye 30: izler hâlâ ortada). Boş = başarı")]
+        public string anneKaza;
     }
 
     /// <summary>Sakla-ara adımı: çocuk bu nesneye gider, hareketi yapar, balonda yerin simgesi; eşya yakınındaysa bulur.</summary>
@@ -271,5 +273,7 @@ namespace Yaramaz
         public bool basina;
         [Tooltip("Kaza anında bu nesneye haber verilir (IVarisTepkisi): ör. hediye kutusu açılır, kapı ardına kadar açılır")]
         public string tetik;
+        [Tooltip("Tırman (2026-12-14, Seviye 28/33): kaza yerine vardıktan sonra çocuk bu dünya noktasına (y = basamağın üstü) tırmanır, uzanır; sonra kaza. Sıfır = yok")]
+        public Vector3 tirmanYeri;
     }
 }

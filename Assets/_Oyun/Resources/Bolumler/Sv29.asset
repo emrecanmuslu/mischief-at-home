@@ -22,12 +22,20 @@ MonoBehaviour:
     anahtar: sv29.bitis
     turkce: "Mama kapta, kedi tok, \xE7ocuk mutlu!"
   oda: {fileID: 3949536430710028393, guid: 5b7828b6190375f459030ea770122c66, type: 3}
-  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraYeri: {x: -0.5, y: 2.5, z: -2.3}
   kameraAdi:
     anahtar: kam.bahce
     turkce: "BAH\xC7E \xB7 KAM 3"
-  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  odaSiniri: {x: -0.64, y: 2.5, z: -2.5, w: 2.5}
   yerlesimler:
+  - prefab: {fileID: 3147133295711781527, guid: 56b36ea4d850cd449a31828371d7f608, type: 3}
+    kimlik: 
+    konum: {x: -0.7, y: 1.35, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0.12, y: 2.7, z: 5}
   - prefab: {fileID: 1380213396880003771, guid: facaee411fb7e504f8d9862db7abeef8, type: 3}
     kimlik: 
     konum: {x: 2.15, y: 0, z: 1.05}
@@ -46,7 +54,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4253703546707209977, guid: 28d11b1ea48b6e240888657fcf1b1834, type: 3}
     kimlik: 
-    konum: {x: 0.4, y: 0, z: 1.7}
+    konum: {x: 1, y: 0, z: 1.6}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -54,24 +62,16 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
     kimlik: 
-    konum: {x: 0.82, y: 0.01, z: 1.72}
-    aci: -90
+    konum: {x: 1.4, y: 0.01, z: 1.55}
+    aci: -100
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: oturuyor
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
+  - prefab: {fileID: 340975957911278043, guid: 1c83712a2ce851242aad2d4f89304b26, type: 3}
     kimlik: 
-    konum: {x: 1.75, y: 1.3560001, z: 2.37}
-    aci: 20
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 4077188435219265714, guid: b587a517413307344af291955b1ed2ed, type: 3}
-    kimlik: 
-    konum: {x: 0.75, y: 0, z: -1.65}
-    aci: 0
+    konum: {x: -0.3, y: 0, z: 0.55}
+    aci: 80
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -92,8 +92,8 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  cocukYeri: {x: -1, y: 0, z: -1.2}
-  cocukAci: 52
+  cocukYeri: {x: 0.3, y: 0, z: -1.6}
+  cocukAci: 40
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
@@ -187,22 +187,6 @@ MonoBehaviour:
         anahtar: 
         turkce: 
       bedel: 0
-    - olay: 0
-      esya: elma
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 1
-      erken: 0
-      bitis:
-        anahtar: sv29.bitis.elma
-        turkce: "Elmay\u0131 k\u0131t\u0131r k\u0131t\u0131r yedi: mama da kediye
-          kald\u0131!"
-      bedel: 0
     ipucuEsya: mama
     ipucuYer: mamaKabi
     ipucuAdimlari: []
@@ -225,11 +209,12 @@ MonoBehaviour:
     saklanma: []
     bulunca: 
     buluncaYuksek: 
+    anneKaza: 
   - kimlik: izle
     niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
     niyetRenk: {r: 0.66, g: 0.52, b: 0.86, a: 1}
     hedef: kedi
-    yaklasma: 0.75
+    yaklasma: 0.6
     kosar: 0
     hizCarpani: 1
     varinca: 1
@@ -258,12 +243,13 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     varincaTetik: 
-    varisHareketi: 
+    varisHareketi: Sev
     arama: []
     aranan: 
     saklanma: []
     bulunca: 
     buluncaYuksek: 
+    anneKaza: 
   kazalar:
   - kimlik: mamaYedi
     yazi:
@@ -279,6 +265,7 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
   - kimlik: mamaCocuk
     yazi:
       anahtar: sv29.kaza.mamaCocuk
@@ -293,6 +280,7 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
   - kimlik: kediDevirdi
     yazi:
       anahtar: sv29.kaza.kediDevirdi
@@ -307,4 +295,5 @@ MonoBehaviour:
     once: 
     basina: 0
     tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
   hizHedef: 0

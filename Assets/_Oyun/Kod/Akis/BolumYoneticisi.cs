@@ -327,6 +327,19 @@ namespace Yaramaz
         {
             anneAktif = false;
             var d = durum;
+            if (d != null && !string.IsNullOrEmpty(d.anneKaza))
+            {
+                // anne bu durumda geldi (Seviye 30: izler hâlâ ortada): kapıda ayak sesleri, kapı açılır, sonra kaza
+                var kp = Veri.anneYeri;
+                for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.Adim, kp + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+                Tween.Delay(this, 1.2f, t =>
+                {
+                    Ses.Cal3B(Ses.Tur.Kapak, kp + Vector3.up, 1f, 0.75f, 18f);
+                    if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1);
+                    if (t.aktif && t.durum == d) { t.cocuk.BakDon(kp); t.KazaYap(d.anneKaza); }
+                });
+                return;
+            }
             AgirBitir(hemen: true);
             aktif = false; durum = null; Kilitle(); IpucuKapat();
             var kapi = Veri.anneYeri;
@@ -827,6 +840,17 @@ namespace Yaramaz
             var nokta = hedef != null ? hedef.Yaklasma(c.position, k.yaklasma) : c.position;
             float sure = Vector3.Distance(c.position, nokta) / kazaHizi;
             if (!string.IsNullOrEmpty(k.kirilan)) cocuk.KollariUzat(true, 0.15f);
+            if (k.tirmanYeri != Vector3.zero)
+            {
+                // tırmanış (2026-12-14): basamağın (kitaplığın alt dolabı, yatak) üstüne çıkar, hedefe uzanır; sonra kaza
+                var hp = hedef != null ? hedef.transform.position : k.tirmanYeri + c.forward;
+                cocuk.Yuru(nokta, sure).ChainCallback(this, t => t.cocuk.Tirman(k.tirmanYeri, hp).ChainCallback(t, u =>
+                {
+                    u.cocuk.Uzan(hp);
+                    Tween.Delay(u, 0.7f, v => v.KazaAni(k, kirilan, hedef));
+                }));
+                return;
+            }
             cocuk.Yuru(nokta, sure).ChainCallback(() => KazaAni(k, kirilan, hedef));
         }
 

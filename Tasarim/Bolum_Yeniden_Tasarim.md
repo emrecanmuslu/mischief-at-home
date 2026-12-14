@@ -562,6 +562,109 @@ Seviyeler eski varlık adlarını korur (yıldızlar ada bağlı): `Sv12, Sv23, 
 - **Kalkanlar:** baloncuk gizlisi ve "yumağı ver" yolu (bu eşyalar Dünya 1'de iki kez çözüm oldu).
 - **Sapma:** kedi kapıdan çıkmaz; arabanın durduğu yere koşup onunla oynar.
 
+## 3d. Seviye 27–34 (Bölüm 4 sonu ve Bölüm 5 başı) — ayrıntılı tasarım
+
+Ortak: ağır çekim 20 sn / 2,5 m (başka değer ayrıca yazılır). Bölüm 4'ün sırası 25–32 (32F final); 33–34 Bölüm 5'in (gece) ilk iki seviyesi.
+Varlık adları: yerinde kalan seviyeler eski adını korur (`Sv28, Sv29, Sv20, Sv32, Sv33, Sv38`). Yeni yuvalar yeni ad alır: 28 `Yn28_Ucurtma`, 30 `Yn30_Izler`.
+Geçici dolgular `Sv22` (Akvaryum Gecesi) ve `Sv30` (Ters Gün Çiçek) listeden çıkar, Dünya 2 yedeği olarak kurulmaya devam eder. Liste 40 kalır.
+Gece teması (T7): odanın gündüz temasının (T2/T3) `gece = true` ile karartılmış hali.
+
+### Seviye 27 — Hortum Saldırısı (Bahçe C · ön bahçe · yaz) · kaynak `Sv28`
+- **Aha:** "Önce suyu kes, sonra kolu sakla: sıra önemli."
+- **Yerleşim (C, ön bahçe):** kamera evin önünden, kapıya ve musluğa karşıdan bakar (−0,9; 2,5; −2,45). Kum havuzu ve kova **çıkar**.
+  - Musluk kolu milinde (su açık başlar). Bank sağda, üstünde paspas. Çamaşır ipi sağ önde. Kapının iki yanında iki saksı (süs).
+  - Çocuk hortumun ucunda, elinde hortum tabancası, yüzü açık kapıya.
+- **Durumlar:** Sv28 aynen (sula → musluk → kol).
+  - Doğru: musluğa dokun (su kesilir) → çocuk musluğu açmaya gider → kolu sök → kolu denizliğe ya da yükseğe sakla.
+  - Yanlış: su açıkken kolu sökmek (hemen kaza), kapıyı kapatmak, kolu çocuğa vermek.
+- **Gizli:** yok (kova gizlisi kalktı; ipucusuz + temiz = 3 yıldız). Kova sahnede yok.
+- **Sapma:** kapı odanın kalıbında sabit (evin sol yarısı); "kapı sağda" yerine ön cepheye karşıdan bakış.
+
+### Seviye 28 — Uçurtma Kurtarma (Çocuk odası B · L · T2) · kaynak yeni `Yn28_Ucurtma`
+- **Aha:** "Elle çekilmeyen uçurtmayı zincirleme düşür: top rampadan iner, kitaplar domino gibi devrilir, son kitap uçurtmayı iter."
+- **Yerleşim (L):**
+  - Bölmeler (0,8; 0; 0,8)–(2; 0; 0,8) ve (0,8; 0; 0,8)–(0,8; 0; 2): sağ arka çeyrek gardırop çıkıntısı.
+  - Arka duvarda solda **kitaplık** (`Mobilya/Kitaplik`, 0,8 × 1,45 m; altta 0,38 m boyunda, 0,5 m derin çıkıntılı dolap = basamak), sağında
+    **alçak gardırop** (`Mobilya/Gardirop`, 0,9 × 1,45 × 0,5 m). İkisinin tepesi aynı boyda.
+  - Kitaplığın tepesinde **zincir** (`Esya/UcurtmaZinciri`): solda tahta rampa (üst ucu topu bekleyen yuva `rampa`), sağa doğru dizili 5 dik kitap.
+  - Gardırobun tepesinde, kitapların bittiği yerde **sıkışık uçurtma** (`Esya/Ucurtma`, kilitli: elle alınmaz).
+  - Oyuncak sepeti halıda, içinde **küçük top** (`Oyuncak/KucukTop`, 12 cm, kimlik `top`) ve küp. Yatak sol duvarda, tabure sol önde.
+- **Başlangıç:** çocuk sağ önde (0,9; 0; −1,4), uçurtmaya bakar.
+- **Durumlar:**
+  1. **"ucurtma":** kitaplığa yürür. Yetişirse kitaplığın alt çıkıntısına tırmanır (`Kaza.tirmanYeri`, Basamak klibi), uçurtmaya uzanır
+     → kaza "kitapYagmuru" (raflar sallanır, kitaplar yağar).
+     - top → `rampa` = zincir başlar (sistem 10): top rampadan yuvarlanır, kitaplar sırayla devrilir (tık tık), son kitap uçurtmayı iter;
+       uçurtma gardıroptan kayar, sallanarak süzülür, odanın ortasına iner. `Dokunuldu ucurtma dustu` → "al".
+     - Yanlış: tabureyi çocuğa vermek (kitaplığa dayar, tırmanır: kaza "tabure").
+     - Ret (istek `ucurtma`): top, küp.
+  2. **"al":** "Uçurtma süzüldü!" Uçurtmaya koşar, alır (`varincaAl`), sevinir (`Sevinc`) → Basari.
+- **İpucu:** "Sepetteki küçük topu kitaplığın tepesindeki rampanın üst ucuna koy."
+- **Gizli:** yok (yeni mekanik).
+- **Yeni sistem 10 (`Zincir`):** rampa yuvasına top konunca deterministik dizi (Tween): top yolu → kitap devrilmeleri (her biri ön alt kenarından,
+  0,12 sn arayla) → uçurtma itilir, kayar, süzülür → iniş noktası. Update yok; bölüm yeniden kurulunca sıfırlanır.
+- **Yeni küçük sistem:** `Kaza.tirmanYeri` (dünya noktası, y = basamak üstü): kaza yerine vardıktan sonra çocuk oraya tırmanır, sonra kaza oynar.
+- **Yeni varlıklar:** Kitaplik, Gardirop, UcurtmaZinciri, Ucurtma (baklava çıta + keçe yelken + fiyonklu kuyruk), KucukTop.
+
+### Seviye 29 — Balıklı Kurabiye (Bahçe B · yan bahçe, dar şerit · yaz) · kaynak `Sv29`
+- **Aha:** "Mamanın sahibi kedi: paketi kabına boşalt, çocuk kediyi izlemeye gitsin."
+- **Yerleşim (B, dar):** bölme x = −0,7 (komşu duvarı), kamera (−0,5; 2,5; −2,3). Seviye 21'den farklı dizilim:
+  - Bank sağ duvarda, üstünde mama paketi. Kedi kabı evin dibinde ortada (0,3; 0; 1,95), kedi yanında bekler.
+  - Büyük saksı şeridin solunda; çamaşır ipi sağ önde. Kum havuzu, pencere kedisi, kule yok.
+- **Başlangıç:** çocuk önde (0,2; 0; −1,6), banka bakar.
+- **Durumlar:** Sv29 aynen. Mama → kedi kabı = "izle" (kedi yemeye koşar, çocuk yanına gider, `Sev`: çömelip seyreder) → Basari.
+  - Yanlış: mamayı çocuğa vermek, denizliğe / yükseğe saklamak (kedi sıçrar, devirir).
+- **Gizli:** yok (elma gizlisi kalktı).
+
+### Seviye 30 — Mavi Ayak İzleri (Salon A · T5, Ters Gün) · kaynak yeni `Yn30_Izler`
+- **Aha:** "Ters Gün: ona yardım et. İzleri ört, ayaklarını sil: anne gelince 'ne güzel!' desin."
+- **Yerleşim (A):** halı ortada (yerdeki mavi boya izleri halının üstünde, iz alanı 0,9 × 0,6 m). Kanepe arka duvarda (minderli),
+  koltuk sağda, kapaklı dolap sağ önde (üstünde havlu), küçük halı (`Esya/KucukHali`, kimlik `kilim`) sol önde, oyuncak sepeti (küp) solda.
+- **Başlangıç:** çocuk halının üstünde, ayakları mavi boyalı (bahçede boyayla oynamış).
+- **Anne sayacı:** 20 sn, anne salon kapısından (sağ duvar).
+- **Durumlar:**
+  1. **"iz":** boyalı ayakla kanepeye gider (hızı 0,55). Yürüdükçe halıya yeni iz bırakır (sistem 11, `BoyaIzi`). Ağır çekim 12 sn.
+     Varırsa kaza "kanepe" (kanepe mavi). Anne gelirse kaza "anneGordu" (`Durum.anneKaza`).
+     - havlu → çocuk = "temiz" (alır, ayaklarını siler: `Ara` ile çömelir; yeni iz bırakmaz).
+     - kilim → `izYeri` = erken (iz alanı örtülür; sırası gelince sayılır).
+     - Yanlış: kanepe minderini iz alanına koymak (minder mavi: hemen kaza "minder").
+  2. **"temiz":** "Ayaklar temiz! Ama halıdaki izler ortada." Kanepeye oturup bekler. Anne gelirse kaza "anneGordu".
+     - kilim → `izYeri` = "hazir".
+  3. **"hazir":** "İzler örtüldü, ayaklar temiz: anneyi bekliyor." Kanepede sevinçle bekler (`Heyecan`). Anne gelince Basari ("Ne güzel!").
+- **Ret:** küp. Etiket: havlu `kurulan`, kilim `ort`.
+- **İpucu:** 1) "Kapaklı dolabın üstündeki havluyu ona ver: ayaklarını silsin." 2) "Küçük halıyı mavi izlerin üstüne ser."
+- **Yeni sistemler:** 11 `BoyaIzi` (ayak izi havuzu, iz alanı içinde 0,28 m'de bir sol-sağ iz; örtülünce izler gizlenir; Update yalnız boyalıyken),
+  `Durum.anneKaza` (anne bu durumda gelirse başarı yerine kaza).
+- **Yeni varlıklar:** KucukHali (kilim desenli, 0,95 × 0,65 m), BoyaIzleri (ayak tabanı + dört parmak kabartması; disk değil).
+
+### Seviye 31 — Sulama Kabı (Koridor A · T4) · kaynak `Sv20` (koru)
+- Sv20 aynen; tema T4 uygulanır. Doğru: raftaki gerçek saksıyı indir, yoluna koy. Gizli: kedinin boş su kabı.
+
+### Seviye 32F — Yağmur Geliyor (Bahçe C + hol · yağmur, Bölüm 4 finali) · kaynak `Sv32`
+- **Yerleşim:** Seviye 27'nin ön bahçe kamerası (C); hol kapının içinde, kamera çocuğu izler (sistem 13: takip).
+- **Durumlar:** Sv32 aynen: çarşafı sepete → paspası kapının önüne → yumağı hole at.
+- **Değişen:** havlu gizlisi kalkar. Havlu sepette kalır; 2. adımda çocuğa vermek kaza ("havluCamur"), 3. adımda ret.
+
+### Seviye 33 — Yer Lav! (Çocuk odası A · T7 gece) · kaynak `Sv33`
+- **Aha:** "Adaları topla: ada yoksa lav oyunu da yok."
+- **Yerleşim:** Sv33 odası, tema T2 gece. Yatak sağ arkada, üç küp halıda yataktan sola doğru; hasır sepet sol arka köşede.
+  **Çıkanlar:** iniş yeri, ayıcık (ayıcık yalnız 35'te çözüm).
+- **Durumlar:**
+  1. **"ada":** yatağa gider; yetişirse yatağa tırmanır (`Kaza.tirmanYeri`), küp adasına atlar → kaza "ada".
+     - Üç küp hasır sepete (ya da kule tepesine / yükseğe) = "uyku" (esner, yatağa).
+     - Yanlış: küpü yatağa koymak ("tramplen"), yastığı çocuğa vermek (yastık savaşı).
+  2. **"uyku":** esneyerek yatağa → Basari.
+- **İpucu:** "Halıdaki üç küpü hasır sepete topla."
+
+### Seviye 34 — Saat Dokuz (Salon B · L · T7 gece) · kaynak `Sv38`
+- **Aha:** "Durmuş saat yalan söylüyor: iki dokunuşla dokuza getir, çizelgedeki ay uyku vaktini gösterir."
+- **Yerleşim (L):** bölmeler (1,1; 0; 1,1)–(2,5; 0; 1,1) ve (1,1; 0; 1,1)–(1,1; 0; 2,5). TV arka duvarın ortasında, duvar saati ve uyku
+  çizelgesi arka duvarın solunda, kanepe sol duvarda, akvaryum sağ duvarda, masa ortada (kumanda). Tema T3 gece.
+- **Değişen:** pil adımı kalkar: saat **pilli** başlar (7'de, saniye kolu döner; `DuvarSaati` başlangıç durumu "pilli"). Kumanda da pilli (tuzak).
+- **Durumlar:** "tv": saate iki dokunuş → 9 → "uyku" (esner, kanepeye kıvrılır).
+  - Tuzak: kumandaya dokunmak (çizgi film maratonu), kumandayı vermek.
+  - **Gizli:** akvaryumun ışığını söndür (kalır).
+- **İpucu:** "Duvar saatine dokunarak ilerlet: uyku çizelgesindeki saate getir."
+
 ---
 
 ## 4. Gereken yeni sistemler
@@ -664,4 +767,29 @@ Sapmalar (19–26):
 - **Seviye 25**: Bahçe odasında T8 teması yok; mevcut bahçe renkleri kaldı.
 - **Seviye 26**: kedi kapıdan çıkmaz, arabanın durduğu yeri (`arabaDuragi`) kovalar.
 
-Sıradaki: Bölüm 4'ün geri kalanı (27–32) ve §4.2 adım 3 (tam görünür eylem zinciri).
+- **Seviye 25 (düzeltme, 2026-12-14)**: kum havuzu (0,05; 0; −0,3)'e alındı; çocuk koşarken havuz portre kadrajda kalıyor.
+
+**Bitti: Seviye 27–34** (ayrıntı §3d). Liste 40: … Sv26, Sv31, Sv28, **Yn28_Ucurtma**, Sv29, **Yn30_Izler**, Sv20, Sv32, Sv33, Sv38 …
+`Sv22` ve `Sv30` listeden çıktı, yedek olarak kuruluyor (Sv30 Ters Gün türünü koruyor). 28 ve 30 `SahneKurucu.Bolum4.cs`'de; 27, 29, 32F
+(`Dunya1_B4`), 31 (`Dunya1_B3`), 33 ve 34 (`Dunya1_B5`) yerinde düzenlendi.
+- Eklenen sistemler: zincirleme tepki (10: `Zincir`), boya izi (11: `BoyaIzi`, ayak izi havuzu; Update yalnız boyalıyken),
+  `Kaza.tirmanYeri` (çocuk kaza yerine tırmanır, Basamak klibi), `Durum.anneKaza` (anne bu durumda gelirse kaza),
+  `DuvarSaati` / `Kumanda` başlangıç durumu "pilli".
+- Yeni prefablar: `Mobilya/Kitaplik`, `Mobilya/Gardirop`, `Esya/Ucurtma`, `Esya/UcurtmaZinciri`, `Oyuncak/KucukTop`, `Esya/KucukHali`,
+  `Esya/BoyaIzleri` (ayak izi ağları `Modeller/Bahce/B45_Iz*`). Simgeler `b4Ucurtma`, `b4Ayak` (`Araclar/Arayuz/b45_simge.py`).
+  Yakından bak adları: uçurtma, küçük halı, kitaplık. Etiketler: uçurtma `ucurtma`, kilim `ort`.
+- Geliştirici aracı: `Kod/Editor/SeviyeTest.cs` (Play'de seviye açar, hamleleri taklit eder, ekran görüntüsü alır).
+
+Sapmalar (27–34):
+- **Seviye 27**: kapının sağında saksı yok (sağda tarh var); tek büyük saksı kapının solunda.
+- **Seviye 28**: L bölmesi kalktı (arka duvarın solunda pencere ve perdeler, sağ önde kapı). Kitaplık ve gardırop 1,25 m (1,45 m'de tepeleri
+  kadraja girmiyordu), pencerenin sağında; tabure pencerenin önünde. Kamera varsayılan.
+- **Seviye 29**: kedi kabı (1,0; 0; 1,6), kedi yanında (tarhın önü).
+- **Seviye 30**: salonun kendi halısı kullanıldı (oval halı yok). Kapaklı dolap sağ arka köşede (sağ önde kadraj dışındaydı), küçük halı
+  halının solunda, sepet önünde. Kanepe pencere perdesine değmesin diye sola kaydı. İz alanı minder de kabul eder (yanlış hamle görünür olsun).
+- **Seviye 32F**: kamera köşede kaldı; ön bahçe kamerasında sağ öndeki çamaşır ipi kadraj dışında kalıyordu.
+- **Seviye 33**: hasır sepet halının önünde (sol arka köşede kadraj dışındaydı); kedi kulesi sol duvarda (pencereyi kesiyordu).
+- **Seviye 34**: L çeyreği sağ önde (arka sağ köşe kameranın baktığı yer). Arka duvarın sağı pencere olduğu için televizyon, üstündeki saat ve
+  uyku çizelgesi sağ duvarda; akvaryum arka duvarda pencerenin solunda; masa kanepenin önünde.
+
+Sıradaki: Bölüm 5'in geri kalanı (35–40) ve §4.2 adım 3 (tam görünür eylem zinciri).

@@ -9,7 +9,7 @@ namespace Yaramaz
     /// (yelkovan bir tur döner) ve "Dokunuldu saat → &lt;saat&gt;" yayınlanır (ör. "9"). Pilsizken dokunuş boş tıklar ("pilsiz").
     /// Kollar yerel z ekseninde döner; saatin önü yerel -z. Update yok.
     /// </summary>
-    public class DuvarSaati : Etkilesimli, IDokunulur
+    public class DuvarSaati : Etkilesimli, IDokunulur, IBaslangicDurumu
     {
         public Transform akrep, yelkovan, saniye;
         [Tooltip("Pilin bırakıldığı yer (saatin çocuğu, duvar yuvası; yalnız pili kabul eder)")]
@@ -49,6 +49,15 @@ namespace Yaramaz
             Tween.PunchScale(transform, olcek * 0.08f, 0.3f, 6);
             Ses.Cal3B(Ses.Tur.Kapak, transform.position, 0.7f, 1.5f, 8f);
             Parcacik.Sac(transform.position, new Color(1f, 0.86f, 0.45f), 4, 0.15f);
+            if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
+        }
+
+        /// Başlangıç durumu "pilli" (Seviye 34, 2026-12-14: pil adımı kalktı): saat pilli başlar, saniye kolu döner.
+        public void BaslangicDurumu(string durum)
+        {
+            if (durum != "pilli" || pilli) return;
+            pilli = true;
+            if (pilYuva != null) pilYuva.gameObject.SetActive(false);
             if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
         }
 

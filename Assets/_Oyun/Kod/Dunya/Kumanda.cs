@@ -9,7 +9,7 @@ namespace Yaramaz
     /// Alet aynı zamanda sürüklenebilir eşyadır (taşınır). Update yok; olayla çalışır.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
-    public class Kumanda : MonoBehaviour, IDokunulur
+    public class Kumanda : MonoBehaviour, IDokunulur, IBaslangicDurumu
     {
         [Tooltip("Pilin bırakıldığı yer (aletin çocuğu, nokta yuva; yalnız pili kabul eder)")]
         public Yuva pilYuva;
@@ -40,6 +40,14 @@ namespace Yaramaz
             Tween.PunchScale(transform, Vector3.one * 0.08f, 0.3f, 6);
             Ses.Cal3B(Ses.Tur.Kapak, transform.position, 0.8f, 1.5f, 8f);
             Parcacik.Sac(transform.position + Vector3.up * 0.04f, new Color(1f, 0.86f, 0.45f), 4, 0.15f);
+        }
+
+        /// Başlangıç durumu "pilli" (Seviye 34, 2026-12-14): kumanda pilli başlar (tuzak: dokununca çizgi film başlar).
+        public void BaslangicDurumu(string durum)
+        {
+            if (durum != "pilli") return;
+            pilli = true;
+            if (pilYuva != null) pilYuva.gameObject.SetActive(false);
         }
 
         public void Dokun()

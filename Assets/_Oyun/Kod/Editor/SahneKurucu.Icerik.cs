@@ -355,25 +355,29 @@ namespace Yaramaz.Editor
             var sv06 = Yeni("Sv06", Sv06); // yedek (listede değil)
             // Bölüm 2 (2026-12-14): yuva 12 ve 13 yeni seviyeler (Yn12_Hediye, Yn13_Kapi); geçici dolgular Sv07, Sv14 Dünya 2 yedeğine döndü
             var sv07 = Yeni("Sv07", Sv07); var sv14 = Yeni("Sv14", Sv14); // yedek (listede değil)
+            // Seviye 27–34 (2026-12-14, §3d): yuva 28 ve 30 yeni seviyeler (Yn28_Ucurtma, Yn30_Izler); geçici dolgular Sv22, Sv30 Dünya 2 yedeği
+            var sv22 = Yeni("Sv22", Sv22); var sv30 = Yeni("Sv30", Sv30); // yedek (listede değil)
             liste.bolumler = new[]
             {
                 b1, b3, b5, Yeni("Sv02", Sv02), b6, b4, Yeni("Sv04", Sv04), b2,
                 b7, Yeni("Yn10_Araba", Yn10Araba), Yeni("Sv10", Sv10), Yeni("Yn12_Hediye", Yn12Hediye), Yeni("Yn13_Kapi", Yn13Kapi), Yeni("Sv18", Sv18), Yeni("Sv13", Sv13), b9,
                 b8, Yeni("Sv21", Sv21), Yeni("Sv12", Sv12), Yeni("Sv23", Sv23), Yeni("Sv27", Sv27), Yeni("Sv19", Sv19), Yeni("Sv15", Sv15), Yeni("Sv24", Sv24),
-                Yeni("Sv26", Sv26), Yeni("Sv31", Sv31), Yeni("Sv28", Sv28), Yeni("Sv22", Sv22), Yeni("Sv29", Sv29), Yeni("Sv30", Sv30), Yeni("Sv20", Sv20), Yeni("Sv32", Sv32),
+                Yeni("Sv26", Sv26), Yeni("Sv31", Sv31), Yeni("Sv28", Sv28), Yeni("Yn28_Ucurtma", Yn28Ucurtma), Yeni("Sv29", Sv29), Yeni("Yn30_Izler", Yn30Izler), Yeni("Sv20", Sv20), Yeni("Sv32", Sv32),
                 Yeni("Sv33", Sv33), Yeni("Sv38", Sv38), Yeni("Sv34", Sv34), Yeni("Sv36", Sv36), Yeni("Sv35", Sv35), Yeni("Sv37", Sv37), Yeni("Sv39", Sv39), b10,
             };
             // özel seviyeler: Ters Gün (yardım et) ve Bonus (çok doğru yol, ilk bitirişte +1 ipucu). Yeni planda 2 Bonus (Sv15, Sv31) +
-            // 1 Ters Gün (yuva 30); geçici yedekler (Sv07 Bonus, Sv14/Sv30 Ters Gün) kendi türünü korur
+            // 1 Ters Gün (yuva 30, Yn30_Izler); yedekler (Sv07 Bonus, Sv14/Sv30 Ters Gün) kendi türünü korur
             foreach (var b in liste.bolumler)
             {
-                b.ozel = b.name is "Sv14" or "Sv30" ? BolumOzel.TersGun
+                b.ozel = b.name is "Yn30_Izler" ? BolumOzel.TersGun
                        : b.name is "Sv07" or "Sv15" or "Sv31" ? BolumOzel.Bonus : BolumOzel.Normal;
                 EditorUtility.SetDirty(b);
             }
             sv06.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv06);
             sv07.ozel = BolumOzel.Bonus; EditorUtility.SetDirty(sv07);
             sv14.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv14);
+            sv30.ozel = BolumOzel.TersGun; EditorUtility.SetDirty(sv30);
+            sv22.ozel = BolumOzel.Normal; EditorUtility.SetDirty(sv22);
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);
         }
 

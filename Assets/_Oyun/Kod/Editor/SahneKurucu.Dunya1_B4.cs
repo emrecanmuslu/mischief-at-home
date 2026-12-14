@@ -367,9 +367,10 @@ namespace Yaramaz.Editor
             b.cocukElinde = Prefab("Esya/B4_ElKuregi"); b.gece = false;
             b.yerlesimler = new[]
             {
-                // kum havuzu ve brandası (aynı yere; branda havuzun kum yuvasını kapalıyken kapatır)
-                B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
-                B4Yer("Esya/B4_KumOrtusu", new Vector3(0.75f, 0, -1.65f)),
+                // kum havuzu ve brandası (aynı yere; branda havuzun kum yuvasını kapalıyken kapatır). Seviye 25 düzeltmesi (2026-12-14):
+                // havuz sağ önden (portre kadrajın dışı) ortaya, fıskiye ile çamurun arasına alındı: çocuk koşarken hedef kadrajda
+                B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.05f, 0, -0.3f)),
+                B4Yer("Esya/B4_KumOrtusu", new Vector3(0.05f, 0, -0.3f)),
                 B4Yer("Esya/B4_TarhYeri", new Vector3(1.4f, 0.13f, 2.25f)),
                 // kova kulübenin önünde (köpeğin su kovası sanılır), top kulübenin solunda (gizli yol)
                 B4Yer("Oyuncak/B4_Kova", new Vector3(-1.3f, 0, 1.55f), 20f),
@@ -511,16 +512,16 @@ namespace Yaramaz.Editor
             b.gorevSimge = hortum;
             b.bitisYazisi = new Metin("sv28.bitis", "Hortum bahçede kaldı, hol kupkuru!");
             b.oda = Prefab("Oda/Bahce");
-            b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3"); b.odaSiniri = BhcSinir;
-            b.cocukElinde = Prefab("Esya/B4_HortumTabancasi"); b.gece = false;
+            // Seviye 27 (Bahçe C · ön bahçe, 2026-12-14): kamera evin önünden kapıya ve musluğa karşıdan bakar; kova gizlisi kalktı
+            b.kameraYeri = BhcOnKamera; b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3"); b.odaSiniri = BhcSinir;
+            b.cocukElinde = Prefab("Esya/B4_HortumTabancasi"); b.gece = false; b.ozel = BolumOzel.Normal; b.odaDurumu = null;
             b.yerlesimler = new[]
             {
                 // musluğun kolu milinde takılı (B4_BahceHortum yerine oturtur, su açık başlar); düzenleyici koldan SONRA kurulur
                 B4Yer("Esya/BahceMuslukKolu", BhcMuslukYeri + new Vector3(0f, 0.155f, -0.12f)),
                 B4Yer("Esya/B4_BahceHortum", Vector3.zero),
-                // süs ve gizli yol: kum havuzunda kova; bank ve paspas, çamaşır ipi
-                B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
-                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.115f, -1.55f)),
+                // süs: kapının solunda saksılar, bank ve paspas, çamaşır ipi (kum havuzu ve kova yok)
+                B4Yer("Mobilya/B4_BuyukSaksi", new Vector3(-2.0f, 0, 2.1f), 10f),
                 B4Yer("Mobilya/BahceBanki", new Vector3(2.15f, 0, 1.05f), 90f),
                 B4Yer("Esya/BahcePaspas", new Vector3(2.12f, 0.465f, 1.05f), 90f),
                 B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
@@ -530,7 +531,6 @@ namespace Yaramaz.Editor
             b.ilkDurum = "sula";
 
             Gecis Kapi() => B4Dokun("kapi", "kapali", Sonuc.Kaza, kaza: "kapiSu");
-            Gecis Kova() => B4Koy("kova", "cocuk", Sonuc.Basari, gizli: true, alir: true);
             var kolSakla = new IpucuAdim("muslukKolu", "denizlik", new Metin("sv28.ipucu.kol", "Musluğun kolunu sök, pencerenin denizliğine sakla."));
             b.durumlar = new[]
             {
@@ -544,7 +544,7 @@ namespace Yaramaz.Editor
                         B4Dokun("musluk", "kapali", Sonuc.SonrakiDurum, "musluk"),
                         // sıra yanlış: su açıkken kol sökülürse musluk kapanmaz (kolsuz)
                         new Gecis { olay = OlayTuru.Alindi, esya = "muslukKolu", sonuc = Sonuc.Kaza, kaza = "kolsuzSu", hemen = true },
-                        Kapi(), Kova(),
+                        Kapi(),
                     },
                     ipucuEsya = "musluk", ipucuYazisi = new Metin("sv28.ipucu.musluk", "Önce suyu kes: musluğa dokun."),
                 },
@@ -562,7 +562,7 @@ namespace Yaramaz.Editor
                         B4Koy("muslukKolu", "yuksek", Sonuc.Basari),
                         B4Koy("muslukKolu", null, Sonuc.SonrakiDurum, "kol"),
                         B4Dokun("musluk", "acik", Sonuc.SonrakiDurum, "sula"),
-                        Kapi(), Kova(),
+                        Kapi(),
                     },
                     ipucuAdimlari = new[] { kolSakla },
                 },
@@ -577,7 +577,7 @@ namespace Yaramaz.Editor
                         B4Koy("muslukKolu", "denizlik", Sonuc.Basari),
                         B4Koy("muslukKolu", "yuksek", Sonuc.Basari),
                         B4Koy("muslukKolu", "cocuk", Sonuc.Kaza, kaza: "kolBuldu", hemen: true),
-                        Kapi(), Kova(),
+                        Kapi(),
                     },
                     ipucuAdimlari = new[] { kolSakla },
                 },
@@ -606,23 +606,25 @@ namespace Yaramaz.Editor
             b.gorevSimge = mama;
             b.bitisYazisi = new Metin("sv29.bitis", "Mama kapta, kedi tok, çocuk mutlu!");
             b.oda = Prefab("Oda/Bahce");
-            b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3"); b.odaSiniri = BhcSinir;
-            b.cocukElinde = null; b.gece = false;
+            // Seviye 29 (Bahçe B · yan bahçe, dar şerit, 2026-12-14): solda komşu evin duvarı (bölme); Seviye 21'den farklı dizilim.
+            // Elma gizlisi kalktı
+            b.kameraYeri = new Vector3(-0.5f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3");
+            b.odaSiniri = new Vector4(-0.64f, 2.5f, -2.5f, 2.5f);
+            b.cocukElinde = null; b.gece = false; b.ozel = BolumOzel.Normal; b.odaDurumu = null;
             b.yerlesimler = new[]
             {
-                // bankta mama paketi; evin dibinde boş kedi kabı, yanında bekleyen kedi
+                Bolme(new Vector3(-0.7f, 0, -2.5f), new Vector3(-0.7f, 0, 2.5f)),
+                // bankta mama paketi; evin dibinde ortada boş kedi kabı, yanında bekleyen kedi
                 B4Yer("Mobilya/BahceBanki", new Vector3(2.15f, 0, 1.05f), 90f),
                 B4Yer("Esya/B4_MamaPaketi", new Vector3(2.12f, 0.445f, 1.2f), 90f),
-                B4Yer("Esya/B4_KediKabi", new Vector3(0.4f, 0, 1.7f)),
-                B4Yer("Karakter/Kedi", new Vector3(0.82f, 0.01f, 1.72f), -90f, durum: "oturuyor"),
-                // denizlikte elma (gizli yol; çocuk yetişemez, oyuncu indirir)
-                B4Yer("Esya/MtfElma", new Vector3(1.75f, BhcDenizlikUst + 0.001f, 2.37f), 20f),
-                // süs
-                B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
+                B4Yer("Esya/B4_KediKabi", new Vector3(1.0f, 0, 1.6f)),
+                B4Yer("Karakter/Kedi", new Vector3(1.4f, 0.01f, 1.55f), -100f, durum: "oturuyor"),
+                // süs: şeridin solunda büyük saksılar, sağ önde çamaşır ipi
+                B4Yer("Mobilya/B4_BuyukSaksi", new Vector3(-0.3f, 0, 0.55f), 80f),
                 B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
                 B4Yer("Esya/B4_Bahce", Vector3.zero),
             };
-            b.cocukYeri = new Vector3(-1.0f, 0, -1.2f); b.cocukAci = 52f;
+            b.cocukYeri = new Vector3(0.3f, 0, -1.6f); b.cocukAci = 40f;
             b.ilkDurum = "mama";
             b.durumlar = new[]
             {
@@ -637,15 +639,14 @@ namespace Yaramaz.Editor
                         // yukarı saklamak: çocuk yetişemez ama kedi yetişir, paketi devirir (çocuk dibine gider)
                         B4Koy("mama", "denizlik", Sonuc.Kaza, kaza: "kediDevirdi"),
                         B4Koy("mama", "yuksek", Sonuc.Kaza, kaza: "kediDevirdi"),
-                        B4Koy("elma", "cocuk", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv29.bitis.elma", "Elmayı kıtır kıtır yedi: mama da kediye kaldı!"),
                     },
                     ipucuEsya = "mama", ipucuYer = "mamaKabi", ipucuYazisi = new Metin("sv29.ipucu.mama", "Banktaki mama paketini kedinin boş kabına koy."),
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv29.plan.izle", "Kedi mamasına kavuştu! Çocuk onu izlemeye gidiyor."),
-                    kimlik = "izle", niyetSimge = kalp, niyetRenk = izleRenk, hedef = "kedi", yaklasma = 0.75f,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
+                    kimlik = "izle", niyetSimge = kalp, niyetRenk = izleRenk, hedef = "kedi", yaklasma = 0.6f,
+                    varinca = Varis.Basari, varisHareketi = "Sev", gecisler = new Gecis[0], // çömelip kediyi seyreder
                 },
             };
             b.kazalar = new[]
@@ -736,7 +737,7 @@ namespace Yaramaz.Editor
         /// 1) İpteki çarşafı çekip pelerin yapacak → çarşafı topla, sepete (ya da içeri) koy. 2) Yağmur bastırdı, çamurlu ayakla eve koşuyor
         /// → paspası kapının önüne koy (üstünde ayaklarını siler). 3) Kedi yağmurda; çocuk onu kovalayıp çamura dalacak → yumağı içeri, hole at
         /// (kedi peşinden girer, çocuk da). Yanlış (makul): çarşafı yere / denizliğe koymak, havlu vermek, kapıyı kapatmak, yumağı dışarı atmak.
-        /// Erken doğru hamleler (paspas, yumak) kaza değil; sırası gelince sayılır. Gizli: son adımda havluyu ver (kediyi havluya sarıp içeri taşır).
+        /// Erken doğru hamleler (paspas, yumak) kaza değil; sırası gelince sayılır. (Havlu gizlisi 2026-12-14 kalktı: 2. adımda yanlış, 3. adımda ret.)
         static void Sv32(BolumVerisi b)
         {
             var bulut = B4Simge("b4Bulut"); var ev = Sprite_("Simgeler/ev"); var kedi = Sprite_("Simgeler/kedi") ?? bulut; var kalp = Sprite_("Simgeler/kalp");
@@ -746,6 +747,8 @@ namespace Yaramaz.Editor
             b.gorevSimge = bulut;
             b.bitisYazisi = new Metin("sv32.bitis", "Çarşaf kuru, halı temiz, kedi içeride: yağmur dışarıda kaldı!");
             b.oda = Prefab("Oda/Bahce");
+            // Seviye 32F (Bahçe + hol, 2026-12-14): havlu gizlisi kalktı. Kamera köşeden kalır (Seviye 27'nin ön kamerasında sağ öndeki
+            // çamaşır ipi kadraj dışında kalıyordu); kamera çocuğu hole kadar izler
             b.kameraYeri = new Vector3(-2.3f, 2.5f, -2.3f); b.kameraAdi = new Metin("kam.bahce", "BAHÇE · KAM 3");
             b.odaSiniri = new Vector4(BhcSinir.x, BhcSinir.y, BhcSinir.z, 3.7f); // hol (kapının içi) de eşya alanı: yumak içeri atılır
             b.cocukElinde = null; b.gece = false;
@@ -793,7 +796,6 @@ namespace Yaramaz.Editor
             var g3 = new List<Gecis>
             {
                 B4Koy("yumak", "evIci", Sonuc.SonrakiDurum, "icerde"),
-                B4Koy("havlu", "cocuk", Sonuc.Basari, gizli: true, alir: true),
                 B4Koy("yumak", "cocuk", Sonuc.Kaza, kaza: "yumakCamur", hemen: true),
             };
             foreach (var y in new[] { "yer", "alcak", "kum", "tarh", "sepet" }) g3.Add(B4Koy("yumak", y, Sonuc.Kaza, kaza: "yumakCamur", hemen: true));

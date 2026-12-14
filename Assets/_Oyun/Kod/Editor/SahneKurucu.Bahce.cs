@@ -16,6 +16,8 @@ namespace Yaramaz.Editor
     public static partial class SahneKurucu
     {
         static readonly Vector4 BhcSinir = new(-2.5f, 2.5f, -2.5f, 2.5f);
+        /// Bahçe C (ön bahçe, Seviye 27 ve 32F): kamera evin önünden kapıya ve musluğa karşıdan bakar.
+        static readonly Vector3 BhcOnKamera = new(-0.9f, 2.5f, -2.45f);
         static readonly Color BhcCim = new(0.50f, 0.68f, 0.38f), BhcCimKoyu = new(0.42f, 0.60f, 0.32f), BhcSiva = new(0.95f, 0.90f, 0.81f),
             BhcTas = new(0.66f, 0.61f, 0.55f), BhcCati = new(0.74f, 0.38f, 0.28f), BhcCit = new(0.86f, 0.71f, 0.52f),
             BhcKapiRengi = new(0.36f, 0.55f, 0.60f), BhcCamurRengi = new(0.42f, 0.29f, 0.18f), BhcSuRengi = new(0.62f, 0.84f, 0.98f, 0.55f),
