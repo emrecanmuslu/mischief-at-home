@@ -2,6 +2,7 @@ using System;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
+using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -40,12 +41,17 @@ namespace Yaramaz
         /// Tam ekran reklam açık: uygulama arka plana düşmüş sayılmaz (duraklatma panosu açılmasın).
         public static bool Gosteriyor { get; private set; }
         public static bool OdulluHazir => odullu != null && odullu.CanShowAd();
+        /// Ödüllü reklam yüklendi (ana iş parçacığında): açık pano (takvim) "2 katı al" düğmesini yeniden çizer (2026-12-14).
+        public static event Action OdulluYuklendi;
+        // ödüllü yükleme başarısızsa artan arayla yeniden denenir (10, 30, 60, 120 sn...); başarıda sıfırlanır
+        static readonly float[] Yeniden = { 10f, 30f, 60f, 120f };
+        static int yenidenSira; static bool odulluYukleniyor; static Tween yenidenTw;
         /// Gizlilik seçenekleri düğmesi gerekli mi (Avrupa'da izin formu yeniden açılabilmeli)?
         public static bool GizlilikSecenegiVar =>
             basladi && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { basladi = hazir = false; odullu = null; gecis = null; seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; }
+        static void Sifirla() { basladi = hazir = false; odullu = null; gecis = null; seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; }
 
         /// Açılışta bir kez: izin bilgisi güncellenir, gerekirse form gösterilir, sonra reklamlar yüklenir.
         public static void Baslat()
@@ -87,12 +93,25 @@ namespace Yaramaz
         // ---------------- ödüllü ----------------
         static void OdulluYukle()
         {
-            if (!hazir) return;
+            if (!hazir || odulluYukleniyor) return;
+            yenidenTw.Stop();
             odullu?.Destroy(); odullu = null;
+            odulluYukleniyor = true;
             RewardedAd.Load(OdulluBirim, new AdRequest(), (ad, hata) => Ana(() =>
             {
-                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] ödüllü yüklenemedi: " + hata?.GetMessage()); return; }
+                odulluYukleniyor = false;
+                if (hata != null || ad == null)
+                {
+                    // ağ yok / doluluk yok: artan arayla yeniden dene (gerçek zamanla; oyun duraklasa da sayar)
+                    float bekle = Yeniden[Mathf.Min(yenidenSira, Yeniden.Length - 1)]; yenidenSira++;
+                    Debug.LogWarning($"[Reklam] ödüllü yüklenemedi ({bekle} sn sonra yeniden): " + hata?.GetMessage());
+                    yenidenTw.Stop();
+                    yenidenTw = Tween.Delay(bekle, OdulluYukle, useUnscaledTime: true);
+                    return;
+                }
+                yenidenSira = 0;
                 odullu = ad;
+                OdulluYuklendi?.Invoke();
             }));
         }
 

@@ -123,6 +123,7 @@ namespace Yaramaz
             if (puanHayir != null) puanHayir.tiklandi.AddListener(() => PuanCevap(false));
             Magaza.Degisti += GunlukMenuYenile;
             Magaza.IpucuGeldi += MagazaIpucu;
+            Reklam.OdulluYuklendi += OdulluReklamGeldi;
             InvokeRepeating(nameof(TeklifSaati), 1f, 1f);
         }
 
@@ -218,8 +219,10 @@ namespace Yaramaz
             {
                 takvimAlYazi.text = Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[sira]);
                 takvimAlDugmesi.gameObject.SetActive(true);
-                takvimIkiKatDugmesi.gameObject.SetActive(reklam);
-                takvimIkiKatYazi.text = Dil.T("takvim.ikiKat", "Reklam izle, 2 katı al");
+                // "2 katı" düğmesi her zaman görünür (2026-12-14): reklam henüz yüklenmediyse soluk ve dokunulmaz; yüklenince
+                // (Reklam.OdulluYuklendi) takvim yeniden çizilir, düğme canlanır
+                takvimIkiKatDugmesi.gameObject.SetActive(true);
+                takvimIkiKatYazi.text = reklam ? Dil.T("takvim.ikiKat", "Reklam izle, 2 katı al") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
             }
             else if (telafi > 0)
             {
@@ -232,12 +235,25 @@ namespace Yaramaz
                 takvimAlDugmesi.gameObject.SetActive(false);
                 takvimIkiKatDugmesi.gameObject.SetActive(false);
             }
+            IkiKatSoluk(!reklam);
             // tek düğme kaldıysa (kaçırılan gün) yukarı, AL'ın yerine geçer: altta boşluk kalmasın
             ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, takvimAlDugmesi.gameObject.activeSelf ? -440f : -300f);
             takvimBilgi.text = !bugun && telafi == 0
                 ? Dil.T("takvim.yarin", "Yarın yeni hediyen seni bekliyor!")
                 : Dil.T("takvim.bilgi", "Bir gün kaçırsan da takvim sıfırlanmaz.");
         }
+
+        /// Reklam yoksa "2 katı / kaçırılan gün" düğmesi soluk ve dokunulmaz (yazısı "Reklam şu an yok").
+        void IkiKatSoluk(bool soluk)
+        {
+            if (takvimIkiKatDugmesi == null) return;
+            var cg = takvimIkiKatDugmesi.GetComponent<CanvasGroup>();
+            if (cg == null) cg = takvimIkiKatDugmesi.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = soluk ? 0.5f : 1f; cg.interactable = cg.blocksRaycasts = !soluk;
+        }
+
+        /// Ödüllü reklam sonradan yüklendi: takvim açıksa düğme canlanır.
+        void OdulluReklamGeldi() { if (takvimPano != null && takvimPano.Acik) TakvimCiz(); }
 
         void TakvimAl() => TakvimKutuAc(1);
 
