@@ -211,3 +211,30 @@ if __name__ == "__main__":
     for t in ("normal", "mutlu", "uzgun"):
         _yuz(t).save(os.path.join(KOK, "kalpYuz_" + t + ".png"))
     print("yüzler tamam")
+
+
+# ---- Haftalık sıralama kupası (2026-12-14, tur8): beyaz tek renk simge (arayüzde boyanır), öbür simgelerle aynı çizgi
+def kupa():
+    S = 4; W = 256 * S
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    b = (255, 255, 255, 255)
+    # kulplar (halka), kase, sap, kaide
+    for s_ in (-1, 1):
+        cx = 128 * S + s_ * 70 * S
+        d.ellipse([cx - 34 * S, 58 * S, cx + 34 * S, 122 * S], outline=b, width=14 * S)
+    d.chord([64 * S, -10 * S, 192 * S, 160 * S], 0, 180, fill=b)
+    d.rectangle([64 * S, 40 * S, 192 * S, 76 * S], fill=b)
+    d.polygon([(112 * S, 150 * S), (144 * S, 150 * S), (138 * S, 190 * S), (118 * S, 190 * S)], fill=b)
+    d.rounded_rectangle([82 * S, 186 * S, 174 * S, 214 * S], radius=8 * S, fill=b)
+    d.rounded_rectangle([70 * S, 210 * S, 186 * S, 232 * S], radius=8 * S, fill=b)
+    # yıldız oyuğu
+    import math
+    pts = []
+    for i in range(10):
+        r = (26 if i % 2 == 0 else 11) * S; a = -math.pi / 2 + i * math.pi / 5
+        pts.append((128 * S + r * math.cos(a), 98 * S + r * math.sin(a)))
+    d.polygon(pts, fill=(0, 0, 0, 0))
+    return im.resize((256, 256), Image.LANCZOS)
+
+if __name__ == "__main__":
+    kupa().save(os.path.join(KOK, "kupa.png")); print("kupa tamam")

@@ -108,10 +108,11 @@ namespace Yaramaz
             if (takvimPano.Acik) { PanoKapat(takvimPano); return true; }
             if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
             if (puanPano.Acik) { PuanCevap(false); return true; }
+            if (siralamaPano != null && siralamaPano.Acik) { PanoKapat(siralamaPano); return true; }
             return false;
         }
 
-        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
+        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || (siralamaPano != null && siralamaPano.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
 
         void IpucuEkle(int n)
         {
@@ -132,6 +133,7 @@ namespace Yaramaz
                 sandikDugmesi.nabiz = hazir;
             }
             TeklifSaati();
+            SiralamaRozetYenile();
         }
 
         void MenuOtomatikPano()

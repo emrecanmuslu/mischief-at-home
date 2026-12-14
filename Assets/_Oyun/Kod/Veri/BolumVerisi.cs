@@ -48,6 +48,28 @@ namespace Yaramaz
         public Durum[] durumlar;
         public Kaza[] kazalar;
 
+        /// Haftalık sıralamanın hız hedefi (sn; 0 = otomatik). Kullanıcı kararı 2026-12-14: her bölüme sabit süre olmaz, zorluğuna göre.
+        [Tooltip("Haftalık sıralama hız hedefi (sn). 0: çözüm adımlarından otomatik hesaplanır.")]
+        public float hizHedef;
+
+        /// Hız hedefi: elle verilmediyse çözümdeki oyuncu hamlesi sayısından (ipucu adımları) — kolay bölüm kısa, uzun zincir uzun.
+        public float HizHedefi
+        {
+            get
+            {
+                if (hizHedef > 0f) return hizHedef;
+                int adim = 0; float bekleme = 0f;
+                if (durumlar != null)
+                    foreach (var d in durumlar)
+                    {
+                        int n = d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari.Length : string.IsNullOrEmpty(d.ipucuEsya) ? 0 : 1;
+                        adim += n;
+                        if (n > 0 && d.sure > 0f) bekleme += d.sure * 0.5f; // zamanlı adımlar: beklemenin yarısı
+                    }
+                return Mathf.Round(8f + Mathf.Max(1, adim) * 7f + bekleme);
+            }
+        }
+
         public Durum DurumBul(string k) { foreach (var d in durumlar) if (d.kimlik == k) return d; return null; }
         public Kaza KazaBul(string k) { foreach (var z in kazalar) if (z.kimlik == k) return z; return null; }
     }

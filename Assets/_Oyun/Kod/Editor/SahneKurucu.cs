@@ -167,9 +167,9 @@ namespace Yaramaz.Editor
             // ===== BÖLÜM TAMAM =====
             var karartma = Resim(bitisEkrani, "Karartma", null, new Color(0.16f, 0.10f, 0.07f, 0f), Vector2.zero, Vector2.zero);
             Doldur(karartma.rectTransform); karartma.raycastTarget = true;
-            var panel = Kece(bitisEkrani, "Panel", ay.krem, new Vector2(860, 1080), Orta, new Vector2(0, -40), 70);
+            var panel = Kece(bitisEkrani, "Panel", ay.krem, new Vector2(860, 1200), Orta, new Vector2(0, -40), 70); // 2026-12-14: sıralama şeridi için 120 uzadı
             DikisRengi(panel, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            var serit = Kece(panel, "Serit", ay.turuncu, new Vector2(700, 170), Orta, new Vector2(0, 540), 85);
+            var serit = Kece(panel, "Serit", ay.turuncu, new Vector2(700, 170), Orta, new Vector2(0, 600), 85);
             var bitisBaslik = Yazi(serit, "Yazi", null, "Harika!", 104, beyaz, true, new Vector2(0, 4), new Vector2(620, 140)); // kodla yazılır (bonusta "Bonus!")
             var yildizlar = new RectTransform[3];
             for (int i = 0; i < 3; i++)
@@ -187,11 +187,19 @@ namespace Yaramaz.Editor
             var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -50), 52);
             Simge(odul, "Yildiz", "yildiz3B", 66, new Vector2(-56, 2), Color.white);
             var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
-            var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -230), 95);
+            // haftalık sıralama şeridi (tur8): "+240 haftalık puan · sıran 15 → 12"
+            var sirSerit = Kece(panel, "SiralamaSeridi", ay.kahve, new Vector2(700, 84), Orta, new Vector2(0, -158), 42);
+            var sirSk = sirSerit.GetComponent<Kece>(); sirSk.dikis = false; sirSk.golgeKayma = 4; sirSk.Kur();
+            Simge(sirSerit, "Kupa", "kupa", 52, new Vector2(-300, 2), ay.hardal);
+            var sirSeritY = Yazi(sirSerit, "Yazi", null, "+240 haftalık puan · sıran 15 → 12", 36, beyaz, true, new Vector2(0, 2), new Vector2(540, 70)); // kupa ve okun tam ortası
+            sirSeritY.fontSizeMin = 20;
+            var sirSeritOk = Simge(sirSerit, "Ok", "asagi", 44, new Vector2(300, 2), new Color(0.55f, 0.78f, 0.45f));
+            sirSeritOk.rectTransform.localEulerAngles = new Vector3(0, 0, 180f); sirSeritOk.gameObject.SetActive(false);
+            var devam = Kece(panel, "DevamDugmesi", ay.turuncu, new Vector2(600, 190), Orta, new Vector2(0, -325), 95);
             Yazi(devam, "Yazi", "bitis.devam", "DEVAM", 92, beyaz, true, new Vector2(0, 4), new Vector2(500, 120));
             var devamD = DugmeYap(devam, true);
-            var tekrar = YuvarlakDugme(panel, "TekrarDugmesi", ay.camgobegi, "tekrar", 160, Orta, new Vector2(-120, -430));
-            var evD = YuvarlakDugme(panel, "EvDugmesi", ay.mor, "ev", 160, Orta, new Vector2(120, -430));
+            var tekrar = YuvarlakDugme(panel, "TekrarDugmesi", ay.camgobegi, "tekrar", 160, Orta, new Vector2(-120, -505));
+            var evD = YuvarlakDugme(panel, "EvDugmesi", ay.mor, "ev", 160, Orta, new Vector2(120, -505));
             var konfetiT = Bos2("Konfeti", bitisEkrani); konfetiT.anchoredPosition = new Vector2(0, -100);
             var konfeti = konfetiT.gameObject.AddComponent<KeceKonfeti>();
 
@@ -226,6 +234,7 @@ namespace Yaramaz.Editor
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
+            akis.siralamaSerit = sirSerit; akis.siralamaSeritYazi = sirSeritY; akis.siralamaSeritOk = sirSeritOk;
             akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi; akis.faturaYazisi = faturaYazi;
             akis.zoomYazisi = zoomYazi; akis.zoomDugmesi = zoomD;
             akis.yildizlar = yildizlar; akis.odul = odul; akis.odulMiktar = odulMiktar;

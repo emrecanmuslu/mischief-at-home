@@ -52,6 +52,20 @@ namespace Yaramaz.Editor
             doc.WriteToFile(plist);
         }
 
+        /// iOS: haftalık sıralama için Game Center yetkisi (entitlements) ve GameKit çatısı (2026-12-14, Assets/Plugins/iOS/Siralama.mm).
+        [UnityEditor.Callbacks.PostProcessBuild(110)]
+        static void IosGameCenter(BuildTarget hedef, string yol)
+        {
+            if (hedef != BuildTarget.iOS) return;
+            string projYol = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(yol);
+            var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(projYol);
+            proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "GameKit.framework", false);
+            proj.WriteToFile(projYol);
+            var yetki = new UnityEditor.iOS.Xcode.ProjectCapabilityManager(projYol, "Unity-iPhone/MischiefAtHome.entitlements", "Unity-iPhone");
+            yetki.AddGameCenter();
+            yetki.WriteToFile();
+        }
+
         [MenuItem("Yaramaz/Derle/Android AAB (imzalı)")]
         public static void AndroidAab()
         {

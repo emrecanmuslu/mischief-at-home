@@ -195,6 +195,7 @@ namespace Yaramaz
             ayarlarDugmesi.tiklandi.AddListener(AyarlariAc);
             PanolariBagla();
             GunlukBaslat();
+            SiralamaBaslat();
             if (evKamerasi != null)
             {
                 evKamerasi.ZoomDegisti += ZoomGoster; ZoomGoster(evKamerasi.Zoom);
@@ -227,6 +228,7 @@ namespace Yaramaz
 
         void OnDestroy()
         {
+            SiralamaBirak();
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
@@ -384,6 +386,7 @@ namespace Yaramaz
             if (yeniDeneme) yonetici.kazaSayisi = 0;
             pencereVeri = null;
             ipucuOdendi = false;
+            bolumSure = 0f; // haftalık sıralamanın hız payı için
             bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
             gorevYazisi.text = v.gorev.ToString();
             if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
@@ -564,6 +567,7 @@ namespace Yaramaz
             Reklam.SeviyeBitti();
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
+            SiralamaBitis(kazanilan, sira, t0 + 0.55f); // haftalık puan şeridi (tur8)
             if (kazanilan >= 3) PuanAday(); // puan isteği adayı (sonra, menü/haritada sorulur)
             if (!yonetici.IpucuKullanildi && ipucu < EnCokIpucu) { ipucu++; IpucuKaydet(); } // ipucusuz bitirmenin ödülü
             // bonus seviye ödülü (2026-12-14, kullanıcı kararı): ilk bitirişte +1 ipucu (üst sınırı aşabilir: hak edilmiş ödül)
@@ -922,6 +926,7 @@ namespace Yaramaz
         /// ana ekranda iki kez basınca çıkar.
         void Update()
         {
+            SiralamaZaman();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
             if (GunlukGeri()) return;

@@ -15,7 +15,7 @@ namespace Yaramaz.Editor
         static void GunlukKur(Transform tuval, OyunAkisi akis, RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat", "isin", "parilti", "kutu_hediyeGovde", "kutu_hediyeKapak", "kalpYuz_normal", "kalpYuz_mutlu", "kalpYuz_uzgun" })
+            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat", "isin", "parilti", "kutu_hediyeGovde", "kutu_hediyeKapak", "kalpYuz_normal", "kalpYuz_mutlu", "kalpYuz_uzgun", "kupa", "asagi" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -259,6 +259,44 @@ namespace Yaramaz.Editor
             var hk = hayir.GetComponent<Kece>(); hk.dikis = false; hk.golge = false; hk.Kur();
             Yazi(hayir, "Yazi", "puan.hayir", "Pek değil", 42, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(360, 70));
             akis.puanPano = puan; akis.puanEvet = puanEvet; akis.puanHayir = DugmeYap(hayir, false);
+
+            // ===== HAFTALIK SIRALAMA (tur8, kullanıcı seçimi 2026-12-14): sol üstte kupa rozeti, küçük kart + Game Center =====
+            Color yesil = new(0.42f, 0.58f, 0.36f);
+            var sr2 = Kece(anaEkran, "SiralamaRozeti", ay.hardal, new Vector2(210, 100), UstSol, new Vector2(36 + 105, -80), 50); // sağ üstteki yıldız sayacının aynası
+            Simge(sr2, "Kupa", "kupa", 64, new Vector2(-48, 2), beyaz); // yıldız sayacıyla aynı ölçü (simetri)
+            var sr2Y = Yazi(sr2, "Sira", null, "#—", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80)); sr2Y.fontSizeMin = 30;
+            var sr2Ok = Simge(sr2, "Ok", "asagi", 46, new Vector2(96, 50), yesil); sr2Ok.rectTransform.localEulerAngles = new Vector3(0, 0, 180f);
+            sr2Ok.raycastTarget = false; sr2Ok.gameObject.SetActive(false);
+            akis.siralamaRozeti = sr2; akis.siralamaRozetYazi = sr2Y; akis.siralamaRozetOk = sr2Ok; akis.siralamaRozetDugme = DugmeYap(sr2, false);
+
+            var (sirP, sp) = Pano("SiralamaEkrani", new Vector2(800, 1200), ay.hardal, "siralama.baslik", "Haftalık Sıralama", true, out var sirKapat);
+            var mad = Kece(sp, "Madalyon", ay.kiremit, new Vector2(230, 230), Orta, new Vector2(0, 370), 115);
+            Yazi(mad, "Ust", "siralama.siran", "SIRAN", 30, new Color(1, 1, 1, 0.9f), true, new Vector2(0, 62), new Vector2(190, 40)).fontSizeMin = 18;
+            var madY = Yazi(mad, "Sira", null, "12", 100, beyaz, true, new Vector2(0, -14), new Vector2(200, 120)); madY.fontSizeMin = 44;
+            var sirBilgi = Metin(sp, "Bilgi", null, "Herkes arasında · 9.870 puan", 40, ay.yaziKahve, new Vector2(0, 212), new Vector2(700, 64));
+            var sirSure = Yazi(sp, "Sure", null, "Yeni hafta: 2g 14s", 34, new Color(ay.yaziKahve.r, ay.yaziKahve.g, ay.yaziKahve.b, 0.8f), false, new Vector2(0, 155), new Vector2(640, 50));
+            var satir = new RectTransform[5]; var sSira = new TMP_Text[5]; var sBas = new TMP_Text[5]; var sAd = new TMP_Text[5]; var sPuan = new TMP_Text[5];
+            for (int i = 0; i < 5; i++)
+            {
+                var st = Kece(sp, "Satir" + i, new Color(0.54f, 0.42f, 0.33f, 0.14f), new Vector2(680, 84), Orta, new Vector2(0, 62 - i * 96), 42);
+                var stk = st.GetComponent<Kece>(); stk.dikis = false; stk.golge = false; stk.Kur();
+                sSira[i] = Yazi(st, "Sira", null, "10", 38, ay.yaziKahve, true, new Vector2(-288, 2), new Vector2(76, 60)); sSira[i].fontSizeMin = 22;
+                var daire = Kece(st, "Daire", ay.camgobegi, new Vector2(60, 60), Orta, new Vector2(-212, 0), 30);
+                var dk = daire.GetComponent<Kece>(); dk.dikis = false; dk.golgeKayma = 2; dk.Kur();
+                sBas[i] = Yazi(daire, "Bas", null, "DE", 26, beyaz, true, new Vector2(0, 1), new Vector2(56, 44)); sBas[i].fontSizeMin = 16;
+                sAd[i] = Yazi(st, "Ad", null, "Dede42", 36, ay.yaziKahve, true, new Vector2(-15, 2), new Vector2(300, 60));
+                sAd[i].alignment = TextAlignmentOptions.Left; sAd[i].fontSizeMin = 22; sAd[i].overflowMode = TextOverflowModes.Ellipsis;
+                sPuan[i] = Yazi(st, "Puan", null, "15.600", 36, ay.yaziKahve, true, new Vector2(240, 2), new Vector2(170, 60));
+                sPuan[i].alignment = TextAlignmentOptions.Right; sPuan[i].fontSizeMin = 22;
+                satir[i] = st;
+            }
+            var sirDurum = Metin(sp, "Durum", null, "Sıralama yükleniyor…", 42, ay.yaziKahve, new Vector2(0, -130), new Vector2(640, 300));
+            var sirHedef = Metin(sp, "Hedef", null, "240 puan daha: bir sıra yukarı", 38, ay.turuncu, new Vector2(0, -420), new Vector2(680, 70));
+            var (sirTumu, sirTumuY) = Dugme(sp, "TumuDugmesi", ay.camgobegi, new Vector2(540, 124), -520, null, "Tümünü gör", 52);
+            akis.siralamaPano = sirP; akis.siralamaKapat = sirKapat; akis.siralamaTumu = sirTumu; akis.siralamaTumuYazi = sirTumuY;
+            akis.siralamaMadalyon = madY; akis.siralamaMadalyonKok = mad; akis.siralamaBilgi = sirBilgi; akis.siralamaSure = sirSure;
+            akis.siralamaHedef = sirHedef; akis.siralamaDurum = sirDurum;
+            akis.siralamaSatir = satir; akis.siralamaSatirSira = sSira; akis.siralamaSatirBas = sBas; akis.siralamaSatirAd = sAd; akis.siralamaSatirPuan = sPuan;
         }
     }
 }
