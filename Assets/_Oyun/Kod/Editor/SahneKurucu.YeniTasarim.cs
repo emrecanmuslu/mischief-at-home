@@ -30,6 +30,7 @@ namespace Yaramaz.Editor
             Bolum2Prefablari();
             Bolum3Prefablari(); // elma suyu kutusu, ters boş saksı (Bölüm 3, 2026-12-14)
             Bolum4Prefablari(); // kitaplık, gardırop, uçurtma ve zinciri, küçük top, küçük halı, boya izleri (Seviye 27–34, 2026-12-14)
+            Bolum5Prefablari(); // süt bardağı, karanlık oda, tavan lambası, final kutlaması (Seviye 35–40, 2026-12-14)
         }
 
         // ------------------------------------------------------------------ temalar (§1.1)

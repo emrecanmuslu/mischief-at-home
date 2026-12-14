@@ -602,10 +602,14 @@ namespace Yaramaz
             bitisEkrani.gameObject.SetActive(true);
             Tween.Custom(this, 0f, 0.55f, 0.35f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
             // bonus seviye (2026-12-14, kullanıcı isteği): altın şerit "Bonus!", bol konfeti (iki yandan da), daha coşkulu yıldızlar
-            bool bonus = v != null && v.ozel == BolumOzel.Bonus;
+            bool bonusSeviye = v != null && v.ozel == BolumOzel.Bonus;
+            // Dünya 1 büyük finali (son seviye, 2026-12-14): bonus gibi coşkulu (altın şerit, iki dalga konfeti), başlık "Büyük final!"
+            var liste = BolumListesi.Ornek;
+            bool final = liste != null && liste.bolumler.Length > 0 && bolumNo == liste.bolumler.Length - 1;
+            bool bonus = bonusSeviye || final;
             var seritKece = bitisSerit != null ? bitisSerit.GetComponent<Kece>() : null;
             if (seritKece != null) { if (!seritOkundu) { seritAsil = seritKece.renk; seritOkundu = true; } seritKece.RenkAyarla(bonus ? new Color(0.91f, 0.68f, 0.24f) : seritAsil); }
-            if (bitisBaslik != null) bitisBaslik.text = bonus ? Dil.T("bitis.bonus", "Bonus!") : Dil.T("bitis.baslik", "Harika!");
+            if (bitisBaslik != null) bitisBaslik.text = final ? Dil.T("bitis.final", "Büyük final!") : bonus ? Dil.T("bitis.bonus", "Bonus!") : Dil.T("bitis.baslik", "Harika!");
             if (bitisSerit != null) bitisSerit.localEulerAngles = Vector3.zero;
 
             bitisPaneli.localScale = Vector3.one;

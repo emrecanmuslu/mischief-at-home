@@ -44,6 +44,10 @@ namespace Yaramaz
         public static System.Func<Component, bool> YakindanIstegi;
         /// Yakın bakışa sayılan en uzun dokunuş (sn); daha uzun basıp bırakmak nesneyi doğrudan çalıştırır.
         public const float KisaDokunus = 0.3f;
+        /// Karanlık oda (sistem 12, 2026-12-14): atanırsa yalnız true dönen (ışıktaki) nesneler tutulur/dokunulur; karanlıktaki
+        /// nesneye basınca KaranlikDokunus çağrılır (boş tık), nesne yerinden oynamaz. KaranlikOda bağlar, kapanınca bırakır.
+        public static System.Func<Component, bool> Gorunur;
+        public static System.Action<Vector3> KaranlikDokunus;
         float basZaman; ISuruklenir suruklenenVardi;
 
         // basılan ama henüz sürüklenmeyen eşya (2026-12-14 telefon testi: basınca kalkış başlıyor, kısa dokunuşta eşya fırlıyor,
@@ -66,6 +70,13 @@ namespace Yaramaz
                 {
                     s = h.collider.GetComponentInParent<ISuruklenir>();
                     dokunulacak = h.collider.GetComponentInParent<IDokunulur>();
+                }
+                if (Gorunur != null)
+                {
+                    bool karanlik = false;
+                    if (s is Component sc && !Gorunur(sc)) { s = null; karanlik = true; }
+                    if (dokunulacak is Component dc && !Gorunur(dc)) { dokunulacak = null; karanlik = true; }
+                    if (karanlik && s == null && dokunulacak == null) KaranlikDokunus?.Invoke(h.point);
                 }
                 // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
                 // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
@@ -227,7 +238,7 @@ namespace Yaramaz
             SurukleEsya sec = null;
             foreach (var e in SurukleEsya.Etkinler)
             {
-                if (e == null || !e.Suruklenebilir) continue;
+                if (e == null || !e.Suruklenebilir || (Gorunur != null && !Gorunur(e))) continue;
                 var ek = dunyaKamera.WorldToScreenPoint(e.TutmaNoktasi);
                 if (ek.z <= 0f) continue;
                 float d = ((Vector2)ek - yer).sqrMagnitude;

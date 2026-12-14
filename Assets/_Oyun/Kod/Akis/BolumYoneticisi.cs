@@ -351,7 +351,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.SonucOdak(true);
             if (d != null && d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) BasariYazisi = d.bitis;
             Tween.Delay(this, 1.4f, t => t.cocuk.Saskin());
-            Tween.Delay(this, 2.2f, t => { t.cocuk.Sevin(); if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1); t.Basarildi?.Invoke(t.Yildiz()); });
+            Tween.Delay(this, 2.2f, t => { t.cocuk.Sevin(); if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1); t.Kutlayip(); });
         }
 
         // bölüm başında eşyalar parlamaz (kullanıcı 2026-12-13): oyuncu neyin oynadığını kendi keşfeder; ipucu düğmesi yardım eder
@@ -711,7 +711,7 @@ namespace Yaramaz
                     if (evKamerasi != null) evKamerasi.SonucOdak(true); // çocuk kadrajda: tepkisi görülsün
                     cocuk.Saskin();
                     cocuk.ElindekiniAt();
-                    Tween.Delay(this, 0.9f, t => { t.cocuk.Sevin(); t.Basarildi?.Invoke(t.Yildiz()); });
+                    Tween.Delay(this, 0.9f, t => { t.cocuk.Sevin(); t.Kutlayip(); });
                     break;
                 case Sonuc.Kaza:
                     KazaYap(g.kaza);
@@ -760,10 +760,19 @@ namespace Yaramaz
                         if (e.TryGetComponent<IVarisTepkisi>(out var at)) at.CocukVardi(); // alınca açılan eşya (hediye paketi, kargo kutusu)
                         var k = Camera.main; if (k != null) t.cocuk.BakDon(k.transform.position);
                         Tween.Delay(t, 0.35f, u => u.cocuk.Sevin()); // küçük eşyada sevinç, kucakta sarılıp kıkırdar
-                        Tween.Delay(t, 1.6f, u => u.Basarildi?.Invoke(u.Yildiz()));
+                        Tween.Delay(t, 1.6f, u => u.Kutlayip());
                     });
                 });
             });
+        }
+
+        /// Başarı: seviyede kutlama (sistem 17, Seviye 40 finali) varsa önce o oynar, sonra bitiş panosu. Yalnız başarı anında arar.
+        void Kutlayip()
+        {
+            float ek = 0f;
+            foreach (var k in bolumKok.GetComponentsInChildren<IBasariKutlamasi>()) ek = Mathf.Max(ek, k.Kutla(cocuk));
+            if (ek <= 0f) { Basarildi?.Invoke(Yildiz()); return; }
+            Tween.Delay(this, ek, t => t.Basarildi?.Invoke(t.Yildiz()));
         }
 
         int Yildiz()
@@ -1062,7 +1071,7 @@ namespace Yaramaz
                 t.cocuk.Hareket("Somurt", 0.2f);
                 Ses.Cal3B(Ses.Tur.Ret, t.cocuk.transform.position + Vector3.up, 0.7f, 0.9f, 10f);
                 if (d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) t.BasariYazisi = d.bitis;
-                Tween.Delay(t, 1.8f, u => u.Basarildi?.Invoke(u.Yildiz()));
+                Tween.Delay(t, 1.8f, u => u.Kutlayip());
             });
         }
 

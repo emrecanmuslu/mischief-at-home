@@ -496,11 +496,15 @@ namespace Yaramaz.Editor
             b.oda = Prefab("Oda/CocukOdasi");
             b.kameraYeri = new Vector3(-1.8f, 2.45f, -1.8f); b.kameraAdi = new Metin("kam.cocukOdasi", "ÇOCUK ODASI · KAM 2"); b.odaSiniri = CocukOdasiSiniri;
             b.cocukElinde = null;
+            // Seviye 40F (2026-12-14, §3e): Dünya 1 büyük finali. Gece (T3 karartılmış), gerçek ışıklı fener (B5_Fener), başarıda
+            // panodan önce final kutlaması (FinalKutlama: alkış, yükselen altın parıltılar, beş notalık ışıltı)
+            b.gece = true; b.tema = T3;
             b.yerlesimler = new[]
             {
+                new Yerlesim { prefab = Prefab("Esya/FinalKutlama"), konum = Vector3.zero },
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = new Vector3(1.38f, 0, 0.88f) },
-                // yastığın altında çocuğun gizli feneri (pilsiz)
-                new Yerlesim { prefab = Prefab("Esya/Sv8Fener"), konum = new Vector3(1.38f, 0.37f, 1.34f), aci = 70 },
+                // yastığın altında çocuğun gizli feneri (pilsiz; yanınca sıcak huzme)
+                new Yerlesim { prefab = Prefab("Esya/B5_Fener"), konum = new Vector3(1.38f, 0.37f, 1.34f), aci = 70 },
                 Minder("YatakYastigi", "yatakYastigi", new Vector3(1.38f, 0, 0.88f), 0f, 0.07f),
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.4f) },
                 // kedi kulesi; tepesinde (1,5 m) pencere anahtarı: annem yüksekte saklıyor

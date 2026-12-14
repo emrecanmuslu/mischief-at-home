@@ -90,6 +90,7 @@ namespace Yaramaz
                 case "kumanda": return Dil.T("esya.kumanda", "Kumanda");
                 case "kup1": case "kup2": case "kup3": return Dil.T("esya.kup", "Oyuncak küp");
                 case "kurabiye": return Dil.T("esya.kurabiye", "Kurabiye");
+                case "sut": return Dil.T("esya.sut", "Bir bardak ılık süt");
                 case "kurek": return Dil.T("esya.kurek", "Kürek");
                 case "lamba": return Dil.T("esya.lamba", "Masa lambası");
                 case "mama": return Dil.T("esya.mama", "Kedi maması");

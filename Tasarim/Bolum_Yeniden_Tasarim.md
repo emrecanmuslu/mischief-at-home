@@ -665,6 +665,90 @@ Gece teması (T7): odanın gündüz temasının (T2/T3) `gece = true` ile karart
   - **Gizli:** akvaryumun ışığını söndür (kalır).
 - **İpucu:** "Duvar saatine dokunarak ilerlet: uyku çizelgesindeki saate getir."
 
+## 3e. Seviye 35–40 (Bölüm 5 sonu, Dünya 1 büyük finali) — ayrıntılı tasarım
+
+Ortak: ağır çekim 20 sn / 2,5 m (başka değer ayrıca yazılır). Hepsi gece (`gece = true`, T7 = odanın gündüz temasının karartılmış hali).
+Varlık adları: yerinde düzenlenen seviyeler eski adını korur (`Sv34, Sv35, Sv37, Sv39, Bolum10`). Yeni yuva 36 yeni ad alır: `Yn36_Sut`.
+Geçici dolgu `Sv36` (Ay Işığı) listeden çıkar, Dünya 2 yedeği olarak kurulmaya devam eder. Liste 40 kalır.
+
+### Seviye 35 — Karanlıkta Fener (Çocuk odası C · dar · T2 gece, karanlık) · kaynak `Sv34`
+- **Aha:** "Karanlıkta yalnız gece lambasının çevresi elinin altında: yastığı kaldır, altındaki feneri bul, yak."
+- **Yerleşim (C, dar):**
+  - Bölme x = 1,05, z 0,05…2: sağ arka şerit gömme dolap olur; oda arkada 3 m'ye daralır. Kapı (sağ duvar, önde) açıkta kalır.
+  - Yatak (0,35; 0; 0,88), başı arka duvarda. Yastığın altında **pilli** fener (`durum = "pilli"`).
+  - Gece lambası arka duvardaki prizde (−0,35; 0,3; 1,985), yanında sıcak ışık (0,9 m'de, menzil 1,9).
+  - Pencerenin altında yerde ayıcık (gizli), yanında küp (ret). İkisi de lambanın ışığında.
+  - Karanlıkta kalanlar: kedi kulesi sol duvarda, komodin + masa lambası sağ önde, oval halı.
+- **Karanlık + ışık konisi (sistem 12, `KaranlikOda`):** ay ışığı × 0,35, ortam × 0,45. Yalnız ışık alanındaki eşyalar tutulur/dokunulur:
+  gece lambasının 1,35 m yarıçapı ve yanan fenerin konisi. Karanlıktaki eşyaya dokununca boş, kısık bir tık; eşya yerinden oynamaz.
+- **Başlangıç:** çocuk yatağın önünde (−0,45; 0; 0,35), kapıya bakar.
+- **Durum "korku":** parmak ucunda (0,7, Sinsi) kapıya. Varırsa kaza "kapi".
+  - Fenere dokun ("calisti") = Basari, `alir`: fenere koşar, alır, sarılır.
+  - Sönük feneri vermek = erken (sallar, yanmıyor, yoluna devam).
+  - **Gizli:** ayıcık → çocuk (Dünya 1'deki tek ayıcık çözümü).
+  - Ret: küp, yastık.
+- **İpucu:** "Yastığı kaldır, altındaki fenere dokun: ışık yansın, korku kaçsın!"
+- **Değişen:** pil adımı kalktı (fener pilli). Pil ve çekmeceli dolap çıktı.
+
+### Seviye 36 — Gece Sütü (Mutfak B · ada · T5 gece) · kaynak yeni `Yn36_Sut`
+- **Aha:** "Gece acıkmış: pastanın yerine ona ılık süt ver. Ya da mutfağın ışığını söndür: ışık sönünce uyku vakti."
+- **Yerleşim (B):** ortak mutfak (buzdolabı, ocak, kapaklı dolap + raf, sağ duvarda çekmeceli tezgâh); masa yerine orta ada (0,85; 0; −0,25).
+  - Adada **ılık süt bardağı** (`Esya/SutBardagi`, kimlik `sut`, buğusu tüter) ve elma. Tezgâhta kurabiye. Yerde küp.
+  - Işık düğmesi sağ duvarda kapının yanında (1,1 m). Tavanda sıcak mutfak lambası (`OdaLambasi`).
+  - Çocuğun odasına dönüş yolu kapının önünde (`odaYolu`).
+- **Başlangıç:** çocuk kapıdan girmiş (1,55; 0; −1,55), elinde çatal.
+- **Durumlar:**
+  1. **"pasta":** sinsi yürür (0,7) buzdolabına. Varırsa kaza "pasta" (kapağı açar, çatalı pastaya daldırır).
+     - süt → çocuk = takas: çatalı bırakır, bardağı alır → "sut".
+     - Işık düğmesi ("isik" kapali) → "uyku": mutfak kararır, "uyku vakti" der.
+     - Yanlış: kurabiye → çocuk (şeker uykuyu kaçırır, pastaya koşar; hemen).
+     - Ret: elma, küp (istek `icecek`).
+  2. **"sut":** bardakla odasının yoluna yürür, varınca sevinir → Basari ("Sütü içti, bıyıkları bembeyaz").
+  3. **"uyku":** esneyerek odasına → Basari ("Işık söndü, uyku vakti").
+- **İpucu:** "Adadaki ılık süt bardağını ona ver."
+- **Gizli:** yok (iki doğru yol öğretilir; 3. yıldız ipucusuz + temiz).
+- **Yeni varlık:** `Esya/SutBardagi` (11 cm cam bardak, içinde süt, üstünde üç buğu kıvrımı; etiket `icecek`).
+- **Yeni küçük sistem:** `OdaLambasi` (tavan ışığı; "isik" düğmesiyle söner/yanar, ortam ışığı yumuşakça kısılır).
+
+### Seviye 37 — Sessiz Gece (Salon E · iki oda · T5 gece) · kaynak `Sv35`
+- **Aha:** "Gıcırtı kediyi uyandırır: oyuncakları sessizce sandığa koy, kapağı kapat."
+- **Yerleşim (E):** bölme z = 0,55, iki parça: x −2,5…−0,45 ve 0,55…2,5 (1 m kapı aralığı).
+  - Arka oda: kanepe arka duvarın solunda (uyku yeri), kedi aralığın arkasında halıda uyur, burnunun dibinde gıcırtılı ördek. Lamba sol köşede.
+  - Ön oda: masa (üstünde lastik tavuk), açık oyuncak sandığı sol duvarda, kapaklı dolap sağ önde (üstünde müzik kutusu).
+  - Kamera çocuğu izler (sistem 13).
+- **Durumlar:** Sv35 aynen (ördek → tavuk → uyku). Atmak/düşürmek "VİİİK" (hemen kaza).
+- **Gizli (değişti):** ayıcık yerine müzik kutusu. Kur (iki dokunuş) → "ninni": çocuk kutuya gider, alır, dinler. Ya da kutuyu ver.
+- **Ret:** ayıcık yok; küp yok. Etiket: müzik kutusu `muzik` (istek `muzik`).
+
+### Seviye 38 — Yatak Trambolini (Çocuk odası B · L · T4 gece) · kaynak `Sv37`
+- **Aha:** "Önce lambayı kaldır, sonra iniş yerine yastık: sıra serbest, yastık erken gelirse sayılır."
+- **Yerleşim (L):** bölmeler (0,8; 0; 0,8)–(2; 0; 0,8) ve (0,8; 0; 0,8)–(0,8; 0; 2): sağ arka çeyrek gardırop çıkıntısı.
+  - Yatak sol duvar boyunca (−1,4; 0; 0), başı arkada. Başucunda komodin + masa lambası (−0,5; 0; 0,85).
+  - İniş yeri yatağın sağında (−0,45; 0; −0,3). Kedi kulesi arka duvarda bölmenin solunda (tepesi lambanın güvenli yeri).
+  - Gece lambası pencerenin altında. Halı önde, küp (ret).
+- **Durumlar:** Sv37 aynen ("lamba" → "inis" → "uyku").
+- **Değişen:** ayıcık gizlisi kalktı (ayıcık ve kapaklı dolap çıktı). Gizli yol yok; 3. yıldız ipucusuz + temiz.
+
+### Seviye 39 — Elektrik Kesildi (Koridor B · karanlık) · kaynak `Sv39` (koru)
+- Sv39 aynen: fenere pil → yak → sigorta kutusu görünür → şalteri kaldır. Gizli: yanan feneri ver.
+
+### Seviye 40F — İyi Geceler! (Çocuk odası A · T3 gece · Dünya 1 büyük finali) · kaynak `Bolum10`
+- **Aha:** "Üç plan, öğrendiğin üç araç: kaldır, kilitle, pili seç."
+- **Yerleşim:** Bolum10'un odası; gece teması T3. Sönük fener yerine gerçek ışıklı `B5_Fener` (yanınca sıcak huzme).
+- **Durumlar (zincirleme, her planda yeni ağır çekim):**
+  1. **"kurabiye":** kutuyu kule tepesine / yükseğe / kapalı dolaba kaldır (Bölüm 1: kaldır).
+  2. **"pencere":** kulenin tepesindeki anahtarı pencere kolunun kilidine tak (Bölüm 3: kilit).
+  3. **"lamba":** tek pil dolapta: fenere tak, yak → çocuk koşar, feneri alır, sarılır (Bölüm 5: pil + ışık).
+  - **Gizli (her planda):** pili duvar saatine tak, saati 9'a getir → esneyip yatağa (Bölüm 5: saat gözlemi). Pil ya fenere ya saate.
+- **Final kutlaması (sistem 17, `FinalKutlama`):** başarı anında panodan önce 2,4 sn: çocuk alkışlar ve sevinir, odada altın
+  yıldız parıltıları dalga dalga yükselir, ışıltı sesleri yükselen beş notayla (3B, odanın ortasından) çalar.
+  Bitiş panosu son seviyede "Büyük final!" başlığı, altın şerit ve iki dalga konfeti gösterir.
+- **Sonrası:** Devam → harita; bütün seviyeler yıldızlıysa ana menüde "Hepsi bitti!", Oyna haritayı açar; haritanın son grubu "Yakında…".
+
+### Seviye 30 düzeltmesi (2026-12-14)
+- Ayak izleri ekranda küçük okunuyordu: izler 1,35 kat büyüdü (taban 20 cm), boya daha koyu ve doygun lacivert-mavi.
+- Halı lacivert olduğu için izle karışıyordu: Seviye 30'da halı krem-bej (T5 halı rengi bu seviyede değişti).
+
 ---
 
 ## 4. Gereken yeni sistemler
