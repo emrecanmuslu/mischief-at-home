@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -11,7 +11,7 @@ namespace Yaramaz
     /// Islakken çocuktan su damlar; paspasa basınca damlama biter. Kapı kapatılırsa çocuk yanına gelince kapıyı açar
     /// (kapı kolu tam boyunda). Update yok: seyrek döngüler (0,12–0,45 sn); bölüm kapanınca her şey temizlenir.
     /// </summary>
-    public class BahceSuyu : MonoBehaviour
+    public class BahceSuyu : MonoBehaviour, IBaslangicDurumu
     {
         [Header("Kimlikler")]
         public string musluk = "musluk";
@@ -49,8 +49,15 @@ namespace Yaramaz
             cocuk = FindAnyObjectByType<Cocuk>();
             yonetici = FindAnyObjectByType<BolumYoneticisi>();
             if (suGorunum != null) suGorunum.SetActive(false);
-            Camurla();
+            if (!temizBasla) Camurla();
         }
+
+        /// Seviye 9 (yeniden tasarım 2026-12-14): oda durumu "temiz" → çocuk çamursuz başlar; çamura kazada zıplayınca bulanır.
+        bool temizBasla;
+        public void BaslangicDurumu(string d) { temizBasla = d == "temiz"; }
+
+        /// Çocuk çamura zıpladı (CamurBirikintisi): ayakları çamurlanır.
+        public void Bulan() { if (cocuk == null) cocuk = FindAnyObjectByType<Cocuk>(); Camurla(); }
 
         void OnEnable() => Olaylar.Oldu += OlayGeldi;
 

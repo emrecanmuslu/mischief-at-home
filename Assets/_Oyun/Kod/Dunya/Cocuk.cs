@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -456,7 +456,14 @@ namespace Yaramaz
             kucakta = false;
             TutmaPozu(false);
             var g = elindeki; elindeki = null;
-            if (hemen) { g.SetActive(false); Destroy(g); return; }
+            if (hemen) { g.SetActive(false); Destroy(g); return; } // yeni seviye / yeni eşya: elindeki silinir
+            // dünya eşyası (aldığı kalem, baget...): silinmez, önüne yere konur (2026-12-14)
+            if (g.TryGetComponent<SurukleEsya>(out var se))
+            {
+                var yer = transform.position + transform.forward * 0.3f + transform.right * 0.12f; yer.y = 0f;
+                se.YereKoy(yer, 0.3f);
+                return;
+            }
             g.transform.SetParent(transform.parent, true);
             var olcek = g.transform.lossyScale; g.transform.localScale = olcek;
             foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = true;
@@ -632,6 +639,17 @@ namespace Yaramaz
                 return;
             }
             basSallaSure = 0.75f;
+        }
+
+        /// İsteğine uyan ama şimdi işe yaramayan eşya verildi (ilgi etiketi, 2026-12-14): merakla bakar ("?"), reddetmez.
+        /// Yürüyorsa planını bozmaz; yalnız balon sallanır.
+        public void Ilgilen(Vector3 esya)
+        {
+            BalonSalla();
+            if (hareket.isAlive || alma.isAlive) return;
+            BakDon(esya);
+            if (animator != null && !kucakta) Oynat("Dusun", 0.2f);
+            Ses.Cal3B(Ses.Tur.Tepki, transform.position + Vector3.up, 0.6f, 1.15f, 10f);
         }
 
         /// İki eliyle önündekini iter (istemediği eşyayı fırlatırken).

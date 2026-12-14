@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -585,6 +585,8 @@ namespace Yaramaz
             Analiz.SeviyeBitti(bolumNo + 1, kazanilan, Mathf.RoundToInt(bolumSure), yonetici != null && yonetici.IpucuKullanildi);
             BolumuKapat();
             var v = Veri;
+            // uzun yol yazıları (2026-12-14) iki satıra sığsın: 34 tek satırda üç nokta bırakıyordu
+            if (bitisYazisi != null) bitisYazisi.fontSizeMin = Mathf.Min(bitisYazisi.fontSizeMin, 26f);
             if (bitisYazisi != null && v != null) bitisYazisi.text = (yonetici != null && yonetici.BasariYazisi != null ? yonetici.BasariYazisi : v.bitisYazisi).ToString(); // yolun kendi yazısı (gizli çözüm vb.)
             if (faturaYazisi != null)
             {

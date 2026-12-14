@@ -1,0 +1,80 @@
+using PrimeTween;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Tahta müzik kutusu (Seviye 7 gizli çözümü, yeniden tasarım 2026-12-14). Kısa dokunuşla (Yakından bak → Çevir) kurma kolu
+    /// yarım tur döner; iki kurmada kapak açılır, içindeki ay döner ve kısık bir ninni çalar (12 sn), sonra kapak kapanır.
+    /// Kurulunca "Dokunuldu muzikKutusu → kuruldu" yayınlanır (bölüm verisi çocuğu ninniye yöneltir).
+    /// Ses: bölüm müziği kısık ve kalın perdeyle kutunun yerinden 3B çalar, mesafeyle söner (kısa erişim); müzik ayarı kapalıysa
+    /// yalnız görüntü. Update yok: tween ve gecikmeler.
+    /// </summary>
+    [RequireComponent(typeof(SurukleEsya))]
+    public class MuzikKutusu : MonoBehaviour, IDokunulur
+    {
+        [Tooltip("Yan yüzdeki kurma kolu (yerel x ekseninde döner)")] public Transform kol;
+        [Tooltip("Arka kenarından menteşeli kapak (yerel x ekseninde açılır)")] public Transform kapak;
+        [Tooltip("Kutunun içinde dönen ay")] public Transform ay;
+        [Tooltip("Kaç kurmada çalar")] public int gerekenKurma = 2;
+        public float ninniSuresi = 12f, duzey = 0.35f, erisim = 6f, perde = 0.82f;
+
+        SurukleEsya esya; AudioSource kaynak; int kurma; bool caliyor;
+        Tween ayTw, sesTw; Quaternion kapakKapali;
+
+        void Awake()
+        {
+            esya = GetComponent<SurukleEsya>();
+            if (kapak != null) kapakKapali = kapak.localRotation;
+        }
+
+        void OnDisable()
+        {
+            ayTw.Stop(); sesTw.Stop();
+            if (kaynak != null) kaynak.Stop();
+        }
+
+        public void Dokun()
+        {
+            if (esya == null || esya.kirikMi) return;
+            if (caliyor) { Tween.PunchScale(transform, transform.localScale * 0.05f, 0.25f, 6); return; }
+            kurma++;
+            if (kol != null) Tween.LocalRotation(kol, kol.localRotation * Quaternion.Euler(180f, 0f, 0f), 0.35f, Ease.OutBack);
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.75f + kurma * 0.1f, 6f); // tahta dişlinin tıkırtısı
+            Tween.PunchScale(transform, transform.localScale * 0.06f, 0.25f, 6);
+            if (kurma >= gerekenKurma) Tween.Delay(this, 0.4f, m => m.Cal());
+        }
+
+        void Cal()
+        {
+            caliyor = true; kurma = 0;
+            if (kapak != null) Tween.LocalRotation(kapak, kapakKapali * Quaternion.Euler(-100f, 0f, 0f), 0.6f, Ease.OutCubic);
+            if (ay != null) ayTw = Tween.LocalEulerAngles(ay, Vector3.zero, new Vector3(0f, 360f, 0f), 3f, Ease.Linear, -1);
+            Parcacik.Sac(transform.position + Vector3.up * 0.2f, new Color(0.95f, 0.85f, 0.55f), 4, 0.25f);
+            if (Ayarlar.Muzik)
+            {
+                if (kaynak == null)
+                {
+                    var k = Resources.Load<AudioClip>("Muzik/Oyun");
+                    if (k != null)
+                    {
+                        kaynak = gameObject.AddComponent<AudioSource>();
+                        kaynak.clip = k; kaynak.loop = true; kaynak.playOnAwake = false; kaynak.pitch = perde;
+                        kaynak.spatialBlend = 1f; kaynak.rolloffMode = AudioRolloffMode.Logarithmic;
+                        kaynak.minDistance = 0.5f; kaynak.maxDistance = erisim; kaynak.dopplerLevel = 0f;
+                    }
+                }
+                if (kaynak != null) { kaynak.volume = 0f; kaynak.Play(); sesTw.Stop(); sesTw = Tween.AudioVolume(kaynak, duzey, 0.8f); }
+            }
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "kuruldu");
+            Tween.Delay(this, ninniSuresi, m => m.Bitir());
+        }
+
+        void Bitir()
+        {
+            caliyor = false; ayTw.Stop();
+            if (kapak != null) Tween.LocalRotation(kapak, kapakKapali, 0.5f, Ease.InOutSine);
+            if (kaynak != null && kaynak.isPlaying) { sesTw.Stop(); sesTw = Tween.AudioVolume(kaynak, 0f, 1f).OnComplete(this, m => { if (m.kaynak != null) m.kaynak.Stop(); }); }
+        }
+    }
+}

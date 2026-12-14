@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Yaramaz
 {
@@ -29,6 +29,10 @@ namespace Yaramaz
                 case "vana": return Dil.T("esya.gazVanasi", "Gaz vanası");
                 case "musluk": return Dil.T("esya.musluk", "Bahçe musluğu");
                 case "muslukKolu": return Dil.T("esya.muslukKolu", "Musluk kolu");
+                case "araba": return Dil.T("esya.araba", "Kurmalı araba");
+                case "baget": return Dil.T("esya.baget", "Davul bagetleri");
+                case "bardak": return Dil.T("esya.bardak", "Plastik bardak");
+                case "muzikKutusu": return Dil.T("esya.muzikKutusu", "Müzik kutusu");
                 case "ayakkabiKutusu": return Dil.T("esya.ayakkabiKutusu", "Ayakkabı kutusu");
                 case "ayi": return Dil.T("esya.ayi", "Oyuncak ayı");
                 case "ayKapagi": return Dil.T("esya.ayKapagi", "Ay kapağı");
@@ -128,7 +132,7 @@ namespace Yaramaz
             if (d is Acilir) return Is.Ac;
             switch (kimlik)
             {
-                case "anaVana": case "klozetVanasi": case "vana": case "musluk": case "zamanlayici": case "saat": return Is.Cevir;
+                case "anaVana": case "klozetVanasi": case "vana": case "musluk": case "zamanlayici": case "saat": case "araba": case "muzikKutusu": return Is.Cevir;
                 case "akvaryumIsigi": case "isik": case "salter": case "interkom": return Is.Bas;
                 case "ayakkabiKutusu": case "ekmekKutusu": case "oyuncakKutusu": case "kapi": case "pencere": case "ortu": case "sigortaKutusu":
                 case "bolmeKirmizi": case "bolmeMavi": case "bolmeMor": case "bolmeSari": case "bolmeYesil": return Is.Ac;

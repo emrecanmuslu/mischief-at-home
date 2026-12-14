@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace Yaramaz
@@ -42,6 +42,10 @@ namespace Yaramaz
         public GameObject cocukElinde;
         [Tooltip("Gece (2026-12-14): güneş ve ortam ışığı kısık, mavimsi başlar (uyku vakti seviyeleri)")]
         public bool gece;
+        [Tooltip("Renk teması (yeniden tasarım 2026-12-14): odanın duvar/zemin/süpürgelik/kapı/halı renkleri; kullan kapalıysa oda prefab renginde")]
+        public RenkTemasi tema = new();
+        [Tooltip("Odanın kendi başlangıç durumu (IBaslangicDurumu olan oda bileşenlerine verilir; ör. bahçe \"temiz\": çocuk çamursuz başlar)")]
+        public string odaDurumu;
 
         [Header("Akış")]
         public string ilkDurum;
@@ -98,7 +102,23 @@ namespace Yaramaz
         public bool kilitli;
         [Tooltip("Başlangıç durumu (2026-12-14): nesne IBaslangicDurumu ise kurulunca verilir (ör. kedi \"uyuyor\")")]
         public string durum;
+        [Tooltip("Boyut (Bölme gibi Kutu3B kökler için, metre): sıfır = prefab boyu")]
+        public Vector3 olcek;
     }
+
+    /// <summary>Oda renk teması (Tasarim/Bolum_Yeniden_Tasarim.md §1.1). Alfa 0 olan renk uygulanmaz.</summary>
+    [Serializable]
+    public class RenkTemasi
+    {
+        public bool kullan;
+        [Tooltip("Arka ve ön duvar")] public Color duvarA;
+        [Tooltip("Sağ ve sol duvar, bölmeler")] public Color duvarB;
+        public Color zemin, supurgelik, kapi, hali;
+        [Tooltip("Fayans/karo duvarlar (mutfak, banyo)")] public Color fayans;
+    }
+
+    /// <summary>Durumu varılınca tepki veren nesne (Durum.varincaTetik, Kaza.once): ör. karalama kâğıda çizer, çamur birikintisi bular.</summary>
+    public interface IVarisTepkisi { void CocukVardi(); }
 
     /// <summary>Yerleşimde verilen başlangıç durumunu alan nesne (ör. Hayvan: "uyuyor").</summary>
     public interface IBaslangicDurumu { void BaslangicDurumu(string durum); }
@@ -144,6 +164,17 @@ namespace Yaramaz
         public Metin ipucuYazisi;
         [Tooltip("Zincirde bu duruma geçilince altta çıkan kısa plan bildirimi (çocuğun yeni planı; ör. \"Tabureyi kapıp tırmanacak!\"). Boşsa yok")]
         public Metin planYazisi;
+        [Header("Yeniden tasarım (2026-12-14)")]
+        [Tooltip("Çocuğun ilgi etiketleri: bu etiketi taşıyan ama geçişi olmayan eşya verilince çocuk merakla bakar (reddetmez); öbürlerini reddeder")]
+        public string[] istek;
+        [Tooltip("Varınca başarıysa: bu eşyayı gidip alır (kucaklar), başarı alınca gelir (boş = almaz)")]
+        public string varincaAl;
+        [Tooltip("Varınca başarıysa: yarı doğru çözüm, Temiz ev yıldızı gider (ör. ruj kâğıda harcandı)")]
+        public bool bedel;
+        [Tooltip("Varınca başarıysa bitiş yazısı (boşsa bölümünkü)")]
+        public Metin bitis;
+        [Tooltip("Varınca bu nesneye haber verilir (IVarisTepkisi): ör. karalama çizmeye başlar")]
+        public string varincaTetik;
     }
 
     /// <summary>İpucu adımı: eşya → yer. Eşyada '|' ile seçenek yazılabilir (ör. "kapak1|kapak2"); yer boşsa eşya yalnız parlar.</summary>
@@ -178,6 +209,8 @@ namespace Yaramaz
         public bool erken;
         [Tooltip("Bu yolla kazanılınca bitiş ekranında çıkan yazı (2026-12-14): boşsa bölümün bitisYazisi. Gizli/alternatif yollarda genel yazı yanlış düşmesin diye")]
         public Metin bitis;
+        [Tooltip("Çözer ama Temiz ev yıldızı gider (karartir'ın ışıksız genellemesi; ör. ruj kâğıda harcandı)")]
+        public bool bedel;
     }
 
     [Serializable]
@@ -194,5 +227,11 @@ namespace Yaramaz
         public KazaEfekti efekt;
         [Tooltip("Taşı (2026-12-14): kazadan önce çocuk bu eşyayı (tabure, sandalye, kutu) alır, hedefin önüne taşıyıp koyar, üstüne tırmanır; sonra kaza olur. Boş = doğrudan hedefe gider")]
         public string tasi;
+        [Tooltip("Kazadan önce çocuk bu eşyayı alıp elinde götürür (ör. bagetler); eşya ulaşılmazsa (yüksekte, kapalıda) eli boş gider")]
+        public string alip;
+        [Tooltip("Kazadan önce önce bu nesneye uğrar, zıplar, nesneye haber verir (IVarisTepkisi; ör. çamur birikintisi)")]
+        public string once;
+        [Tooltip("Kırılan eşyayı önce başına geçirir (abajur şapka), sonra eşya düşer")]
+        public bool basina;
     }
 }

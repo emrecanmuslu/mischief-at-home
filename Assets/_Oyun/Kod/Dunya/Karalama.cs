@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -10,7 +10,7 @@ namespace Yaramaz
     /// Boya kalemi önceden çocuğa verilmişse renkli çizgiler de çıkar ve kalem kutusu çocukla birlikte duvar dibine seker.
     /// Update yok: yalnız olay ve tween. Bölüm yeniden kurulunca oda yeniden oluşur, çizgiler temiz başlar.
     /// </summary>
-    public class Karalama : Etkilesimli
+    public class Karalama : Etkilesimli, IVarisTepkisi
     {
         [Tooltip("Ruj çizgileri (sırayla belirir). Her biri ucundaki eksenden (yerel x) uzar")]
         public Transform[] cizgiler;
@@ -63,12 +63,21 @@ namespace Yaramaz
             return nokta;
         }
 
+        /// Çocuk çizim yerine vardı ve bu bir başarı (Durum.varincaTetik, 2026-12-14): kâğıt asılıysa kâğıda çizer.
+        public void CocukVardi()
+        {
+            if (basladi) return;
+            basladi = true;
+            var y = BolumYoneticisi.Etkin;
+            Basla(0f, y != null && y.cocuk != null ? y.cocuk.transform.position : transform.position);
+        }
+
         void Basla(float varis, Vector3 durak)
         {
             bool kagit = kagitYuvasi != null && kagitYuvasi.dolu != null;
             if (kok != null) kok.localPosition = new Vector3(0f, 0f, -(kagit ? kagitPayi : duvarPayi));
             // kalemler de gelir: kutu çocukla birlikte duvar dibine seker (kalemleri kapıp koştu)
-            if (kalemVerildi && Bul(kalem) is SurukleEsya k && k.gameObject.activeInHierarchy && !k.Tutuluyor && !k.kirikMi)
+            if (kalemVerildi && Bul(kalem) is SurukleEsya k && k.gameObject.activeInHierarchy && !k.Tutuluyor && !k.kirikMi && !k.kilitli)
             {
                 var yan = transform.right; yan.y = 0f;
                 var hedef = durak + (yan.sqrMagnitude > 0.0001f ? yan.normalized : Vector3.forward) * 0.32f;

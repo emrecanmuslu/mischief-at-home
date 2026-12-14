@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -386,6 +386,7 @@ namespace Yaramaz
                 KollariIndir();
                 hedef = verNokta + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
                 if (tepki < 0 && cocukRef != null) Reddedildi(cocukRef);
+                else if (tepki == 2 && cocukRef != null) { var c = cocukRef; Tween.Delay(this, 0.3f, e => { if (!e.tutuluyor) c.Ilgilen(e.transform.position); }); }
                 return;
             }
             KollariIndir();
