@@ -25,7 +25,7 @@ namespace Yaramaz
         /// Game Center tablo kimliği (App Store Connect'te aynı adla açılır).
         public const string Kimlik = "haftalik_puan";
         /// Play Console'un verdiği tablo kimliği ("CgkI..."); boşsa Android'de sıralama kapalı kalır (rozet gizlenir).
-        public const string AndroidKimlik = "";
+        public const string AndroidKimlik = "CgkI4b3jmr8QEAIQAg";
 
         [Serializable] public class Satir { public int s; public string ad; public long p; public bool ben; }
         [Serializable] public class Durum { public int sira; public long puan; public int toplam; public double bitis; public Satir[] liste; }
