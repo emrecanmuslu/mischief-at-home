@@ -194,9 +194,9 @@ namespace Yaramaz.Editor
             bitisYazi.textWrappingMode = TextWrappingModes.Normal; bitisYazi.fontSizeMin = 26; bitisYazi.lineSpacing = -18;
             // Temiz ev satırı: kırık yoksa "Ev pırıl pırıl!", varsa kırılan eşya sayısı (2026-12-13)
             // bedel satırı iki satıra kadar sığar (2026-12-15)
-            var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 84), new Vector2(720, 70));
-            faturaYazi.textWrappingMode = TextWrappingModes.Normal; faturaYazi.fontSizeMin = 24; faturaYazi.lineSpacing = -14;
-            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -6), 52);
+            var faturaYazi = Yazi(panel, "Fatura", null, "Ev pırıl pırıl!", 40, ay.yaziKahve, true, new Vector2(0, 80), new Vector2(720, 86));
+            faturaYazi.textWrappingMode = TextWrappingModes.Normal; faturaYazi.fontSizeMin = 26; faturaYazi.lineSpacing = -10;
+            var odul = Kece(panel, "Odul", ay.camgobegi, new Vector2(260, 104), Orta, new Vector2(0, -16), 52);
             Simge(odul, "Yildiz", "yildiz3B", 66, new Vector2(-56, 2), Color.white);
             var odulMiktar = Yazi(odul, "Miktar", null, "+3", 58, beyaz, true, new Vector2(36, 0), new Vector2(120, 80));
             // haftalık sıralama şeridi (tur8): "+240 haftalık puan · sıran 15 → 12"
