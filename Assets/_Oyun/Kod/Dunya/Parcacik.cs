@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -61,6 +61,24 @@ namespace Yaramaz
                     .Insert(gec + s * 0.55f, Tween.Scale(t, Vector3.zero, s * 0.45f, Ease.InQuad))
                     .ChainCallback(() => k.gameObject.SetActive(false));
             }
+        }
+
+        /// Uçan tek topak (2026-12-15, akış mekaniği): a'dan b'ye "kavis" yüksekliğinde yay çizerek gider, sonunda söner
+        /// (hava nefesi, hortum suyu damlası). Aynı havuzdan.
+        public static void Ucur(Vector3 a, Vector3 b, Color renk, float boy = 0.05f, float sure = 0.45f, float kavis = 0f)
+        {
+            if (kok == null) { kok = new GameObject("Parcaciklar").transform; havuz.Clear(); }
+            var k = Al(); var t = k.transform;
+            k.boyut = Boylar[1] * (boy / 0.055f); k.kose = 0.5f; k.renk = renk; k.Kur();
+            t.position = a; t.rotation = Random.rotation; t.localScale = Vector3.one * 0.6f;
+            k.gameObject.SetActive(true);
+            var orta = (a + b) * 0.5f + Vector3.up * kavis;
+            Sequence.Create()
+                .Chain(Tween.Position(t, orta, sure * 0.5f, kavis > 0f ? Ease.OutQuad : Ease.Linear))
+                .Group(Tween.Scale(t, Vector3.one * 1.3f, sure))
+                .Chain(Tween.Position(t, b, sure * 0.5f, kavis > 0f ? Ease.InQuad : Ease.Linear))
+                .Chain(Tween.Scale(t, Vector3.zero, 0.12f))
+                .ChainCallback(() => k.gameObject.SetActive(false));
         }
 
         static Kutu3B Al()

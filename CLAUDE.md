@@ -21,7 +21,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 
 ## Oyun ilkeleri
 - **Yaramazlık ufku (kullanıcı kuralı 2026-12-13):** bölüm tasarımında ufuk geniş tutulur; çocuk yaramazlığıyla ilgili akla gelebilecek her şey (güdüler, oda oda yaramazlıklar, evcil hayvanlar, özel günler, gerçek anne-baba çözümleri) değerlendirilir. Her bölüm tasarımından **önce** `Tasarim/Yaramazlik_Kutuphanesi.md` okunur, en az 10 aday fikir üzerinden düşünülür. Her bölümden ve her testten **sonra** öğrenilenler (yeni yaramazlık, güdü, çözüm kalıbı, test dersi) o dosyaya eklenir: Claude kendini bu konuda sürekli eğitir.
-- Dikey ekran, tek elle oynanış. Dokunma ve sürükleme var; joystick ya da serbest dolaşım yok.
+- Dikey ekran, tek elle oynanış. Dokunma ve sürükleme var; serbest dolaşım yok. **Joystick esnetildi (kullanıcı kararı 2026-12-15):** yalnız araç sürüşünde (robot süpürge) ekranın alt yarısına basılan yerde açılan tek başparmak **dinamik keçe joystick** kullanılır; ayrıca **keçe yakın-plan pop-up** pencereleri (makas, koli bandı, kadran, sıvı dolum) ve basılı tut-nişan al aletleri (saç kurutma, hortum) var. Dünya 1'in tek tasarım kaynağı kökteki `Dunya1_40Bolum_YeniPlan.md`.
 - Problem ilk bakışta anlaşılır. Yazı az, anlatım görsel (düşünce balonu, ikon, yüz ifadesi).
 - Çocuğun kritik davranışları deterministiktir; yalnız süs hareketleri rastgeledir.
 - **Gerçek fizik** (kullanıcı kuralı 2026-12-13): her nesne katıdır, içinden geçilmez. Küçük eşya ve oyuncaklar gerçek fizikle (Rigidbody) hareket eder; büyük mobilya sabit ama katıdır. Yeni eşya eklerken fiziği de kurulur: kütle, çarpıştırıcı, sekme, kırılganlık, gerekirse özel davranış (balon süzülür).

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
@@ -15,6 +15,13 @@ namespace Yaramaz
 
     /// <summary>Dünyada dokunulan eşya (aç/kapa vb.).</summary>
     public interface IDokunulur { void Dokun(); }
+
+    /// <summary>
+    /// Parmağı bütünüyle yakalayan mod (Dünya 1 yeni plan, 2026-12-15): basılı tut-nişan al (saç kurutma, hortum), dinamik joystick
+    /// (robot süpürge), sepet kaydırma. Nesnenin kendisinde ise basış o nesneye; Dokunma.Yakalayici'daysa her basış önce ona sorulur.
+    /// Bas true dönerse parmak kalkana dek Surukle/Birak ona gider, eşya tutma ve kamera çevirme çalışmaz.
+    /// </summary>
+    public interface IGirisYakalayici { bool Bas(Vector2 ekran); void Surukle(Vector2 ekran); void Birak(Vector2 ekran); }
 
     /// <summary>
     /// Dünyaya dokunma (fare ve parmak). Arayüz (UGUI) olayları EventSystem'den gelir; parmak arayüzdeyse dünyaya geçmez.
@@ -48,6 +55,9 @@ namespace Yaramaz
         /// nesneye basınca KaranlikDokunus çağrılır (boş tık), nesne yerinden oynamaz. KaranlikOda bağlar, kapanınca bırakır.
         public static System.Func<Component, bool> Gorunur;
         public static System.Action<Vector3> KaranlikDokunus;
+        /// Genel yakalayıcı (joystick, sepet): atanmışsa her dünya basışı önce ona sorulur.
+        public static IGirisYakalayici Yakalayici;
+        IGirisYakalayici yakalayan;
         float basZaman; ISuruklenir suruklenenVardi;
 
         // basılan ama henüz sürüklenmeyen eşya (2026-12-14 telefon testi: basınca kalkış başlıyor, kısa dokunuşta eşya fırlıyor,
@@ -63,6 +73,7 @@ namespace Yaramaz
             if (YakinBakis.Acik) { dokunulacak = null; bekleyen = null; cevriliyor = false; return; } // yakın bakış açık: dünyaya dokunuş geçmez
             if (Yakinlastirma()) return;
             Vector2 yer = p.position.ReadValue();
+            if (YakalamaIsle(p, yer)) return;
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
                 ISuruklenir s = null; dokunulacak = null; bekleyen = null;
@@ -133,6 +144,25 @@ namespace Yaramaz
                 }
                 dokunulacak = null;
             }
+        }
+
+        /// Yakalayan mod: basışta önce genel yakalayıcı, sonra dokunulan nesnedeki yakalayıcı sorulur.
+        bool YakalamaIsle(Pointer p, Vector2 yer)
+        {
+            if (p.press.wasPressedThisFrame && yakalayan == null && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
+            {
+                if (Yakalayici != null && Yakalayici.Bas(yer)) yakalayan = Yakalayici;
+                else if (Physics.Raycast(dunyaKamera.ScreenPointToRay(yer), out var h, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide))
+                {
+                    var y = h.collider.GetComponentInParent<IGirisYakalayici>();
+                    if (y != null && (Gorunur == null || !(y is Component c) || Gorunur(c)) && y.Bas(yer)) yakalayan = y;
+                }
+                if (yakalayan != null) { bekleyen = null; dokunulacak = null; cevriliyor = false; }
+            }
+            if (yakalayan == null) return false;
+            if (p.press.isPressed) yakalayan.Surukle(yer);
+            if (p.press.wasReleasedThisFrame || Kilitli) { var y = yakalayan; yakalayan = null; y.Birak(yer); }
+            return true;
         }
 
         /// Yakınlaştırma: fare tekerleği (bir çentik %10) ya da iki parmak kıstırma. İki parmak varken

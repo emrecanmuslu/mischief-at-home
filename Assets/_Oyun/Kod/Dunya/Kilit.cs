@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -40,6 +40,9 @@ namespace Yaramaz
             }
             else Ac();
         }
+
+        /// Anahtarsız açılış (2026-12-15, kayıt geri sarma: anahtarın yeri görülünce çizme açılır).
+        public void Coz() { if (!kapali) return; kapali = false; Ac(); }
 
         void Ac()
         {

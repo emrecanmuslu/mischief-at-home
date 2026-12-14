@@ -124,6 +124,12 @@
 | Birleştir (pil) | Pil kumandanın pil yerine bırakılınca içine girer; pilsiz kumanda boş tıklar | Pil + kumanda → TV |
 | Yakın görünüm | Küçük düğmeli kutu (sigorta) açılınca kamera ona döner (yakınlaşmaz; 2026-12-13) | Ana şalter |
 | Çocuğa ver → gidip alır | Gizli çözüm eşyası (ayı, kaşık, ipli fare) çocuğa verilince ya da yoluna konunca başarı hemen gelmez: çocuk "?" der, çatalı bırakır, eşyaya koşar, alır (büyükse kucaklar), kameraya dönüp kıkırdar; başarı o an. Verilen eşya artık geri alınamaz (kullanıcı kararı 2026-12-13). Alma her eşyada aynı ortak mekanikle olur: gövde hazır Mixamo kliplerinden (büyük eşya: Picking Up → Box Idle ile kucak; küçük eşya yerde: Lifting ile alıp bakar; yüksekte: Picking Up Object), eller IK ile o eşyanın kendi sınırlarındaki tutuş noktalarına oturur (`SurukleEsya.tutus`: Otomatik/TekEl/Kucak; `Cocuk.Al`, `CocukElleri`). Yeni eşya için ayar gerekmez | Ayıya sarılmak |
+| Keçe pop-up (2026-12-15) | Alete dokununca oyun durur, ortada keçe yakın-plan pencere açılır: **Kes** (makası kesikli çizgide kaydır, kırt-kırt + titreşim), **Bant** (koli bandını soldan sağa çek), **Kadran** (ibreyi kilit dilimine çevir), **Dolum** (basılı tut, yeşil bantta bırak; taşarsa başarısız). `KecePopUp`, `PopUpTetik` | Makas → balonlu sepet uçar |
+| Dinamik joystick (2026-12-15) | Robot süpürgeye dokununca sürüş açılır; ekranın alt yarısında başparmağın bastığı yerde keçe joystick belirir. Üst yarı serbest kalır (bu arada eşya verilebilir). Kırıntıları süpürür, kedi yanından geçince üstüne biner. `RobotSupurge`, `Kirinti` | Un yığınlarını süpür |
+| Basılı tut-nişan al (2026-12-15) | Saç kurutma (hava) ve bahçe hortumu (kavisli su) basılı tutulur, parmak nişanı gösterir; hedefte yeterince tutulunca tetiklenir. `AkisKonisi`, `AkisHedefi` | Baloncuk halkasına üfle |
+| Geri sarma (2026-12-15) | Sol üstteki "GERİ SAR −4 sn" şeridi 4 saniyelik geçmişi oynatır (kedi eşyayı nereye düşürdü); saklandığı yerin kilidi çözülür. `KayitGeriSar` | Çizmedeki anahtar |
+| Sepetle yakala (2026-12-15) | Bonus: çocuğun fırlattığı eşyaları parmakla sağa-sola kaydırılan sepetle havada tut. `SepetYakala` | Oyuncak yağmuru |
+| Gürültü barı (2026-12-15) | Uyuyan babanın üstünde 0–100 bar; sert zemine/sandığa konan gürültülü eşya doldurur, minder yalıtır, müzik kutusu düşürür; dolunca baba uyanır. `GurultuBari` | Gece salonu |
 | Yarı doğru çözüm | Çözer ama bedeli var: ev kararır, Temiz ev yıldızı gider, bitişte "Ev karanlıkta kaldı!" | Şalteri indirmek |
 
 **Sürükleme önde kalır (kullanıcı kuralı 2026-12-13):** tutulan eşya parmağın altındaki nesnenin hep önünde, kamera ile arasında durur (dolap önü, sandık yanı; parmak ışını boyunca yüzeyden geri çekilir). Yolu bir mobilyanın yan yüzü keserse hemen, başka türlü takılırsa ~0,2 sn sonra önüne atlar; bırakıldığı an hâlâ arkada kalmışsa parmağın gösterdiği yere geçer.
@@ -197,6 +203,8 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 - İsimler daha sonra belirlenecek. GDD'deki "oyuncu ismi değiştirebilir" fikri sonraya bırakıldı.
 
 ## 6. Deneme sürümü: 10 bölüm taslağı
+
+> **2026-12-15:** Dünya 1'in 40 seviyesi sıfırdan yeniden yazıldı; tek geçerli kaynak kökteki `Dunya1_40Bolum_YeniPlan.md` (bu bölüm ve `Tasarim/` altındaki eski bölüm belgeleri yalnız prefab/sistem adları için başvuru). Eski 40 seviye `yedek/eski-40-seviye` dalında ve `eski-40-seviye` etiketinde.
 
 Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırasında netleşir.
 
