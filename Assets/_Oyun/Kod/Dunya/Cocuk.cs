@@ -19,6 +19,8 @@ namespace Yaramaz
         [Tooltip("Gerçek model: hareket durumları (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin)")]
         public Animator animator;
         public Transform bas;
+        /// Çocuğun sesinin çıktığı yer (2026-12-17): başı (kemik yoksa bedenin bir metre üstü). Bütün çocuk sesleri buradan, 3B.
+        public Vector3 SesKonumu => bas != null ? bas.position : transform.position + Vector3.up;
         [Tooltip("Elinde tuttuğu şeyin bağlandığı kemik (sağ el)")]
         public Transform el;
         [Tooltip("Eşya alma / taşıma / sarılma IK'sı (Animator nesnesinde)")]
@@ -223,7 +225,7 @@ namespace Yaramaz
             {
                 case "Dans":
                     Hareket("Heyecan", 0.15f);
-                    Ses.Cal3B(Ses.Tur.Kikir, c, 0.8f, 1.1f, 12f);
+                    Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.8f, 1f, 12f);
                     Tween.Delay(this, 0.9f, k => { k.Hareket("Alkis", 0.15f); k.Zipla(0.3f); });
                     Tween.Delay(this, 1.8f, k => { k.Hareket("Sevinc", 0.15f); Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine); });
                     Tween.Delay(this, 2.5f, k => Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine));
@@ -260,18 +262,18 @@ namespace Yaramaz
             Dur(); KollariUzat(false, 0.2f);
             BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
-            var bas = transform.position + Vector3.up;
-            if (animator == null) { beden.Zipla(0.3f); Ses.Cal3B(Ses.Tur.Tepki, bas, 0.8f, 1f, 10f); return; }
-            if (verildi) { Oynat("Heyecan", 0.15f); Ses.Cal3B(Ses.Tur.Kikir, bas, 0.8f, 1.1f, 12f); return; }
+            var sk = SesKonumu;
+            if (animator == null) { beden.Zipla(0.3f); Ses.Cal3B(Ses.Tur.Sasir, sk, 0.8f, 1f, 10f); return; }
+            if (verildi) { Oynat("Heyecan", 0.15f); Ses.Cal3B(Ses.Tur.Kikir, sk, 0.8f, 1f, 12f); return; }
             if (uzgun)
             {
                 // kısa ve sevimli: ağlama nadir (üçte bir), sonraki plan 1,4 sn'de keser
                 if (Random.value < 0.33f) animator.CrossFadeInFixedTime(Durum("Agla"), 0.2f, 0, 0.6f); else Oynat("Somurt", 0.2f);
-                Ses.Cal3B(Ses.Tur.Ret, bas, 0.7f, 0.9f, 10f);
+                Ses.Cal3B(Ses.Tur.CocukRet, sk, 0.7f, 0.98f, 10f);
                 return;
             }
             Oynat("KafaSalla", 0.15f);
-            Ses.Cal3B(Ses.Tur.Ret, bas, 0.8f, 1f, 10f);
+            Ses.Cal3B(Ses.Tur.CocukRet, sk, 0.8f, 1f, 10f);
         }
 
         /// Sevdiği eşya verildi: heyecanla zıplar gibi sevinir (kıkırdar).
@@ -279,7 +281,7 @@ namespace Yaramaz
         {
             Dur(); KollariUzat(false, 0.15f);
             BalonGizle();
-            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.85f, 1.1f, 12f);
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.85f, 1f, 12f);
             if (animator != null) Oynat("Heyecan", 0.15f); else beden.Zipla(0.4f);
         }
 
@@ -289,7 +291,7 @@ namespace Yaramaz
             if (kucakta || animator == null) { Kikir(); return; }
             Dur(); KollariUzat(false, 0.2f);
             BalonGizle();
-            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.9f, 1f, 12f);
             Oynat("Sevinc", 0.2f);
         }
 
@@ -303,7 +305,7 @@ namespace Yaramaz
             if (i == 2) { Kikir(); return; }
             Dur(); KollariUzat(false, 0.2f);
             BalonGizle();
-            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.9f, 1f, 12f);
             Oynat(i == 0 ? "Alkis" : "Heyecan", 0.15f);
         }
 
@@ -562,7 +564,7 @@ namespace Yaramaz
             Tween.Delay(this, 0.4f, k =>
             {
                 Tween.ShakeLocalRotation(k.balon, new Vector3(0f, 0f, 16f), 0.55f, 10);
-                Ses.Cal3B(Ses.Tur.Tepki, k.transform.position + Vector3.up, 0.6f, 1.25f, 9f);
+                Ses.Cal3B(Ses.Tur.Sasir, k.SesKonumu, 0.6f, 1f, 9f); // sandığı şey başkası çıktı: şaşırır
             });
         }
 
@@ -862,7 +864,7 @@ namespace Yaramaz
             BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
             if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
-            Ses.Cal3B(Ses.Tur.Tepki, transform.position + Vector3.up, 0.8f, 1f, 10f); // şaşırma: mantar tıpa "pop" (çocuğun başından)
+            Ses.Cal3B(Ses.Tur.Sasir, SesKonumu, 0.8f, 1f, 10f); // şaşırma: çocuğun kendi sesi (başından)
         }
 
         /// Yaramazlığa niyetlenir: hedefe bakar, kıkırdar (balon açık kalır).
@@ -871,7 +873,7 @@ namespace Yaramaz
             Dur(); KollariUzat(false, 0f);
             BakDon(hedef);
             if (animator != null) Oynat("Kikir", 0.15f); else beden.Zipla(0.3f);
-            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.8f, 1.05f, 12f);
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.8f, 1f, 12f);
         }
 
         /// İstemediği eşya verildi (telefon testi 3, 2026-12-14): eşyaya bakar, "ıh-ıh" der, başını iki yana sallar.
@@ -882,9 +884,10 @@ namespace Yaramaz
             float donSure = !hareket.isAlive ? BakDon(esya) : 0f;
             // eşyaya göre kendi tepkisi (2026-12-15, oda eşyaları): kitaba düşünüp vazgeçer, kaşığa/terliğe somurtur, topu iter
             string tepki = kimlik switch { "defter" => "Dusun", "kasik" => "Somurt", "babaTerlik" => "Somurt", _ => "KafaSalla" };
-            float perde = kimlik switch { "defter" => 0.92f, "kasik" => 1.08f, "babaTerlik" => 0.85f, "top" => 1.12f, _ => 1f };
+            // ses tek çocuk gibi kalsın (2026-12-17): eşyaya göre perde farkı yalnız ±%2 (Ses sıkıştırır), çeşit klip sayısından
+            float perde = kimlik switch { "defter" => 0.98f, "kasik" => 1.02f, "babaTerlik" => 0.98f, "top" => 1.02f, _ => 1f };
             if (kimlik == "top") Itele();
-            Ses.Cal3B(Ses.Tur.Ret, transform.position + Vector3.up, 0.85f, perde, 10f);
+            Ses.Cal3B(Ses.Tur.CocukRet, SesKonumu, 0.85f, perde, 10f);
             if (balon.gameObject.activeSelf) BalonSalla();
             // dururken (2026-12-14): bütün bedeniyle "hayır" (KafaSalla), sonra önceki duruşuna (uzanma/boşta) döner; yürürken yalnız baş sallanır
             if (!hareket.isAlive && !alma.isAlive && !kucakta && animator != null && animator.isActiveAndEnabled)
@@ -943,7 +946,7 @@ namespace Yaramaz
         {
             Dur(); if (!kucakta) KollariUzat(false, 0.2f); // kucağında ayı varsa sarılmaya devam
             BalonGizle();
-            Ses.Cal3B(Ses.Tur.Kikir, transform.position + Vector3.up, 0.9f, 1f, 12f);
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.9f, 1f, 12f);
             if (animator != null) { Oynat("Kikir", 0.15f); return; }
             beden.Zipla(0.4f);
             Tween.Delay(beden, 0.7f, b => b.Zipla(0.25f));

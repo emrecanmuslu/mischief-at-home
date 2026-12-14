@@ -1273,7 +1273,7 @@ namespace Yaramaz
                 Dil.T("emek.mobilya", "Mobilyalar") + ": KayKit Furniture Bits · Kay Lousberg (CC0)\n\n" +
                 B(Dil.T("emek.animasyon", "Animasyonlar")) + "Mixamo (Adobe)\n\n" +
                 B(Dil.T("emek.ses", "Sesler")) + "Kenney: Impact, Interface, RPG, Digital Audio (CC0)\n" +
-                Dil.T("emek.kikirdama", "Çocuk kıkırdaması") + ": wolfdoctor (CC BY 4.0, Freesound)\n" +
+                Dil.T("emek.cocukSesi", "Çocuk sesi") + ": wolfdoctor (CC BY 4.0, Freesound); SkyRaeVoicing (CC BY 3.0, Freesound); datari, OBXJohn, Nakhas, SpliceSound, royal.cline1, CuboRodante (CC0, Freesound)\n" +
                 Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n" +
                 Dil.T("emek.konfeti", "Kutlama sesleri") + ": audiosmedia, Qvantor (CC0, Freesound)\n" +
                 Dil.T("emek.efekt", "Tepki sesleri") + ": \"Slide Whistle, Descending, A\" · InspectorJ, www.jshaw.co.uk (CC BY 4.0, Freesound); magnuswaker, craigsmith (CC0, Freesound)\n\n" +

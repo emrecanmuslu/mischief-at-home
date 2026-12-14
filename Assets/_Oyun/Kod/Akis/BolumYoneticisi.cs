@@ -1097,7 +1097,7 @@ namespace Yaramaz
                     kirilan.YereKoy(kirilan.transform.position, 0.01f);
                     var ust = cocuk.bas.position + Vector3.up * 0.12f;
                     Tween.Position(kirilan.transform, ust, 0.35f, Ease.OutBack);
-                    Tween.Delay(this, 0.4f, t => { if (t.cocuk.bas != null) Tween.ShakeLocalRotation(kirilan.transform, new Vector3(0, 0, 14f), 0.6f, 8); Ses.Cal3B(Ses.Tur.Kikir, t.cocuk.bas.position, 0.9f, 1.1f, 12f); });
+                    Tween.Delay(this, 0.4f, t => { if (t.cocuk.bas != null) Tween.ShakeLocalRotation(kirilan.transform, new Vector3(0, 0, 14f), 0.6f, 8); Ses.Cal3B(Ses.Tur.Kikir, t.cocuk.SesKonumu, 0.9f, 1f, 12f); });
                 }
                 Tween.Delay(this, bas ? 1.1f : 0.3f, t =>
                 {
@@ -1235,7 +1235,7 @@ namespace Yaramaz
                 if (t.anneAktif)
                 {
                     t.cocuk.BalonGizle(); t.cocuk.Hareket("Somurt", 0.2f);
-                    Ses.Cal3B(Ses.Tur.Ret, t.cocuk.transform.position + Vector3.up, 0.7f, 0.9f, 10f);
+                    Ses.Cal3B(Ses.Tur.CocukRet, t.cocuk.SesKonumu, 0.7f, 0.98f, 10f);
                     return;
                 }
                 // bulamadı: somurtur, omuz silker; bölüm biter
@@ -1243,7 +1243,7 @@ namespace Yaramaz
                 if (t.evKamerasi != null) t.evKamerasi.SonucOdak(true);
                 t.cocuk.BalonGizle();
                 t.cocuk.Hareket("Somurt", 0.2f);
-                Ses.Cal3B(Ses.Tur.Ret, t.cocuk.transform.position + Vector3.up, 0.7f, 0.9f, 10f);
+                Ses.Cal3B(Ses.Tur.CocukRet, t.cocuk.SesKonumu, 0.7f, 0.98f, 10f);
                 if (d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) t.BasariYazisi = d.bitis;
                 Tween.Delay(t, 1.8f, u => u.Kutlayip());
             });

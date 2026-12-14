@@ -18,6 +18,8 @@ Oyunda kullanılan dış varlıklar (CC0, CC-BY, Mixamo, OFL fontlar) burada lis
 | Müzik: ana menü "Curious Critters" (seslik düzeyi eşitlendi, ogg) | [OpenGameArt](https://opengameart.org/content/curious-critters) | Matthew Pablo (www.matthewpablo.com) | CC BY 3.0 |
 | Müzik: bölüm içi "Deliciously Sour" (seslik düzeyi eşitlendi, ogg) | [OpenGameArt](https://opengameart.org/content/deliciously-sour) | Matthew Pablo (www.matthewpablo.com) | CC BY 3.0 |
 | Ses: zıplama "Boing 2" (ağız harpı; kesildi, tek kanal) | [Freesound #540790](https://freesound.org/people/magnuswaker/sounds/540790/) | magnuswaker | CC0 1.0 |
-| Ses: çocuğun reddi "Slide Whistle, Descending, A.wav" (kesildi, tek kanal) | [Freesound #402581](https://freesound.org/people/InspectorJ/sounds/402581/) | InspectorJ (www.jshaw.co.uk) | CC BY 4.0 |
-| Ses: şaşırma "S24-24 Comedy cartoon cork pop" (kesildi, tek kanal) | [Freesound #676000](https://freesound.org/people/craigsmith/sounds/676000/) | craigsmith | CC0 1.0 |
+| Ses: eşya/arayüz "olmaz" sesi "Slide Whistle, Descending, A.wav" (kesildi, tek kanal) | [Freesound #402581](https://freesound.org/people/InspectorJ/sounds/402581/) | InspectorJ (www.jshaw.co.uk) | CC BY 4.0 |
+| Ses: tepki "pop" "S24-24 Comedy cartoon cork pop" (kesildi, tek kanal) | [Freesound #676000](https://freesound.org/people/craigsmith/sounds/676000/) | craigsmith | CC0 1.0 |
 | Ses: çocuk kıkırdaması ("Child Giggle"; ilk kıkırdama kesildi, yükseltildi, tek kanal) | [Freesound #578761](https://freesound.org/people/wolfdoctor/sounds/578761/) | wolfdoctor | CC BY 4.0 |
+| Ses: çocuk şaşırması (sasir_2; kesildi, perde/ses düzeyi öbür çocuk sesleriyle eşlendi, tek kanal) | [Freesound #363579](https://freesound.org/s/363579/) | SkyRaeVoicing | CC BY 3.0 |
+| Sesler: çocuk sesi — kıkırdamalar (#660407 datari, #365632 OBXJohn, #506937 Nakhas), "ıh-ıh" reddi (#260185 SpliceSound, #518184 royal.cline1), şaşırma (#812418 CuboRodante); kesildi, perde/ses düzeyi tek çocuk gibi eşlendi, tek kanal | [Freesound](https://freesound.org) | datari, OBXJohn, Nakhas, SpliceSound, royal.cline1, CuboRodante | CC0 1.0 (atıf gerekmez, açıklık için) |

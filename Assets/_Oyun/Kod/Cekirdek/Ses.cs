@@ -12,7 +12,10 @@ namespace Yaramaz
     {
         public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim, Kikir, Kedi, KediTisla, Sigorta, AgirCekim, GeriSayim, Kapak, Konfeti, Isilti, Zipla, Ret, Tepki,
             // ayak sesleri zemine göre (2026-12-16): Adim = halı; klasörler Sesler/Adim/<Zemin>/ (her zemin ilk basışta yüklenir)
-            AdimAhsap, AdimFayans, AdimCim }
+            AdimAhsap, AdimFayans, AdimCim,
+            // çocuğun kendi sesi (2026-12-17): Kikir (6 kıkırdama), CocukRet ("ıh-ıh", 4), Sasir (şaşırma, 2) — tek çocuk gibi eşlenmiş;
+            // Ret artık yalnız eşya/arayüz "olmaz" sesi (kaydıraklı düdük), Tepki mantar tıpa "pop"
+            CocukRet, Sasir }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
@@ -29,6 +32,8 @@ namespace Yaramaz
             Tur.AdimCim => "Sesler/Adim/Cim",
             _ => "Sesler/" + tur,
         };
+
+        public static bool CocukSesiMi(Tur tur) => tur == Tur.Kikir || tur == Tur.CocukRet || tur == Tur.Sasir;
 
         public static bool AdimMi(Tur tur) => tur == Tur.Adim || tur == Tur.AdimAhsap || tur == Tur.AdimFayans || tur == Tur.AdimCim;
 
@@ -83,9 +88,11 @@ namespace Yaramaz
             bool adim = AdimMi(tur);
             s.rolloffMode = adim ? AudioRolloffMode.Custom : AudioRolloffMode.Logarithmic;
             SonKlip = k;
-            // çocuk sesi çeşitliliği (2026-12-15): tek klipli kıkırdama/ret/şaşırma her seferinde biraz farklı perdede (0,9–1,15)
-            bool cocukSesi = tur == Tur.Kikir || tur == Tur.Ret || tur == Tur.Tepki;
-            s.pitch = perde * (cocukSesi ? Random.Range(0.9f, 1.15f) : adim ? Random.Range(0.92f, 1.08f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
+            // çocuk sesi (2026-12-17): klipler tek çocuk gibi perde/ses eşlendi; çeşitlilik klip sayısından gelir, perde yalnız ±%4
+            // (çağıranın perdesi de ±%4'e sıkışır, yoksa başka çocuk gibi duyulur)
+            bool cocukSesi = CocukSesiMi(tur);
+            if (cocukSesi) perde = Mathf.Clamp(perde, 0.98f, 1.02f);
+            s.pitch = perde * (cocukSesi ? Random.Range(0.98f, 1.02f) : adim ? Random.Range(0.92f, 1.08f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
             s.PlayOneShot(k, ses);
         }
     }
