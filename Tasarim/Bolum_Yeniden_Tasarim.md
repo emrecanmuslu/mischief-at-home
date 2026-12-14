@@ -1,0 +1,381 @@
+# Bölüm Yeniden Tasarımı — Dünya 1 (40 seviye)
+
+Tarih: 2026-12-14. Kaynak: test oyuncusunun (tasarımcı kullanıcı) "çok tekrar ediyor" geri bildirimi.
+İlgili belgeler: `Dunya1_Plani.md` (eski sıra), `Seviye_Envanteri.md` (prefab ve motor kuralları), `Yaramazlik_Kutuphanesi.md`, `Seviyeler/*.md`.
+Bu belge **öneri**dir; kod, sahne ve varlık değişmedi.
+
+---
+
+## 0. Sorunun özeti (şu anki 40 seviye)
+
+| Sorun | Kanıt |
+|---|---|
+| Oda tekrarı | Salon 10, Koridor 7, Bahçe 7, Çocuk odası 7, Banyo 5, Mutfak 4. Odalar hep aynı kare plan, aynı renk. |
+| Aynı eşya, aynı çözüm | Ayıcık çocuğa → 7 seviye (4, 7, 8, 22, 34, 35, 37). Anahtar → askı 19/21/24. Havlu → çocuk 15/25/32. Fener 34/39/40. Kova 2/28. Elma 23/29. |
+| Hata gibi duran tekrar | 5 ve 6 aynı koridor, arka arkaya (Sv06 "Ters Gün", Seviye04'ün aynası). 9 ve 10 aynı banyoda "dolaba sakla". |
+| Mantıksız kolaylık | Rastgele bir eşyayı (küp, ayı) çocuğa vermek kazandırıyor; verilen eşyanın çocuğun planıyla ilgisi yok. |
+| Görünmeyen eylem | Balonda "tabureyi taşıyıp tırmanacak" yazıyor ama çocuk yalnız tabureye yürüyor; taşıma ve tırmanma görünmüyor. |
+
+---
+
+## 1. İlkeler (çeşitlilik kuralları)
+
+1. **Aynı oda arka arkaya gelmez.** Aynı oda bir bölümde (8 seviye) en çok 3 kez gelir. Her gelişte **yerleşim** farklıdır (bkz. 1.1).
+2. **Bir eşya türü en çok 2 seviyede çözüm olur.** "Çözüm" doğru, alternatif ve gizli yolun hepsini kapsar. **Finaller muaf**: final, öğrenilen araçların birleşimidir. Ayıcık Dünya 1'de yalnız 1 kez çözüm olur.
+3. **Verilen eşya plana bağlı olmalı.** Çocuk yalnız isteğiyle ilgili eşyayı alır. Öbürünü başını sallayıp geri fırlatır (`Reddet`). Örnek: şapka istiyor → kova; kar istiyor → kar küresi; elma suyu istiyor → gerçek elma suyu. Bu kural kodda **ilgi etiketi** ile otomatik işler (sistem 2). Her seviyede "neden bu eşya?" sorusunun bir cümlelik cevabı tabloda yazılıdır.
+4. **Yazılan her eylem görünür.** Çocuk balonda ne planlıyorsa ekranda onu adım adım yapar: alır, taşır, koyar, tırmanır, arar, sever, çeker. Plan yazısı ancak eylem animasyonu varsa yazılır (sistem 1).
+5. **Yeni mekanik takvimi:**
+   - 1–8: temel fiiller, neredeyse her seviyede bir yeni fiil (öğretim).
+   - 9'dan sonra: her 3–5 seviyede bir **yeni mekanik**, ardından 1–2 seviye içinde **remiks** (aynı mekanik başka odada ya da başka amaçla).
+   - Finaller (8, 16, 24, 32, 40): o bölümün fiillerinden 3 adımlı plan, her adımda yeni ağır çekim. "Her 10 seviyede boss" fikri 5×8 yapıya uyarlandı: boss = bölüm finali.
+6. **Zorluk eğrisi testere dişi:** bölüm içinde yükselir, finalde tepe yapar, yeni bölüm bir "nefes" seviyesiyle başlar. Ters Gün ve Bonus seviyeleri azaltıldı (2 Bonus, 1 Ters Gün). Hiçbiri kaynak seviyenin hemen arkasına gelmez.
+7. **Her seviyenin bir "aha!"sı vardır.** Bu, kısa ve şaşırtan doğru fikirdir; tabloda yazılıdır. Aha'sı "eşyayı yükseğe koy" olan seviye Dünya 1'de en çok 3 tanedir.
+8. **Yanlış hamleler komik kazayla biter.** Çocuk incinmez. Her yanlışın gerekçesi vardır (alçak yer = çocuk yetişir). Envanter §4–5 kuralları aynen geçerlidir.
+
+### 1.1 Yerleşim ve renk çeşitleri (kodlar)
+
+Mobilyalar aynı kalabilir ama **plan ve dizilim** her seviyede değişir. İlk aşamada mevcut kare odaların içine **ara duvar (Bölme)** konarak yeni şekiller elde edilir (ucuz yol, sistem 3a).
+
+| Kod | Şekil | Tarif |
+|---|---|---|
+| **A** | Kare (mevcut) | Mevcut oda; mobilya dizilimi seviyeye göre değişir |
+| **B** | L | Arka-sağ çeyrek bir bölmeyle kapatılır (gömme dolap/kiler çıkıntısı); oda L olur, köşe arkası görünmez |
+| **C** | Dar uzun | Sol ya da ön şerit bölmeyle kapanır (ör. Salon 5×3, Mutfak galeri 4,5×2,2) |
+| **D** | Köşe | Ana mobilya çapraz köşeye; halı 45°; oda ortası boş "sahne" |
+| **E** | İki oda | Ortadan kapı aralıklı bölme; ikinci oda (yemek köşesi, hol, çocuk odası girişi); kamera çocuğu izler |
+
+| Tema | Duvar A / B | Zemin | Halı / vurgu | Kullanım |
+|---|---|---|---|---|
+| T1 Krem-Kiremit (mevcut) | krem / bej | bal rengi tahta | mavi | gündüz salon |
+| T2 Adaçayı | açık adaçayı / zeytin | açık meşe | hardal | çocuk odası, salon |
+| T3 Gök-Gri | buz mavisi / gri mavi | ceviz | kiremit | koridor, salon |
+| T4 Hardal | hardal / krem | kızıl tahta | yeşil | mutfak, çocuk odası |
+| T5 Gül kurusu | gül kurusu / toz pembe-bej | açık gri tahta | lacivert | salon, çocuk odası |
+| T6 Nane fayans | nane / beyaz | beyaz karo | sarı | banyo |
+| T7 Gece | lacivert ton (aynı temanın gece hali) | koyu | sıcak sarı ışık | uyku bölümü (`gece = true` ile) |
+| T8 Bahar / Yaz / Yağmur | manzara ve çim tonu | çim | çiçek rengi | bahçe |
+
+---
+
+## 2. 40 seviyenin yeni listesi
+
+Sütunlar: Oda + yerleşim (şekil · dizilim · tema) | Çocuğun planı (görünür adımlar) | Çözüm(ler) ve neden mantıklı | Mekanik (YENİ = ilk geliş) | Z (zorluk 1–10) | Kaynak (koru / değiştir / yeni · eski ad).
+
+### Bölüm 1 · Günaydın (öğretim)
+
+| # | Oda + yerleşim | Plan (görünür adımlar) | Çözüm · neden | Mekanik | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| 1 | Salon A · masa sağ önde, raf sağ duvarda · T1 | Elinde papatyalar, annenin vazosuna koyacak: masaya yürür, vazoyu iki eliyle kaldırır → kayar, çat | Vazoyu rafa ya da kapaklı dolaba (kapağı kapat). **Gizli:** plastik bardağı ver → çiçekleri bardağa koyar (istediği bir kap) | YENİ: Kaldır | 1 | değiştir · Bolum01 |
+| 2 | Çocuk odası A · yatak sağda, kule arkada · T2 | Kediye parmak ucunda sokulur, çömelir, kuyruğa uzanır | Yumağı/fareyi kule tepesine → kedi tırmanır. **Gizli:** kilitli sandıktaki fareyi ver → kediyle fare oyunu (anahtar yastık altında) | YENİ: Hayvanı yönlendir | 2 | koru · Bolum03 |
+| 3 | Mutfak A · masa ortada, raf sol arkada · T4 | "Kar yağdıracak": tabureyi kucaklar → tezgâha taşır → bırakır → tırmanır → rafa uzanır → un patlar | Tabureyi buzdolabı üstüne/kapalı dolaba **o almadan**; ya da unu kaldır (tabureye çıksa da eli boş kalır). **Gizli:** kar küresini ver (istediği "kar") | YENİ: Aracı al + görünür taşı/tırman | 3 | değiştir · Seviye05 |
+| 4 | Salon B (L) · TV arka-sol, komodin sağ bölmenin dibinde · T3 | Abajuru şapka yapacak: komodine yürür, abajuru kaldırır, başına geçirir | Pili kumandaya tak, kumandaya dokun → çizgi filme koşar (çocuklar TV'ye koşar). Lambayı kaldırmak eksik: ayaklı lambaya döner. **Gizli:** kovayı ver ("şapkam bu!") | YENİ: Birleştir-çalıştır (pil + cihaz) | 3 | değiştir · Sv02 |
+| 5 | Banyo A · lavabo sağ, küvet arka · T6 | Babanın köpüğüyle sakal: lavaboya yürür, kutuyu alır, sıkar → köpük her yer | **Aha:** paspas altındaki çubuğu baloncuk şişesine tak, şişeyi ver (köpük yerine güvenli köpük-baloncuk). Uzun yol: köpüğü aynalı dolaba → sabunu köpürtmeye döner → baloncuk. **Gizli:** hazır şişeye dokun (üfle), baloncuk kovalar | YENİ: Birleştir (iki parça → yeni eşya) | 4 | değiştir · Seviye06 (tabure adımı çıkar) |
+| 6 | Koridor A (dar) · konsol önde, portmanto arkada · T5 | Annenin rujuyla duvara güneş: duvara yürür, kapağı açar, çizer | Defteri **ver** ya da sarı çerçeveye **as** → kâğıda çizer (duvar kurtulur). **3. yıldız:** rujla boya kalemini takas et (ruj da kurtulur). Kalem tek başına yetmez: kalemle de duvara çizer (mantık: sorun yüzey) | YENİ: Takas + yüzey ver | 3 | değiştir · Seviye04 + Sv06 (Sv06 ayrı seviye olarak kalkar) |
+| 7 | Çocuk odası D (köşe) · yatak sol arkada, davul halının ortasında, kedi yanında · T4 | Bagetleri alır, davula çömelir, GÜM | Yatağın yastığını davulun üstüne → "pof pof", kedi uyur. Yumak tuzak (kedi uyanır). **Gizli:** müzik kutusunu kur (2 dokunuş) ve ver → ninni dinler (istediği müzik, sessizi) | YENİ: Zararsız kıl (sesi boğ) | 3 | değiştir · Sv04 (ayı gizlisi kalkar) |
+| 8F | Salon B (L, bölmenin iki yanında iki priz) · T5 | Çatalla prize: prize yürür, çömelir, çatalı uzatır. Biri kapanınca öbürüne koşar | Minder altındaki anahtar → kilitli çekmece → kapakları önce gittiği prize, sonra öbürüne (sıra). Ters köşe: şalter (ev kararır). **Gizli:** tencereyi ver → çatalla "yemek yapar" (çatalın işi olur) | Koruma + sıra (final) | 5 | değiştir · Bolum02 (ayı ve kaşık gizlisi kalkar) |
+
+### Bölüm 2 · Öğle Telaşı
+
+| # | Oda + yerleşim | Plan | Çözüm · neden | Mekanik | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| 9 | Bahçe A · çamur ön solda · T8 bahar | Temiz başlar; çamura koşup zıplayacak, sonra çamurlu ayakla halıya | 1) Musluk kolunu tak → fıskiye döner, çocuk çamuru unutup suya koşar (daha eğlenceli su). 2) Islak, eve koşar → paspası kapı önüne (ayak siler). **Gizli (2. adım):** havluyu ver | YENİ: Kaynağı aç / ortamı değiştir | 4 | değiştir · Seviye07 |
+| 10 | Mutfak B (L tezgâh + orta ada) · T5 | Ocak düğmelerini çevirecek: ocağa yürür, uzanır, çevirir (tencere fokurdar, buhar) | **Aha:** kurmalı arabayı kur (3 dokunuş), yere koy, **ocaktan uzağa** çevir → çocuk arabayı kovalar. Ocağa doğru gönderirsen ocağın önünde yakalar, kaza. Alternatif: düğme kapağı (mıknatıslı çekmecede) | YENİ: Kurmalı araba (hareketli yem) | 4 | yeni (Mtf prefabları) |
+| 11 | Banyo C (dar: küvet arka boyunca) · T6 sarı | Sabunu yere sürter, kayar | Radyoyu aç → müziğe koşar, dans eder. Uzun yol: sabun + şampuan yükseğe. **Gizli:** yün çorap ver (kuru kaydırak, istediği kayma) | YENİ: Sesle çek | 4 | değiştir · Sv10 (yerleşim) |
+| 12 | Çocuk odası B (L: gardırop çıkıntısı) · T5 | Doğum günü hediyesini erken açacak: masaya yürür, kucaklar, kurdeleyi çeker | Hediyeyi **sakla**; çocuk sırayla arar (yatak altı → oyuncak sandığı → kule tepesi; balonda aradığı yer simgesi). Aklına gelmeyen yere sakla: kirli çamaşır sepeti ya da çocuk kilitli dolap. **Gizli:** boş ayakkabı kutusuna küp koyup ver → "hediye" açar | YENİ: Sakla-ara | 5 | yeni |
+| 13 | Koridor B (L) · dış kapı aralık, kargo paketi paspasta · T3 | Kapıdan sokağa: kapıya yürür, kolu çeker, aralar | Mamayı kedi kabına koy, kabı kapının önüne sürükle → kedi gelir, yer; çocuk kediyi sevmeye çöker, anne kapıyı kapatır. **Gizli:** kargo paketini ver (merak ettiği şey) → oturup açar | YENİ: Hayvanı besle → yolu kessin | 5 | yeni (B4_KediKabi, B4_MamaPaketi) |
+| 14 | Salon A (masa ortada, sandalyeler çevrede) · T2 | Sihirbaz örtü numarası: örtüyü kavrar, çeker | **Önce sen yap:** tepsiyi ve vazoyu kaldır → boş masada numara başarılı. **Gizli:** sihirbaz şapkasını ver (aynı oyun, tehlikesiz) | YENİ: Önce sen yap | 4 | koru · Sv18 (yerleşim değişir) |
+| 15 | Banyo D (köşe klozet) · T6 | Ördeği sifonla "denize": klozete yürür, ördeği atar, sifona uzanır | Ara vanayı kapat → lavaboya döner → ana vanayı kapat. **Gizli:** baştan ana vana | Kaynağı kapat (remiks) | 5 | koru · Sv13 |
+| 16F | Mutfak A (yeniden dizilmiş) · T1 | Kurabiye: kavanoza → tabureyi taşıyıp tırmanır → ocak | Kavanozu kaldır → tabureyi kaldır (görünür taşıma başlamadan) → düğme kapağı ya da kurmalı araba | Final: kaldır + aracı al + koruma/araba | 6 | değiştir · Bolum09 |
+
+### Bölüm 3 · Misafir Geliyor
+
+| # | Oda + yerleşim | Plan | Çözüm · neden | Mekanik | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| 17 | Salon B (akvaryum L köşesinde) · T3 | Balıkları beslemeye: yemi alır, kapağa uzanır | Yemliği kapağa koy, çizelgedeki bugünün rengi olan bölmeyi aç | YENİ: Gözlem / kod | 5 | koru · Bolum08 |
+| 18 | Koridor A · T4 | Yalınayak dışarı: kapıya yürür | Duvardaki kedi resminden anla: kedili terlik onun → ver. Yanlış terlik "benim değil", fırlatır (ret) | Gözlem + ret (remiks) | 5 | değiştir · Sv21 (kilit gizlisi kalkar) |
+| 19 | Mutfak C (dar galeri) · T5 | Balon "elma suyu" gösterir ama yeşil bulaşık deterjanına yürür | **Aha:** yanıltıcı balon. Buzdolabındaki gerçek elma suyunu ver (istediğinin güvenlisi) + açık temizlik dolabını kapat (yoksa "iksir"e döner) | YENİ: Yanıltıcı balon + takas | 6 | değiştir · Sv12 |
+| 20 | Salon E (iki oda: salon + yemek köşesi) · T1 | Pastanın kremasına parmak: yemek köşesine yürür, uzanır | **Anne geliyor** (25 sn, ayak sesi + kapı): zaman kazan. Pastayı kapaklı dolaba sakla (çocuk arar = süre) ya da elmayı ver (acıkmış, oturup yer). Kurabiye vermek yanlış (iştahı artar) | YENİ: Anne geliyor sayacı | 5 | değiştir · Sv23 (Bonus → zamanlı) |
+| 21 | Bahçe B (yan bahçe, dar şerit) · T8 yaz | Saksıları üst üste dizip denizlikteki kediye tırmanır (görünür) | Yumağı çime at → kedi iner. **Gizli:** pencereye dokun, kedi içeri | Hayvanı yönlendir (remiks) | 5 | koru · Sv27 |
+| 22 | Koridor E (koridor + çocuk odası kapısı) · T3 | Pijamalı kaçak: dış kapıya | Anahtarı kilide tak → kilitteki anahtara yönelir → askıya as (sıra) | Kilit + sıra | 6 | değiştir · Sv19 (yumak gizlisi kalkar) |
+| 23 | Banyo A · T6 | Bonus: tuvalet kâğıdıyla mumya müzesi | Biri yeter: radyo, baloncuk, ördek küvete (bildiğin üç oyalayıcı) | Bonus (remiks) | 3 | değiştir · Sv15 (havlu gizlisi kalkar) |
+| 24F | Koridor B (L) · T5 | Zil çaldı: yalınayak, elinde ruj, kapıya | 1) Kedili terlik → 2) defteri as (rujla "Hoş geldiniz" kâğıda) → 3) interkoma dokun → misafirle konuşmaya koşar | Final: gözlem + yüzey + sesle çek | 7 | değiştir · Sv24 (anahtar adımları çıkar) |
+
+### Bölüm 4 · Bahçe Günü
+
+| # | Oda + yerleşim | Plan | Çözüm · neden | Mekanik | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| 25 | Bahçe A · T8 bahar | Kürekle papatyaları kazacak | Brandaya dokun (kum açılır) → kovayı kuma koy → kale kurar (kazmanın güvenli yeri) | YENİ: Güvenli versiyonunu kur | 5 | koru · Sv26 (top gizlisi kalır) |
+| 26 | Banyo C (dar) · T6 | Bonus: kediyi küvette yıkayacak | Biri yeter: kurmalı arabayı kediye gönder (kedi kovalar, kapıdan çıkar) ya da ördeği küvete at (ördekle oynar) | Bonus: araba + ördek (remiks) | 4 | değiştir · Sv31 |
+| 27 | Bahçe C (ön bahçe, kapı sağda) · T8 yaz | Hortumla içeriyi sulayacak | Musluğa dokun → kolu sök → denizliğe sakla (sıra). Su açıkken kolu sökmek kaza | Kaynağı kapat + sıra (remiks) | 6 | değiştir · Sv28 (kova gizlisi kalkar) |
+| 28 | Çocuk odası B (L) · T2 | Dolabın tepesinde sıkışmış uçurtma: kitaplığın raflarına basarak tırmanır (görünür) | **Aha:** topu rampaya bırak → yuvarlanır → domino kitaplar → son kitap uçurtmayı iter → süzülüp çocuğun önüne düşer, alır. Uçurtma sıkışık, elle çekilmez | YENİ: Zincirleme tepki | 6 | yeni |
+| 29 | Bahçe B · T8 yaz | Kedi mamasını "balıklı kurabiye" sanıp yiyecek | Paketi kedinin kabına boşalt → kedi koşar, çocuk izler | Hayvanı besle (remiks) | 5 | değiştir · Sv29 (elma gizlisi kalkar) |
+| 30 | Salon A (halı ortada) · T5 | Ters Gün: bahçede boyayla oynamış, mavi ayak izleri halıda; anne 20 sn'de geliyor | Yardım et: paspası/küçük halıyı izlerin üstüne çek, havluyu ver (ayağını siler, yeni iz bırakmaz). Anne gelince "ne güzel!" | YENİ: İzleri ört (Ters Gün + sayaç) | 5 | yeni (BahceSuyu çamur kodu boya izi olur) |
+| 31 | Koridor A · T4 | Oyuncak sulama kabıyla ayakkabıları "büyüsünler" diye sular | Raftaki gerçek saksıyı yoluna koy → çiçeği sular. **Gizli:** kedinin boş su kabını koy, doldurur | Güvenli hedef koy (remiks) | 4 | koru · Sv20 |
+| 32F | Bahçe C + hol (iki oda, kamera izler) · T8 yağmur | 1) Çarşafı pelerin yapacak → 2) çamurlu ayakla eve → 3) yağmurdaki kediyi kovalayıp çamura | Çarşafı sepete → paspası kapıya → yumağı hole at (kedi de çocuk da içeri) | Final + YENİ: iki oda takibi | 8 | değiştir · Sv32 (havlu gizlisi kalkar) |
+
+### Bölüm 5 · Uyku Vakti (gece)
+
+| # | Oda + yerleşim | Plan | Çözüm · neden | Mekanik | Z | Kaynak |
+|---|---|---|---|---|---|---|
+| 33 | Çocuk odası A · T7 | "Yer lav!": yataktan küp adalarına atlayacak | Üç küpü hasır sepete topla (ada kalmaz, esner) | Topla (kaldır remiksi) | 5 | değiştir · Sv33 (yastık ve ayı yolu kalkar) |
+| 34 | Salon B · T7 | "Daha saat yedi!": TV'ye gider | Duvar saati durmuş (pili var): iki dokunuşla 9'a getir, çizelgedeki ay → esner. Tuzak: kumanda (çizgi film maratonu) | Gözlem tersi | 5 | değiştir · Sv38 (pil adımı kalkar) |
+| 35 | Çocuk odası C (dar) · T7 karanlık | Karanlıktan korkuyor: parmak ucunda kapıya | **Karanlık:** yalnız gece lambasının çevresi görünür. Yastık altındaki feneri bul, yak, ver → sarılır. **Gizli:** ayıcık (korkuya arkadaş; Dünya 1'deki tek ayıcık çözümü) | YENİ: Karanlık + ışık konisi | 6 | değiştir · Sv34 (fener pilli başlar) |
+| 36 | Mutfak B · T7 | Gece buzdolabından pastaya kaşık: yürür, kapağı açar, uzanır | Tezgâhtaki ılık süt bardağını ver → içer, esner, yatağa (açlığına uygun). Alternatif: mutfak ışığını söndür → "uyku vakti" der, gider | YENİ: Işık = uyku işareti | 5 | yeni (Mtf + IsikDugmesi) |
+| 37 | Salon E (iki oda) · T7 | Kedi uyuyor; gıcırtılı oyuncaklarla oynayacak (ördek → tavuk) | Oyuncakları sessizce sandığa koy, kapağı kapat; atmak/düşürmek "VİİİK". **Gizli:** müzik kutusunu kur ve ver (sessiz oyuncak) | YENİ: Sessizlik | 6 | değiştir · Sv35 (ayı gizlisi → müzik kutusu) |
+| 38 | Çocuk odası B (L) · T7 | Yatakta hop hop: lamba başucunda, altı sert | Lambayı kaldır → yastığı iniş yerine (sıra serbest, yastık önce erken) | Kaldır + yumuşat (remiks) | 6 | değiştir · Sv37 (ayı gizlisi kalkar) |
+| 39 | Koridor B · T7 karanlık | Elektrik kesik, komşunun ziline gidiyor | Fenere pil tak, yak → sigorta kutusu görünür → şalteri kaldır | Işık konisi + kaynak | 7 | koru · Sv39 |
+| 40F | Çocuk odası A · T7 | Üç plan: kurabiye → pencere → uyku firarı | Kurabiye kutusu kuleye → pencere kilidi → tek pil: fener mi saat mi | Final (hepsi) | 9 | koru · Bolum10 |
+
+### 2.1 Oda dağılımı ve eşya sayımı
+
+- **Oda dağılımı:** Salon 9 (A×3, B×4, E×2), Çocuk odası 8, Koridor 7, Bahçe 6, Mutfak 5, Banyo 5. Hiçbir oda arka arkaya gelmez. Aynı şekil+tema ikilisi tekrar etmez (gece temaları hariç).
+- **Çözüm eşyası sayımı (finaller hariç):**
+  - 2 kez çözüm olanlar: yumak (2, 21), kova (4, 25), baloncuk (5, 23), yastık (7, 38), müzik kutusu (7, 37), musluk kolu (9, 27), havlu (9, 30), paspas (9, 30), kurmalı araba (10, 26), radyo (11, 23), mama (13, 29), ördek (23, 26), fener (35, 39).
+  - 1 kez çözüm olanlar: ayıcık (35), anahtar (22), elma (20), tabure (3).
+- **Yedeğe alınanlar (Dünya 2 havuzu):**
+  - Sv06: Ters Gün Resim, seviye 6'ya gömüldü.
+  - Sv07: Bonus Trambolin.
+  - Sv14: Ters Gün Kek. Tabure-yardım fikri olarak Dünya 2'de kullanılır.
+  - Sv22: Akvaryum Gecesi.
+  - Sv30: Ters Gün Çiçek.
+  - Sv36: Ay Işığı.
+  - Bu seviyelerin varlıkları silinmez.
+- **Dünya 2'ye ertelenen fikirler:**
+  - İkiz çocuklar.
+  - Göz kaçır (bakış konisiyle sahte vazo takası).
+  - Mevsimler (kar teması).
+  - Köpek (yeni hayvan modeli).
+
+---
+
+## 3. İlk 10 seviye — ayrıntılı tasarım
+
+Ortak notlar:
+- Koordinatlar envanterdeki oda ölçülerine göredir: Salon ±2,5; Çocuk odası ±2; Mutfak ±2,25; Banyo ±1,5; Bahçe ±2,5. Duvar öğeleri yalnız sağ (+x) ve arka (+z) duvara konur.
+- Ağır çekim her yerde 20 sn, `agirCekimMesafe` 2,5. Bunun dışındaki değer ayrıca yazılır.
+- "Görünür eylem" adımları sistem 1'in (`Eylem` dizisi) kullanımını gösterir. Sistem bitmeden önceki geçici yol da yazılır.
+- Her seviyede çocuğun ilgi etiketi (`istek`) verilir. Çocuk, verilen eşyada bu etiket yoksa eşyayı reddeder (sistem 2).
+
+### Seviye 1 — Çiçekler Vazoya (Salon A · T1) · kaynak `Bolum01`
+- **Aha:** "Vazoyu ondan uzaklaştır." Gizli yıldızın fikri ise "onun asıl isteği bir kap".
+- **Yerleşim:**
+  - Bolum01'deki gibi: Raf (2,35; 1,4; 0,5), Masa (0,9; 0; -0,6), Vazo masada, KapakliDolap (2,27; 0; -1,3) aci 90, Kanepe + minderler, Koltuk, Lamba, Tablo.
+  - **Çıkanlar:** Televizyon, Pil, Kumanda. TV seviye 4'ün aha'sıdır; burada açık etmeyelim.
+  - **Eklenen:** `PlastikBardak`, KapakliDolap'ın üstünde (0,95 m; çocuğun yetiştiği yer, ama dolap kapalıysa bardak üstte durur).
+- **Başlangıç:** çocuk (0,05; 0; 1,05), aci 150, `cocukElinde = PapatyaDemeti`.
+- **Durum "vazo":**
+  - Hedef `vazo`, yaklaşma 0,5, varınca Kaza ("vazo"). İstek: `kap`, `cicek`.
+  - Görünür adımlar: masaya yürür → `KollariUzat` → `AlIkiEl` ile vazoyu kaldırır → vazo kayar (`Firlat`). Mevcut kaza akışı yeterli.
+- **Geçişler:**
+  - Doğru: vazo → raf / yuksek / dolapKapali = Basari.
+  - Yanlış: vazo → yer / alcak / kanepe / dolap = Kaza. Çocuk yetişir; kanepede trambolin.
+  - **Gizli:** bardak → cocuk = Basari, `alir`. Çocuk papatyaları bardağa koyar, kıkırdar.
+  - Küp ya da başka eşya → otomatik ret.
+- **İpucu:** "Vazoyu duvardaki rafa kaldır."
+- **Eksik varlıklar:**
+  - `Esya/PlastikBardak`: Canak3B profil, 9 cm, büyütme 1,4; parlak plastik renk; kimlik `bardak`, etiket `kap`.
+  - `Esya/PapatyaDemeti`: elde tutulan görsel, Tutamak'lı. B4 tarh çiçeklerinin modeli varsa ondan üretilir.
+
+### Seviye 2 — Kedinin Kuyruğu (Çocuk odası A · T2) · kaynak `Bolum03`
+- **Aha:** "Kediyi kaçır, oyuncağı onun gideceği yere koy."
+- **Yerleşim:** Bolum03'ün aynısı. Yalnız tema T2 (duvarlar adaçayı) uygulanır.
+- **Görünür adımlar:**
+  - Çocuk `hizCarpani` 0,6 ile parmak ucunda yürür, kedinin dibinde çömelir (`Uzan`).
+  - Kaza: kedi kabarır (`KediKabarir`).
+  - Doğru çözümde kedi kuleye çıkar (`Kac`). Çocuk kulenin dibine gelir, yukarı bakar, `Saskin` → `Kikir`.
+- **Geçişler:**
+  - Değişmez: yumak / fare → kule = Basari.
+  - Gizli: fare → cocuk, `alir`. Anahtar yastıkta, sandık kilidinde. İstek: `kedi`, `oyuncakHayvan`.
+- **Eksik:** yok. Yalnız tema sistemi gerekir.
+
+### Seviye 3 — Kar Yağacak (Mutfak A · T4) · kaynak `Seviye05`
+- **Aha:** "Una değil, tabureye bak." Çocuğun eli una tabure olmadan yetmez.
+- **Yerleşim:** MtfOrtakYerlesim. Un, sol arka MtfDuvarRafi'nda (1,55 m). Tabure masanın yanında (-0,2; 0; -0,9). Kar küresi tezgâhın orta çekmecesinde. Zamanlayıcı **çıkar**: "kurabiye hazır" kar planıyla ilgisiz.
+- **Durumlar ve görünür eylem zinciri (sistem 1):**
+  1. **"tabure"** (Zamanli değil, normal tür):
+     - Çocuk tabureye yürür (0,6 hız). Varınca `Al(tabure)` → Kucak.
+     - Ağır çekim tabureye 2,5 m kala başlar. Oyuncu bu sürede tabureyi kaldırabilir.
+     - Tabure buzdolabı üstündeyse / yüksekteyse / kapalı dolaptaysa → çocuk varınca boş yere bakar, `Saskin`, rafın altına gider, uzanır, yetişemez → Basari.
+  2. **"tasima"** (tabure kucakta, oyuncu geç kaldı):
+     - Çocuk taburenin taşıma noktasına yürür (rafın altı, tezgâhın yanı), bırakır (`Birak`), tırmanır (`Tirman` 0,3 m).
+     - Bu durumda doğru hamle **unu kaldırmak** (buzdolabı üstü / kapalı dolap): çocuk taburede uzanır, raf boş → `Saskin`, iner → Basari. Yıldız kuralı değişmez; bu yol yalnız daha gerilimli olur.
+     - Taburenin üstündeyken un hâlâ raftaysa → kaza: "kar".
+- **Yanlış:** tabureyi tezgâha / dolap üstüne / masaya koymak (daha yüksek basamak, una yetişir); unu alçağa (kapar).
+- **Gizli:** kar küresi → cocuk, `alir`. Sallar, "kar yağıyor!" İstek: `kar`, `beyaz toz`. Etiket eşleşmesi: kar küresi `kar`.
+- **İpucu:** "Tabureyi buzdolabının üstüne kaldır: çocuk tırmanamasın."
+- **Eksik:**
+  - `Tirman` / `In` animasyonu (Mixamo "Climbing Up" kısa klip ya da "Step Up"). Bkz. sistem 1.
+  - Tabure için `TasimaNoktasi` işaretçisi (Sv8Isaret yeniden kullanılır).
+  - Geçici yol (animasyon gelmeden): durum 2 yazılmaz, "tabure" durumunda çocuk tabureyi kucaklayınca kaza olur (mevcut davranış + `Al`).
+
+### Seviye 4 — Çizgi Film Saati (Salon B · T3) · kaynak `Sv02`
+- **Aha:** "Pil + kumanda = TV; çocuk her şeyi bırakır."
+- **Yerleşim (L):**
+  - Bölme 1: (1,1; 0; 1,1)–(2,5; 0; 1,1). Bölme 2: (1,1; 0; 1,1)–(1,1; 0; 2,5). Arka-sağ çeyrek kiler olur; pencere kapanır, sorun değil.
+  - Komodin + masa lambası bölmenin önünde (1,6; 0; 0,75), raf sağ duvarda (2,35; 1,4; -0,2).
+  - TV arka duvarın sol yarısında (-0,6; 0; 2,27). Kanepe sol duvara dik (-2,0; 0; 0,4), aci 90.
+  - Ayaklı lamba ön-sol köşede değil, TV'nin yanında (-1,6; 0; 2,15).
+  - Masa ön-ortada, üstünde pil + kumanda. Kova kilerin kapısının önünde (0,9; 0; 1,4).
+- **Durumlar:** Sv02 akışı aynen: lamba → (kaldırılırsa) ayakli → cizgifilm.
+- **Görünür:** kazada abajuru başına geçirir. `Al(lamba)` tek el + başa taşıma pozu: AlTekEl + Tut klibi yeterli; abajur baş kemiğine bağlanır.
+- **Gizli:** kova → cocuk (istek `sapka`, kova etiketi `sapka`, `kap`).
+- **Ret:** küp ve minder. Sv02'deki küp kalır, ret alır.
+- **Eksik:** Bölme prefabı (sistem 3a), tema.
+
+### Seviye 5 — Köpük Sakal (Banyo A · T6) · kaynak `Seviye06`
+- **Aha:** "Çubuk + şişe = baloncuk: köpük isteğine güvenli köpük."
+- **Yerleşim:** Seviye06'nın banyosu. **Tabure çıkar.** Paspas (altında çubuk) lavabonun önünde. Baloncuk şişesi küvet kenarında (yerden 0,55 m, açıkta). Tıraş köpüğü lavabonun üstünde (`kopukYeri`).
+- **Durumlar:**
+  1. **"kopuk":**
+     - Lavaboya yürür, köpüğü alır (`AlTekEl`), sıkar (kaza: `KopukPatlamasi`).
+     - Geçişler:
+       - baloncuk (birleşmiş) → cocuk = Basari, `alir`.
+       - Dokunuldu baloncuk "ufuruldu" = Basari, **gizli**. Baloncuklar uçar, çocuk kovalar.
+       - kopuk → aynaIci / banyoRafi / yuksek = SonrakiDurum "sabun".
+       - Işık düğmesi kapali = Basari, `karartir`.
+  2. **"sabun"** ("Köpük yok mu? Sabunu köpürtecek!"):
+     - Lavaboya döner, sabunu alır, ellerini köpürtür. Kaza: lavabo taşar, köpük.
+     - Geçişler: baloncuk → cocuk = Basari; sabun → yuksek / banyoRafi = Basari.
+- **Ret:** ördek, rulo.
+- **İpucu (2 adım):** çubuğu şişeye tak → şişeyi çocuğa ver.
+- **Eksik:** yok. Seviye06'dan tabure durumu silinir.
+
+### Seviye 6 — Duvar Değil, Kâğıt (Koridor A · T5) · kaynak `Seviye04` + `Sv06`
+- **Aha:** "Sorun ruj değil, duvar: ona kâğıt ver."
+- **Yerleşim:** Seviye04 koridoru. Resim defteri **açıkta**, konsolun üstünde. Boya kalemleri sırt çantasında (portmanto). Yanlış hediyeler kalır: topuklu, el çantası, ev anahtarı.
+- **Başlangıç:** `cocukElinde = KrdRuj`.
+- **Durumlar:**
+  1. **"duvar":**
+     - Duvara yürür, ruj kapağını açar, uzanır, çizer (`Karalama`).
+     - Geçişler:
+       - defter → cizimYeri = SonrakiDurum "kagit".
+       - defter → cocuk = SonrakiDurum "kagit". Çocuk defteri alır, yere açar.
+       - boyaKalemi → cocuk = SonrakiDurum "kalemVar" (takas, ruj yere düşer).
+  2. **"kalemVar":** kalemle yine duvara gider. Defteri verince → "resim" (Basari, 3 yıldız yolu).
+  3. **"kagit":**
+     - Kâğıda rujla çizer → Basari. Ama `Bedel`: ruj harcandı, Temiz ev yıldızı gider.
+     - Bu sürede kalem verilirse → takas, bedelsiz "resim".
+- **Neden mantıklı:** Kalem tek başına yetmez, çünkü çocuk kalemle de duvara çizer. Asıl ihtiyaç yüzeydir. Üçüncü yıldız ise annenin rujunu da kurtarmaktır.
+- **İpucu:** "Defteri çocuğa ver ya da sarı çerçeveye as."
+- **Eksik:** `Gecis.bedel` bayrağı (S). `karartir` genelleştirilir: "yarı doğru çözüm, Temiz ev gider".
+- **Liste değişikliği:** Sv06 listeden çıkar.
+
+### Seviye 7 — Uykucu Kedi (Çocuk odası D · T4) · kaynak `Sv04`
+- **Aha:** "Davulu kaldıramazsın, sesini boğarsın."
+- **Yerleşim (köşe):**
+  - Yatak sol-arka köşede (-1,3; 0; 1,3), aci 90. Kedi kulesi sağ-arka köşede. Halı 45° döndürülmüş, ortada.
+  - Davul halının ortasında, kedi davulun sağında uyuyor.
+  - Komodin + yumak (tuzak) ön sağda. Müzik kutusu kulenin alt katında (0,72 m).
+- **Görünür adımlar:**
+  - Yerdeki bagetleri alır (`AlTekEl`; bagetler ayrı küçük eşya olur, süs değil). Davulun önünde çömelir, vurur.
+  - "pofpof" durumunda: aynı hareket, boğuk ses.
+- **Geçişler:**
+  - Sv04 aynen: yastık → davulUstu; küp yanlış; yumak tuzak.
+  - **Ayı çıkar.**
+  - Gizli: Dokunuldu muzikKutusu "kuruldu" (2 dokunuş) **ve** muzikKutusu → cocuk / yer (çocuğun yanında) = Basari, `alir`. Çocuk kutuyu dinler, sallanır.
+  - İstek: `muzik`.
+- **Eksik:** `Oyuncak/MuzikKutusu`. Model (tahta kutu, kurma kolu, kapak açılınca dönen balerin yerine dönen ay) ve bileşen (B2_Radyo'nun kısık ve kısa sürümü: 2 dokunuşla kurulur, 12 sn ninni, 3B ses). Zorluk S–M.
+
+### Seviye 8F — İki Priz (Salon B · T5) · kaynak `Bolum02`
+- **Aha:** "Önce onun gittiği priz; yoksa öbürüne koşar."
+- **Yerleşim (L):**
+  - Seviye 4'ten farklı olarak tek, kısa bölme arka duvardan öne uzanır: (0,3; 0; 2,5)–(0,3; 0; 1,2). Salon sağ ve sol iki "cep"e ayrılır (L'nin ters hali). Böylece arka duvar iki girintiye bölünür.
+  - prizA sağ duvarda (2,47; 0,3; 0,4). prizB bölmenin **sol yüzünde**, sol cepte. Çocuk bölmenin ucundan dolanır, kamera döner.
+  - Kanepe sağ duvara dik. Çekmeceli dolap arka duvarda.
+- **Durumlar:** Bolum02 aynen (anahtar → kilit → kapak1|kapak2 → prizA → prizB). Ters köşe: şalter `karartir`.
+- **Gizli:**
+  - **Ayı ve kaşık çıkar.**
+  - Mutfak tenceresi (MtfTencere) kanepenin yanındaki oyuncak sepetinde.
+  - tencere → cocuk = Basari, `alir`. Çocuk tencereyi yere koyar, çatalla "yemek yapar".
+  - İstek: `catal-oyunu` (tencere etiketi).
+- **Eksik:** Bölme. Oyuncak sepeti (B5_OyuncakSepeti) var.
+
+### Seviye 9 — Çamur mu, Fıskiye mi? (Bahçe A · T8 bahar) · kaynak `Seviye07`
+- **Aha:** "Ona daha eğlenceli bir su ver."
+- **Yerleşim:** Seviye07 bahçesi. Musluk kolu çamaşır sepetinin içinde (havlunun altında). Paspas bankın üstünde. Çamur birikintisi `BhcCamurYeri`.
+- **Başlangıç:** çocuk **temiz** başlar. Gerekiyor: `BahceSuyu.camurluBasla = false` (S).
+- **Durumlar:**
+  1. **"camur":**
+     - Birikintiye koşar, zıplar (`Zipla` + çamur sıçraması parçacığı). Kaza: çamura bular, eve koşar, halıya.
+     - Geçişler: musluk "acik" → SonrakiDurum "fiskiye"; kapı kapali → yanlış (çocuk açar).
+  2. **"fiskiye":** çocuk fıskiyeye koşar, 3,2 sn oynar (mevcut BahceSuyu). Sonra "islak".
+  3. **"islak":**
+     - Damlayarak eve koşar.
+     - Geçişler: paspas → kapiOnu = Basari; havlu → cocuk = Basari, **gizli**, `alir`.
+- **Ret:** kova, top.
+- **Eksik:** `camurluBasla` bayrağı. Çamura zıplayınca `Camurla()` çağrısı (kazada).
+
+### Seviye 10 — Kurmalı Araba (Mutfak B · T5) · kaynak yeni
+- **Aha:** "Arabayı kur ve **ocaktan uzağa** çevir: çocuk peşinden gider."
+- **Yerleşim (L tezgâh + ada):**
+  - MtfOrtakYerlesim, ama masa yerine orta ada kullanılır: alçak tezgâh 0,9 m, MtfTezgahCekmeceli (0,2; 0; 0,2), aci 0.
+  - Ocak arka duvarda. MtfTezgahKilitli sağ duvarda, mıknatıslı kilitli; içinde düğme kapağı. Mıknatıs buzdolabı kapağında (1,2 m).
+  - Oyuncak sepeti sol önde; içinde kurmalı araba ve iki küp (küpler ret).
+- **Başlangıç:** çocuk sol önde (-1,5; 0; -1,5), ocağa bakar.
+- **Durumlar:**
+  1. **"ocak":**
+     - Ocağa yürür (0,85 hız), düğmelere uzanır (`Uzan`).
+     - Kaza: "çık çık çık" çakmak sesi, tencere fokurdar, buhar. Ateş yok, komik ıslık.
+     - Geçişler:
+       - Dokunuldu araba "gitti" + araba yönü ocaktan uzak → SonrakiDurum "kovala". Araba bileşeni hedef noktayı yayınlar.
+       - Araba ocağa doğru → "kovala-ocak": çocuk arabayı ocağın önünde yakalar, yine düğmeye bakar. Kaza, `hemen = false`.
+       - dugmeKapagi → ocakDugmesi = Basari (alternatif, uzun yol).
+  2. **"kovala":**
+     - Çocuk koşar (`kosar`), araba durunca çömelir, alır (`Al`), kıkırdar → Basari.
+     - Araba duvara çarparsa döner (sistem 5). Çocuk arabanın gittiği yere gider.
+- **Ret:** küp, kaşık.
+- **Gizli:** yok. Seviye yeni mekaniği öğretir; 3. yıldız temiz ev + ipucusuz.
+- **İpucu (2 adım):** "Sepetteki arabaya üç kez dokun: kurulsun." → "Arabayı yere koy, burnunu ocaktan uzağa çevir."
+- **Eksik:**
+  - `Oyuncak/KurmaliAraba` modeli: tahta/teneke, 14 cm, büyütme 1,4, kırmızı.
+  - `KurmaliAraba` bileşeni (sistem 5).
+  - Orta ada için MtfTezgahCekmeceli yeterli; yeni model gerekmez.
+
+---
+
+## 4. Gereken yeni sistemler
+
+| # | Sistem | Ne yapar | Mevcut dayanak | Boyut | Gerektiği seviyeler |
+|---|---|---|---|---|---|
+| 1 | **Görünür eylem zinciri** | `Durum.eylemler[]`: Yuru, Al, Tasi(nokta), Birak, Tirman(yukseklik), In, Ara(yer), Sev(hayvan), Cek(esya), Dans, Esne. Durum hedefe tek yürüyüş yerine bu dizi ile ilerler; ağır çekim herhangi bir adımın başına bağlanabilir. Oyuncu taşınan eşyayı çocuğun kucağından alamaz. | `Cocuk.Al/Yuru/Uzan`, Kucak klibi, CocukElleri IK | **L** | 3, 12, 13, 14, 16, 21, 28, 36… |
+| 1a | Yeni çocuk klipleri | Tirman/In (basamak), Ara (çömelip bakma), Sev, Cek, Dans, Esne, Otur | Mixamo, Humanoid | M | aynı |
+| 2 | **İlgi etiketi + otomatik ret** | `SurukleEsya.etiketler[]` (kap, sapka, kar, muzik, yiyecek, ses, cizim, kedi…), `Durum.istek[]`. `CocukTepkisi`: Konuldu→cocuk geçişi yoksa, etiket uyuşmuyorsa `Reddet`. Seviye yazarı her eşya için ret geçişi yazmaz. Uyuşan ama geçişi olmayan eşyada çocuk "?" der, bakar, bırakır (ipucu değeri). | `CocukTepkisi`, `Reddet` | S | hepsi |
+| 3a | **Bölme (ara duvar)** | `Mobilya/Bolme` (Kutu3B, 0,12 × 2,7 × L; kapı aralıklı sürümü 0,85 m boşluklu). L, dar, iki oda şekilleri mevcut kare odalarda kurulur. NavMesh kendiliğinden uyar. Saydamlaştırıcı kameranın önündeki bölmeyi saydamlaştırır. | Kutu3B, NavMesh kurulumu | S | 4, 8, 12, 13, 17, 19, 20, 22, 24, 28, 37, 38… |
+| 3b | Oda planı (sonra) | `OdaPlani` SO: duvar parçaları listesi, çokgen `odaSiniri`, pencere/kapı yerleri, kamera köşesi. Oda prefabı yerine çalışma anında kurulur. | SalonKur benzeri kod | L | Dünya 2 |
+| 4 | **Renk teması** | `RenkTemasi` SO (duvarA, duvarB, zemin, süpürgelik, kapı, halı, mobilya ton çarpanı). Kurulumda ada göre (`DuvarSag`, `DuvarArka`, `Zemin`, `Supurgelik`, `Kapi`) `Kutu3B.RenkAyarla`. KayKit mobilyalara MaterialPropertyBlock ile `_BaseColor` ton çarpanı. `gece` bayrağı temayı koyulaştırır. | `Yerlesim.renk` → `RenkAyarla` zaten var | S (mobilya tonu M) | hepsi |
+| 5 | **Kurmalı araba** | Dokunuşla kurulur (1–3 tur = 1–3 m yol). Sürüklenirken burnu parmağın hareket yönüne döner; bırakınca düz gider, duvarda döner, yavaşlar. Yolu ve durduğu noktayı yayınlar (`Dokunuldu araba gitti`, varış noktası). Çocuğun "kovala" durumu ve kedi (`Hayvan.Kovala`) onu izler. | SurukleEsya, Hayvan.Kovala, YolBulucu | M | 10, 16, 26 |
+| 6 | **Ortak ses yemi** | `SesYemi` bileşeni: radyo, zil, interkom, telefon, müzik kutusu aynı arayüzden "çalıyor" yayınlar; çekim yarıçapı ve süre. Çocuğun bir durumu ses kaynağına yönelir. | B2_Radyo, B3_Zil | S | 7, 11, 23, 24, 37 |
+| 7 | **Sakla-ara** | Durumda `aramaYerleri[]` (sırayla, her biri X sn; çocuk gider, `Ara` klibi, balonda "?" + yer simgesi). Eşya o yerdeyse bulur (kaza ya da devam). Listede olmayan yere saklanan eşyayı bulamaz, vazgeçer (Basari). | Acilir, kapaliYer olayları, sonYer hafızası | M | 12, 20 |
+| 8 | **Anne geliyor sayacı** | Zamanlı türe "anne" bitişi: ekranda kapı simgesi + geri sayım, sonda ayak sesi ve kapı açılır. Süre bitince kaza yoksa Basari. Oyalama hamleleri çocuğun hedefini geciktirir. | BolumTuru.Zamanli, Ses.Cal3B | S–M | 20, 30 |
+| 9 | **Hayvanı besle → yol kes** | `Hayvan.YemeGit(kap)`: kabın yanına gider, yer, oturur. Çocuk yakınından geçerken durur, sever (Sev klibi). | Hayvan.Kovala/Kac, Pati/Otur klipleri | M | 13, 29 |
+| 10 | **Zincirleme tepki** | `Zincir` bileşeni: tetik bölgesi (top girer) → önceden sıralanmış parçalar (kitap devrilmesi: Tween + fizik dürtüsü). Deterministik, aynı sonucu verir. Son parça bir olay yayınlar. | Tween, Rigidbody | M | 28 |
+| 11 | **Boya/çamur izi** | Çocuk yürüdükçe belli aralıkla iz bırakır (`MeshUretici.Kabart`, disk değil). Halı/paspas üstüne konunca altındaki izler gizlenir. Kalan iz sayısı sayılır. | BahceSuyu.Camurla | M | 30 |
+| 12 | **Karanlık + ışık konisi** | Karanlıkta eşyalar dokunulamaz/sürüklenemez; yalnız ışık (gece lambası, fener konisi) içindekiler etkileşimli. | B5_Karanlik, B5_FenerIsigi | S | 35, 39 |
+| 13 | **İki oda kamera takibi** | Bölmeli iki odada kamera çocuğu izler; iki köşe noktası arasında yumuşak geçiş. | EvKamerasi.takip | M | 20, 22, 32, 37 |
+| 14 | **Yanıltıcı / iki aşamalı balon** | Balonda araç → hedef sırası (ruj → duvar) ya da "sandığı" → "gerçeği" (elma suyu → deterjan şişesi, yaklaşınca balon titreyip değişir). | Cocuk.Niyet, planYazisi | S | 6, 19, 24 |
+| 15 | **Bedel bayrağı** | `Gecis.bedel`: çözer ama Temiz ev yıldızını alır (karartir'ın genellemesi). | Yildiz(), karartir | S | 6, 8, 20 |
+| 16 | Küçük bayraklar | `BahceSuyu.camurluBasla`, DuvarSaati pilli başlama, uçurtma "sıkışık" (sürüklenmez, zincirle düşer). | ilgili bileşenler | S | 9, 28, 34 |
+
+### 4.1 Yeni varlıklar (model/prop)
+
+| Varlık | Seviye | Boyut |
+|---|---|---|
+| PlastikBardak | 1 | S |
+| PapatyaDemeti (elde) | 1 | S |
+| MuzikKutusu | 7, 37 | S–M |
+| KurmaliAraba | 10, 26 | M |
+| Bolme (düz + kapı aralıklı) | 4, 8, … | S |
+| HediyeKutusu | 12 | S |
+| KargoPaketi | 13 | S |
+| MeyveSuyuKutusu | 19 | S |
+| Pasta (B3_Kek büyük sürüm) | 20 | S |
+| Kitaplık + domino kitaplar + rampa + uçurtma | 28 | M |
+| SutBardagi | 36 | S |
+| Ayrı bagetler (davul süsünden eşya) | 7 | S |
+
+### 4.2 Önerilen uygulama sırası
+1. Sistem 2 (ilgi etiketi), 4 (tema), 3a (bölme), 15 (bedel), 16. Bunlar küçük işlerdir ve seviye 1, 2, 4, 5, 6, 8, 9 hemen yapılabilir.
+2. Müzik kutusu ve sistem 6 → seviye 7.
+3. Sistem 1 + 1a (görünür eylem; en büyük iş) → seviye 3 (geçici yolla önce de açılabilir).
+4. Sistem 5 (kurmalı araba) → seviye 10.
+5. Bölüm 2–5 için sistemler 7, 8, 9, 13, 14 → 10, 12, 11, 14.
