@@ -24,8 +24,10 @@ namespace Yaramaz
         public Vector2 uzaklikAraligi = new(0.95f, 2.0f);
         [Tooltip("Sepet ağzının iç yarıçapı ve yüksekliği (m): içerde sayılma sınırı")]
         public float agizYaricap = 0.25f, agizYukseklik = 0.3f;
-        [Tooltip("Sepetin gezebildiği ve oyuncakların indiği alan (dünya x ve z)")]
+        [Tooltip("Sepetin gezebildiği ve oyuncakların indiği dış dikdörtgen (dünya x ve z). Bunun içinde yalnız kameranın gördüğü ve " +
+            "mobilyasız (sepet sığan) yerler kullanılır (2026-12-15 kullanıcı: halı değil, görünen yerin tamamı)")]
         public Vector2 xAraligi = new(-1.2f, 0.4f), zAraligi = new(0.35f, 1.25f);
+        [Tooltip("Sepetin dış yarıçapı (m): mobilyaya girmesin")] public float disYaricap = 0.38f;
         [Tooltip("Sepet modeli (yakalayınca esner)")] public Transform model;
 
         /// Test (oto oynatma): sepet havadaki ilk eşyanın iniş yerine kendiliğinden gider.
@@ -35,6 +37,10 @@ namespace Yaramaz
         readonly Queue<SurukleEsya> sira = new();
         readonly List<SurukleEsya> ucan = new(), icerde = new();
         readonly Dictionary<SurukleEsya, float> icSure = new(), yerSure = new();
+        // kullanılabilir alan: 10 cm'lik ızgara (görünür + boş); iniş yerleri ve sepetin gezebildiği yerler
+        const float Hucre = 0.1f;
+        bool[,] izin; int ix, iz; readonly List<Vector3> serbest = new();
+        Transform golge; Vector3 golgeOlcek;
 
         void Start()
         {
@@ -52,6 +58,7 @@ namespace Yaramaz
         void Basla()
         {
             if (basladi) return; basladi = true;
+            AlanKur(); GolgeKur();
             foreach (var k in atilacaklar) if (Etkilesimli.Bul(k) is SurukleEsya e) { e.kilitli = true; sira.Enqueue(e); }
             Siradaki();
         }
@@ -72,7 +79,8 @@ namespace Yaramaz
             Vector3 inis = s; int deneme = 0;
             while (deneme++ < 30)
             {
-                inis = new Vector3(Random.Range(xAraligi.x, xAraligi.y), 0f, Random.Range(zAraligi.x, zAraligi.y));
+                inis = serbest.Count > 0 ? serbest[Random.Range(0, serbest.Count)] + new Vector3(Random.Range(-0.04f, 0.04f), 0f, Random.Range(-0.04f, 0.04f))
+                    : new Vector3(Random.Range(xAraligi.x, xAraligi.y), 0f, Random.Range(zAraligi.x, zAraligi.y));
                 float u = new Vector2(inis.x - cp.x, inis.z - cp.z).magnitude;
                 if (u < uzaklikAraligi.x || u > uzaklikAraligi.y || Mathf.Abs(u - sonUzaklik) < 0.3f) continue;
                 if (new Vector2(inis.x - s.x, inis.z - s.z).magnitude < 0.55f) continue;
@@ -115,7 +123,14 @@ namespace Yaramaz
             if (govde == null) return;
             float dt = Time.fixedDeltaTime;
             var p = govde.position;
-            if ((p - hedef).sqrMagnitude > 1e-6f) govde.MovePosition(Vector3.MoveTowards(p, hedef, sepetHizi * dt));
+            if ((p - hedef).sqrMagnitude > 1e-6f)
+            {
+                // mobilyaya girmez: adım izinsiz yere düşerse yalnız x ya da yalnız z boyunca kayar (yatağın kenarında sürtünür gibi)
+                var yeni = Vector3.MoveTowards(p, hedef, sepetHizi * dt);
+                if (!Izinli(yeni)) { var ax = new Vector3(yeni.x, p.y, p.z); var az = new Vector3(p.x, p.y, yeni.z); yeni = Izinli(ax) ? ax : Izinli(az) ? az : p; }
+                if (yeni != p) govde.MovePosition(yeni);
+            }
+            GolgeGuncelle();
             if (bitti || ucan.Count == 0) return;
             if (otoTest) OtoHedef();
 
@@ -185,7 +200,7 @@ namespace Yaramaz
                 if (rb.useGravity || p.y < yl) continue;
                 float t = (v.y + Mathf.Sqrt(v.y * v.y + 2f * agirCekim * (p.y - yl))) / agirCekim;
                 var L = p + new Vector3(v.x, 0f, v.z) * t;
-                hedef = new Vector3(Mathf.Clamp(L.x, xAraligi.x, xAraligi.y), transform.position.y, Mathf.Clamp(L.z, zAraligi.x, zAraligi.y));
+                hedef = EnYakinIzinli(L); hedef.y = transform.position.y;
                 return;
             }
         }
@@ -262,6 +277,95 @@ namespace Yaramaz
             Tween.LocalRotation(t, hedefDon, 0.22f, Ease.OutQuad);
         }
 
+        // ---------------- alan ----------------
+        /// Bir kez (bölüm başlarken): dış dikdörtgende 10 cm'lik hücreler; sepet oraya konunca hem kendisi hem üstündeki iniş yayı
+        /// ekranda görünüyorsa (üstte gösterge, altta düğmeler payı) ve sepet mobilyaya değmiyorsa izinli.
+        void AlanKur()
+        {
+            ix = Mathf.Max(1, Mathf.RoundToInt((xAraligi.y - xAraligi.x) / Hucre) + 1);
+            iz = Mathf.Max(1, Mathf.RoundToInt((zAraligi.y - zAraligi.x) / Hucre) + 1);
+            izin = new bool[ix, iz]; serbest.Clear();
+            var kam = Camera.main; var tampon = new Collider[16];
+            for (int a = 0; a < ix; a++)
+                for (int b = 0; b < iz; b++)
+                {
+                    var q = new Vector3(xAraligi.x + a * Hucre, 0f, zAraligi.x + b * Hucre);
+                    if (kam != null && !(Gorunur(kam, q) && Gorunur(kam, q + Vector3.up * 0.6f) && Gorunur(kam, q + kam.transform.right * disYaricap) && Gorunur(kam, q - kam.transform.right * disYaricap))) continue;
+                    int c = Physics.OverlapBoxNonAlloc(q + Vector3.up * 0.3f, new Vector3(disYaricap, 0.2f, disYaricap), tampon, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                    bool bos = true;
+                    for (int i = 0; i < c && bos; i++)
+                    {
+                        var k = tampon[i];
+                        if (k.transform.IsChildOf(transform)) continue;                                      // sepetin kendisi
+                        if (k.attachedRigidbody != null && !k.attachedRigidbody.isKinematic) continue;       // oyuncak: oynar, engel değil
+                        if (k.GetComponentInParent<Cocuk>() != null) continue;
+                        bos = false;
+                    }
+                    if (!bos) continue;
+                    izin[a, b] = true; serbest.Add(q);
+                }
+        }
+
+        static bool Gorunur(Camera k, Vector3 d)
+        {
+            var v = k.WorldToViewportPoint(d);
+            return v.z > 0f && v.x > 0.08f && v.x < 0.92f && v.y > 0.1f && v.y < 0.82f;
+        }
+
+        bool Izinli(Vector3 d)
+        {
+            if (izin == null || serbest.Count == 0) return true;
+            int a = Mathf.RoundToInt((d.x - xAraligi.x) / Hucre), b = Mathf.RoundToInt((d.z - zAraligi.x) / Hucre);
+            return a >= 0 && b >= 0 && a < ix && b < iz && izin[a, b];
+        }
+
+        Vector3 EnYakinIzinli(Vector3 d)
+        {
+            d = new Vector3(Mathf.Clamp(d.x, xAraligi.x, xAraligi.y), 0f, Mathf.Clamp(d.z, zAraligi.x, zAraligi.y));
+            if (Izinli(d)) return d;
+            float en = float.MaxValue; var sec = d;
+            foreach (var q in serbest) { float u = (q.x - d.x) * (q.x - d.x) + (q.z - d.z) * (q.z - d.z); if (u < en) { en = u; sec = q; } }
+            return sec;
+        }
+
+        // ---------------- iniş gölgesi ----------------
+        /// Kılavuz (2026-12-15 kullanıcı): havadaki oyuncağın sepet ağzına ineceği yerde yumuşak gölge; oyuncak alçaldıkça büyür, koyulaşır gibi.
+        void GolgeKur()
+        {
+            var ay = ArayuzAyarlari.Ornek; if (ay == null || ay.izMalzemesi == null || golge != null) return;
+            var g = GameObject.CreatePrimitive(PrimitiveType.Quad); g.name = "SepetIniGolgesi";
+            DestroyImmediate(g.GetComponent<Collider>());
+            golge = g.transform; golge.SetParent(transform.parent, false); golge.rotation = Quaternion.Euler(90, 0, 0);
+            var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = ay.izMalzemesi;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            g.SetActive(false);
+        }
+
+        void GolgeGuncelle()
+        {
+            if (golge == null) return;
+            SurukleEsya e = null;
+            if (!bitti) foreach (var u in ucan) if (u != null && !u.Govde.useGravity) { e = u; break; }
+            if (e == null) { if (golge.gameObject.activeSelf) golge.gameObject.SetActive(false); return; }
+            var rb = e.Govde; var p = rb.position; var v = rb.linearVelocity; float yl = agizYukseklik + 0.04f;
+            float t = (v.y + Mathf.Sqrt(Mathf.Max(0f, v.y * v.y + 2f * agirCekim * (p.y - yl)))) / agirCekim;
+            var L = p + new Vector3(v.x, 0f, v.z) * t;
+            // yüzey: sepet oradaysa ağzın içi (tabanı), değilse zemin/halı
+            float y = 0.012f;
+            if (Physics.Raycast(new Vector3(L.x, 2f, L.z), Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore) && h.rigidbody != rb && h.point.y < 1f) y = h.point.y + 0.012f;
+            if (!golge.gameObject.activeSelf)
+            {
+                var b = new Bounds(p, Vector3.zero); foreach (var rr in e.GetComponentsInChildren<Renderer>()) b.Encapsulate(rr.bounds);
+                golgeOlcek = Vector3.one * Mathf.Clamp(Mathf.Max(b.size.x, b.size.z) * 1.8f, 0.26f, 0.48f);
+                golge.gameObject.SetActive(true);
+            }
+            golge.position = new Vector3(L.x, y, L.z);
+            float yakin = Mathf.Clamp01(1f - (p.y - yl) / 1.6f); // yükseklerde küçük, inerken tam boy
+            golge.localScale = golgeOlcek * Mathf.Lerp(0.7f, 1f, yakin);
+        }
+
+        void OnDestroy() { if (golge != null) Destroy(golge.gameObject); }
+
         void Dustu(SurukleEsya e)
         {
             e.Govde.useGravity = true;
@@ -284,7 +388,7 @@ namespace Yaramaz
         public void Surukle(Vector2 ekran)
         {
             if (!Oynuyor || bitti || !Mekanik.Duzlem(ekran, 0.15f, out var n)) return;
-            hedef = new Vector3(Mathf.Clamp(n.x, xAraligi.x, xAraligi.y), transform.position.y, Mathf.Clamp(n.z, zAraligi.x, zAraligi.y));
+            hedef = EnYakinIzinli(n); hedef.y = transform.position.y;
         }
         public void Birak(Vector2 ekran) { }
     }

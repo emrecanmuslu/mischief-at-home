@@ -236,7 +236,8 @@ namespace Yaramaz.Editor
             var rb = k.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
             var s = k.gameObject.AddComponent<SepetYakala>(); s.kimlik = "sepet"; s.atilacaklar = new[] { "top", "vazo", "kup1", "araba", "ayi" }; s.model = m;
             s.agizYaricap = 0.32f; s.agizYukseklik = 0.38f;
-            s.xAraligi = new Vector2(-1.0f, 0.4f); s.zAraligi = new Vector2(0.4f, 1.2f);
+            // alan: odanın içi (duvar payı); içinden kameranın gördüğü, mobilyasız yerler oyunda seçilir (2026-12-15: yalnız halı değil)
+            s.xAraligi = new Vector2(-1.75f, 1.75f); s.zAraligi = new Vector2(-1.75f, 1.75f); s.uzaklikAraligi = new Vector2(0.9f, 3.0f);
             Kaydet(k, "Esya/YnHasirSepet");
         }
 
