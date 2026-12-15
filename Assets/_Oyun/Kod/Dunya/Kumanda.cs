@@ -17,12 +17,18 @@ namespace Yaramaz
         public bool pilli;
         [Tooltip("Çalışınca açılan televizyon (kimlik)")]
         public string televizyon = "tv";
-        SurukleEsya esya; Kutu3B pilKapagi; Color kapakRenk; Tween kapakTw;
+        SurukleEsya esya; Renderer pilKapagi; Color kapakRenk; Tween kapakTw;
 
         void Awake()
         {
             esya = GetComponent<SurukleEsya>();
-            var k = transform.Find("PilKapagi"); if (k != null && k.TryGetComponent(out pilKapagi)) kapakRenk = pilKapagi.renk;
+            // pil kapağı: eski kutu parça (Kutu3B) ya da hazır modelin parçası (ModelRengi), hangi derinlikte olursa (2026-12-15)
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "PilKapagi") continue;
+                if (t.TryGetComponent<Kutu3B>(out var kb)) kapakRenk = kb.renk; else if (t.TryGetComponent<ModelRengi>(out var mr)) kapakRenk = mr.renk; else continue;
+                pilKapagi = t.GetComponent<Renderer>(); break;
+            }
         }
         void OnEnable() => Olaylar.Oldu += OlayGeldi;
         void OnDisable() => Olaylar.Oldu -= OlayGeldi;
@@ -61,8 +67,8 @@ namespace Yaramaz
             if (pilKapagi == null) return;
             kapakTw.Stop();
             var sari = new Color(1f, 0.82f, 0.25f);
-            kapakTw = Tween.Custom(this, 0f, 1f, 0.28f, (a, x) => a.pilKapagi.RenkCanli(Color.Lerp(a.kapakRenk, sari, x)), Ease.InOutSine, 6, CycleMode.Yoyo)
-                .OnComplete(this, a => a.pilKapagi.RenkAyarla(a.kapakRenk));
+            kapakTw = Tween.Custom(this, 0f, 1f, 0.28f, (a, x) => Parca.CanliBoya(a.pilKapagi, Color.Lerp(a.kapakRenk, sari, x)), Ease.InOutSine, 6, CycleMode.Yoyo)
+                .OnComplete(this, a => Parca.Boya(a.pilKapagi, a.kapakRenk));
             Parcacik.Sac(pilKapagi.transform.position + Vector3.up * 0.03f, sari, 3, 0.1f);
         }
 

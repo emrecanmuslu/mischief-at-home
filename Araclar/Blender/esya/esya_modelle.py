@@ -394,11 +394,163 @@ def islak_mendil():
     birlestir('Dikis')
 
 
+# ======================================================================= 16-40. bölüm eşyaları (2026-12-15, kural: etkileşimli eşya basit model olmaz)
+def elips(ad, r, yer, olcek=(1, 1, 1), enlem=10, dilim=20, alt=1):
+    o = kure(ad, r, enlem, dilim, alt); return donustur(o, yer, (0, 0, 0), olcek)
+
+def ayi():
+    # oturan peluş ayı, 28 cm (Unity'de 1,6 büyür): armut gövde, yuvarlak baş, açık renk ağız/karın/pati, kulak içi, iplik burun
+    elips('Govde', 0.07, (0, 0.005, 0.075), (1.05, 0.85, 1.1))
+    elips('Karin', 0.045, (0, -0.045, 0.072), (1, 0.35, 1.15))
+    elips('Bas', 0.062, (0, -0.004, 0.2), (1.08, 0.95, 0.95))
+    elips('Agiz', 0.026, (0, -0.056, 0.186), (1.15, 0.75, 0.85))
+    elips('Burun', 0.009, (0, -0.075, 0.196), (1.4, 0.8, 0.9), 8, 14, 0)
+    boru('Dudak', [(-0.008, -0.074, 0.176), (-0.003, -0.077, 0.172), (0, -0.077, 0.178), (0.003, -0.077, 0.172), (0.008, -0.074, 0.176)], 0.0014, 6)
+    for sx in (-1, 1):
+        elips('Goz', 0.0075, (sx * 0.024, -0.054, 0.214), (1, 0.6, 1.1), 8, 14, 0)
+        elips('Kulak', 0.024, (sx * 0.05, 0.004, 0.252), (1, 0.6, 1))
+        elips('KulakIc', 0.015, (sx * 0.051, -0.008, 0.25), (1, 0.4, 1))
+        o = boru('Kol', [(sx * 0.062, -0.005, 0.115), (sx * 0.082, -0.02, 0.085), (sx * 0.078, -0.035, 0.058)], [0.022, 0.021, 0.02], 14); o.modifiers.new('A', 'SUBSURF').levels = 1
+        elips('Pati', 0.017, (sx * 0.076, -0.042, 0.05), (1, 0.8, 1))
+        o = boru('Bacak', [(sx * 0.042, -0.01, 0.03), (sx * 0.048, -0.05, 0.026), (sx * 0.05, -0.075, 0.028)], [0.028, 0.026, 0.025], 14); o.modifiers.new('A', 'SUBSURF').levels = 1
+        elips('Taban', 0.02, (sx * 0.05, -0.098, 0.03), (1, 0.3, 1.15))
+    for ad in ('Goz', 'Kulak', 'KulakIc', 'Kol', 'Pati', 'Bacak', 'Taban'): birlestir(ad)
+
+def _terlik_tek(x, uz, gen, motif):
+    cev = [(px * gen / 0.1 + x, py * uz / 0.27) for px, py in taban_cevre(0.27, 0.1, 0.085)]
+    o = kalip('Taban', cev, 0.0, 0.016, 0); m = o.modifiers.new('B', 'BEVEL'); m.width = 0.004; m.segments = 3
+    kalip('Ic', [(x + (px - x) * 0.9, py * 0.94) for px, py in cev], 0.0155, 0.02, 0)
+    # peluş kapalı burun: önde kubbe, topuk açık
+    bm = bmesh.new(); hal = []
+    for i in range(9):
+        t = i / 8; y = -uz * 0.5 + 0.003 + t * uz * 0.56
+        e_ = math.sin(min(1, t * 1.25) * math.pi / 2) ** 0.6  # burun ucu kapalı: genişlik ve yükseklik sıfırdan açılır
+        w = gen * 0.53 * max(0.08, e_); h = 0.002 + 0.044 * e_
+        hal.append([bm.verts.new((x + w * math.cos(a), y, 0.016 + h * math.sin(a))) for a in [k * math.pi / 10 for k in range(11)]])
+    for a, b in zip(hal, hal[1:]):
+        for k in range(10): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    ob = nesne('Ust', bm); m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = 0.007; m.offset = 1; ob.modifiers.new('A', 'SUBSURF').levels = 1
+    yz = -uz * 0.5 + 0.012 + uz * 0.55; boru('Kenar', [(x - gen * 0.5, yz, 0.017), (x - gen * 0.42, yz, 0.04), (x, yz, 0.053), (x + gen * 0.42, yz, 0.04), (x + gen * 0.5, yz, 0.017)], 0.006, 8)
+    def yuz(fy, fx=0.0):  # üst yüzeyin dış noktası: fy = -0.5 (burun ucu) .. 0.06 (ağız), fx = -1..1 yan
+        y = fy * uz; t = min(1.0, max(0.0, (y - (-uz * 0.5 + 0.003)) / (uz * 0.56)))
+        e_ = math.sin(min(1, t * 1.25) * math.pi / 2) ** 0.6; w = gen * 0.53 * max(0.08, e_); h = 0.002 + 0.044 * e_
+        a = math.acos(max(-1.0, min(1.0, fx)))
+        return (x + (w + 0.007) * math.cos(a), y, 0.016 + (h + 0.007) * math.sin(a))
+    if motif == 1:  # kedi: iki üçgen kulak, göz, pembe burun, bıyık
+        for e in (-1, 1):
+            px, py, pz = yuz(-0.02, e * 0.45)
+            o = torna('Kulak', [(0, -0.004), (0.011, -0.004), (0.0, 0.02)], 12); donustur(o, (px, py, pz - 0.002), (-10, e * 25, 0), (1, 0.55, 1))
+            px, py, pz = yuz(-0.2, e * 0.35); elips('Goz', 0.0048, (px, py, pz - 0.001), (1, 0.7, 1.2), 6, 12, 0)
+        px, py, pz = yuz(-0.3); elips('Burun', 0.005, (px, py, pz), (1.3, 0.8, 0.8), 6, 12, 0)
+        for e in (-1, 1):
+            for d in (-1, 1):
+                px, py, pz = yuz(-0.31, e * 0.25); boru('Biyik', [(px, py, pz + d * 0.002), (px + e * 0.022, py + 0.004, pz - 0.002 + d * 0.005)], 0.0007, 4)
+    elif motif == 2:  # ördek: turuncu yassı gaga (burnun önünde), göz, tepede tüy
+        px, py, pz = yuz(-0.33)
+        o = torna('Gaga', [(0, -0.002), (0.017, -0.002), (0.018, 0.008), (0.013, 0.022), (0, 0.025)], 16); donustur(o, (px, py + 0.004, pz - 0.006), (100, 0, 0), (1, 1, 0.45))
+        for e in (-1, 1):
+            px, py, pz = yuz(-0.16, e * 0.4); elips('Goz', 0.005, (px, py, pz - 0.001), (1, 0.7, 1.2), 6, 12, 0)
+        px, py, pz = yuz(0.0)
+        boru('Tuy', [(px, py, pz - 0.003), (px + 0.004, py + 0.004, pz + 0.012), (px - 0.002, py + 0.008, pz + 0.018)], [0.004, 0.003, 0.0015], 6)
+    else:  # düz: dikiş şeridi
+        boru('Dikis', [yuz(-0.12, f) for f in (-0.95, -0.5, 0, 0.5, 0.95)], 0.002, 6)
+
+def terlik_cift(motif):
+    uz, gen = 0.17, 0.065
+    for e in (-1, 1): _terlik_tek(e * gen * 0.6, uz, gen, motif)
+    for ad in ('Taban', 'Ic', 'Ust', 'Kenar', 'Kulak', 'Goz', 'Biyik', 'Burun', 'Gaga', 'Tuy', 'Dikis'): birlestir(ad)
+
+def kumanda():
+    # TV kumandası 5 x 2,2 x 17 cm: yuvarlak kenarlı gövde, altı kavisli, üstte kırmızı güç, yön haçı + Tamam, sayı tuşları, ses/kanal,
+    # önde kızılötesi pencere; arka uçta (+Y) pil kapağı oyuğu
+    kutu('Govde', (0.05, 0.17, 0.02), (0, 0, 0.011), 0.9, 4)
+    kutu('Pencere', (0.03, 0.004, 0.008), (0, -0.0855, 0.012), 0.5, 2)
+    o = torna('Guc', [(0, 0), (0.0055, 0), (0.0055, 0.003), (0, 0.0035)], 16); donustur(o, (0, -0.066, 0.021))
+    o = torna('Yon', [(0, 0), (0.014, 0), (0.014, 0.0025), (0, 0.003)], 24); donustur(o, (0, -0.036, 0.021))
+    o = torna('Tamam', [(0, 0), (0.0055, 0), (0.0055, 0.004), (0, 0.0045)], 16); donustur(o, (0, -0.036, 0.021))
+    for i in range(9):
+        kutu('Tus', (0.009, 0.007, 0.003), ((i % 3 - 1) * 0.013, -0.01 + (i // 3) * 0.011, 0.0215), 0.6, 2)
+    for sx in (-1, 1):
+        kutu('SesTus', (0.008, 0.02, 0.003), (sx * 0.016, 0.034, 0.0215), 0.6, 2)
+    kutu('PilKapagi', (0.036, 0.05, 0.002), (0, 0.05, 0.0213), 0.3, 2)
+    for ad in ('Tus', 'SesTus'): birlestir(ad)
+
+def fener():
+    # el feneri yatar: eksen Y (cam -Y), eksen yüksekliği 3,25 cm. Gövde konik, tırtıklı kavrama halkaları, kafa geniş,
+    # cam önde (Cam ayrı parça, oyunda yanar), üstte kaydırmalı düğme, arka uçta kordon halkası, üstte pil kapağı
+    H = 0.0325
+    def eks(o): return donustur(o, (0, 0, H), (90, 0, 0))
+    o = torna('Govde', [(0, -0.085), (0.021, -0.085), (0.024, -0.08), (0.024, -0.02), (0.026, 0.02), (0.026, 0.06), (0, 0.06)], 32); eks(o)
+    o = torna('Bas', [(0, 0.058), (0.027, 0.058), (0.031, 0.07), (0.033, 0.1), (0.034, 0.104), (0.034, 0.112), (0.029, 0.112), (0.029, 0.108), (0, 0.108)], 36); eks(o)
+    o = torna('Cam', [(0, 0.1085), (0.029, 0.1085), (0.029, 0.110), (0, 0.111)], 32); eks(o)
+    for i in range(5):
+        h = halka('Kavrama', 0.0245, 0.0022, 32, 6); donustur(h, (0, 0.06 - 0.012 * i - 0.004, H), (90, 0, 0))
+    o = torna('Kuyruk', [(0, -0.092), (0.022, -0.092), (0.023, -0.086), (0, -0.086)], 32); eks(o)
+    h = halka('Kordon', 0.008, 0.002, 16, 6); donustur(h, (0, 0.1, H), (0, 90, 0))
+    kutu('Dugme', (0.016, 0.024, 0.008), (0, -0.02, H + 0.025), 0.7, 3)
+    kutu('PilYuvasi', (0.03, 0.05, 0.003), (0, 0.05, H + 0.0235), 0.4, 2)
+    birlestir('Kavrama')
+    for o in bpy.context.scene.objects:  # cam +Y'de kalır (Unity +z, eski fenerle aynı yön): Z çevresinde 180°
+        o.data.transform(Matrix.Rotation(math.pi, 4, 'Z'))
+
+def kek():
+    # iki katlı misafir keki porselen ayaklı tabakta: krema şeritleri, akan krema damlaları, tepede çilekler, krema gülleri
+    torna('Altlik', [(0, 0), (0.06, 0), (0.062, 0.006), (0.02, 0.02), (0.016, 0.07), (0.03, 0.08), (0.138, 0.085), (0.142, 0.095), (0.133, 0.095), (0, 0.09)], 48)
+    torna('Kat1', [(0, 0.09), (0.12, 0.09), (0.122, 0.094), (0.122, 0.16), (0.118, 0.165), (0, 0.165)], 48)
+    torna('Krema1', [(0, 0.163), (0.123, 0.163), (0.126, 0.168), (0.122, 0.176), (0, 0.177)], 48, alt=1)
+    torna('Kat2', [(0, 0.177), (0.075, 0.177), (0.077, 0.181), (0.077, 0.232), (0.073, 0.237), (0, 0.237)], 40)
+    torna('Krema2', [(0, 0.235), (0.078, 0.235), (0.081, 0.24), (0.075, 0.248), (0, 0.249)], 40, alt=1)
+    for i in range(16):  # akan damlalar: kat kenarından aşağı farklı boyda
+        a = 2 * math.pi * i / 16; L = 0.012 + 0.02 * (0.5 + 0.5 * math.sin(i * 2.3))
+        c, s_ = math.cos(a), math.sin(a); r = 0.1235
+        boru('Akinti', [(c * r, s_ * r, 0.168), (c * (r + 0.001), s_ * (r + 0.001), 0.168 - L * 0.6), (c * r, s_ * r, 0.168 - L)], [0.006, 0.0055, 0.0065], 8)
+    for i in range(12):  # alt kat kenarında krema gülleri
+        a = 2 * math.pi * (i + 0.5) / 12; c, s_ = math.cos(a) * 0.1, math.sin(a) * 0.1
+        o = torna('Gul', [(0, 0), (0.011, 0.0), (0.012, 0.006), (0.006, 0.012), (0.002, 0.018), (0, 0.019)], 10, alt=1); donustur(o, (c, s_, 0.175), (0, 0, i * 25))
+    for i in range(3):  # çilek: sivri ucu yukarıda, dibinde yeşil yaprak tacı
+        a = math.radians(i * 120 + 20); c, s_ = math.cos(a) * 0.035, math.sin(a) * 0.035
+        o = torna('Cilek', [(0, 0), (0.012, 0.0), (0.015, 0.008), (0.013, 0.017), (0.008, 0.025), (0, 0.031)], 14, alt=1); donustur(o, (c, s_, 0.247))
+        for k_ in range(5):
+            b = math.radians(k_ * 72 + i * 20)
+            boru('Yaprak', [(c + 0.006 * math.cos(b), s_ + 0.006 * math.sin(b), 0.25), (c + 0.017 * math.cos(b), s_ + 0.017 * math.sin(b), 0.249)], [0.0035, 0.0012], 5)
+    for ad in ('Akinti', 'Gul', 'Cilek', 'Yaprak'): birlestir(ad)
+
+def termos():
+    # termos 12 cm çap, 34 cm: gövde, kauçuk kavrama bandı, omuz, kapak-bardak, önde basmalı dökme ağzı, yanda sap
+    torna('Govde', [(0, 0), (0.056, 0), (0.06, 0.006), (0.06, 0.24), (0.056, 0.255), (0.044, 0.268), (0, 0.268)], 40)
+    torna('Bant', [(0, 0.08), (0.0615, 0.08), (0.0615, 0.17), (0, 0.17)], 40)
+    torna('Taban', [(0, -0.001), (0.057, -0.001), (0.0605, 0.004), (0.0605, 0.016), (0, 0.016)], 40)
+    torna('Boyun', [(0, 0.266), (0.04, 0.266), (0.04, 0.288), (0, 0.288)], 32)
+    torna('Kapak', [(0, 0.286), (0.046, 0.286), (0.048, 0.29), (0.046, 0.335), (0.04, 0.342), (0, 0.343)], 36)
+    o = boru('Agiz', [(0, -0.03, 0.28), (0, -0.05, 0.282), (0, -0.058, 0.276)], [0.011, 0.009, 0.007], 14)
+    kutu('Dugme', (0.016, 0.016, 0.008), (0, -0.02, 0.292), 0.7, 3)
+    boru('Sap', [(0.058, 0, 0.21), (0.085, 0, 0.2), (0.09, 0, 0.14), (0.085, 0, 0.09), (0.058, 0, 0.08)], 0.009, 12)
+
+def lastik_tavuk():
+    # şaka lastik tavuğu 27 cm: uzun sarkık gövde, ince uzun boyun, kırmızı ibik ve sakal, turuncu gaga, çarpı gözler, cılız bacaklar
+    elips('Govde', 0.06, (0, 0.025, 0.075), (0.9, 1.45, 0.75))
+    o = boru('Kuyruk', [(0, 0.1, 0.09), (0, 0.125, 0.12), (0, 0.13, 0.14)], [0.03, 0.022, 0.01], 12); o.modifiers.new('A', 'SUBSURF').levels = 1
+    o = boru('Boyun', [(0, -0.05, 0.1), (0, -0.075, 0.15), (0, -0.088, 0.19)], [0.022, 0.016, 0.017], 14); o.modifiers.new('A', 'SUBSURF').levels = 1
+    elips('Bas', 0.028, (0, -0.095, 0.215), (0.85, 1.15, 1))
+    for i in range(4):
+        elips('Ibik', 0.011 - i * 0.0012, (0, -0.112 + i * 0.012, 0.243 - i * 0.002), (0.5, 0.9, 1.3), 6, 12, 0)
+    o = torna('Gaga', [(0, 0), (0.009, 0), (0.007, 0.012), (0, 0.024)], 12); donustur(o, (0, -0.118, 0.212), (90, 0, 0), (1, 1, 0.7))
+    elips('Sakal', 0.009, (0, -0.118, 0.19), (0.5, 0.7, 1.4), 6, 12, 0)
+    for sx in (-1, 1):
+        g1 = kutu('Goz', (0.0025, 0.013, 0.0025), (0, 0, 0), 0.4, 1); donustur(g1, (sx * 0.023, -0.1, 0.222), (45, 0, 0))
+        g2 = kutu('Goz', (0.0025, 0.013, 0.0025), (0, 0, 0), 0.4, 1); donustur(g2, (sx * 0.023, -0.1, 0.222), (-45, 0, 0))
+        boru('Bacak', [(sx * 0.028, 0.03, 0.04), (sx * 0.03, 0.025, 0.006)], 0.0045, 8)
+        for b in (-30, 0, 30):
+            a = math.radians(b - 90); boru('Ayak', [(sx * 0.03, 0.025, 0.004), (sx * 0.03 + 0.018 * math.cos(a), 0.025 + 0.018 * math.sin(a), 0.003)], [0.003, 0.002], 6)
+    for ad in ('Ibik', 'Goz', 'Bacak', 'Ayak'): birlestir(ad)
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
                   ('Sampuan', sampuan), ('LastikOrdek', lastik_ordek), ('Corap', corap), ('Terlik', terlik), ('Topuklu', topuklu),
                   ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar), ('Sepet', sepet),
-                  ('RobotSupurge', robot_supurge), ('RobotFirca', robot_firca), ('IslakMendil', islak_mendil)):
+                  ('RobotSupurge', robot_supurge), ('RobotFirca', robot_firca), ('IslakMendil', islak_mendil),
+                  ('Ayi', ayi), ('TerlikKedi', lambda: terlik_cift(1)), ('TerlikOrdek', lambda: terlik_cift(2)), ('TerlikDuz', lambda: terlik_cift(0)),
+                  ('Kumanda', kumanda), ('Fener', fener), ('Kek', kek), ('Termos', termos), ('LastikTavuk', lastik_tavuk)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

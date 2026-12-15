@@ -10,6 +10,8 @@ namespace Yaramaz
     public class Televizyon : Etkilesimli
     {
         public Kutu3B ekran;
+        [Tooltip("Hazır modelin ekran/cam parçası (Kutu3B yerine; ör. fener camı)")]
+        public Renderer ekranR;
         public Color kapaliRenk = new(0.08f, 0.09f, 0.10f);
         static readonly Color[] Renkler = { new(0.95f, 0.62f, 0.30f), new(0.42f, 0.72f, 0.88f), new(0.98f, 0.85f, 0.42f), new(0.55f, 0.80f, 0.48f), new(0.90f, 0.48f, 0.55f) };
         public bool acik;
@@ -18,13 +20,13 @@ namespace Yaramaz
         void Awake() => Boya(kapaliRenk);
         protected override void OnDisable() { base.OnDisable(); dongu.Stop(); }
 
-        void Boya(Color r) { if (ekran != null) ekran.RenkCanli(r); }
+        void Boya(Color r) { if (ekran != null) ekran.RenkCanli(r); else if (ekranR != null) Parca.CanliBoya(ekranR, r); }
 
         public void Ac()
         {
             if (acik) return;
             acik = true;
-            Parcacik.Sac(ekran != null ? ekran.transform.position : transform.position + Vector3.up * 0.5f, Color.white, 6, 0.3f);
+            Parcacik.Sac(ekran != null ? ekran.transform.position : ekranR != null ? ekranR.transform.position : transform.position + Vector3.up * 0.5f, Color.white, 6, 0.3f);
             Ses.Cal3B(Ses.Tur.TvAcilis, transform.position, 0.8f, 1f, 12f); // tık + parazit + tüp vınlaması
             // açılış parlaması, sonra renkler sırayla akar (çizgi film)
             dongu = Sequence.Create(-1);

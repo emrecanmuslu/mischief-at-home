@@ -402,10 +402,11 @@ namespace Yaramaz.Editor
         static void TermosKur()
         {
             var k = YpKok("YnTermos");
-            B1Canak(k, "Govde", new[] { new Vector2(0f, 0f), new Vector2(0.06f, 0f), new Vector2(0.06f, 0.26f), new Vector2(0.04f, 0.3f), new Vector2(0f, 0.3f) }, new Color(0.40f, 0.55f, 0.78f), Vector3.zero, 20);
-            Kutu(k, "Kapak", new Vector3(0.07f, 0.05f, 0.07f), 0.5f, KM.Plastik, YpKoyu, new Vector3(0, 0.32f, 0));
-            Kutu(k, "Ağız", new Vector3(0.03f, 0.03f, 0.05f), 0.5f, KM.Plastik, YpKoyu, new Vector3(0, 0.27f, -0.06f));
-            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.16f, 0); c.size = new Vector3(0.14f, 0.34f, 0.14f);
+            // Blender modeli (esya_modelle.py: Termos): kavrama bandı, kapak-bardak, önde basmalı dökme ağzı, yanda sap (2026-12-15)
+            var mavi = new Color(0.40f, 0.55f, 0.78f);
+            ModelEkle(k, "Termos", Vector3.zero, 0f, 1f, MP("Govde", mavi), MD("Bant", YpKoyu), MP("Taban", YpKoyu), MP("Boyun", new Color(0.80f, 0.80f, 0.82f)), MP("Kapak", YpKoyu),
+                MP("Agiz", YpKoyu), MP("Dugme", new Color(0.90f, 0.50f, 0.30f)), MP("Sap", YpKoyu));
+            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0.018f, 0.172f, 0); c.size = new Vector3(0.165f, 0.345f, 0.13f); // yandaki sap dahil
             var pt = k.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "kupa"; pt.olayYer = "doldu"; pt.onKosulEsya = "kupa"; pt.onKosulYer = "termosYeri"; pt.etkiKimlik = "kupa";
             pt.sivi = new Color(0.97f, 0.95f, 0.90f);
             var y = Bos("TermosYeri", k, new Vector3(0.16f, 0.0f, -0.02f), 0).gameObject.AddComponent<Yuva>();

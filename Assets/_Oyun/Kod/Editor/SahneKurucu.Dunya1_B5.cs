@@ -227,22 +227,10 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B5_LastikTavuk").transform;
             Color s = B5TavukSari;
-            Kutu(k, "Govde", new Vector3(0.11f, 0.09f, 0.17f), 0.5f, KM.Plastik, s, new Vector3(0, 0.075f, 0.02f), true);
-            Kutu(k, "Kuyruk", new Vector3(0.07f, 0.06f, 0.05f), 0.5f, KM.Plastik, s, new Vector3(0, 0.115f, 0.11f), true).transform.localEulerAngles = new Vector3(-30f, 0, 0);
-            Kutu(k, "Boyun", new Vector3(0.036f, 0.13f, 0.036f), 0.5f, KM.Plastik, s, new Vector3(0, 0.15f, -0.065f), true).transform.localEulerAngles = new Vector3(-22f, 0, 0);
-            Kutu(k, "Bas", new Vector3(0.05f, 0.055f, 0.062f), 0.5f, KM.Plastik, s, new Vector3(0, 0.215f, -0.095f), true);
-            for (int i = 0; i < 3; i++)
-                Kutu(k, "Ibik", new Vector3(0.012f, 0.026f - i * 0.004f, 0.018f), 0.5f, KM.Plastik, B5Ibik, new Vector3(0, 0.25f - i * 0.003f, -0.11f + i * 0.016f));
-            Kutu(k, "Gaga", new Vector3(0.02f, 0.016f, 0.032f), 0.5f, KM.Plastik, B5Gaga, new Vector3(0, 0.212f, -0.136f));
-            Kutu(k, "Sakal", new Vector3(0.012f, 0.024f, 0.01f), 0.5f, KM.Plastik, B5Ibik, new Vector3(0, 0.19f, -0.125f));
-            foreach (int x in new[] { -1, 1 })
-            {
-                Kutu(k, "Goz", new Vector3(0.004f, 0.012f, 0.012f), 0.4f, KM.Duz, Sv8Koyu, new Vector3(x * 0.026f, 0.225f, -0.105f)).transform.localEulerAngles = new Vector3(45f, 0, 0);
-                Kutu(k, "Goz", new Vector3(0.004f, 0.012f, 0.012f), 0.4f, KM.Duz, Sv8Koyu, new Vector3(x * 0.026f, 0.225f, -0.105f)).transform.localEulerAngles = new Vector3(-45f, 0, 0); // çarpı göz: şaka tavuğu
-                Kutu(k, "Bacak", new Vector3(0.01f, 0.04f, 0.01f), 0.5f, KM.Plastik, B5Gaga, new Vector3(x * 0.028f, 0.022f, 0.03f));
-                Kutu(k, "Ayak", new Vector3(0.03f, 0.006f, 0.034f), 0.4f, KM.Plastik, B5Gaga, new Vector3(x * 0.028f, 0.003f, 0.018f));
-            }
-            var e = KucukEsya(k, "tavuk", new Vector3(0, 0.13f, -0.02f), new Vector3(0.11f, 0.26f, 0.27f), 0.14f, 0.06f, FizikMalzemesi("Lastik", 0.55f, 0.6f), s);
+            // Blender modeli (esya_modelle.py: LastikTavuk): sarkık gövde, uzun boyun, ibik ve sakal, çarpı gözler, cılız bacaklar (2026-12-15)
+            ModelEkle(k, "LastikTavuk", Vector3.zero, 0f, 1f, MP("Govde", s), MP("Kuyruk", s), MP("Boyun", s), MP("Bas", s), MP("Ibik", B5Ibik), MP("Sakal", B5Ibik),
+                MP("Gaga", B5Gaga), MD("Goz", Sv8Koyu), MP("Bacak", B5Gaga), MP("Ayak", B5Gaga));
+            var e = KucukEsya(k, "tavuk", new Vector3(0, 0.13f, 0.003f), new Vector3(0.11f, 0.26f, 0.28f), 0.14f, 0.06f, FizikMalzemesi("Lastik", 0.55f, 0.6f), s);
             e.hoplama = 2.6f;
             Buyut(k, 1.15f, 0.07f);
             k.gameObject.AddComponent<B5_Gicirti>();

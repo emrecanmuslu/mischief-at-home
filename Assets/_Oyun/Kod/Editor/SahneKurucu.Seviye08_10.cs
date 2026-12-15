@@ -272,16 +272,16 @@ namespace Yaramaz.Editor
         static void Sv8FenerKur()
         {
             var k = new GameObject("Sv8Fener").transform;
-            Kutu(k, "Govde", new Vector3(0.045f, 0.045f, 0.15f), 0.45f, Kutu3B.Malzeme.Plastik, Sv8Kirmizi, new Vector3(0, 0.0225f, -0.01f), true);
-            Kutu(k, "Bas", new Vector3(0.065f, 0.065f, 0.05f), 0.4f, Kutu3B.Malzeme.Plastik, Sv8Sari, new Vector3(0, 0.0325f, 0.085f), true);
-            var cam = Kutu(k, "Cam", new Vector3(0.05f, 0.05f, 0.008f), 0.45f, Kutu3B.Malzeme.Plastik, new Color(0.82f, 0.84f, 0.80f), new Vector3(0, 0.0325f, 0.112f));
-            Kutu(k, "Dugme", new Vector3(0.018f, 0.008f, 0.025f), 0.4f, Kutu3B.Malzeme.Plastik, Sv8Koyu, new Vector3(0, 0.047f, 0.02f));
-            Kutu(k, "PilYuvasi", new Vector3(0.032f, 0.004f, 0.05f), 0.3f, Kutu3B.Malzeme.Duz, Sv8Koyu, new Vector3(0, 0.046f, -0.05f));
-            KucukEsya(k, "fener", new Vector3(0, 0.033f, 0.02f), new Vector3(0.066f, 0.066f, 0.2f), 0.12f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), Sv8Kirmizi);
+            // Blender modeli (esya_modelle.py: Fener): konik gövde, kavrama halkaları, geniş kafa, cam (yanar), düğme, kordon, pil kapağı
+            var koyu = Sv8Koyu;
+            var m = ModelEkle(k, "Fener", Vector3.zero, 0f, 1f, MP("Govde", Sv8Kirmizi), MP("Bas", Sv8Sari), MP("Cam", new Color(0.82f, 0.84f, 0.80f)), MP("Kavrama", koyu),
+                MP("Kuyruk", koyu), MP("Kordon", koyu), MP("Dugme", koyu), MD("PilYuvasi", koyu));
+            var cam = m.Find("Cam").GetComponent<MeshRenderer>();
+            KucukEsya(k, "fener", new Vector3(0, 0.033f, 0.001f), new Vector3(0.068f, 0.066f, 0.225f), 0.12f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), Sv8Kirmizi);
             var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.05f, -0.05f));
             py.kimlik = "fenerPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" }; py.verBalonu = true;
             py.isaret = Kutu(py.transform, "Isaret", new Vector3(0.05f, 0.004f, 0.07f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8IsaretRengi, new Vector3(0, 0.003f, 0)).transform;
-            var tv = cam.gameObject.AddComponent<Televizyon>(); tv.kimlik = "fenerIsigi"; tv.ekran = cam; tv.kapaliRenk = new Color(0.82f, 0.84f, 0.80f);
+            var tv = cam.gameObject.AddComponent<Televizyon>(); tv.kimlik = "fenerIsigi"; tv.ekranR = cam; tv.kapaliRenk = new Color(0.82f, 0.84f, 0.80f);
             var ku = k.gameObject.AddComponent<Kumanda>(); ku.pilYuva = py; ku.televizyon = "fenerIsigi";
             Buyut(k, 1.2f, 0.18f);
             Kaydet(k, "Esya/Sv8Fener");

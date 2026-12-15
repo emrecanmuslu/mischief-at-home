@@ -254,34 +254,15 @@ namespace Yaramaz.Editor
         static void B3TerlikKur(string ad, string kimlik, float uz, float gen, Color ust, Color taban, int motif)
         {
             var k = new GameObject(ad).transform;
-            float bantUst = 0.03f + 0.0225f;
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = s * gen * 0.6f;
-                Kutu(k, "Taban", new Vector3(gen, 0.018f, uz), 0.45f, KM.Duz, taban, new Vector3(x, 0.009f, 0));
-                Kutu(k, "IcTaban", new Vector3(gen * 0.8f, 0.004f, uz * 0.5f), 0.4f, KM.Duz, ust * 1.08f, new Vector3(x, 0.0195f, uz * 0.2f));
-                Kutu(k, "Bant", new Vector3(gen * 1.04f, 0.045f, uz * 0.45f), 0.5f, KM.Duz, ust, new Vector3(x, 0.03f, -uz * 0.22f));
-                switch (motif)
-                {
-                    case 0:
-                        Kutu(k, "Dikis", new Vector3(gen * 1.06f, 0.006f, 0.01f), 0.3f, KM.Duz, ust * 0.7f, new Vector3(x, bantUst - 0.004f, -uz * 0.06f));
-                        break;
-                    case 1:
-                        foreach (int e in new[] { -1, 1 })
-                        {
-                            Kutu(k, "Kulak", new Vector3(0.016f, 0.02f, 0.01f), 0.3f, KM.Duz, ust * 0.85f, new Vector3(x + e * 0.018f, bantUst + 0.008f, -uz * 0.14f)).transform.localEulerAngles = new Vector3(0, 0, -e * 15f);
-                            Kutu(k, "Goz", new Vector3(0.009f, 0.003f, 0.009f), 0.5f, KM.Plastik, B3Koyu, new Vector3(x + e * 0.012f, bantUst + 0.001f, -uz * 0.3f));
-                        }
-                        Kutu(k, "Burun", new Vector3(0.008f, 0.003f, 0.007f), 0.5f, KM.Plastik, new Color(0.84f, 0.52f, 0.52f), new Vector3(x, bantUst + 0.001f, -uz * 0.38f));
-                        break;
-                    case 2:
-                        Kutu(k, "Gaga", new Vector3(0.03f, 0.012f, 0.024f), 0.5f, KM.Plastik, new Color(0.86f, 0.50f, 0.24f), new Vector3(x, 0.045f, -uz * 0.445f - 0.008f));
-                        foreach (int e in new[] { -1, 1 })
-                            Kutu(k, "Goz", new Vector3(0.009f, 0.003f, 0.009f), 0.5f, KM.Plastik, B3Koyu, new Vector3(x + e * 0.014f, bantUst + 0.001f, -uz * 0.3f));
-                        break;
-                }
-            }
-            var su = KucukEsya(k, kimlik, new Vector3(0, 0.03f, 0), new Vector3(gen * 2.2f, 0.06f, uz), 0.14f, uz > 0.2f ? 0.35f : 0.2f, FizikMalzemesi("Kumas", 0.05f, 0.9f), ust);
+            // Blender modeli (esya_modelle.py: TerlikKedi/TerlikOrdek/TerlikDuz): peluş, burnu kapalı çift terlik; çocuk boyunda (17 cm)
+            // üretilir, babanınki ölçeklenir (2026-12-15)
+            string model = motif == 1 ? "TerlikKedi" : motif == 2 ? "TerlikOrdek" : "TerlikDuz";
+            var kenar = Color.Lerp(ust, Color.white, 0.45f);
+            ModelEkle(k, model, Vector3.zero, 0f, uz / 0.17f, MD("Taban", taban), MD("Ic", Color.Lerp(ust, Color.white, 0.3f)), MD("Ust", ust), MD("Kenar", kenar),
+                MD("Kulak", ust * 0.85f), MP("Goz", B3Koyu), MP("Burun", new Color(0.84f, 0.52f, 0.52f)), MD("Biyik", B3Koyu), MP("Gaga", new Color(0.86f, 0.50f, 0.24f)),
+                MD("Tuy", ust), MD("Dikis", ust * 0.7f));
+            float tg = Mathf.Max(gen * 2.2f, uz * 0.93f), th = uz * (motif == 2 ? 0.52f : 0.47f); // çarpıştırıcı modelin dış ölçüsü
+            var su = KucukEsya(k, kimlik, new Vector3(0, th * 0.5f, 0), new Vector3(tg, th, uz), 0.14f, uz > 0.2f ? 0.35f : 0.2f, FizikMalzemesi("Kumas", 0.05f, 0.9f), ust);
             su.hoplama = 2.2f;
             if (motif == 1) k.gameObject.AddComponent<B3_Giyilir>();
             Kaydet(k, "Esya/" + ad);
@@ -292,24 +273,9 @@ namespace Yaramaz.Editor
         static void B3KekKur()
         {
             var k = new GameObject("B3_Kek").transform;
-            BhcCanak(k, "Altlik", B3P(0, 0, 0.06f, 0, 0.062f, 0.006f, 0.02f, 0.02f, 0.016f, 0.07f, 0.03f, 0.08f, 0.138f, 0.085f, 0.142f, 0.095f, 0.133f, 0.095f, 0, 0.09f), B3Porselen, Vector3.zero);
-            BhcCanak(k, "Kat1", B3P(0, 0, 0.12f, 0, 0.122f, 0.004f, 0.122f, 0.07f, 0.118f, 0.075f, 0, 0.075f), B3KekRengi, new Vector3(0, 0.09f, 0));
-            BhcCanak(k, "Krema1", B3P(0, 0, 0.123f, 0, 0.125f, 0.008f, 0.118f, 0.014f, 0, 0.014f), B3Krema, new Vector3(0, 0.163f, 0), false);
-            BhcCanak(k, "Kat2", B3P(0, 0, 0.075f, 0, 0.077f, 0.004f, 0.077f, 0.055f, 0.073f, 0.06f, 0, 0.06f), B3KekRengi * 1.04f, new Vector3(0, 0.177f, 0), false);
-            BhcCanak(k, "Krema2", B3P(0, 0, 0.078f, 0, 0.08f, 0.007f, 0.072f, 0.014f, 0, 0.014f), B3Krema, new Vector3(0, 0.235f, 0), false);
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI / 4f;
-                Kutu(k, "Damla", new Vector3(0.03f, 0.022f, 0.03f), 0.5f, KM.Duz, B3Krema, new Vector3(Mathf.Cos(a) * 0.1f, 0.184f, Mathf.Sin(a) * 0.1f));
-                Kutu(k, "Akinti", new Vector3(0.012f, 0.03f, 0.008f), 0.5f, KM.Duz, B3Krema, new Vector3(Mathf.Cos(a + 0.4f) * 0.124f, 0.15f, Mathf.Sin(a + 0.4f) * 0.124f)).transform.localEulerAngles = new Vector3(0, -(a + 0.4f) * Mathf.Rad2Deg, 0);
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                float a = (i * 120f + 20f) * Mathf.Deg2Rad;
-                var p = new Vector3(Mathf.Cos(a) * 0.035f, 0.266f, Mathf.Sin(a) * 0.035f);
-                Kutu(k, "Cilek", new Vector3(0.03f, 0.034f, 0.03f), 0.5f, KM.Plastik, B3Cilek, p);
-                Kutu(k, "CilekYaprak", new Vector3(0.022f, 0.006f, 0.022f), 0.4f, KM.Duz, B3Yaprak, p + new Vector3(0, 0.019f, 0)).transform.localEulerAngles = new Vector3(0, 45f, 0);
-            }
+            // Blender modeli (esya_modelle.py: Kek): porselen ayaklı tabak, iki kat, krema şeritleri, akan damlalar, krema gülleri, çilekler
+            ModelEkle(k, "Kek", Vector3.zero, 0f, 1f, MP("Altlik", B3Porselen), MD("Kat1", B3KekRengi), MD("Kat2", B3KekRengi * 1.04f), MD("Krema1", B3Krema),
+                MD("Krema2", B3Krema), MD("Akinti", B3Krema), MD("Gul", Color.Lerp(B3Krema, B3Cilek, 0.18f)), MP("Cilek", B3Cilek), MD("Yaprak", B3Yaprak));
             var s = KucukEsya(k, "kek", new Vector3(0, 0.14f, 0), new Vector3(0.285f, 0.28f, 0.285f), 0.22f, 0.9f, FizikMalzemesi("Kumas", 0.05f, 0.9f), B3KekRengi);
             s.kirilgan = true; s.tutus = SurukleEsya.TutusTuru.Kucak; s.parcaRengi = B3Krema;
             Kaydet(k, "Esya/B3_Kek");

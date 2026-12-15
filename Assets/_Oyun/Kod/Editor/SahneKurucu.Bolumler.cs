@@ -150,20 +150,11 @@ namespace Yaramaz.Editor
         {
             var a = new GameObject("Ayi").transform;
             Color kahve = new(0.64f, 0.42f, 0.26f), acik = new(0.86f, 0.70f, 0.52f);
-            Kutu(a, "Govde", new Vector3(0.15f, 0.15f, 0.11f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(0, 0.075f, 0), true);
-            Kutu(a, "Karin", new Vector3(0.09f, 0.09f, 0.02f), 0.5f, Kutu3B.Malzeme.Duz, acik, new Vector3(0, 0.07f, -0.05f), false);
-            Kutu(a, "Bas", new Vector3(0.13f, 0.12f, 0.11f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(0, 0.2f, 0), true);
-            Kutu(a, "Agiz", new Vector3(0.05f, 0.04f, 0.03f), 0.5f, Kutu3B.Malzeme.Duz, acik, new Vector3(0, 0.185f, -0.055f), false);
-            Kutu(a, "Burun", new Vector3(0.016f, 0.012f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.2f, 0.12f, 0.08f), new Vector3(0, 0.198f, -0.07f), false);
-            Kutu(a, "Goz1", new Vector3(0.013f, 0.013f, 0.008f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.1f, 0.07f, 0.05f), new Vector3(-0.028f, 0.222f, -0.054f), false);
-            Kutu(a, "Goz2", new Vector3(0.013f, 0.013f, 0.008f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.1f, 0.07f, 0.05f), new Vector3(0.028f, 0.222f, -0.054f), false);
-            Kutu(a, "Kulak1", new Vector3(0.045f, 0.045f, 0.025f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(-0.05f, 0.262f, 0), false);
-            Kutu(a, "Kulak2", new Vector3(0.045f, 0.045f, 0.025f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(0.05f, 0.262f, 0), false);
-            Kutu(a, "Kol1", new Vector3(0.04f, 0.09f, 0.045f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(-0.085f, 0.09f, -0.01f), false);
-            Kutu(a, "Kol2", new Vector3(0.04f, 0.09f, 0.045f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(0.085f, 0.09f, -0.01f), false);
-            Kutu(a, "Ayak1", new Vector3(0.05f, 0.04f, 0.07f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(-0.045f, 0.02f, -0.03f), false);
-            Kutu(a, "Ayak2", new Vector3(0.05f, 0.04f, 0.07f), 0.5f, Kutu3B.Malzeme.Duz, kahve, new Vector3(0.045f, 0.02f, -0.03f), false);
-            var col = a.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.14f, 0); col.size = new Vector3(0.16f, 0.28f, 0.12f);
+            // Blender modeli (esya_modelle.py: Ayi): oturan peluş ayı, açık renk ağız/karın/pati, kulak içi, iplik burun (2026-12-15)
+            var koyu = new Color(0.2f, 0.12f, 0.08f);
+            ModelEkle(a, "Ayi", Vector3.zero, 0f, 1f, MD("Govde", kahve), MD("Bas", kahve), MD("Kol", kahve), MD("Bacak", kahve), MD("Kulak", kahve),
+                MD("Karin", acik), MD("Agiz", acik), MD("Pati", acik), MD("Taban", acik), MD("KulakIc", acik), MP("Burun", koyu), MD("Dudak", koyu), MP("Goz", new Color(0.08f, 0.06f, 0.05f)));
+            var col = a.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.14f, -0.02f); col.size = new Vector3(0.2f, 0.28f, 0.17f); // oturan ayının önde uzanan bacakları dahil
             col.sharedMaterial = FizikMalzemesi("Kumas", 0.05f, 0.9f);
             var tut = a.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.14f, 0); tut.radius = 0.19f;
             Govde(a, 0.25f);
@@ -191,17 +182,15 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Kumanda").transform;
             Color govde = new(0.22f, 0.22f, 0.25f), dugme = new(0.55f, 0.56f, 0.60f);
-            Kutu(k, "Govde", new Vector3(0.05f, 0.022f, 0.17f), 0.4f, Kutu3B.Malzeme.Plastik, govde, new Vector3(0, 0.011f, 0), true);
-            Kutu(k, "Guc", new Vector3(0.012f, 0.006f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.88f, 0.27f, 0.20f), new Vector3(0, 0.024f, -0.065f), false);
-            for (int i = 0; i < 6; i++)
-                Kutu(k, "Dugme" + i, new Vector3(0.01f, 0.005f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, dugme, new Vector3(-0.012f + (i % 2) * 0.024f, 0.023f, -0.035f + (i / 2) * 0.022f), false);
+            // Blender modeli (esya_modelle.py: Kumanda): güç, yön haçı, sayı ve ses tuşları, kızılötesi pencere, arka uçta pil kapağı
+            ModelEkle(k, "Kumanda", Vector3.zero, 0f, 1f, MP("Govde", govde), MP("Pencere", new Color(0.12f, 0.05f, 0.08f)), MP("Guc", new Color(0.88f, 0.27f, 0.20f)),
+                MP("Yon", dugme), MP("Tamam", new Color(0.35f, 0.60f, 0.85f)), MP("Tus", dugme), MP("SesTus", dugme), MD("PilKapagi", new Color(0.12f, 0.12f, 0.14f)));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.011f, 0); col.size = new Vector3(0.05f, 0.022f, 0.17f);
             col.sharedMaterial = FizikMalzemesi("Plastik", 0.35f, 0.5f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.02f, 0); tut.radius = 0.12f;
             Govde(k, 0.12f);
             var s = k.gameObject.AddComponent<SurukleEsya>(); s.kimlik = "kumanda"; s.yaricap = 0.06f; s.boy = 0.03f; s.izBoyu = 0.2f; s.kaldirma = 0.05f; s.parcaRengi = govde;
             // pil kapağı (arka uçta, açık): pil buraya bırakılınca içine girer; pilsiz kumanda çalışmaz (birleştirme, 2026-12-13)
-            Kutu(k, "PilKapagi", new Vector3(0.036f, 0.004f, 0.05f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.12f, 0.12f, 0.14f), new Vector3(0, 0.0225f, 0.05f), false);
             var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, 0.025f, 0.05f)); py.kimlik = "kumandaPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" }; py.verBalonu = true;
             k.gameObject.AddComponent<Kumanda>().pilYuva = py;
             Buyut(k, 1.25f, 0.15f); // 21 cm (büyük tuşlu kumanda)
