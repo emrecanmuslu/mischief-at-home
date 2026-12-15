@@ -554,10 +554,10 @@ namespace Yaramaz.Editor
         static (RawImage, TMP_Text) PencereKur(RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek;
-            // logo ile OYNA arasını doldurur (uzun ekranlarda boşluk kalmasın): üstten 420, alttan 590 piksel pay
+            // logo ile OYNA arasını doldurur (uzun ekranlarda boşluk kalmasın): üstten 420, alttan 570 piksel pay
             var cer = Kece(anaEkran, "Pencere", ay.krem, new Vector2(960, 760), UstOrta, Vector2.zero, 70);
             cer.anchorMin = new Vector2(0.5f, 0f); cer.anchorMax = new Vector2(0.5f, 1f);
-            cer.offsetMin = new Vector2(-480f, 590f); cer.offsetMax = new Vector2(480f, -420f);
+            cer.offsetMin = new Vector2(-480f, 570f); // simetri (2026-12-15): alt boşluk da üstteki gibi 25 px cer.offsetMax = new Vector2(480f, -420f);
             DikisRengi(cer, new Color(0.67f, 0.47f, 0.35f, 0.6f));
             var r = Bos2("Resim", cer); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(40, 40); r.offsetMax = new Vector2(-40, -40);
             var ri = r.gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
@@ -566,7 +566,7 @@ namespace Yaramaz.Editor
             ic.anchorMin = Vector2.zero; ic.anchorMax = Vector2.one; ic.offsetMin = new Vector2(52, 52); ic.offsetMax = new Vector2(-52, -52);
             var ick = ic.GetComponent<Kece>(); ick.golge = false; ick.Kur(); DikisRengi(ic, new Color(1, 1, 1, 0.75f));
             foreach (var g in ic.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-            var roz = Kece(cer, "KameraRozeti", ay.camgobegi, new Vector2(330, 74), AltSol, new Vector2(62 + 165, 58 + 37), 37);
+            var roz = Kece(cer, "KameraRozeti", ay.camgobegi, new Vector2(330, 74), AltSol, new Vector2(62 + 165, 62 + 37), 37); // resmin sol ve alt kenarından eşit 22 px
             var rk = roz.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 4; rk.Kur();
             var nokta = Kece(roz, "Kayit", ay.kiremit, new Vector2(24, 24), Orta, new Vector2(-132, 0), 12);
             var nk = nokta.GetComponent<Kece>(); nk.dikis = false; nk.golge = false; nk.Kur();

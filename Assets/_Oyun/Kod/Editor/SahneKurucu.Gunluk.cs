@@ -44,7 +44,7 @@ namespace Yaramaz.Editor
             foreach (var g in sr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             // Başlangıç paketi rozeti: pencerenin sağ üst köşesinde, hafif eğik, geri sayım
             // çiviye iple asılı, sallanır (tur7 · Başlangıç Paketi A): pivot üstte, ip ve çivi rozetin çocuğu
-            var tr = Kece(anaEkran, "TeklifRozeti", ay.kiremit, new Vector2(300, 120), UstSag, new Vector2(-40 - 150, -470 + 60), 50);
+            var tr = Kece(anaEkran, "TeklifRozeti", ay.kiremit, new Vector2(300, 120), UstSag, new Vector2(-36 - 150, -470 + 60), 50); // sağ kenar payı her yerde 36
             tr.pivot = new Vector2(0.5f, 1f);
             Color ipRenk = new(0.42f, 0.29f, 0.23f);
             for (int t = -1; t <= 1; t += 2)
