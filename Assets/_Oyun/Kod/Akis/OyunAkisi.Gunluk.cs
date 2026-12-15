@@ -167,16 +167,34 @@ namespace Yaramaz
         /// Menü açılınca: Günlük noktası, sandık rozeti, teklif rozeti; günde bir kendiliğinden açılan pano (önce puan, sonra teklif, sonra takvim).
         void GunlukMenuYenile()
         {
-            if (gunlukNokta != null) gunlukNokta.gameObject.SetActive(TakvimAlinabilir || Telafi > 0);
+            GunlukVurgu(TakvimAlinabilir || Telafi > 0);
             if (sandikRozet != null)
             {
                 bool hazir = SandikHazir;
                 SandikIlerleme(SandikRekor, out int ic, out int boy);
                 sandikRozetYazi.text = hazir ? "!" : $"{ic}/{boy}"; // rekordan: sıfırlama/yeni bölümler ilerlemeyi geri almaz
-                sandikDugmesi.nabiz = hazir;
+                sandikDugmesi.NabizAyarla(hazir);
             }
             TeklifSaati();
             SiralamaRozetYenile();
+        }
+
+        /// Alınmamış günlük hediye varsa (2026-12-15): düğme nabız atar, kırmızı nokta zıplayıp sallanır (birkaç saniyede bir).
+        bool gunlukVurgulu;
+        void GunlukVurgu(bool bekliyor)
+        {
+            if (gunlukDugmesi != null) gunlukDugmesi.NabizAyarla(bekliyor);
+            if (gunlukNokta == null) return;
+            gunlukNokta.gameObject.SetActive(bekliyor);
+            if (bekliyor == gunlukVurgulu) return;
+            gunlukVurgulu = bekliyor;
+            Tween.StopAll(gunlukNokta); gunlukNokta.localScale = Vector3.one; gunlukNokta.localEulerAngles = Vector3.zero;
+            if (!bekliyor) return;
+            Sequence.Create(-1, useUnscaledTime: true)
+                .Chain(Tween.Scale(gunlukNokta, Vector3.one * 1.3f, 0.18f, Ease.OutQuad, useUnscaledTime: true))
+                .Chain(Tween.Scale(gunlukNokta, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true))
+                .Group(Tween.PunchLocalRotation(gunlukNokta, new Vector3(0, 0, 18), 0.5f, 6, useUnscaledTime: true))
+                .ChainDelay(2.2f);
         }
 
         void MenuOtomatikPano()

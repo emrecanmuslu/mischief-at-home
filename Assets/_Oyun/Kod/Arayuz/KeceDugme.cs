@@ -21,6 +21,16 @@ namespace Yaramaz
         void OnEnable() { transform.localScale = Vector3.one; if (nabiz) NabizBaslat(); }
         void OnDisable() { nabizTw.Stop(); Tween.StopAll(transform); basili = false; }
 
+        /// Nabzı açar/kapatır (düğme açıkken de hemen etkili).
+        public void NabizAyarla(bool a)
+        {
+            if (nabiz == a) return;
+            nabiz = a;
+            if (!isActiveAndEnabled || basili) return;
+            if (a) NabizBaslat();
+            else { nabizTw.Stop(); transform.localScale = Vector3.one; }
+        }
+
         void NabizBaslat()
         {
             nabizTw.Stop();
