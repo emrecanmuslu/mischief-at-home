@@ -148,7 +148,7 @@ namespace Yaramaz.Editor
                     }
                 GecisOne(d, hava);
                 d.ipucuEsya = null; d.ipucuYazisi = null;
-                d.ipucuAdimlari = new[] { new IpucuAdim("sacKurutma", "baloncukHalkasi", new Metin("yn10k.ipucu", "Saç kurutma makinesine basılı tut ve havayı baloncuk halkasına doğru üfle!")) };
+                d.ipucuAdimlari = new[] { new IpucuAdim("sacKurutma", "baloncukHalkasi", new Metin("yn10k.ipucu2", "Saç kurutma makinesini tut ve baloncuk halkasına yaklaştır; ağzını kendisi halkaya çevirir!")) };
             }
             b.gorev = new Metin("yn10k.gorev", "Babanın tıraş köpüğü çocuğa göz kırpıyor!");
             KazaEkle(b, new Kaza { kimlik = "tirmandi", yazi = new Metin("yn10k.kaza.tirmandi", "Lavabonun kenarına tırmandı, raftan köpüğü kaptı: fışşş, köpük sakal!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f });
@@ -161,22 +161,25 @@ namespace Yaramaz.Editor
             var yildiz = Sprite_("Simgeler/yildiz"); Color renk = new(0.95f, 0.75f, 0.30f);
             b.gorev = new Metin("yn12b.gorev", "Bonus! Yataktan oyuncak yağmuru: sepetle hepsini tut!"); b.gorevSimge = yildiz;
             b.bitisYazisi = new Metin("yn12b.bitis", "Beşte beş! Hiçbir şey kırılmadı!");
-            b.oda = Prefab("Oda/CocukOdasi"); b.kameraYeri = CocukKamera; b.kameraAdi = new Metin("kam.cocukOdasi", "ÇOCUK ODASI · KAM 2"); b.odaSiniri = CocukOdasiSiniri; b.tema = T2;
+            // 2026-12-15 kullanıcı kararı: çocuk yatağın üstünde, oyuncaklar yanında; yatağın solundaki boş alanda hasır sepet;
+            // kamera ön duvar tarafından yandan bakar (atış yayları ekranda sağdan sola okunur)
+            b.oda = Prefab("Oda/CocukOdasi"); b.kameraYeri = new Vector3(0.15f, 2.55f, -3.0f); b.kameraOdak = new Vector3(-0.3f, 0.3f, 0.8f);
+            b.kameraAdi = new Metin("kam.cocukOdasi", "ÇOCUK ODASI · KAM 2"); b.odaSiniri = CocukOdasiSiniri; b.tema = T2;
+            const float yu = 0.37f; // yatak üstü (döşek 0,35 m)
             b.yerlesimler = new[]
             {
                 YpY("Mobilya/Yatak", new Vector3(1.38f, 0, 0.88f)),
-                YpY("Mobilya/OvalHali", new Vector3(-0.3f, 0.002f, 0.2f)),
-                YpY("Mobilya/KediKulesi", new Vector3(-0.6f, 0, 1.7f)),
+                YpY("Mobilya/OvalHali", new Vector3(-0.3f, 0.002f, 0.8f)),
                 YpY("Mobilya/KucukTablo", new Vector3(1.05f, 1.5f, 1.97f)),
-                // yatağın üstünde dizili beş eşya (çocuk sırayla fırlatır; oyuncu tutamaz)
-                YpY("Oyuncak/KucukTop", new Vector3(1.15f, 0.48f, 0.55f), 0, "top", true),
-                YpY("Esya/Vazo", new Vector3(1.45f, 0.42f, 0.6f), 0, "vazo", true),
-                YpY("Oyuncak/Kup", new Vector3(1.7f, 0.46f, 0.75f), 20, "kup1", true),
-                YpY("Esya/MasaLambasi", new Vector3(1.2f, 0.42f, 1.0f), 0, "lamba", true),
-                YpY("Oyuncak/Ayi", new Vector3(1.55f, 0.42f, 1.1f), 200, "ayi", true),
-                YpY("Esya/YnHasirSepet", new Vector3(0f, 0, -0.65f)),
+                // yatakta çocuğun arkasında dizili beş eşya (çocuk sırayla eline alıp fırlatır; oyuncu tutamaz)
+                YpY("Oyuncak/KucukTop", new Vector3(1.3f, yu + 0.06f, 1.0f), 0, "top", true),
+                YpY("Esya/Vazo", new Vector3(1.05f, yu, 1.15f), 0, "vazo", true),
+                YpY("Oyuncak/Kup", new Vector3(1.4f, yu + 0.04f, 0.6f), 20, "kup1", true),
+                YpY("Esya/MasaLambasi", new Vector3(1.35f, yu, 1.35f), 0, "lamba", true),
+                YpY("Oyuncak/Ayi", new Vector3(1.0f, yu, 1.5f), 200, "ayi", true),
+                YpY("Esya/YnHasirSepet", new Vector3(-0.3f, 0, 0.8f)),
             };
-            b.cocukYeri = new Vector3(0.75f, 0, 0.75f); b.cocukAci = 200f;
+            b.cocukYeri = new Vector3(1.05f, yu, 0.75f); b.cocukAci = 270f; b.sabitBaslangic = true;
             b.ilkDurum = "yagmur";
             b.durumlar = new[]
             {
@@ -188,7 +191,7 @@ namespace Yaramaz.Editor
                         YpDokun("sepet", "hepsiTutuldu", Sonuc.Basari),
                         YpDokun(null, "dustu", Sonuc.Kaza, kaza: "dustu", hemen: true),
                     },
-                    ipucuAdimlari = new[] { new IpucuAdim("sepet", null, new Metin("yn12b.ipucu", "Hasır sepeti parmağınla sağa-sola kaydırarak düşen eşyaları havada tut!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("sepet", null, new Metin("yn12b.ipucu2", "Hasır sepeti parmağınla sürükle, çocuğun attığı oyuncakları içine düşür!")) },
                 },
             };
             b.kazalar = new[] { new Kaza { kimlik = "dustu", yazi = new Metin("yn12b.kaza", "Eyvah, yere düştü! Çat!"), yaklasma = 0.5f } };

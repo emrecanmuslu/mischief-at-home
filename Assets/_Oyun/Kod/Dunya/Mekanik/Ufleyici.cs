@@ -13,7 +13,7 @@ namespace Yaramaz
     public class Ufleyici : MonoBehaviour, ITestCozum
     {
         [Tooltip("Havanın çıktığı uç (ağız); +z yönü üfleme yönü")] public Transform uc;
-        public float menzil = 2.2f, koniAcisi = 16f, kilitAcisi = 40f;
+        public float menzil = 2.2f, koniAcisi = 16f;
         public string sesKlasoru = "Sesler/SacKurutma";
 
         SurukleEsya esya;
@@ -52,17 +52,17 @@ namespace Yaramaz
 
         void Calis(float dt)
         {
-            // yön: taşındığı yön (yatay hız); menzilde koniye yakın bir hava hedefi varsa ona yumuşakça kilitlenir
+            // yön (2026-12-15 kullanıcı kararı: kendiliğinden nişan): menzildeki en yakın hava hedefine ağız kendiliğinden döner;
+            // oyuncu yalnız makineyi yaklaştırır. Menzilde hedef yoksa taşındığı yöne bakar. Tuzak hedefe nişan alınmaz.
             var p = transform.position; var hiz = (p - oncekiKonum) / Mathf.Max(0.0001f, dt); hiz.y = 0f; oncekiKonum = p;
             float istenen = yaw;
             if (hiz.magnitude > 0.25f) istenen = Mathf.Atan2(hiz.x, hiz.z) * Mathf.Rad2Deg;
-            var on = Quaternion.Euler(0, istenen, 0) * Vector3.forward;
-            AkisHedefi kilit = null; float enIyi = kilitAcisi;
+            AkisHedefi kilit = null; float enYakin = menzil;
             foreach (var h in AkisHedefi.Hepsi)
             {
-                if (!h.etkin || h.bitti || !h.hava) continue;
-                var d = h.Merkez - Agiz; d.y = 0f; if (d.magnitude > menzil) continue;
-                float a = Vector3.Angle(on, d); if (a < enIyi) { enIyi = a; kilit = h; }
+                if (!h.etkin || h.bitti || !h.hava || h.tuzak) continue;
+                var d = h.Merkez - Agiz; d.y = 0f; float m = d.magnitude;
+                if (m < enYakin) { enYakin = m; kilit = h; }
             }
             if (kilit != null) { var d = kilit.Merkez - Agiz; istenen = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
             yaw = Mathf.LerpAngle(yaw, istenen, 1f - Mathf.Exp(-(kilit != null ? 7f : 10f) * dt));

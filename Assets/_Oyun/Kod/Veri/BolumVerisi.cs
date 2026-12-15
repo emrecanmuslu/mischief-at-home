@@ -32,6 +32,8 @@ namespace Yaramaz
         public GameObject oda;
         [Tooltip("Ev kamerasının asılı olduğu tavan köşesi ve ekrandaki adı")]
         public Vector3 kameraYeri = new(-2.3f, 2.5f, -2.3f);
+        [Tooltip("Bölüm başında kameranın çocukla birlikte kadraja aldığı ek nokta (sıfır: yok; ilk durumun hedefi varsa o). Ör. Seviye 12: sepetin gezdiği alan")]
+        public Vector3 kameraOdak;
         public Metin kameraAdi;
         [Tooltip("Odanın iç duvar yüzeyleri (x en az/en çok, z en az/en çok), metre: eşyalar dışarı çıkamaz")]
         public Vector4 odaSiniri = new(-2.5f, 2.5f, -2.5f, 2.5f);

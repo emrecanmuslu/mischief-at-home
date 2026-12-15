@@ -22,7 +22,8 @@ MonoBehaviour:
     anahtar: yn12b.bitis
     turkce: "Be\u015Fte be\u015F! Hi\xE7bir \u015Fey k\u0131r\u0131lmad\u0131!"
   oda: {fileID: 2467121641447973114, guid: 7442b34355fa9be408a38f2fcb742d1e, type: 3}
-  kameraYeri: {x: -1.8, y: 2.45, z: -1.8}
+  kameraYeri: {x: 0.15, y: 2.55, z: -3}
+  kameraOdak: {x: -0.3, y: 0.3, z: 0.8}
   kameraAdi:
     anahtar: kam.cocukOdasi
     turkce: "\xC7OCUK ODASI \xB7 KAM 2"
@@ -38,15 +39,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
     kimlik: 
-    konum: {x: -0.3, y: 0.002, z: 0.2}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 5438973329936745075, guid: fa214a42bdb8f1d4b8d18d59a765c56f, type: 3}
-    kimlik: 
-    konum: {x: -0.6, y: 0, z: 1.7}
+    konum: {x: -0.3, y: 0.002, z: 0.8}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -62,7 +55,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 7399477712633625358, guid: f9594094828375941ab5b294781114d4, type: 3}
     kimlik: top
-    konum: {x: 1.15, y: 0.48, z: 0.55}
+    konum: {x: 1.3, y: 0.43, z: 1}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -70,7 +63,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5124220392580156133, guid: a8e2323350faa794ab560c8b3ccd8113, type: 3}
     kimlik: vazo
-    konum: {x: 1.45, y: 0.42, z: 0.6}
+    konum: {x: 1.05, y: 0.37, z: 1.15}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -78,7 +71,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
     kimlik: kup1
-    konum: {x: 1.7, y: 0.46, z: 0.75}
+    konum: {x: 1.4, y: 0.41, z: 0.6}
     aci: 20
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -86,7 +79,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8399084829880254481, guid: c070a5ce38f687d449b958d08ce7075c, type: 3}
     kimlik: lamba
-    konum: {x: 1.2, y: 0.42, z: 1}
+    konum: {x: 1.35, y: 0.37, z: 1.35}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -94,7 +87,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1100351593150454210, guid: 11af9da68eb333e4f93c670beac98f81, type: 3}
     kimlik: ayi
-    konum: {x: 1.55, y: 0.42, z: 1.1}
+    konum: {x: 1, y: 0.37, z: 1.5}
     aci: 200
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -102,14 +95,15 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 6375318581137652994, guid: 2258719bb1f932749a0e1087f54dc43f, type: 3}
     kimlik: 
-    konum: {x: 0, y: 0, z: -0.65}
+    konum: {x: -0.3, y: 0, z: 0.8}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  cocukYeri: {x: 0.75, y: 0, z: 0.75}
-  cocukAci: 200
+  cocukYeri: {x: 1.05, y: 0.37, z: 0.75}
+  sabitBaslangic: 1
+  cocukAci: 270
   cocukElinde: {fileID: 0}
   gece: 0
   tema:
@@ -186,9 +180,9 @@ MonoBehaviour:
     - esya: sepet
       yer: 
       yazi:
-        anahtar: yn12b.ipucu
-        turkce: "Has\u0131r sepeti parma\u011F\u0131nla sa\u011Fa-sola kayd\u0131rarak
-          d\xFC\u015Fen e\u015Fyalar\u0131 havada tut!"
+        anahtar: yn12b.ipucu2
+        turkce: "Has\u0131r sepeti parma\u011F\u0131nla s\xFCr\xFCkle, \xE7ocu\u011Fun
+          att\u0131\u011F\u0131 oyuncaklar\u0131 i\xE7ine d\xFC\u015F\xFCr!"
     ipucuYazisi:
       anahtar: 
       turkce: 

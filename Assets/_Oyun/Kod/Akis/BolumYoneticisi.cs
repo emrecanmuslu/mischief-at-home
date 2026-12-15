@@ -177,7 +177,9 @@ namespace Yaramaz
             {
                 var ilk = v.DurumBul(v.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
                 var bas = basYer + Vector3.up * 0.6f;
-                if (h != null) evKamerasi.Odakla(bas, h.transform.position); else evKamerasi.Odakla(bas);
+                if (h != null) evKamerasi.Odakla(bas, h.transform.position);
+                else if (v.kameraOdak != Vector3.zero) evKamerasi.Odakla(bas, v.kameraOdak);
+                else evKamerasi.Odakla(bas);
                 cocuk.ilgiHedef = h != null ? h.transform : null; // bölüm başında gözü yaramazlığının hedefinde
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
             }

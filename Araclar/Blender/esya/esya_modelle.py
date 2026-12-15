@@ -255,6 +255,33 @@ def anahtar():
     kalip('Agiz', agiz, 0.0012, 0.0053, 0)
     kutu('Oluk', (0.0012, 0.044, 0.0008), (-0.0008, -0.013, 0.0055), 0.2, 1)
 
+def birlestir(ad):
+    obs = [o for o in bpy.context.scene.objects if o.name == ad or o.name.startswith(ad + '.')]
+    if len(obs) < 2: return
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); obs[0].name = ad
+
+def sepet():
+    # hasır oyuncak sepeti (2026-12-15, 12. bölüm): yuvarlak, hafif genişleyen, içi boş (taban + duvar kalınlığı), dikey örgü
+    # çubukları, yatay örgü şeritleri, kalın ağız kenarı, iki yanda kulp. Taban 0, ağız 0,32 m, ağız çapı ~0,58 m.
+    H = 0.32
+    def r(z): return 0.245 + 0.04 * (z / H) + 0.012 * math.sin(math.pi * z / H)
+    dis = [(0, 0), (0.225, 0), (0.24, 0.008)] + [(r(H * i / 8), H * i / 8) for i in range(1, 9)]
+    ic = [(r(H * i / 8) - 0.016, H * i / 8) for i in range(8, 0, -1)] + [(0.21, 0.02), (0, 0.02)]
+    torna('Govde', dis + ic, 48, True, 0)
+    n = 28
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        boru('Cubuk', [(math.cos(a) * (r(z) + 0.004), math.sin(a) * (r(z) + 0.004), z) for z in [0.012 + (H - 0.03) * k / 6 for k in range(7)]], 0.0042, 6)
+    for k in range(5):
+        z = 0.045 + k * 0.058
+        o = halka('Serit', r(z) + 0.006, 0.0085, 48, 8); donustur(o, (0, 0, z))
+    o = halka('Kenar', r(H) - 0.007, 0.0145, 48, 10); donustur(o, (0, 0, H))
+    for sx in (-1, 1):
+        o = halka('Kulp', 0.055, 0.011, 24, 8); donustur(o, (sx * (r(H - 0.06) + 0.012), 0, H - 0.055), (90, 0, 90))
+    for ad in ('Cubuk', 'Serit', 'Kulp'): birlestir(ad)
+
 def un_paketi():
     # kâğıt torba: alt dikdörtgen, üstte katlanmış ağız (kama)
     kutu('Govde', (0.2, 0.11, 0.25), (0, 0, 0.125), 0.08, 2)
@@ -293,6 +320,6 @@ if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
                   ('Sampuan', sampuan), ('LastikOrdek', lastik_ordek), ('Corap', corap), ('Terlik', terlik), ('Topuklu', topuklu),
-                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar)):
+                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar), ('Sepet', sepet)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

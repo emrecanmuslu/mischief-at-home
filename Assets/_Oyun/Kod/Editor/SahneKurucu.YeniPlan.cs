@@ -217,16 +217,24 @@ namespace Yaramaz.Editor
         // ------------------------------------------------------------------ Seviye 12: hasır yakalama sepeti; Seviye 15: peçete
         static void HasirSepetKur()
         {
+            // gerçek hasır oyuncak sepeti (2026-12-15 kullanıcı kararı: kutu sepet komodine benziyordu; yakalama gerçek fizikle):
+            // Blender modeli (yuvarlak, örgülü, iki kulplu, ağız çapı ~0,58 m, boy 0,32 m); içi boş çarpıştırıcı (taban + 10 duvar),
+            // kinematik gövde parmağı izler (SepetYakala)
             var k = YpKok("YnHasirSepet");
-            const float w = 0.62f, h = 0.26f, d = 0.42f;
-            Kutu(k, "Dip", new Vector3(w, 0.03f, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, 0.015f, 0), true);
-            Kutu(k, "On", new Vector3(w, h, 0.03f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, -d / 2), true);
-            Kutu(k, "Arka", new Vector3(w, h, 0.03f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, d / 2), true);
-            Kutu(k, "Sol", new Vector3(0.03f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(-w / 2, h / 2, 0), true);
-            Kutu(k, "Sag", new Vector3(0.03f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(w / 2, h / 2, 0), true);
-            for (int i = 0; i < 4; i++) Kutu(k, "Orgu", new Vector3(w + 0.006f, 0.02f, d + 0.006f), 0.4f, KM.Ahsap, YpHasir * 0.8f, new Vector3(0, 0.05f + i * 0.06f, 0));
-            Kutu(k, "Kenar", new Vector3(w + 0.02f, 0.03f, d + 0.02f), 0.5f, KM.Ahsap, YpHasir * 0.7f, new Vector3(0, h, 0));
-            var s = k.gameObject.AddComponent<SepetYakala>(); s.kimlik = "sepet"; s.atilacaklar = new[] { "top", "vazo", "kup1", "lamba", "ayi" };
+            Color h = YpHasir;
+            var m = ModelEkle(k, "Sepet", Vector3.zero, 0f, 1f, ("Govde", h, KM.Ahsap), ("Cubuk", h * 0.86f, KM.Ahsap), ("Serit", h * 0.74f, KM.Ahsap),
+                ("Kenar", h * 0.7f, KM.Ahsap), ("Kulp", h * 0.66f, KM.Ahsap));
+            var tb = Bos("Taban", k, new Vector3(0, -0.02f, 0), 0).gameObject.AddComponent<BoxCollider>(); tb.size = new Vector3(0.5f, 0.08f, 0.5f);
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * 36f;
+                var d = Bos("Duvar" + i, k, Quaternion.Euler(0, a, 0) * new Vector3(0, 0.16f, 0.275f), 0);
+                d.localRotation = Quaternion.Euler(-5f, a, 0);
+                d.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.2f, 0.34f, 0.05f);
+            }
+            var rb = k.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+            var s = k.gameObject.AddComponent<SepetYakala>(); s.kimlik = "sepet"; s.atilacaklar = new[] { "top", "vazo", "kup1", "lamba", "ayi" }; s.model = m;
+            s.xAraligi = new Vector2(-1.0f, 0.4f); s.zAraligi = new Vector2(0.4f, 1.2f);
             Kaydet(k, "Esya/YnHasirSepet");
         }
 
