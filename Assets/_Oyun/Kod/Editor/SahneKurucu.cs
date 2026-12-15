@@ -154,9 +154,9 @@ namespace Yaramaz.Editor
             var zk = zoomR.GetComponent<Kece>(); zk.dikis = false; zk.Kur();
             var zoomYazi = Yazi(zoomR, "Yazi", null, "1.0x", 40, beyaz, true, Vector2.zero, new Vector2(116, 60));
             var zoomD = DugmeYap(zoomR, false);
-            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(660, 130), UstOrta, new Vector2(0, -328), 45);
+            var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(OyunAkisi.GorevTamGenis, 130), UstOrta, new Vector2(0, -328), 45);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(-250, 0), ay.turuncu);
+            var gorevSimge = Simge(hedef, "Simge", "vazo", 64, new Vector2(OyunAkisi.GorevSimgeTamX, 0), ay.turuncu);
             // simgeyle yazı arasında ~26 px boşluk (2026-12-14: yazı simgeye 8 px biniyordu): simge -282..-218, yazı -191..305
             var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(57, 0), new Vector2(496, 110));
             gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 24; // uzun dillerde kesilmesin (2026-12-14) gorevYazi.lineSpacing = -18;

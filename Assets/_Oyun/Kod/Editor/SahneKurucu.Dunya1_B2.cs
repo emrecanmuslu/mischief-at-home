@@ -351,7 +351,9 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.5f, 0.012f, 0.42f), aci = 90 },
             };
             b.yerlesimler = y.ToArray();
-            b.cocukYeri = new Vector3(0.45f, 0, -0.95f); b.cocukAci = 60f; // kapıdan girmiş, gözü lavabodaki sabunda
+            // dar banyo + yakın kamera (2026-12-15 telefon testi: çocuk sabunun dibinde başlıyordu): kadrajın alt ortası, sabuna 1,6 m;
+            // otomatik yer seçimi bu odada daha iyisini bulamıyor, yer sabit
+            b.cocukYeri = new Vector3(0f, 0, -1.05f); b.cocukAci = 57f; b.sabitBaslangic = true; // kapıdan girmiş, gözü lavabodaki sabunda
             b.ilkDurum = "sabun";
 
             var radyo = B2D("radyo", "calisti", Sonuc.SonrakiDurum, sonraki: "dans");

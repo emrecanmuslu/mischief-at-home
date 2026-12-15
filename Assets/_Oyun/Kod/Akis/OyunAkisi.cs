@@ -1263,17 +1263,24 @@ namespace Yaramaz
             sifirlaOnay = -1f; SifirlaYazisi();
             OynaYazisi();
             yildizSayisi.text = yildiz.ToString();
+            // ana menü penceresi açık seviyenin odasını canlı gösterir: sıfırlanınca 1. seviyeye döner (telefon testi 2026-12-15:
+            // pencerede eski seviye kalıyordu)
+            if (pencereAcik) PencereCanli(true);
+            GunlukMenuYenile();
             Bildir(Dil.T("ayarlar.sifirlandi", "İlerleme sıfırlandı."));
         }
 
         // ---- görev kartı (telefon testi 2026-12-13, kullanıcı kararı: balon kalır, üst yazı kısalır)
         // Kart bölüm başında açık görünür, sonra yalnız simgeye küçülür (çocuğun hedefini balon zaten gösteriyor); dokununca açılır.
-        float gorevGenis = -1f, gorevSimgeX; Sequence gorevTw;
+        float gorevGenis = GorevTamGenis, gorevSimgeX = GorevSimgeTamX; Sequence gorevTw;
+        public const float GorevTamGenis = 660f, GorevSimgeTamX = -250f;
         void GorevAc(float sure, bool hemen = false)
         {
             if (gorevKarti == null || gorevYazisi == null) return;
             var k = (RectTransform)gorevKarti.transform;
-            if (gorevGenis < 0f) { gorevGenis = k.sizeDelta.x; gorevSimgeX = gorevSimge != null ? gorevSimge.rectTransform.anchoredPosition.x : 0f; }
+            // tam ölçüler sabit (SahneKurucu ile aynı): sahneden okumak, sahne küçülmüş hâliyle kaydedilince kartı kalıcı bozuyordu
+            // (telefon testi 2026-12-15: kart simge boyunda kaldı, yazı taşıp simgenin altında görünüyordu)
+            gorevGenis = GorevTamGenis; gorevSimgeX = GorevSimgeTamX;
             gorevTw.Stop();
             if (hemen) GorevDuzen(1f);
             if (gorevSimge == null || !gorevSimge.enabled) { GorevDuzen(1f); return; } // simgesiz görev küçülmez (boş kart kalmasın)

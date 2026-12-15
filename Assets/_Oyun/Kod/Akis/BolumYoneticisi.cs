@@ -308,19 +308,26 @@ namespace Yaramaz
                 float l = 0f; var c = basYol.corners; for (int i = 1; i < c.Length; i++) l += Vector3.Distance(c[i - 1], c[i]);
                 return l;
             }
-            const float EnCok = 5f;
-            float enIyi = NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
-            if (enIyi >= d.agirCekimMesafe + 1.2f) return p0; // zaten yeterince uzak: tasarımcının yeri kalır
+            const float EnCok = 5f, EnAzKus = 1.4f, KadrajAcisi = 22f;
             var s = v.odaSiniri; var kam = v.kameraYeri; var kamYer = new Vector3(kam.x, 0f, kam.z);
-            var hedefYon = tn - kamYer; hedefYon.y = 0f;
+            var hp = h.transform.position; hp.y = 0f; // kamera hedefin kendisine bakar (Odakla), yaklaşma noktasına değil
+            var hedefYon = hp - kamYer; hedefYon.y = 0f;
+            // açılışta kamera çocukla hedefin ortasına döner: ikisi arasındaki açı dikey telefonun yatay görüşüne (~33°) payla sığmalı
+            // (telefon testi 2026-12-15, Seviye 10: verideki yer kadraj denetimine girmeden kabul ediliyordu, ikisi de ekran dışındaydı)
+            bool Kadrajda(Vector3 q) { var y = q - kamYer; y.y = 0f; return Vector3.Angle(y, hedefYon) <= KadrajAcisi; }
+            float enIyi = Kadrajda(p0) && NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
+            if (enIyi >= d.agirCekimMesafe + 1.2f) return p0; // zaten yeterince uzak ve kadrajda: tasarımcının yeri kalır
             Vector3 sec = p0; bool bulundu = false;
-            for (float x = s.x + 0.45f; x <= s.y - 0.45f; x += 0.3f)
-                for (float z = s.z + 0.45f; z <= s.w - 0.45f; z += 0.3f)
+            // 15 cm ızgara (30 cm'de dar banyolarda uygun noktalar düğümlerin arasına düşüyordu); seviye başına bir kez
+            for (float x = s.x + 0.3f; x <= s.y - 0.3f; x += 0.15f)
+                for (float z = s.z + 0.3f; z <= s.w - 0.3f; z += 0.15f)
                 {
                     var q = new Vector3(x, 0f, z);
-                    if ((q - kamYer).magnitude < 1.4f) continue;                                   // kameranın dibinde görünmez
-                    if (Vector3.Angle(q - kamYer, hedefYon) > 26f) continue;                     // açılışta hedefle aynı kadrajda kalsın
-                    if (!NavMesh.SamplePosition(q, out var qh, 0.1f, filtre) || Mathf.Abs(qh.position.y) > 0.06f) continue; // yalnız döşeme
+                    if ((q - kamYer).magnitude < 1.2f) continue;                                   // kameranın dibinde görünmez
+                    var kus = q - hp;
+                    if (kus.magnitude < EnAzKus) continue; // hedefin dibinde başlamasın (telefon testi 2026-12-15, Seviye 5: dolambaçlı yol "uzun" sayılıyordu)
+                    if (!Kadrajda(q)) continue;                                                   // açılışta hedefle aynı kadrajda kalsın
+                    if (!NavMesh.SamplePosition(q, out var qh, 0.12f, filtre) || Mathf.Abs(qh.position.y) > 0.06f) continue; // yalnız döşeme
                     if (Physics.Linecast(kam, qh.position + Vector3.up * 0.7f, out var eng, ~0, QueryTriggerInteraction.Ignore)
                         && !eng.transform.IsChildOf(cocuk.transform)) continue;                    // mobilya ardında
                     float l = Mathf.Min(Uzunluk(qh.position), EnCok);
