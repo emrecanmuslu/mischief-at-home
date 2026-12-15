@@ -1564,6 +1564,8 @@ namespace Yaramaz
         [System.NonSerialized] public bool oncekiIpucu;
         public bool IpucuKullanildi => ipucuKullanildi || oncekiIpucu;
         public bool Aktif => aktif;
+        /// Şu anki durumun kimliği (yoksa null); mekanikler doğru anda açılmak için bakar (YuzSilme).
+        public string DurumKimlik => durum != null ? durum.kimlik : null;
 
         void Parlat(Etkilesimli e) { if (vurgulu.Contains(e)) return; e.Vurgu(true); vurgulu.Add(e); }
 

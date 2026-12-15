@@ -229,6 +229,14 @@ namespace Yaramaz.Editor
             if (t - rBas > 75) { Bitir("SÜRE AŞIMI durum=" + rDurum); return; }
             if (oa.duraklatEkrani != null && oa.duraklatEkrani.gameObject.activeSelf)
                 typeof(OyunAkisi).GetMethod("DevamEt", F).Invoke(oa, null);
+            // keçe mekanik penceresi (kadran, silme, vana…): oyuncunun işini yapılmış say (2026-12-16: Seviye 15 yüz silme bekliyordu)
+            if (KecePopUp.Acik)
+            {
+                var kp = typeof(KecePopUp).GetField("etkin", F | BindingFlags.Static).GetValue(null);
+                typeof(KecePopUp).GetMethod("Basardi", F).Invoke(kp, null);
+                rRapor.AppendLine($"   {rNo:00} [pencere] başarıldı");
+                return;
+            }
             bool aktif = (bool)typeof(BolumYoneticisi).GetField("aktif", F).GetValue(y);
             if (!aktif) return;
             rAcildi = true;

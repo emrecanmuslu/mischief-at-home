@@ -11,6 +11,8 @@ namespace Yaramaz
     public class YuzSilme : MonoBehaviour
     {
         public string esya = "pecete";
+        /// Pencere yalnız bu durumlardan birine girilince açılır: çocuk peçeteyi alınca (önce açılırsa "yuz silindi" boşa düşüyordu).
+        public string durumOnEki = "sil";
         bool bekliyor, bitti;
 
         void OnEnable() => Olaylar.Oldu += Duy;
@@ -27,6 +29,8 @@ namespace Yaramaz
         {
             if (bitti) return;
             if (BolumYoneticisi.Etkin == null || !BolumYoneticisi.Etkin.Aktif) { bekliyor = false; return; }
+            var d = BolumYoneticisi.Etkin.DurumKimlik;
+            if (d == null || !d.StartsWith(durumOnEki)) { Tween.Delay(this, 0.3f, s => s.Ac()); return; } // çocuk peçeteyi henüz almadı
             if (KecePopUp.Acik) { Tween.Delay(this, 0.5f, s => s.Ac()); return; }
             KecePopUp.Ac(PopUpModu.Sil, Sonuc);
         }

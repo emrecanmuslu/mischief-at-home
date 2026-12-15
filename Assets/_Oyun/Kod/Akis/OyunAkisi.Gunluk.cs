@@ -311,7 +311,7 @@ namespace Yaramaz
             ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, -440f);
             takvimBilgi.text = yarinVar ? Dil.F("takvim.yarinOdul", "Yarın +{0} ipucu seni bekliyor!", TakvimOdul[sira])
                 : !bugun && telafi == 0
-                ? Dil.T("takvim.yarin", "Yarın yeni hediyen seni bekliyor!")
+                ? Dil.T("takvim.yarin2", "Yarın yeni hediyen seni bekliyor!")
                 : Dil.T("takvim.bilgi", "Bir gün kaçırsan da takvim sıfırlanmaz.");
         }
 

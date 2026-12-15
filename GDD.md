@@ -19,7 +19,7 @@
 | Çekirdek | **Yaramazlığı engelle.** |
 | Oyuncu | Görünmez el. Ebeveyn ya ekranda yoktur ya da arka planda meşguldür (telefonda, yemek yapıyor, uyuyor). |
 | Zaman | **Karışık:** çoğu bölüm sıralıdır, çocuk ancak oyuncu bir şey yapınca ilerler. Bazı "acil" bölümler zamanlıdır. |
-| Yanlış hamle | Komik kaza ve **can sistemi** (bölüm 7). |
+| Yanlış hamle | Komik kaza, seviye baştan (can yok, bölüm 7). |
 | Hedef kitle | Geniş kitle, **13+**. Tema çocuk ama oyun "çocuklar için" pazarlanmaz. |
 | Görsel | Stilize, sevimli aile; sade low-poly oda ve eşyalar; pastel ortam; etkileşimli eşyalar daha canlı renkte; izometrik kamera. Duvar tabloları ve pencere ardındaki manzaralar pastel boya çizim (2026-12-13); pencerelerde kayıt, korniş ve perde. |
 | Varlıklar | Ücretsiz paketler (CC0/CC-BY, ticari kullanıma açık: Quaternius, Kenney, Poly Pizza…) ve Blender. Animasyonlar Mixamo. |
@@ -33,7 +33,7 @@
 3. **Oyuncu hamle yapar.** Dokunur, sürükler, iki eşyayı birleştirir ya da envanterden kullanır.
 4. **Çocuk tepki verir:**
    - **Doğru hamle:** çocuğun planı bozulur. Çocuk şaşırır, vazgeçer ya da başka bir şeye yönelir. Çok adımlı bölümde bir sonraki adıma geçilir.
-   - **Yanlış hamle:** komik kaza olur (çocuk değil, durum komiktir; kimse zarar görmez), 1 can gider ve bölüm baştan başlar.
+   - **Yanlış hamle:** komik kaza olur (çocuk değil, durum komiktir; kimse zarar görmez) ve bölüm baştan başlar (can yok).
 5. **Bölüm biter.** Kısa başarı anı (çocuk masum masum gülümser, ebeveyn hiçbir şeyden habersiz), ardından 1–3 yıldız.
 
 ### Bölüm türleri
@@ -231,15 +231,19 @@ Tek ev, tek aile. Kullanıcı seçip değiştirecek; çözümler deneme sırası
 
 Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir. Bunlar yıldız ve koleksiyon katkısı sağlar, zorunlu değildir.
 
-## 7. Can sistemi
+## 7. Can sistemi — YOK (kullanıcı kararı 2026-12-16)
 
-**Son ürün:**
-- En çok 5 can. Yanlış hamle (komik kaza) 1 can götürür.
-- Eksik can başına 30 dakikada +1 can. Can dolunca sayaç durur.
-- Can bitince oyuncu bekler, ödüllü reklam izleyip +1 can alır ya da can paketi satın alır.
-- Hile önlemi: yerel saat tek güven kaynağı olmaz. Sunucu zamanı ve doğrulama çıkışa doğru tasarlanır.
+Oyunda can yok: kaza yalnız seviyeyi baştan başlatır, beklemek ya da ödemek gerekmez. Ekonominin tek kaldıracı **ipucu** (bölüm 8). Kodda `OyunAkisi.canSistemi` bayrağı ve kalp rozetleri duruyor (kapalı); açılmayacak.
 
-**Deneme sürümünde can sistemi kodda hazırdır ama kapalıdır** (ayarla açılır). Önce bölümlerin eğlencesi sınanır.
+**İpucu dağılımı denetimi (2026-12-16, 40 seviyelik benzetim, 4000 oyuncu):** gelirler: başlangıç 3, ilk ipucusuz bitiriş +1 (elde 9'dan azsa), bonus seviye +1, sandık +2 (6, 21, sonra her 15 yıldız), takvim haftada 14 (1·1·2·1·2·2·5).
+
+| Oyuncu seviyelerin kaçında takılıyor | Her gün oynuyor (günde ~5 seviye): 40. seviyede elde | Takvimsiz: elde | Takvimsiz: ipucusuz kaldığı an |
+|---|---|---|---|
+| %30 | 27 | 14 | 0 |
+| %50 | 19 | 10 | 0,2 |
+| %70 | 11 | 4 | 4 |
+
+Sonuç: ücretsiz oyuncu neredeyse hiç ipucusuz kalmaz; birikmenin çoğu takvimden. Değerler şimdilik değişmedi (2026-12-14 kararları). Daraltma gerekirse ilk aday takvimi haftada ~10'a indirmek (ör. 1·1·1·1·2·1·3).
 
 ## 8. Yıldız, ipucu, ödül
 
@@ -300,7 +304,7 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
   - **Ekran (B · Küçük kart + resmî pencere):** "Haftalık Sıralama" panosu: kiremit madalyonda "SIRAN 12", "Herkes arasında · N puan", "Yeni hafta: 2g 14s", oyuncunun iki üstü ve iki altı (5 satır, kendi satırı turuncu, satırlar sırayla sağdan kayar, tık sesleri), "N puan daha: bir sıra yukarı" (birinciyse "Bu haftanın en yaramazı sensin!"), "Tümünü gör" Game Center / Play Games penceresini açar. Girişsiz: "Giriş yap"; yükleniyor / bağlantı yok / bu hafta puan yok durumları.
   - **Bölüm sonu şeridi:** yıldızlardan sonra kahve şerit: kupa + "+240 haftalık puan" sayarak artar (tık sesleri), sonra "· sıran 15 → 12" ve yeşil ok fırlar. Geçemediyse "Bu haftaki en iyin: X · bu sefer Y"; girişsizse "sıralama için giriş yap"; gönderilemediyse "bağlanınca gönderilir".
   - **Mağazada kullanıcı kurar:** App Store Connect → Game Center açılır, **tekrarlayan** sıralama tablosu `haftalik_puan` (tam sayı, büyükten küçüğe, başlangıç pazar 08:00 UTC, süre 1 hafta). Play Console → Play Games Services yapılandırması, sıralama tablosu (tam sayı, büyükten küçüğe), verdiği kimlik `Siralama.AndroidKimlik`'e, uygulama kimliği Window → Google Play Games → Setup'a girilir; girilmezse Android'de rozet gizli kalır.
-- Sonra: can paketi, özel dünyalar. Ödeme ana ilerlemeyi kilitlemez.
+- Sonra: özel dünyalar. Ödeme ana ilerlemeyi kilitlemez.
 
 ## 10. Kayıt ve çevrimdışı
 
