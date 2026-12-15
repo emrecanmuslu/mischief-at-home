@@ -320,20 +320,15 @@ namespace Yaramaz.Editor
         {
             var k = YpKok("YnAgacTop");
             Color govde = new(0.48f, 0.34f, 0.22f), yaprak = new(0.38f, 0.62f, 0.32f);
-            Kutu(k, "Govde", new Vector3(0.22f, 1.9f, 0.22f), 0.3f, KM.Ahsap, govde, new Vector3(0, 0.95f, 0), true);
-            B1Cubuk(k, "Dal", new Vector3(0, 1.5f, 0), new Vector3(-0.55f, 1.7f, -0.1f), 0.05f, govde);
-            var rnd = new System.Random(5);
-            for (int i = 0; i < 9; i++)
-                Kutu(k, "Yaprak", Vector3.one * (0.45f + (float)rnd.NextDouble() * 0.25f), 0.5f, KM.Duz, Color.Lerp(yaprak, Color.white, (float)rnd.NextDouble() * 0.12f),
-                    new Vector3(-0.2f + (float)rnd.NextDouble() * 0.6f - 0.3f, 2.0f + (float)rnd.NextDouble() * 0.45f, (float)rnd.NextDouble() * 0.5f - 0.2f));
+            // Blender modeli (esya_modelle.py: Agac): kökleri yayılan eğri gövde, topun takıldığı dal ve çatal, yaprak kümeleri (2026-12-15)
+            ModelEkle(k, "Agac", Vector3.zero, 0f, 1f, MD("Govde", govde), MD("YaprakA", yaprak), MD("YaprakB", Color.Lerp(yaprak, Color.white, 0.1f)));
             var tc = k.gameObject.AddComponent<BoxCollider>(); tc.center = new Vector3(0, 0.6f, 0); tc.size = new Vector3(0.24f, 1.2f, 0.24f);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "agac";
             // top dalda (1,65 m), altında çamur birikintisi; iki hedef
             var top = Bos("Top", k, new Vector3(-0.5f, 1.68f, -0.12f), 0);
-            Color[] dilim = { YpKirmizi, YpKrem, YpMavi, YpSari };
-            var boyalar = new System.Collections.Generic.List<Renderer>();
-            float[] cap = { 0.15f, 0.22f, 0.22f, 0.15f }; // dilimler kenarlara doğru küçülür: yuvarlak plaj topu
-            for (int i = 0; i < 4; i++) { var p = Kutu(top, "Dilim", new Vector3(0.06f, cap[i], cap[i]), 0.5f, KM.Plastik, dilim[i], new Vector3(-0.0825f + i * 0.055f, 0, 0)); boyalar.Add(p.GetComponent<Renderer>()); }
+            // Blender modeli (esya_modelle.py: PlajTopu): sekiz dilimli plaj topu; çamura düşünce dilimler çamur rengine döner (TopAkis, ModelRengi) (2026-12-15)
+            var topM = ModelEkle(top, "PlajTopu", Vector3.zero, 0f, 1f, MP("Dilim0", YpKirmizi), MP("Dilim1", YpKrem), MP("Dilim2", YpMavi), MP("Dilim3", YpSari), MP("Gobek", Color.white), MP("Agiz", YpKrem));
+            var boyalar = new System.Collections.Generic.List<Renderer>(topM.GetComponentsInChildren<Renderer>());
             top.gameObject.AddComponent<Etkilesimli>().kimlik = "top";
             var camur = Bos("Camur", k, new Vector3(-0.5f, 0.005f, -0.12f), 0);
             for (int i = 0; i < 5; i++) Kutu(camur, "Camur", new Vector3(0.28f - i * 0.03f, 0.02f, 0.22f + i * 0.02f), 0.5f, KM.Duz, new Color(0.42f, 0.31f, 0.22f), new Vector3(-0.1f + i * 0.05f, 0.01f, (i % 2) * 0.05f));
@@ -401,19 +396,16 @@ namespace Yaramaz.Editor
         {
             var k = YpKok("YnUyuyanBaba");
             Color battaniye = new(0.42f, 0.55f, 0.72f), ten = new(0.93f, 0.76f, 0.62f), sac = new(0.30f, 0.22f, 0.16f);
-            Kutu(k, "Battaniye", new Vector3(1.3f, 0.26f, 0.5f), 0.5f, KM.Duz, battaniye, new Vector3(0.08f, 0.13f, 0), true);
-            Kutu(k, "Kivrim", new Vector3(0.5f, 0.18f, 0.45f), 0.5f, KM.Duz, battaniye * 0.9f, new Vector3(0.3f, 0.3f, 0.02f));
-            Kutu(k, "Yastik", new Vector3(0.36f, 0.12f, 0.36f), 0.5f, KM.Duz, YpKrem, new Vector3(-0.68f, 0.08f, 0));
-            Kutu(k, "Bas", new Vector3(0.22f, 0.24f, 0.22f), 0.5f, KM.Duz, ten, new Vector3(-0.62f, 0.24f, 0), true);
-            Kutu(k, "Sac", new Vector3(0.24f, 0.12f, 0.23f), 0.5f, KM.Duz, sac, new Vector3(-0.67f, 0.31f, 0));
-            Kutu(k, "Ayak", new Vector3(0.12f, 0.12f, 0.22f), 0.5f, KM.Duz, new Color(0.85f, 0.30f, 0.30f), new Vector3(0.78f, 0.1f, 0));
+            // Blender modeli (esya_modelle.py: UyuyanBaba): yastık, saçlı baş, kapalı gözler, bıyık, dizleri kabaran battaniye, çoraplı ayaklar (2026-12-15)
+            ModelEkle(k, "UyuyanBaba", Vector3.zero, 0f, 1f, MD("Yastik", YpKrem), MD("Bas", ten), MD("Sac", sac), MD("Burun", ten * 0.95f), MD("Goz", sac), MD("Kulak", ten * 0.96f), MD("Biyik", sac),
+                MD("Battaniye", battaniye), MD("Kivrim", battaniye * 0.9f), MD("Ayak", new Color(0.85f, 0.30f, 0.30f)));
             // gürültü barı: başın üstünde, kameraya bakan keçe çubuk
             var bar = Bos("GurultuBari", k, new Vector3(-0.4f, 0.85f, 0), 0);
             bar.gameObject.AddComponent<KamerayaBak>();
             Kutu(bar, "Cerceve", new Vector3(0.62f, 0.12f, 0.03f), 0.5f, KM.Duz, YpKrem, Vector3.zero);
             Kutu(bar, "Bos", new Vector3(0.56f, 0.07f, 0.03f), 0.5f, KM.Duz, new Color(0.30f, 0.26f, 0.24f), new Vector3(0, 0, -0.008f));
             var dolgu = Kutu(bar, "Dolgu", new Vector3(0.56f, 0.07f, 0.03f), 0.5f, KM.Duz, new Color(0.45f, 0.72f, 0.42f), new Vector3(0, 0, -0.016f));
-            for (int i = 0; i < 3; i++) Kutu(bar, "Z", new Vector3(0.05f, 0.05f, 0.01f), 0.2f, KM.Duz, Color.white, new Vector3(0.36f + i * 0.06f, 0.06f + i * 0.07f, 0));
+            for (int i = 0; i < 3; i++) ModelEkle(bar, "ZHarfi", new Vector3(0.36f + i * 0.06f, 0.06f + i * 0.07f, 0), 0f, 0.8f + i * 0.2f, MD("Z", Color.white)); // keçe "Z" harfleri (Blender: ZHarfi)
             var g = k.gameObject.AddComponent<GurultuBari>(); g.kimlik = "baba"; g.dolgu = dolgu.transform; g.dolguKutu = dolgu;
             Kaydet(k, "Mobilya/YnUyuyanBaba");
         }

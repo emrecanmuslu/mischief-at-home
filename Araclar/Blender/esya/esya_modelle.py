@@ -1113,6 +1113,68 @@ def duvar_saati():
     elips('Gobek', 0.011, (0, -0.048, 0), (1, 0.6, 1), 8, 14, 0)
     birlestir('Cizgi')
 
+def _kure_dilim(ad, R, a0, a1, enlem=12, boy=6):
+    """Z ekseni çevresinde a0..a1 derece arası küre dilimi (portakal dilimi), merkez orijin"""
+    bm = bmesh.new(); alt = bm.verts.new((0, 0, -R)); ust = bm.verts.new((0, 0, R)); sat = []
+    for j in range(boy + 1):
+        a = math.radians(a0 + (a1 - a0) * j / boy)
+        sat.append([bm.verts.new((R * math.sin(math.pi * i / enlem) * math.cos(a), R * math.sin(math.pi * i / enlem) * math.sin(a), -R * math.cos(math.pi * i / enlem))) for i in range(1, enlem)])
+    for a, b in zip(sat, sat[1:]):
+        for i in range(enlem - 2): bm.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
+        bm.faces.new((alt, b[0], a[0])); bm.faces.new((ust, a[-1], b[-1]))
+    m = bm.verts.new((0, 0, 0))
+    for kenar in (sat[0], sat[-1]):
+        pts = [alt] + kenar + [ust]
+        for q, r in zip(pts, pts[1:]): bm.faces.new((q, r, m) if kenar is sat[-1] else (r, q, m))
+    return nesne(ad, bm, True)
+
+def plaj_topu():
+    # plaj topu (çap 22 cm, merkez orijin): sekiz renkli dilim, kutuplarda beyaz göbek, şişirme ağzı
+    for i in range(8): _kure_dilim('Dilim%d' % (i % 4), 0.11, i * 45, i * 45 + 45)
+    for z in (-1, 1): elips('Gobek', 0.026, (0, 0, z * 0.106), (1, 1, 0.35), 8, 16, 0)
+    boru('Agiz', [(0.06, 0.02, 0.09), (0.066, 0.022, 0.098)], 0.006, 8)
+    for ad in ('Dilim0', 'Dilim1', 'Dilim2', 'Dilim3', 'Gobek'): birlestir(ad)
+
+def agac():
+    # bahçe ağacı 2,6 m: kökleri yayılan eğri gövde, topun takıldığı dal ve çatal, yumuşak yaprak kümeleri
+    boru('Govde', [(0, 0, -0.02), (0.01, 0.0, 0.5), (-0.02, 0.01, 1.1), (0.0, 0.0, 1.6), (0.02, 0.0, 2.05)], [0.14, 0.11, 0.095, 0.08, 0.05], 14)
+    for i in range(5):
+        a = i * 72 + 20; boru('Govde', [(0, 0, 0.18), (math.cos(math.radians(a)) * 0.13, math.sin(math.radians(a)) * 0.13, 0.05), (math.cos(math.radians(a)) * 0.24, math.sin(math.radians(a)) * 0.24, 0.0)], [0.07, 0.05, 0.025], 8)
+    boru('Govde', [(0, 0, 1.5), (-0.25, -0.05, 1.6), (-0.55, -0.1, 1.7), (-0.72, -0.12, 1.84)], [0.06, 0.045, 0.035, 0.02], 10)
+    boru('Govde', [(-0.36, -0.07, 1.64), (-0.46, -0.2, 1.72), (-0.52, -0.26, 1.86)], [0.03, 0.022, 0.014], 8)
+    boru('Govde', [(0.0, 0.0, 1.8), (0.25, 0.08, 2.05)], [0.05, 0.03], 8)
+    import random; r = random.Random(5)
+    for i in range(14):
+        x = -0.2 + r.random() * 0.75 - 0.35; y = r.random() * 0.55 - 0.25; z = 2.0 + r.random() * 0.5; rr = 0.24 + r.random() * 0.12
+        elips('YaprakA' if i % 2 == 0 else 'YaprakB', rr, (x, y, z), (1, 1, 0.8), 10, 18, 1)
+    for x, z in ((-0.72, 1.88), (-0.55, 1.95)): elips('YaprakB', 0.13, (x, -0.12, z), (1, 1, 0.8), 8, 14, 1)
+    for ad in ('Govde', 'YaprakA', 'YaprakB'): birlestir(ad)
+
+def uyuyan_baba():
+    # kanepede battaniyenin altında uyuyan baba (baş -X, ayak +X): yastık, yuvarlak baş, saç, kapalı gözler, bıyık, kulak;
+    # dizleri kabaran, kenarı katlı battaniye; ucundan çıkan çoraplı ayaklar
+    kutu('Yastik', (0.36, 0.36, 0.12), (-0.68, 0, 0.08), 0.8, 3)
+    elips('Bas', 0.11, (-0.62, 0, 0.24), (1, 0.95, 1.05), 12, 24, 1)
+    elips('Sac', 0.112, (-0.655, 0, 0.27), (0.85, 1.0, 0.9), 12, 24, 1)
+    elips('Burun', 0.022, (-0.565, -0.0, 0.335), (0.9, 0.9, 1.2), 8, 12, 0)
+    for sy in (-1, 1):
+        boru('Goz', [(-0.585, sy * 0.04 - 0.012, 0.335), (-0.58, sy * 0.04, 0.33), (-0.585, sy * 0.04 + 0.012, 0.335)], 0.0035, 5)
+        elips('Kulak', 0.024, (-0.63, sy * 0.104, 0.24), (0.7, 0.4, 1), 6, 10, 0)
+    elips('Biyik', 0.03, (-0.545, 0, 0.3), (0.6, 1.6, 0.4), 8, 14, 0)
+    bt = kutu('Battaniye', (1.25, 0.5, 0.24), (0.1, 0, 0.12), 0.7, 3)
+    for v in bt.data.vertices:
+        if v.co.z > 0.12: v.co.z += 0.09 * math.exp(-((v.co.x - 0.32) / 0.18) ** 2) + 0.03 * math.exp(-((v.co.x + 0.05) / 0.2) ** 2)
+    bt.data.update()
+    kutu('Kivrim', (0.12, 0.52, 0.07), (-0.46, 0, 0.23), 0.7, 3)
+    for sy in (-1, 1):
+        elips('Ayak', 0.06, (0.76, sy * 0.07, 0.11), (1.2, 0.8, 1.1), 8, 14, 1)
+    for ad in ('Goz', 'Kulak', 'Ayak'): birlestir(ad)
+
+def z_harfi():
+    # horlama "Z" harfi (kabarık keçe), XZ düzleminde, kalınlık Y
+    o = kalip('Z', [(-0.025, 0.025), (0.025, 0.025), (0.025, 0.014), (-0.008, -0.014), (0.025, -0.014), (0.025, -0.025), (-0.025, -0.025), (-0.025, -0.014), (0.008, 0.014), (-0.025, 0.014)], -0.005, 0.005, 1)
+    donustur(o, (0, 0, 0), (90, 0, 0))
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
@@ -1130,6 +1192,7 @@ if __name__ == '__main__':
                   ('VanaGovde', vana_govde), ('AnaVanaGovde', ana_vana_govde), ('VanaKol', vana_kol), ('KlozetVanasi', klozet_vanasi), ('DugmeKapagi', dugme_kapagi),
                   ('KapiKilidi', kapi_kilidi), ('KilitDil', kilit_dil), ('AnahtarAskisi', anahtar_askisi), ('BalikYemi', balik_yemi), ('BuyukSaksi', buyuk_saksi),
                   ('YemlikTepsi', yemlik_tepsi), ('HortumMakara', hortum_makara), ('HortumTabanca', hortum_tabanca), ('Sebil', sebil), ('SebilMusluk', sebil_musluk),
-                  ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati)):
+                  ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati),
+                  ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

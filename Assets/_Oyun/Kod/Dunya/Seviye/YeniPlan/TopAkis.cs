@@ -40,9 +40,18 @@ namespace Yaramaz
         void Boya(bool camur)
         {
             if (boyalar == null) return;
-            if (asil == null) { asil = new Color[boyalar.Length]; for (int i = 0; i < boyalar.Length; i++) asil[i] = boyalar[i].GetComponent<Kutu3B>() is Kutu3B k ? k.renk : Color.white; }
+            if (asil == null)
+            {
+                asil = new Color[boyalar.Length];
+                for (int i = 0; i < boyalar.Length; i++)
+                    asil[i] = boyalar[i].GetComponent<Kutu3B>() is Kutu3B k ? k.renk : boyalar[i].GetComponent<ModelRengi>() is ModelRengi m ? m.renk : Color.white;
+            }
             for (int i = 0; i < boyalar.Length; i++)
-                if (boyalar[i].GetComponent<Kutu3B>() is Kutu3B k) k.RenkCanli(camur ? Color.Lerp(asil[i], camurRengi, 0.75f) : asil[i]);
+            {
+                var c = camur ? Color.Lerp(asil[i], camurRengi, 0.75f) : asil[i];
+                if (boyalar[i].GetComponent<Kutu3B>() is Kutu3B k) k.RenkCanli(c);
+                else Parca.CanliBoya(boyalar[i], c); // hazır model (plaj topu dilimleri)
+            }
         }
     }
 }
