@@ -162,8 +162,9 @@ namespace Yaramaz.Editor
             b.gorev = new Metin("yn12b.gorev", "Bonus! Yataktan oyuncak yağmuru: sepetle hepsini tut!"); b.gorevSimge = yildiz;
             b.bitisYazisi = new Metin("yn12b.bitis", "Beşte beş! Hiçbir şey kırılmadı!");
             // 2026-12-15 kullanıcı kararı: çocuk yatağın üstünde, oyuncaklar yanında; yatağın solundaki boş alanda hasır sepet;
-            // kamera ön duvar tarafından yandan bakar (atış yayları ekranda sağdan sola okunur)
-            b.oda = Prefab("Oda/CocukOdasi"); b.kameraYeri = new Vector3(0.15f, 2.55f, -3.0f); b.kameraOdak = new Vector3(-0.3f, 0.3f, 0.8f);
+            // kamera odanın ön sol köşesinden (odanın İÇİNDE: dışarıda kalınca yarı saydam ön duvarın arkasından bakıp ekran soluk
+            // görünüyordu) çapraz bakar; yatak ve sepet alanı birlikte görünür, atış yayları sağdan sola okunur
+            b.oda = Prefab("Oda/CocukOdasi"); b.kameraYeri = new Vector3(-1.95f, 2.6f, -1.95f); b.kameraOdak = new Vector3(0.15f, 0.35f, 0.9f);
             b.kameraAdi = new Metin("kam.cocukOdasi", "ÇOCUK ODASI · KAM 2"); b.odaSiniri = CocukOdasiSiniri; b.tema = T2;
             const float yu = 0.37f; // yatak üstü (döşek 0,35 m)
             b.yerlesimler = new[]
@@ -175,7 +176,7 @@ namespace Yaramaz.Editor
                 YpY("Oyuncak/KucukTop", new Vector3(1.3f, yu + 0.06f, 1.0f), 0, "top", true),
                 YpY("Esya/Vazo", new Vector3(1.05f, yu, 1.15f), 0, "vazo", true),
                 YpY("Oyuncak/Kup", new Vector3(1.4f, yu + 0.04f, 0.6f), 20, "kup1", true),
-                YpY("Esya/MasaLambasi", new Vector3(1.35f, yu, 1.35f), 0, "lamba", true),
+                YpY("Oyuncak/KurmaliAraba", new Vector3(1.35f, yu, 1.35f), 0, "araba", true), // lamba sepete sığmıyordu (2026-12-15)
                 YpY("Oyuncak/Ayi", new Vector3(1.0f, yu, 1.5f), 200, "ayi", true),
                 YpY("Esya/YnHasirSepet", new Vector3(-0.3f, 0, 0.8f)),
             };

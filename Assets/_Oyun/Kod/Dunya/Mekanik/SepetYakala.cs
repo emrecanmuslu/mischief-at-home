@@ -132,8 +132,11 @@ namespace Yaramaz
                 }
                 if (e.kirikMi) { Kaza(e); return; }
                 Huni(erb);
-                // sepetin içinde, ağız hizasının epey altında 0,2 sn kaldıysa tutuldu (sepet taşınırken de sayılır)
+                // ağızdan giriş (kullanıcı isteği 2026-12-15: sepete giren sekmemeli): aşağı inerken ağız hizasına gelen ve ağzın
+                // (kenar dahil) üstünde olan eşya o anda yakalanır ve sepete oturtulur; kenara çarpıp dışarı sekme olmaz
                 var yl = transform.InverseTransformPoint(e.transform.position);
+                if (erb.linearVelocity.y < 0.2f && yl.y < agizYukseklik + 0.16f && yl.y > -0.05f && new Vector2(yl.x, yl.z).magnitude < agizYaricap + 0.07f)
+                { ucan.RemoveAt(i); Tutuldu(e); if (bitti) return; continue; }
                 bool ic = Icinde(e.transform.position) && yl.y < agizYukseklik * 0.75f;
                 if (ic)
                 {
@@ -198,11 +201,10 @@ namespace Yaramaz
             icerde.Add(e); tutulan++;
             // sepete oturur ve sepetle taşınır (sepet hızla taşınırken duvara çarpıp fırlamasın): kinematik, sepetin çocuğu,
             // ağzın içinde kalacak yere yumuşakça kayar; üst üste gelenler biraz yükselir
-            var rb = e.Govde; rb.useGravity = true; rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;
-            e.transform.SetParent(transform, true);
+            var rb = e.Govde; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            rb.useGravity = true; rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;
             foreach (var c in e.GetComponentsInChildren<Collider>()) if (!c.isTrigger) c.enabled = false; // yeni düşen ona çarpıp geri sekmesin
-            var l = e.transform.localPosition; var yatay = Vector2.ClampMagnitude(new Vector2(l.x, l.z), agizYaricap * 0.55f);
-            Tween.LocalPosition(e.transform, new Vector3(yatay.x, Mathf.Clamp(l.y, 0.03f, 0.05f) + (tutulan - 1) * 0.04f, yatay.y), 0.18f, Ease.OutQuad);
+            Yerlestir(e, tutulan - 1);
             var m = model != null ? model : transform;
             Tween.StopAll(m); m.localScale = Vector3.one;
             Tween.PunchScale(m, new Vector3(0.12f, -0.1f, 0.12f), 0.35f, 6);
@@ -210,6 +212,54 @@ namespace Yaramaz
             Titresim.Cal(Titresim.Tur.Orta);
             Parcacik.Sac(transform.position + Vector3.up * 0.4f, new Color(1f, 0.86f, 0.45f), 6, 0.4f);
             if (tutulan >= atilacaklar.Length) { bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "hepsiTutuldu"); }
+        }
+
+        // sepetteki tercih yönleri (eşitlikte): ilk dördü dört çeyreğe, beşincisi ortaya; istif: yerleşen eşyaların izdüşümü ve üst yüksekliği
+        readonly List<(Vector2 merkez, float yari, float ust)> istif = new();
+        float IcYaricap => agizYaricap * 0.84f; // sepetin tabana yakın iç yarıçapı (duvar kalınlığı ve daralma düşülmüş)
+        static readonly Vector3[] Yuvalar = { new(-0.11f, 0f, -0.09f), new(0.11f, 0f, 0.09f), new(0.11f, 0f, -0.1f), new(-0.1f, 0f, 0.1f), new(0f, 1f, 0f) };
+
+        /// Tutulan eşyayı dik (yalnız yönü korunur) ve tabanı sepetin tabanına oturacak biçimde yuvasına kaydırır; sepetle taşınır.
+        void Yerlestir(SurukleEsya e, int sira)
+        {
+            var t = e.transform;
+            var eskiDon = t.rotation; var dik = Quaternion.Euler(0f, t.eulerAngles.y, 0f);
+            t.rotation = dik; // dik dururken tabanı ölçülür
+            var b = new Bounds(t.position, Vector3.zero); bool ilk = true;
+            foreach (var r in e.GetComponentsInChildren<Renderer>()) { if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
+            float taban = t.position.y - b.min.y; // pivotun tabana uzaklığı
+            var merkezKay = new Vector3(t.position.x - b.center.x, 0f, t.position.z - b.center.z);
+            t.rotation = eskiDon;
+            t.SetParent(transform, true);
+            // yer seçimi: ortası ve çevresindeki noktalar arasından en alçak (altında en az eşya olan) yer; eşit olanlarda sıranın yuvası
+            // önce gelir. Yan yana sığan eşyalar tabana dizilir; sığmayan, altına denk gelenin üstüne oturur (iç içe girmez, havada durmaz)
+            float yari = Mathf.Max(b.extents.x, b.extents.z);
+            float rMax = Mathf.Max(0f, IcYaricap - yari);
+            var tercih = Yuvalar[Mathf.Clamp(sira, 0, Yuvalar.Length - 1)]; var tercihYon = new Vector2(tercih.x, tercih.z).normalized;
+            // puan: öbür eşyalardan uzaklık (yan yana dizilsinler); eşitlikte sıranın yuvası
+            Vector2 yon = Vector2.zero; float kat = 0f, enIyi = float.MaxValue;
+            for (int a = -1; a < 24; a++)
+            {
+                Vector2 aday = a < 0 ? Vector2.zero
+                    : new Vector2(Mathf.Cos(a * Mathf.PI / 6f), Mathf.Sin(a * Mathf.PI / 6f)) * (a < 12 ? rMax : rMax * 0.55f);
+                float enYakin = 1f;
+                foreach (var o in istif)
+                {
+                    float uz = (o.merkez - aday).magnitude - (o.yari + yari) * 0.75f; // < 0: izdüşümler çakışıyor
+                    enYakin = Mathf.Min(enYakin, uz);
+                }
+                float pay = aday.sqrMagnitude > 1e-6f ? -Vector2.Dot(aday.normalized, tercihYon) * 0.01f : 0f;
+                // kullanıcı kararı 2026-12-15: tabanda biraz iç içe geçme sorun değil; istif (havada duran kule) yok, hepsi tabana oturur
+                float puan = -Mathf.Clamp(enYakin, -1f, 0.3f) + pay;
+                if (puan < enIyi) { enIyi = puan; yon = aday; }
+            }
+            istif.Add((yon, yari, kat + b.size.y));
+            var dunya = transform.TransformPoint(new Vector3(yon.x, 0f, yon.y)) + merkezKay;
+            dunya.y = transform.position.y + 0.03f + taban + kat;
+            var hedefYer = transform.InverseTransformPoint(dunya);
+            var hedefDon = Quaternion.Inverse(transform.rotation) * dik;
+            Tween.LocalPosition(t, hedefYer, 0.22f, Ease.OutQuad);
+            Tween.LocalRotation(t, hedefDon, 0.22f, Ease.OutQuad);
         }
 
         void Dustu(SurukleEsya e)
