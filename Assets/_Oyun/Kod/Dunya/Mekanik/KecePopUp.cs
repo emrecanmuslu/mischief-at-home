@@ -170,13 +170,23 @@ namespace Yaramaz
         {
             var tabla = Mekanik.Duz("Tabla", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); tabla.anchoredPosition = new Vector2(-90, -40);
             kadranMerkez = tabla.anchoredPosition;
-            // dönüş yönü: çarkın çevresinde sola dönen oklar
-            for (int i = 0; i < 3; i++)
+            // dönüş yönü: çarkın üstünde tepeden sola doğru noktalı yay, ucunda ok başı (saat yönünün tersi)
+            const float R = 290f;
+            for (int i = 0; i < 6; i++)
             {
-                float a = 200f + i * 22f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
-                var o = Mekanik.Kece("Ok", tabla, new Vector2(34, 34), Mekanik.KeceSari, 17, false, false); o.anchoredPosition = yon * 285f;
+                float a = 20f - i * 16f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                var o = Mekanik.Kece("Ok", tabla, Vector2.one * (22f + i * 3f), Mekanik.KeceSari, 14f, false, false); o.anchoredPosition = yon * R;
             }
-            Mekanik.Yazi("OkUc", tabla, new Vector2(80, 80), new Vector2(Mathf.Sin(266f * Mathf.Deg2Rad), Mathf.Cos(266f * Mathf.Deg2Rad)) * 285f, 64, Mekanik.KeceSari, "↺");
+            {
+                float a = 20f - 6 * 16f - 2f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                var ucu = Mekanik.Duz("OkUcu", tabla, new Vector2(4, 4), new Color(0, 0, 0, 0)); ucu.anchoredPosition = yon * R;
+                var teg = new Vector2(-Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)); // saat yönünün tersi
+                ucu.localEulerAngles = new Vector3(0, 0, Mathf.Atan2(teg.y, teg.x) * Mathf.Rad2Deg);
+                foreach (float k in new[] { 145f, -145f })
+                {
+                    var c = Mekanik.Duz("Kanat", ucu, new Vector2(64, 22), Mekanik.KeceSari); c.pivot = new Vector2(0f, 0.5f); c.anchoredPosition = Vector2.zero; c.localEulerAngles = new Vector3(0, 0, k);
+                }
+            }
             ibre = Mekanik.Duz("Cark", tabla, new Vector2(10, 10), new Color(0, 0, 0, 0));
             Mekanik.Kece("Halka", ibre, new Vector2(470, 470), Mekanik.KeceKirmizi, 235);
             Mekanik.Kece("Ic", ibre, new Vector2(370, 370), Mekanik.KeceKrem, 185, false, false);
