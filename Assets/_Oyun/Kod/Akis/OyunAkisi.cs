@@ -856,7 +856,60 @@ namespace Yaramaz
                 if (bitisSerit != null)
                     sira.Insert(t0 + 0.6f, Tween.PunchLocalRotation(bitisSerit, new Vector3(0, 0, 8f), 0.7f, 6));
             }
+            BitisYerlestir(kazanilan);
             sira.ChainCallback(() => { Dokunma.Kilitli = false; Tween.Delay(this, 0.35f, a => a.SandikBitisAc(), useUnscaledTime: true); });
+        }
+
+        /// Bitiş panosunun dikey düzeni (kullanıcı 2026-12-15: simetri): yalnız görünen satırlar yukarıdan aşağı eşit aralıkla dizilir,
+        /// gizli satır (ödül, haftalık şerit) boşluk bırakmaz; pano içeriğe göre boylanır, alt düğmeler DEVAM'a ve kenara yapışmaz.
+        void BitisYerlestir(int kazanilan)
+        {
+            if (yildizlar == null || yildizlar.Length < 3) return;
+            const float SeritAlt = 95f, Ara = 26f, AltBosluk = 48f;
+            float y = -SeritAlt; // panonun tepesine göre
+            var ortaY = yildizlar[1];
+            float yildizBoy = ortaY.sizeDelta.y;
+            float yUst = y - 30f; // yıldızlar şeridin altında biraz nefes
+            ortaY.anchoredPosition = new Vector2(ortaY.anchoredPosition.x, yUst - yildizBoy * 0.5f);
+            for (int i = 0; i < yildizlar.Length; i++)
+                if (i != 1) yildizlar[i].anchoredPosition = new Vector2(yildizlar[i].anchoredPosition.x, ortaY.anchoredPosition.y - 40f);
+            y = yUst - yildizBoy - 10f;
+            var sirali = new System.Collections.Generic.List<(RectTransform r, float ara)>();
+            void Ekle(Component c, float ara) { if (c != null && c.gameObject.activeSelf) sirali.Add(((RectTransform)c.transform, ara)); }
+            Ekle(bitisYazisi, 0f); Ekle(faturaYazisi, 0f); Ekle(odul, Ara * 0.5f); Ekle(sandikSerit, Ara); Ekle(siralamaSerit, 16f); Ekle(devamDugmesi, Ara + 10f);
+            foreach (var (r, ara) in sirali)
+            {
+                y -= ara;
+                r.anchoredPosition = new Vector2(0f, y - r.sizeDelta.y * 0.5f);
+                y -= r.sizeDelta.y;
+            }
+            y -= Ara;
+            float altBoy = 0f;
+            foreach (var d in new Component[] { tekrarDugmesi, evDugmesi })
+            {
+                if (d == null) continue; var r = (RectTransform)d.transform; altBoy = Mathf.Max(altBoy, r.sizeDelta.y);
+            }
+            foreach (var d in new Component[] { tekrarDugmesi, evDugmesi })
+            {
+                if (d == null) continue; var r = (RectTransform)d.transform; r.anchoredPosition = new Vector2(r.anchoredPosition.x, y - altBoy * 0.5f);
+            }
+            y -= altBoy + AltBosluk;
+            float h = -y, ust = h * 0.5f;
+            bitisPaneli.sizeDelta = new Vector2(bitisPaneli.sizeDelta.x, h);
+            // tepeye göre hesaplananları ortaya göre çevir
+            foreach (RectTransform c in bitisPaneli)
+            {
+                if (c.name == "Golge" || c.name == "Govde" || c.name == "Dikis" || c == bitisBedelRozet) continue;
+                if (c == bitisSerit) { c.anchoredPosition = new Vector2(0f, ust); continue; }
+                bool dizildi = c == ortaY || System.Array.IndexOf(yildizlar, c) >= 0 || c == (RectTransform)tekrarDugmesi.transform || c == (RectTransform)evDugmesi.transform;
+                foreach (var (r, _) in sirali) if (r == c) dizildi = true;
+                if (dizildi) c.anchoredPosition += new Vector2(0f, ust);
+            }
+            if (bitisBedelRozet != null && bitisBedelRozet.gameObject.activeSelf)
+            {
+                var yz = yildizlar[Mathf.Clamp(kazanilan, 0, yildizlar.Length - 1)];
+                bitisBedelRozet.anchoredPosition = yz.anchoredPosition + new Vector2(yz.sizeDelta.x * 0.3f, -yz.sizeDelta.y * 0.28f);
+            }
         }
 
         // ---- bitiş panosu düzeni (2026-12-15): bedel satırı uzun (iki-üç satır), okunur puntoda; pano o kadar uzar, satırın
