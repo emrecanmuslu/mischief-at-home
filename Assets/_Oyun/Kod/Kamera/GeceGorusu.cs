@@ -7,7 +7,7 @@ namespace Yaramaz
 {
     /// <summary>
     /// Gece görüşü (2026-12-14): gece seviyelerinde ev kamerası kızılötesi kipe geçer. Tek global hacim (ilk kullanımda kurulur):
-    /// renk tamamen solar (hafif serin gri), pozlama ve karşıtlık artar, kenar kararır (IR düşüşü), ince kumlanma, lambalar beyaz parlar.
+    /// renk tamamen solar (hafif serin gri), bebek kamerası gibi aydınlık ve yumuşak, kenarda dairesel karartı, kumlanma yok, lambalar beyaz parlar.
     /// Karanlık seviyelerde (karanlık oda, elektrik kesik) IR menzili kısa: kenar daha koyu, pozlama düşük, kumlanma fazla — yalnız
     /// ışık kaynaklarının çevresi okunur, bulmaca bozulmaz. Arayüz (balonlar, kartlar) üst katmanda, etkilenmez.
     /// Update yok: açılış/kapanış 0,4 sn'lik tek ara geçiş.
@@ -15,7 +15,7 @@ namespace Yaramaz
     public static class GeceGorusu
     {
         static Volume hacim;
-        static ColorAdjustments renk; static Vignette kenar; static FilmGrain kum; static Bloom parlama;
+        static ColorAdjustments renk; static LiftGammaGain gama; static Vignette kenar; static FilmGrain kum; static Bloom parlama;
         static Tween tw;
         static Camera balonKam; static Transform balon;
         /// Balon katmanı (adsız, boş katman): gece görüşünde düşünce balonu renkli kalsın diye ayrı, efektsiz üst kamerada çizilir.
@@ -59,8 +59,10 @@ namespace Yaramaz
             var p = ScriptableObject.CreateInstance<VolumeProfile>(); p.name = "GeceGorusu";
             renk = p.Add<ColorAdjustments>();
             renk.saturation.Override(-100f);
-            renk.colorFilter.Override(new Color(0.93f, 0.97f, 1f)); // gerçek IR kamera: gri-beyaz, çok hafif serin (yeşil değil)
-            kenar = p.Add<Vignette>(); kenar.color.Override(Color.black); kenar.rounded.Override(false);
+            renk.colorFilter.Override(new Color(0.94f, 0.98f, 1.04f)); // gerçek IR kamera: gri-beyaz, çok hafif serin (yeşil değil)
+            // gölgeleri kaldıran gama (bebek kamerası gibi: koyular açılır, siyah ezilmez; yalnız pozlama koyuları yeterince açmıyordu)
+            gama = p.Add<LiftGammaGain>(); gama.gamma.Override(new Vector4(1f, 1f, 1f, 0.32f));
+            kenar = p.Add<Vignette>(); kenar.color.Override(Color.black); kenar.rounded.Override(false); // ekranı saran yuvarlak karartı (dikey ekranda "rounded" neredeyse görünmüyordu)
             kum = p.Add<FilmGrain>(); kum.type.Override(FilmGrainLookup.Medium2); kum.response.Override(0.75f);
             parlama = p.Add<Bloom>(); parlama.threshold.Override(0.85f); parlama.scatter.Override(0.62f); parlama.tint.Override(Color.white);
             hacim.profile = p;
@@ -71,13 +73,13 @@ namespace Yaramaz
         public static void Ac(bool karanlik)
         {
             Kur();
-            renk.postExposure.Override(karanlik ? 0f : 0.75f);
-            renk.contrast.Override(karanlik ? 26f : 18f);
-            kenar.intensity.Override(karanlik ? 0.62f : 0.36f);
-            kenar.smoothness.Override(karanlik ? 0.75f : 0.6f);
-            bool hafif = Ayarlar.EfektAzalt || Performans.Dusuk;
-            kum.active = !hafif;
-            kum.intensity.Override(karanlik ? 0.5f : 0.3f);
+            // 2026-12-15 kullanıcı: "bebek kamerası (parlak IR) gibi, dairesel karartı; karıncalanma olmasın": aydınlık, yumuşak
+            // gri-beyaz, kenarda yuvarlak yumuşak karartı, kumlanma yok. Karanlık seviyede bir kademe düşük (ışıksız yer sönük kalsın).
+            renk.postExposure.Override(karanlik ? 1.2f : 1.5f);
+            renk.contrast.Override(karanlik ? 4f : 0f);
+            kenar.intensity.Override(karanlik ? 0.45f : 0.42f);
+            kenar.smoothness.Override(0.45f);
+            kum.active = false;
             parlama.active = !Performans.Dusuk;
             parlama.intensity.Override(karanlik ? 1.1f : 0.8f);
             bool zatenAcik = Acik;

@@ -923,7 +923,7 @@ yedek olarak kuruluyor. 35–38 `SahneKurucu.Bolum5.cs`'de (eski Sv34/Sv35/Sv37 
   dokunulmaz), `OdaLambasi` (ışık düğmesi tavan lambasını söndürür), başarı kutlaması (`IBasariKutlamasi` / `FinalKutlama`: bitiş panosu
   kutlama bitince açılır), son seviyede "Büyük final!" başlığı (bonus görünümü, ipucu ödülü yalnız bonus seviyede).
 - **Gece görüşü** (2026-12-14, `Kamera/GeceGorusu`): gece seviyelerinde (33–40) ev kamerası IR kipine geçer: renk solar (hafif serin gri),
-  pozlama/karşıtlık artar, kenar kararır, ince kumlanma, lambalar parlar; 0,4 sn geçiş + tık. Karanlık seviyelerde (35, 39) menzil kısa.
+  bebek kamerası gibi aydınlık ve yumuşak (pozlama + gölge gaması, 2026-12-15), kenarda yuvarlak karartı, kumlanma yok, lambalar parlar; 0,4 sn geçiş + tık. Karanlık seviyelerde (35, 39) menzil kısa.
   Düşünce balonu efektsiz üst kamerada çizilir (renkli kalır). Sol altta ay simgeli "Gece görüşü" rozeti. Bölümden çıkınca kapanır.
 - Yeni prefablar: `Esya/SutBardagi`, `Esya/KaranlikOda`, `Esya/OdaLambasi`, `Esya/FinalKutlama`. Etiket: süt `icecek`. Yakından bak: süt bardağı.
 

@@ -31,7 +31,7 @@ namespace Yaramaz.Editor
 
         static void YeniPlanPrefablari()
         {
-            SekerSepetiKur(); KeceMakasKur(); RobotSupurgeKur(); YiginKur("YnUnYigini", new Color(0.97f, 0.96f, 0.93f));
+            SekerSepetiKur(); SadeSekerSepetiKur(); OrtuKur(); KeceMakasKur(); RobotSupurgeKur(); YiginKur("YnUnYigini", new Color(0.97f, 0.96f, 0.93f));
             YiginKur("YnKirinti", new Color(0.70f, 0.48f, 0.28f)); SacKurutmaKur(); BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur();
             SariCizmeKur(); CamasirMakinesiKur(); HortumKur(); AgacTopKur(); SebilKur(); DolanKapKur("YnBardak", "bardak", YpKirmizi, new Color(0.98f, 0.62f, 0.22f));
             DolanKapKur("YnKupa", "kupa", new Color(0.55f, 0.72f, 0.86f), new Color(0.97f, 0.95f, 0.90f)); KoliBandiKur(); TermosKur(); UyuyanBabaKur(); KapiHedefiKur();
@@ -70,6 +70,36 @@ namespace Yaramaz.Editor
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.4f, 0); c.size = new Vector3(0.34f, 0.85f, 0.26f);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "sepet";
             Kaydet(k, "Esya/YnSekerSepeti");
+        }
+
+        /// Seviye 3 (örtü, 2026-12-15): balonsuz hasır şeker sepeti (28 x 14 x 20 cm, yay kulplu); örtülebilsin diye tek kutu çarpıştırıcı.
+        static void SadeSekerSepetiKur()
+        {
+            var k = YpKok("YnSekerSepetiSade");
+            const float w = 0.28f, h = 0.14f, d = 0.2f;
+            Kutu(k, "Dip", new Vector3(w, 0.02f, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, 0.01f, 0), true);
+            Kutu(k, "On", new Vector3(w, h, 0.02f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, -d / 2), true);
+            Kutu(k, "Arka", new Vector3(w, h, 0.02f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, d / 2), true);
+            Kutu(k, "Sol", new Vector3(0.02f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(-w / 2, h / 2, 0), true);
+            Kutu(k, "Sag", new Vector3(0.02f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(w / 2, h / 2, 0), true);
+            for (int i = 0; i < 3; i++) Kutu(k, "Orgu", new Vector3(w + 0.004f, 0.012f, d + 0.004f), 0.4f, KM.Ahsap, YpHasir * 0.82f, new Vector3(0, 0.035f + i * 0.04f, 0));
+            Color[] seker = { YpKirmizi, YpSari, YpYesil, new(0.85f, 0.50f, 0.80f), YpMavi };
+            for (int i = 0; i < 9; i++)
+                Kutu(k, "Seker", new Vector3(0.06f, 0.035f, 0.04f), 0.5f, KM.Plastik, seker[i % seker.Length], new Vector3(-0.09f + (i % 3) * 0.09f, h - 0.005f + (i / 3) * 0.012f, -0.05f + (i / 3) * 0.05f));
+            Halka(k, "Kulp", w / 2, 0.008f, 180f, YpHasir * 0.9f, new Vector3(0, h, 0), Vector3.zero, true);
+            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, (h + w / 2) / 2, 0); c.size = new Vector3(w, h + w / 2, d);
+            k.gameObject.AddComponent<Etkilesimli>().kimlik = "sepet";
+            Kaydet(k, "Esya/YnSekerSepetiSade");
+        }
+
+        /// Kareli masa örtüsü (62 cm, kumaş: Ortu). Yerleştiği yerin üstünden bırakılıp oturtulur (sandalyeye dökülür).
+        static void OrtuKur()
+        {
+            var k = YpKok("YnOrtu");
+            k.gameObject.AddComponent<MeshFilter>(); k.gameObject.AddComponent<MeshRenderer>();
+            var b = k.gameObject.AddComponent<BoxCollider>(); b.isTrigger = true; b.size = new Vector3(0.4f, 0.1f, 0.4f);
+            var o = k.gameObject.AddComponent<Ortu>(); o.kimlik = "ortu"; o.hedef = "sepet";
+            Kaydet(k, "Esya/YnOrtu");
         }
 
         static void KeceMakasKur()

@@ -29,21 +29,22 @@ namespace Yaramaz.Editor
             b.hizHedef = 0f; b.caliBoyu = 1f; b.tur = BolumTuru.Sirali;
         }
 
-        // ================================================================== Seviye 3: Uçan Şeker Sepeti (Mutfak A · T4)
+        // ================================================================== Seviye 3: Şeker Sepeti ve Örtü (Mutfak A · T4; 2026-12-15 örtü)
         static void Yn03Sepet(BolumVerisi b)
         {
             Temizle(b);
             var kurabiye = Sprite_("Simgeler/kurabiye"); var kalp = Sprite_("Simgeler/kalp"); Color renk = new(0.88f, 0.42f, 0.55f);
-            b.gorev = new Metin("yn03.gorev", "Balonlu şeker sepeti masada: çocuk ona koşuyor!"); b.gorevSimge = kurabiye;
-            b.bitisYazisi = new Metin("yn03.bitis", "Kırt kırt! Balonlar sepeti tavana uçurdu!");
+            b.gorev = new Metin("yn03.gorev2", "Şeker sepeti masada: çocuk ona koşuyor!"); b.gorevSimge = kurabiye;
+            b.bitisYazisi = new Metin("yn03.bitis.ortu", "Hop, sepet kayboldu! Şekerler örtünün altında güvende.");
             b.oda = Prefab("Oda/Mutfak"); b.kameraYeri = MtfKamera; b.kameraAdi = new Metin("kam.mutfak", "MUTFAK · KAM 3"); b.odaSiniri = MtfSinir; b.tema = T4;
             var y = MtfOrtakYerlesim("MtfTezgahCekmeceli");
             y.AddRange(new[]
             {
                 // duvar rafı tencerelerle dolu: sepeti koyacak yer yok
                 YpY("Esya/MtfTencere", new Vector3(-0.35f, 1.57f, 2.115f)), YpY("Esya/MtfUnPaketi", new Vector3(0.12f, 1.55f, 2.115f)),
-                YpY("Esya/YnSekerSepeti", new Vector3(-0.7f, 0.725f, -0.4f), 20),
-                YpY("Esya/YnMakas", new Vector3(1.85f, 0.93f, 0.35f), 120),
+                // örtü (2026-12-15, kullanıcı: makas/balon başka seviyeye): balonsuz sepet masada, kareli örtü sandalyenin üstünde
+                YpY("Esya/YnSekerSepetiSade", new Vector3(-0.7f, 0.725f, -0.4f), 20),
+                YpY("Esya/YnOrtu", new Vector3(-1.3f, 0.62f, -0.4f), 90),
                 new Yerlesim { prefab = Prefab("Esya/MtfElma"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
                 YpY("Oyuncak/Kup", new Vector3(0.3f, 0.09f, -0.6f), 20, "kup1"),
             });
@@ -54,26 +55,27 @@ namespace Yaramaz.Editor
             {
                 new Durum
                 {
-                    kimlik = "sepet", niyetSimge = kurabiye, niyetRenk = renk, hedef = "sepet", yaklasma = 0.55f, kosar = true,
+                    kimlik = "sepet", niyetSimge = kurabiye, niyetRenk = renk, hedef = "sepet", yaklasma = 0.55f, // yürür: örtüyü taşımaya vakit (2026-12-15)
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sekerSacti",
                     gecisler = new[]
                     {
-                        YpDokun("kurdele", "kesildi", Sonuc.SonrakiDurum, "zipla"),
+                        new Gecis { olay = OlayTuru.Konuldu, esya = "ortu", yer = "sepet", sonuc = Sonuc.SonrakiDurum, sonraki = "sasirdi" },
                         YpVer("elma", Sonuc.Basari, gizli: true).BitisIle("yn03.bitis.elma", "Şekeri unuttu, elmayı kıtır kıtır kemiriyor!"),
                     },
                     istek = new[] { "tatli", "meyve" },
-                    ipucuAdimlari = new[] { new IpucuAdim("makas", null, new Metin("yn03.ipucu", "Tezgâhtaki makasa dokun ve sepeti tutan kurdeleyi kes!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("ortu", "sepet", new Metin("yn03.ipucu.ortu", "Sandalyedeki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!")) },
                 },
                 new Durum
                 {
-                    planYazisi = new Metin("yn03.plan.zipla", "Sepet uçuyor! Aşağıdan zıplıyor!"),
-                    kimlik = "zipla", niyetSimge = kalp, niyetRenk = renk, hedef = "sepet", yaklasma = 0.6f, kosar = true,
-                    varinca = Varis.Basari, varisHareketi = "Alkis", gecisler = new Gecis[0],
+                    // sepet örtülünce: durur, şaşırır, oyuncak küpüne döner
+                    planYazisi = new Metin("yn03.plan.sasirdi", "Sepet nereye kayboldu? Neyse, küple oynar!"),
+                    kimlik = "sasirdi", niyetSimge = kalp, niyetRenk = renk, hedef = "kup1", yaklasma = 0.45f,
+                    varinca = Varis.Basari, gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]
             {
-                new Kaza { kimlik = "sekerSacti", yazi = new Metin("yn03.kaza.seker", "Sepeti kaptı, balonlar patladı, şekerler mutfağa yağdı!"), nereye = "sepet", yaklasma = 0.5f },
+                new Kaza { kimlik = "sekerSacti", yazi = new Metin("yn03.kaza.seker2", "Sepeti kaptı, devirdi: şekerler mutfağa yağdı!"), nereye = "sepet", yaklasma = 0.5f },
             };
         }
 
