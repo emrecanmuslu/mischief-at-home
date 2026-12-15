@@ -6,8 +6,9 @@ namespace Yaramaz
 {
 
     /// <summary>
-    /// Robot süpürge (Dünya 1 yeni plan, mekanik 2; Seviye 6 ve 15). Dokununca sürüş açılır: ekranın alt yarısına basılan yerde
-    /// dinamik keçe joystick belirir (tek başparmak), süpürge kameraya göre yön alır, oda sınırında ve mobilyada durur.
+    /// Robot süpürge (Dünya 1 yeni plan, mekanik 2; Seviye 6 ve 15). Dokununca sürüş açılır: sağ altta SABİT keçe joystick
+    /// (2026-12-15, kullanıcı: sağ elle oynayan çok; ekranın geri kalanı kamerayı çevirir), üstünde "Bırak" düğmesi; kamera
+    /// robotu kadrajda tutar. Süpürge kameraya göre yön alır, oda sınırında ve mobilyada durur.
     /// Üstünden geçtiği kırıntılar temizlenir; hepsi bitince "Dokunuldu kimlik temizledi". Kedinin ~45 cm yakınından geçerse
     /// kedi üstüne zıplar ("kaptanKedi", gizli çözüm); çocuğa hızla çarparsa "carpti" (kaza). Ekranın üst yarısı serbest kalır
     /// (oyuncu bu arada peçete verebilir). Update yalnız sürüşte iş yapar.
@@ -21,7 +22,8 @@ namespace Yaramaz
         public Transform firca; public Renderer isik;
         public bool suruluyor;
         Vector2 girdi, tabanEkran; Vector3 hizV; bool bitti, kediBindi, carpti;
-        RectTransform taban, topuz, ipucu; Tween ipucuTw; Transform binen;
+        RectTransform taban, topuz, ipucu, birakD; Tween ipucuTw; Transform binen; bool basili;
+        const float JoyYaricap = 175f;
         Vector4 sinir = new(-2.5f, 2.5f, -2.5f, 2.5f);
 
         public void Dokun()
@@ -37,18 +39,25 @@ namespace Yaramaz
             if (isik != null) isik.material.color = new Color(0.4f, 0.95f, 0.5f);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "calisti");
             JoystickKur(); IpucuGoster(true);
+            var ek = Object.FindFirstObjectByType<EvKamerasi>(); if (ek != null) ek.surulen = transform;
         }
 
         // ------------------------------------------------------------------ joystick
         void JoystickKur()
         {
             if (taban != null) return;
-            taban = Mekanik.Kece("JoystickTaban", Mekanik.Katman, new Vector2(270, 270), new Color(0.96f, 0.91f, 0.80f, 0.55f), 135);
+            var yer = JoystickYeri();
+            taban = Mekanik.Kece("JoystickTaban", Mekanik.Katman, new Vector2(270, 270), new Color(0.96f, 0.91f, 0.80f, 0.75f), 135);
+            taban.anchoredPosition = yer;
             topuz = Mekanik.Kece("JoystickTopuz", taban, new Vector2(130, 130), new Color(0.86f, 0.44f, 0.31f, 0.95f), 65);
-            taban.gameObject.SetActive(false);
-            ipucu = Mekanik.Kece("JoystickIpucu", Mekanik.Katman, new Vector2(230, 230), new Color(0.96f, 0.91f, 0.80f, 0.45f), 115, true, false);
-            ipucu.anchorMin = ipucu.anchorMax = new Vector2(0.5f, 0f); ipucu.anchoredPosition = new Vector2(0, 330);
-            Mekanik.Yazi("Yazi", ipucu, new Vector2(420, 90), new Vector2(0, -170), 34, Color.white, Dil.T("supurge.ipucu", "Buraya bas ve sür!"));
+            birakD = Mekanik.Kece("JoystickBirak", Mekanik.Katman, new Vector2(230, 86), Mekanik.KeceKahve, 43);
+            birakD.anchoredPosition = yer + new Vector2(0, 225f);
+            Mekanik.Yazi("Yazi", birakD, new Vector2(200, 70), Vector2.zero, 36, Color.white, Dil.T("supurge.birak", "Bırak"));
+            ipucu = Mekanik.Kece("JoystickIpucu", taban, new Vector2(300, 300), new Color(0.96f, 0.91f, 0.80f, 0.35f), 150, true, false);
+            ipucu.SetAsFirstSibling();
+            Mekanik.Yazi("Yazi", ipucu, new Vector2(380, 80), new Vector2(-40, -200), 32, Color.white, Dil.T("supurge.ipucu", "Buraya bas ve sür!"));
+            taban.localScale = birakD.localScale = Vector3.zero;
+            Tween.Scale(taban, Vector3.one, 0.35f, Ease.OutBack); Tween.Scale(birakD, Vector3.one, 0.35f, Ease.OutBack, startDelay: 0.1f);
         }
 
         void IpucuGoster(bool acik)
@@ -58,24 +67,53 @@ namespace Yaramaz
             if (acik) ipucuTw = Tween.Scale(ipucu, Vector3.one * 1.12f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
+        /// Sağ alt: ipucu düğmesinin hemen üstü, sağ kenarı onunla aynı hizada (2026-12-15: hiçbir arayüzün üstüne binmez).
+        static Vector2 JoystickYeri()
+        {
+            var kat = Mekanik.Katman; float o = kat.localScale.x;
+            var oa = Object.FindFirstObjectByType<OyunAkisi>();
+            if (oa != null && oa.ipucuDugmesi != null)
+            {
+                var c = new Vector3[4]; ((RectTransform)oa.ipucuDugmesi.transform).GetWorldCorners(c); // ekran üstü tuval: köşeler ekran pikseli
+                return Mekanik.Yerel(new Vector2(c[2].x - 135f * o, c[1].y + (30f + 135f) * o));
+            }
+            var kr = kat.rect;
+            return new Vector2(kr.width * 0.5f - 171f, -kr.height * 0.5f + 410f);
+        }
+
+        /// Yalnız joystick ve "Bırak" düğmesine basış yakalanır; ekranın geri kalanı kameraya (ve eşyalara) gider.
         public bool Bas(Vector2 ekran)
         {
-            if (!suruluyor || ekran.y > Screen.height * 0.55f) return false;
-            tabanEkran = ekran; IpucuGoster(false);
-            taban.gameObject.SetActive(true); taban.anchorMin = taban.anchorMax = new Vector2(0.5f, 0.5f);
-            taban.anchoredPosition = Mekanik.Yerel(ekran); topuz.anchoredPosition = Vector2.zero;
+            if (!suruluyor || taban == null) return false;
+            var y = Mekanik.Yerel(ekran);
+            var bd = y - birakD.anchoredPosition;
+            if (Mathf.Abs(bd.x) < 125f && Mathf.Abs(bd.y) < 55f)
+            {
+                Tween.PunchScale(birakD, Vector3.one * 0.15f, 0.25f, 6);
+                Ses.Cal(Ses.Tur.Bas); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+                Tween.Delay(this, 0.12f, r => r.Durdur());
+                return true;
+            }
+            if ((y - taban.anchoredPosition).magnitude > JoyYaricap) return false;
+            basili = true; IpucuGoster(false);
+            Surukle(ekran);
             Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
             return true;
         }
 
         public void Surukle(Vector2 ekran)
         {
-            var d = Mekanik.Yerel(ekran) - Mekanik.Yerel(tabanEkran);
+            if (!basili || taban == null) return;
+            var d = Mekanik.Yerel(ekran) - taban.anchoredPosition;
             d = Vector2.ClampMagnitude(d, 110f);
             topuz.anchoredPosition = d; girdi = d / 110f;
         }
 
-        public void Birak(Vector2 ekran) { girdi = Vector2.zero; if (taban != null) taban.gameObject.SetActive(false); }
+        public void Birak(Vector2 ekran)
+        {
+            basili = false; girdi = Vector2.zero;
+            if (topuz != null) Tween.UIAnchoredPosition(topuz, Vector2.zero, 0.2f, Ease.OutBack);
+        }
 
         // ------------------------------------------------------------------ sürüş
         void Update()
@@ -121,7 +159,9 @@ namespace Yaramaz
             {
                 bitti = true;
                 Ses.Cal3B(Ses.Tur.Isilti, transform.position, 0.9f);
-                Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "temizledi");
+                // son kırıntı: önce süpürge sevinsin (ışık, ses), başarı panosu biraz sonra (anında gelince kare takılıyordu)
+                Parcacik.Sac(transform.position + Vector3.up * 0.25f, new Color(1f, 0.92f, 0.55f), 10, 0.5f);
+                Tween.Delay(this, 0.9f, r => Olaylar.Yayinla(OlayTuru.Dokunuldu, r.kimlik, "temizledi"));
                 if (!kediBindi) Tween.Delay(this, 0.6f, r => r.Durdur());
             }
         }
@@ -158,9 +198,12 @@ namespace Yaramaz
         {
             suruluyor = false; girdi = Vector2.zero; hizV = Vector3.zero;
             if (Dokunma.Yakalayici == (IGirisYakalayici)this) Dokunma.Yakalayici = null;
+            basili = false;
+            var ek = Object.FindFirstObjectByType<EvKamerasi>(); if (ek != null && ek.surulen == transform) ek.surulen = null;
+            ipucuTw.Stop();
             if (taban != null) Destroy(taban.gameObject);
-            if (ipucu != null) { ipucuTw.Stop(); Destroy(ipucu.gameObject); }
-            taban = topuz = ipucu = null;
+            if (birakD != null) Destroy(birakD.gameObject);
+            taban = topuz = ipucu = birakD = null;
             if (isik != null) isik.material.color = new Color(0.4f, 0.7f, 1f);
         }
 

@@ -45,5 +45,34 @@ namespace Yaramaz.Editor
             Object.DestroyImmediate(kok);
             return Klasor + ad + ".png  boyut=" + b.size.ToString("F2");
         }
+
+        /// Play'de oyun ekranını arayüzüyle birlikte fotoğraflar (editör odakta değilken oyun döngüsü ilerlemediği için): açık
+        /// tweenler bitirilir, ekran üstü tuvaller geçici olarak kamera tuvaline çevrilip kameraya çizdirilir.
+        public static string Ekran(string ad, int w = 1080, int h = 1920)
+        {
+            PrimeTween.Tween.CompleteAll();
+            var cam = Camera.main; if (cam == null) return "kamera yok";
+            var tuvaller = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            var eski = new System.Collections.Generic.List<(Canvas, RenderMode, Camera, float)>();
+            foreach (var c in tuvaller)
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                eski.Add((c, c.renderMode, c.worldCamera, c.planeDistance));
+                c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = cam.nearClipPlane + 0.05f + c.sortingOrder * 0.0001f;
+            }
+            eski.Sort((a, b) => b.Item1.sortingOrder.CompareTo(a.Item1.sortingOrder));
+            for (int i = 0; i < eski.Count; i++) eski[i].Item1.planeDistance = cam.nearClipPlane + 0.02f + i * 0.01f;
+            Canvas.ForceUpdateCanvases();
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2 };
+            var et = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = et;
+            RenderTexture.active = rt;
+            var tx = new Texture2D(w, h, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, w, h), 0, 0); tx.Apply();
+            RenderTexture.active = null;
+            foreach (var e in eski) { e.Item1.renderMode = e.Item2; e.Item1.worldCamera = e.Item3; e.Item1.planeDistance = e.Item4; }
+            System.IO.Directory.CreateDirectory(Klasor);
+            System.IO.File.WriteAllBytes(Klasor + ad + ".png", tx.EncodeToPNG());
+            Object.DestroyImmediate(tx); rt.Release(); Object.DestroyImmediate(rt);
+            return Klasor + ad + ".png ekran=" + Screen.width + "x" + Screen.height;
+        }
     }
 }

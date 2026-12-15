@@ -688,6 +688,7 @@ namespace Yaramaz
             int n = Mathf.CeilToInt(kalanSaniye);
             if (n != sonSayi && n > 0 && n <= 5) { sonSayi = n; cocuk.GeriSayim(n); Ses.Cal(Ses.Tur.GeriSayim, 0.8f, n <= 1 ? 1.2f : 1f); }
             if (kalanSaniye <= 0f) { SureDoldu(); return; }
+            KadrajDisi();
             HayvanIzle();
             if (!duraklat) return;
             bekleSure -= Time.unscaledDeltaTime;
@@ -772,8 +773,19 @@ namespace Yaramaz
             Tween.Delay(this, 0.9f, t => { if (t.aktif) t.KazaYap(k); });
         }
 
+        /// Çocuk ekranda değilse ekranın üstünde kalan süre ve yön oku (kamera kendiliğinden dönmez, 2026-12-15).
+        void KadrajDisi()
+        {
+            var k = Mekanik.Kamera; if (k == null) return;
+            var v = k.WorldToViewportPoint(cocuk.transform.position + Vector3.up * 0.6f);
+            bool gorunur = v.z > 0f && v.x > 0.04f && v.x < 0.96f && v.y > 0.04f && v.y < 0.96f;
+            float yon = v.z > 0f ? v.x - 0.5f : 0.5f - v.x;
+            KadrajDisiSayac.Guncelle(gorunur, kalanSaniye, yon);
+        }
+
         void AgirBitir(bool hemen = false)
         {
+            KadrajDisiSayac.Gizle();
             if (!izle && !agirAktif) return;
             if (agirAktif) { cocuk.Yavasla(1f, hemen ? 0f : 0.25f); cocuk.GeriSayim(0); }
             izle = agirAktif = duraklat = false; izlenen = null; bekleyen = null;

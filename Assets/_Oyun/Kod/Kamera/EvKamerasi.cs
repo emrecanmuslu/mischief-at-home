@@ -64,6 +64,8 @@ namespace Yaramaz
         [Header("Çocuğu kadrajda tutma (kullanıcı 2026-12-13)")]
         [Tooltip("Bölümde izlenen çocuk: yürürken kadrajın kenarına yaklaşırsa kamera yumuşakça onu içeri alır")]
         public Cocuk takip;
+        /// Oyuncunun sürdüğü nesne (robot süpürge): sürüş boyunca kadrajda tutulur.
+        [System.NonSerialized] public Transform surulen;
         [Tooltip("Çocuk görüşün bu oranının dışına çıkınca kamera döner (0,7 = kenardan %30 içeride tutar)")]
         public float takipPayi = 0.62f;
         [Tooltip("Oyuncu kamerayı elle çevirdikten sonra bu kadar saniye takip beklemeye alınır")]
@@ -174,12 +176,15 @@ namespace Yaramaz
         }
 
         /// Çocuk kadrajın kenarına yaklaştıysa (ya da sonuç anıysa) istenen açıyı ona doğru kaydırır.
+        /// Kullanıcı kararı 2026-12-15: kamera çocuğa KENDİLİĞİNDEN dönmez (çocuk kadraj dışındaysa ekranın üstünde sayaç ve yön
+        /// oku çıkar, bkz. KadrajDisi). Yalnız sonuç anında (başarı/kaza) çocuğa, oyuncunun sürdüğü şeyde (robot süpürge) ona döner.
         void Takip(float dt)
         {
-            if (takip == null || !kontrol || tutuluyor) return;
+            Transform hedefT = surulen != null ? surulen : sonucOdak && takip != null ? takip.transform : null;
+            if (hedefT == null || !kontrol || tutuluyor) return;
             if (esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
-            if (!sonucOdak && (!takip.Yuruyor || Time.unscaledTime - sonElle < elleBekleme)) return;
-            var p = takip.transform.position + Vector3.up * 0.7f;
+            if (!sonucOdak && Time.unscaledTime - sonElle < elleBekleme) return;
+            var p = hedefT.position + Vector3.up * (surulen != null ? 0.15f : 0.7f);
             var d = p - transform.position;
             float yatay = new Vector2(d.x, d.z).magnitude;
             float tYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;

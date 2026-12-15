@@ -146,10 +146,11 @@ namespace Yaramaz.Editor
             var canR = Kece(bolumEkrani, "Can", ay.kiremit, new Vector2(190, 100), UstSag, new Vector2(-36 - 95, -80), 50);
             Simge(canR, "Kalp", "kalp", 54, new Vector2(-36, 2), beyaz);
             var canSayi = Yazi(canR, "Sayi", null, "5", 56, beyaz, true, new Vector2(34, 0), new Vector2(80, 80));
-            // yakınlaştırma göstergesi: sağ altta ipucu düğmesinin üstündeki boşlukta (hiçbir arayüzün üstüne binmez); dokununca 1x'e döner
-            var zoomR = Kece(bolumEkrani, "Zoom", new Color(0.38f, 0.25f, 0.15f, 0.55f), new Vector2(130, 60), AltSag, new Vector2(-42 - 93, 305), 30);
+            // yakınlaştırma göstergesi (2026-12-15 simetri): sağ üstte, durdur düğmesinin aynası (130'luk yuvarlak); dokununca 1x'e döner.
+            // Kenar payı her yerde 36: durdur, zoom, ipucu ve kamera köşe çizgilerinin dış kenarı aynı hizada.
+            var zoomR = Kece(bolumEkrani, "Zoom", new Color(0.38f, 0.25f, 0.15f, 0.55f), new Vector2(130, 130), UstSag, new Vector2(-36 - 65, -80), 65);
             var zk = zoomR.GetComponent<Kece>(); zk.dikis = false; zk.Kur();
-            var zoomYazi = Yazi(zoomR, "Yazi", null, "1.0x", 36, beyaz, true, Vector2.zero, new Vector2(116, 50));
+            var zoomYazi = Yazi(zoomR, "Yazi", null, "1.0x", 40, beyaz, true, Vector2.zero, new Vector2(116, 60));
             var zoomD = DugmeYap(zoomR, false);
             var hedef = Kece(bolumEkrani, "Hedef", ay.krem, new Vector2(660, 130), UstOrta, new Vector2(0, -328), 45);
             DikisRengi(hedef, new Color(0.67f, 0.47f, 0.35f, 0.6f));
@@ -157,7 +158,7 @@ namespace Yaramaz.Editor
             // simgeyle yazı arasında ~26 px boşluk (2026-12-14: yazı simgeye 8 px biniyordu): simge -282..-218, yazı -191..305
             var gorevYazi = Yazi(hedef, "Gorev", null, "Vazoyu rafa kaldır!", 46, ay.yaziKahve, true, new Vector2(57, 0), new Vector2(496, 110));
             gorevYazi.textWrappingMode = TextWrappingModes.Normal; gorevYazi.fontSizeMin = 24; // uzun dillerde kesilmesin (2026-12-14) gorevYazi.lineSpacing = -18;
-            var ipucu = YuvarlakDugme(bolumEkrani, "IpucuDugmesi", ay.hardal, "ampul", 186, AltSag, new Vector2(-42 - 93, 150));
+            var ipucu = YuvarlakDugme(bolumEkrani, "IpucuDugmesi", ay.hardal, "ampul", 186, AltSag, new Vector2(-36 - 93, 150));
             var rozet = Kece(ipucu.transform, "Rozet", beyaz, new Vector2(74, 74), Orta, new Vector2(64, 64), 37);
             var rk = rozet.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 5; rk.Kur();
             var ipucuSayi = Yazi(rozet, "Sayi", null, "2", 46, new Color(0.78f, 0.25f, 0.16f), true, new Vector2(0, 2), new Vector2(64, 64));
@@ -385,7 +386,8 @@ namespace Yaramaz.Editor
             tuval.GetComponent<GraphicRaycaster>().enabled = false;
             var ton = Resim(tuval.transform, "SicakTon", null, SicakTonRengi, Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
             var g = Bos2("Guvenli", tuval.transform); Doldur(g); g.gameObject.AddComponent<GuvenliAlan>();
-            const float kb = 150, yan = 24, ust = -146, alt = 250;
+            // 2026-12-15 simetri: dış kenar 36 (düğmelerle aynı hiza); üstte durdur sırasının, altta ipucu düğmesinin ~25 px dışında
+            const float kb = 150, yan = 36, ust = -170, alt = 270;
             foreach (var (capa, sx, sy, y) in new[] { (UstSol, 1, 1, ust), (UstSag, -1, 1, ust), (AltSol, 1, -1, alt), (AltSag, -1, -1, alt) })
             {
                 var k = Resim(g, "Kose", Sprite_("Kose"), Color.white, Vector2.zero, new Vector2(kb, kb));
@@ -394,7 +396,7 @@ namespace Yaramaz.Editor
             }
             var f = g.gameObject.AddComponent<KameraFiltresi>();
             Color beyaz = Color.white;
-            const float rozY = -214, rozB = 66;
+            const float rozY = -233, rozB = 66;
             var kayitR = Kece(g, "KayitRozeti", ay.kahve, new Vector2(300, rozB), UstSol, new Vector2(64 + 150, rozY), rozB / 2f);
             RozetStili(kayitR);
             var nokta = Resim(kayitR, "KayitNoktasi", Sprite_("Kece"), new Color(0.88f, 0.31f, 0.23f), new Vector2(-108, 0), new Vector2(26, 26));
