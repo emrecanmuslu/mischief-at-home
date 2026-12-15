@@ -15,7 +15,9 @@ namespace Yaramaz
             AdimAhsap, AdimFayans, AdimCim,
             // çocuğun kendi sesi (2026-12-17): Kikir (6 kıkırdama), CocukRet ("ıh-ıh", 4), Sasir (şaşırma, 2) — tek çocuk gibi eşlenmiş;
             // Ret artık yalnız eşya/arayüz "olmaz" sesi (kaydıraklı düdük), Tepki mantar tıpa "pop"
-            CocukRet, Sasir }
+            CocukRet, Sasir,
+            // annenin sesi (2026-12-15, anne geliyor): girerken mırıltı, tepkide kızgın ya da memnun mırıltı (Freesound Sadiquecat "Mom" paketi, CC0)
+            AnneMirilti, AnneKizgin, AnneMutlu }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;

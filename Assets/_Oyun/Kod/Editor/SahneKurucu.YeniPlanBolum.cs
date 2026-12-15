@@ -206,7 +206,7 @@ namespace Yaramaz.Editor
             b.gorev = new Metin("yn15.gorev", "Kavanoz çoktan kırıldı ve anne geliyor! Delilleri karart!"); b.gorevSimge = kurabiye;
             b.bitisYazisi = new Metin("yn15.bitis", "Anne kapıda: \"Aferin benim uslu çocuğuma!\"");
             b.oda = Prefab("Oda/Salon"); b.kameraYeri = SalonKamera; b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri; b.tema = T1;
-            b.anneSure = 18f; b.anneYeri = new Vector3(2.45f, 0, -1.2f);
+            b.anneSure = 18f; b.anneYeri = new Vector3(2.4f, 0, -0.36f); // salon kapısı (anne buradan girer)
             b.yerlesimler = new[]
             {
                 YpY("Mobilya/Kanepe", new Vector3(-0.6f, 0, 1.9f)),

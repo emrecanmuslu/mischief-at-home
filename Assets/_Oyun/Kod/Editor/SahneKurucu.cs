@@ -415,6 +415,7 @@ namespace Yaramaz.Editor
             raw.color = new Color(1, 1, 1, 0.8f); raw.raycastTarget = false;
             f.kayitNoktasi = nokta; f.saat = saat; f.kameraAdi = ad; f.parazit = raw;
             f.geceSimge = Sv8Simge("ay"); // gece görüşü rozeti (2026-12-14)
+            f.anneSimge = Sprite_("Simgeler/anne"); // anne geliyor rozetinin portresi (2026-12-15)
             return f;
         }
 

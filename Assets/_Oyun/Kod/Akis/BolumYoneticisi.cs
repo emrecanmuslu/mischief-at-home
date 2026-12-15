@@ -144,11 +144,12 @@ namespace Yaramaz
             GameObject odaG = v.oda != null ? Instantiate(v.oda, bolumKok) : null;
             if (odaG != null && !string.IsNullOrEmpty(v.odaDurumu)) foreach (var bd in odaG.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(v.odaDurumu);
             if (odaG != null && v.caliBoyu < 0.999f) CaliKucult(odaG.transform, v.caliBoyu);
-            var bolmeler = new List<Kutu3B>();
+            var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>();
             foreach (var y in v.yerlesimler)
             {
                 if (y.prefab == null) continue;
                 var g = Instantiate(y.prefab, y.konum, Quaternion.Euler(0, y.aci, 0), bolumKok);
+                yerlesenler.Add(g);
                 // boyutlu yerleşim (Bölme): Kutu3B kökün ağı ve çarpıştırıcısı verilen boyda yeniden kurulur; oda temasının duvar rengini alır
                 if (y.olcek != Vector3.zero && g.TryGetComponent<Kutu3B>(out var kb))
                 {
@@ -163,6 +164,7 @@ namespace Yaramaz
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
             }
             Etkilesimli.KayitOnar(bolumKok);
+            HaliOturt(odaG, yerlesenler); // birleştirmeden önce (oda halısı statik)
             if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); OdaBirlestir(odaG); }
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
@@ -187,6 +189,84 @@ namespace Yaramaz
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
+        }
+
+        static bool HaliAdi(string ad) => ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk");
+
+        /// Halılar ve yerdeki eşyalar iç içe girmesin (kullanıcı 2026-12-15; seviye başına bir kez):
+        /// 1) seviyenin halısı odanın halısıyla üst üste biniyorsa odanınki gizlenir (iki halı birbirine giriyordu);
+        /// 2) tabanının en az yarısı bir halının üstünde olan yer eşyası (küp, sepet, masa, kırıntı...) halının üst yüzüne oturtulur
+        ///    (yerleşimler y=0'a konduğu için 2-3 cm halıya gömülüyordu). Fizikli eşyalar zaten halı çarpıştırıcısında durur;
+        ///    bu yalnız başlangıç konumunu düzeltir.
+        static readonly List<Renderer> haliListe = new();
+        static void HaliOturt(GameObject oda, List<GameObject> yerlesenler)
+        {
+            haliListe.Clear();
+            var odaHalilari = new List<Renderer>();
+            void Topla(Transform kok, bool odadan)
+            {
+                foreach (var r in kok.GetComponentsInChildren<Renderer>())
+                {
+                    if (!HaliAdi(r.name)) continue;
+                    var b = r.bounds; if (b.size.y > 0.06f || b.min.y > 0.03f) continue; // ince, yerde duran
+                    haliListe.Add(r); if (odadan) odaHalilari.Add(r);
+                }
+            }
+            if (oda != null) Topla(oda.transform, true);
+            foreach (var g in yerlesenler) if (g != null) Topla(g.transform, false);
+            if (haliListe.Count == 0) return;
+            Physics.SyncTransforms(); // yeni kurulan halıların çarpıştırıcıları ışına hazır olsun
+
+            // 1) oda halısı + seviye halısı çakışması
+            foreach (var oh in odaHalilari)
+                foreach (var h in haliListe)
+                {
+                    if (odaHalilari.Contains(h)) continue;
+                    if (Ortusme(oh.bounds, h.bounds) > 0.05f) { oh.gameObject.SetActive(false); haliListe.Remove(oh); break; }
+                }
+
+            // 2) eşyaları halının üstüne oturt: oda çocukları + yerleşimler
+            void Oturt(Transform t)
+            {
+                if (t == null || !t.gameObject.activeInHierarchy || HaliAdi(t.name)) return;
+                var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
+                Bounds bb = default; bool ilk = true;
+                foreach (var r in rs) { if (!r.enabled || HaliAdi(r.name)) continue; if (ilk) { bb = r.bounds; ilk = false; } else bb.Encapsulate(r.bounds); }
+                if (ilk || bb.min.y < -0.02f || bb.min.y > 0.02f || bb.size.y > 2.2f) return; // yerde duran eşya
+                // halı kapsaması: tabanın ortası + 4 köşesinden (küçükte kenardan, mobilyada %30 içeriden) aşağı ışın, halı çarpıştırıcısına (oval halıda sınır kutusu yanıltır)
+                float ust = -1f; int isabet = 0;
+                bool kucuk = Mathf.Max(bb.size.x, bb.size.z) < 0.5f; // küp, paket, sepet, kedi: halıya değiyorsa üstüne; mobilya: yarısı halıdaysa
+                float ic = kucuk ? 0.95f : 0.7f, ix = bb.extents.x * ic, iz = bb.extents.z * ic;
+                for (int n = 0; n < 5; n++)
+                {
+                    var o = new Vector3(bb.center.x + (n == 0 ? 0f : (n % 2 == 0 ? ix : -ix)), 0.5f, bb.center.z + (n == 0 ? 0f : (n < 3 ? iz : -iz)));
+                    float bu = -1f;
+                    foreach (var h in haliListe)
+                    {
+                        if (h == null || !h.gameObject.activeInHierarchy || h.transform.IsChildOf(t)) continue;
+                        var hb = h.bounds;
+                        if (o.x < hb.min.x || o.x > hb.max.x || o.z < hb.min.z || o.z > hb.max.z) continue;
+                        if (h.TryGetComponent<Collider>(out var hc))
+                        {
+                            if (!hc.Raycast(new Ray(o, Vector3.down), out var hit, 1f)) continue;
+                            bu = Mathf.Max(bu, hit.point.y);
+                        }
+                        else bu = Mathf.Max(bu, hb.max.y);
+                    }
+                    if (bu > -1f) { isabet++; ust = Mathf.Max(ust, bu); }
+                }
+                if (isabet == 0 || (!kucuk && isabet < 3)) return;
+                if (ust > bb.min.y + 0.003f) t.position += Vector3.up * (ust - bb.min.y);
+            }
+            if (oda != null) foreach (Transform c in oda.transform) if (c.name != "IcZemin" && !c.name.StartsWith("Derz") && !c.name.StartsWith("Kapi") && !c.name.StartsWith("DisKapi")) Oturt(c);
+            foreach (var g in yerlesenler) if (g != null) Oturt(g.transform);
+            haliListe.Clear();
+        }
+
+        static float Ortusme(Bounds a, Bounds b)
+        {
+            float ox = Mathf.Min(a.max.x, b.max.x) - Mathf.Max(a.min.x, b.min.x), oz = Mathf.Min(a.max.z, b.max.z) - Mathf.Max(a.min.z, b.min.z);
+            return ox > 0f && oz > 0f ? ox * oz : 0f;
         }
 
         /// Bahçe çalıları (2026-12-16, Seviye 9): kamera köşesindeki sol ve ön çalılar (CaliSol, CaliOn ve tepe kümeleri) alçalır ve
@@ -400,6 +480,7 @@ namespace Yaramaz
             {
                 if (!k.TryGetComponent<MeshFilter>(out var mf) || !k.TryGetComponent<MeshRenderer>(out var mr)) continue;
                 if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mr.enabled || !Duragan(k.transform, oda.transform)) continue;
+                if (Veri != null && Veri.anneSure > 0f && (k.name == "Kapi" || k.name == "KapiKolu")) continue; // anne bu kapıyı açıp girecek (AnneGelisi)
                 if (dusuk && mr.shadowCastingMode != ShadowCastingMode.Off)
                 {
                     var b = mr.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.3f) mr.shadowCastingMode = ShadowCastingMode.Off;
@@ -473,7 +554,7 @@ namespace Yaramaz
             if (n != anneSon)
             {
                 anneSon = n;
-                if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(n);
+                if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(n, 1f - Mathf.Max(0, n - 1) / Mathf.Max(1f, Veri.anneSure)); // çubuk bu saniye boyunca bir sonrakine akar
                 if (n > 0 && n <= 5) Ses.Cal(Ses.Tur.GeriSayim, 0.6f, 0.85f);
             }
             if (anneKalan <= 0f) AnneGeldi();
@@ -490,9 +571,12 @@ namespace Yaramaz
                 for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kp + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
                 Tween.Delay(this, 1.2f, t =>
                 {
-                    Ses.Cal3B(Ses.Tur.Kapak, kp + Vector3.up, 1f, 0.75f, 18f);
                     if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1);
-                    if (t.aktif && t.durum == d) { t.cocuk.BakDon(kp); t.KazaYap(d.anneKaza); }
+                    if (!t.aktif || t.durum != d) return;
+                    // anne kapıyı açıp girer (2026-12-15), çocuğa döner, başını sallayıp hımmflar; o anda kaza
+                    float gir = AnneGelisi.Baslat(t.bolumKok, kp, t.cocuk.transform.position, kizgin: true);
+                    t.cocuk.Dur(); t.cocuk.BakDon(kp);
+                    Tween.Delay(t, gir, u => { if (u.aktif && u.durum == d) u.KazaYap(d.anneKaza); });
                 });
                 return;
             }
@@ -501,13 +585,17 @@ namespace Yaramaz
             var kapi = Veri.anneYeri;
             // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden)
             for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kapi + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
-            Tween.Delay(this, 1.2f, t => Ses.Cal3B(Ses.Tur.Kapak, kapi + Vector3.up, 1f, 0.75f, 18f));
             cocuk.Dur(); cocuk.BalonGizle();
             cocuk.BakDon(kapi);
             if (evKamerasi != null) evKamerasi.SonucOdak(true);
             if (d != null && d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) BasariYazisi = d.bitis;
-            Tween.Delay(this, 1.4f, t => t.cocuk.Saskin());
-            Tween.Delay(this, 2.2f, t => { t.cocuk.Sevin(); if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1); t.Kutlayip(); });
+            // anne kapıyı açıp girer (2026-12-15), çocuğa döner ve memnun alkışlar; çocuk önce şaşırır, anne tepki verince sevinir
+            Tween.Delay(this, 1.2f, t =>
+            {
+                float gir = AnneGelisi.Baslat(t.bolumKok, kapi, t.cocuk.transform.position, kizgin: false);
+                Tween.Delay(t, 0.4f, u => u.cocuk.Saskin());
+                Tween.Delay(t, gir + 0.3f, u => { u.cocuk.Sevin(); if (u.kameraFiltresi != null) u.kameraFiltresi.AnneSayaci(-1); u.Kutlayip(); });
+            });
         }
 
         // bölüm başında eşyalar parlamaz (kullanıcı 2026-12-13): oyuncu neyin oynadığını kendi keşfeder; ipucu düğmesi yardım eder

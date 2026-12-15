@@ -63,33 +63,103 @@ namespace Yaramaz
 
         public void AdAyarla(string ad) { if (kameraAdi != null) kameraAdi.text = ad; }
 
-        RectTransform anneRozet; TMP_Text anneYazi;
+        RectTransform anneRozet; TMP_Text anneYazi, anneSaniye; Image anneDolgu; Kece anneKece; RectTransform anneSimgeRt;
+        [Tooltip("Anne geliyor rozetinin anne portresi")]
+        public Sprite anneSimge;
+        const float AnneOlcek = 1.35f;
 
-        /// Anne geliyor sayacı (sistem 8, 2026-12-14): kamera rozetinin altında ikinci keçe rozet. saniye &lt; 0: gizle; 0: "Anne geldi!".
-        /// Rozet ilk kullanımda kamera rozetinden kopyalanır; saniyede bir güncellenir (her kare değil).
-        public void AnneSayaci(int saniye)
+        static readonly Color AnneKrem = new(0.96f, 0.92f, 0.84f), AnneKahve = new(0.33f, 0.22f, 0.16f),
+            AnneYesil = new(0.45f, 0.60f, 0.42f), AnneKiremit = new(0.80f, 0.36f, 0.26f);
+
+        /// Anne geliyor sayacı (sistem 8; keçe rozet 2026-12-15): sol altta krem keçe rozet — solda kiremit çerçeveli anne portresi,
+        /// "Anne geliyor" yazısı, sağda kalan saniye, altta anne yaklaştıkça dolan çubuk. Son 5 sn kiremide döner ve tıklar.
+        /// saniye &lt; 0: gizle; 0: "Anne geldi!". oran: geçen sürenin oranı (0..1). Saniyede bir çağrılır; çubuk o saniye boyunca akar.
+        public void AnneSayaci(int saniye, float oran = 1f)
         {
             if (saniye < 0) { if (anneRozet != null) anneRozet.gameObject.SetActive(false); return; }
-            if (anneRozet == null)
-            {
-                if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return;
-                anneRozet = Instantiate(kaynak, kaynak.parent);
-                anneRozet.name = "AnneRozeti";
-                // sol alt köşe (kamera adının aynası): üstteki plan kartı ve bildirimler onu örtmez
-                anneRozet.anchorMin = anneRozet.anchorMax = new Vector2(1f - kaynak.anchorMin.x, 1f - kaynak.anchorMin.y);
-                anneRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
-                anneRozet.anchoredPosition = -kaynak.anchoredPosition;
-                anneYazi = anneRozet.GetComponentInChildren<TMP_Text>();
-                if (anneYazi != null && anneYazi.TryGetComponent<DilYazi>(out var dy)) Destroy(dy); // metni sayaç yazar
-            }
+            if (anneRozet == null && !AnneRozetKur()) return;
             AnneYeri();
+            bool yeni = !anneRozet.gameObject.activeSelf;
             anneRozet.gameObject.SetActive(true);
-            if (anneYazi != null)
+            if (yeni) { Tween.StopAll(anneRozet); anneRozet.localScale = Vector3.one * 0.8f; Tween.Scale(anneRozet, 1f, 0.35f, Ease.OutBack, useUnscaledTime: true); if (anneDolgu != null) anneDolgu.fillAmount = 0f; }
+            bool son = saniye <= 5;
+            anneYazi.text = saniye == 0 ? Dil.T("anne.geldi", "Anne geldi!") : Dil.T("anne.geliyor", "Anne geliyor");
+            anneSaniye.text = saniye == 0 ? "" : saniye.ToString();
+            anneSaniye.color = son ? AnneKiremit : AnneKahve;
+            if (anneDolgu != null)
             {
-                anneYazi.text = saniye == 0 ? Dil.T("anne.geldi", "Anne geldi!") : Dil.F("anne.sayac", "Anne geliyor: {0}", saniye);
-                anneYazi.color = saniye <= 5 ? new Color(1f, 0.52f, 0.42f) : kameraAdi.color; // koyu yarı saydam hap üstünde okunur açık kiremit
+                anneDolgu.color = son ? AnneKiremit : AnneYesil;
+                Tween.StopAll(anneDolgu);
+                float hedef = saniye == 0 ? 1f : Mathf.Clamp01(oran);
+                Tween.Custom(anneDolgu, anneDolgu.fillAmount, hedef, 0.95f, (im, v) => im.fillAmount = v, Ease.Linear); // oyun zamanıyla (Esc'de durur)
             }
-            if (saniye <= 5) { Tween.StopAll(anneRozet); anneRozet.localScale = Vector3.one; Tween.PunchScale(anneRozet, Vector3.one * 0.12f, 0.35f, 5, useUnscaledTime: true); }
+            if (son || saniye == 0)
+            {
+                Tween.StopAll(anneSimgeRt); anneSimgeRt.localScale = Vector3.one; anneSimgeRt.localRotation = Quaternion.identity;
+                Tween.PunchScale(anneSimgeRt, Vector3.one * (saniye == 0 ? 0.25f : 0.14f), 0.35f, 5, useUnscaledTime: true);
+                Tween.PunchLocalRotation(anneSimgeRt, new Vector3(0, 0, 8f), 0.35f, 6, useUnscaledTime: true);
+            }
+        }
+
+        bool AnneRozetKur()
+        {
+            if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return false;
+            anneRozet = new GameObject("AnneRozeti", typeof(RectTransform)).GetComponent<RectTransform>();
+            anneRozet.SetParent(kaynak.parent, false); anneRozet.gameObject.layer = kaynak.gameObject.layer;
+            // alt orta (kullanıcı 2026-12-15): simetrik, kamera köşe çizgilerinin arasında ve alt çizginin üstünde, onlara değmez
+            anneRozet.anchorMin = anneRozet.anchorMax = new Vector2(0.5f, 0.5f); anneRozet.pivot = new Vector2(0.5f, 0f);
+            anneRozet.sizeDelta = new Vector2(330f, 92f) * AnneOlcek;
+            // içerik 330x92 tasarlanıp büyütülür (ölçek tweenleri kökte kalır)
+            var ic = new GameObject("Icerik", typeof(RectTransform)).GetComponent<RectTransform>(); ic.SetParent(anneRozet, false);
+            ic.anchorMin = ic.anchorMax = new Vector2(0.5f, 0.5f); ic.pivot = new Vector2(0.5f, 0.5f); ic.sizeDelta = new Vector2(330f, 92f); ic.localScale = Vector3.one * AnneOlcek;
+            // gövde: krem keçe hap
+            var g = new GameObject("Govde", typeof(RectTransform)).GetComponent<RectTransform>(); g.SetParent(ic, false);
+            g.anchorMin = Vector2.zero; g.anchorMax = Vector2.one; g.offsetMin = new Vector2(46f, 0f); g.offsetMax = Vector2.zero;
+            anneKece = g.gameObject.AddComponent<Kece>(); anneKece.renk = AnneKrem; anneKece.yaricap = 46f; anneKece.golgeKayma = 6f; anneKece.Kur();
+            if (anneKece.Govde != null) anneKece.Govde.raycastTarget = false;
+            var font = kameraAdi.font;
+            anneYazi = Yazi(g, "Yazi", font, 27f, AnneKahve, TextAlignmentOptions.Left, new Vector2(62f, 13f), new Vector2(170f, 38f));
+            anneYazi.enableAutoSizing = true; anneYazi.fontSizeMin = 16f; anneYazi.fontSizeMax = 27f;
+            anneSaniye = Yazi(g, "Saniye", font, 44f, AnneKahve, TextAlignmentOptions.Center, new Vector2(226f, 2f), new Vector2(52f, 80f));
+            anneSaniye.overflowMode = TextOverflowModes.Overflow; // tek-iki rakam: dikeyde sığmayınca üç nokta tüm sayıyı silmesin
+            // çubuk: koyu oluk + dolgu
+            var oluk = new GameObject("Oluk", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            oluk.transform.SetParent(g, false); Konum(oluk.rectTransform, new Vector2(62f, -20f), new Vector2(160f, 14f));
+            var ay = ArayuzAyarlari.Ornek; Sprite yuv = ay != null ? ay.keceSprite : null;
+            oluk.sprite = yuv; oluk.type = Image.Type.Sliced; oluk.pixelsPerUnitMultiplier = 96f / 7f; oluk.color = new Color(0.33f, 0.22f, 0.16f, 0.22f); oluk.raycastTarget = false;
+            anneDolgu = new GameObject("Dolgu", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            anneDolgu.transform.SetParent(oluk.transform, false);
+            var dr = anneDolgu.rectTransform; dr.anchorMin = Vector2.zero; dr.anchorMax = Vector2.one; dr.offsetMin = new Vector2(2f, 2f); dr.offsetMax = new Vector2(-2f, -2f);
+            anneDolgu.sprite = yuv; anneDolgu.type = Image.Type.Filled; anneDolgu.fillMethod = Image.FillMethod.Horizontal; anneDolgu.fillOrigin = 0;
+            anneDolgu.color = AnneYesil; anneDolgu.fillAmount = 0f; anneDolgu.raycastTarget = false;
+            // portre: kiremit keçe daire, içinde anne
+            anneSimgeRt = new GameObject("Portre", typeof(RectTransform)).GetComponent<RectTransform>(); anneSimgeRt.SetParent(ic, false);
+            anneSimgeRt.anchorMin = anneSimgeRt.anchorMax = new Vector2(0f, 0.5f); anneSimgeRt.pivot = new Vector2(0.5f, 0.5f);
+            anneSimgeRt.anchoredPosition = new Vector2(52f, 2f); anneSimgeRt.sizeDelta = new Vector2(104f, 104f);
+            var pk = anneSimgeRt.gameObject.AddComponent<Kece>(); pk.renk = AnneKiremit; pk.yaricap = 52f; pk.golgeKayma = 6f; pk.Kur();
+            if (pk.Govde != null) pk.Govde.raycastTarget = false;
+            if (anneSimge != null)
+            {
+                var im = new GameObject("Anne", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+                im.transform.SetParent(anneSimgeRt, false); im.sprite = anneSimge; im.preserveAspect = true; im.raycastTarget = false;
+                Konum(im.rectTransform, Vector2.zero, new Vector2(88f, 88f), new Vector2(0.5f, 0.5f));
+            }
+            return true;
+        }
+
+        static void Konum(RectTransform r, Vector2 yer, Vector2 boy, Vector2? capa = null)
+        {
+            var c = capa ?? new Vector2(0f, 0.5f);
+            r.anchorMin = r.anchorMax = c; r.pivot = capa.HasValue ? new Vector2(0.5f, 0.5f) : new Vector2(0f, 0.5f);
+            r.anchoredPosition = yer; r.sizeDelta = boy;
+        }
+
+        static TMP_Text Yazi(Transform ust, string ad, TMP_FontAsset font, float boy, Color renk, TextAlignmentOptions hiza, Vector2 yer, Vector2 kutu)
+        {
+            var t = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            t.transform.SetParent(ust, false); t.font = font; t.fontSize = boy; t.color = renk; t.alignment = hiza; t.raycastTarget = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap; t.overflowMode = TextOverflowModes.Ellipsis;
+            Konum(t.rectTransform, yer, kutu); return t;
         }
 
         RectTransform geceRozet; Graphic sicakTon; Color sicakRenk; bool sicakKayitli;
@@ -148,9 +218,17 @@ namespace Yaramaz
         /// Gece rozeti açıkken anne sayacı onun üstüne çıkar (üst üste binmesin).
         void AnneYeri()
         {
-            if (anneRozet == null || !(kameraAdi != null && kameraAdi.transform.parent is RectTransform kaynak)) return;
-            bool gece = geceRozet != null && geceRozet.gameObject.activeSelf;
-            anneRozet.anchoredPosition = -kaynak.anchoredPosition + (gece ? new Vector2(0f, kaynak.sizeDelta.y + 14f) : Vector2.zero);
+            if (anneRozet == null || !(anneRozet.parent is RectTransform ust)) return;
+            // alttaki köşe çizgilerinin en alt noktası (çizgi kalınlığı dahil) + pay; gece rozeti sol altta kaldığı için çakışmaz
+            float alt = float.MaxValue; var k = new Vector3[4];
+            foreach (RectTransform t in ust)
+            {
+                if (t.name != "Kose" || !t.gameObject.activeSelf) continue;
+                t.GetWorldCorners(k);
+                for (int i = 0; i < 4; i++) alt = Mathf.Min(alt, ust.InverseTransformPoint(k[i]).y);
+            }
+            if (alt == float.MaxValue) alt = ust.rect.yMin + 260f;
+            anneRozet.anchoredPosition = new Vector2(0f, alt - ust.rect.center.y + 34f);
         }
 
         /// Kısa sinyal paraziti (kamera değişimi, bölüm geçişi).

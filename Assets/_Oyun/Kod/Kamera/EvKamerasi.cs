@@ -168,10 +168,13 @@ namespace Yaramaz
             // elinde; zoom parametresi eski çağrılar için durur, kullanılmaz
         }
 
+        /// Sonuç anında çocuk yerine kadraja alınacak kişi (anne geliyor: kapıdan giren anne). Null: çocuk.
+        [System.NonSerialized] public Transform sonucIkinci;
+
         /// Sonuç anında çocuğu ortalar (başarı/kaza); bölüm başı/sonunda kapatılır.
         public void SonucOdak(bool ac)
         {
-            sonucOdak = ac;
+            sonucOdak = ac; if (!ac) sonucIkinci = null;
             if (ac) { tutuluyor = false; hizYaw = hizPitch = 0; } // zoom'a dokunmaz (otomatik zoom yok)
         }
 
@@ -185,6 +188,7 @@ namespace Yaramaz
             if (esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
             if (!sonucOdak && Time.unscaledTime - sonElle < elleBekleme) return;
             var p = hedefT.position + Vector3.up * (surulen != null ? 0.15f : 0.7f);
+            if (sonucOdak && surulen == null && sonucIkinci != null) p = sonucIkinci.position + Vector3.up * 1.15f; // o an olayın sahibi o (dar dikey kadrajda ikisi sığmaz)
             var d = p - transform.position;
             float yatay = new Vector2(d.x, d.z).magnitude;
             float tYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
