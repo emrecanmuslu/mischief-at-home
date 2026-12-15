@@ -70,8 +70,33 @@ namespace Yaramaz
         Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek; float takilma; Vector3 oncekiKonum;
         System.Action kirilinca;
 
+        // ---- görsel kalkış (2026-12-15): tutulurken çarpıştırıcı yüzeye yakın kalır, yalnız görüntü (çarpıştırıcısız ağ çocukları) kalkar
+        Vector2 ekranOfset;
+        float FizikKalkis => Mathf.Min(kaldirma, 0.03f);
+        float GorselHedef => kaldirma + 0.06f - FizikKalkis;
+        Transform[] gorseller; Vector3[] gorselYer; float gorselKalkis;
+
+        void GorselBul()
+        {
+            var l = new System.Collections.Generic.List<Transform>();
+            foreach (Transform c in transform)
+                if (c.GetComponentInChildren<Renderer>(true) != null && c.GetComponentInChildren<Collider>(true) == null) l.Add(c);
+            gorseller = l.ToArray(); gorselYer = new Vector3[gorseller.Length];
+            for (int i = 0; i < gorseller.Length; i++) gorselYer[i] = gorseller[i].localPosition;
+        }
+
+        void LateUpdate()
+        {
+            float h = tutuluyor ? GorselHedef : 0f;
+            if (Mathf.Approximately(gorselKalkis, h)) return;
+            gorselKalkis = Mathf.MoveTowards(gorselKalkis, h, Time.unscaledDeltaTime * 1.2f);
+            var yerel = transform.InverseTransformVector(Vector3.up * gorselKalkis);
+            for (int i = 0; i < gorseller.Length; i++) if (gorseller[i] != null) gorseller[i].localPosition = gorselYer[i] + yerel;
+        }
+
         void Awake()
         {
+            GorselBul();
             ilkKonum = transform.position; ilkEbeveyn = transform.parent;
             if (kamera == null) kamera = Camera.main;
             rb = GetComponent<Rigidbody>();
@@ -130,6 +155,11 @@ namespace Yaramaz
             tutmaBaslangic = Time.unscaledTime; basEkran = ekran; enUzak = 0f; cocukUstunde = false; kollariBizActi = false; aday = null; bekleyenKapak = null; balonYuva = null;
             // tutuş (2026-12-14): dokununca eşya parmağın altında yerinde kalır (zıplamaz); ~0,2 sn'de yumuşakça kalkık duruşa geçer
             tutmaOfset = Vector3.zero;
+            // 2026-12-15 (kullanıcı): eşya parmağın tuttuğu yerden değil, TABANININ ekrandaki yerinden izlenir: masadaki vazoyu
+            // gövdesinden tutunca parmak ışını masanın arkasına değip vazoyu oraya kaçırmaz; çarpıştırıcı masada kalır, yalnız
+            // görüntü biraz kalkar (GorselKaldir)
+            ekranOfset = kamera != null ? (Vector2)kamera.WorldToScreenPoint(transform.position) - ekran : Vector2.zero;
+            ekran += ekranOfset;
             if (Esle(ekran, transform.position.y, out var ilkP, out _, out _))
             {
                 ilkP.x = Mathf.Clamp(ilkP.x, odaSiniri.x + yaricap, odaSiniri.y - yaricap);
@@ -149,6 +179,7 @@ namespace Yaramaz
         public void Surukle(Vector2 ekran)
         {
             enUzak = Mathf.Max(enUzak, (ekran - basEkran).magnitude);
+            ekran += ekranOfset;
             if (!Esle(ekran, hedefTaban.y, out var p, out var vurulan, out var r)) return;
             bool ust = CocugaCek(r, ref p);
             AdayGuncelle(ust, p); // önce takma balonu (çocuğun "Ver!" balonu aynı rozeti kullanır, sonra açılır)
@@ -449,7 +480,7 @@ namespace Yaramaz
                 {
                     // tutuş: dokunduğu an parmağın altındaki yerinde, ~0,2 sn'de (yumuşak) kalkık duruşa ve parmağın gösterdiği yere geçer
                     float k = Mathf.Clamp01((Time.unscaledTime - tutmaBaslangic) / KalkisSuresi); k = k * k * (3f - 2f * k);
-                    hedef = hedefTaban + tutmaOfset * (1f - k) + Vector3.up * (kaldirma * k);
+                    hedef = hedefTaban + tutmaOfset * (1f - k) + Vector3.up * (FizikKalkis * k);
                 }
                 // parmak hızı (fırlatma için, yumuşatılmış)
                 // ağır çekimde parmak gerçek zamanla hareket eder: tutulan eşya zamandan etkilenmesin

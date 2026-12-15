@@ -74,7 +74,7 @@ namespace Yaramaz
         const int SandikAdim = 15, SandikOdul = 2, TeklifSaat = 72, TeklifSeviye = 8, PuanSeviye = 8, EnCokTelafi = 2;
         /// Sandık eşikleri (toplam yıldız): ilki 6 (ilk oturumda görülsün), sonra her 15'te bir (21, 36, 51...).
         static readonly int[] SandikEsikleri = { 6, 21 };
-        const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunGoster = "gunluk.gosterildi",
+        const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunTelafiBas = "gunluk.telafiBas", KGunGoster = "gunluk.gosterildi",
             KSandik = "sandik.acilan", KSandikRekor = "sandik.yildizRekor", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
             KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun",
             KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn", KKanca = "gunluk.kancaSv10";
@@ -197,9 +197,11 @@ namespace Yaramaz
                 .ChainDelay(2.2f);
         }
 
-        void MenuOtomatikPano()
+        void MenuOtomatikPano(bool ilk = false)
         {
             if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
+            // oyun açılışında alınmamış hediye varsa her seferinde takvim açılır (2026-12-15); kapatılırsa menüde düğme vurgulanır
+            if (ilk && TakvimAlinabilir) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); return; }
             if (puanBekliyor) { PuanSor(); return; }
             // dönüş günlerinde önce takvim, teklif sonraki menü açılışında (2026-12-15)
             if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); return; }
@@ -209,7 +211,11 @@ namespace Yaramaz
         // ================= takvim =================
         static int GunSira { get => PlayerPrefs.GetInt(KGunSira, 0); set => PlayerPrefs.SetInt(KGunSira, value); }
         static int GunTarih { get => PlayerPrefs.GetInt(KGunTarih, 0); set => PlayerPrefs.SetInt(KGunTarih, value); }
-        static int Telafi { get => GunTarih == Bugun && !SaatGeri ? Mathf.Min(PlayerPrefs.GetInt(KGunTelafi, 0), 7 - GunSira) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
+        static int Telafi { get => GunTarih == Bugun && !SaatGeri ? Mathf.Clamp(PlayerPrefs.GetInt(KGunTelafi, 0), 0, 7) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
+        /// Bugün reklamla alınabilecek kaçırılan günlerin ilk kutusu (2026-12-15): kaçırılan günler bugünkü kutudan ÖNCE dizilir.
+        static int TelafiBas { get => PlayerPrefs.GetInt(KGunTelafiBas, 0); set => PlayerPrefs.SetInt(KGunTelafiBas, value); }
+        /// Bugün alınacak kutu: kaçırılan gün kutularından sonra gelir.
+        static int BugunKutu => Mathf.Clamp(GunSira + Mathf.Min(BekleyenTelafi, 6 - Mathf.Min(GunSira, 6)), 0, 6);
         static bool TakvimAlinabilir => !SaatGeri && Bugun > GunTarih;
         /// Bugünkü kutu alınmadan önce, aradaki kaçırılan gün sayısı (yumuşak yol: takvim sıfırlanmaz, en çok 2'si reklamla alınır).
         static int BekleyenTelafi => GunTarih <= 0 || SaatGeri ? 0 : Mathf.Clamp(Bugun - GunTarih - 1, 0, EnCokTelafi);
@@ -255,14 +261,16 @@ namespace Yaramaz
         void TakvimCiz()
         {
             int sira = GunSira; bool bugun = TakvimAlinabilir;
-            int telafi = bugun ? BekleyenTelafi : Telafi;
-            int telafiBas = bugun ? sira + 1 : sira;
+            int bugunKutu = bugun ? BugunKutu : -1;
+            // kaçırılan günler bugünkü kutudan önce (2026-12-15): alınmadan önce sira..bugunKutu-1, alındıktan sonra TelafiBas'tan
+            int telafi = bugun ? bugunKutu - sira : Telafi;
+            int telafiBas = bugun ? sira : TelafiBas;
             for (int i = 0; i < 7; i++)
             {
                 var k = takvimKutu[i]; var kece = k.GetComponent<Kece>();
                 takvimKutuMiktar[i].text = "+" + TakvimOdul[i];
                 takvimKutuAd[i].text = Dil.F("takvim.gun", "{0}. gün", i + 1);
-                bool alindi = i < sira, bugunku = bugun && i == sira, kacan = i >= telafiBas && i < telafiBas + telafi;
+                bool kacan = i >= telafiBas && i < telafiBas + telafi, alindi = i < sira && !kacan, bugunku = i == bugunKutu;
                 takvimKutuTik[i].gameObject.SetActive(alindi);
                 if (takvimKutuSimge != null && takvimKutuSimge[i] != null) takvimKutuSimge[i].gameObject.SetActive(!alindi);
                 takvimKutuVideo[i].gameObject.SetActive(kacan);
@@ -282,7 +290,7 @@ namespace Yaramaz
             bool reklam = Reklam.OdulluHazir;
             if (bugun)
             {
-                takvimAlYazi.text = Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[sira]);
+                takvimAlYazi.text = Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[bugunKutu]);
                 takvimAlDugmesi.gameObject.SetActive(true);
                 // "2 katı" düğmesi her zaman görünür (2026-12-14): reklam henüz yüklenmediyse soluk ve dokunulmaz; yüklenince
                 // (Reklam.OdulluYuklendi) takvim yeniden çizilir, düğme canlanır
@@ -339,18 +347,17 @@ namespace Yaramaz
         void TakvimKutuAc(int kat)
         {
             if (!TakvimAlinabilir) return;
-            int sira = Mathf.Clamp(GunSira, 0, 6);
-            int telafi = BekleyenTelafi;
+            int bas = Mathf.Clamp(GunSira, 0, 6), sira = BugunKutu; // kaçırılan günler (bas..sira-1) bugün reklamla alınabilir
             int odul = TakvimOdul[sira] * kat;
-            GunSira = sira + 1; GunTarih = Bugun; Telafi = telafi; PlayerPrefs.Save();
+            GunSira = sira + 1; GunTarih = Bugun; TelafiBas = bas; Telafi = sira - bas; PlayerPrefs.Save();
             KutuAcildi(sira, odul, kat > 1 ? Dil.T("takvim.ikiKatAlindi", "İki katı!") : null);
         }
 
         void TelafiAc()
         {
             int t = Telafi; if (t <= 0) return;
-            int sira = Mathf.Clamp(GunSira, 0, 6);
-            GunSira = sira + 1; Telafi = t - 1; PlayerPrefs.Save();
+            int sira = Mathf.Clamp(TelafiBas, 0, 6);
+            TelafiBas = sira + 1; Telafi = t - 1; PlayerPrefs.Save();
             KutuAcildi(sira, TakvimOdul[sira], Dil.T("takvim.telafiAlindi", "Kaçırdığın gün geri geldi!"));
         }
 

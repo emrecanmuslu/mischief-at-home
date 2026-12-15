@@ -110,7 +110,7 @@ namespace Yaramaz.Editor
                 Bolme(new Vector3(0.51f, 0, 1.1f), new Vector3(2.5f, 0, 1.1f)),
                 Bolme(new Vector3(0.45f, 0, 1.04f), new Vector3(0.45f, 0, 2.5f)),
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, -0.2f) },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.6f, 0, 0.75f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.6f, 0, 0.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.68f, 0.45f, 0.84f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.4f), aci = 90 },
                 // ön ortada masa: kumanda ve pil yan yana (ilk öğretim: ikisi de açıkta)
@@ -216,7 +216,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Oyuncak/Bagetler"), konum = new Vector3(-0.35f, 0, -0.25f), aci = 60 },
                 new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(0.85f, 0.01f, 0.5f), aci = 260, durum = "uyuyor" },
                 // komodin ön sağda: kırılgan lamba (süs) ve yumak (tuzak: kedi uyanır)
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -1.3f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -1.3f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -1.18f) },
                 new Yerlesim { prefab = Prefab("Oyuncak/Yumak"), konum = new Vector3(1.6f, 0.53f, -1.46f) },
                 // küpler: davula konursa takırdar (yanlış), çocuğa verilirse reddeder

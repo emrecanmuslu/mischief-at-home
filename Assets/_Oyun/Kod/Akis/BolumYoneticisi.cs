@@ -169,12 +169,13 @@ namespace Yaramaz
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
             YolHaritasiKur();
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
-            cocuk.Yerles(v.cocukYeri, v.cocukAci);
+            var basYer = BaslangicSec(v, out float basAci);
+            cocuk.Yerles(basYer, basAci);
             cocuk.Tut(v.cocukElinde);
             if (evKamerasi != null)
             {
                 var ilk = v.DurumBul(v.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
-                var bas = v.cocukYeri + Vector3.up * 0.6f;
+                var bas = basYer + Vector3.up * 0.6f;
                 if (h != null) evKamerasi.Odakla(bas, h.transform.position); else evKamerasi.Odakla(bas);
                 cocuk.ilgiHedef = h != null ? h.transform : null; // bölüm başında gözü yaramazlığının hedefinde
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
@@ -284,6 +285,51 @@ namespace Yaramaz
             if (eskiYolVerisi != null) Destroy(eskiYolVerisi); // her seviyede yeni veri: eskisi bellekte birikmesin
             eskiYolVerisi = veri;
             yolVerisi = NavMesh.AddNavMeshData(veri);
+        }
+
+        /// Çocuğun başlangıç yeri (2026-12-15, kullanıcı): ilk hedefe yürüme yolu en uzun olan döşeme noktası (en çok ~5 m); kameranın
+        /// dibi ve kameradan görünmeyen (mobilya ardı) yerler sayılmaz. Hikâye gereği sabit başlangıçlı seviyede ya da daha iyi yer
+        /// yoksa bölüm verisindeki yer kullanılır. Çocuk hedefine dönük başlar.
+        NavMeshPath basYol;
+        Vector3 BaslangicSec(BolumVerisi v, out float aci)
+        {
+            aci = v.cocukAci; var p0 = v.cocukYeri;
+            if (v.sabitBaslangic) return p0;
+            var d = v.DurumBul(v.ilkDurum); if (d == null || string.IsNullOrEmpty(d.hedef) || d.agirCekim <= 0f) return p0;
+            var h = Etkilesimli.Bul(d.hedef); if (h == null) return p0;
+            var filtre = new NavMeshQueryFilter { agentTypeID = Cocuk.AjanTuru, areaMask = NavMesh.AllAreas };
+            var hy = h.Yaklasma(p0, d.yaklasma); hy.y = 0f;
+            if (!NavMesh.SamplePosition(hy, out var th, 1.2f, filtre)) return p0;
+            var tn = th.position;
+            float Uzunluk(Vector3 a)
+            {
+                basYol ??= new NavMeshPath();
+                if (!NavMesh.CalculatePath(a, tn, filtre, basYol) || basYol.status != NavMeshPathStatus.PathComplete) return -1f;
+                float l = 0f; var c = basYol.corners; for (int i = 1; i < c.Length; i++) l += Vector3.Distance(c[i - 1], c[i]);
+                return l;
+            }
+            const float EnCok = 5f;
+            float enIyi = NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
+            if (enIyi >= d.agirCekimMesafe + 1.2f) return p0; // zaten yeterince uzak: tasarımcının yeri kalır
+            var s = v.odaSiniri; var kam = v.kameraYeri; var kamYer = new Vector3(kam.x, 0f, kam.z);
+            var hedefYon = tn - kamYer; hedefYon.y = 0f;
+            Vector3 sec = p0; bool bulundu = false;
+            for (float x = s.x + 0.45f; x <= s.y - 0.45f; x += 0.3f)
+                for (float z = s.z + 0.45f; z <= s.w - 0.45f; z += 0.3f)
+                {
+                    var q = new Vector3(x, 0f, z);
+                    if ((q - kamYer).magnitude < 1.4f) continue;                                   // kameranın dibinde görünmez
+                    if (Vector3.Angle(q - kamYer, hedefYon) > 26f) continue;                     // açılışta hedefle aynı kadrajda kalsın
+                    if (!NavMesh.SamplePosition(q, out var qh, 0.1f, filtre) || Mathf.Abs(qh.position.y) > 0.06f) continue; // yalnız döşeme
+                    if (Physics.Linecast(kam, qh.position + Vector3.up * 0.7f, out var eng, ~0, QueryTriggerInteraction.Ignore)
+                        && !eng.transform.IsChildOf(cocuk.transform)) continue;                    // mobilya ardında
+                    float l = Mathf.Min(Uzunluk(qh.position), EnCok);
+                    if (l > enIyi + 0.05f) { enIyi = l; sec = qh.position; bulundu = true; }
+                }
+            if (!bulundu) return p0;
+            var yon = tn - sec; yon.y = 0f;
+            if (yon.sqrMagnitude > 0.01f) aci = Quaternion.LookRotation(yon).eulerAngles.y;
+            return sec;
         }
 
         /// Seviye sökülürken true (kapanan eşyalar kırılma efekti çıkarmasın).
@@ -603,13 +649,16 @@ namespace Yaramaz
         // Çocuk hedefe yaklaşınca ~0,8 sn'de ağır çekime girer ve kalan yolu 20 sn'de alır; son 5 sn balonda geri sayım.
         // Dünya (fizik, hayvanlar, oyuncunun eli) normal akar; yalnız çocuk yavaşlar. Sonuç doğuran hamle (doğru ya da yanlış yer)
         // gelince çözülür; çocuk yetişirse durumun kazası olur. Sonucu olmayan eşyaları oynatmak ağır çekimi bozmaz.
-        bool izle, agirAktif, duraklat; Durum izlenen; Vector3 izNokta;
+        bool izle, agirAktif, duraklat; Durum izlenen; Vector3 izNokta; float izMesafe;
         float bekleSure, kalanSaniye; int sonSayi; Tween efektTw; SurukleEsya bekleyen;
 
         void AgirIzle(Durum d, Vector3 nokta)
         {
             izle = true; agirAktif = false; duraklat = false;
             izlenen = d; izNokta = nokta;
+            // 2026-12-15 (kullanıcı): çocuk hedefin dibinde başlasa da hemen ağır çekime girmez; yolun en az yarısını normal yürür
+            var f0 = cocuk.transform.position - nokta; f0.y = 0f;
+            izMesafe = Mathf.Min(d.agirCekimMesafe, Mathf.Max(0.8f, f0.magnitude * 0.5f));
         }
 
         void Update()
@@ -620,7 +669,7 @@ namespace Yaramaz
             if (!agirAktif)
             {
                 var f = cocuk.transform.position - izNokta; f.y = 0;
-                if (f.magnitude > izlenen.agirCekimMesafe) return;
+                if (f.magnitude > izMesafe) return;
                 // öğretim (Seviye 1): oyuncu ilk sürüklemesini yapana dek çocuk burada durur, hedefine bakıp bekler (sayaç yok)
                 if (OgretimBekliyor)
                 {
@@ -639,9 +688,32 @@ namespace Yaramaz
             int n = Mathf.CeilToInt(kalanSaniye);
             if (n != sonSayi && n > 0 && n <= 5) { sonSayi = n; cocuk.GeriSayim(n); Ses.Cal(Ses.Tur.GeriSayim, 0.8f, n <= 1 ? 1.2f : 1f); }
             if (kalanSaniye <= 0f) { SureDoldu(); return; }
+            HayvanIzle();
             if (!duraklat) return;
             bekleSure -= Time.unscaledDeltaTime;
             if (bekleSure <= 0f || bekleyen == null || !bekleyen.Yerlesiyor) Duruldu();
+        }
+
+        /// Ağır çekimde hedef bir hayvansa ve hayvan yer değiştirdiyse (2026-12-15, Seviye 2: kedi yumağa koşar) çocuk ona döner ve
+        /// yeni yerine yürür; kalan yolu yine kalan sürede alır (sayaç değişmez).
+        float hayvanYoklama;
+        void HayvanIzle()
+        {
+            if ((hayvanYoklama -= Time.unscaledDeltaTime) > 0f) return;
+            hayvanYoklama = 0.4f;
+            var d = izlenen; var h = Etkilesimli.Bul(d.hedef);
+            if (h == null || !h.TryGetComponent<Hayvan>(out _)) return;
+            var yeni = h.Yaklasma(cocuk.transform.position, d.yaklasma);
+            var f = yeni - izNokta; f.y = 0f;
+            if (f.sqrMagnitude < 0.45f * 0.45f) return;
+            izNokta = yeni;
+            cocuk.Yuru(yeni, d.sure, d.kosar, d.hizCarpani, sinsi: true).ChainCallback(() =>
+            {
+                if (!aktif || durum != d) return;
+                cocuk.Uzan(h.transform.position);
+                Vardi(d);
+            });
+            cocuk.Yavasla(Mathf.Clamp(cocuk.KalanSure / Mathf.Max(0.5f, kalanSaniye), 0.02f, 1f), 0f);
         }
 
         /// Ağır çekim bitti, çocuk yetişti: bekleyen yanlış yerin ya da durumun kendi kazası oynar.

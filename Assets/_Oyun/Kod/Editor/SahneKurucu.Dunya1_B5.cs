@@ -367,7 +367,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(0.4f, 0, -0.6f), aci = -10 },
                 new Yerlesim { prefab = Prefab("Esya/Sv8GeceLambasi"), konum = new Vector3(0.55f, 0.3f, 1.985f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Sv8UykuCizelgesi"), konum = new Vector3(1.12f, 1.5f, 1.985f) },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f), aci = 90 },
             };
             b.cocukYeri = new Vector3(-0.9f, 0, -1.3f); b.cocukAci = 40f;
             b.ilkDurum = "ada";
@@ -423,7 +423,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(1.38f, 0.38f, 1.34f), aci = 30 },
                 Minder("YatakYastigi", "yatakYastigi", yatak, 0f, 0.07f),
                 // komodinde pilsiz fener (camı yatağın ayak ucuna bakar)
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.5f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/B5_Fener"), konum = new Vector3(1.72f, 0.45f, -0.48f), aci = 0 },
                 // pencerenin solunda çekmeceli dolap: orta çekmecede ay kapağı; pencerenin altında sandalye
                 new Yerlesim { prefab = Prefab("Mobilya/CekmeceliDolap"), konum = new Vector3(-1.55f, 0, 1.75f) },

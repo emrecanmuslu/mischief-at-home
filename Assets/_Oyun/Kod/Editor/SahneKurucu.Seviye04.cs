@@ -462,7 +462,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/KrdKonsol"), konum = new Vector3(0.94f, 0, 1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/KrdElCantasi"), konum = new Vector3(0.93f, 0.8f, 1.42f), aci = 100 },
                 new Yerlesim { prefab = Prefab("Esya/KrdResimDefteri"), konum = new Vector3(0.94f, 0.81f, 1.86f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/Anahtar"), kimlik = "evAnahtari", konum = new Vector3(0.94f, 0.818f, 1.58f), aci = 30 },
+                // ev anahtarı kaldırıldı (2026-12-15, kullanıcı testi: işe yaramıyor, kafa karıştırıyor)
                 // arka duvar: çocuğun kedi resmi (çerçeveli), kapının solunda
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(-0.85f, 1.5f, 2.77f) },
                 // çözümü değiştirmeyen fizik eşyaları

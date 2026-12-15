@@ -37,6 +37,8 @@ namespace Yaramaz
         public Vector4 odaSiniri = new(-2.5f, 2.5f, -2.5f, 2.5f);
         public Yerlesim[] yerlesimler;
         public Vector3 cocukYeri;
+        [Tooltip("Açık: çocuk tam cocukYeri'nde başlar (hikâye gereği: yatakta, kanepede...). Kapalı: hedefe en uzun yürüme yolu olan, kameradan görünen yer otomatik seçilir (2026-12-15)")]
+        public bool sabitBaslangic;
         public float cocukAci;
         [Tooltip("Çocuğun elinde tuttuğu (çatal vb.); başarıda yere bırakır")]
         public GameObject cocukElinde;

@@ -103,7 +103,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Oyuncak/Kup"), kimlik = "kup1", konum = new Vector3(-0.62f, 0.1f, 1.12f), aci = 25 },
                 // karanlıkta: kedi kulesi sol duvarda, komodin + masa lambası sağ önde, halı
                 new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(-1.75f, 0, 0.1f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.45f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.7f, 0, -0.45f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -0.33f) },
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.35f, 0.002f, -0.2f) },
                 // çocuğun kaçacağı yer: kapının önü

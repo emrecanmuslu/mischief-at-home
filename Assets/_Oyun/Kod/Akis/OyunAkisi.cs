@@ -352,7 +352,7 @@ namespace Yaramaz
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
             KilidiAc(0.4f);
-            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf) a.MenuOtomatikPano(); }, useUnscaledTime: true);
+            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true);
         }
 
         /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.

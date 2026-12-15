@@ -67,6 +67,7 @@ namespace Yaramaz
         public void Yerles(Vector3 p, float aci)
         {
             DonusKes(); Dur();
+            Tween.StopAll(transform); // baştan başlarken (mola → Baştan) yarım kalan yürüyüş/dönüş tweenleri konumu geri çekmesin
             transform.SetPositionAndRotation(p, Quaternion.Euler(0, aci, 0));
             ilgiHedef = null; kameraBakis = 0f; bostaSure = 0f;
             CanlilikBaslat();
