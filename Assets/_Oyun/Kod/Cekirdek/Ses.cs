@@ -17,7 +17,9 @@ namespace Yaramaz
             // Ret artık yalnız eşya/arayüz "olmaz" sesi (kaydıraklı düdük), Tepki mantar tıpa "pop"
             CocukRet, Sasir,
             // annenin sesi (2026-12-15, anne geliyor): girerken mırıltı, tepkide kızgın ya da memnun mırıltı (Freesound Sadiquecat "Mom" paketi, CC0)
-            AnneMirilti, AnneKizgin, AnneMutlu }
+            AnneMirilti, AnneKizgin, AnneMutlu,
+            // etkileşim sesleri (2026-12-15, kural: her etkileşimin sesi olur): su sıçraması, çamur şapırtısı, televizyon açılışı
+            SuSicrama, Camur, TvAcilis }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;

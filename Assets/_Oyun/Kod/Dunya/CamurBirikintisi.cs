@@ -13,6 +13,7 @@ namespace Yaramaz
         public void CocukVardi()
         {
             Parcacik.Sac(transform.position + Vector3.up * 0.08f, camurRengi, 14, 0.7f);
+            Ses.Cal3B(Ses.Tur.Camur, transform.position, 0.9f, Random.Range(0.92f, 1.08f), 10f); // şapırtı
             var s = GetComponentInParent<BahceSuyu>();
             if (s != null) s.Bulan();
         }

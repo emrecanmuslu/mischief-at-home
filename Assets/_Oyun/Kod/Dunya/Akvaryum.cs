@@ -146,7 +146,7 @@ namespace Yaramaz
                     .ChainDelay(fazla ? 0.6f : 1.2f)
                     .ChainCallback(this, a => a.Yuz(k, false, false));
             }
-            Ses.Cal3B(Ses.Tur.Sur, transform.position + Vector3.up * 1.1f, 0.5f, 1.4f, 8f);
+            Ses.Cal3B(Ses.Tur.SuSicrama, transform.position + Vector3.up * 1.1f, 0.6f, 1.15f, 8f); // yem/su şıpırtısı
             if (fazla) Renk(bulanikRenk, 1.4f);
         }
 

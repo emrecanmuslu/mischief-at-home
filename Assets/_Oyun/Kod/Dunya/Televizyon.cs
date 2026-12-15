@@ -25,7 +25,7 @@ namespace Yaramaz
             if (acik) return;
             acik = true;
             Parcacik.Sac(ekran != null ? ekran.transform.position : transform.position + Vector3.up * 0.5f, Color.white, 6, 0.3f);
-            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.6f, 12f);
+            Ses.Cal3B(Ses.Tur.TvAcilis, transform.position, 0.8f, 1f, 12f); // tık + parazit + tüp vınlaması
             // açılış parlaması, sonra renkler sırayla akar (çizgi film)
             dongu = Sequence.Create(-1);
             for (int k = 0; k < Renkler.Length; k++)

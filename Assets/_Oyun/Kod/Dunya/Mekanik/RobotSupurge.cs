@@ -23,6 +23,7 @@ namespace Yaramaz
         public bool suruluyor;
         Vector2 girdi, tabanEkran; Vector3 hizV; bool bitti, kediBindi, carpti;
         RectTransform taban, topuz, ipucu, birakD; Tween ipucuTw; Transform binen; bool basili;
+        DonguSesi motor; float sonTok; // motor uğultusu + fırça hışırtısı (3B); mobilyaya sürtünce tok ses
         const float JoyYaricap = 175f;
         Vector4 sinir = new(-2.5f, 2.5f, -2.5f, 2.5f);
 
@@ -35,6 +36,7 @@ namespace Yaramaz
             if (v != null) sinir = v.odaSiniri;
             Dokunma.Yakalayici = this;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.7f);
+            motor ??= new DonguSesi(transform, "Sesler/RobotSupurge", 0.5f, 0.8f, 9f); motor.Ac(0.5f);
             Tween.PunchScale(transform, Vector3.one * 0.12f, 0.3f, 6);
             if (isik != null) isik.material.color = new Color(0.4f, 0.95f, 0.5f);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "calisti");
@@ -126,12 +128,16 @@ namespace Yaramaz
             Vector3 hedefV = (ileri * girdi.y + sag * girdi.x) * hiz;
             hizV = Vector3.MoveTowards(hizV, hedefV, Time.deltaTime * 4f);
             if (firca != null) firca.Rotate(0, (240f + hizV.magnitude * 400f) * Time.deltaTime, 0, Space.Self);
+            motor?.Perde(1f + hizV.magnitude * 0.12f);
             if (hizV.sqrMagnitude < 0.0004f) return;
             var adim = hizV * Time.deltaTime;
             var o = transform.position + Vector3.up * 0.1f;
             if (Physics.SphereCast(o, yaricap * 0.8f, adim.normalized, out var h, adim.magnitude + 0.04f, ~0, QueryTriggerInteraction.Ignore)
                 && !h.collider.transform.IsChildOf(transform) && h.collider.GetComponentInParent<Cocuk>() == null && h.normal.y < 0.5f)
+            {
                 adim = Vector3.ProjectOnPlane(adim, new Vector3(h.normal.x, 0, h.normal.z).normalized) * 0.6f;
+                if (hizV.magnitude > 0.45f && Time.time - sonTok > 0.6f) { sonTok = Time.time; Ses.Cal3B(Ses.Tur.CarpmaPlastik, h.point, 0.45f, 0.8f, 8f); Tween.PunchScale(transform, Vector3.one * 0.04f, 0.2f, 6); }
+            }
             var p = transform.position + adim;
             p.x = Mathf.Clamp(p.x, sinir.x + yaricap, sinir.y - yaricap); p.z = Mathf.Clamp(p.z, sinir.z + yaricap, sinir.w - yaricap);
             transform.position = p;
@@ -205,6 +211,7 @@ namespace Yaramaz
             if (birakD != null) Destroy(birakD.gameObject);
             taban = topuz = ipucu = birakD = null;
             if (isik != null) isik.material.color = new Color(0.4f, 0.7f, 1f);
+            motor?.Kapa(0.5f);
         }
 
         protected override void OnDisable() { base.OnDisable(); Durdur(); }

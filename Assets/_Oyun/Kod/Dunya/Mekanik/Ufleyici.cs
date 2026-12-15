@@ -19,7 +19,7 @@ namespace Yaramaz
         SurukleEsya esya;
         bool calisiyor; float yaw, sonTitresim, sonPuf;
         Vector3 oncekiKonum;
-        AudioSource motor; AudioClip dongu, ac, kapa; Tween motorTw;
+        DonguSesi motor;
 
         const int CizgiSayisi = 6, Nokta = 14;
         class Cizgi { public Mesh mesh; public MeshRenderer mr; public float t, omur, yan, dalga, hiz, kivrim; public Vector3[] v = new Vector3[Nokta * 2]; }
@@ -88,7 +88,7 @@ namespace Yaramaz
 
             // çizgi film rüzgârı
             if (Time.time - sonCizgi > 0.11f) { sonCizgi = Time.time; CizgiDogur(); }
-            if (motor != null) motor.transform.position = a0;
+            motor?.Konum(a0);
         }
 
         Vector3 Agiz => uc != null ? uc.position : transform.position + transform.forward * 0.15f;
@@ -163,37 +163,14 @@ namespace Yaramaz
             return u;
         }
 
-        // ---------------- motor sesi: aç (tık + hızlanma), döngü (uğultu), kapa (yavaşlama); ağızdan 3B ----------------
-        void MotorAc()
-        {
-            if (!Ayarlar.Ses) return;
-            if (motor == null)
-            {
-                dongu = Resources.Load<AudioClip>(sesKlasoru + "/Dongu"); ac = Resources.Load<AudioClip>(sesKlasoru + "/Ac"); kapa = Resources.Load<AudioClip>(sesKlasoru + "/Kapa");
-                if (dongu == null) return;
-                var g = new GameObject("MotorSesi"); g.transform.SetParent(transform, false);
-                motor = g.AddComponent<AudioSource>(); motor.clip = dongu; motor.loop = true; motor.playOnAwake = false;
-                motor.spatialBlend = 1f; motor.rolloffMode = AudioRolloffMode.Logarithmic; motor.minDistance = 0.9f; motor.maxDistance = 9f; motor.dopplerLevel = 0f;
-            }
-            motorTw.Stop();
-            if (ac != null) motor.PlayOneShot(ac, 0.8f);
-            motor.volume = 0f; motor.pitch = 0.7f; motor.time = Random.Range(0f, dongu.length * 0.9f); motor.Play();
-            motorTw = Tween.Custom(this, 0f, 1f, 0.35f, (u, x) => { u.motor.volume = 0.55f * x; u.motor.pitch = Mathf.Lerp(0.7f, 1f, x); }, Ease.OutQuad);
-        }
+        // ---------------- motor sesi: aç (tık + hızlanma), döngü (uğultu), kapa (yavaşlama); ağızdan 3B (ortak DonguSesi) ----------------
+        void MotorAc() { motor ??= new DonguSesi(transform, sesKlasoru); motor.Ac(); }
 
-        void MotorKapa()
-        {
-            if (motor == null || !motor.isPlaying) return;
-            motorTw.Stop();
-            if (kapa != null) motor.PlayOneShot(kapa, 0.7f);
-            float v0 = motor.volume;
-            motorTw = Tween.Custom(this, 1f, 0f, 0.4f, (u, x) => { u.motor.volume = v0 * x; u.motor.pitch = Mathf.Lerp(0.6f, 1f, x); }, Ease.InQuad)
-                .OnComplete(this, u => u.motor.Stop());
-        }
+        void MotorKapa() => motor?.Kapa();
 
         void OnDisable()
         {
-            if (calisiyor) { calisiyor = false; if (motor != null) motor.Stop(); }
+            if (calisiyor) { calisiyor = false; motor?.Durdur(); }
             if (cizgiler != null) foreach (var c in cizgiler) { c.t = c.omur; if (c.mr != null) c.mr.enabled = false; }
             etkinCizgi = 0;
         }

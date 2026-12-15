@@ -30,6 +30,7 @@ namespace Yaramaz
         readonly List<Transform> camurlar = new();
         Tween donme; Sequence damla, takip, kapiTakip, islakTw;
         bool acik, oynadi; float yakinSure, acikSure, kapiBaslangic;
+        DonguSesi fiskiyeSesi;
 
         bool Oynaniyor => yonetici == null || yonetici.Oynaniyor;
 
@@ -64,7 +65,7 @@ namespace Yaramaz
         void OnDisable()
         {
             Olaylar.Oldu -= OlayGeldi;
-            donme.Stop(); damla.Stop(); takip.Stop(); kapiTakip.Stop(); islakTw.Stop();
+            donme.Stop(); damla.Stop(); takip.Stop(); kapiTakip.Stop(); islakTw.Stop(); fiskiyeSesi?.Durdur();
             CamuruSil();
         }
 
@@ -143,7 +144,8 @@ namespace Yaramaz
                 donme = Tween.Custom(this, 0f, 360f, 1.4f, (t, a) => t.fiskiyeBasi.localRotation = Quaternion.Euler(0f, a, 0f), Ease.Linear, -1);
             var p = FiskiyeYeri;
             Parcacik.Sac(p + Vector3.up * 0.2f, suRengi, 8, 0.7f);
-            Ses.Cal3B(Ses.Tur.Sur, p, 0.7f, 0.55f, 10f); // su fışkırması (henüz ayrı su sesi yok)
+            Ses.Cal3B(Ses.Tur.SuSicrama, p, 0.8f, 1f, 10f); // su fışkırması
+            fiskiyeSesi ??= new DonguSesi(transform, "Sesler/Fiskiye", 0.45f, 1f, 11f); fiskiyeSesi.Ac(0.6f); fiskiyeSesi.Konum(p); // akan su, fıskiyeden 3B
             damla = Sequence.Create(-1).ChainDelay(0.3f).ChainCallback(this, t => t.Sac());
             takip = Sequence.Create(-1).ChainDelay(0.2f).ChainCallback(this, t => t.OyunIzle(0.2f));
         }
