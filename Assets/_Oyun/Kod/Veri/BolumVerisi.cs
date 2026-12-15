@@ -35,6 +35,11 @@ namespace Yaramaz
         [Tooltip("Bölüm başında kameranın çocukla birlikte kadraja aldığı ek nokta (sıfır: yok; ilk durumun hedefi varsa o). Ör. Seviye 12: sepetin gezdiği alan")]
         public Vector3 kameraOdak;
         public Metin kameraAdi;
+        [Tooltip("İkinci kamera (sıfır: yok). Varsa ekranda KAM düğmesi çıkar; oyuncu iki kamera arasında geçer (2026-12-15)")]
+        public Vector3 kamera2Yeri;
+        [Tooltip("İkinci kameranın baktığı nokta ve ekrandaki adı")]
+        public Vector3 kamera2Odak;
+        public Metin kamera2Adi;
         [Tooltip("Odanın iç duvar yüzeyleri (x en az/en çok, z en az/en çok), metre: eşyalar dışarı çıkamaz")]
         public Vector4 odaSiniri = new(-2.5f, 2.5f, -2.5f, 2.5f);
         public Yerlesim[] yerlesimler;

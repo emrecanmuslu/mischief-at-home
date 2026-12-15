@@ -1265,6 +1265,213 @@ def z_harfi():
     o = kalip('Z', [(-0.025, 0.025), (0.025, 0.025), (0.025, 0.014), (-0.008, -0.014), (0.025, -0.014), (0.025, -0.025), (-0.025, -0.025), (-0.025, -0.014), (0.008, 0.014), (-0.025, 0.014)], -0.005, 0.005, 1)
     donustur(o, (0, 0, 0), (90, 0, 0))
 
+# ---- ortak: boolean ile oyuk (çamaşır makinesi kazanı). Kesici geçici; değiştiriciler uygulanır, kesici silinir.
+def _oy(ob, kesici):
+    m = ob.modifiers.new('B', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = kesici; m.solver = 'EXACT'
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); eski = ob.data
+    ob.modifiers.clear(); ob.data = me; bpy.data.meshes.remove(eski)
+    for p in me.polygons: p.use_smooth = True
+    m = ob.modifiers.new('K', 'EDGE_SPLIT'); m.split_angle = math.radians(40); m.use_edge_sharp = False
+    bpy.data.objects.remove(kesici, do_unlink=True)
+    return ob
+
+# ---- akvaryum (2026-12-15, Seviye 8 yeniden model). Orijin sehpanın taban ortası, ön -Y; Unity Sv8Akvaryum kökü ile aynı.
+# Sehpa 90 x 40 x 68 cm (+3 cm üst tabla), tank 66 x 32 cm x=-0.10'da, tank tabanı z=0.71, cam 0.74..1.18, kapak 1.19..1.25.
+AKV_X, AKV_T = -0.10, 0.71
+
+def akvaryum():
+    tx, tb = AKV_X, AKV_T
+    # sehpa/dolap: gövde, iki kapak, yuvarlak topuzlar, kısa ayaklar, üst tabla (hafif taşkın)
+    kutu('Sehpa', (0.88, 0.38, 0.62), (0, 0.005, 0.37), 0.1, 3)
+    kutu('SehpaUst', (0.92, 0.42, 0.03), (0, 0, 0.695), 0.4, 3)
+    kutu('SehpaUst', (0.9, 0.4, 0.025), (0, 0.005, 0.0525), 0.4, 2)           # alt kuşak
+    for sx in (-1, 1):
+        for sy in (-1, 1): torna('SehpaAyak', [(0, 0), (0.02, 0), (0.024, 0.02), (0.026, 0.045), (0, 0.045)], 14).data.transform(Matrix.Translation((sx * 0.4, sy * 0.15, 0)))
+        x = sx * 0.215
+        kutu('SehpaKapak', (0.4, 0.016, 0.5), (x, -0.19, 0.37), 0.3, 3)
+        kutu('SehpaKapak', (0.32, 0.006, 0.42), (x, -0.199, 0.37), 0.3, 2)    # kapak göbeği (çerçeveli panel)
+        o = torna('SehpaKulp', [(0, 0), (0.008, 0), (0.006, 0.012), (0.013, 0.02), (0.012, 0.028), (0, 0.03)], 14); _one(o, -0.198)
+        donustur(o, (x - sx * 0.15, 0, 0.42))
+    # tank: koyu alt kuşak, cam hazne (içi boş kabuk), üst çerçeve, köşe silikonları
+    kutu('TankTaban', (0.67, 0.33, 0.035), (tx, 0, tb + 0.0175), 0.4, 3)
+    cw, cd, ch, k = 0.66, 0.32, 0.45, 0.007
+    for sy in (-1, 1): kutu('Cam', (cw, k, ch), (tx, sy * (cd / 2 - k / 2), tb + 0.03 + ch / 2), 0.5, 1)
+    for sx in (-1, 1): kutu('Cam', (k, cd - 2 * k, ch), (tx + sx * (cw / 2 - k / 2), 0, tb + 0.03 + ch / 2), 0.5, 1)
+    for sx in (-1, 1):
+        for sy in (-1, 1): kutu('Cerceve', (0.014, 0.014, ch), (tx + sx * (cw / 2 - 0.006), sy * (cd / 2 - 0.006), tb + 0.03 + ch / 2), 0.5, 2)
+    for sy in (-1, 1): kutu('Cerceve', (cw + 0.012, 0.02, 0.022), (tx, sy * (cd / 2 - 0.004), tb + 0.465), 0.45, 2)
+    for sx in (-1, 1): kutu('Cerceve', (0.02, cd + 0.004, 0.022), (tx + sx * (cw / 2 - 0.004), 0, tb + 0.465), 0.45, 2)
+    # su: camın hemen içinde, yüzey 1.16 (üstte ince hava payı)
+    kutu('Su', (cw - 2 * k - 0.002, cd - 2 * k - 0.002, 0.42), (tx, 0, tb + 0.03 + 0.21), 0.06, 2)
+    # çakıl: arkaya doğru yükselen tümsekli yatak + üstünde renkli çakıl taneleri
+    bm = bmesh.new(); nx, ny = 22, 10; w, d = cw - 2 * k - 0.004, cd - 2 * k - 0.004; V = {}
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x = -w / 2 + w * i / nx; y = -d / 2 + d * j / ny
+            h = 0.03 + 0.028 * (j / ny) + 0.006 * math.sin(i * 1.7 + j * 2.3) + 0.004 * math.cos(i * 2.9 - j * 1.1)
+            V[i, j, 1] = bm.verts.new((tx + x, y, tb + 0.03 + h)); V[i, j, 0] = bm.verts.new((tx + x, y, tb + 0.031))
+    for i in range(nx):
+        for j in range(ny):
+            bm.faces.new((V[i, j, 1], V[i + 1, j, 1], V[i + 1, j + 1, 1], V[i, j + 1, 1]))
+    kenar = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(ny)] + [(i, ny) for i in range(nx, 0, -1)] + [(0, j) for j in range(ny, 0, -1)]
+    for a, b in zip(kenar, kenar[1:] + kenar[:1]):
+        bm.faces.new((V[a + (0,)], V[b + (0,)], V[b + (1,)], V[a + (1,)]))
+    bm.faces.new([V[p + (0,)] for p in kenar][::-1])
+    nesne('Cakil', bm)
+    for i in range(46):
+        x = tx - 0.3 + ((i * 0.6180339) % 1) * 0.6; y = -0.13 + ((i * 0.37 + 0.11) % 1) * 0.26
+        z = tb + 0.03 + 0.03 + 0.028 * ((y + 0.15) / 0.3) + 0.002
+        elips('CakilRenk%d' % (i % 3 + 1), 0.009 + (i % 4) * 0.002, (x, y, z), (1.2, 1, 0.65), 4, 8, 0)
+    # süs kale (sağ arka): kule + mazgallar + kapı oyuğu + yanında küçük kule
+    def kule(x, y, r, h, ad):
+        z0 = tb + 0.045
+        torna(ad, [(0, z0), (r * 1.08, z0), (r, z0 + 0.01), (r * 0.96, z0 + h), (r * 1.15, z0 + h + 0.004), (r * 1.15, z0 + h + 0.018), (0, z0 + h + 0.018)], 20).data.transform(Matrix.Translation((x, y, 0)))
+        for m in range(6):
+            a = 2 * math.pi * m / 6
+            kutu(ad, (r * 0.42, r * 0.42, 0.016), (x + math.cos(a) * r * 0.98, y + math.sin(a) * r * 0.98, z0 + h + 0.026), 0.4, 1)
+        return z0
+    z0 = kule(tx + 0.15, 0.065, 0.042, 0.13, 'Kale'); kule(tx + 0.21, 0.09, 0.028, 0.08, 'Kale')
+    kutu('Kale', (0.07, 0.05, 0.06), (tx + 0.18, 0.06, z0 + 0.03), 0.3, 2)
+    kutu('KaleKapi', (0.028, 0.01, 0.04), (tx + 0.15, 0.065 - 0.043, z0 + 0.02), 0.6, 2)
+    for zz in (0.07, 0.105): kutu('KaleKapi', (0.012, 0.01, 0.018), (tx + 0.15, 0.065 - 0.041, z0 + zz), 0.6, 1)
+    kutu('Bayrak', (0.022, 0.003, 0.014), (tx + 0.161, 0.065, z0 + 0.2), 0.3, 1)
+    boru('BayrakDirek', [(tx + 0.15, 0.065, z0 + 0.14), (tx + 0.15, 0.065, z0 + 0.21)], 0.0018, 6)
+    # taşlar (ön sağ, yuvarlak dere taşı kümesi)
+    for x, y, r, s in ((0.24, -0.05, 0.035, (1.3, 1, 0.7)), (0.275, -0.02, 0.025, (1.1, 1, 0.8)), (0.205, -0.085, 0.02, (1.2, 1, 0.6))):
+        elips('Tas', r, (tx + x, y, tb + 0.065 + r * s[2] * 0.5), s, 8, 14, 1)
+    # su bitkileri: tabandan dalgalanan yassı yapraklar (sol taraf kümeleri + sağda bir küme)
+    for kx, ky, n, boy in ((-0.24, 0.08, 7, 0.32), (-0.18, 0.1, 5, 0.25), (0.27, 0.1, 5, 0.22), (-0.27, -0.06, 4, 0.15)):
+        for i in range(n):
+            a = i * 2.4 + kx * 10; r0 = 0.01 + (i % 3) * 0.006; b = boy * (0.7 + 0.3 * ((i * 0.618) % 1))
+            px, py = tx + kx + math.cos(a) * r0, ky + math.sin(a) * r0; z0 = tb + 0.055
+            yon = Vector((math.cos(a), math.sin(a), 0)); dal = Vector((-yon.y, yon.x, 0)) * 0.012
+            P = [Vector((px, py, z0)) + yon * (0.012 * t * t * 3) + dal * math.sin(t * 7 + i) + Vector((0, 0, b * t)) for t in [s / 8 for s in range(9)]]
+            ad = 'BitkiA' if i % 2 == 0 else 'BitkiB'
+            o = boru(ad, [tuple(p) for p in P], [0.009 * (1 - 0.7 * (s / 8) ** 2) + 0.001 for s in range(9)], 6)
+            # şerit yaprak: halka merkezine göre dışa (yon) doğrultuda yassılaştır, genişlik dal yönünde kalır
+            for vi, v in enumerate(o.data.vertices):
+                c = P[min(vi // 6, 8)]; dv = v.co - c; v.co = c + dv - yon * dv.dot(yon) * 0.75
+    # ışık kapağı (sabit), önünde sağda ışık düğmesi yuvası; düğme ayrı ad (Dugme)
+    kutu('Kapak', (0.68, 0.34, 0.06), (tx, 0, 1.22), 0.4, 3)
+    kutu('Kapak', (0.6, 0.29, 0.012), (tx, 0, 1.254), 0.5, 2)                 # üst kabartma
+    kutu('DugmeYuva', (0.07, 0.01, 0.042), (tx + 0.27, -0.172, 1.22), 0.5, 2)
+    kutu('Dugme', (0.05, 0.012, 0.03), (tx + 0.27, -0.179, 1.22), 0.6, 3)
+    for ad in ('Sehpa', 'SehpaUst', 'SehpaAyak', 'SehpaKapak', 'SehpaKulp', 'Cam', 'Cerceve', 'CakilRenk1', 'CakilRenk2', 'CakilRenk3',
+               'Kale', 'KaleKapi', 'Tas', 'BitkiA', 'BitkiB', 'Kapak'): birlestir(ad)
+
+def akvaryum_isik():
+    # ışık şeridi (kapağın altında, suyun üstünde). Orijin şeridin ortası; Unity'de (tx, 1.183, -0.1). Yanıkken ışıma, sönükken gri.
+    kutu('Yuva', (0.58, 0.06, 0.014), (0, 0, 0.004), 0.5, 2)
+    kutu('Isik', (0.54, 0.04, 0.01), (0, 0, -0.004), 0.6, 2)
+
+def _yz(o):
+    """XY düzleminde çizilmiş kalıbı (x: boy, y: yükseklik, z: kalınlık) YZ düzlemine çevir: x->Y, y->Z, z->X"""
+    for v in o.data.vertices: v.co = Vector((v.co.z, v.co.x, v.co.y))
+    o.data.update(); return o
+
+def balik():
+    # sevimli akvaryum balığı ~11 cm (kuyruk dahil). Orijin gövde ortası, başı +Y (Unity +z), sırtı +Z.
+    o = torna('Govde', [(0, -0.048), (0.006, -0.046), (0.012, -0.038), (0.018, -0.022), (0.021, -0.004), (0.021, 0.012), (0.018, 0.026), (0.012, 0.036), (0.005, 0.042), (0, 0.043)], 14, True, 1)
+    donustur(o, (0, 0, 0), (-90, 0, 0))
+    for v in o.data.vertices: v.co.x *= 0.78; v.co.z *= 1.2
+    # kuyruk: iki loblu yelpaze; sırt ve karın yüzgeci; yan yüzgeçler
+    _yz(kalip('Kuyruk', [(-0.034, 0.004), (-0.05, 0.016), (-0.064, 0.03), (-0.076, 0.036), (-0.08, 0.026), (-0.072, 0.01), (-0.068, 0.0),
+                         (-0.072, -0.01), (-0.08, -0.026), (-0.076, -0.036), (-0.064, -0.03), (-0.05, -0.016), (-0.034, -0.004)], -0.003, 0.003, 1))
+    _yz(kalip('Yuzgec', [(-0.03, 0.016), (-0.01, 0.02), (0.01, 0.02), (-0.002, 0.03), (-0.016, 0.037), (-0.03, 0.034), (-0.034, 0.024)], -0.0025, 0.0025, 1))
+    _yz(kalip('Yuzgec', [(-0.002, -0.018), (-0.018, -0.018), (-0.03, -0.022), (-0.034, -0.032), (-0.02, -0.032), (-0.008, -0.027)], -0.0025, 0.0025, 1))
+    for sx in (-1, 1):
+        o = elips('Yuzgec', 0.012, (0, 0, 0), (0.18, 1, 0.55), 6, 10, 0); donustur(o, (sx * 0.016, 0.006, -0.008), (0, sx * 35, sx * 30))
+        elips('Goz', 0.0075, (sx * 0.0125, 0.024, 0.007), (0.6, 1, 1), 8, 12, 0)
+        elips('GozBebek', 0.0042, (sx * 0.0165, 0.026, 0.008), (0.5, 1, 1), 6, 10, 0)
+        elips('GozParilti', 0.0014, (sx * 0.0188, 0.028, 0.0105), (0.5, 1, 1), 4, 6, 0)
+    elips('Agiz', 0.004, (0, 0.042, -0.002), (1.2, 0.5, 0.7), 6, 10, 0)
+    for ad in ('Yuzgec', 'Goz', 'GozBebek', 'GozParilti'): birlestir(ad)
+
+# ---- çamaşır makinesi (2026-12-15, Seviye 21 yeniden model). Orijin taban ortası, ön -Y; Unity YnCamasirMakinesi kökü ile aynı.
+# Gövde 60 x 58 x 82 cm, ön yüz y=-0.29; kazan ağzı merkezi (0, z=0.38); panel z 0.69..0.81.
+def camasir_makinesi():
+    g = kutu('Govde', (0.6, 0.58, 0.79), (0, 0, 0.025 + 0.395), 0.12, 4)
+    c = torna('kesici', [(0, 0), (0.152, 0), (0.152, 0.53), (0, 0.53)], 40, False); _one(c, 0.2)
+    donustur(c, (0, 0, 0.38)); _oy(g, c)
+    for sx in (-1, 1):
+        for sy in (-1, 1): torna('Ayak', [(0, 0), (0.022, 0), (0.025, 0.012), (0.02, 0.03), (0, 0.03)], 14).data.transform(Matrix.Translation((sx * 0.24, sy * 0.22, 0)))
+    # kazan ağzı lastiği (körük), kazanın içi beyaz gövdeye değmesin diye derin oyuk
+    o = halka('Lastik', 0.152, 0.014, 40, 10); _one(o, -0.287); donustur(o, (0, 0, 0.38))
+    o = torna('Lastik', [(0.151, 0.0), (0.139, 0.004), (0.137, 0.03), (0.151, 0.03), (0.151, 0.0)], 40, True); _one(o, -0.285); donustur(o, (0, 0, 0.38))
+    # kazan ağzı çevresinde ince krom süs halkası
+    o = halka('Krom', 0.172, 0.0045, 40, 8); _one(o, -0.29); donustur(o, (0, 0, 0.38))
+    # üst panel bandı: hafif kabarık gri levha
+    kutu('Panel', (0.58, 0.016, 0.12), (0, -0.296, 0.75), 0.35, 3)
+    # deterjan çekmecesi (sol), tutamak oyuğu
+    kutu('Cekmece', (0.17, 0.014, 0.085), (-0.185, -0.305, 0.75), 0.35, 3)
+    kutu('CekmeceKulp', (0.1, 0.006, 0.016), (-0.185, -0.313, 0.725), 0.6, 2)
+    # ekran + ışık + iki düğme
+    kutu('Ekran', (0.085, 0.006, 0.042), (0.025, -0.305, 0.76), 0.4, 2)
+    for i in range(3): kutu('EkranYazi', (0.012, 0.003, 0.02), (0.005 + i * 0.02, -0.309, 0.76), 0.3, 1)
+    elips('Isik', 0.008, (-0.05, -0.305, 0.76), (1, 0.6, 1), 6, 12, 0)
+    for i, z in enumerate((0.776, 0.724)):
+        o = torna('Dugme', [(0, 0), (0.012, 0), (0.012, 0.006), (0.009, 0.01), (0, 0.011)], 14); _one(o, -0.303); donustur(o, (0.255, 0, z))
+    # kadran çevresi: taban halkası + program çizgileri
+    o = torna('KadranTaban', [(0.045, 0), (0.05, 0), (0.05, 0.004), (0.045, 0.004)], 32); _one(o, -0.303); donustur(o, (0.16, 0, 0.75))
+    for i in range(9):
+        a = math.radians(-135 + i * 33.75)
+        kutu('Cizgi', (0.003, 0.004, 0.009), (0.16 + math.sin(a) * 0.059, -0.305, 0.75 + math.cos(a) * 0.059), 0.3, 1)
+    # çizgileri merkeze doğru döndür
+    for o in [o for o in bpy.context.scene.objects if o.name.startswith('Cizgi')]:
+        cx = sum(v.co.x for v in o.data.vertices) / len(o.data.vertices); cz = sum(v.co.z for v in o.data.vertices) / len(o.data.vertices)
+        a = math.atan2(cx - 0.16, cz - 0.75)
+        o.data.transform(Matrix.Translation((cx, 0, cz)) @ Matrix.Rotation(a, 4, 'Y') @ Matrix.Translation((-cx, 0, -cz)))
+    # alt servis kapağı (ön alt çizgi)
+    kutu('Servis', (0.14, 0.006, 0.055), (0.19, -0.29, 0.075), 0.4, 2)
+    for ad in ('Govde', 'Ayak', 'Lastik', 'Cizgi', 'Dugme', 'EkranYazi'): birlestir(ad)
+
+def makine_tambur():
+    # iç tambur: önü açık paslanmaz silindir, delikli iç yüz, üç kanatçık, dipte çamaşırlar.
+    # Orijin tambur ekseni ortası; Unity'de makine kökünde (0, 0.38, 0.0) [Blender (0, 0.0, 0.38)]. Önü -Y. Dönerse yerel Y ekseni (Unity z).
+    L = 0.4
+    o = torna('Tambur', [(0, 0), (0.138, 0), (0.14, 0.01), (0.14, L), (0.146, L + 0.004), (0.146, L + 0.012), (0.132, L + 0.012), (0.132, 0.008), (0, 0.008)], 36, True)
+    _one(o, L / 2 + 0.0); donustur(o, (0, -0.04, 0))
+    for i in range(3):
+        a = math.radians(90 + i * 120)
+        kutu('Kanat', (0.03, L - 0.03, 0.03), (math.cos(a) * 0.122, -0.04 - 0.005, math.sin(a) * 0.122), 0.5, 2)
+    for o in [o for o in bpy.context.scene.objects if o.name.startswith('Kanat')]:
+        cx = sum(v.co.x for v in o.data.vertices) / len(o.data.vertices); cz = sum(v.co.z for v in o.data.vertices) / len(o.data.vertices)
+        a = math.atan2(cz, cx)
+        o.data.transform(Matrix.Translation((cx, 0, cz)) @ Matrix.Rotation(-(a - math.pi / 2), 4, 'Y') @ Matrix.Translation((-cx, 0, -cz)))
+    for k in range(5):
+        for i in range(14):
+            a = 2 * math.pi * (i + 0.5 * (k % 2)) / 14; y = -0.04 + L / 2 - 0.05 - k * 0.075
+            elips('Delik', 0.0055, (math.cos(a) * 0.131, y, math.sin(a) * 0.131), (0.4, 1, 1), 4, 6, 0).data.transform(
+                Matrix.Translation((math.cos(a) * 0.131, 0, math.sin(a) * 0.131)) @ Matrix.Rotation(-a, 4, 'Y') @ Matrix.Translation((-math.cos(a) * 0.131, 0, -math.sin(a) * 0.131)))
+    # çamaşırlar: tamburun dibinde kabarık yığın (camdan görünür)
+    for x, y, z, r, s, ad in ((-0.05, -0.1, -0.085, 0.06, (1.3, 1.1, 0.6), 'Camasir1'), (0.055, -0.08, -0.09, 0.055, (1.2, 1.2, 0.55), 'Camasir1'),
+                              (0.0, 0.0, -0.095, 0.07, (1.5, 1.4, 0.5), 'Camasir1'), (0.02, -0.14, -0.07, 0.04, (1.4, 0.9, 0.55), 'Camasir2'),
+                              (-0.075, -0.03, -0.06, 0.04, (1.2, 1.3, 0.6), 'Camasir2')):
+        elips(ad, r, (x, y, z), s, 8, 14, 1)
+    o = boru('Corap', [(0.07, -0.16, -0.07), (0.03, -0.17, -0.045), (-0.03, -0.15, -0.05), (-0.05, -0.17, -0.075)], 0.014, 10, alt=1)
+    for ad in ('Kanat', 'Delik', 'Camasir1', 'Camasir2'): birlestir(ad)
+
+def makine_kapagi():
+    # yuvarlak kapak. Orijin SOL menteşe; kapak merkezi +X 0.19'da, arkası y=0 (gövdeye bakar), önü -Y.
+    # Unity: makine kökünde (-0.19, 0.38, -0.30)'a koy; açılınca yerel Y ekseninde +100 derece (dışa, sola).
+    C = (0.19, 0.0, 0.0)
+    o = torna('Cerceve', [(0.122, 0.0), (0.168, 0.0), (0.178, 0.008), (0.18, 0.02), (0.174, 0.032), (0.158, 0.04), (0.135, 0.038), (0.122, 0.028), (0.12, 0.01), (0.122, 0.0)], 48)
+    _one(o, -0.003); donustur(o, C)
+    o = halka('Krom', 0.142, 0.007, 48, 8); _one(o, -0.04); donustur(o, C)
+    o = torna('Cam', [(0, -0.04), (0.06, -0.034), (0.1, -0.018), (0.124, 0.0), (0.124, 0.03), (0.1, 0.034), (0.06, 0.04), (0, 0.042)], 32)
+    _one(o, 0.0); donustur(o, C)
+    kutu('Kulp', (0.026, 0.03, 0.095), (0.19 + 0.168, -0.03, 0), 0.6, 3)
+    kutu('Mentese', (0.04, 0.03, 0.09), (0.008, -0.012, 0), 0.5, 3)
+    birlestir('Cerceve')
+
+def makine_kadran():
+    # program kadranı. Orijin kadranın arka yüz merkezi (panel yüzeyi), önü -Y; döner eksen yerel Y (Unity z).
+    # Unity: makine kökünde (0.16, 0.75, -0.303).
+    o = torna('Kadran', [(0, 0), (0.043, 0), (0.044, 0.006), (0.041, 0.024), (0.036, 0.03), (0, 0.031)], 32); _one(o, 0.0)
+    kutu('Tutamak', (0.016, 0.022, 0.07), (0, -0.036, 0), 0.6, 3)
+    kutu('Ibre', (0.006, 0.006, 0.022), (0, -0.048, 0.022), 0.5, 2)
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
@@ -1283,6 +1490,8 @@ if __name__ == '__main__':
                   ('KapiKilidi', kapi_kilidi), ('KilitDil', kilit_dil), ('AnahtarAskisi', anahtar_askisi), ('BalikYemi', balik_yemi), ('BuyukSaksi', buyuk_saksi),
                   ('YemlikTepsi', yemlik_tepsi), ('HortumMakara', hortum_makara), ('HortumTabanca', hortum_tabanca), ('Sebil', sebil), ('SebilMusluk', sebil_musluk),
                   ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati),
-                  ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi), ('SekerSepeti', seker_sepeti), ('SigortaKasa', sigorta_kasa), ('SalterGovde', salter_govde), ('SalterKol', salter_kol), ('SigortaKapak', sigorta_kapak)):
+                  ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi), ('SekerSepeti', seker_sepeti), ('SigortaKasa', sigorta_kasa), ('SalterGovde', salter_govde), ('SalterKol', salter_kol), ('SigortaKapak', sigorta_kapak),
+                  ('Akvaryum', akvaryum), ('AkvaryumIsik', akvaryum_isik), ('Balik', balik), ('CamasirMakinesi', camasir_makinesi),
+                  ('MakineTambur', makine_tambur), ('MakineKapagi', makine_kapagi), ('MakineKadran', makine_kadran)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

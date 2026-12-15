@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 namespace Yaramaz
 {
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana }
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -56,6 +56,7 @@ namespace Yaramaz
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"),
                 PopUpModu.Kadran => Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!"),
                 PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
+                PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle çikolata lekelerini sil!"),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             Mekanik.Yazi("Baslik", panel, new Vector2(680, 110), new Vector2(-30, 360), 50, Mekanik.KeceKahve, baslik);
@@ -65,6 +66,7 @@ namespace Yaramaz
                 case PopUpModu.Bant: BantKur(); break;
                 case PopUpModu.Kadran: KadranKur(); break;
                 case PopUpModu.Vana: VanaKur(); break;
+                case PopUpModu.Sil: SilKur(); break;
                 default: DolumKur(); break;
             }
             panel.localScale = Vector3.one * 0.6f;
@@ -237,9 +239,9 @@ namespace Yaramaz
             if (p.press.wasPressedThisFrame)
             {
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
-                basili = true; vanaOnceki = float.NaN;
+                basili = true; vanaOnceki = float.NaN; silSon = y;
             }
-            if (p.press.wasReleasedThisFrame) { basili = false; Birakti(y); return; }
+            if (p.press.wasReleasedThisFrame) { basili = false; if (mendil != null) mendil.gameObject.SetActive(false); Birakti(y); return; }
             if (!basili) return;
             switch (mod)
             {
@@ -247,8 +249,66 @@ namespace Yaramaz
                 case PopUpModu.Bant: Bantla(y); break;
                 case PopUpModu.Kadran: Cevir(y); break;
                 case PopUpModu.Vana: VanaCevir(y); break;
+                case PopUpModu.Sil: Sil(y); break;
                 default: Doldur(); break;
             }
+        }
+
+        // ------------------------------------------------------------------ yüz silme (Seviye 15, 2026-12-15)
+        // Çocuğun yüzü (keçe): saç, gözler, yanaklar, gülen ağız; ağzın çevresinde çikolata lekeleri. Parmak peçeteyi sürür,
+        // altında kalan leke sürtüldükçe solar; hepsi gidince başarı. Ses ve hafif titreşim sürtünmeyle.
+        readonly List<UnityEngine.UI.Graphic> lekeler = new(); readonly List<float> kir = new();
+        RectTransform mendil; Vector2 silSon;
+
+        void SilKur()
+        {
+            Color ten = new(0.96f, 0.80f, 0.66f), sac = new(0.30f, 0.20f, 0.14f), koyu = new(0.22f, 0.15f, 0.11f);
+            var s = Mekanik.Kece("Sac", alan, new Vector2(500, 330), sac, 165, false, false); s.anchoredPosition = new Vector2(0, 60);
+            var yuz = Mekanik.Kece("Yuz", alan, new Vector2(450, 450), ten, 225, false, true); yuz.anchoredPosition = new Vector2(0, -50);
+            var perc = Mekanik.Kece("Perçem", alan, new Vector2(300, 90), sac, 45, false, false); perc.anchoredPosition = new Vector2(-30, 150); perc.localEulerAngles = new Vector3(0, 0, 8f);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var g = Mekanik.Kece("Goz", yuz, new Vector2(56, 68), koyu, 30, false, false); g.anchoredPosition = new Vector2(i * 88, 50);
+                var p = Mekanik.Kece("Parilti", g, new Vector2(18, 18), Color.white, 9, false, false); p.anchoredPosition = new Vector2(9, 14);
+                var y = Mekanik.Kece("Yanak", yuz, new Vector2(84, 52), new Color(0.95f, 0.55f, 0.52f, 0.55f), 26, false, false); y.anchoredPosition = new Vector2(i * 140, -40);
+            }
+            var agiz = Mekanik.Kece("Agiz", yuz, new Vector2(150, 74), new Color(0.62f, 0.20f, 0.20f), 37, false, false); agiz.anchoredPosition = new Vector2(0, -100);
+            var dil = Mekanik.Kece("Dil", agiz, new Vector2(80, 34), new Color(0.92f, 0.45f, 0.45f), 17, false, false); dil.anchoredPosition = new Vector2(0, -14);
+            // çikolata lekeleri: ağzın çevresinde, düzensiz boy ve açı
+            Vector4[] l = { new(-95, -95, 70, 46), new(88, -118, 78, 52), new(0, -165, 62, 40), new(-150, -40, 48, 34), new(150, -70, 54, 38), new(40, -60, 42, 30), new(-45, -170, 50, 34), new(120, -170, 36, 26) };
+            for (int i = 0; i < l.Length; i++)
+            {
+                var k = Mekanik.Kece("Leke", yuz, new Vector2(l[i].z, l[i].w), new Color(0.38f, 0.22f, 0.12f, 0.95f), l[i].w * 0.5f, false, false);
+                k.anchoredPosition = new Vector2(l[i].x, l[i].y); k.localEulerAngles = new Vector3(0, 0, i * 37f % 90f - 45f);
+                var g = k.GetComponent<Kece>().Govde; if (g != null) { lekeler.Add(g); kir.Add(1f); }
+            }
+            mendil = Mekanik.Kece("Mendil", alan, new Vector2(130, 120), Color.white, 26, true, true);
+            mendil.localEulerAngles = new Vector3(0, 0, -12f); mendil.gameObject.SetActive(false);
+        }
+
+        void Sil(Vector2 y)
+        {
+            if (!mendil.gameObject.activeSelf) mendil.gameObject.SetActive(true);
+            mendil.anchoredPosition = y + new Vector2(0, 30);
+            float yol = (y - silSon).magnitude; silSon = y;
+            if (yol < 1.5f) return;
+            bool silindi = false; int kalan = 0;
+            var yuzYer = lekeler.Count > 0 ? ((RectTransform)lekeler[0].transform.parent.parent).anchoredPosition : Vector2.zero;
+            for (int i = 0; i < lekeler.Count; i++)
+            {
+                if (kir[i] <= 0f) continue;
+                var r = (RectTransform)lekeler[i].transform.parent;
+                if ((r.anchoredPosition + yuzYer - y).magnitude < 70f + r.sizeDelta.x * 0.5f)
+                {
+                    kir[i] = Mathf.Max(0f, kir[i] - yol * 0.0045f); silindi = true;
+                    var c = lekeler[i].color; c.a = 0.95f * kir[i]; lekeler[i].color = c;
+                    if (kir[i] <= 0.06f) { kir[i] = 0f; r.gameObject.SetActive(false); Ses.Cal(Ses.Tur.Isilti, 0.4f, 1.4f); }
+                }
+                if (kir[i] > 0f) kalan++;
+            }
+            float t = Time.unscaledTime;
+            if (silindi && t - sonSes > 0.12f) { sonSes = t; Ses.Cal(Ses.Tur.Sur, 0.35f, 1.5f + UnityEngine.Random.Range(-0.1f, 0.1f)); Titresim.Cal(Titresim.Tur.Hafif, 0.3f); }
+            if (kalan == 0) { mendil.gameObject.SetActive(false); Basardi(); }
         }
 
         void Kes(Vector2 y)

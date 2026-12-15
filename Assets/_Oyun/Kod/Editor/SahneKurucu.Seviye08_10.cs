@@ -64,30 +64,33 @@ namespace Yaramaz.Editor
             var ay = ArayuzAyarlari.Ornek;
             var k = new GameObject("Sv8Akvaryum").transform;
             Color koyu = new(0.20f, 0.22f, 0.24f);
-            Kutu(k, "Sehpa", new Vector3(0.9f, 0.68f, 0.4f), 0.05f, Kutu3B.Malzeme.Duz, KoyuAhsap * 1.1f, new Vector3(0, 0.34f, 0), true);
-            Kutu(k, "SehpaUst", new Vector3(0.92f, 0.03f, 0.42f), 0.15f, Kutu3B.Malzeme.Duz, Mobilya, new Vector3(0, 0.695f, 0), true);
-            foreach (float x in new[] { -0.215f, 0.215f })
-            {
-                Kutu(k, "SehpaKapak", new Vector3(0.4f, 0.5f, 0.015f), 0.15f, Kutu3B.Malzeme.Duz, Mobilya * 0.95f, new Vector3(x, 0.36f, -0.205f));
-                Kutu(k, "SehpaKulp", new Vector3(0.025f, 0.08f, 0.02f), 0.5f, Kutu3B.Malzeme.Plastik, Kulp, new Vector3(x + (x < 0 ? 0.15f : -0.15f), 0.42f, -0.222f));
-            }
             const float tx = -0.1f, taban = 0.71f;
-            Kutu(k, "TankTaban", new Vector3(0.66f, 0.03f, 0.32f), 0.2f, Kutu3B.Malzeme.Plastik, koyu, new Vector3(tx, taban + 0.015f, 0), true);
-            var su = Kutu(k, "Su", new Vector3(0.64f, 0.44f, 0.30f), 0.04f, Kutu3B.Malzeme.Ozel, new Color(0.45f, 0.75f, 0.82f, 0.38f), new Vector3(tx, taban + 0.03f + 0.22f, 0));
+            // Blender modeli (esya_modelle.py: Akvaryum, 2026-12-15 yeniden modelleme): ahşap sehpa, çerçeveli cam tank, çakıl,
+            // kale, taş, bitkiler, ışıklı kapak. Su ayrı saydam kutu (Akvaryum rengini değiştirir), ışık şeridi ve düğme ayrı.
+            var model = ModelEkle(k, "Akvaryum", Vector3.zero, 0f, 1f,
+                MD("Sehpa", new Color(0.42f, 0.28f, 0.18f)), MD("SehpaUst", new Color(0.55f, 0.38f, 0.24f)), MD("SehpaAyak", new Color(0.3f, 0.2f, 0.13f)),
+                MD("SehpaKapak", new Color(0.5f, 0.34f, 0.21f)), MP("SehpaKulp", new Color(0.85f, 0.68f, 0.35f)),
+                MP("TankTaban", koyu), MP("Cerceve", koyu), MP("Kapak", new Color(0.23f, 0.25f, 0.28f)), MP("DugmeYuva", new Color(0.15f, 0.15f, 0.17f)),
+                MP("Cam", new Color(0.8f, 0.92f, 0.96f, 0.18f)),
+                MD("Cakil", new Color(0.86f, 0.76f, 0.55f)), MD("CakilRenk1", new Color(0.92f, 0.6f, 0.45f)), MD("CakilRenk2", new Color(0.6f, 0.72f, 0.85f)), MD("CakilRenk3", new Color(0.95f, 0.9f, 0.8f)),
+                MD("Kale", new Color(0.85f, 0.78f, 0.66f)), MD("KaleKapi", new Color(0.35f, 0.25f, 0.2f)), MD("Bayrak", new Color(0.86f, 0.3f, 0.26f)), MD("BayrakDirek", new Color(0.3f, 0.25f, 0.2f)),
+                MD("Tas", new Color(0.55f, 0.55f, 0.58f)), MD("BitkiA", new Color(0.3f, 0.62f, 0.36f)), MD("BitkiB", new Color(0.42f, 0.72f, 0.4f)));
+            foreach (var ad in new[] { "Su", "Dugme" }) { var t = model.Find(ad); if (t != null) Object.DestroyImmediate(t.gameObject); } // su kutusu ve düğme ayrı
+            var cam = model.Find("Cam"); if (cam != null && ay != null && ay.plastikSaydam != null) cam.GetComponent<MeshRenderer>().sharedMaterial = ay.plastikSaydam;
+            if (cam != null) cam.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            KutuCarpisma(k, "SehpaCarpisma", new Vector3(0, 0.355f, 0), new Vector3(0.9f, 0.71f, 0.4f));
+            KutuCarpisma(k, "TankCarpisma", new Vector3(tx, 0.98f, 0), new Vector3(0.68f, 0.54f, 0.34f));
+            var su = Kutu(k, "Su", new Vector3(0.62f, 0.42f, 0.28f), 0.04f, Kutu3B.Malzeme.Ozel, new Color(0.45f, 0.75f, 0.82f, 0.38f), new Vector3(tx, taban + 0.03f + 0.21f, 0));
             su.ozelMalzeme = ay != null ? ay.plastikSaydam : null;
             if (su.ozelMalzeme == null) su.malzeme = Kutu3B.Malzeme.Plastik;
             su.Kur();
-            foreach (var (x, z) in new[] { (-0.32f, -0.15f), (0.32f, -0.15f), (-0.32f, 0.15f), (0.32f, 0.15f) })
-                Kutu(k, "Cerceve", new Vector3(0.02f, 0.46f, 0.02f), 0.3f, Kutu3B.Malzeme.Plastik, koyu, new Vector3(tx + x, taban + 0.25f, z));
-            foreach (float z in new[] { -0.15f, 0.15f })
-                Kutu(k, "CerceveUst", new Vector3(0.66f, 0.02f, 0.02f), 0.3f, Kutu3B.Malzeme.Plastik, koyu, new Vector3(tx, taban + 0.47f, z));
-            // ışıklı kapak (üstü 1,25 m)
-            Kutu(k, "Kapak", new Vector3(0.68f, 0.06f, 0.34f), 0.2f, Kutu3B.Malzeme.Plastik, koyu * 1.15f, new Vector3(tx, 1.22f, 0), true);
-            var isikAcik = Kutu(k, "IsikAcik", new Vector3(0.56f, 0.012f, 0.05f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.96f, 0.78f), new Vector3(tx, 1.183f, -0.1f));
-            var isikKapali = Kutu(k, "IsikKapali", new Vector3(0.56f, 0.012f, 0.05f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.45f, 0.45f, 0.47f), new Vector3(tx, 1.183f, -0.1f));
-            Carpisma(k, "SehpaKapak", "SehpaKulp", "Cerceve", "Isik");
+            // ışık şeridi (AkvaryumIsik): yanık ve sönük iki kopya, düğmeyle değişir
+            var isikAcik = Bos("IsikAcik", k, new Vector3(tx, 1.183f, -0.1f), 0);
+            ModelEkle(isikAcik, "AkvaryumIsik", Vector3.zero, 0f, 1f, MP("Yuva", new Color(0.2f, 0.2f, 0.22f)), MP("Isik", new Color(1f, 0.96f, 0.78f)));
+            var isikKapali = Bos("IsikKapali", k, new Vector3(tx, 1.183f, -0.1f), 0);
+            ModelEkle(isikKapali, "AkvaryumIsik", Vector3.zero, 0f, 1f, MP("Yuva", new Color(0.2f, 0.2f, 0.22f)), MP("Isik", new Color(0.45f, 0.45f, 0.47f)));
             // ışık düğmesi (kapağın önünde, sağda): ayrı küçük tetikleyici; kapağa yanlışlıkla dokunmak ışığı kapatmaz
-            var dugme = Bos("IsikDugmesi", k, new Vector3(tx + 0.27f, 1.22f, -0.177f), 0);
+            var dugme = Bos("IsikDugmesi", k, new Vector3(tx + 0.27f, 1.22f, -0.179f), 0);
             Kutu(dugme, "Dugme", new Vector3(0.05f, 0.03f, 0.014f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.85f, 0.45f), Vector3.zero);
             var dc = dugme.gameObject.AddComponent<SphereCollider>(); dc.isTrigger = true; dc.radius = 0.06f;
             var de = dugme.gameObject.AddComponent<DokunEsya>(); de.kimlik = "akvaryumIsigi"; de.acik = true;
@@ -95,22 +98,11 @@ namespace Yaramaz.Editor
 
             // suyun içi (taban yüksekliğinde kök; balıklar bu uzayda yüzer)
             var ic = Bos("SuIc", k, new Vector3(tx, taban + 0.03f, 0), 0);
-            Kutu(ic, "Cakil", new Vector3(0.62f, 0.05f, 0.28f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.86f, 0.76f, 0.55f), new Vector3(0, 0.025f, 0));
-            Kutu(ic, "Tas", new Vector3(0.09f, 0.07f, 0.08f), 0.45f, Kutu3B.Malzeme.Duz, new Color(0.55f, 0.55f, 0.58f), new Vector3(0.2f, 0.075f, 0.06f));
-            var bitkiRengi = new Color(0.30f, 0.62f, 0.36f);
-            foreach (var (x, z, boy, egim) in new[] { (-0.26f, 0.07f, 0.26f, 8f), (-0.22f, 0.09f, 0.32f, -10f), (-0.17f, 0.06f, 0.2f, 14f), (0.25f, 0.09f, 0.22f, -6f) })
-            {
-                var bt = Kutu(ic, "Bitki", new Vector3(0.03f, boy, 0.02f), 0.5f, Kutu3B.Malzeme.Duz, bitkiRengi, new Vector3(x, 0.05f + boy * 0.5f, z)).transform;
-                bt.localEulerAngles = new Vector3(0, 0, egim);
-            }
             Transform Balik(int i, Vector3 yer, Color renk)
             {
                 var b = Bos("Balik" + i, ic, yer, 0); // başı yerel +z
-                Kutu(b, "BalikGovde", new Vector3(0.035f, 0.05f, 0.085f), 0.5f, Kutu3B.Malzeme.Plastik, renk, Vector3.zero);
-                Kutu(b, "BalikKuyruk", new Vector3(0.008f, 0.05f, 0.035f), 0.5f, Kutu3B.Malzeme.Plastik, renk * 0.9f, new Vector3(0, 0, -0.055f));
-                Kutu(b, "BalikYuzgec", new Vector3(0.006f, 0.022f, 0.03f), 0.5f, Kutu3B.Malzeme.Plastik, renk * 0.9f, new Vector3(0, 0.028f, -0.005f));
-                foreach (float gx in new[] { -0.0175f, 0.0175f })
-                    Kutu(b, "BalikGoz", new Vector3(0.006f, 0.01f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8Koyu, new Vector3(gx, 0.008f, 0.025f));
+                ModelEkle(b, "Balik", Vector3.zero, 180f, 1f, MP("Govde", renk), MP("Kuyruk", renk * 0.9f), MP("Yuzgec", renk * 0.9f),
+                    MP("Goz", Color.white), MP("GozBebek", new Color(0.1f, 0.1f, 0.12f)), MP("GozParilti", Color.white), MP("Agiz", new Color(0.8f, 0.3f, 0.15f)));
                 b.localRotation = Quaternion.LookRotation(Vector3.right);
                 return b;
             }

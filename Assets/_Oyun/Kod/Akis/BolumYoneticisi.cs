@@ -164,7 +164,7 @@ namespace Yaramaz
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
             }
             Etkilesimli.KayitOnar(bolumKok);
-            HaliOturt(odaG, yerlesenler); // birleştirmeden önce (oda halısı statik)
+            HaliOturt(odaG, yerlesenler, v.odaSiniri); // birleştirmeden önce (oda halısı statik)
             if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); OdaBirlestir(odaG); }
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
@@ -184,6 +184,8 @@ namespace Yaramaz
                 else evKamerasi.Odakla(bas);
                 cocuk.ilgiHedef = h != null ? h.transform : null; // bölüm başında gözü yaramazlığının hedefinde
                 evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
+                // ikinci kamera (2026-12-15): KAM düğmesiyle iki kamera arasında geçilir
+                if (v.kamera2Yeri != Vector3.zero) new GameObject("KameraDegistirici").AddComponent<KameraDegistirici>().Kur(this, v, bolumKok);
             }
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
@@ -199,7 +201,7 @@ namespace Yaramaz
         ///    (yerleşimler y=0'a konduğu için 2-3 cm halıya gömülüyordu). Fizikli eşyalar zaten halı çarpıştırıcısında durur;
         ///    bu yalnız başlangıç konumunu düzeltir.
         static readonly List<Renderer> haliListe = new();
-        static void HaliOturt(GameObject oda, List<GameObject> yerlesenler)
+        static void HaliOturt(GameObject oda, List<GameObject> yerlesenler, Vector4 sinir)
         {
             haliListe.Clear();
             var odaHalilari = new List<Renderer>();
@@ -216,6 +218,15 @@ namespace Yaramaz
             foreach (var g in yerlesenler) if (g != null) Topla(g.transform, false);
             if (haliListe.Count == 0) return;
             Physics.SyncTransforms(); // yeni kurulan halıların çarpıştırıcıları ışına hazır olsun
+
+            // 0) odanın halısı seviyenin daralttığı odaya sığmıyorsa (bölme, dar galeri) gizlenir: duvarın içine girmesin
+            //    (telefon testi 2026-12-15, Seviye 19: halı bölmenin içindeydi)
+            foreach (var oh in odaHalilari.ToArray())
+            {
+                var hb = oh.bounds; const float pay = 0.08f;
+                if (hb.min.x < sinir.x - pay || hb.max.x > sinir.y + pay || hb.min.z < sinir.z - pay || hb.max.z > sinir.w + pay)
+                { oh.gameObject.SetActive(false); haliListe.Remove(oh); odaHalilari.Remove(oh); }
+            }
 
             // 1) oda halısı + seviye halısı çakışması
             foreach (var oh in odaHalilari)

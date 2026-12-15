@@ -262,41 +262,39 @@ namespace Yaramaz.Editor
         static void CamasirMakinesiKur()
         {
             var k = YpKok("YnCamasirMakinesi");
-            Color beyaz = new(0.95f, 0.95f, 0.94f);
-            Kutu(k, "Govde", new Vector3(0.6f, 0.82f, 0.58f), 0.08f, KM.Plastik, beyaz, new Vector3(0, 0.41f, 0), true);
-            Kutu(k, "Bant", new Vector3(0.6f, 0.12f, 0.02f), 0.2f, KM.Plastik, new Color(0.82f, 0.84f, 0.86f), new Vector3(0, 0.75f, -0.295f));
+            Color beyaz = new(0.95f, 0.95f, 0.94f), krom = new(0.78f, 0.8f, 0.83f), gri = new(0.6f, 0.62f, 0.66f);
+            // Blender modeli (esya_modelle.py: CamasirMakinesi, MakineTambur, MakineKapagi, MakineKadran; 2026-12-15 yeniden modelleme,
+            // kullanıcı: "çamaşır makinesinin modeli bozuk"): yuvarlatılmış gövde, deterjan çekmecesi, ekran, kadran, krom halkalı kapak, tambur
+            ModelEkle(k, "CamasirMakinesi", Vector3.zero, 0f, 1f, MP("Govde", beyaz), MP("Ayak", new Color(0.25f, 0.25f, 0.27f)), MP("Servis", new Color(0.88f, 0.88f, 0.87f)),
+                MP("Lastik", new Color(0.3f, 0.31f, 0.33f)), MP("Krom", krom), MP("Panel", new Color(0.82f, 0.84f, 0.86f)), MP("Cekmece", new Color(0.92f, 0.92f, 0.91f)),
+                MP("CekmeceKulp", gri), MP("Dugme", gri), MP("Ekran", new Color(0.15f, 0.28f, 0.3f)), MP("EkranYazi", new Color(0.5f, 0.95f, 0.75f)),
+                MP("Isik", new Color(0.4f, 0.85f, 0.4f)), MP("KadranTaban", new Color(0.7f, 0.72f, 0.75f)), MP("Cizgi", new Color(0.35f, 0.36f, 0.4f)));
+            ModelEkle(k, "MakineTambur", new Vector3(0, 0.38f, 0), 0f, 1f, MP("Tambur", new Color(0.72f, 0.74f, 0.77f)), MP("Kanat", new Color(0.82f, 0.84f, 0.86f)),
+                MD("Delik", new Color(0.35f, 0.36f, 0.4f)), MD("Camasir1", new Color(0.97f, 0.97f, 0.95f)), MD("Camasir2", new Color(0.97f, 0.97f, 0.95f)), MD("Corap", new Color(0.95f, 0.95f, 0.93f))); // beyazlar
             // panel (kadran): dokununca yakın-plan kadran
-            var panel = Bos("Panel", k, new Vector3(0.16f, 0.75f, -0.31f), 0);
-            Kutu(panel, "Kadran", new Vector3(0.09f, 0.09f, 0.03f), 0.5f, KM.Plastik, YpGri, Vector3.zero, true);
-            Kutu(panel, "Ibre", new Vector3(0.012f, 0.04f, 0.01f), 0.3f, KM.Plastik, YpKirmizi, new Vector3(0, 0.015f, -0.018f));
-            Kutu(panel, "Isik", new Vector3(0.02f, 0.02f, 0.01f), 0.5f, KM.Plastik, YpYesil, new Vector3(-0.22f, 0, -0.012f));
+            var panel = Bos("Panel", k, new Vector3(0.16f, 0.75f, -0.303f), 0);
+            ModelEkle(panel, "MakineKadran", Vector3.zero, 0f, 1f, MP("Kadran", gri), MP("Tutamak", new Color(0.72f, 0.74f, 0.77f)), MP("Ibre", YpKirmizi));
             var pc = panel.gameObject.AddComponent<BoxCollider>(); pc.size = new Vector3(0.5f, 0.14f, 0.08f); pc.center = new Vector3(-0.14f, 0, 0);
             var pt = panel.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Kadran; pt.olayEsya = "camasirMakinesi"; pt.olayYer = "kilitlendi";
             pt.onKosulEsya = "makineKapagi"; pt.onKosulYer = "kapali"; pt.hedefAci = 225f;
-            // kapak: önde yuvarlak cam (keçe halka), açıkken menteşeden yana döner
-            var kapak = Bos("Kapak", k, new Vector3(-0.19f, 0.38f, -0.3f), 0);
+            // kapak: sol menteşe; açıkken yerel y'de 100° döner (dışa ve sola)
+            var kapak = Bos("Kapak", k, new Vector3(-0.19f, 0.38f, -0.30f), 0);
             var kapali = Bos("Kapali", kapak, Vector3.zero, 0); var acik = Bos("Acik", kapak, Vector3.zero, 0);
-            CamKapak(kapali, new Vector3(0.19f, 0, -0.01f), Quaternion.identity);
+            var ay = ArayuzAyarlari.Ornek;
+            void Kapagi(Transform ust)
+            {
+                var m = ModelEkle(ust, "MakineKapagi", Vector3.zero, 0f, 1f, MP("Cerceve", beyaz), MP("Krom", krom), MP("Cam", new Color(0.7f, 0.85f, 0.95f, 0.3f)), MP("Kulp", gri), MP("Mentese", gri));
+                var c = m != null ? m.Find("Cam") : null;
+                if (c != null && ay != null && ay.plastikSaydam != null) { var r = c.GetComponent<MeshRenderer>(); r.sharedMaterial = ay.plastikSaydam; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            }
+            Kapagi(kapali);
             var ak = Bos("Kol", acik, Vector3.zero, 0); ak.localEulerAngles = new Vector3(0, 100f, 0);
-            CamKapak(ak, new Vector3(0.19f, 0, -0.01f), Quaternion.identity);
-            // içi: beyaz çamaşırlar
-            for (int i = 0; i < 4; i++) Kutu(k, "Camasir", new Vector3(0.12f, 0.08f, 0.1f), 0.5f, KM.Duz, new Color(0.97f, 0.97f, 0.95f), new Vector3(-0.06f + (i % 2) * 0.1f, 0.3f + (i / 2) * 0.06f, -0.2f));
+            Kapagi(ak);
             var kc = kapak.gameObject.AddComponent<BoxCollider>(); kc.center = new Vector3(0.19f, 0, -0.02f); kc.size = new Vector3(0.36f, 0.36f, 0.06f);
             var de = kapak.gameObject.AddComponent<DokunEsya>(); de.kimlik = "makineKapagi"; de.acik = true; de.acikGorunum = acik.gameObject; de.kapaliGorunum = kapali.gameObject;
             var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.3f, 0.02f); bc.size = new Vector3(0.6f, 0.6f, 0.54f);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "camasirMakinesi";
             Kaydet(k, "Mobilya/YnCamasirMakinesi");
-        }
-
-        static void CamKapak(Transform ust, Vector3 merkez, Quaternion q)
-        {
-            for (int i = 0; i < 12; i++)
-            {
-                float a = i * 30f * Mathf.Deg2Rad;
-                var p = Kutu(ust, "Cerceve", new Vector3(0.07f, 0.035f, 0.035f), 0.5f, KM.Plastik, YpGri, merkez + new Vector3(Mathf.Sin(a) * 0.15f, Mathf.Cos(a) * 0.15f, 0));
-                p.transform.localEulerAngles = new Vector3(0, 0, -i * 30f);
-            }
-            Kutu(ust, "Cam", new Vector3(0.24f, 0.24f, 0.01f), 0.5f, KM.Plastik, new Color(0.70f, 0.85f, 0.95f), merkez + new Vector3(0, 0, 0.005f));
         }
 
         // ------------------------------------------------------------------ Seviye 27: hortum, dalda top + ağaç
@@ -413,6 +411,14 @@ namespace Yaramaz.Editor
             var k = YpKok("YnKapiHedefi");
             var h = k.gameObject.AddComponent<AkisHedefi>(); h.hava = false; h.sure = 0.8f; h.yaricap = 0.55f; h.olayEsya = "kapi"; h.olayYer = "sulandi"; h.tuzak = true;
             Kaydet(k, "Esya/YnKapiHedefi");
+        }
+
+        /// Seviye 15 yüz silme tetiği (peçete çocuğa verilince keçe pencere).
+        static GameObject YuzSilmePrefab()
+        {
+            var k = YpKok("YnYuzSilme");
+            k.gameObject.AddComponent<YuzSilme>();
+            return Kaydet(k, "Esya/YnYuzSilme");
         }
 
         /// Seviyeye özel geri sarma nesnesi (eşyanın eski yeri ve kedinin yolu seviyeye göre).

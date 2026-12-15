@@ -222,6 +222,8 @@ namespace Yaramaz.Editor
                 YpY("Esya/YnKirinti", new Vector3(-0.35f, 0.004f, -0.25f), 100, "kirinti3"),
                 YpY("Esya/YnKirinti", new Vector3(0.5f, 0.004f, 0.05f), 150, "kirinti4"),
                 YpY("Esya/YnRobotSupurge", new Vector3(1.9f, 0, -1.9f), 315),
+                // peçete verilince yüz silme penceresi (2026-12-15)
+                new Yerlesim { prefab = YuzSilmePrefab(), konum = Vector3.zero },
             };
             b.cocukYeri = new Vector3(-1.1f, 0, 0.75f); b.cocukAci = 150f;
             b.ilkDurum = "panik";
@@ -231,15 +233,20 @@ namespace Yaramaz.Editor
                 kimlik = k, niyetSimge = kurabiye, niyetRenk = renk, hedef = null, anneKaza = "anneGordu", gecisler = g, istek = new[] { "pecete" },
                 ipucuAdimlari = new[] { new IpucuAdim("supurge", null, anneYazi), new IpucuAdim("pecete", "cocuk", anneYazi) },
             };
-            var peceteVer = new Gecis { olay = OlayTuru.Konuldu, esya = "pecete", yer = "cocuk", sonuc = Sonuc.SonrakiDurum, sonraki = "hali" };
+            // peçete verilince çocuk alır, keçe pencerede yüzünü oyuncu siler (YuzSilme → "Dokunuldu yuz silindi")
+            Gecis PeceteVer(string sonraki) => new() { olay = OlayTuru.Konuldu, esya = "pecete", yer = "cocuk", sonuc = Sonuc.SonrakiDurum, sonraki = sonraki, alir = true };
             b.durumlar = new[]
             {
-                D("panik", new[] { YpDokun("supurge", "temizledi", Sonuc.SonrakiDurum, "yuz"), peceteVer, YpDokun("supurge", "carpti", Sonuc.Kaza, kaza: "carpti", hemen: true) }),
-                D("yuz", new[] { new Gecis { olay = OlayTuru.Konuldu, esya = "pecete", yer = "cocuk", sonuc = Sonuc.Basari } }),
+                D("panik", new[] { YpDokun("supurge", "temizledi", Sonuc.SonrakiDurum, "yuz"), PeceteVer("silA"), YpDokun("supurge", "carpti", Sonuc.Kaza, kaza: "carpti", hemen: true) }),
+                D("yuz", new[] { PeceteVer("silB") }),
                 D("hali", new[] { YpDokun("supurge", "temizledi", Sonuc.Basari), YpDokun("supurge", "carpti", Sonuc.Kaza, kaza: "carpti", hemen: true) }),
+                D("silA", new[] { YpDokun("yuz", "silindi", Sonuc.SonrakiDurum, "hali") }),
+                D("silB", new[] { YpDokun("yuz", "silindi", Sonuc.Basari) }),
             };
             b.durumlar[1].planYazisi = new Metin("yn15.plan.yuz", "Halı tertemiz! Ama ağzı hâlâ çikolata...");
             b.durumlar[2].planYazisi = new Metin("yn15.plan.hali", "Yüzü silindi! Kırıntılar hâlâ halıda...");
+            b.durumlar[3].planYazisi = b.durumlar[4].planYazisi = new Metin("yn15.plan.sil", "Peçeteyi aldı: çikolatalı yüzünü sil!");
+            b.durumlar[3].ipucuAdimlari = b.durumlar[4].ipucuAdimlari = new IpucuAdim[0];
             b.kazalar = new[]
             {
                 new Kaza { kimlik = "anneGordu", yazi = new Metin("yn15.kaza.anne", "Anne kapıda: kırıntılar ve çikolatalı bir gülümseme... Yakalandık!"), yaklasma = 0.5f },
@@ -286,7 +293,7 @@ namespace Yaramaz.Editor
             {
                 YpY("Mobilya/Lavabo", new Vector3(-0.5f, 0, 1.24f)),
                 YpY("Mobilya/AynaDolabi", new Vector3(-0.5f, 1.25f, 1.39f)),
-                YpY("Mobilya/Klozet", new Vector3(-1.15f, 0, 0.3f), 90),
+                YpY("Mobilya/Klozet", new Vector3(-1.47f, 0, 0.3f), 270), // depo sol duvarda, oturak odaya (2026-12-15: 90° iken duvarın içindeydi)
                 YpY("Mobilya/YnCamasirMakinesi", new Vector3(0.4f, 0, 1.15f)),
                 YpY("Mobilya/CamasirSepeti", new Vector3(1.2f, 0, 0.9f)),
                 YpY("Esya/B2_SuVanasi", new Vector3(-0.5f, 0.22f, 1.47f), 0, "suVanasi"),

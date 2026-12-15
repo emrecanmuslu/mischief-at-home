@@ -75,6 +75,8 @@ namespace Yaramaz
             var g = new GameObject(ad, typeof(RectTransform));
             var r = (RectTransform)g.transform; r.SetParent(ust, false); r.sizeDelta = boy; r.anchoredPosition = yer;
             var t = g.AddComponent<TextMeshProUGUI>();
+            // oyunun yazı tipi (2026-12-15: mekanik pencereleri varsayılan TMP fontuyla çıkıyordu)
+            var ay = ArayuzAyarlari.Ornek; if (ay != null && ay.baslikYazi != null) t.font = ay.baslikYazi;
             t.alignment = TextAlignmentOptions.Center; t.color = renk; t.raycastTarget = false;
             t.enableAutoSizing = true; t.fontSizeMax = punto; t.fontSizeMin = Mathf.Min(punto, 22f); t.fontSize = punto;
             t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Ellipsis;
