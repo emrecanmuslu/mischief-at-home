@@ -737,6 +737,7 @@ namespace Yaramaz
             if (izlenen.sanilan != null) cocuk.SimgeDegis(izlenen.niyetSimge, izlenen.niyetRenk);
             float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, izlenen.agirCekim - 0.8f), 0.02f, 1f);
             cocuk.Yavasla(olcek, 0.8f);
+            Hayvan.HepsiYavasla(Hayvan.AgirOlcek, 0.8f); // kedi de ağır çekimde (2026-12-15)
             // kollar yalnız kırılacak bir şeye uzanırken öne açılır (priz, kedi: eller serbest)
             if (Etkilesimli.Bul(izlenen.hedef) is SurukleEsya hs && hs.kirilgan) cocuk.KollariUzat(true);
             Efekt(1f);
@@ -787,7 +788,7 @@ namespace Yaramaz
         {
             KadrajDisiSayac.Gizle();
             if (!izle && !agirAktif) return;
-            if (agirAktif) { cocuk.Yavasla(1f, hemen ? 0f : 0.25f); cocuk.GeriSayim(0); }
+            if (agirAktif) { cocuk.Yavasla(1f, hemen ? 0f : 0.25f); cocuk.GeriSayim(0); Hayvan.HepsiYavasla(1f, hemen ? 0f : 0.25f); }
             izle = agirAktif = duraklat = false; izlenen = null; bekleyen = null;
             Efekt(0f, hemen);
         }

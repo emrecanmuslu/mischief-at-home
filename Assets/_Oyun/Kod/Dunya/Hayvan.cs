@@ -24,16 +24,44 @@ namespace Yaramaz
         public float sicrama = 0.9f;
 
         static readonly int Bosta = Animator.StringToHash("Bosta"), Yuru = Animator.StringToHash("Yuru"), Kos = Animator.StringToHash("Kos"),
-            Zipla = Animator.StringToHash("Zipla"), Pati = Animator.StringToHash("Pati"), Uyu = Animator.StringToHash("Uyu"), Oturuyor = Animator.StringToHash("Oturuyor");
+            Zipla = Animator.StringToHash("Zipla"), Pati = Animator.StringToHash("Pati"), Uyu = Animator.StringToHash("Uyu"), Oturuyor = Animator.StringToHash("Oturuyor"),
+            OturHash = Animator.StringToHash("Otur"), Yalan = Animator.StringToHash("Yalan");
         Sequence hareket; readonly List<Vector3> noktalar = new();
         Vector3 govdeOlcek;
 
         void Awake() { if (govde != null) govdeOlcek = govde.localScale; Oynat(Bosta, 1f); }
 
+        // ---- ağır çekim (kullanıcı 2026-12-15: çocuk ağır çekimdeyken kedi normal hızda koşuyordu) ----
+        // Ağır çekimde hayvanlar da yavaşlar: hareket dizisi ve animasyon aynı ölçekle (çocuğun ölçeği çok küçük olabildiği için sabit bir
+        // "dramatik" ölçek kullanılır). Update yok: ölçek değişince çalışan diziye ve animatöre bir kez uygulanır.
+        static readonly List<Hayvan> etkinler = new();
+        float zamanOlcek = 1f, animHiz = 1f; Tween olcekTw;
+        public const float AgirOlcek = 0.35f;
+
+        public static void HepsiYavasla(float hedef, float sure)
+        {
+            foreach (var h in etkinler)
+            {
+                h.olcekTw.Stop();
+                if (sure <= 0f) h.OlcekUygula(hedef);
+                else h.olcekTw = Tween.Custom(h, h.zamanOlcek, hedef, sure, (x, v) => x.OlcekUygula(v), Ease.OutCubic);
+            }
+        }
+
+        void OlcekUygula(float v)
+        {
+            zamanOlcek = v;
+            if (hareket.isAlive) hareket.timeScale = v;
+            if (yeme.isAlive) yeme.timeScale = v;
+            if (bosAn.isAlive) bosAn.timeScale = v;
+            if (animator != null) animator.speed = animHiz * v;
+        }
+
         void Oynat(int durum, float hizCarpani)
         {
             if (animator == null) return;
-            animator.speed = hizCarpani;
+            animHiz = hizCarpani;
+            animator.speed = hizCarpani * zamanOlcek;
             animator.CrossFadeInFixedTime(durum, 0.15f, 0);
         }
 
@@ -43,6 +71,7 @@ namespace Yaramaz
         /// Yerleşim başlangıç durumu: "uyuyor" (kıvrılıp uyur) ya da "oturuyor".
         public void BaslangicDurumu(string d)
         {
+            BosAnDur();
             if (d == "uyuyor") { Uyuyor = true; Oynat(Uyu, 1f); }
             else if (d == "oturuyor") Oynat(Oturuyor, 1f);
         }
@@ -53,6 +82,7 @@ namespace Yaramaz
         /// Ürker: tüyleri kabarır, zıplar, tıslar.
         public void Kabar()
         {
+            BosAnDur();
             Uyan();
             if (govde != null)
             {
@@ -89,14 +119,7 @@ namespace Yaramaz
             float uzunluk = YolBulucu.Bul(bas, nokta, noktalar);
             hareket = Sequence.Create().Chain(Tween.Delay(0.25f)); // önce ürker, sonra fırlar
             var onceki = bas;
-            foreach (var n in noktalar)
-            {
-                var d = n - onceki; d.y = 0; float m = d.magnitude;
-                if (m < 0.01f) continue;
-                hareket.Chain(Tween.Position(transform, n, m / hiz, Ease.Linear))
-                       .Group(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.15f, Ease.OutQuad));
-                onceki = n;
-            }
+            onceki = YolEkle(bas);
             if (yuksek)
             {
                 // son adım: yatağın üstüne sıçrar
@@ -107,13 +130,75 @@ namespace Yaramaz
                     h.transform.position = p;
                 }));
             }
-            Oynat(uzunluk > 0.05f ? Kos : Yuru, 1f);
-            hareket.ChainCallback(this, h => { h.Oynat(Bosta, 1f); Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f); });
+            hareket.ChainCallback(this, h => { h.Oynat(Bosta, 1f); h.BosAnBasla(); Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f); });
+            hareket.timeScale = zamanOlcek;
             return hareket;
         }
 
-        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; hareket.Stop(); yeme.Stop(); }
+        // ---- doğal yürüyüş (kullanıcı 2026-12-15: dönüş ve duruş yapay) ----
+        // Dönüş açıyla orantılı (yaklaşık 540°/sn), büyük açıda (>100°) önce yerinde döner; ilk parça hızlanarak, son parça yavaşlayarak;
+        // köşede dönüş bir sonraki parçanın başına yayılır; dönerken gövde dönüş yönüne hafifçe yatar.
+        Quaternion yolYonu;
+
+        float DonusSuresi(Quaternion a, Quaternion b) => Mathf.Clamp(Quaternion.Angle(a, b) / 540f, 0.1f, 0.45f);
+
+        Vector3 YolEkle(Vector3 bas)
+        {
+            BosAnDur();
+            yolYonu = transform.rotation;
+            var onceki = bas; int son = -1;
+            for (int i = 0; i < noktalar.Count; i++) { var d = noktalar[i] - (i == 0 ? bas : noktalar[i - 1]); d.y = 0; if (d.magnitude >= 0.01f) son = i; }
+            bool ilk = true;
+            for (int i = 0; i < noktalar.Count; i++)
+            {
+                var n = noktalar[i];
+                var d = n - onceki; d.y = 0; float m = d.magnitude;
+                if (m < 0.01f) continue;
+                var hedef = Quaternion.LookRotation(d);
+                float aci = Quaternion.Angle(yolYonu, hedef), ds = DonusSuresi(yolYonu, hedef);
+                float yonIsaret = Mathf.Sign(Vector3.Cross(yolYonu * Vector3.forward, d).y);
+                if (ilk && aci > 100f)
+                {
+                    // arkasındaki yere gidecek: önce yerinde döner (yürüme adımıyla), sonra kalkar
+                    hareket.ChainCallback(this, h => h.Oynat(Yuru, 1.2f));
+                    hareket.Chain(Tween.Rotation(transform, hedef, ds, Ease.InOutSine));
+                    ds = 0f;
+                }
+                bool sonParca = i == son;
+                var kolay = ilk && sonParca ? Ease.InOutSine : ilk ? Ease.InSine : sonParca ? Ease.OutSine : Ease.Linear;
+                float sure = m / hiz * (kolay == Ease.Linear ? 1f : kolay == Ease.InOutSine ? 1.35f : 1.18f);
+                if (ilk) { var ilkHiz = m > 0.05f ? Kos : Yuru; hareket.ChainCallback(this, h => h.Oynat(ilkHiz, 1f)); }
+                hareket.Chain(Tween.Position(transform, n, sure, kolay));
+                if (ds > 0f)
+                {
+                    hareket.Group(Tween.Rotation(transform, hedef, Mathf.Min(ds, sure * 0.8f), Ease.OutSine));
+                    if (govde != null && aci > 25f) // gövde dönüşe yatar
+                        hareket.Group(Tween.PunchLocalRotation(govde, new Vector3(0f, 0f, -yonIsaret * Mathf.Min(aci, 90f) * 0.09f), Mathf.Min(0.5f, sure), 1, asymmetryFactor: 0.6f));
+                }
+                yolYonu = hedef; onceki = n; ilk = false;
+            }
+            return onceki;
+        }
+
+        // Boşta canlılık: varınca birkaç saniye sonra ara sıra yalanır ya da oturur; hareket başlayınca biter (Update yok, tek tween dizisi).
+        Sequence bosAn;
+        void BosAnDur() { if (bosAn.isAlive) bosAn.Stop(); }
+        void BosAnBasla()
+        {
+            BosAnDur();
+            if (animator == null || Uyuyor) return;
+            float bekle = Random.Range(4f, 7f);
+            bool otur = Random.value < 0.45f;
+            bosAn = Sequence.Create()
+                .ChainDelay(bekle)
+                .ChainCallback(this, h => h.Oynat(otur ? OturHash : Yalan, 1f))
+                .ChainDelay(otur ? 0.9f : Random.Range(2.5f, 3.5f))
+                .ChainCallback(this, h => { if (otur) h.Oynat(Oturuyor, 1f); else { h.Oynat(Bosta, 1f); h.BosAnBasla(); } });
+            bosAn.timeScale = zamanOlcek;
+        }
+
+        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; etkinler.Add(this); }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; etkinler.Remove(this); hareket.Stop(); yeme.Stop(); BosAnDur(); olcekTw.Stop(); zamanOlcek = 1f; }
 
         void OlayGeldi(Olay o)
         {
@@ -166,14 +251,7 @@ namespace Yaramaz
             float uzunluk = YolBulucu.Bul(bas, zemin, noktalar);
             hareket = Sequence.Create();
             var onceki = bas;
-            foreach (var n in noktalar)
-            {
-                var d = n - onceki; d.y = 0; float m = d.magnitude;
-                if (m < 0.01f) continue;
-                hareket.Chain(Tween.Position(transform, n, m / hiz, Ease.Linear))
-                       .Group(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.15f, Ease.OutQuad));
-                onceki = n;
-            }
+            onceki = YolEkle(bas);
             if (yuksek)
             {
                 // çok yüksekse önce ara basamağa
@@ -213,10 +291,10 @@ namespace Yaramaz
                 var bak = o - onceki; bak.y = 0;
                 if (bak.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.15f, Ease.OutQuad));
             }
-            Oynat(uzunluk > 0.05f || yuksek ? Kos : Yuru, 1f);
+            if (yuksek && noktalar.Count == 0) Oynat(Kos, 1f);
             hareket.ChainCallback(this, h =>
             {
-                h.Oynat(Bosta, 1f);
+                h.Oynat(Bosta, 1f); h.BosAnBasla();
                 Tween.PunchLocalPosition(h.transform, h.transform.forward * 0.06f + Vector3.up * 0.04f, 0.35f, 2);
                 Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.2f, 0.5f, 1.25f, 10f);
                 // yerdeyse oyuncağı patiyle hafifçe iter
@@ -227,6 +305,7 @@ namespace Yaramaz
                     Tween.Delay(h, 0.6f, x => { if (!x.hareket.isAlive) x.Oynat(Bosta, 1f); });
                 }
             });
+            hareket.timeScale = zamanOlcek;
             return hareket;
         }
 
@@ -243,6 +322,7 @@ namespace Yaramaz
         void YemeBasla(Transform kap, System.Action yerken)
         {
             if (kap == null) return;
+            BosAnDur();
             var bak = kap.position - transform.position; bak.y = 0f;
             yeme = Sequence.Create(-1);
             if (bak.sqrMagnitude > 0.0001f) yeme.Chain(Tween.Rotation(transform, Quaternion.LookRotation(bak), 0.2f, Ease.OutQuad));
@@ -250,6 +330,7 @@ namespace Yaramaz
                 .Chain(Tween.PunchLocalPosition(transform, Vector3.down * 0.03f + transform.forward * 0.02f, 0.45f, 2))
                 .ChainCallback(this, h => Ses.Cal3B(Ses.Tur.Kedi, h.transform.position + Vector3.up * 0.15f, 0.3f, 1.35f, 8f))
                 .ChainDelay(0.6f);
+            yeme.timeScale = zamanOlcek;
             yerken?.Invoke();
         }
 
