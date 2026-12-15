@@ -351,6 +351,7 @@ namespace Yaramaz.Editor
             isaret.localScale = Vector3.one * 0.4f; dy.isaret = isaret;
             var kilit = m.gameObject.AddComponent<Kilit>(); kilit.delik = dy; kilit.anahtar = "muslukKolu";
             var d = m.gameObject.AddComponent<DokunEsya>(); d.kimlik = "musluk"; d.tekSefer = true; d.acik = false;
+            d.cevirerekAc = true; // kol takılınca dokun → çarkı sola çevir (2026-12-15, kullanıcı: çevirme mekaniği)
 
             // hortum: musluğun ağzından yere iner, çimde kıvrılıp fıskiyeye bağlanır
             var ag = BhcMuslukYeri + new Vector3(0, -0.125f, -0.13f);
@@ -695,6 +696,7 @@ namespace Yaramaz.Editor
                     ipucuAdimlari = new[]
                     {
                         new IpucuAdim("muslukKolu", "muslukYeri", new Metin("sv9.ipucu.kol", "Çamaşır sepetindeki havlunun altında musluk kolu var: musluğa tak.")),
+                        new IpucuAdim("musluk", null, new Metin("sv9.ipucu.cevir", "Musluğa dokun, çarkı sola çevir: su açılsın!")),
                     },
                 },
                 new Durum

@@ -19,13 +19,17 @@ namespace Yaramaz
         public float cikisMesafe = 0.16f;
         [Tooltip("Düşen eşyalar arası yan aralık (metre)")]
         public float cikisAraligi = 0.12f;
+        [Tooltip("Açmak için keçe pencerede çark çevrilir (musluk/vana, 2026-12-15); kilit açılınca kendiliğinden açılmaz")]
+        public bool cevirerekAc;
+        [Tooltip("Çevirerek açılınca dünyada dönen parça (boş: kilidin anahtarı, ör. takılan musluk kolu)")]
+        public Transform donenParca;
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
 
         void Awake()
         {
             olcek = transform.localScale; ilkAcik = acik; Gorunum();
             kilit = GetComponent<Kilit>();
-            if (kilit != null) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
+            if (kilit != null && !cevirerekAc) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
         }
 
         public void Dokun()
@@ -37,6 +41,24 @@ namespace Yaramaz
                 return;
             }
             if (Bitti) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
+            if (cevirerekAc && !acik)
+            {
+                if (KecePopUp.Acik) return;
+                KecePopUp.Ac(PopUpModu.Vana, s => { if (s > 0) Degistir(); });
+                return;
+            }
+            Degistir();
+        }
+
+        void Degistir()
+        {
+            if (cevirerekAc && !acik)
+            {
+                // çark dünyada da döner (takılan kol): pencerede çevrilen bir buçuk tur
+                var d = donenParca;
+                if (d == null && kilit != null && Bul(kilit.anahtar) is Etkilesimli k) d = k.transform;
+                if (d != null) { var bas = d.localRotation; Tween.Custom(d, 0f, -540f, 0.7f, (t, v) => t.localRotation = bas * Quaternion.AngleAxis(v, Vector3.up), Ease.OutCubic); }
+            }
             acik = !acik; Gorunum();
             if (acik && icindekiler != null) Bosalt();
             Tween.StopAll(transform); transform.localScale = olcek;

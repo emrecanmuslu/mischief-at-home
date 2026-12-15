@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 namespace Yaramaz
 {
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum }
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -55,6 +55,7 @@ namespace Yaramaz
                 PopUpModu.Kes => Dil.T("popup.kes", "Kesikli çizgi boyunca parmağını kaydır!"),
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"),
                 PopUpModu.Kadran => Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!"),
+                PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             Mekanik.Yazi("Baslik", panel, new Vector2(680, 110), new Vector2(-30, 360), 50, Mekanik.KeceKahve, baslik);
@@ -63,6 +64,7 @@ namespace Yaramaz
                 case PopUpModu.Kes: KesKur(); break;
                 case PopUpModu.Bant: BantKur(); break;
                 case PopUpModu.Kadran: KadranKur(); break;
+                case PopUpModu.Vana: VanaKur(); break;
                 default: DolumKur(); break;
             }
             panel.localScale = Vector3.one * 0.6f;
@@ -159,6 +161,62 @@ namespace Yaramaz
             Mekanik.Yazi("Bas", makas, new Vector2(190, 100), Vector2.zero, 44, Color.white, Dil.T("popup.bas", "BAS"));
         }
 
+        // ---- Vana (2026-12-15, Seviye 9 musluk): kırmızı çark parmakla sola (saat yönünün tersine) çevrilir; çevrildikçe yanda su
+        // yükselir, bir buçuk turda musluk açılır. Sağa çevirmek geri kapatır (ilerleme düşer). Her 45°'de tık; su sesi gittikçe artar.
+        const float VanaTur = 540f;
+        float vanaOnceki = float.NaN;
+
+        void VanaKur()
+        {
+            var tabla = Mekanik.Duz("Tabla", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); tabla.anchoredPosition = new Vector2(-90, -40);
+            kadranMerkez = tabla.anchoredPosition;
+            // dönüş yönü: çarkın çevresinde sola dönen oklar
+            for (int i = 0; i < 3; i++)
+            {
+                float a = 200f + i * 22f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                var o = Mekanik.Kece("Ok", tabla, new Vector2(34, 34), Mekanik.KeceSari, 17, false, false); o.anchoredPosition = yon * 285f;
+            }
+            Mekanik.Yazi("OkUc", tabla, new Vector2(80, 80), new Vector2(Mathf.Sin(266f * Mathf.Deg2Rad), Mathf.Cos(266f * Mathf.Deg2Rad)) * 285f, 64, Mekanik.KeceSari, "↺");
+            ibre = Mekanik.Duz("Cark", tabla, new Vector2(10, 10), new Color(0, 0, 0, 0));
+            Mekanik.Kece("Halka", ibre, new Vector2(470, 470), Mekanik.KeceKirmizi, 235);
+            Mekanik.Kece("Ic", ibre, new Vector2(370, 370), Mekanik.KeceKrem, 185, false, false);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * 30f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                var t = Mekanik.Kece("Tirtik", ibre, new Vector2(46, 46), Mekanik.KeceKirmizi * 0.92f, 23, false, false); t.anchoredPosition = yon * 232f;
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var kol = Mekanik.Duz("Kol", ibre, new Vector2(40, 380), Mekanik.KeceKirmizi); kol.localEulerAngles = new Vector3(0, 0, 45f + i * 90f);
+            }
+            Mekanik.Kece("Gobek", ibre, new Vector2(120, 120), new Color(0.72f, 0.72f, 0.74f), 60);
+            Mekanik.Kece("Somun", ibre, new Vector2(54, 54), new Color(0.55f, 0.55f, 0.58f), 12, false, false);
+            // su göstergesi: sağda damla biçimli değil, keçe hazne; çevirdikçe mavi su yükselir
+            var hazne = Mekanik.Kece("Hazne", alan, new Vector2(150, 460), new Color(0.84f, 0.92f, 0.96f), 40); hazne.anchoredPosition = new Vector2(275, -40);
+            dolu = Mekanik.Duz("Su", hazne, new Vector2(110, 0), new Color(0.36f, 0.62f, 0.85f)); dolu.anchorMin = dolu.anchorMax = new Vector2(0.5f, 0f);
+            dolu.pivot = new Vector2(0.5f, 0f); dolu.anchoredPosition = new Vector2(0, 20);
+            ilerleme = 0f; vanaOnceki = float.NaN;
+        }
+
+        void VanaCevir(Vector2 y)
+        {
+            var d = y - kadranMerkez; if (d.magnitude < 50f) { vanaOnceki = float.NaN; return; }
+            float a = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; // saat yönü artı
+            if (float.IsNaN(vanaOnceki)) { vanaOnceki = a; return; }
+            float fark = -Mathf.DeltaAngle(vanaOnceki, a); // sola (saat yönünün tersi) artı
+            vanaOnceki = a;
+            float eski = ilerleme;
+            ilerleme = Mathf.Clamp(ilerleme + fark, 0f, VanaTur);
+            ibre.localEulerAngles = new Vector3(0, 0, ilerleme);
+            dolu.sizeDelta = new Vector2(110, ilerleme / VanaTur * 420f);
+            if (Mathf.FloorToInt(ilerleme / 45f) != Mathf.FloorToInt(eski / 45f))
+            {
+                Ses.Cal(Ses.Tur.Tik, 0.6f, 0.9f + ilerleme / VanaTur * 0.5f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+                if (ilerleme > eski && ilerleme > 90f) Ses.Cal(Ses.Tur.Sur, 0.2f + ilerleme / VanaTur * 0.4f, 0.7f + ilerleme / VanaTur * 0.4f);
+            }
+            if (ilerleme >= VanaTur - 1f) { basili = false; Basardi(); }
+        }
+
         // ------------------------------------------------------------------ giriş
         void Update()
         {
@@ -169,7 +227,7 @@ namespace Yaramaz
             if (p.press.wasPressedThisFrame)
             {
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
-                basili = true;
+                basili = true; vanaOnceki = float.NaN;
             }
             if (p.press.wasReleasedThisFrame) { basili = false; Birakti(y); return; }
             if (!basili) return;
@@ -178,6 +236,7 @@ namespace Yaramaz
                 case PopUpModu.Kes: Kes(y); break;
                 case PopUpModu.Bant: Bantla(y); break;
                 case PopUpModu.Kadran: Cevir(y); break;
+                case PopUpModu.Vana: VanaCevir(y); break;
                 default: Doldur(); break;
             }
         }
