@@ -175,16 +175,19 @@ namespace Yaramaz.Editor
         // ------------------------------------------------------------------ Seviye 10/26: saç kurutma, baloncuk halkası
         static void SacKurutmaKur()
         {
+            // duvara asılı (2026-12-15 telefon testi: küçüktü, gövde duvarın içindeydi, dokununca duvara dönüp kayboluyordu):
+            // yerel z=0 duvar yüzü, +z odaya bakar; gövde askının önünde, ağzı odaya dönük; 1,4 kat büyük
             var k = YpKok("YnSacKurutma");
             Kutu(k, "Askı", new Vector3(0.1f, 0.12f, 0.03f), 0.3f, KM.Plastik, YpKrem, new Vector3(0, 0, 0.015f), true);
-            var don = Bos("Govde", k, new Vector3(0, 0, -0.06f), 0);
+            var don = Bos("Govde", k, new Vector3(0, 0, 0.12f), 0);
             Kutu(don, "Govde", new Vector3(0.1f, 0.1f, 0.18f), 0.5f, KM.Plastik, new Color(0.86f, 0.42f, 0.55f), new Vector3(0, 0, 0.02f), true);
             Kutu(don, "Agiz", new Vector3(0.07f, 0.07f, 0.08f), 0.4f, KM.Plastik, new Color(0.76f, 0.34f, 0.46f), new Vector3(0, 0, 0.14f));
             Kutu(don, "Sap", new Vector3(0.05f, 0.14f, 0.05f), 0.5f, KM.Plastik, new Color(0.86f, 0.42f, 0.55f), new Vector3(0, -0.1f, -0.02f));
             var uc = Bos("Uc", don, new Vector3(0, 0, 0.2f), 0);
             B1Cubuk(k, "Kablo", new Vector3(0, -0.06f, 0), new Vector3(0.05f, -0.35f, 0.02f), 0.008f, YpKoyu);
-            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, -0.03f, -0.06f); c.size = new Vector3(0.22f, 0.3f, 0.3f);
-            var a = k.gameObject.AddComponent<AkisKonisi>(); a.kimlik = "sacKurutma"; a.suModu = false; a.uc = uc; a.donen = don; a.nisanY = 0.55f; a.menzil = 2.8f;
+            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, -0.04f, 0.13f); c.size = new Vector3(0.24f, 0.32f, 0.26f);
+            var a = k.gameObject.AddComponent<AkisKonisi>(); a.kimlik = "sacKurutma"; a.suModu = false; a.uc = uc; a.donen = don; a.nisanY = 0.55f; a.menzil = 2.8f; a.enCokAci = 70f;
+            k.localScale = Vector3.one * 1.4f;
             Kaydet(k, "Esya/YnSacKurutma");
         }
 

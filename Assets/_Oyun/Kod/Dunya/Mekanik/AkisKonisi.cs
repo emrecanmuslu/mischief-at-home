@@ -20,6 +20,8 @@ namespace Yaramaz
         [Tooltip("Dönen gövde (nişana bakar; boş: dönmez)")]
         public Transform donen;
         public float nisanY = 0.5f, menzil = 4.5f;
+        [Tooltip("Gövde nesnenin ön yönünden en çok bu kadar döner (duvara asılı alet duvara dönüp içine girmesin; 180: serbest)")]
+        public float enCokAci = 180f;
         public string cocukOlay = "cocukIslandi";
         bool akiyor; Vector3 nisan; float cocukSure, sonPuf, sonSes; bool cocukOldu;
         Vector3 Uc => uc != null ? uc.position : transform.position + Vector3.up * 0.2f;
@@ -43,6 +45,12 @@ namespace Yaramaz
             if (donen != null)
             {
                 var y = nisan - donen.position; y.y = 0;
+                if (enCokAci < 180f && y.sqrMagnitude > 0.001f)
+                {
+                    var on = transform.forward; on.y = 0f;
+                    float a = Mathf.Clamp(Vector3.SignedAngle(on, y, Vector3.up), -enCokAci, enCokAci);
+                    y = Quaternion.AngleAxis(a, Vector3.up) * on;
+                }
                 if (y.sqrMagnitude > 0.001f) donen.rotation = Quaternion.Slerp(donen.rotation, Quaternion.LookRotation(y.normalized), 0.5f);
             }
         }

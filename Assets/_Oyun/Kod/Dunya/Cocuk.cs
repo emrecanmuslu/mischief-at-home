@@ -68,7 +68,11 @@ namespace Yaramaz
         {
             DonusKes(); Dur();
             Tween.StopAll(transform); // baştan başlarken (mola → Baştan) yarım kalan yürüyüş/dönüş tweenleri konumu geri çekmesin
-            transform.SetPositionAndRotation(p, Quaternion.Euler(0, aci, 0));
+            var r = Quaternion.Euler(0, aci, 0);
+            transform.SetPositionAndRotation(p, r);
+            // ara değerlemeli gövde de ışınlanır (2026-12-15, mola → Baştan): yalnız transform taşınınca gövde eski yerinde kalıyor,
+            // birkaç kare sonra çocuğu yarıda kalan yürüyüşün yerine geri çekiyordu
+            if (TryGetComponent<Rigidbody>(out var rb)) { rb.position = p; rb.rotation = r; }
             ilgiHedef = null; kameraBakis = 0f; bostaSure = 0f;
             CanlilikBaslat();
             BalonGizle(true);
