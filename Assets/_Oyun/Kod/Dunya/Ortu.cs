@@ -4,31 +4,35 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Kumaş örtü (Seviye 3, 2026-12-15, kullanıcı: "örtü gerçek fiziğe yakın olmalı, tahta gibi olmamalı"). Kendi verlet kumaşımız:
-    /// N×N parçacık, yapısal + kesme + bükülme kısıtları, çevredeki çarpıştırıcılara (masa, sepet, sandalye, zemin) değer, üstlerine dökülür.
-    /// Parmakla tutulan noktadan (en yakın parçacık) kalkar, sarkar, sallanır; bırakınca düşüp üstüne serilir.
-    /// Performans: yalnız tutulurken ve oturana dek hesaplanır; durulunca uyur (Update hiçbir şey yapmaz), ağ güncellenmez.
-    /// Örtü durulunca "hedef"in (sepet) üstünü kapatıyorsa bir kez "Konuldu ortu → hedef" yayınlanır.
+    /// Kumaş örtü (Seviye 3, 2026-12-15). Gerçek kumaş benzetimi yerine "fizikli hissettiren" biçimler (kullanıcı 2026-12-15:
+    /// eski verlet örtü titriyor, lastik gibi uzuyor, takılıyordu): hiçbir an kısıt/çarpışma çözülmez, uzama ve titreme olamaz.
+    ///  - Duruyor: altındaki yüzeylere serilmiş biçim (bir kez ölçülür: ortası yüzeyde düz, kenardan aşağı sarkar, yere yayılır).
+    ///  - Tutuluyor: parmaktaki noktadan kıvrımlı sarkar; taşınırken etek arkadan gelir (yay), yüzeye değen kısım üstüne yayılır.
+    ///  - Bırakıldı: ortası önce iner, kenarlar dalgalanarak en son açılır; hedefe (sepet) yakın bırakılırsa üstüne oturur.
+    /// Performans: yalnız tutulurken ve iniş canlandırmasında hesap var; durunca Update boş döner.
+    /// Örtü indiğinde "hedef"in üstünü kapatıyorsa bir kez "Konuldu ortu → hedef" yayınlanır.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class Ortu : Etkilesimli, ISuruklenir
     {
-        [Tooltip("Kenar uzunluğu (m) ve kenar başına parçacık")] public float boy = 0.58f; public int n = 13;
+        [Tooltip("Kenar uzunluğu (m) ve kenar başına nokta")] public float boy = 0.58f; public int n = 13;
         [Tooltip("Örttüğü sayılan nesnenin kimliği")] public string hedef = "sepet";
         public Color renk1 = new(0.86f, 0.36f, 0.32f), renk2 = new(0.98f, 0.95f, 0.88f);
-        [Tooltip("Başta serildiği yer (dünya); örtü bunun üstünden bırakılıp oturtulur")] public Vector3 baslangicYeri;
+        [Tooltip("Başta serildiği yer (dünya)")] public Vector3 baslangicYeri;
         [Tooltip("Tutulan nokta yüzeyin bu kadar üstünde taşınır (m)")] public float kaldirma = 0.32f;
-        [Tooltip("Taşırken tutulan noktanın en düşük yüksekliği (m): masa tablası + sarkma payı")] public float enAzTasima = 1.15f;
+        [Tooltip("Taşırken tutulan noktanın en düşük yüksekliği (m)")] public float enAzTasima = 1.15f;
+        [Tooltip("Hedefin bu kadar yakınına (m, yatay) bırakılırsa örtü hedefin tam üstüne oturur")] public float miknatis = 0.3f;
 
-        const float Yercekimi = -9.81f, Sonum = 0.985f, Yaricap = 0.014f, Adim = 1f / 90f;
-        const int Yineleme = 7;
+        const float Kalinlik = 0.008f, SarkmaAcik = 0.2f, InisSure = 0.42f, Gecikme = 0.16f;
 
-        Vector3[] p, o; // konum, önceki konum (dünya)
-        int[] ka, kb; float[] kl; int kSay;
-        Mesh ag; Vector3[] kose; MeshFilter mf; BoxCollider tutamak;
-        static readonly Collider[] tampon = new Collider[24]; Vector3[] bas;
-        float birikim, sakinSure, serbestSure, carpanYenile, yayma, yaymaAci; Vector3 yaymaMerkez; bool uyuyor = true, ortuldu; int tutulan = -1; Vector3 tutHedef;
+        enum Hal { Duruyor, Tutuluyor, Iniyor }
+        Hal hal = Hal.Duruyor;
+        Vector3[] p, bas, hedefP; Vector2[] duz; // anlık, inişin başı, serilmiş biçim; düz ızgara konumu (yerel, ortadan)
+        float[] inisGec; float inisT, gecisT, enUzak, aci; bool inisSesi, ortuldu;
+        int tutulan = -1; Vector3 tut, tutHiz, tutHedef, salinim, salinimHiz;
+        Mesh ag; Vector3[] kose; Vector3[] nor; MeshFilter mf; BoxCollider tutamak;
         Camera kam; Material m1, m2; PrimeTween.Tween vurguTw;
+        static readonly RaycastHit[] isin = new RaycastHit[12];
 
         /// İpucu parlaması: örtünün renkleri açılıp kapanır (dönüşüm ölçeklenmez: kumaş dünya konumunda hesaplanır).
         public override void Vurgu(bool acik)
@@ -52,43 +56,165 @@ namespace Yaramaz
             mf = GetComponent<MeshFilter>();
             tutamak = GetComponent<BoxCollider>(); if (tutamak == null) tutamak = gameObject.AddComponent<BoxCollider>();
             tutamak.isTrigger = true;
-            Kur();
-            // başta: yerinin biraz üstünden bırakılır, görünmeden oturtulur (sandalyeye dökülür)
-            Uyan();
-            for (int i = 0; i < 260 && !uyuyor; i++) Adimla(Adim, true);
-            AgGuncelle(); Uyut();
+            int N = n * n; p = new Vector3[N]; bas = new Vector3[N]; hedefP = new Vector3[N]; duz = new Vector2[N]; inisGec = new float[N];
+            float a = boy / (n - 1);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++) duz[y * n + x] = new Vector2((x - (n - 1) * 0.5f) * a, (y - (n - 1) * 0.5f) * a);
+            AgKur();
+            aci = transform.eulerAngles.y;
+            var b = baslangicYeri == Vector3.zero ? transform.position : baslangicYeri;
+            Ser(b, aci, hedefP);
+            System.Array.Copy(hedefP, p, N);
+            AgGuncelle(); TutamakGuncelle();
         }
 
-        void Kur()
+        // ---- yüzey ölçümü ----
+        static bool Gecerli(Collider k)
         {
-            int N = n * n; p = new Vector3[N]; o = new Vector3[N];
-            float a = boy / (n - 1);
-            var bas = baslangicYeri == Vector3.zero ? transform.position : baslangicYeri;
-            // altındaki yüzeyin (oturak) 3 cm üstünden başlar: yüksekten düşüp kaymasın
-            if (Physics.Raycast(bas + Vector3.up * 0.6f, Vector3.down, out var alt, 2f, ~0, QueryTriggerInteraction.Ignore)) bas.y = alt.point.y + 0.03f;
-            var don = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
+            if (k.attachedRigidbody != null && !k.attachedRigidbody.isKinematic) return false; // oyuncak/eşya: örtü onları itmez
+            if (k.GetComponentInParent<Cocuk>() != null || k.GetComponentInParent<Ortu>() != null) return false;
+            return true;
+        }
+
+        /// (x, z) noktasında, "ust" yüksekliğinden aşağıdaki ilk geçerli yüzeyin yüksekliği (yoksa zemin 0).
+        static float Yuzey(float x, float z, float ust)
+        {
+            int c = Physics.RaycastNonAlloc(new Vector3(x, ust, z), Vector3.down, isin, ust + 0.5f, ~0, QueryTriggerInteraction.Ignore);
+            float en = 0f, uz = float.MaxValue;
+            for (int i = 0; i < c; i++)
+            {
+                var h = isin[i]; if (h.distance <= 0f || h.distance >= uz || !Gecerli(h.collider)) continue;
+                uz = h.distance; en = h.point.y;
+            }
+            return Mathf.Max(en, 0f);
+        }
+
+        /// Serilmiş biçim: merkezden her noktaya doğru yüzey boyunca yürünür; kumaş boyu korunur (basamaktan sarkar, sonra yayılır).
+        void Ser(Vector3 merkez, float yon, Vector3[] cikti)
+        {
+            var don = Quaternion.Euler(0f, yon, 0f);
+            float ust = merkez.y + 0.6f;
+            float my = Yuzey(merkez.x, merkez.z, ust) + Kalinlik;
+            const float ds = 0.02f;
+            for (int i = 0; i < n * n; i++)
+            {
+                var o = don * new Vector3(duz[i].x, 0f, duz[i].y);
+                float r = o.magnitude;
+                var q = new Vector3(merkez.x, my, merkez.z);
+                if (r > 1e-5f)
                 {
-                    var q = bas + don * new Vector3((x - (n - 1) * 0.5f) * a, 0f, (y - (n - 1) * 0.5f) * a);
-                    // hafif dalga: düz tahta gibi inmesin
-                    q.y += Mathf.Sin(x * 0.9f) * 0.01f + Mathf.Cos(y * 1.3f) * 0.008f;
-                    p[y * n + x] = o[y * n + x] = q;
+                    var d = o / r; float kalan = r;
+                    while (kalan > 1e-4f)
+                    {
+                        float adim = Mathf.Min(ds, kalan);
+                        float nx = q.x + d.x * adim, nz = q.z + d.z * adim;
+                        float h = Yuzey(nx, nz, ust) + Kalinlik;
+                        if (h > q.y + 0.12f)
+                        {
+                            // yüksek engel (sandalye arkalığı, duvar): kumaş dibinde yığılır, artanı engele biraz yaslanır
+                            q.x -= d.x * 0.006f; q.z -= d.z * 0.006f;
+                            q.y += Mathf.Min(kalan * 0.5f, h - q.y - 0.02f);
+                            break;
+                        }
+                        q.x = nx; q.z = nz; kalan -= adim;
+                        if (h > q.y) q.y = h; // alçak yükselti (sepet kulpu, küçük basamak): üstünden geçer
+                        else if (h < q.y - 0.004f) { float dy = Mathf.Min(kalan, q.y - h); q.y -= dy; kalan -= dy; } // kenar: aşağı sarkar
+                    }
                 }
-            var la = new List<int>(); var lb = new List<int>(); var ll = new List<float>();
-            void K(int i, int j, float sert) { la.Add(i); lb.Add(j); ll.Add((p[i] - p[j]).magnitude * sert); }
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
+                cikti[i] = q;
+            }
+        }
+
+        // ---- güncelleme ----
+        void Update()
+        {
+            if (hal == Hal.Duruyor) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (hal == Hal.Tutuluyor) Sark(dt);
+            else Inis(dt);
+            AgGuncelle();
+        }
+
+        /// Tutulan noktadan sarkma: halka halka iner, kıvrımlar dalgalı; hareket yönünün tersine etek savrulur (yay-sönüm).
+        void Sark(float dt)
+        {
+            var once = tut;
+            tut = Vector3.SmoothDamp(tut, tutHedef, ref tutHiz, 0.07f, 3.5f, dt);
+            var hiz = (tut - once) / Mathf.Max(dt, 1e-4f);
+            // salınım: yay hedefi hızın tersi; kritikaltı sönüm (bir iki kez sallanıp durur)
+            var hedefSal = Vector3.ClampMagnitude(-hiz * 0.09f, 0.22f); hedefSal.y = 0f;
+            salinimHiz += ((hedefSal - salinim) * 120f - salinimHiz * 9f) * dt;
+            salinim += salinimHiz * dt;
+            gecisT = Mathf.Min(1f, gecisT + dt / 0.28f);
+            float g = 1f - (1f - gecisT) * (1f - gecisT);
+            var don = Quaternion.Euler(0f, aci, 0f);
+            var merkez = duz[tutulan];
+            float zaman = Time.time;
+            // önce ağırlık merkezi parmağın altına gelsin: yatay sapmaların ortalaması düşülür
+            Vector3 ort = Vector3.zero; int N = n * n;
+            for (int i = 0; i < N; i++) { hedefP[i] = SarkNokta(i, merkez, don, zaman); ort += hedefP[i]; }
+            ort /= N; ort.y = 0f;
+            float ust = tut.y + 0.05f;
+            for (int i = 0; i < N; i++)
+            {
+                var q = hedefP[i] - ort;
+                float oran = enUzak > 0f ? (duz[i] - merkez).magnitude / enUzak : 0f;
+                q += salinim * oran + tut; q.y += salinim.magnitude * oran * 0.35f;
+                // yüzeye değen kısım: altına girmez, üstüne yayılır (dışa doğru itilir)
+                float h = Yuzey(q.x, q.z, ust) + Kalinlik;
+                if (q.y < h)
                 {
-                    int i = y * n + x;
-                    if (x + 1 < n) K(i, i + 1, 1f);
-                    if (y + 1 < n) K(i, i + n, 1f);
-                    if (x + 1 < n && y + 1 < n) { K(i, i + n + 1, 1f); K(i + 1, i + n, 1f); }
-                    if (x + 2 < n) K(i, i + 2, 1f); // bükülme (yumuşak: yalnız uzamayı sınırlar, aşağıda)
-                    if (y + 2 < n) K(i, i + 2 * n, 1f);
+                    var yan = q - tut; yan.y = 0f; float m = yan.magnitude;
+                    if (m > 1e-4f) q += yan / m * (h - q.y) * 0.7f;
+                    q.y = h;
                 }
-            ka = la.ToArray(); kb = lb.ToArray(); kl = ll.ToArray(); kSay = ka.Length;
-            AgKur();
+                p[i] = Vector3.Lerp(bas[i], q, g);
+            }
+            p[tutulan] = Vector3.Lerp(bas[tutulan], tut, g);
+        }
+
+        Vector3 SarkNokta(int i, Vector2 merkez, Quaternion don, float zaman)
+        {
+            var d = duz[i] - merkez; float r = d.magnitude;
+            if (r < 1e-5f) return Vector3.zero;
+            float t = Mathf.Atan2(d.y, d.x);
+            float kivrim = 1f + 0.45f * Mathf.Sin(t * 5f + r * 6f) + 0.04f * Mathf.Sin(zaman * 2.1f + r * 9f); // dikey kıvrımlar, hafif esinti
+            float yat = r * SarkmaAcik * kivrim;
+            var yon = don * new Vector3(Mathf.Cos(t), 0f, Mathf.Sin(t));
+            return yon * yat + Vector3.down * Mathf.Sqrt(Mathf.Max(0f, r * r - yat * yat)); // boy korunur: uzama yok
+        }
+
+        /// İniş: ortası önce, kenarlar gecikmeli; yatayda hızlı açılır, dikeyde ivmelenerek düşer, altında hava kabarır.
+        void Inis(float dt)
+        {
+            inisT += dt; bool bitti = true;
+            for (int i = 0; i < n * n; i++)
+            {
+                float u = Mathf.Clamp01((inisT - inisGec[i]) / InisSure); if (u < 1f) bitti = false;
+                float yat = 1f - (1f - u) * (1f - u), dik = u * u;
+                var q = new Vector3(Mathf.Lerp(bas[i].x, hedefP[i].x, yat), Mathf.Lerp(bas[i].y, hedefP[i].y, dik), Mathf.Lerp(bas[i].z, hedefP[i].z, yat));
+                q.y += Mathf.Sin(u * Mathf.PI) * 0.05f * (inisGec[i] / Gecikme); // kenarlar havada kabarır
+                float k = Mathf.Clamp01((inisT - inisGec[i] - InisSure) / 0.3f); // oturunca küçük dalga, söner
+                if (k > 0f && k < 1f) q.y += Mathf.Sin(k * Mathf.PI * 2f) * 0.006f * (1f - k) * (inisGec[i] / Gecikme);
+                p[i] = q;
+            }
+            if (!inisSesi && inisT >= InisSure * 0.8f)
+            {
+                inisSesi = true;
+                Ses.Cal3B(Ses.Tur.Birak, hedefP[(n * n) / 2], 0.45f, 0.75f, 8f); // kumaşın tok, yumuşak oturuşu
+            }
+            if (bitti && inisT > Gecikme + InisSure + 0.3f)
+            {
+                System.Array.Copy(hedefP, p, n * n);
+                hal = Hal.Duruyor; TutamakGuncelle(); OrtuyorMu();
+            }
+        }
+
+        void TutamakGuncelle()
+        {
+            // tutma kutusu: örtünün kapladığı alan (yerel), en az 4 cm kalın
+            var b = new Bounds(kose[0], Vector3.zero); for (int i = 0; i < n * n; i++) b.Encapsulate(kose[i]);
+            tutamak.center = b.center; tutamak.size = Vector3.Max(b.size, new Vector3(0.04f, 0.04f, 0.04f));
         }
 
         // ---- ağ: iki yüzlü, kareli (iki alt ağ: iki renk) ----
@@ -124,7 +250,7 @@ namespace Yaramaz
         {
             int N = n * n;
             var ters = transform.worldToLocalMatrix;
-            var nor = new Vector3[N * 2];
+            if (nor == null || nor.Length != N * 2) nor = new Vector3[N * 2];
             for (int i = 0; i < N; i++) { kose[i] = ters.MultiplyPoint3x4(p[i]); }
             // normaller: komşu farklarından (iki yüz: biri ters, alt yüz biraz içeride: z-çakışması olmasın)
             for (int y = 0; y < n; y++)
@@ -137,139 +263,6 @@ namespace Yaramaz
                     nor[i] = nn; nor[i + N] = -nn; kose[i + N] = kose[i] - nn * 0.002f;
                 }
             ag.vertices = kose; ag.normals = nor; ag.RecalculateBounds();
-        }
-
-        // ---- benzetim ----
-        void Update()
-        {
-            if (uyuyor) return;
-            birikim += Mathf.Min(Time.deltaTime, 0.05f);
-            int s = 0;
-            while (birikim >= Adim && s < 4) { Adimla(Adim, false); birikim -= Adim; s++; }
-            AgGuncelle();
-            if (uyuyor) Uyut();
-        }
-
-        void Adimla(float dt, bool hazirlik)
-        {
-            carpanYenile -= dt;
-            if (carpanYenile <= 0f) { CarpanTopla(); carpanYenile = 0.25f; if (tutulan < 0 && yayma <= 0f && !hazirlik) OrtuyorMu(); } // düşerken de: durulmayı beklemeden
-            int N = n * n; float g = Yercekimi * dt * dt; float enHiz = 0f;
-            if (bas == null || bas.Length != N) bas = new Vector3[N];
-            System.Array.Copy(p, bas, N);
-            for (int i = 0; i < N; i++)
-            {
-                var v = (p[i] - o[i]) * Sonum; o[i] = p[i];
-                p[i] += v; p[i].y += g;
-                enHiz = Mathf.Max(enHiz, v.sqrMagnitude);
-            }
-            if (tutulan >= 0) { p[tutulan] = Vector3.MoveTowards(p[tutulan], Vector3.Lerp(p[tutulan], tutHedef, 0.35f), 3f * dt); } // en çok 3 m/sn: kumaş arkasından gelsin
-            else if (yayma > 0f)
-            {
-                // silkeleyip serme: bırakılan yerin üstünde düz örtü biçimine doğru çekilir (konum itişi Verlet'te hıza döner: dışa açılır)
-                yayma -= dt; float a = boy / (n - 1);
-                var don = Quaternion.Euler(0f, yaymaAci, 0f);
-                for (int y = 0; y < n; y++)
-                    for (int x = 0; x < n; x++)
-                    {
-                        int i = y * n + x;
-                        var hedefP = yaymaMerkez + don * new Vector3((x - (n - 1) * 0.5f) * a, 0f, (y - (n - 1) * 0.5f) * a);
-                        p[i] += (hedefP - p[i]) * 0.14f;
-                    }
-            }
-            for (int it = 0; it < Yineleme; it++)
-            {
-                for (int c = 0; c < kSay; c++)
-                {
-                    int i = ka[c], j = kb[c];
-                    var d = p[j] - p[i]; float m = d.magnitude; if (m < 1e-6f) continue;
-                    bool bukulme = (j - i == 2 || j - i == 2 * n);
-                    if (bukulme && m < kl[c]) continue; // bükülme kısıtı yalnız gerilir: kumaş kolayca kıvrılır, sert durmaz
-                    float f = (m - kl[c]) / m * 0.5f * (bukulme ? 0.3f : 1f);
-                    var k = d * f;
-                    bool ti = i == tutulan, tj = j == tutulan;
-                    if (ti && tj) continue;
-                    if (ti) p[j] -= k * 2f; else if (tj) p[i] += k * 2f; else { p[i] += k; p[j] -= k; }
-                }
-                if (it == Yineleme / 2 || it == Yineleme - 1) Carp(bas); // çarpışma adımda iki kez (ışın: pahalı)
-            }
-            if (tutulan < 0 && yayma <= 0f)
-            {
-                // en hızlı parçacık ~0,2 m/sn altı (yer çekimi her adımda ~0,11 m/sn katar, yüzey sıfırlar: eşik bunun üstünde olmalı)
-                sakinSure = enHiz < (0.2f * dt) * (0.2f * dt) ? sakinSure + dt : 0f;
-                serbestSure += dt;
-                if (serbestSure > 6f) uyuyor = true; // üst sınır: titreşimde sonsuz hesap olmasın
-                if (sakinSure > (hazirlik ? 0.25f : 0.6f)) uyuyor = true;
-            }
-        }
-
-        void CarpanTopla()
-        {
-            izinli.Clear();
-            var b = new Bounds(p[0], Vector3.zero); foreach (var q in p) b.Encapsulate(q);
-            b.Expand(0.8f); // her yöne 0,4 m (Expand toplam boyuta ekler)
-            int c = Physics.OverlapBoxNonAlloc(b.center, b.extents, tampon, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < c; i++)
-            {
-                var k = tampon[i];
-                if (k.attachedRigidbody != null && !k.attachedRigidbody.isKinematic) continue; // oyuncak/eşya: örtü onları itmez
-                if (k.GetComponentInParent<Cocuk>() != null) continue;
-                izinli.Add(k);
-            }
-        }
-
-        static readonly RaycastHit[] isinTampon = new RaycastHit[8];
-        readonly HashSet<Collider> izinli = new();
-
-        /// Çarpışma (2026-12-15): her parçacık önceki konumundan yeni konumuna ışın atar; bir yüzeyi geçtiyse yüzeyin üstüne konur.
-        /// İnce oturak/masa tablası (içbükey ağlar dahil) kaçmaz. Yüzeyde: normal yönündeki hız silinir, kayma sürtünmeyle yavaşlar.
-        void Carp(Vector3[] onceki)
-        {
-            int N = n * n;
-            for (int i = 0; i < N; i++)
-            {
-                if (i == tutulan) continue;
-                var a = onceki[i]; var q = p[i];
-                var d = q - a; float m = d.magnitude;
-                if (m > 1e-6f)
-                {
-                    var yon = d / m;
-                    int c = Physics.RaycastNonAlloc(a - yon * Yaricap, yon, isinTampon, m + Yaricap * 2f, ~0, QueryTriggerInteraction.Ignore);
-                    float en = float.MaxValue; int sec = -1;
-                    // uzaklık 0: içeriden başlayan ışın (nokta geçersiz), atlanır
-                    for (int h = 0; h < c; h++) if (isinTampon[h].distance > 0f && izinli.Contains(isinTampon[h].collider) && isinTampon[h].distance < en) { en = isinTampon[h].distance; sec = h; }
-                    if (sec >= 0)
-                    {
-                        var hit = isinTampon[sec];
-                        q = hit.point + hit.normal * Yaricap;
-                        var v = q - o[i]; var vn = hit.normal * Vector3.Dot(v, hit.normal);
-                        // normal hız yok; yanal hız: yavaşsa durgun sürtünme (tamamen durur: kumaş yüzeyde sürünüp kenardan akmaz), hızlıysa beşte bire
-                        var vt = v - vn;
-                        o[i] = vt.sqrMagnitude < 0.006f * 0.006f ? q : q - vt * 0.2f;
-                    }
-                }
-                // dışbükey bir çarpıştırıcının içine girmişse (sepet kutusu): üstüne çıkar
-                foreach (var k in izinli)
-                {
-                    if (k is MeshCollider mc && !mc.convex) continue;
-                    var kb = k.bounds; if (!kb.Contains(q)) continue;
-                    if ((k.ClosestPoint(q) - q).sqrMagnitude > 1e-8f) continue;
-                    q.y = kb.max.y + Yaricap; o[i] = q;
-                }
-                if (q.y < Yaricap) { q.y = Yaricap; var vz = q - o[i]; o[i] = q - new Vector3(vz.x * 0.45f, 0f, vz.z * 0.45f); }
-                p[i] = q;
-            }
-        }
-
-        void Uyan() { uyuyor = false; sakinSure = 0f; serbestSure = 0f; birikim = 0f; carpanYenile = 0f; }
-
-        void Uyut()
-        {
-            uyuyor = true;
-            // tutma kutusu: örtünün kapladığı alan (yerel), en az 4 cm kalın
-            var b = new Bounds(kose[0], Vector3.zero); for (int i = 0; i < n * n; i++) b.Encapsulate(kose[i]);
-            tutamak.center = b.center; tutamak.size = Vector3.Max(b.size, new Vector3(0.04f, 0.04f, 0.04f));
-            OrtuyorMu();
         }
 
         void OrtuyorMu()
@@ -302,17 +295,19 @@ namespace Yaramaz
         public void Basla(Vector2 ekran)
         {
             if (kam == null) kam = Camera.main;
-            var isin = kam.ScreenPointToRay(ekran);
-            // ekranda parmağa en yakın parçacık tutulur
+            // ekranda parmağa en yakın nokta tutulur
             float en = float.MaxValue; int sec = 0;
             for (int i = 0; i < n * n; i++)
             {
                 var s = (Vector2)kam.WorldToScreenPoint(p[i]); float d = (s - ekran).sqrMagnitude;
                 if (d < en) { en = d; sec = i; }
             }
-            tutulan = sec; ortuldu = false;
+            tutulan = sec; ortuldu = false; hal = Hal.Tutuluyor;
+            System.Array.Copy(p, bas, n * n); gecisT = 0f;
+            tut = p[sec]; tutHiz = Vector3.zero; salinim = salinimHiz = Vector3.zero;
+            enUzak = 0f; for (int i = 0; i < n * n; i++) enUzak = Mathf.Max(enUzak, (duz[i] - duz[sec]).magnitude);
+            if (kam != null) aci = kam.transform.eulerAngles.y; // kıvrımlar ekrana göre dizilsin
             HedefHesapla(ekran);
-            Uyan();
             Ses.Cal3B(Ses.Tur.Sur, p[sec], 0.45f, 1.3f, 6f);
             Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
             Olaylar.Yayinla(OlayTuru.Alindi, kimlik, null);
@@ -323,27 +318,42 @@ namespace Yaramaz
         public void Birak(Vector2 ekran)
         {
             if (tutulan < 0) return;
-            // bırakınca silkelenip açılır, düz inerek altındakini örter
-            yaymaMerkez = p[tutulan]; yayma = 0.3f;
-            yaymaAci = Camera.main != null ? Camera.main.transform.eulerAngles.y : 0f;
-            tutulan = -1; sakinSure = 0f; serbestSure = 0f;
-            Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.35f, 1.1f, 6f);
+            // bırakılan yer: parmağın altı; hedefe yakınsa hedefin tam üstü (mıknatıs: dokunmatikte nişan kolay)
+            var merkez = new Vector3(tut.x, tut.y, tut.z);
+            if (!string.IsNullOrEmpty(hedef) && Bul(hedef) is Etkilesimli h)
+            {
+                var hp = h.transform.position; var fark = hp - merkez; fark.y = 0f;
+                if (fark.magnitude < miknatis) { merkez.x = hp.x; merkez.z = hp.z; }
+            }
+            if (kam != null) aci = kam.transform.eulerAngles.y;
+            System.Array.Copy(p, bas, n * n);
+            Ser(merkez, aci, hedefP);
+            // gecikme: merkezden uzaklıkla (ortası önce iner)
+            float enR = boy * 0.7072f;
+            for (int i = 0; i < n * n; i++) inisGec[i] = duz[i].magnitude / enR * Gecikme;
+            tutulan = -1; hal = Hal.Iniyor; inisT = 0f; inisSesi = false;
+            Ses.Cal3B(Ses.Tur.Sur, merkez, 0.35f, 1.1f, 6f);
         }
 
         void HedefHesapla(Vector2 ekran)
         {
             // parmağın altındaki yüzey noktasının dikey üstü: bırakınca tam gösterilen yere iner
-            var isin = kam.ScreenPointToRay(ekran);
-            if (Physics.Raycast(isin, out var h, 30f, ~0, QueryTriggerInteraction.Ignore))
+            var isn = kam.ScreenPointToRay(ekran);
+            if (Physics.Raycast(isn, out var h, 30f, ~0, QueryTriggerInteraction.Ignore))
             {
                 tutHedef = h.point + Vector3.up * kaldirma;
-                tutHedef.y = Mathf.Max(tutHedef.y, enAzTasima); // sarkan kumaş masa kenarına takılıp altına çekilmesin
+                tutHedef.y = Mathf.Max(tutHedef.y, enAzTasima);
                 return;
             }
-            tutHedef = isin.origin + isin.direction * 3f;
+            tutHedef = isn.origin + isn.direction * 3f;
         }
 
-        protected override void OnDisable() { base.OnDisable(); tutulan = -1; vurguTw.Stop(); }
+        protected override void OnDisable()
+        {
+            base.OnDisable(); vurguTw.Stop();
+            if (hal == Hal.Iniyor && hedefP != null) System.Array.Copy(hedefP, p, n * n); // inerken kapanırsa: serilmiş hâliyle kalır
+            if (hal != Hal.Duruyor) { tutulan = -1; hal = Hal.Duruyor; if (kose != null) { AgGuncelle(); TutamakGuncelle(); } }
+        }
 
         void OnDestroy()
         {
