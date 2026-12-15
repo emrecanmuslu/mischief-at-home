@@ -144,13 +144,15 @@ namespace Yaramaz.Editor
         static void RobotSupurgeKur()
         {
             var k = YpKok("YnRobotSupurge");
-            B1Canak(k, "Govde", new[] { new Vector2(0f, 0.005f), new Vector2(0.15f, 0.005f), new Vector2(0.17f, 0.03f), new Vector2(0.17f, 0.07f), new Vector2(0.15f, 0.085f), new Vector2(0f, 0.09f) },
-                new Color(0.92f, 0.92f, 0.94f), Vector3.zero, 28);
-            Kutu(k, "Kapak", new Vector3(0.2f, 0.012f, 0.2f), 0.5f, KM.Plastik, YpKoyu, new Vector3(0, 0.092f, 0.02f));
-            Kutu(k, "Tampon", new Vector3(0.3f, 0.05f, 0.04f), 0.5f, KM.Plastik, new Color(0.35f, 0.36f, 0.40f), new Vector3(0, 0.045f, 0.15f));
-            var isik = Kutu(k, "Isik", new Vector3(0.035f, 0.015f, 0.035f), 0.5f, KM.Plastik, new Color(0.4f, 0.7f, 1f), new Vector3(0, 0.1f, 0.08f));
-            var f = Bos("Firca", k, new Vector3(0.11f, 0.012f, 0.11f), 0);
-            for (int i = 0; i < 3; i++) { var p = Kutu(f, "Kil", new Vector3(0.012f, 0.006f, 0.08f), 0.3f, KM.Duz, YpKirmizi, new Vector3(0, 0, 0.035f)); p.transform.localEulerAngles = new Vector3(0, i * 120f, 0); }
+            // Blender modeli (Araclar/Blender/esya/esya_modelle.py: RobotSupurge + RobotFirca); ön yüz +z (tampon), fırça ön sağda döner
+            var beyaz = new Color(0.93f, 0.93f, 0.95f); var koyu = new Color(0.12f, 0.12f, 0.14f);
+            var m = ModelEkle(k, "RobotSupurge", Vector3.zero, 180f, 1f, MP("Govde", beyaz), MP("Kapak", new Color(0.22f, 0.23f, 0.27f)), MP("Oluk", koyu),
+                MP("Tampon", new Color(0.18f, 0.18f, 0.2f)), MP("Pencere", new Color(0.05f, 0.05f, 0.07f)), MP("Kule", beyaz), MP("KuleBant", koyu),
+                MP("Dugme", new Color(0.86f, 0.86f, 0.89f)), MD("Led", new Color(0.4f, 0.7f, 1f)), MP("Dugme2", new Color(0.76f, 0.76f, 0.79f)),
+                MP("Teker", new Color(0.1f, 0.1f, 0.1f)), MP("Sarhos", new Color(0.2f, 0.2f, 0.2f)));
+            var isik = m.Find("Led");
+            var f = Bos("Firca", k, new Vector3(0.11f, 0f, 0.11f), 0);
+            ModelEkle(f, "RobotFirca", Vector3.zero, 0f, 1f, MP("Gobek", new Color(0.2f, 0.2f, 0.22f)), MD("Kil", YpKirmizi));
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.05f, 0); c.size = new Vector3(0.36f, 0.1f, 0.36f);
             var r = k.gameObject.AddComponent<RobotSupurge>(); r.kimlik = "supurge"; r.kediKimlik = "kedi"; r.firca = f; r.isik = isik.GetComponent<Renderer>();
             Kaydet(k, "Esya/YnRobotSupurge");
@@ -244,9 +246,11 @@ namespace Yaramaz.Editor
         static void PeceteKur()
         {
             var k = YpKok("YnPecete");
-            Kutu(k, "Kutu", new Vector3(0.16f, 0.08f, 0.1f), 0.3f, KM.Duz, new Color(0.62f, 0.80f, 0.72f), new Vector3(0, 0.04f, 0), true);
-            Kutu(k, "Pecete", new Vector3(0.06f, 0.06f, 0.04f), 0.5f, KM.Duz, Color.white, new Vector3(0, 0.1f, 0));
-            KucukEsya(k, "pecete", new Vector3(0, 0.05f, 0), new Vector3(0.16f, 0.1f, 0.1f), 0.1f, 0.1f, FizikMalzemesi("Kumas", 0.1f, 0.8f), Color.white);
+            // Blender modeli (esya_modelle.py: IslakMendil): yumuşak paket, açık kapak, sarkan mendil, yanlarda dikiş
+            var paket = new Color(0.45f, 0.72f, 0.64f); var beyaz = new Color(0.97f, 0.97f, 0.97f);
+            ModelEkle(k, "IslakMendil", Vector3.zero, 0f, 1f, MD("Paket", paket), MD("Dikis", paket * 0.85f), MD("Etiket", new Color(0.92f, 0.56f, 0.46f)),
+                MP("Cerceve", beyaz), MP("KapakPlaka", beyaz), MD("Agiz", new Color(0.76f, 0.86f, 0.83f)), MD("Mendil", Color.white));
+            KucukEsya(k, "pecete", new Vector3(0, 0.03f, 0), new Vector3(0.2f, 0.06f, 0.12f), 0.12f, 0.1f, FizikMalzemesi("Kumas", 0.1f, 0.8f), Color.white);
             Kaydet(k, "Esya/YnPecete");
         }
 

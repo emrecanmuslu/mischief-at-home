@@ -316,10 +316,89 @@ def musluk():
         h = halka('Dis', 0.0172, 0.0016, 24, 6); donustur(h, (0, -0.125, -0.088 + i * 0.006))
     o = torna('Mil', [(0, 0), (0.009, 0), (0.009, 0.045), (0, 0.045)], 6, False); donustur(o, (0, -0.12, 0.03))
 
+
+def yay_bant(ad, r_ic, r_dis, z0, z1, a0, a1, n=40):
+    """Z ekseni çevresinde a0..a1 (derece) arası kalın yay (tampon, pencere). Açı 0 = +X, -90 = ön (-Y)."""
+    bm = bmesh.new(); hal = []
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n); c, s_ = math.cos(a), math.sin(a)
+        hal.append([bm.verts.new((r * c, r * s_, z)) for r, z in ((r_ic, z0), (r_dis, z0), (r_dis, z1), (r_ic, z1))])
+    for a, b in zip(hal, hal[1:]):
+        for k in range(4): bm.faces.new((a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]))
+    bm.faces.new(list(reversed(hal[0]))); bm.faces.new(hal[-1])
+    return nesne(ad, bm, True, 0, aci=50)
+
+def robot_supurge():
+    # robot süpürge (2026-12-15, kullanıcı: basit model olmasın): çap 34 cm, yükseklik 9 cm (+ lidar kulesi 2,4 cm). Ön -Y.
+    # Parçalar: yuvarlatılmış gövde, koyu üst kapak (oyuk halkalı), önde siyah tampon ve sensör penceresi, lidar kulesi,
+    # güç düğmesi + LED halkası, altta tekerler ve ön sarhoş teker. Yan fırça ayrı model (RobotFirca), dönmesi için.
+    torna('Govde', [(0, 0.008), (0.158, 0.008), (0.166, 0.013), (0.17, 0.025), (0.17, 0.07), (0.167, 0.08), (0.16, 0.087), (0.15, 0.09), (0, 0.09)], 72, True, 0, aci=40)
+    torna('Kapak', [(0, 0.089), (0.146, 0.089), (0.146, 0.0915), (0.142, 0.0935), (0, 0.0935)], 72)
+    o = halka('Oluk', 0.118, 0.0016, 72, 6); donustur(o, (0, 0, 0.0935))
+    yay_bant('Tampon', 0.1695, 0.176, 0.014, 0.072, -170, -10, 48)
+    yay_bant('Pencere', 0.1755, 0.1772, 0.04, 0.058, -130, -50, 32)
+    torna('Kule', [(0, 0.093), (0.042, 0.093), (0.042, 0.112), (0.039, 0.116), (0, 0.116)], 40)
+    yay_bant('KuleBant', 0.0418, 0.0428, 0.098, 0.108, 0, 360, 40)
+    o = torna('Dugme', [(0, 0.0935), (0.014, 0.0935), (0.014, 0.0965), (0.011, 0.0985), (0, 0.099)], 24); donustur(o, (0, 0.075, 0))
+    o = halka('Led', 0.0165, 0.0018, 32, 6); donustur(o, (0, 0.075, 0.095))
+    o = torna('Dugme2', [(0, 0.0935), (0.008, 0.0935), (0.008, 0.096), (0, 0.097)], 20); donustur(o, (0.035, 0.08, 0))
+    for sx in (-1, 1):
+        t = halka('Teker', 0.022, 0.009, 24, 10); donustur(t, (sx * 0.118, 0.0, 0.03), (0, 90, 0))
+    o = kure('Sarhos', 0.011, 8, 16); donustur(o, (0, -0.12, 0.011))
+    birlestir('Teker')
+
+def robot_firca():
+    # yan fırça: göbek + 3 kol (hafif kıvrık, uçları ince); merkez orijinde, döner
+    torna('Gobek', [(0, 0), (0.014, 0), (0.016, 0.004), (0.012, 0.009), (0, 0.01)], 24)
+    for i in range(3):
+        a = math.radians(i * 120)
+        pts = []
+        for k in range(6):
+            t = k / 5; r = 0.012 + 0.07 * t; b = a + 0.35 * t * t
+            pts.append((r * math.cos(b), r * math.sin(b), 0.004 - 0.003 * t))
+        boru('Kil', pts, [0.0035, 0.003, 0.0026, 0.0022, 0.0018, 0.0012], 8)
+    birlestir('Kil')
+
+def islak_mendil():
+    # ıslak mendil paketi (2026-12-15): yumuşak yastık paket 20 x 12 x 5 cm, üstte menteşeli plastik kapak (arkaya açık),
+    # ağızdan dışarı sarkan kıvrımlı mendil, ön yüzde etiket şeridi. Ön -Y.
+    kutu('Paket', (0.2, 0.12, 0.05), (0, 0, 0.025), 0.9, 4, alt=1)
+    # iki uçta ısıyla yapıştırılmış tırtıklı dikiş (gerçek paketlerdeki gibi)
+    for sx in (-1, 1):
+        kutu('Dikis', (0.007, 0.104, 0.011), (sx * 0.1, 0, 0.025), 0.4, 2)
+        for k in range(13):
+            kutu('Dikis', (0.0075, 0.0035, 0.0125), (sx * 0.1, -0.048 + k * 0.008, 0.025), 0.4, 1)
+    # üstte kapak çevresinde renkli baskı şeridi (pakete oturur)
+    kutu('Etiket', (0.128, 0.07, 0.0015), (0, 0, 0.0493), 0.5, 3)
+    kutu('Cerceve', (0.096, 0.058, 0.006), (0, 0, 0.0505), 0.5, 3)
+    kutu('Agiz', (0.072, 0.03, 0.003), (0, 0, 0.0535), 0.6, 2)
+    # açık kapak: menteşe arkada (+Y), kapak dik durur, hafif geride
+    o = kutu('KapakPlaka', (0.096, 0.058, 0.006), (0, -0.029, 0), 0.5, 3); donustur(o, (0, 0.029, 0.054), (-100, 0, 0))
+    # dışarı sarkan mendil: ağızdan çekilmiş, ortası kabarık, kenarları dalgalı ince kumaş; ucu öne doğru kıvrılıp düşer
+    bm = bmesh.new(); sat = []; NI, NJ = 10, 9
+    for i in range(NI + 1):
+        t = i / NI
+        z = 0.053 + 0.07 * math.sin(t * math.pi * 0.6) - 0.02 * max(0, t - 0.7) / 0.3
+        y = -0.004 - 0.035 * t * t
+        gen = 0.03 + 0.022 * t
+        sira = []
+        for j in range(NJ + 1):
+            x = (j / NJ) * 2 - 1
+            dalga = 0.007 * math.sin(x * 9 + t * 4) * t + 0.004 * math.sin(t * 11 + x * 2)
+            kabar = 0.018 * (1 - x * x) * math.sin(t * math.pi)
+            sira.append(bm.verts.new((x * gen * (1 - 0.35 * (1 - t) * (1 - t)), y + dalga + kabar * 0.4, z + kabar * 0.5 - 0.01 * x * x * t)))
+        sat.append(sira)
+    for a, b in zip(sat, sat[1:]):
+        for k in range(NJ): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    ob = nesne('Mendil', bm); m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = 0.0012; m2 = ob.modifiers.new('A', 'SUBSURF'); m2.levels = 2
+    birlestir('Dikis')
+
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
                   ('Sampuan', sampuan), ('LastikOrdek', lastik_ordek), ('Corap', corap), ('Terlik', terlik), ('Topuklu', topuklu),
-                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar), ('Sepet', sepet)):
+                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar), ('Sepet', sepet),
+                  ('RobotSupurge', robot_supurge), ('RobotFirca', robot_firca), ('IslakMendil', islak_mendil)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)
