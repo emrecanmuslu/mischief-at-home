@@ -333,7 +333,7 @@ namespace Yaramaz.Editor
         {
             var sapka = B3Simge("sapka");
             b.tur = BolumTuru.Zincirleme;
-            b.gorev = new Metin("sv18.gorev", "Küçük sihirbaz örtü numarası yapacak, ama masa dolu!");
+            b.gorev = new Metin("sv18.gorev2", "Küçük sihirbaz gösteriye hazırlanıyor: önce şapka, sonra örtü numarası!");
             b.gorevSimge = sapka;
             b.tema = T2; // Salon A (Bölüm 2 · Seviye 14, 2026-12-14): örtülü masa ortada, arkasında ve sağında sandalyeler
             b.bitisYazisi = new Metin("sv18.bitis", "Abrakadabra! Örtü uçtu, tek bardak bile kırılmadı.");
@@ -357,20 +357,23 @@ namespace Yaramaz.Editor
                 Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.0f, 0, 1.9f)),
                 B3Y("Oyuncak/Ayi", new Vector3(-1.5f, 0.42f, 1.72f), 30),
                 B3Y("Mobilya/Tablo", new Vector3(-1.0f, 1.45f, 2.45f)),
-                B3Y("Mobilya/Lamba", new Vector3(-2.2f, 0, 2.2f)),
+                B3Y("Mobilya/Lamba", new Vector3(-2.15f, 0, 2.15f)),
                 B3Y("Mobilya/Koltuk", new Vector3(1.85f, 0, 1.55f), 90),
                 Minder("KoltukMinderi", "yastik3", new Vector3(1.85f, 0, 1.55f), 90f),
                 B3Y("Oyuncak/Kup", new Vector3(-0.4f, 0.09f, 0.75f), 20, "kup1"),
             };
             b.cocukYeri = new Vector3(-1.8f, 0, 0.9f); b.cocukAci = 116f;
-            b.ilkDurum = "sihir";
+            // önce şapka zinciri (2026-12-15 kullanıcı kararı): tepsi dolaba sığmıyordu (şapka dolabın ortasındaydı). Çocuk önce
+            // şapkasını almak için kilitli dolaba gider; oyuncu şapkayı verir, dolap boşalır, sonra örtü numarası (tepsi + vazo)
+            b.ilkDurum = "sapka";
 
             // ortak: eşyayı çocuğa vermek (hemen), şapka (gizli), kaldırılan eşyayı örtüye geri koymak (bekleyen kaza)
             void Ortak(List<Gecis> l, bool tepsiGitti, bool vazoGitti)
             {
                 l.Add(B3Ver("tepsi", Sonuc.Kaza, kaza: "tepsiVer"));
                 l.Add(B3Ver("vazo", Sonuc.Kaza, kaza: "vazoVer"));
-                l.Add(B3Ver("sapka", Sonuc.Basari, gizli: true, alir: true).BitisIle("sv18.bitis.sapka", "Sihirbaz şapkasını kaptı: örtü yerinde, gösteri şapkadan!"));
+                l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "kup1", yer = "cocuk", sonuc = Sonuc.Basari, gizli = true, alir = true }
+                    .BitisIle("sv18.bitis.kup", "Küpü şapkaya koydu, salladı: 'Tavşan oldu!' Örtü numarası yarına kaldı."));
                 if (tepsiGitti) l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "tepsi", yer = "ortu", sonuc = Sonuc.Kaza, kaza = "ortuCek" });
                 if (vazoGitti) l.Add(new Gecis { olay = OlayTuru.Konuldu, esya = "vazo", yer = "ortu", sonuc = Sonuc.Kaza, kaza = "ortuCek" });
             }
@@ -389,13 +392,25 @@ namespace Yaramaz.Editor
             B3G(tepsiKaldi, "tepsi", B3Alcak, Sonuc.Kaza, kaza: "tepsiAlcak");
             Ortak(tepsiKaldi, false, true);
 
+            var sapkaG = new List<Gecis> { B3Ver("sapka", Sonuc.SonrakiDurum, sonraki: "sihir", alir: true) };
+            sapkaG.Add(B3Ver("tepsi", Sonuc.Kaza, kaza: "tepsiVer"));
+            sapkaG.Add(B3Ver("vazo", Sonuc.Kaza, kaza: "vazoVer"));
             var ipVazo = new IpucuAdim("vazo", "raf", new Metin("sv18.ipucu.vazo", "Vazoyu duvardaki rafa kaldır."));
             var ipTepsi = new IpucuAdim("tepsi", "dolapIci", new Metin("sv18.ipucu.tepsi", "Çay tepsisini sağdaki dolaba koy, kapağını kapat."));
             b.durumlar = new[]
             {
                 new Durum
                 {
-                    // örtünün yanına gidip numarayı yapacak; masada tepsi ve vazo
+                    // önce şapka: kilitli dolabı zorlamaya gidiyor
+                    kimlik = "sapka", niyetSimge = sapka, niyetRenk = B3Sihir, hedef = "dolapKapagi", yaklasma = 0.55f, hizCarpani = 0.85f,
+                    agirCekim = 20f, agirCekimMesafe = 2.2f, varinca = Varis.Kaza, sureDolunca = "dolapZorla",
+                    gecisler = sapkaG.ToArray(), istek = new[] { "sapka" },
+                    ipucuAdimlari = new[] { new IpucuAdim("sapka", "cocuk", new Metin("sv18.ipucu.sapkaVer", "Sağdaki dolabı aç, sihirbaz şapkasını çocuğa ver.")) },
+                },
+                new Durum
+                {
+                    // şapka başında: örtünün yanına gidip numarayı yapacak; masada tepsi ve vazo
+                    planYazisi = new Metin("sv18.plan.sihir", "Şapka tamam! Sıradaki numara örtü, ama masa dolu: tepsiyi dolaba, vazoyu rafa!"),
                     kimlik = "sihir", niyetSimge = sapka, niyetRenk = B3Sihir, hedef = "ortu", yaklasma = 0.8f, hizCarpani = 0.9f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ortuCek",
                     gecisler = sihir.ToArray(), istek = new[] { "sapka", "sihir" },
@@ -431,6 +446,7 @@ namespace Yaramaz.Editor
                 new Kaza { kimlik = "vazoAlcak", yazi = new Metin("sv18.kaza.vazoAlcak", "Vazoyu sihir şapkası sandı: ters çevirdi, tavşan yerine su çıktı, sonra çat!"), kirilan = "vazo", yaklasma = 0.4f },
                 new Kaza { kimlik = "tepsiVer", yazi = new Metin("sv18.kaza.tepsiVer", "'Şimdi tepsiyi yok edeceğim!' Havaya attı… gerçekten yok oldu: paramparça."), kirilan = "tepsi", yaklasma = 0.4f },
                 new Kaza { kimlik = "vazoVer", yazi = new Metin("sv18.kaza.vazoVer", "Vazoyu sihirli değnek yaptı, salladı, salladı: büyü tuttu, vazo uçtu!"), kirilan = "vazo", yaklasma = 0.4f },
+                new Kaza { kimlik = "dolapZorla", yazi = new Metin("sv18.kaza.dolapZorla", "Şapka için dolabı zorladı: kapak açıldı, raftaki her şey halıya döküldü!"), nereye = "dolapKapagi", yaklasma = 0.55f },
                 new Kaza { kimlik = "kirildi", yazi = new Metin("sv18.kaza.kirildi", "Şıngır! Misafir gelmeden ilk kırık çıktı.") },
             };
         }
@@ -598,7 +614,7 @@ namespace Yaramaz.Editor
                 B3Y("Mobilya/Masa", new Vector3(0.2f, 0, -0.6f)),
                 B3Y("Esya/Kumanda", new Vector3(0.05f, 0.725f, -0.6f), 70, "kumanda"),
                 B3Y("Mobilya/Tablo", new Vector3(-1.0f, 1.45f, 2.45f)),
-                B3Y("Mobilya/Lamba", new Vector3(-2.2f, 0, 2.2f)),
+                B3Y("Mobilya/Lamba", new Vector3(-2.15f, 0, 2.15f)),
             };
             b.cocukYeri = new Vector3(-1.6f, 0, 0.4f); b.cocukAci = 73f;
             b.ilkDurum = "tiktik";

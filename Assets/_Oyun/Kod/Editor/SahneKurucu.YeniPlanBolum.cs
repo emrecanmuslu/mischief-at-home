@@ -44,7 +44,7 @@ namespace Yaramaz.Editor
                 YpY("Esya/MtfTencere", new Vector3(-0.35f, 1.57f, 2.115f)), YpY("Esya/MtfUnPaketi", new Vector3(0.12f, 1.55f, 2.115f)),
                 // örtü (2026-12-15, kullanıcı: makas/balon başka seviyeye): balonsuz sepet masada, kareli örtü sandalyenin üstünde
                 YpY("Esya/YnSekerSepetiSade", new Vector3(-0.7f, 0.725f, -0.4f), 20),
-                YpY("Esya/YnOrtu", new Vector3(-1.3f, 0.62f, -0.4f), 90),
+                YpY("Esya/YnOrtu", new Vector3(-1.22f, 0.62f, -0.4f), 90), // katlı, oturağın ortasında (arkalığa değmesin)
                 new Yerlesim { prefab = Prefab("Esya/MtfElma"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
                 YpY("Oyuncak/Kup", new Vector3(0.3f, 0.09f, -0.6f), 20, "kup1"),
             });
@@ -256,18 +256,20 @@ namespace Yaramaz.Editor
             var l = b.yerlesimler.ToList();
             var an = l.FirstOrDefault(e => e.prefab == Prefab("Esya/Anahtar"));
             Vector3 eski = an != null ? an.konum : new Vector3(0.9f, 0.95f, 0.6f);
-            var cizme = new Vector3(0.85f, 0, -0.3f);
+            var cizme = new Vector3(0.55f, 0, 1.0f); // halının sağı, konsolun önü: kamerada görünür (2026-12-15)
             if (an != null) { an.konum = cizme + new Vector3(0.07f, 0.12f, 0.02f); an.kilitli = true; }
             else l.Add(YpY("Esya/Anahtar", cizme + new Vector3(0.07f, 0.12f, 0.02f), 0, "anahtar", true));
-            l.Add(YpY("Esya/YnSariCizme", cizme, 270));
+            l.Add(YpY("Esya/YnSariCizme", cizme, 200));
             l.Add(YpY("Karakter/Kedi", new Vector3(-0.75f, 0.01f, -0.9f), 60, "kedi"));
-            l.Add(new Yerlesim { prefab = KayitPrefab("YnKayit18", eski, new Vector3(-0.75f, 0.01f, -0.9f), new Vector3(-0.8f, 0.01f, 2.3f)), konum = Vector3.zero });
+            // öbür saklanma yerleri (2026-12-15 yeniden tasarım): açılış kaydı hangisi olduğunu gösterir; yanlışı boş çıkar, zaman yer
+            l.Add(YpY("Esya/KrdAyakkabiKutusu", new Vector3(-0.95f, 0, 0.3f), 170));
+            l.Add(YpY("Esya/KrdSirtCantasi", new Vector3(-0.9f, 0, 1.45f), 160));
+            l.Add(new Yerlesim { prefab = KayitPrefab("YnKayit18", eski, new Vector3(-0.75f, 0.01f, -0.9f), new Vector3(-0.8f, 0.01f, 2.3f), "cizme", "ayakkabiKutusu", "sirtCantasi"), konum = Vector3.zero });
             b.yerlesimler = l.ToArray();
             var ilk = b.durumlar[0];
             ilk.ipucuAdimlari = new[]
             {
-                new IpucuAdim("kayit", null, new Metin("yn18.ipucu.kayit", "Sol üstteki GERİ SAR şeridine dokun: anahtarın nereye düştüğünü izle!")),
-                new IpucuAdim("cizme", null, new Metin("yn18.ipucu.cizme", "Kedi anahtarı sarı çizmeye düşürmüş: çizmeye dokun!")),
+                new IpucuAdim("cizme", null, new Metin("yn18.ipucu.cizme2", "Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun!")),
                 new IpucuAdim("anahtar", "kapiKilidi", new Metin("yn18.ipucu.kilit", "Anahtarı kapının kilidine tak.")),
             };
         }
@@ -507,8 +509,7 @@ namespace Yaramaz.Editor
             if (p != null)
                 p.ipucuAdimlari = new[]
                 {
-                    new IpucuAdim("kayit", null, new Metin("yn40.ipucu.kayit", "Anahtar nerede? Sol üstteki GERİ SAR şeridine dokunup izle!")),
-                    new IpucuAdim("cizme", null, new Metin("yn18.ipucu.cizme", "Kedi anahtarı sarı çizmeye düşürmüş: çizmeye dokun!")),
+                    new IpucuAdim("cizme", null, new Metin("yn18.ipucu.cizme2", "Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun!")),
                     new IpucuAdim("anahtar", "pencereKilidi", new Metin("yn40.ipucu.kilit", "Anahtarı pencerenin kilidine tak.")),
                 };
         }

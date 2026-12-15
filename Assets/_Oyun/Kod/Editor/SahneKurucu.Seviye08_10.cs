@@ -440,8 +440,15 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     // ışık söndü, balıklar dibe inip uyudu: çocuk parmak ucunda yaklaşır, "şşş"
-                    planYazisi = new Metin("plan.akvaryumUyuyor", "Balıklar uyudu: parmak ucunda yaklaşıyor."), kimlik = "uyuyor", niyetSimge = ay, niyetRenk = new Color(0.42f, 0.48f, 0.72f), hedef = "akvaryum", yaklasma = 0.8f, hizCarpani = 0.55f,
-                    varinca = Varis.Basari, gecisler = new Gecis[0],
+                    // mantık (kullanıcı 2026-12-15: "ışığı kapatmak yem vermeye nasıl engel?"): uyuyan balık yem yemez; çocuk yemi
+                    // sabaha bırakır, yalnız iyi geceler der. Işık yeniden açılırsa balıklar uyanır, çocuk yeniden yeme yönelir.
+                    planYazisi = new Metin("plan.akvaryumUyuyor2", "Balıklar uyudu, uyuyan balık yem yemez: yemi sabaha bırakıp iyi geceler diyecek."), kimlik = "uyuyor", niyetSimge = ay, niyetRenk = new Color(0.42f, 0.48f, 0.72f), hedef = "akvaryum", yaklasma = 0.8f, hizCarpani = 0.55f,
+                    varinca = Varis.Basari,
+                    gecisler = new[]
+                    {
+                        new Gecis { olay = OlayTuru.Dokunuldu, esya = "akvaryumIsigi", yer = "acik", sonuc = Sonuc.SonrakiDurum, sonraki = "yem" },
+                        Ortak()[0], Ortak()[1], Ortak()[3],
+                    },
                 },
             };
             b.kazalar = new[]
@@ -491,7 +498,7 @@ namespace Yaramaz.Editor
                 // pencerenin altında kapaklı dolap (0,95 m): üstünde kurabiye kutusu ve masa lambası, içinde yedek pil
                 new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(-1.05f, 0, 1.78f) },
                 new Yerlesim { prefab = Prefab("Esya/Sv8KurabiyeKutusu"), konum = new Vector3(-1.2f, 0.95f, 1.76f), aci = 15 },
-                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(-0.86f, 0.95f, 1.84f) }, // kırılabilir (Temiz ev)
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(-0.86f, 0.95f, 1.79f) }, // kırılabilir (Temiz ev)
                 new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(-0.92f, 0.075f, 1.72f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Esya/Sv8PencereKolu"), konum = new Vector3(-0.7f, 1.45f, 1.9f) },
                 new Yerlesim { prefab = Prefab("Esya/Sv8Isaret"), kimlik = "pencere", konum = new Vector3(-1.05f, 0.95f, 1.6f) },

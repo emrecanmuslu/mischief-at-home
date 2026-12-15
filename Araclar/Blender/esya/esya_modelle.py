@@ -1170,6 +1170,96 @@ def uyuyan_baba():
         elips('Ayak', 0.06, (0.76, sy * 0.07, 0.11), (1.2, 0.8, 1.1), 8, 14, 1)
     for ad in ('Goz', 'Kulak', 'Ayak'): birlestir(ad)
 
+def seker_sepeti():
+    # Seviye 3 şeker sepeti (2026-12-15): oval hasır sepet 28 x 20 x 14 cm (dikey çubuk + yatay şerit örgü, kalın ağız kenarı),
+    # üstte yay kulp (tepesi 28 cm), içi şeker yığını: iki ucu büzülmüş ambalajlı şekerler (4 renk) + yuvarlak lolipop
+    H = 0.14; SX = 1.4
+    def r(z): return 0.088 + 0.012 * (z / H)
+    dis = [(0, 0), (0.08, 0), (0.086, 0.006)] + [(r(H * i / 6), H * i / 6) for i in range(1, 7)]
+    ic = [(r(H * i / 6) - 0.007, H * i / 6) for i in range(6, 0, -1)] + [(0.075, 0.01), (0, 0.01)]
+    o = torna('Govde', dis + ic, 40); donustur(o, olcek=(SX, 1, 1))
+    n = 26
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        o = boru('Cubuk', [(math.cos(a) * (r(z) + 0.002), math.sin(a) * (r(z) + 0.002), z) for z in [0.006 + (H - 0.016) * k / 5 for k in range(6)]], 0.0024, 6)
+        donustur(o, olcek=(SX, 1, 1))
+    for k in range(3):
+        z = 0.03 + k * 0.035
+        o = halka('Serit', r(z) + 0.003, 0.0045, 40, 6); donustur(o, (0, 0, z), olcek=(SX, 1, 1))
+    o = halka('Kenar', r(H) - 0.002, 0.0075, 40, 8); donustur(o, (0, 0, H), olcek=(SX, 1, 1))
+    # kulp: iki uçtan kemer, örgülü görünsün diye iki ince boru sarmal
+    yay = [(-0.125 + 0.25 * t, 0, H + 0.135 * math.sin(math.pi * t)) for t in [k / 16 for k in range(17)]]
+    boru('Kulp', yay, 0.0065, 10)
+    boru('Kulp', [(x, 0.006 * math.sin(k * 1.6), z + 0.006 * math.cos(k * 1.6)) for k, (x, _, z) in enumerate(yay)], 0.003, 6)
+    for sx in (-1, 1): kutu('KulpBag', (0.014, 0.03, 0.03), (sx * 0.125, 0, H - 0.004), 0.5, 2)
+    # şeker yığını (içi dolu görünsün)
+    elips('Yigin', 0.1, (0, 0, H - 0.012), (1.25, 0.8, 0.22), 8, 24, 1)
+    yer = [(-0.08, -0.03, 0.0, 15, 0), (-0.035, 0.03, 0.01, -30, 1), (0.01, -0.035, 0.015, 60, 2), (0.055, 0.025, 0.008, 5, 3),
+           (0.085, -0.02, 0.0, -50, 0), (-0.06, 0.035, 0.0, 80, 2), (0.02, 0.035, 0.02, 25, 1), (-0.02, -0.005, 0.03, -70, 3),
+           (0.05, -0.04, 0.005, 40, 1), (-0.095, 0.005, -0.004, 100, 3)]
+    for x, y, dz, a, c in yer:
+        ad = 'Seker%d' % (c + 1)
+        g = elips(ad, 0.013, (0, 0, 0), (1.35, 1, 1), 8, 16, 0)
+        for s_ in (-1, 1):
+            u = torna(ad, [(0.002, 0), (0.006, 0.006), (0.011, 0.012), (0.009, 0.015), (0, 0.015)], 10)
+            donustur(u, (s_ * 0.013, 0, 0), (0, s_ * 90, 0))
+        for ob in [o for o in bpy.context.scene.objects if o.name.startswith(ad) and not o.get('yer')]:
+            ob['yer'] = 1; donustur(ob, (x, y, H + 0.012 + dz), (0, 12, a))
+    # lolipop: yassı spiral disk değil, kalın yuvarlak şeker + çubuk
+    o = elips('Lolipop', 0.022, (0.0, 0.0, 0.0), (1, 0.45, 1), 10, 20, 1); donustur(o, (-0.03, 0.01, H + 0.09), (0, 0, 20))
+    boru('Cubuk2', [(-0.025, 0.01, H + 0.068), (-0.012, 0.012, H + 0.02)], 0.0028, 8)
+    for i in range(2):
+        h = halka('Serit2', 0.013 - i * 0.006, 0.0022, 20, 6); donustur(h, (-0.03, 0.0, H + 0.09), (90, 0, 20))
+    for ad in ('Cubuk', 'Serit', 'Kulp', 'KulpBag', 'Seker1', 'Seker2', 'Seker3', 'Seker4', 'Serit2'): birlestir(ad)
+
+# ---- sigorta kutusu (2026-12-15, Seviye 8: şalter modeli yenilendi). Kök kutunun ortası (z=0 orta), arka +Y (duvar), ön -Y.
+def sigorta_kasa():
+    w, h, d = 0.3, 0.4, 0.1
+    kutu('Govde', (w, 0.012, h), (0, d / 2 - 0.006, 0), 0.3, 2)
+    for sz in (-1, 1): kutu('Govde', (w, d, 0.012), (0, 0, sz * (h / 2 - 0.006)), 0.3, 2)
+    for sx in (-1, 1): kutu('Govde', (0.012, d, h), (sx * (w / 2 - 0.006), 0, 0), 0.3, 2)
+    # ön çerçeve dudağı
+    for sz in (-1, 1): kutu('Govde', (w, 0.008, 0.018), (0, -d / 2 + 0.004, sz * (h / 2 - 0.009)), 0.4, 2)
+    for sx in (-1, 1): kutu('Govde', (0.018, 0.008, h), (sx * (w / 2 - 0.009), -d / 2 + 0.004, 0), 0.4, 2)
+    kutu('Ray', (0.25, 0.012, 0.035), (0, 0.035, 0.1), 0.2, 1)
+    for i in range(4):
+        x = -0.09 + i * 0.06
+        kutu('Sigorta', (0.05, 0.05, 0.085), (x, 0.012, 0.1), 0.25, 2)
+        kutu('Sigorta', (0.042, 0.02, 0.04), (x, -0.02, 0.1), 0.3, 2)
+        kutu('SigortaKol', (0.014, 0.018, 0.022), (x, -0.034, 0.11 + (0.006 if i != 2 else -0.006)), 0.45, 2)
+        kutu('Etiket', (0.04, 0.003, 0.012), (x, -0.031, 0.072), 0.2, 1)
+    # kablo kanalı ve kablolar (alt)
+    kutu('Kanal', (0.26, 0.03, 0.03), (0, 0.025, -0.165), 0.3, 2)
+    for i, x in enumerate((-0.08, 0.0, 0.08)):
+        boru('Kablo%d' % (i % 3 + 1), [(x, 0.03, -0.15), (x, 0.025, -0.12), (x * 0.4, 0.02, -0.09)], 0.005, 8)
+    for ad in ('Govde', 'Sigorta', 'SigortaKol', 'Etiket'): birlestir(ad)
+
+def salter_govde():
+    kutu('Govde', (0.12, 0.06, 0.14), (0, 0, 0), 0.25, 3)
+    kutu('Yuva', (0.06, 0.012, 0.1), (0, -0.031, 0), 0.4, 2)
+    kutu('Etiket', (0.08, 0.003, 0.018), (0, -0.031, 0.058), 0.3, 1)
+    for sx in (-1, 1): torna('Vida', [(0, 0), (0.006, 0), (0.006, 0.003), (0, 0.004)], 12).data.transform(Matrix.Translation((sx * 0.045, -0.03, -0.055)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    birlestir('Vida')
+
+def salter_kol():
+    # orijin pivotta; kol önde (-Y) ve yukarı; ucunda kabarık tutamak
+    kutu('Kol', (0.03, 0.03, 0.06), (0, -0.01, 0.0), 0.4, 3)
+    kutu('Tutamak', (0.05, 0.035, 0.024), (0, -0.016, 0.03), 0.5, 3)
+
+def sigorta_kapak():
+    # orijin sol menteşede; kapak +X yönünde 31 cm, 41 cm yüksek; önünde sarı uyarı levhası (şimşek), sağda mandal, iki menteşe
+    w, h = 0.31, 0.41
+    kutu('Kapak', (w, 0.012, h), (w / 2, 0, 0), 0.3, 2)
+    kutu('Kapak', (w - 0.04, 0.004, h - 0.04), (w / 2, -0.007, 0), 0.4, 2)
+    for i in range(5): kutu('Panjur', (0.12, 0.004, 0.006), (w / 2, -0.009, -0.13 + i * 0.016), 0.5, 1)
+    o = kalip('Levha', [(-0.04, 0), (0, 0.04), (0.04, 0), (0, -0.04)], -0.002, 0.002, 1); donustur(o, (w / 2, -0.011, 0.07), (90, 0, 0))
+    o = kalip('Simsek', [(-0.006, 0.026), (0.01, 0.026), (0.002, 0.004), (0.012, 0.004), (-0.008, -0.028), (-0.002, -0.004), (-0.012, -0.004)], -0.002, 0.002, 0)
+    donustur(o, (w / 2, -0.0135, 0.07), (90, 0, 0))
+    kutu('Mandal', (0.022, 0.018, 0.05), (w - 0.025, -0.012, 0), 0.5, 2)
+    for sz in (-1, 1):
+        o = torna('Mentese', [(0, -0.025), (0.007, -0.025), (0.007, 0.025), (0, 0.025)], 12); donustur(o, (0, -0.002, sz * 0.15))
+    birlestir('Mentese'); birlestir('Kapak'); birlestir('Panjur')
+
 def z_harfi():
     # horlama "Z" harfi (kabarık keçe), XZ düzleminde, kalınlık Y
     o = kalip('Z', [(-0.025, 0.025), (0.025, 0.025), (0.025, 0.014), (-0.008, -0.014), (0.025, -0.014), (0.025, -0.025), (-0.025, -0.025), (-0.025, -0.014), (0.008, 0.014), (-0.025, 0.014)], -0.005, 0.005, 1)
@@ -1193,6 +1283,6 @@ if __name__ == '__main__':
                   ('KapiKilidi', kapi_kilidi), ('KilitDil', kilit_dil), ('AnahtarAskisi', anahtar_askisi), ('BalikYemi', balik_yemi), ('BuyukSaksi', buyuk_saksi),
                   ('YemlikTepsi', yemlik_tepsi), ('HortumMakara', hortum_makara), ('HortumTabanca', hortum_tabanca), ('Sebil', sebil), ('SebilMusluk', sebil_musluk),
                   ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati),
-                  ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi)):
+                  ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi), ('SekerSepeti', seker_sepeti), ('SigortaKasa', sigorta_kasa), ('SalterGovde', salter_govde), ('SalterKol', salter_kol), ('SigortaKapak', sigorta_kapak)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

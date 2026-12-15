@@ -32,7 +32,19 @@ namespace Yaramaz
         Sequence Diz() { var q = Sequence.Create(useUnscaledTime: true); diziler.Add(q); return q; }
         Vector2 kapakYer, elYer; bool yerAlindi; Tween bekleTw, elTw, isinTw, kutuYuzTw;
 
-        void Awake() { Ornek = this; gameObject.SetActive(false); if (tamam != null) tamam.tiklandi.AddListener(Kapat); }
+        void Awake()
+        {
+            Ornek = this; gameObject.SetActive(false); if (tamam != null) tamam.tiklandi.AddListener(Kapat);
+            // ampuller sarı parıltının üstünde kayboluyordu (kullanıcı 2026-12-15: "ipucu ikonları sandığın üzerinde görünmedi"):
+            // koyu kahve kenar + gölge, parıltıdan ayrışsın
+            if (ampuller != null)
+                foreach (var a in ampuller)
+                {
+                    if (a == null || a.GetComponent<Outline>() != null) continue;
+                    var o = a.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.30f, 0.18f, 0.10f, 0.95f); o.effectDistance = new Vector2(5f, -5f);
+                    var g = a.gameObject.AddComponent<Shadow>(); g.effectColor = new Color(0.15f, 0.08f, 0.04f, 0.6f); g.effectDistance = new Vector2(8f, -12f);
+                }
+        }
         void OnDestroy() { if (Ornek == this) Ornek = null; }
 
         public bool Acik => acik;
@@ -177,12 +189,13 @@ namespace Yaramaz
                 int sira = i;
                 Diz()
                     .Chain(Tween.UIAnchoredPosition(ar, cik, 0.45f, Ease.OutBack, startDelay: g, useUnscaledTime: true))
-                    .Group(Tween.Scale(ar, Vector3.one * 1.25f, 0.45f, Ease.OutBack, startDelay: g, useUnscaledTime: true))
+                    .Group(Tween.Scale(ar, Vector3.one * 1.5f, 0.45f, Ease.OutBack, startDelay: g, useUnscaledTime: true))
                     .Group(Tween.LocalEulerAngles(ar, Vector3.zero, new Vector3(0, 0, x * -0.08f), 0.45f, startDelay: g, useUnscaledTime: true))
                     .ChainCallback(this, k => Ses.Cal(Ses.Tur.Yildiz, 0.5f, 1f + sira * 0.08f))
-                    .Chain(Tween.Scale(ar, Vector3.one, 0.25f, Ease.OutQuad, useUnscaledTime: true))
-                    .Chain(Tween.UIAnchoredPosition(ar, sayacYer, 0.45f, Ease.InBack, startDelay: 0.25f + sira * 0.05f, useUnscaledTime: true))
-                    .Group(Tween.Scale(ar, Vector3.one * 0.4f, 0.45f, Ease.InQuad, startDelay: 0.25f + sira * 0.05f, useUnscaledTime: true))
+                    .Chain(Tween.Scale(ar, Vector3.one * 1.2f, 0.25f, Ease.OutQuad, useUnscaledTime: true))
+                    .Group(Tween.UIAnchoredPosition(ar, cik + new Vector2(0, 18f), 0.6f, Ease.InOutSine, useUnscaledTime: true)) // sandığın üstünde süzülür: oyuncu görsün
+                    .Chain(Tween.UIAnchoredPosition(ar, sayacYer, 0.5f, Ease.InBack, startDelay: sira * 0.08f, useUnscaledTime: true))
+                    .Group(Tween.Scale(ar, Vector3.one * 0.4f, 0.5f, Ease.InQuad, startDelay: sira * 0.08f, useUnscaledTime: true))
                     .ChainCallback(this, k => k.Vardi(a, pay, sira));
             }
             // ödül yazısı ve "Harika!"
@@ -193,7 +206,7 @@ namespace Yaramaz
                 Tween.Scale(o, Vector3.one, 0.5f, Ease.OutBack, useUnscaledTime: true);
                 Ses.Cal(Ses.Tur.Odul, 0.9f);
             }, useUnscaledTime: true);
-            Tween.Delay(this, 1.6f + adet * 0.12f, k =>
+            Tween.Delay(this, 2.0f + adet * 0.12f, k =>
             {
                 k.tamam.gameObject.SetActive(true);
                 var t = (RectTransform)k.tamam.transform; t.localScale = Vector3.zero;

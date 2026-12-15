@@ -22,6 +22,8 @@ namespace Yaramaz
         [Tooltip("Tutulan nokta yüzeyin bu kadar üstünde taşınır (m)")] public float kaldirma = 0.32f;
         [Tooltip("Taşırken tutulan noktanın en düşük yüksekliği (m)")] public float enAzTasima = 1.15f;
         [Tooltip("Hedefin bu kadar yakınına (m, yatay) bırakılırsa örtü hedefin tam üstüne oturur")] public float miknatis = 0.3f;
+        [Tooltip("Başta katlanmış durur (kenar oranı; 1 = açık serili). Katlı örtü sandalye/minder kenarından sarkmaz, içine geçmez (2026-12-15)")]
+        [Range(0.2f, 1f)] public float katli = 0.36f;
 
         const float Kalinlik = 0.008f, SarkmaAcik = 0.2f, InisSure = 0.42f, Gecikme = 0.16f;
 
@@ -63,7 +65,7 @@ namespace Yaramaz
             AgKur();
             aci = transform.eulerAngles.y;
             var b = baslangicYeri == Vector3.zero ? transform.position : baslangicYeri;
-            Ser(b, aci, hedefP);
+            Ser(b, aci, hedefP, katli);
             System.Array.Copy(hedefP, p, N);
             AgGuncelle(); TutamakGuncelle();
         }
@@ -79,7 +81,10 @@ namespace Yaramaz
         /// (x, z) noktasında, "ust" yüksekliğinden aşağıdaki ilk geçerli yüzeyin yüksekliği (yoksa zemin 0).
         static float Yuzey(float x, float z, float ust)
         {
+            // ters yüzler de sayılır (2026-12-15): sandalye modelinde minderin üst yüzü ters yönlü, ışın içinden geçip örtüyü minderin altına seriyordu
+            bool arka = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true;
             int c = Physics.RaycastNonAlloc(new Vector3(x, ust, z), Vector3.down, isin, ust + 0.5f, ~0, QueryTriggerInteraction.Ignore);
+            Physics.queriesHitBackfaces = arka;
             float en = 0f, uz = float.MaxValue;
             for (int i = 0; i < c; i++)
             {
@@ -90,15 +95,15 @@ namespace Yaramaz
         }
 
         /// Serilmiş biçim: merkezden her noktaya doğru yüzey boyunca yürünür; kumaş boyu korunur (basamaktan sarkar, sonra yayılır).
-        void Ser(Vector3 merkez, float yon, Vector3[] cikti)
+        void Ser(Vector3 merkez, float yon, Vector3[] cikti, float olcek = 1f)
         {
             var don = Quaternion.Euler(0f, yon, 0f);
             float ust = merkez.y + 0.6f;
-            float my = Yuzey(merkez.x, merkez.z, ust) + Kalinlik;
+            float my = Yuzey(merkez.x, merkez.z, ust) + Kalinlik + (olcek < 0.999f ? 0.012f : 0f); // katlı örtü kalın: yüzeyle çakışmasın
             const float ds = 0.02f;
             for (int i = 0; i < n * n; i++)
             {
-                var o = don * new Vector3(duz[i].x, 0f, duz[i].y);
+                var o = don * new Vector3(duz[i].x, 0f, duz[i].y) * olcek;
                 float r = o.magnitude;
                 var q = new Vector3(merkez.x, my, merkez.z);
                 if (r > 1e-5f)
@@ -113,7 +118,7 @@ namespace Yaramaz
                         {
                             // yüksek engel (sandalye arkalığı, duvar): kumaş dibinde yığılır, artanı engele biraz yaslanır
                             q.x -= d.x * 0.006f; q.z -= d.z * 0.006f;
-                            q.y += Mathf.Min(kalan * 0.5f, h - q.y - 0.02f);
+                            if (olcek > 0.999f) q.y += Mathf.Min(kalan * 0.5f, h - q.y - 0.02f); // katlıyken engele tırmanmaz
                             break;
                         }
                         q.x = nx; q.z = nz; kalan -= adim;

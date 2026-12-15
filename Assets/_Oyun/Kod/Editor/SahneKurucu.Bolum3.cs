@@ -165,14 +165,14 @@ namespace Yaramaz.Editor
                 B3Y("Mobilya/Lamba", new Vector3(-2.1f, 0, 2.1f)),
                 B3Y("Mobilya/Tablo", new Vector3(-0.6f, 1.45f, 2.45f)),
                 // salon: kanepe sol duvara dik, oyuncak sepeti halıda, kapaklı dolap sağ duvarda (üstünde elma ve kurabiye)
-                B3Y("Mobilya/Kanepe", new Vector3(-1.95f, 0, -1.0f), 90),
-                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.95f, 0, -1.0f), 90f),
-                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.95f, 0, -1.0f), 90f, 0.035f),
+                B3Y("Mobilya/Kanepe", new Vector3(-1.9f, 0, -1.0f), 90),
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.9f, 0, -1.0f), 90f),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.9f, 0, -1.0f), 90f, 0.035f),
                 B3Y("Mobilya/B5_OyuncakSepeti", new Vector3(-0.45f, 0, -1.55f), -15),
                 B3Y("Oyuncak/Kup", new Vector3(-0.5f, 0.11f, -1.55f), 15, "kup1"),
                 B3Y("Mobilya/KapakliDolap", new Vector3(2.27f, 0, -1.65f), 90),
-                B3Y("Esya/MtfElma", new Vector3(2.27f, 0.95f, -1.45f)),
-                B3Y("Esya/MtfKurabiye", new Vector3(2.27f, 0.955f, -1.85f), 20),
+                B3Y("Esya/MtfElma", new Vector3(2.27f, 0.95f, -1.32f)), // elma ile kurabiye arası 66 cm: dokunuş yanlış eşyayı seçmesin (2026-12-15)
+                B3Y("Esya/MtfKurabiye", new Vector3(2.27f, 0.955f, -1.98f), 20),
             };
             b.cocukYeri = new Vector3(-1.0f, 0, -1.6f); b.cocukAci = 40f;
             b.ilkDurum = "pasta";
@@ -331,7 +331,7 @@ namespace Yaramaz.Editor
             {
                 new Durum
                 {
-                    kimlik = "terlik", niyetSimge = zil, niyetRenk = misafir, hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.95f,
+                    kimlik = "terlik", niyetSimge = B3Simge("terlik"), niyetRenk = misafir, hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.95f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yalinayak",
                     gecisler = new[] { B3Ver("kediTerlik", Sonuc.SonrakiDurum, sonraki: "duvar"), B3Ver("babaTerlik", Sonuc.Kaza, kaza: "babaTerlik"), canta },
                     ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv24.ipucu.terlik", "Önce terlik: kedili terlikler konsolun üst çekmecesinde.")) },

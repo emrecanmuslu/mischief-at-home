@@ -25,6 +25,8 @@ namespace Yaramaz
         public KeceDugme oynaDugmesi;
         public TMP_Text oynaAltYazi;
         public TMP_Text yildizSayisi;
+        [Tooltip("Ana ekranda yıldızın solundaki ipucu sayacı; dokununca ipucu dükkânı açılır (2026-12-15)")]
+        public TMP_Text anaIpucuSayisi; public KeceDugme anaIpucuDugmesi;
         public Image[] kalpler;
         public KeceDugme bolumlerDugmesi, ayarlarDugmesi;
 
@@ -196,7 +198,8 @@ namespace Yaramaz
             acik = yeni; PlayerPrefs.SetInt(KayitAcik, acik); PlayerPrefs.Save();
         }
 
-        void IpucuKaydet() { PlayerPrefs.SetInt(KayitIpucu, ipucu); PlayerPrefs.Save(); }
+        void IpucuKaydet() { PlayerPrefs.SetInt(KayitIpucu, ipucu); PlayerPrefs.Save(); AnaIpucuYaz(); }
+        void AnaIpucuYaz() { if (anaIpucuSayisi != null) anaIpucuSayisi.text = ipucu.ToString(); }
 
         // ---- seviyenin ipucu durumu (denetim 2026-12-14): Baştan / kazadan sonra Tekrar ipucuyu sıfırlamaz. Aynı seviye
         // bitene ya da başka seviye başlayana kadar "ipucu kullanıldı" (ipucusuz yıldızı, +1 ipucu ödülü, sıralamanın +50'si) kalır;
@@ -233,6 +236,7 @@ namespace Yaramaz
         {
             KayitYukle();
             oynaDugmesi.tiklandi.AddListener(Oyna);
+            if (anaIpucuDugmesi != null) anaIpucuDugmesi.tiklandi.AddListener(DukkanAc);
             bolumlerDugmesi.tiklandi.AddListener(HaritayaGec);
             if (harita != null)
             {
@@ -348,7 +352,7 @@ namespace Yaramaz
             MenuGoster(true);
             PencereCanli(true);
             OynaYazisi();
-            yildizSayisi.text = yildiz.ToString();
+            yildizSayisi.text = yildiz.ToString(); AnaIpucuYaz();
             KalpleriGoster();
             GunlukMenuYenile();
             anaEkran.gameObject.SetActive(true);

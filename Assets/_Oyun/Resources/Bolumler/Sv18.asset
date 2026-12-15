@@ -15,14 +15,16 @@ MonoBehaviour:
   tur: 2
   ozel: 0
   gorev:
-    anahtar: sv18.gorev
-    turkce: "K\xFC\xE7\xFCk sihirbaz \xF6rt\xFC numaras\u0131 yapacak, ama masa dolu!"
+    anahtar: sv18.gorev2
+    turkce: "K\xFC\xE7\xFCk sihirbaz g\xF6steriye haz\u0131rlan\u0131yor: \xF6nce
+      \u015Fapka, sonra \xF6rt\xFC numaras\u0131!"
   gorevSimge: {fileID: 21300000, guid: 5a26436e116ff274b8c2537dea4f1827, type: 3}
   bitisYazisi:
     anahtar: sv18.bitis
     turkce: "Abrakadabra! \xD6rt\xFC u\xE7tu, tek bardak bile k\u0131r\u0131lmad\u0131."
   oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
   kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
   kameraAdi:
     anahtar: kam.salon
     turkce: "SALON \xB7 KAM 1"
@@ -134,7 +136,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
     kimlik: 
-    konum: {x: -2.2, y: 0, z: 2.2}
+    konum: {x: -2.15, y: 0, z: 2.15}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -165,6 +167,7 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -1.8, y: 0, z: 0.9}
+  sabitBaslangic: 0
   cocukAci: 116
   cocukElinde: {fileID: 0}
   gece: 0
@@ -181,8 +184,111 @@ MonoBehaviour:
   caliBoyu: 1
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
-  ilkDurum: sihir
+  ilkDurum: sapka
   durumlar:
+  - kimlik: sapka
+    niyetSimge: {fileID: 21300000, guid: 5a26436e116ff274b8c2537dea4f1827, type: 3}
+    niyetRenk: {r: 0.5, g: 0.4, b: 0.6, a: 1}
+    hedef: dolapKapagi
+    yaklasma: 0.55
+    kosar: 0
+    hizCarpani: 0.85
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.2
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: dolapZorla
+    gecisler:
+    - olay: 0
+      esya: sapka
+      yer: cocuk
+      sonuc: 0
+      sonraki: sihir
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: tepsi
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: tepsiVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: vazo
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: vazoVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: sapka
+      yer: cocuk
+      yazi:
+        anahtar: sv18.ipucu.sapkaVer
+        turkce: "Sa\u011Fdaki dolab\u0131 a\xE7, sihirbaz \u015Fapkas\u0131n\u0131
+          \xE7ocu\u011Fa ver."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - sapka
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
   - kimlik: sihir
     niyetSimge: {fileID: 21300000, guid: 5a26436e116ff274b8c2537dea4f1827, type: 3}
     niyetRenk: {r: 0.5, g: 0.4, b: 0.6, a: 1}
@@ -489,7 +595,7 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
     - olay: 0
-      esya: sapka
+      esya: kup1
       yer: cocuk
       sonuc: 1
       sonraki: 
@@ -500,9 +606,9 @@ MonoBehaviour:
       alir: 1
       erken: 0
       bitis:
-        anahtar: sv18.bitis.sapka
-        turkce: "Sihirbaz \u015Fapkas\u0131n\u0131 kapt\u0131: \xF6rt\xFC yerinde,
-          g\xF6steri \u015Fapkadan!"
+        anahtar: sv18.bitis.kup
+        turkce: "K\xFCp\xFC \u015Fapkaya koydu, sallad\u0131: 'Tav\u015Fan oldu!'
+          \xD6rt\xFC numaras\u0131 yar\u0131na kald\u0131."
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -525,8 +631,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: 
-      turkce: 
+      anahtar: sv18.plan.sihir
+      turkce: "\u015Eapka tamam! S\u0131radaki numara \xF6rt\xFC, ama masa dolu:
+        tepsiyi dolaba, vazoyu rafa!"
     istek:
     - sapka
     - sihir
@@ -725,7 +832,7 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
     - olay: 0
-      esya: sapka
+      esya: kup1
       yer: cocuk
       sonuc: 1
       sonraki: 
@@ -736,9 +843,9 @@ MonoBehaviour:
       alir: 1
       erken: 0
       bitis:
-        anahtar: sv18.bitis.sapka
-        turkce: "Sihirbaz \u015Fapkas\u0131n\u0131 kapt\u0131: \xF6rt\xFC yerinde,
-          g\xF6steri \u015Fapkadan!"
+        anahtar: sv18.bitis.kup
+        turkce: "K\xFCp\xFC \u015Fapkaya koydu, sallad\u0131: 'Tav\u015Fan oldu!'
+          \xD6rt\xFC numaras\u0131 yar\u0131na kald\u0131."
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -973,7 +1080,7 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
     - olay: 0
-      esya: sapka
+      esya: kup1
       yer: cocuk
       sonuc: 1
       sonraki: 
@@ -984,9 +1091,9 @@ MonoBehaviour:
       alir: 1
       erken: 0
       bitis:
-        anahtar: sv18.bitis.sapka
-        turkce: "Sihirbaz \u015Fapkas\u0131n\u0131 kapt\u0131: \xF6rt\xFC yerinde,
-          g\xF6steri \u015Fapkadan!"
+        anahtar: sv18.bitis.kup
+        turkce: "K\xFCp\xFC \u015Fapkaya koydu, sallad\u0131: 'Tav\u015Fan oldu!'
+          \xD6rt\xFC numaras\u0131 yar\u0131na kald\u0131."
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -1182,6 +1289,21 @@ MonoBehaviour:
     kirilan: vazo
     nereye: 
     yaklasma: 0.4
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: dolapZorla
+    yazi:
+      anahtar: sv18.kaza.dolapZorla
+      turkce: "\u015Eapka i\xE7in dolab\u0131 zorlad\u0131: kapak a\xE7\u0131ld\u0131,
+        raftaki her \u015Fey hal\u0131ya d\xF6k\xFCld\xFC!"
+    kirilan: 
+    nereye: dolapKapagi
+    yaklasma: 0.55
     efekt: 0
     tasi: 
     alip: 

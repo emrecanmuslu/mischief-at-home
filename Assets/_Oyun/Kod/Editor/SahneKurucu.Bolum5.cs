@@ -227,7 +227,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe },
                 Minder("KanepeMinderiSol", "yastik1", kanepe),
                 Minder("KanepeMinderiSag", "yastik2", kanepe),
-                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.2f, 0, 2.2f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.15f, 0, 2.15f) },
                 new Yerlesim { prefab = Prefab("Karakter/Kedi"), konum = new Vector3(0.6f, 0.01f, 1.35f), aci = 200, durum = "uyuyor" },
                 new Yerlesim { prefab = Prefab("Oyuncak/B5_GicirtiliOrdek"), konum = new Vector3(0.15f, 0.01f, 1.0f), aci = 210 },
                 // ön oda: masa (lastik tavuk), sol duvarda açık sandık, sağ önde kapaklı dolap (üstünde müzik kutusu)

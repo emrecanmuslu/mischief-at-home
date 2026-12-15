@@ -106,13 +106,13 @@ namespace Yaramaz
                 if (bekleyen != null && (yer - basYer).magnitude >= DokunusPayi)
                 {
                     // gerçek sürükleme başladı: eşya basılan noktadan tutulur, sonra parmağı izler
-                    suruklenen = bekleyen; bekleyen = null; suruklenen.Basla(basYer);
+                    suruklenen = bekleyen; bekleyen = null; suruklenen.Basla(basYer); tutusBas = Time.unscaledTime;
                     if (evKamerasi != null) evKamerasi.esyaTutuluyor = true;
                 }
                 if (suruklenen != null)
                 {
                     if (evKamerasi != null) evKamerasi.KenarIt(ikinciParmak >= 0 ? Vector2.zero : KenarYonu(yer));
-                    suruklenen.Surukle(yer + ParmakPayi());
+                    suruklenen.Surukle(yer + ParmakPayi() * PayGecisi());
                 }
                 else if (cevriliyor) evKamerasi.Surukle(yer - sonYer);
                 sonYer = yer;
@@ -253,11 +253,15 @@ namespace Yaramaz
 
         /// Dokunmatikte tutulan eşya parmağın ~12 mm üstünde taşınır: parmak eşyayı kapatmasın (2026-12-13).
         /// Konacağı yeri gösteren gölge eşyanın altında kalır. Fareyle oynarken pay yok.
+        // Parmak payı (2026-12-15 telefon testi: "tutulan eşya ileri atlıyor, parmağın çok üstünde"): eşya parmağın biraz üstünde
+        // durur ki parmak onu örtmesin, ama pay ~5 mm (eskiden ~12 mm) ve tutuş başında bir anda değil ~0,35 sn'de yumuşakça eklenir.
+        float tutusBas;
+        float PayGecisi() { float k = Mathf.Clamp01((Time.unscaledTime - tutusBas) / 0.35f); return k * k * (3f - 2f * k); }
         static Vector2 ParmakPayi()
         {
             if (!(Pointer.current is Touchscreen)) return Vector2.zero;
             float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
-            return new Vector2(0f, Mathf.Max(dpi * 0.48f, Screen.height * 0.035f));
+            return new Vector2(0f, Mathf.Max(dpi * 0.2f, Screen.height * 0.015f));
         }
 
         /// Parmağın ~9 mm çevresindeki en yakın sürüklenebilir eşya (ekran uzaklığıyla); yoksa null.

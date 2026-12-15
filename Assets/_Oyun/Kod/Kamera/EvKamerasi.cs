@@ -69,7 +69,7 @@ namespace Yaramaz
         [Tooltip("Çocuk görüşün bu oranının dışına çıkınca kamera döner (0,7 = kenardan %30 içeride tutar)")]
         public float takipPayi = 0.62f;
         [Tooltip("Sürülen eşyada (robot süpürge) takip payı: merkezden bu oranda sapınca kamera döner (küçük = daha ortada)")]
-        public float surulenPayi = 0.25f;
+        public float surulenPayi = 0.15f;
         [Tooltip("Oyuncu kamerayı elle çevirdikten sonra bu kadar saniye takip beklemeye alınır")]
         public float elleBekleme = 2.5f;
         /// Sonuç anı (başarı/kaza): çocuk kadrajın ortasına alınır, yakınlaştırma 1x'e döner.
@@ -187,8 +187,10 @@ namespace Yaramaz
         {
             Transform hedefT = surulen != null ? surulen : sonucOdak && takip != null ? takip.transform : null;
             if (hedefT == null || !kontrol || tutuluyor) return;
-            if (esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
-            if (!sonucOdak && Time.unscaledTime - sonElle < elleBekleme) return;
+            // sürülen eşya (robot süpürge) joystick'le sürülürken parmak ekranda: bu "eşya tutma" sayılmaz, takip beklemez
+            // (kullanıcı 2026-12-15: "kamera takipte geç kalıyor" — sürüş boyunca takip hiç başlamıyordu)
+            if (surulen == null && esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
+            if (surulen == null && !sonucOdak && Time.unscaledTime - sonElle < elleBekleme) return;
             var p = hedefT.position + Vector3.up * (surulen != null ? 0.15f : 0.7f);
             if (sonucOdak && surulen == null && sonucIkinci != null) p = sonucIkinci.position + Vector3.up * 1.15f; // o an olayın sahibi o (dar dikey kadrajda ikisi sığmaz)
             var d = p - transform.position;
@@ -203,7 +205,7 @@ namespace Yaramaz
             // sürülen eşya (robot süpürge) kadrajın ortasına yakın tutulur: kenara varmadan, merkezden %25 sapınca takip başlar (kullanıcı 2026-12-15)
             float pay = sonucOdak ? 0f : surulen != null ? surulenPayi : takipPayi;
             float payH = yariH * pay, payV = yariV * pay;
-            float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : 4f) * dt);
+            float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : surulen != null ? 7f : 4f) * dt);
             if (Mathf.Abs(dYaw) > payH) yaw += (dYaw - Mathf.Sign(dYaw) * payH) * k;
             if (Mathf.Abs(dPitch) > payV) pitch += (dPitch - Mathf.Sign(dPitch) * payV) * k;
             pitch = Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y);
@@ -241,7 +243,7 @@ namespace Yaramaz
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
             zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
-            float gc = gecikme * (esyaTutuluyor ? esyaGecikmeCarpani : tutuluyor ? parmakGecikmeCarpani : 1f);
+            float gc = gecikme * (surulen != null ? 0.5f : esyaTutuluyor ? esyaGecikmeCarpani : tutuluyor ? parmakGecikmeCarpani : 1f); // sürülen eşyada motor çabuk yetişir
             gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gc, Mathf.Infinity, dt);
             gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gc, Mathf.Infinity, dt);
             gYatma = Mathf.Lerp(gYatma, Mathf.Clamp(-gHizYaw * yatma, -2.5f, 2.5f), 1f - Mathf.Exp(-6f * dt));

@@ -136,32 +136,23 @@ namespace Yaramaz.Editor
             const float w = 0.3f, h = 0.4f, d = 0.1f;
             Color metal = new(0.82f, 0.80f, 0.74f);
             var k = new GameObject("SigortaKutusu").transform;
-            Kutu(k, "Arka", new Vector3(w, h, 0.01f), 0.1f, Kutu3B.Malzeme.Plastik, metal * 0.9f, new Vector3(0, 0, d / 2 - 0.005f), false);
-            Kutu(k, "Ust", new Vector3(w, 0.01f, d), 0.1f, Kutu3B.Malzeme.Plastik, metal, new Vector3(0, h / 2, 0), false);
-            Kutu(k, "Alt", new Vector3(w, 0.01f, d), 0.1f, Kutu3B.Malzeme.Plastik, metal, new Vector3(0, -h / 2, 0), false);
-            Kutu(k, "Sol", new Vector3(0.01f, h, d), 0.1f, Kutu3B.Malzeme.Plastik, metal, new Vector3(-w / 2, 0, 0), false);
-            Kutu(k, "Sag", new Vector3(0.01f, h, d), 0.1f, Kutu3B.Malzeme.Plastik, metal, new Vector3(w / 2, 0, 0), false);
-            // içerik: üç küçük sigorta (süs) + büyük ana şalter
-            for (int i = 0; i < 3; i++)
-            {
-                Kutu(k, "Sigorta" + i, new Vector3(0.05f, 0.08f, 0.05f), 0.2f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.94f, 0.90f), new Vector3(-0.08f + i * 0.06f, 0.1f, 0.02f), false);
-                Kutu(k, "SigortaKol" + i, new Vector3(0.016f, 0.03f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.25f, 0.25f, 0.27f), new Vector3(-0.08f + i * 0.06f, 0.115f, -0.012f), false);
-            }
+            // Blender modelleri (2026-12-15, kullanıcı: şalter modeli yenilensin): kasa + dört otomat sigorta + kablo kanalı,
+            // ana şalter gövdesi, kırmızı kol (yukarı/aşağı iki görünüm), menteşeli kapak (uyarı levhası, panjur, mandal)
+            Color beyaz = new(0.95f, 0.94f, 0.90f), kirmizi = new(0.85f, 0.25f, 0.20f), sari = new(0.98f, 0.80f, 0.25f), celik = new(0.60f, 0.62f, 0.66f);
+            ModelEkle(k, "SigortaKasa", Vector3.zero, 0f, 1f, MP("Govde", metal), MP("Ray", celik), MP("Sigorta", beyaz), MP("SigortaKol", new Color(0.25f, 0.25f, 0.27f)),
+                MD("Etiket", sari), MP("Kanal", beyaz * 0.96f), MP("Kablo1", new Color(0.75f, 0.30f, 0.20f)), MP("Kablo2", new Color(0.25f, 0.35f, 0.70f)), MP("Kablo3", new Color(0.55f, 0.45f, 0.25f)));
             var salter = new GameObject("AnaSalter").transform; salter.SetParent(k, false); salter.localPosition = new Vector3(0, -0.07f, 0.01f);
-            Kutu(salter, "Govde", new Vector3(0.12f, 0.14f, 0.06f), 0.2f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.94f, 0.90f), Vector3.zero, false);
+            ModelEkle(salter, "SalterGovde", Vector3.zero, 0f, 1f, MP("Govde", beyaz), MP("Yuva", new Color(0.30f, 0.30f, 0.32f)), MD("Etiket", sari), MP("Vida", celik));
             var acikG = new GameObject("Yukari").transform; acikG.SetParent(salter, false);
-            Kutu(acikG, "Kol", new Vector3(0.05f, 0.07f, 0.04f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.25f, 0.20f), new Vector3(0, 0.03f, -0.045f), false);
+            ModelEkle(acikG, "SalterKol", new Vector3(0, 0.012f, -0.035f), 0f, 1f, MP("Kol", kirmizi), MP("Tutamak", kirmizi));
             var kapaliG = new GameObject("Asagi").transform; kapaliG.SetParent(salter, false);
-            Kutu(kapaliG, "Kol", new Vector3(0.05f, 0.07f, 0.04f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.25f, 0.20f), new Vector3(0, -0.03f, -0.045f), false);
+            ModelEkle(kapaliG, "SalterKol", new Vector3(0, -0.012f, -0.035f), 0f, 1f, MP("Kol", kirmizi), MP("Tutamak", kirmizi)).localEulerAngles = new Vector3(0, 0, 180f);
             var sc = salter.gameObject.AddComponent<BoxCollider>(); sc.size = new Vector3(0.14f, 0.18f, 0.12f); sc.center = new Vector3(0, 0, -0.03f);
             var de = salter.gameObject.AddComponent<DokunEsya>(); de.kimlik = "salter"; de.acik = true; de.acikGorunum = acikG.gameObject; de.kapaliGorunum = kapaliG.gameObject;
             // kapak: sol kenardaki menteşeden dışa açılır; üstünde sarı yıldırım levhası
             var mentese = new GameObject("Mentese").transform; mentese.SetParent(k, false); mentese.localPosition = new Vector3(-w / 2, 0, -d / 2 - 0.006f);
-            Kutu(mentese, "Kapak", new Vector3(w + 0.01f, h + 0.01f, 0.012f), 0.1f, Kutu3B.Malzeme.Plastik, metal, new Vector3(w / 2, 0, 0), false);
-            var levha = Kutu(mentese, "Levha", new Vector3(0.07f, 0.07f, 0.004f), 0.1f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.80f, 0.25f), new Vector3(w / 2, 0.06f, -0.008f), false).transform;
-            levha.localEulerAngles = new Vector3(0, 0, 45);
-            Kutu(mentese, "Simsek", new Vector3(0.012f, 0.05f, 0.003f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.15f, 0.12f, 0.10f), new Vector3(w / 2, 0.06f, -0.011f), false).transform.localEulerAngles = new Vector3(0, 0, -20);
-            Kutu(mentese, "Mandal", new Vector3(0.02f, 0.05f, 0.015f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.35f, 0.35f, 0.37f), new Vector3(w - 0.02f, 0, -0.01f), false);
+            ModelEkle(mentese, "SigortaKapak", Vector3.zero, 0f, 1f, MP("Kapak", metal), MP("Panjur", metal * 0.85f), MD("Levha", sari), MD("Simsek", new Color(0.15f, 0.12f, 0.10f)),
+                MP("Mandal", new Color(0.35f, 0.35f, 0.37f)), MP("Mentese", celik));
             var kc = mentese.gameObject.AddComponent<BoxCollider>(); kc.size = new Vector3(w + 0.02f, h + 0.02f, 0.03f); kc.center = new Vector3(w / 2, 0, 0);
             var a = k.gameObject.AddComponent<Acilir>(); a.kimlik = "sigortaKutusu"; a.tur = Acilir.Tur.Kapak; a.parca = mentese;
             a.acikDonus = new Vector3(0, 115f, 0); a.icBoyut = Vector3.zero;

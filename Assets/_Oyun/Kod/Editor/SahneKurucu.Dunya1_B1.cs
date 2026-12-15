@@ -109,7 +109,7 @@ namespace Yaramaz.Editor
                 // kiler pencereyi de içine alır (perde dışarıda kalmasın)
                 Bolme(new Vector3(0.51f, 0, 1.1f), new Vector3(2.5f, 0, 1.1f)),
                 Bolme(new Vector3(0.45f, 0, 1.04f), new Vector3(0.45f, 0, 2.5f)),
-                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, -0.2f) },
+                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) }, // kapının üstüne binmesin (2026-12-15)
                 new Yerlesim { prefab = Prefab("Mobilya/KucukDolap"), konum = new Vector3(1.6f, 0, 0.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.68f, 0.45f, 0.84f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(2.27f, 0, -1.4f), aci = 90 },

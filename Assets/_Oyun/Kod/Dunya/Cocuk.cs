@@ -53,6 +53,7 @@ namespace Yaramaz
         void Awake()
         {
             balonOlcek = balon.localScale;
+            if (balon.TryGetComponent<KamerayaBak>(out var bak)) bak.kacin = true; // balon eşya kapatmasın: öbür yana geçer (2026-12-15)
             if (animator != null && animator.isHuman)
             {
                 ayakSol = animator.GetBoneTransform(HumanBodyBones.LeftFoot);

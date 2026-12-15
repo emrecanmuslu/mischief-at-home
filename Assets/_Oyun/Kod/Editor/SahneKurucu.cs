@@ -129,6 +129,11 @@ namespace Yaramaz.Editor
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
             Simge(yildizR, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            // ipucu sayacı (2026-12-15, kullanıcı): yıldızın solunda; dokununca ipucu dükkânı açılır
+            var ipucuR = Kece(anaEkran, "Ipucular", ay.hardal, new Vector2(210, 100), UstSag, new Vector2(-36 - 210 - 24 - 105, -80), 50);
+            Simge(ipucuR, "Ampul", "ampul", 60, new Vector2(-48, 2), beyaz);
+            var anaIpucuSayi = Yazi(ipucuR, "Sayi", null, "3", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            var anaIpucuD = DugmeYap(ipucuR, false);
             // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
             var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 240), UstOrta, new Vector2(0, -275), 66);
             logo.GetComponent<Kece>().dikis = true; DikisRengi(logo, new Color(0.67f, 0.47f, 0.35f, 0.6f));
@@ -206,7 +211,7 @@ namespace Yaramaz.Editor
             var syk = sndYuva.GetComponent<Kece>(); syk.dikis = false; syk.golge = false; syk.Kur();
             // dolgu: soldan büyüyen yuvarlak uçlu keçe şerit (genişliği kodla)
             var sndDolgu = Resim(sndYuva, "Dolgu", ay.keceSprite, ay.krem, Vector2.zero, new Vector2(250, 40));
-            sndDolgu.type = Image.Type.Sliced; sndDolgu.pixelsPerUnitMultiplier = 2.4f; sndDolgu.raycastTarget = false;
+            sndDolgu.type = Image.Type.Sliced; sndDolgu.pixelsPerUnitMultiplier = 5.2f; // köşe 104/5,2 = 20 px = yüksekliğin yarısı: tam kapsül (2,4 iken köşe sığmayıp yamuk oval oluyordu) sndDolgu.raycastTarget = false;
             var sdr = sndDolgu.rectTransform; sdr.anchorMin = sdr.anchorMax = new Vector2(0f, 0.5f); sdr.pivot = new Vector2(0f, 0.5f); sdr.anchoredPosition = new Vector2(4f, 0f);
             var sndYazi = Yazi(sndYuva, "Yazi", null, "12/15", 38, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(300, 48)); sndYazi.fontSizeMin = 24;
             var sirSerit = Kece(panel, "SiralamaSeridi", ay.kahve, new Vector2(700, 84), Orta, new Vector2(0, -212), 42);
@@ -257,7 +262,7 @@ namespace Yaramaz.Editor
             var akis = sistem.AddComponent<OyunAkisi>();
             akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur(); yon.kameraFiltresi = akis.kameraFiltresi;
             akis.pencereResim = pencereResim; akis.pencereKamYazi = pencereKam;
-            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.kalpler = kalpResim;
+            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.anaIpucuSayisi = anaIpucuSayi; akis.anaIpucuDugmesi = anaIpucuD; akis.kalpler = kalpResim;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;

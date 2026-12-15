@@ -204,7 +204,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = new Vector3(-1.38f, 0, 0.75f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(-0.15f, 0, 1.6f) },
                 new Yerlesim { prefab = Prefab("Esya/HediyeKutusu"), konum = new Vector3(0.05f, 0.72f, 1.55f), aci = 10 },
-                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(-0.5f, 0.72f, 1.75f) },
+                new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(-0.33f, 0.72f, 1.75f) }, // masa kenarından taşıp devrilmesin (2026-12-15)
                 // çıkıntının dibinde kirli çamaşır sepeti (saklanma yeri 1)
                 new Yerlesim { prefab = Prefab("Mobilya/CamasirSepeti"), konum = new Vector3(0.55f, 0, 1.5f) },
                 // kedi kulesi çıkıntının önünde (arama yeri 3: tepesi)

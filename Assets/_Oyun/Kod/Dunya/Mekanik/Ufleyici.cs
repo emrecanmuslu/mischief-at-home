@@ -68,6 +68,9 @@ namespace Yaramaz
             yaw = Mathf.LerpAngle(yaw, istenen, 1f - Mathf.Exp(-(kilit != null ? 7f : 10f) * dt));
             esya.DikAci = Quaternion.Euler(0, yaw, 0);
 
+            // motor titreşimi (kullanıcı 2026-12-15): çalıştığı sürece elde hafif vızıltı; hedefe değince daha sık/güçlü (aşağıda)
+            if (Time.time - sonTitresim > 0.45f) { sonTitresim = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.2f); }
+
             // üfleme: koni içindeki hedef birikir
             var yon = Yon; var a0 = Agiz;
             foreach (var h in AkisHedefi.Hepsi)
@@ -82,7 +85,7 @@ namespace Yaramaz
                     if (Time.time - sonPuf > 0.22f) { sonPuf = Time.time; Baloncuk.Ufle(bb.Agiz, uc.forward * 0.7f + Vector3.up * 0.1f, 1, 0.15f, 0.03f, 0.06f, false); }
                 }
                 else if (Time.time - sonPuf > 0.12f) { sonPuf = Time.time; Parcacik.Tutam(h.Merkez + Vector3.up * 0.25f, new Color(0.96f, 0.98f, 1f), 1, 0.4f, 0.2f, 0.035f, 0.5f); }
-                if (Time.time - sonTitresim > 0.25f) { sonTitresim = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
+                if (Time.time - sonTitresim > 0.25f) { sonTitresim = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.45f); }
                 if (h.Biriktir(dt)) { Titresim.Cal(Titresim.Tur.Orta); break; }
             }
 

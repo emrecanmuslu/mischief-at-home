@@ -79,7 +79,7 @@ namespace Yaramaz
         // ---- görsel kalkış (2026-12-15): tutulurken çarpıştırıcı yüzeye yakın kalır, yalnız görüntü (çarpıştırıcısız ağ çocukları) kalkar
         Vector2 ekranOfset;
         float FizikKalkis => Mathf.Min(kaldirma, 0.03f);
-        float GorselHedef => kaldirma + 0.06f - FizikKalkis;
+        float GorselHedef => kaldirma * 0.6f + 0.02f - FizikKalkis; // görsel kalkış ılımlı (2026-12-15: eşya parmaktan uzak görünüyordu)
         Transform[] gorseller; Vector3[] gorselYer; float gorselKalkis;
 
         void GorselBul()

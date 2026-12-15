@@ -23,6 +23,7 @@ MonoBehaviour:
     turkce: "Bal\u0131klar doydu, akvaryum p\u0131r\u0131l p\u0131r\u0131l!"
   oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
   kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
   kameraAdi:
     anahtar: kam.salon
     turkce: "SALON \xB7 KAM 1"
@@ -173,6 +174,7 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.2, y: 0, z: -1.6}
+  sabitBaslangic: 0
   cocukAci: 320
   cocukElinde: {fileID: 0}
   gece: 0
@@ -666,7 +668,79 @@ MonoBehaviour:
     sanilan: {fileID: 0}
     sure: 0
     sureDolunca: 
-    gecisler: []
+    gecisler:
+    - olay: 2
+      esya: akvaryumIsigi
+      yer: acik
+      sonuc: 0
+      sonraki: yem
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: akvaryum
+      yer: doydu
+      sonuc: 0
+      sonraki: doydu
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: akvaryum
+      yer: fazlaYem
+      sonuc: 2
+      sonraki: 
+      kaza: fazlaYem
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yemlik
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yemlikVer
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari: []
@@ -674,8 +748,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: plan.akvaryumUyuyor
-      turkce: "Bal\u0131klar uyudu: parmak ucunda yakla\u015F\u0131yor."
+      anahtar: plan.akvaryumUyuyor2
+      turkce: "Bal\u0131klar uyudu, uyuyan bal\u0131k yem yemez: yemi sabaha b\u0131rak\u0131p
+        iyi geceler diyecek."
     istek: []
     varincaAl: 
     bedel: 0

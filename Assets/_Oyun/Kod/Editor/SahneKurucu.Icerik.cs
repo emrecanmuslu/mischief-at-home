@@ -296,7 +296,7 @@ namespace Yaramaz.Editor
 
             // keçe düşünce balonu (0,5 m; kameraya döner, çocuğun başının sağ üstünde): niyet simgesi + "!", planı bozulunca "?", ağır çekimde geri sayım
             var balon = Bos("DusunceBalonu", kok, new Vector3(0, balonY, 0), 0);
-            var bak = balon.gameObject.AddComponent<KamerayaBak>(); bak.takip = kok; bak.ofset = new Vector2(0.36f, balonY);
+            var bak = balon.gameObject.AddComponent<KamerayaBak>(); bak.takip = kok; bak.ofset = new Vector2(0.36f, balonY); bak.kacin = true; // eşya kapatmasın (Seviye 2 yastık)
             var bulut = Ekle<SpriteRenderer>(balon, "Bulut", Vector3.zero);
             bulut.sprite = Sprite_("Balon"); bulut.sortingOrder = 50; bulut.shadowCastingMode = ShadowCastingMode.Off;
             var simge = Ekle<SpriteRenderer>(balon, "Simge", new Vector3(0, 0.058f, -0.004f));

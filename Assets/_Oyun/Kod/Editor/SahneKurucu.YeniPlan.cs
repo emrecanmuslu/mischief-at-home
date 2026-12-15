@@ -21,6 +21,7 @@ namespace Yaramaz.Editor
             YeniPlanPrefablari();
             BolumleriKur();
             YeniPlanListesi();
+            GrupC(); // Seviye 1-10 düzenlemeleri: BolumleriKur onları siler (Faz B-D kurulumunda kaybolmuştu, 2026-12-15)
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] Yeni plan: prefablar ve 40 bölüm kuruldu.");
         }
@@ -77,16 +78,12 @@ namespace Yaramaz.Editor
         {
             var k = YpKok("YnSekerSepetiSade");
             const float w = 0.28f, h = 0.14f, d = 0.2f;
-            Kutu(k, "Dip", new Vector3(w, 0.02f, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, 0.01f, 0), true);
-            Kutu(k, "On", new Vector3(w, h, 0.02f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, -d / 2), true);
-            Kutu(k, "Arka", new Vector3(w, h, 0.02f), 0.3f, KM.Ahsap, YpHasir, new Vector3(0, h / 2, d / 2), true);
-            Kutu(k, "Sol", new Vector3(0.02f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(-w / 2, h / 2, 0), true);
-            Kutu(k, "Sag", new Vector3(0.02f, h, d), 0.3f, KM.Ahsap, YpHasir, new Vector3(w / 2, h / 2, 0), true);
-            for (int i = 0; i < 3; i++) Kutu(k, "Orgu", new Vector3(w + 0.004f, 0.012f, d + 0.004f), 0.4f, KM.Ahsap, YpHasir * 0.82f, new Vector3(0, 0.035f + i * 0.04f, 0));
-            Color[] seker = { YpKirmizi, YpSari, YpYesil, new(0.85f, 0.50f, 0.80f), YpMavi };
-            for (int i = 0; i < 9; i++)
-                Kutu(k, "Seker", new Vector3(0.06f, 0.035f, 0.04f), 0.5f, KM.Plastik, seker[i % seker.Length], new Vector3(-0.09f + (i % 3) * 0.09f, h - 0.005f + (i / 3) * 0.012f, -0.05f + (i / 3) * 0.05f));
-            Halka(k, "Kulp", w / 2, 0.008f, 180f, YpHasir * 0.9f, new Vector3(0, h, 0), Vector3.zero, true);
+            // Blender modeli (2026-12-15, kullanıcı: şeker modeli güncellensin): oval hasır sepet, örgü, yay kulp, ambalajlı şekerler + lolipop
+            Color hs = YpHasir;
+            ModelEkle(k, "SekerSepeti", Vector3.zero, 0f, 1f, ("Govde", hs, KM.Ahsap), ("Cubuk", hs * 0.9f, KM.Ahsap), ("Serit", hs * 0.8f, KM.Ahsap),
+                ("Kenar", hs * 0.86f, KM.Ahsap), ("Kulp", hs * 0.92f, KM.Ahsap), ("KulpBag", hs * 0.75f, KM.Ahsap), MD("Yigin", new Color(0.95f, 0.82f, 0.80f)),
+                MP("Seker1", YpKirmizi), MP("Seker2", YpSari), MP("Seker3", YpYesil), MP("Seker4", YpMavi),
+                MP("Lolipop", new Color(0.90f, 0.45f, 0.62f)), MD("Cubuk2", new Color(0.97f, 0.95f, 0.90f)), MD("Serit2", new Color(0.98f, 0.96f, 0.92f)));
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, (h + w / 2) / 2, 0); c.size = new Vector3(w, h + w / 2, d);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "sepet";
             Kaydet(k, "Esya/YnSekerSepetiSade");
@@ -257,7 +254,7 @@ namespace Yaramaz.Editor
             ModelEkle(k, "Cizme", Vector3.zero, 0f, 1f, MP("Konc", YpSari), MD("Ic", YpKoyu), MP("Ayak", YpSari), MD("Taban", new Color(0.35f, 0.30f, 0.25f)), MP("Bant", YpKoyu));
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.145f, -0.045f); c.size = new Vector3(0.27f, 0.29f, 0.22f);
             var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "cizme"; d.tekSefer = true; d.icindekiler = new[] { "anahtar" };
-            var kl = k.gameObject.AddComponent<Kilit>(); kl.kapali = true; kl.anahtar = "-";
+            // sahte kilit kaldırıldı (2026-12-15 yeniden tasarım): çizme dokununca açılır; nerede olduğunu açılış kaydı söyler
             Kaydet(k, "Esya/YnSariCizme");
         }
 
@@ -419,10 +416,10 @@ namespace Yaramaz.Editor
         }
 
         /// Seviyeye özel geri sarma nesnesi (eşyanın eski yeri ve kedinin yolu seviyeye göre).
-        static GameObject KayitPrefab(string ad, Vector3 eski, Vector3 geldi, Vector3 gitti, string sakli = "cizme")
+        static GameObject KayitPrefab(string ad, Vector3 eski, Vector3 geldi, Vector3 gitti, string sakli = "cizme", params string[] sahte)
         {
             var k = YpKok(ad);
-            var g = k.gameObject.AddComponent<KayitGeriSar>(); g.esyaEskiYer = eski; g.kediGeldi = geldi; g.kediGitti = gitti; g.sakliKimlik = sakli;
+            var g = k.gameObject.AddComponent<KayitGeriSar>(); g.esyaEskiYer = eski; g.kediGeldi = geldi; g.kediGitti = gitti; g.sakliKimlik = sakli; g.sahteYerler = sahte;
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "kayit";
             return Kaydet(k, "Esya/" + ad);
         }

@@ -27,6 +27,9 @@ namespace Yaramaz
 
         public static Etkilesimli Bul(string k) => !string.IsNullOrEmpty(k) && kayit.TryGetValue(k, out var e) ? e : null;
 
+        /// Kayıtlı (etkin) bütün nesneler; düşünce balonu bunların üstüne açılmamak için bakar.
+        public static Dictionary<string, Etkilesimli>.ValueCollection Tumu => kayit.Values;
+
         static readonly List<Etkilesimli> onarTampon = new();
 
         /// Yerleşim bitince kaydı boş kalan kimlikleri onarır (Seviye 23 hatası, 2026-12-14): aynı prefabdan ikinci kopya önce

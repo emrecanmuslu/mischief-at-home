@@ -23,6 +23,7 @@ MonoBehaviour:
     turkce: "\u0130yi geceler! B\xFCt\xFCn planlar suya d\xFC\u015Ft\xFC."
   oda: {fileID: 2467121641447973114, guid: 7442b34355fa9be408a38f2fcb742d1e, type: 3}
   kameraYeri: {x: -1.8, y: 2.45, z: -1.8}
+  kameraOdak: {x: 0, y: 0, z: 0}
   kameraAdi:
     anahtar: kam.cocukOdasi
     turkce: "\xC7OCUK ODASI \xB7 KAM 2"
@@ -102,7 +103,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8399084829880254481, guid: c070a5ce38f687d449b958d08ce7075c, type: 3}
     kimlik: 
-    konum: {x: -0.86, y: 0.95, z: 1.84}
+    konum: {x: -0.86, y: 0.95, z: 1.79}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -205,6 +206,7 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.9, y: 0, z: -1.2}
+  sabitBaslangic: 0
   cocukAci: 325
   cocukElinde: {fileID: 0}
   gece: 1
@@ -555,17 +557,11 @@ MonoBehaviour:
     ipucuEsya: anahtar
     ipucuYer: pencereKilidi
     ipucuAdimlari:
-    - esya: kayit
-      yer: 
-      yazi:
-        anahtar: yn40.ipucu.kayit
-        turkce: "Anahtar nerede? Sol \xFCstteki GER\u0130 SAR \u015Feridine dokunup
-          izle!"
     - esya: cizme
       yer: 
       yazi:
-        anahtar: yn18.ipucu.cizme
-        turkce: "Kedi anahtar\u0131 sar\u0131 \xE7izmeye d\xFC\u015F\xFCrm\xFC\u015F:
+        anahtar: yn18.ipucu.cizme2
+        turkce: "Kay\u0131tta kedi anahtar\u0131 sar\u0131 \xE7izmeye d\xFC\u015F\xFCrd\xFC:
           \xE7izmeye dokun!"
     - esya: anahtar
       yer: pencereKilidi

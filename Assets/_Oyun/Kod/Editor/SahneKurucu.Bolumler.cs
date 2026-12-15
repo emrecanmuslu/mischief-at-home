@@ -477,7 +477,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/MasaLambasi"), konum = new Vector3(1.78f, 0.45f, -0.38f) }, // kırılabilir
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(-0.3f, 0.002f, 0.8f) },
                 new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(0.22f, 0, 1.7f) },
-                new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.72f), aci = 200 },
+                new Yerlesim { prefab = Prefab("Mobilya/Sandalye"), konum = new Vector3(-0.75f, 0, 1.66f), aci = 200 }, // duvara girmesin
                 new Yerlesim { prefab = Prefab("Mobilya/KucukTablo"), konum = new Vector3(1.05f, 1.5f, 1.97f) },
                 // yatağın yastığı kaldırılabilir; altında oyuncak sandığının anahtarı (2026-12-13)
                 new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(1.38f, 0.36f, 1.34f), aci = 60 },

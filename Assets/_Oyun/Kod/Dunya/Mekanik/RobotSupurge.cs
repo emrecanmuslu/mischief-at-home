@@ -23,7 +23,7 @@ namespace Yaramaz
         public bool suruluyor;
         Vector2 girdi, tabanEkran; Vector3 hizV; bool bitti, kediBindi, carpti;
         RectTransform taban, topuz, ipucu, birakD; Tween ipucuTw; Transform binen; bool basili;
-        DonguSesi motor; float sonTok; // motor uğultusu + fırça hışırtısı (3B); mobilyaya sürtünce tok ses
+        DonguSesi motor; float sonTok, sonVizilti; // motor uğultusu + fırça hışırtısı (3B); mobilyaya sürtünce tok ses
         const float JoyYaricap = 175f;
         Vector4 sinir = new(-2.5f, 2.5f, -2.5f, 2.5f);
 
@@ -129,6 +129,8 @@ namespace Yaramaz
             hizV = Vector3.MoveTowards(hizV, hedefV, Time.deltaTime * 4f);
             if (firca != null) firca.Rotate(0, (240f + hizV.magnitude * 400f) * Time.deltaTime, 0, Space.Self);
             motor?.Perde(1f + hizV.magnitude * 0.12f);
+            // motor titreşimi (kullanıcı 2026-12-15): sürerken elde hafif vızıltı, hızlandıkça biraz güçlenir
+            if (Time.time - sonVizilti > 0.4f) { sonVizilti = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.18f + hizV.magnitude * 0.25f); }
             if (hizV.sqrMagnitude < 0.0004f) return;
             var adim = hizV * Time.deltaTime;
             var o = transform.position + Vector3.up * 0.1f;

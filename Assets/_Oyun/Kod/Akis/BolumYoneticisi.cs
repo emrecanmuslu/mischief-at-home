@@ -384,14 +384,19 @@ namespace Yaramaz
             var hy = h.Yaklasma(p0, d.yaklasma); hy.y = 0f;
             if (!NavMesh.SamplePosition(hy, out var th, 1.2f, filtre)) return p0;
             var tn = th.position;
+            // yol, adayın KENDİ yaklaşma noktasına ölçülür (telefon testi 2026-12-15, Seviye 17: sabit noktaya ölçülünce masanın
+            // arkasındaki yer "uzak" sanılıyordu; çocuk yürürken yaklaşma noktasını kendi yerine göre seçip hedefin dibinde kalıyordu)
             float Uzunluk(Vector3 a)
             {
                 basYol ??= new NavMeshPath();
-                if (!NavMesh.CalculatePath(a, tn, filtre, basYol) || basYol.status != NavMeshPathStatus.PathComplete) return -1f;
+                var ay_ = h.Yaklasma(a, d.yaklasma); ay_.y = 0f;
+                var hedefN = NavMesh.SamplePosition(ay_, out var ah, 1.2f, filtre) ? ah.position : tn;
+                if (!NavMesh.CalculatePath(a, hedefN, filtre, basYol) || basYol.status != NavMeshPathStatus.PathComplete) return -1f;
                 float l = 0f; var c = basYol.corners; for (int i = 1; i < c.Length; i++) l += Vector3.Distance(c[i - 1], c[i]);
                 return l;
             }
-            const float EnCok = 5f, EnAzKus = 1.4f, KadrajAcisi = 22f;
+            const float EnCok = 5f, KadrajAcisi = 22f;
+            float EnAzKus = Mathf.Max(1.4f, d.agirCekimMesafe * 0.8f); // hedefe kuş uçuşu en az bu kadar (ağır çekim başlamadan yürüsün)
             var s = v.odaSiniri; var kam = v.kameraYeri; var kamYer = new Vector3(kam.x, 0f, kam.z);
             var hp = h.transform.position; hp.y = 0f; // kamera hedefin kendisine bakar (Odakla), yaklaşma noktasına değil
             var hedefYon = hp - kamYer; hedefYon.y = 0f;

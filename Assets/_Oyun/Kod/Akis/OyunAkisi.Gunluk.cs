@@ -250,6 +250,13 @@ namespace Yaramaz
             bool bekliyor = TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun;
             bool kanca = bolumNo == 9 && PlayerPrefs.GetInt(KKanca, 0) == 0 && !SaatGeri;
             if (!bekliyor && !kanca) return false;
+            if (!bekliyor)
+            {
+                // kanca, ama bugünkü hediye zaten alınmış (2026-12-15, kullanıcı: "hakkım yok ama takvim açıldı"): pano açılmaz, kısa not düşülür
+                PlayerPrefs.SetInt(KKanca, 1); PlayerPrefs.Save();
+                Bildir(Dil.T("takvim.yarin", "Yarın gel: takvimde yeni hediye seni bekliyor!"));
+                return false;
+            }
             if (bekliyor) PlayerPrefs.SetInt(KGunGoster, Bugun);
             if (kanca) PlayerPrefs.SetInt(KKanca, 1);
             PlayerPrefs.Save();
