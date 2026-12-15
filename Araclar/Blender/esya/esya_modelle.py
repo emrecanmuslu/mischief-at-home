@@ -242,6 +242,19 @@ def pil():
                      ('Uc', [(0, -0.0302), (0.0045, -0.0302), (0.0045, -0.036), (0.0038, -0.0375), (0, -0.0375)])):
         o = torna(ad, prof, 28); donustur(o, (0, 0, 0.011), (-90, 0, 0))
 
+def anahtar():
+    # yatık anahtar (z yukarı), ağzı -Y (önde), başı +Y: mavi lastik kaplı baş + delik kenarı + anahtarlık halkası,
+    # pirinç omuz ve dişli ağız (2026-12-15: 11. bölümdeki "mıknatıs anahtar" anahtara benzemiyordu)
+    bas = [(math.cos(2 * math.pi * i / 28) * 0.0135 * (1.0 if math.sin(2 * math.pi * i / 28) > 0 else 0.9), 0.030 + math.sin(2 * math.pi * i / 28) * 0.0125) for i in range(28)]
+    kalip('Bas', bas, 0.0, 0.0065, 2)
+    d = halka('Delik', 0.0042, 0.0013, 20, 8); donustur(d, (0, 0.036, 0.0066))
+    h = halka('Halka', 0.011, 0.0011, 28, 8); donustur(h, (0, 0.0435, 0.0033), (0, 90, 0))  # deliğin içinden geçer
+    kutu('Omuz', (0.011, 0.007, 0.0045), (0, 0.0145, 0.00325), 0.3, 2)
+    agiz = [(-0.0032, 0.012), (-0.0032, -0.034), (0.0, -0.040), (0.0032, -0.036), (0.0072, -0.032), (0.0072, -0.027), (0.0032, -0.024),
+            (0.0062, -0.020), (0.0062, -0.015), (0.0032, -0.012), (0.0078, -0.008), (0.0078, -0.003), (0.0032, 0.000), (0.0032, 0.012)]
+    kalip('Agiz', agiz, 0.0012, 0.0053, 0)
+    kutu('Oluk', (0.0012, 0.044, 0.0008), (-0.0008, -0.013, 0.0055), 0.2, 1)
+
 def un_paketi():
     # kâğıt torba: alt dikdörtgen, üstte katlanmış ağız (kama)
     kutu('Govde', (0.2, 0.11, 0.25), (0, 0, 0.125), 0.08, 2)
@@ -280,6 +293,6 @@ if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
                   ('Sampuan', sampuan), ('LastikOrdek', lastik_ordek), ('Corap', corap), ('Terlik', terlik), ('Topuklu', topuklu),
-                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk)):
+                  ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

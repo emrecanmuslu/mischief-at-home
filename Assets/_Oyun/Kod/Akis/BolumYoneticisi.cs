@@ -167,6 +167,7 @@ namespace Yaramaz
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
+            SermeleriSabitle(v);
             YolHaritasiKur();
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
             var basYer = BaslangicSec(v, out float basAci);
@@ -427,6 +428,19 @@ namespace Yaramaz
             var hp = h.transform.position;
             Tween.Delay(this, 1.05f + don, t => { if (!t.aktif) { t.cocuk.Uzan(hp); Ses.Cal3B(Ses.Tur.Tepki, t.cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f); } });
             return 1.85f + don;
+        }
+
+        /// Halı/kilim/paspas (serme) bölümün durum, ipucu ya da kazalarında adıyla geçmiyorsa taşınamaz (gerekmedikçe yerinde).
+        void SermeleriSabitle(BolumVerisi v)
+        {
+            string json = null;
+            foreach (var e in esyalar)
+            {
+                if (e is not SurukleEsya s || !s.serme) continue;
+                json ??= JsonUtility.ToJson(v);
+                s.sabit = !json.Contains("\"" + s.kimlik + "\"");
+                if (s.sabit && s.Govde != null) s.Govde.isKinematic = true;
+            }
         }
 
         public void Baslat()

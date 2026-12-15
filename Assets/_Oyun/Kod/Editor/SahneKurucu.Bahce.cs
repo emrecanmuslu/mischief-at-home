@@ -518,7 +518,7 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 3; i++)
                 Kutu(k, "Serit" + i, new Vector3(0.44f, 0.027f, 0.03f), 0.3f, Kutu3B.Malzeme.Duz, koyu * 1.15f, new Vector3(0, 0.0135f, -0.08f + i * 0.08f), false);
             var s = KucukEsya(k, "paspas", new Vector3(0, 0.0125f, 0), new Vector3(0.6f, 0.025f, 0.4f), 0.3f, 0.5f, FizikMalzemesi("Kumas", 0.05f, 0.9f), lif);
-            s.izBoyu = 0.7f;
+            s.izBoyu = 0.7f; s.serme = true;
             Kaydet(k, "Esya/BahcePaspas");
         }
 

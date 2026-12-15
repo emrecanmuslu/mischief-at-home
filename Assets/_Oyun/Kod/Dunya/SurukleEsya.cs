@@ -42,7 +42,7 @@ namespace Yaramaz
         public Color parcaRengi = new(0.30f, 0.56f, 0.88f);
 
         /// Bölüm oynanırken açık.
-        public bool Suruklenebilir { get => acik && !kilitli && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
+        public bool Suruklenebilir { get => acik && !kilitli && !sabit && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
         /// Oyuncu bir eşyayı bıraktı (ağır çekim bunu dinler).
         public static event System.Action<SurukleEsya> Birakildi;
 
@@ -55,6 +55,10 @@ namespace Yaramaz
         public Vector3 TutmaNoktasi => transform.position + Vector3.up * boy * 0.5f;
         /// Kapalı kutunun içinde: kutu açılınca serbest kalır.
         [System.NonSerialized] public bool kilitli;
+        [Tooltip("Yere serili (halı, kilim, paspas): bölümün görevinde adı geçmiyorsa oyuncu taşıyamaz (2026-12-15: oyuncunun önüne çıkıp engel oluyordu)")]
+        public bool serme;
+        /// Bu bölümde taşınamaz (serme ve görevde yok).
+        [System.NonSerialized] public bool sabit;
         public Yuva Bulundugu => bulundugu;
         public Rigidbody Govde => rb;
         public bool Tutuluyor => tutuluyor;

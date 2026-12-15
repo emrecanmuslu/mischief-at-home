@@ -386,19 +386,17 @@ namespace Yaramaz.Editor
             Kaydet(k, "Esya/MtfDugmeKapagi");
         }
 
-        /// Mıknatıslı çocuk kilidinin anahtarı (büyük boy 8 x 11 cm, mavi): buzdolabı kapağında süs mıknatısların arasında
-        /// yapışık durur (yerinde sabit; tutulunca serbest). Kök arka yüzün ortası.
+        /// Kilitli çekmecenin anahtarı (2026-12-15 telefon testi: kapaktaki mavi "mıknatıs anahtar" anahtara benzemiyordu ve buzdolabı
+        /// kapağı açılınca havada kalıyordu): gerçek anahtar modeli (mavi lastik başlı, anahtarlıklı), buzdolabının üstünde yatar
+        /// (çocuk yetişemez, oyuncu alır). Kimlik aynı ("miknatis"), kilit yuvası aynı.
         static void MtfMiknatisKur()
         {
             var k = new GameObject("MtfMiknatis").transform;
-            Color mavi = new(0.30f, 0.62f, 0.85f);
-            Kutu(k, "Govde", new Vector3(0.06f, 0.08f, 0.016f), 0.35f, Kutu3B.Malzeme.Plastik, mavi, new Vector3(0, 0, -0.008f), true);
-            Kutu(k, "AnahtarBas", new Vector3(0.022f, 0.022f, 0.004f), 0.5f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0, 0.018f, -0.018f), false);
-            Kutu(k, "AnahtarSap", new Vector3(0.008f, 0.03f, 0.004f), 0.3f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0, -0.012f, -0.018f), false);
-            Kutu(k, "AnahtarDis", new Vector3(0.012f, 0.006f, 0.004f), 0.3f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0.008f, -0.022f, -0.018f), false);
-            var s = KucukEsya(k, "miknatis", new Vector3(0, 0, -0.008f), new Vector3(0.06f, 0.08f, 0.016f), 0.09f, 0.04f, FizikMalzemesi("Plastik", 0.35f, 0.5f), mavi);
-            s.yerindeSabit = true; s.boy = 0.08f; s.izBoyu = 0.12f;
-            Buyut(k, 1.4f, 0.05f);
+            Color mavi = new(0.30f, 0.62f, 0.85f), pirinc = new(0.86f, 0.68f, 0.32f), celik = new(0.72f, 0.72f, 0.74f);
+            ModelEkle(k, "Anahtar", Vector3.zero, 0f, 1f, MP("Bas", mavi), MP("Delik", mavi * 0.8f), MP("Halka", celik), MP("Omuz", pirinc), MP("Agiz", pirinc), MP("Oluk", pirinc * 0.8f));
+            var s = KucukEsya(k, "miknatis", new Vector3(0, 0.004f, 0f), new Vector3(0.028f, 0.009f, 0.1f), 0.09f, 0.04f, FizikMalzemesi("Metal", 0.3f, 0.5f), pirinc);
+            s.izBoyu = 0.12f;
+            Buyut(k, 1.8f, 0.05f);
             Kaydet(k, "Esya/MtfMiknatis");
         }
 
@@ -613,8 +611,8 @@ namespace Yaramaz.Editor
             {
                 new() { prefab = Prefab("Esya/MtfKavanoz"), konum = new Vector3(0.62f, 0.725f, -0.6f) },          // masada
                 new() { prefab = Prefab("Esya/MtfTabure"), konum = new Vector3(0.3f, 0, 1.55f), aci = 15 },        // ocak ile lavabolu tezgâh arası
-                // mıknatıs anahtar buzdolabı kapağında, süs mıknatısların arasında (yetişkin boyu, 1,3 m)
-                new() { prefab = Prefab("Esya/MtfMiknatis"), konum = new Vector3(-1.99f, 1.3f, 1.568f) },
+                // çekmece anahtarı buzdolabının üstünde, ön kenarda (yetişkin boyu; çocuk yetişemez)
+                new() { prefab = Prefab("Esya/MtfMiknatis"), konum = new Vector3(-1.74f, 1.752f, 1.68f), aci = 70 },
                 // mıknatıs kilitli üst çekmece: düğme kapağı; orta: tahta kaşık; alt: boş
                 new() { prefab = Prefab("Esya/MtfDugmeKapagi"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 2, 0f, 0f, 0.05f) },
                 new() { prefab = Prefab("Esya/MtfTahtaKasik"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1), aci = 90 },
@@ -699,7 +697,7 @@ namespace Yaramaz.Editor
                     planYazisi = new Metin("plan.kavanozOcak", "Şimdi ocağın düğmesine gidiyor!"), kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
                     gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit", istek = new[] { "oyuncakAraba" },
-                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.miknatis", "Buzdolabı kapağındaki mıknatıs anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.anahtar2", "Buzdolabının üstündeki anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
                 },
                 new Durum
                 {

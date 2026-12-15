@@ -347,7 +347,7 @@ namespace Yaramaz.Editor
             foreach (float x in new[] { -0.2f, 0.2f })
                 Kutu(k, "Serit", new Vector3(0.03f, 0.004f, 0.68f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.88f, 0.78f), new Vector3(x, 0.019f, 0), false);
             var s = KucukEsya(k, "paspas", new Vector3(0, 0.009f, 0), new Vector3(0.5f, 0.018f, 0.75f), 0.3f, 0.25f, FizikMalzemesi("Kumas", 0.05f, 0.9f), renk);
-            s.yerindeSabit = true; s.tutus = SurukleEsya.TutusTuru.Kucak; s.odaSiniri = BnySinir; s.izBoyu = 0.6f;
+            s.yerindeSabit = true; s.tutus = SurukleEsya.TutusTuru.Kucak; s.odaSiniri = BnySinir; s.izBoyu = 0.6f; s.serme = true;
             Kaydet(k, "Esya/BanyoPaspasi");
         }
 

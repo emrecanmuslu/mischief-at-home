@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
@@ -201,7 +201,7 @@ namespace Yaramaz.Editor
                 Kutu(k, "Ic", new Vector3(0.05f, 0.005f, 0.05f), 0.3f, KM.Duz, krem, new Vector3(i * 0.24f, h + 0.003f, 0)).transform.localEulerAngles = new Vector3(0, 45f, 0);
             }
             var e = KucukEsya(k, "kilim", new Vector3(0, h / 2 + 0.002f, 0), new Vector3(W, h + 0.006f, D), 0.3f, 0.5f, FizikMalzemesi("Kumas", 0.05f, 0.9f), B45Kilim);
-            e.tutus = SurukleEsya.TutusTuru.Kucak; e.kaldirma = 0.06f;
+            e.tutus = SurukleEsya.TutusTuru.Kucak; e.kaldirma = 0.06f; e.serme = true;
             Kaydet(k, "Esya/KucukHali");
         }
 

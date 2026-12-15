@@ -227,8 +227,8 @@ namespace Yaramaz.Editor
             {
                 // ortada çekmeceli ada (Mutfak B: bölme pencereyi/tezgâhları keseceği için yok; ada odayı ikiye ayırır)
                 new() { prefab = Prefab("Mobilya/MtfTezgahCekmeceli"), konum = new Vector3(0.85f, 0, -0.25f) },
-                // mıknatıs anahtar buzdolabı kapağında; kilitli üst çekmecede düğme kapağı; ortada tahta kaşık
-                new() { prefab = Prefab("Esya/MtfMiknatis"), konum = new Vector3(-1.99f, 1.3f, 1.568f) },
+                // çekmece anahtarı buzdolabının üstünde; kilitli üst çekmecede düğme kapağı; ortada tahta kaşık
+                new() { prefab = Prefab("Esya/MtfMiknatis"), konum = new Vector3(-1.74f, 1.752f, 1.68f), aci = 70 },
                 new() { prefab = Prefab("Esya/MtfDugmeKapagi"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 2, 0f, 0f, 0.05f) },
                 new() { prefab = Prefab("Esya/MtfTahtaKasik"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1), aci = 90 },
                 new() { prefab = Prefab("Esya/MtfTencere"), konum = new Vector3(-1.1f, 0.97f, 1.93f) },
