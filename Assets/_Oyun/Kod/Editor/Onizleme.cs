@@ -12,13 +12,19 @@ namespace Yaramaz.Editor
         const string Klasor = "C:/Users/User/Desktop/development/MischiefAtHome_Derleme/Kontrol/";
 
         /// yaw: kameranın model çevresindeki açısı (0 = modelin önünden, +z'ye bakan yüze), egim: yukarıdan bakış açısı.
-        public static string Cek(string prefab, string ad, float yaw = 30f, float egim = 20f, int boy = 768)
+        public static string Cek(string prefab, string ad, float yaw = 30f, float egim = 20f, int boy = 768, bool acik = false)
         {
             var p = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Oyun/Prefablar/" + prefab + ".prefab");
             if (p == null) return "prefab yok: " + prefab;
             var kok = new GameObject("_Onizleme") { hideFlags = HideFlags.DontSave };
             kok.transform.position = new Vector3(500, 0, 500);
             var g = (GameObject)PrefabUtility.InstantiatePrefab(p); g.transform.SetParent(kok.transform, false);
+            if (acik)
+                foreach (var a in g.GetComponentsInChildren<Acilir>(true))
+                {
+                    var pr = a.parca != null ? a.parca : a.transform;
+                    if (a.tur == Acilir.Tur.Kapak) pr.localRotation *= Quaternion.Euler(a.acikDonus); else pr.localPosition += a.acikKayma;
+                }
             var b = new Bounds(g.transform.position, Vector3.zero); bool ilk = true;
             foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
             // zemin

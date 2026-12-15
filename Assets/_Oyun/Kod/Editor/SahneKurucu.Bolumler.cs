@@ -20,7 +20,8 @@ namespace Yaramaz.Editor
             MinderleriKur(); KumandaKur(); MasaLambasiEsyaKur(); KediKulesiKur();
             CocukOdasiKur(); YatakKur(); OvalHaliKur(); YumakKur(); FareKur(); OyuncakKutusuKur(); KediKur();
             KesifPrefablariKur();
-            foreach (var ad in new[] { "KucukDolap", "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
+            KomodinKur();
+            foreach (var ad in new[] { "MasaLambasi", "Sandalye", "KucukTablo", "Yastik" })
             {
                 var k = new GameObject(ad).transform;
                 var m = MobilyaModeli(k, ad, Vector3.zero, 0);
@@ -34,6 +35,29 @@ namespace Yaramaz.Editor
                 }
                 Kaydet(k, "Mobilya/" + ad);
             }
+        }
+
+        /// Komodin (2026-12-15, kullanıcı: bütün dolapların çekmeceleri açılır): eski tek parça model yerine kodla; 45 x 45 x 42 cm,
+        /// kiremit gövde, krem iki çekmece (boş, dokununca kayar), dört kısa ayak. Önü -z. Üstü serbest yuva "komodin".
+        public static void KomodinKur()
+        {
+            const float w = 0.45f, h = 0.42f, d = 0.42f, ayak = 0.05f, ara = (h - 0.06f - ayak) / 2f;
+            var govdeR = new Color(0.78f, 0.44f, 0.34f); var onR = new Color(0.99f, 0.82f, 0.58f);
+            var k = new GameObject("KucukDolap").transform;
+            var g = new GameObject("Govde").transform; g.SetParent(k, false); g.localPosition = new Vector3(0, ayak, 0);
+            Govde(g, w, h - ayak, d, govdeR, 0.06f + ara);
+            Kutu(g, "UstTabla", new Vector3(w + 0.05f, 0.035f, d + 0.04f), 0.25f, Kutu3B.Malzeme.Duz, govdeR * 1.08f, new Vector3(0, h - ayak + 0.012f, -0.005f), true);
+            for (int i = 0; i < 4; i++)
+                Kutu(k, "Ayak", new Vector3(0.05f, ayak, 0.05f), 0.3f, Kutu3B.Malzeme.Duz, govdeR * 0.8f, new Vector3((i % 2 == 0 ? -1 : 1) * (w / 2 - 0.05f), ayak / 2, (i < 2 ? -1 : 1) * (d / 2 - 0.05f)), true);
+            Carpisma(k);
+            for (int i = 0; i < 2; i++)
+            {
+                var a = Cekmece(g, "komodinCekmece" + (2 - i), w - 0.04f, d, 0.06f + i * ara + 0.008f, ara - 0.012f, onR);
+                // yuvarlak düğme kulp (eski modeldeki gibi)
+                foreach (var kb in a.parca.GetComponentsInChildren<Kutu3B>()) if (kb.name == "Kulp") { kb.boyut = new Vector3(0.035f, 0.035f, 0.03f); kb.kose = 0.5f; kb.RenkAyarla(govdeR); kb.Kur(); }
+            }
+            var y = Ekle<Yuva>(k, "Ust", new Vector3(0, h + 0.03f, 0)); y.kimlik = "komodin"; y.serbest = true; y.alan = new Vector2(0.2f, 0.2f);
+            Kaydet(k, "Mobilya/KucukDolap");
         }
 
         /// Ölçek kuralı (kullanıcı 2026-12-13): eşya gerçek dünyadaki gibi, ama gerçekte büyük boyu varsa o seçilir

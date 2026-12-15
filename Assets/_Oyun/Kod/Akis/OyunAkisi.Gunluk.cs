@@ -609,7 +609,9 @@ namespace Yaramaz
             if (teklifPano?.ekran == null || !TeklifEtkin) return;
             TeklifSureBaslat();
             string f = Magaza.UrunFiyati(Magaza.Urun.Baslangic);
-            teklifFiyat.text = string.IsNullOrEmpty(f) ? Dil.T("teklif.al", "AL") : f;
+            // "AL · ₺149,99" (2026-12-15): fiyat mağazanın kendi yerelleştirilmiş yazısı (oyuncunun mağaza ülkesinin para birimi ve
+            // biçimi; App Store / Google Play verir). Mağazaya ulaşılamazsa yalnız "AL".
+            teklifFiyat.text = string.IsNullOrEmpty(f) ? Dil.T("teklif.al", "AL") : Dil.F("teklif.alFiyat", "AL · {0}", f);
             PanoAc(teklifPano);
             TeklifCanli();
         }

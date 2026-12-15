@@ -34,6 +34,7 @@ namespace Yaramaz
                 || Acik(kazaEkrani) || Acik(bitisEkrani)) return false;
             var d = c as IDokunulur ?? c.GetComponent<IDokunulur>();
             var dk = d as Component;
+            if (d is Acilir) return false; // kapak/çekmece (2026-12-15, kullanıcı): yakın bakış açılmaz, dokununca doğrudan açılır/kapanır
             if (dk != null && bakilanlar.Contains(dk)) return false; // bakıldı: artık kullanılır
             if (dk != null) bakilanlar.Add(dk);
 

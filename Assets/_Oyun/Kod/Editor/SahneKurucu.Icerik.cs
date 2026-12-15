@@ -34,6 +34,7 @@ namespace Yaramaz.Editor
 
         static GameObject Kaydet(Transform kok, string yol)
         {
+            KapaklariAcilirYap(kok); // boş dolap kapakları da açılır (2026-12-15)
             var p = PrefabUtility.SaveAsPrefabAsset(kok.gameObject, $"{PrefabKok}/{yol}.prefab");
             Object.DestroyImmediate(kok.gameObject);
             return p;
