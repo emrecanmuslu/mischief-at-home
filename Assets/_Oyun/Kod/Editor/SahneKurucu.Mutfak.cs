@@ -368,9 +368,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("MtfDugmeKapagi").transform;
             Color renk = new(0.82f, 0.92f, 0.96f);
-            Kutu(k, "Kapak", new Vector3(0.5f, 0.09f, 0.045f), 0.3f, Kutu3B.Malzeme.Plastik, renk, new Vector3(0, 0, -0.025f), true);
-            Kutu(k, "Mandal", new Vector3(0.06f, 0.025f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, MtfSari, new Vector3(0.18f, 0.035f, -0.05f), false);
-            Kutu(k, "Cocuk", new Vector3(0.035f, 0.035f, 0.004f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.45f, 0.70f, 0.48f), new Vector3(-0.18f, 0, -0.049f), false);
+            // Blender modeli (esya_modelle.py: DugmeKapagi): kubbeli plastik kapak, düğme kabartmaları, sarı mandal, kilitli çocuk yüzü etiketi (2026-12-15)
+            ModelEkle(k, "DugmeKapagi", Vector3.zero, 0f, 1f, MP("Kapak", renk), MP("Kabartma", renk * 0.95f), MP("Mandal", MtfSari), MD("Etiket", new Color(0.45f, 0.70f, 0.48f)), MD("Yuz", new Color(0.2f, 0.2f, 0.22f)));
             var s = KucukEsya(k, "dugmeKapagi", new Vector3(0, 0, -0.025f), new Vector3(0.5f, 0.09f, 0.045f), 0.16f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
             s.izBoyu = 0.5f; s.hoplama = 1.6f;
             Kaydet(k, "Esya/MtfDugmeKapagi");
@@ -396,13 +395,13 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("MtfVana").transform;
             Color boru = new(0.86f, 0.80f, 0.40f), kol = new(0.98f, 0.80f, 0.22f);
-            Kutu(k, "Boru", new Vector3(0.03f, 0.5f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, boru, new Vector3(0, -0.05f, -0.02f), false);
-            Kutu(k, "Kelepce", new Vector3(0.05f, 0.015f, 0.04f), 0.3f, Kutu3B.Malzeme.Plastik, MtfMetal, new Vector3(0, 0.15f, -0.015f), false);
-            Kutu(k, "Govde", new Vector3(0.05f, 0.07f, 0.05f), 0.3f, Kutu3B.Malzeme.Plastik, MtfMetal, new Vector3(0, 0, -0.035f), false);
+            // Blender modeli (esya_modelle.py: VanaGovde/VanaKol): boru, kelepçe, küresel vana gövdesi, somunlar, mil; kol dikey = açık, yatay = kapalı (2026-12-15)
+            ModelEkle(k, "VanaGovde", Vector3.zero, 0f, 1f, MP("Boru", boru), MP("Kelepce", MtfMetal), MP("Govde", MtfMetal), MP("Somun", MtfMetal), MP("Mil", MtfMetal));
             var acik = Bos("Acik", k, Vector3.zero, 0);
-            Kutu(acik, "Kol", new Vector3(0.024f, 0.12f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0, 0.04f, -0.07f), false);
+            ModelEkle(acik, "VanaKol", new Vector3(0, 0, -0.073f), 0f, 1f, MP("Gobek", kol), MP("Kol", kol));
             var kapali = Bos("Kapali", k, Vector3.zero, 0);
-            Kutu(kapali, "Kol", new Vector3(0.12f, 0.024f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0.045f, 0, -0.07f), false);
+            var kd = Bos("KolYatay", kapali, new Vector3(0, 0, -0.073f), 0); kd.localEulerAngles = new Vector3(0, 0, -90f);
+            ModelEkle(kd, "VanaKol", Vector3.zero, 0f, 1f, MP("Gobek", kol), MP("Kol", kol));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.02f, -0.05f); col.size = new Vector3(0.16f, 0.2f, 0.1f);
             var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "vana"; d.acik = true; d.tekSefer = true; // kapanınca kapalı kalır (yeniden dokunmak açmaz)
             d.acikGorunum = acik.gameObject; d.kapaliGorunum = kapali.gameObject;

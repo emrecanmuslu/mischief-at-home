@@ -306,16 +306,10 @@ namespace Yaramaz.Editor
         static void HortumKur()
         {
             var k = YpKok("YnHortum");
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * 45f * Mathf.Deg2Rad;
-                var p = Kutu(k, "Makara", new Vector3(0.09f, 0.05f, 0.09f), 0.5f, KM.Plastik, YpYesil, new Vector3(Mathf.Sin(a) * 0.16f, 0.2f + Mathf.Cos(a) * 0.16f, 0));
-                p.transform.localEulerAngles = new Vector3(0, 0, -i * 45f);
-            }
-            Kutu(k, "Ayak", new Vector3(0.42f, 0.04f, 0.18f), 0.3f, KM.Plastik, YpKoyu, new Vector3(0, 0.02f, 0), true);
+            // Blender modeli (esya_modelle.py: HortumMakara/HortumTabanca): ayaklı makara, çarklar, sarılı hortum, kurma kolu; sulama tabancası (2026-12-15)
+            ModelEkle(k, "HortumMakara", Vector3.zero, 0f, 1f, MP("Ayak", YpKoyu), MP("Cerceve", YpKoyu), MP("Cark", YpTuruncu), MP("Mil", YpGri), MP("Hortum", YpYesil), MP("Kol", YpTuruncu));
             var don = Bos("Tabanca", k, new Vector3(0, 0.32f, -0.15f), 0);
-            Kutu(don, "Govde", new Vector3(0.05f, 0.05f, 0.18f), 0.5f, KM.Plastik, YpTuruncu, new Vector3(0, 0, 0.05f), true);
-            Kutu(don, "Sap", new Vector3(0.04f, 0.12f, 0.04f), 0.5f, KM.Plastik, YpTuruncu, new Vector3(0, -0.06f, -0.02f));
+            ModelEkle(don, "HortumTabanca", Vector3.zero, 0f, 1f, MP("Govde", YpTuruncu), MP("Bas", YpKoyu), MP("Sap", YpTuruncu), MP("Tetik", YpKoyu), MP("Hortum", YpYesil));
             var uc = Bos("Uc", don, new Vector3(0, 0, 0.16f), 0);
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.22f, -0.05f); c.size = new Vector3(0.5f, 0.45f, 0.4f);
             var a2 = k.gameObject.AddComponent<AkisKonisi>(); a2.kimlik = "hortum"; a2.suModu = true; a2.uc = uc; a2.donen = don; a2.nisanY = 0.4f; a2.menzil = 4.5f;
@@ -359,14 +353,11 @@ namespace Yaramaz.Editor
         static void SebilKur()
         {
             var k = YpKok("YnSebil");
-            Kutu(k, "Ayak", new Vector3(0.3f, 0.06f, 0.26f), 0.3f, KM.Ahsap, new Color(0.55f, 0.38f, 0.25f), new Vector3(0, 0.03f, 0), true);
-            B1Canak(k, "Cam", new[] { new Vector2(0f, 0.06f), new Vector2(0.12f, 0.06f), new Vector2(0.13f, 0.1f), new Vector2(0.13f, 0.42f), new Vector2(0.11f, 0.46f), new Vector2(0f, 0.46f) },
-                new Color(0.80f, 0.92f, 0.96f), Vector3.zero, 24);
-            Kutu(k, "Meyve", new Vector3(0.22f, 0.26f, 0.22f), 0.45f, KM.Duz, new Color(0.98f, 0.62f, 0.22f), new Vector3(0, 0.22f, 0));
-            Kutu(k, "Kapak", new Vector3(0.2f, 0.04f, 0.2f), 0.5f, KM.Plastik, YpTuruncu, new Vector3(0, 0.48f, 0));
+            // Blender modeli (esya_modelle.py: Sebil/SebilMusluk): ahşap ayak, cam hazne (altı portakal suyu, yüzeyde dilimler), kapak ve topuz (2026-12-15)
+            ModelEkle(k, "Sebil", Vector3.zero, 0f, 1f, MD("Ayak", new Color(0.55f, 0.38f, 0.25f)), MP("Meyve", new Color(0.98f, 0.62f, 0.22f)), MP("Cam", new Color(0.80f, 0.92f, 0.96f)),
+                MP("Yuzey", new Color(0.98f, 0.66f, 0.26f)), MD("Dilim", new Color(0.98f, 0.75f, 0.30f)), MP("Kapak", YpTuruncu), MP("Topuz", YpTuruncu));
             var musluk = Bos("Musluk", k, new Vector3(0, 0.14f, -0.15f), 0);
-            Kutu(musluk, "Gövde", new Vector3(0.05f, 0.05f, 0.07f), 0.5f, KM.Plastik, YpGri, Vector3.zero, true);
-            Kutu(musluk, "Mandal", new Vector3(0.03f, 0.06f, 0.02f), 0.5f, KM.Plastik, YpKirmizi, new Vector3(0, 0.05f, -0.01f));
+            ModelEkle(musluk, "SebilMusluk", Vector3.zero, 0f, 1f, MP("Govde", YpGri), MP("Agiz", YpGri), MP("Mandal", YpKirmizi));
             var mc = musluk.gameObject.AddComponent<BoxCollider>(); mc.size = new Vector3(0.14f, 0.16f, 0.14f);
             var pt = musluk.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "bardak"; pt.olayYer = "doldu"; pt.onKosulEsya = "bardak"; pt.onKosulYer = "muslukYuvasi"; pt.etkiKimlik = "bardak";
             var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.07f, -0.2f), 0).gameObject.AddComponent<Yuva>();

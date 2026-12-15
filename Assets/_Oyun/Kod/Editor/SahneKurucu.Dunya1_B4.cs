@@ -290,44 +290,12 @@ namespace Yaramaz.Editor
         /// balık ve mama taneleri; ahşap ve kraft eşyalar arasında uzaktan seçilir. Kimlik "mama".
         static void B4MamaPaketiKur()
         {
-            const Kutu3B.Malzeme D = Kutu3B.Malzeme.Duz;
             var k = new GameObject("B4_MamaPaketi").transform;
             Color torba = new(0.17f, 0.55f, 0.58f), krem = new(0.97f, 0.93f, 0.82f), gri = new(0.62f, 0.63f, 0.66f), koyu = new(0.18f, 0.17f, 0.19f),
                 pembe = new(0.93f, 0.58f, 0.60f), balik = new(0.95f, 0.58f, 0.28f), tane = new(0.58f, 0.36f, 0.20f);
-            Kutu(k, "Govde", new Vector3(0.16f, 0.2f, 0.08f), 0.18f, D, torba, new Vector3(0, 0.1f, 0), true);
-            Kutu(k, "Taban", new Vector3(0.165f, 0.03f, 0.085f), 0.3f, D, torba * 0.88f, new Vector3(0, 0.015f, 0));
-            // kapama: krem şerit, üstünde iki koyu çizgi (fermuar), torbanın daralan ağzı
-            Kutu(k, "Agiz", new Vector3(0.155f, 0.03f, 0.05f), 0.3f, D, torba * 0.92f, new Vector3(0, 0.205f, 0));
-            Kutu(k, "Serit", new Vector3(0.162f, 0.022f, 0.032f), 0.35f, D, krem, new Vector3(0, 0.225f, 0));
-            for (int i = 0; i < 2; i++) Kutu(k, "Cizgi" + i, new Vector3(0.164f, 0.004f, 0.034f), 0.2f, D, torba * 0.7f, new Vector3(0, 0.219f + i * 0.01f, 0));
-            for (int yuz = 0; yuz < 2; yuz++)
-            {
-                float z = yuz == 0 ? -1f : 1f; string s = yuz == 0 ? "On" : "Arka";
-                var e = new GameObject("Etiket" + s).transform; e.SetParent(k, false);
-                e.localPosition = new Vector3(0, 0, z * 0.04f); e.localRotation = Quaternion.Euler(0, yuz == 0 ? 0f : 180f, 0);
-                Kutu(e, "Zemin", new Vector3(0.124f, 0.1f, 0.006f), 0.3f, D, krem, new Vector3(0, 0.125f, -0.002f));
-                // kedi kafası
-                Kutu(e, "Kafa", new Vector3(0.07f, 0.055f, 0.006f), 0.45f, D, gri, new Vector3(0, 0.122f, -0.005f));
-                BhcDon(Kutu(e, "KulakSol", new Vector3(0.024f, 0.024f, 0.006f), 0.25f, D, gri, new Vector3(-0.022f, 0.149f, -0.005f)), new Vector3(0, 0, 45f));
-                BhcDon(Kutu(e, "KulakSag", new Vector3(0.024f, 0.024f, 0.006f), 0.25f, D, gri, new Vector3(0.022f, 0.149f, -0.005f)), new Vector3(0, 0, 45f));
-                BhcDon(Kutu(e, "KulakIcSol", new Vector3(0.012f, 0.012f, 0.004f), 0.3f, D, pembe, new Vector3(-0.022f, 0.149f, -0.0085f)), new Vector3(0, 0, 45f));
-                BhcDon(Kutu(e, "KulakIcSag", new Vector3(0.012f, 0.012f, 0.004f), 0.3f, D, pembe, new Vector3(0.022f, 0.149f, -0.0085f)), new Vector3(0, 0, 45f));
-                Kutu(e, "GozSol", new Vector3(0.01f, 0.013f, 0.004f), 0.5f, D, koyu, new Vector3(-0.015f, 0.126f, -0.0085f));
-                Kutu(e, "GozSag", new Vector3(0.01f, 0.013f, 0.004f), 0.5f, D, koyu, new Vector3(0.015f, 0.126f, -0.0085f));
-                Kutu(e, "Burun", new Vector3(0.01f, 0.007f, 0.004f), 0.5f, D, pembe, new Vector3(0, 0.114f, -0.0085f));
-                for (int b = 0; b < 2; b++)
-                {
-                    float yan = b == 0 ? -1f : 1f;
-                    BhcDon(Kutu(e, "Biyik" + b + "a", new Vector3(0.026f, 0.002f, 0.003f), 0.2f, D, koyu, new Vector3(yan * 0.037f, 0.114f, -0.0085f)), new Vector3(0, 0, yan * 8f));
-                    BhcDon(Kutu(e, "Biyik" + b + "b", new Vector3(0.026f, 0.002f, 0.003f), 0.2f, D, koyu, new Vector3(yan * 0.037f, 0.107f, -0.0085f)), new Vector3(0, 0, -yan * 8f));
-                }
-                // altta balık ve mama taneleri (torbanın üstünde)
-                Kutu(e, "Balik", new Vector3(0.05f, 0.022f, 0.006f), 0.5f, D, balik, new Vector3(-0.012f, 0.05f, -0.002f));
-                BhcDon(Kutu(e, "BalikKuyruk", new Vector3(0.02f, 0.02f, 0.006f), 0.25f, D, balik, new Vector3(0.019f, 0.05f, -0.002f)), new Vector3(0, 0, 45f));
-                Kutu(e, "BalikGoz", new Vector3(0.006f, 0.006f, 0.003f), 0.5f, D, koyu, new Vector3(-0.028f, 0.053f, -0.0055f));
-                for (int t = 0; t < 4; t++)
-                    BhcDon(Kutu(e, "Tane" + t, new Vector3(0.012f, 0.009f, 0.005f), 0.5f, D, tane, new Vector3(0.042f - (t % 2) * 0.011f, 0.035f + (t / 2) * 0.011f + (t % 2) * 0.004f, -0.002f)), new Vector3(0, 0, t * 35f));
-            }
+            // Blender modeli (esya_modelle.py: MamaPaketi): dolgun torba, kıvrık ağız, krem şerit; iki yüzde kedi yüzü, balık ve mama taneleri (2026-12-15)
+            ModelEkle(k, "MamaPaketi", Vector3.zero, 0f, 1f, MD("Govde", torba), MD("Agiz", torba * 0.92f), MD("Serit", krem), MD("Zemin", krem), MD("Kafa", gri), MD("Kulak", gri), MD("Goz", koyu),
+                MD("Biyik", koyu), MD("Burun", pembe), MD("Balik", balik), MD("Tane", tane));
             KucukEsya(k, "mama", new Vector3(0, 0.12f, 0), new Vector3(0.165f, 0.24f, 0.085f), 0.16f, 0.3f, FizikMalzemesi("Kumas", 0.05f, 0.9f), torba);
             Kaydet(k, "Esya/B4_MamaPaketi");
         }

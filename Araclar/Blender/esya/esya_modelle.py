@@ -901,6 +901,218 @@ def muzik_kol():
     donustur(kure('Gobek', 0.0045, 8, 12), (0.013, 0, 0))
     birlestir('Kanat')
 
+def _one(o, y0=0.0):
+    """Z boyunca kurulmuş nesneyi duvardan öne (-Y) çevir; z=0 -> y=y0"""
+    return donustur(o, (0, y0, 0), (90, 0, 0))
+
+def _hilal(R, r, dx, n=12):
+    return [(R * math.cos(math.radians(a)), R * math.sin(math.radians(a))) for a in range(60, 301, n)] + [(dx + r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in range(250, 109, -n)]
+
+def _vana(ad, alt, ust, govde_r, govde_y, kelepceler):
+    boru('Boru', [(0, -0.02, alt), (0, -0.02, ust)], 0.015, 14)
+    for z in kelepceler:
+        h = halka('Kelepce', 0.0175, 0.004, 20, 6); donustur(h, (0, -0.02, z))
+        kutu('Kelepce', (0.05, 0.012, 0.014), (0, -0.006, z), 0.4, 1)
+    elips('Govde', govde_r, (0, govde_y, 0), (1, 1, 1.15), 10, 20, 1)
+    for z in (-govde_r * 1.25, govde_r * 1.25): o = torna('Somun', [(0.019, -0.008), (0.021, -0.006), (0.021, 0.006), (0.019, 0.008)], 6, False); donustur(o, (0, -0.02, z))
+    o = torna('Mil', [(0, 0), (0.0065, 0), (0.0065, 0.016), (0, 0.016)], 12); _one(o, govde_y - govde_r * 0.8)
+    for ad2 in ('Kelepce', 'Somun'): birlestir(ad2)
+
+def vana_govde(): _vana('VanaGovde', -0.3, 0.2, 0.027, -0.035, (0.15,))
+def ana_vana_govde(): _vana('AnaVanaGovde', -0.3, 0.3, 0.032, -0.04, (-0.2, 0.2))
+
+def vana_kol():
+    # kelebek vana kolu: orijin milin ucu, kol +Z yönünde uzanır, ucunda kalın tutamak
+    o = torna('Gobek', [(0, 0), (0.011, 0), (0.012, 0.004), (0.011, 0.012), (0, 0.013)], 16); _one(o, 0.004)
+    kutu('Kol', (0.02, 0.01, 0.1), (0, -0.003, 0.045), 0.5, 3)
+    kutu('Kol', (0.027, 0.016, 0.042), (0, -0.003, 0.078), 0.6, 3)
+    birlestir('Kol')
+
+def klozet_vanasi():
+    # klozet ara musluğu: krom flanş, gövde, yan somun ve klozete giden örgülü hortum
+    o = torna('Flans', [(0, 0), (0.028, 0), (0.028, 0.004), (0.02, 0.01), (0, 0.01)], 28); _one(o)
+    o = torna('Govde', [(0, 0.009), (0.016, 0.009), (0.017, 0.02), (0.017, 0.048), (0.014, 0.055), (0, 0.055)], 20); _one(o)
+    boru('Somun', [(-0.014, -0.035, 0), (-0.034, -0.035, 0)], 0.012, 6)
+    boru('Hortum', [(-0.034, -0.035, 0), (-0.09, -0.036, -0.002), (-0.15, -0.034, -0.006), (-0.19, -0.032, -0.012)], 0.0068, 10)
+    for i in range(14): h = halka('Orgu', 0.0072, 0.0009, 12, 4); donustur(h, (-0.045 - i * 0.01, -0.0355, -0.001 - i * 0.0007), (0, 90, 0))
+    birlestir('Orgu')
+
+def dugme_kapagi():
+    # ocak düğmesi çocuk kilidi kapağı 50 x 9 cm: kubbeli şeffaf plastik kapak, sarı mandal, kilitli çocuk yüzü etiketi
+    kutu('Kapak', (0.5, 0.045, 0.09), (0, -0.025, 0), 0.6, 3)
+    for x in (-0.12, 0.0, 0.12): kutu('Kabartma', (0.07, 0.004, 0.05), (x, -0.048, 0.0), 0.6, 2)
+    kutu('Mandal', (0.06, 0.02, 0.025), (0.18, -0.05, 0.035), 0.5, 2)
+    elips('Etiket', 0.019, (-0.18, -0.0485, 0), (1, 0.15, 1), 8, 18, 1)
+    for x in (-0.187, -0.173): elips('Yuz', 0.0025, (x, -0.051, 0.004), (1, 0.5, 1), 6, 8, 0)
+    boru('Yuz', [(-0.188, -0.0512, -0.005), (-0.18, -0.0515, -0.009), (-0.172, -0.0512, -0.005)], 0.0012, 5)
+    for ad in ('Kabartma', 'Yuz'): birlestir(ad)
+
+def kapi_kilidi():
+    # kapı üstü kilit kasası: demir gövde, vidalar, pirinç anahtar deliği plakası, topuz, karşılık
+    kutu('Govde', (0.11, 0.028, 0.085), (0, -0.004, 0), 0.3, 3)
+    for x in (-0.045, 0.045):
+        for z in (-0.033, 0.033): elips('Vida', 0.004, (x, -0.0185, z), (1, 0.5, 1), 6, 10, 0)
+    kutu('Plaka', (0.05, 0.006, 0.06), (0, -0.021, 0), 0.5, 2)
+    anahtar_deligi = [(0.0045 * math.cos(math.radians(a)), 0.006 + 0.0045 * math.sin(math.radians(a))) for a in range(-60, 241, 20)] + [(-0.004, -0.011), (0.004, -0.011)]
+    o = kalip('Delik', anahtar_deligi, 0.0235, 0.0255, 0); donustur(o, (0, 0, -0.004), (90, 0, 0))
+    o = torna('Topuz', [(0, 0), (0.005, 0), (0.005, 0.008), (0.011, 0.012), (0.012, 0.018), (0.009, 0.022), (0, 0.023)], 18); _one(o, -0.012); donustur(o, (-0.036, 0, 0.022))
+    kutu('Karsilik', (0.035, 0.03, 0.07), (0.15, -0.004, 0), 0.3, 3)
+    kutu('KarsilikDelik', (0.02, 0.003, 0.022), (0.15, -0.0195, -0.004), 0.4, 1)
+    birlestir('Vida')
+
+def kilit_dil():
+    boru('Dil', [(-0.02, 0, 0), (0.02, 0, 0)], 0.008, 14)
+
+def anahtar_askisi():
+    # ev biçimli anahtar askısı 30 x 20 cm: tahta pano, çatı, pencere, pirinç kancalar, asılı iki anahtar
+    ev = [(-0.15, -0.075), (0.15, -0.075), (0.15, 0.075), (0.08, 0.075), (0.08, 0.12), (-0.08, 0.12), (-0.08, 0.075), (-0.15, 0.075)]
+    o = kalip('Tahta', ev, 0.0, 0.02, 0); donustur(o, (0, 0, 0), (90, 0, 0))
+    for sx in (-1, 1): o = kutu('Cati', (0.19, 0.026, 0.024), (0, 0, 0), 0.4, 2); donustur(o, (sx * 0.08, -0.012, 0.104), (0, sx * 22, 0))
+    kutu('Pencere', (0.045, 0.004, 0.045), (0, -0.021, 0.03), 0.3, 1)
+    kutu('Kayit', (0.005, 0.005, 0.045), (0, -0.0235, 0.03), 0.3, 1); kutu('Kayit', (0.045, 0.005, 0.005), (0, -0.0235, 0.03), 0.3, 1)
+    for x in (-0.1, 0.0, 0.1):
+        kutu('Kanca', (0.016, 0.006, 0.016), (x, -0.022, -0.04), 0.5, 1)
+        boru('Kanca', [(x, -0.02, -0.04), (x, -0.05, -0.042), (x, -0.058, -0.036), (x, -0.058, -0.028)], 0.003, 8)
+    for x, ad in ((-0.1, 'Anahtar1'), (0.1, 'Anahtar2')):
+        h = halka(ad, 0.012, 0.0013, 20, 6); donustur(h, (x, -0.05, -0.05), (90, 0, 0))
+        o = kalip(ad, [(0.014 * math.cos(2 * math.pi * i / 16), 0.014 * math.sin(2 * math.pi * i / 16)) for i in range(16)], -0.003, 0.003, 1); donustur(o, (x, -0.05, -0.074), (90, 0, 0))
+        kutu(ad, (0.008, 0.005, 0.05), (x, -0.05, -0.108), 0.3, 1)
+        for i, (dx, dz) in enumerate(((0.008, -0.118), (0.006, -0.128))): kutu(ad, (0.01, 0.005, 0.007), (x + dx, -0.05, dz), 0.3, 1)
+    for ad in ('Cati', 'Kayit', 'Kanca', 'Anahtar1', 'Anahtar2'): birlestir(ad)
+
+def balik_yemi():
+    # balık yemi kutusu 9 x 12 cm: silindir kap, mavi etiket bandı, üstünde turuncu balık, kırmızı serpme kapak (delikli)
+    torna('Kutu', [(0, 0), (0.042, 0), (0.044, 0.004), (0.044, 0.118), (0, 0.118)], 32)
+    torna('Etiket', [(0.0452, 0.032), (0.0452, 0.09)], 32, False)
+    balik = [(0.016 * math.cos(math.radians(a)), 0.009 * math.sin(math.radians(a))) for a in range(-150, 151, 25)] + [(-0.026, 0.01), (-0.026, -0.01)]
+    o = kalip('Balik', balik, 0.0455, 0.048, 1); donustur(o, (0, 0, 0.061), (90, 0, 0))
+    elips('Goz', 0.0022, (0.008, -0.048, 0.063), (1, 0.5, 1), 6, 8, 0)
+    torna('Kapak', [(0, 0.116), (0.046, 0.116), (0.047, 0.12), (0.047, 0.134), (0.043, 0.14), (0, 0.141)], 32)
+    for i in range(7):
+        a = 2 * math.pi * i / 6; rr = 0 if i == 6 else 0.016; elips('Delik', 0.0035, (rr * math.cos(a) + (0.012 if i == 6 else 0) * 0, rr * math.sin(a), 0.1405), (1, 1, 0.35), 6, 8, 0)
+    birlestir('Delik')
+
+def buyuk_saksi():
+    # büyük toprak saksı (çap 46 cm) ve kauçuk ağacı: kalın ağızlı saksı, toprak, eğik gövde, iri parlak yapraklar
+    torna('Saksi', [(0, 0), (0.17, 0), (0.175, 0.01), (0.2, 0.33), (0.228, 0.34), (0.234, 0.35), (0.234, 0.405), (0.226, 0.412), (0.212, 0.408), (0.205, 0.37), (0, 0.37)], 40)
+    torna('Toprak', [(0, 0.392), (0.12, 0.392), (0.2, 0.384), (0.206, 0.376), (0, 0.376)], 32)
+    for i in range(10): elips('Tas', 0.012 + (i % 3) * 0.003, (math.cos(i * 2.1) * 0.13, math.sin(i * 2.1) * 0.13, 0.39), (1, 1, 0.5), 6, 10, 0)
+    boru('Govde', [(0, 0, 0.38), (0.012, 0.004, 0.55), (0.004, -0.006, 0.75), (0.01, 0.0, 0.95)], [0.026, 0.022, 0.018, 0.012], 10)
+    for i in range(11):
+        a = i * 137.5; h = 0.6 + (i % 5) * 0.085 + i * 0.006; rr = 0.11 + (i % 3) * 0.025
+        ad = 'YaprakA' if i % 2 == 0 else 'YaprakB'
+        o = elips(ad, 0.07, (0, 0, 0), (2.0, 0.85, 0.12), 8, 18, 1)
+        donustur(o, (math.cos(math.radians(a)) * rr, math.sin(math.radians(a)) * rr, h), (0, 20 + (i % 4) * 8, a))
+        o = boru('Sap', [(0, 0, h - 0.03), (math.cos(math.radians(a)) * rr * 0.4, math.sin(math.radians(a)) * rr * 0.4, h - 0.01)], 0.004, 6)
+    for ad in ('Tas', 'YaprakA', 'YaprakB', 'Sap'): birlestir(ad)
+
+def yemlik_tepsi():
+    # haftalık yemlik tepsisi 50 x 11 cm: yuvarlak köşeli taban, beş bölme arası çıkıntı, önde gün işaret noktaları
+    kutu('Tepsi', (0.5, 0.11, 0.045), (0, 0, 0.0225), 0.35, 3)
+    for i in range(6): kutu('Ara', (0.008, 0.112, 0.006), (-0.25 + i * 0.1, 0, 0.046), 0.4, 1)
+    for i in range(5): elips('Nokta', 0.006, (-0.2 + i * 0.1, -0.0555, 0.022), (1, 0.4, 1), 6, 10, 0)
+    for ad in ('Ara', 'Nokta'): birlestir(ad)
+
+def hortum_makara():
+    # bahçe hortumu makarası: koyu ayak, iki yan çember + parmaklar, ortada sarılı yeşil hortum, yan kurma kolu; mil ekseni Y
+    kutu('Ayak', (0.42, 0.18, 0.04), (0, 0, 0.02), 0.3, 2)
+    for sy in (-1, 1):
+        for sx in (-1, 1): boru('Cerceve', [(sx * 0.15, sy * 0.075, 0.04), (0, sy * 0.075, 0.2)], 0.011, 8)
+        h = halka('Cark', 0.165, 0.009, 40, 8); donustur(h, (0, sy * 0.06, 0.2), (90, 0, 0))
+        for k in range(6):
+            a = k * math.pi / 3; boru('Cark', [(0, sy * 0.06, 0.2), (math.cos(a) * 0.16, sy * 0.06, 0.2 + math.sin(a) * 0.16)], 0.006, 6)
+    o = torna('Mil', [(0, -0.09), (0.012, -0.09), (0.012, 0.09), (0, 0.09)], 14); donustur(o, (0, 0, 0.2), (90, 0, 0))
+    for kat in range(3):
+        for j in range(5):
+            h = halka('Hortum', 0.085 + kat * 0.022, 0.011, 36, 8); donustur(h, (0, -0.044 + j * 0.022 + (kat % 2) * 0.011 * 0, 0.2), (90, 0, 0))
+    boru('Kol', [(0, 0.09, 0.2), (0.07, 0.1, 0.2), (0.07, 0.13, 0.2)], 0.008, 8)
+    for ad in ('Cerceve', 'Cark', 'Hortum', 'Kol'): birlestir(ad)
+
+def hortum_tabanca():
+    # sulama tabancası: namlu +Y (su yönü), ucunda başlık halkası, aşağı eğik sap, tetik, arkadan çıkan hortum
+    boru('Govde', [(0, -0.03, 0), (0, 0.06, 0), (0, 0.14, 0)], [0.02, 0.018, 0.014], 12)
+    o = torna('Bas', [(0.009, 0.0), (0.019, 0.0), (0.021, 0.008), (0.019, 0.022), (0.009, 0.022)], 16); donustur(o, (0, 0.135, 0), (-90, 0, 0))
+    boru('Sap', [(0, -0.02, -0.01), (0, -0.035, -0.06), (0, -0.045, -0.11)], [0.018, 0.019, 0.017], 12)
+    boru('Tetik', [(0, 0.0, -0.012), (0, 0.012, -0.045), (0, 0.004, -0.07)], 0.007, 8)
+    boru('Hortum', [(0, -0.045, -0.115), (0, -0.06, -0.16), (0, -0.1, -0.2)], 0.011, 10)
+
+def sebil():
+    # meyve suyu sebili: ahşap ayak, cam hazne (alt kısmı portakal suyu dolu, yüzeyde dilimler), turuncu kapak ve topuz
+    kutu('Ayak', (0.3, 0.26, 0.06), (0, 0, 0.03), 0.25, 2)
+    torna('Meyve', [(0, 0.062), (0.12, 0.062), (0.13, 0.1), (0.13, 0.3)], 32, False)
+    torna('Cam', [(0.13, 0.3), (0.13, 0.42), (0.112, 0.458), (0.1, 0.462)], 32, False)
+    torna('Yuzey', [(0, 0.29), (0.1295, 0.29)], 32, False)
+    for i in range(3):
+        a = i * 2.2; o = torna('Dilim', [(0, 0), (0.03, 0), (0.032, 0.006), (0, 0.007)], 16); donustur(o, (math.cos(a) * 0.06, math.sin(a) * 0.06, 0.288))
+    torna('Kapak', [(0, 0.455), (0.104, 0.455), (0.106, 0.47), (0.095, 0.49), (0, 0.495)], 32)
+    torna('Topuz', [(0, 0.49), (0.012, 0.49), (0.016, 0.505), (0.01, 0.515), (0, 0.516)], 16)
+    birlestir('Dilim')
+
+def sebil_musluk():
+    # sebil musluğu (orijin haznenin önü): gri gövde -Y, aşağı ağız, kırmızı basmalı mandal
+    boru('Govde', [(0, 0.03, 0), (0, -0.035, 0)], 0.018, 14)
+    o = torna('Agiz', [(0, 0), (0.011, 0), (0.012, -0.02), (0.008, -0.03), (0, -0.03)], 14); donustur(o, (0, -0.03, -0.01))
+    kutu('Mandal', (0.03, 0.016, 0.055), (0, -0.026, 0.04), 0.6, 3)
+
+def mama_paketi():
+    # kedi maması torbası 16 x 8 x 20 cm: dolgun torba, kıvrık ağız, krem kapama şeridi; iki yüzde kedi yüzü, balık ve mama taneleri
+    kutu('Govde', (0.16, 0.08, 0.19), (0, 0, 0.095), 0.55, 3)
+    kutu('Agiz', (0.155, 0.04, 0.035), (0, 0, 0.205), 0.4, 2)
+    kutu('Serit', (0.162, 0.034, 0.022), (0, 0, 0.222), 0.4, 2)
+    for yon in (0, 180):
+        def d(o): return donustur(o, (0, 0, 0), (0, 0, yon))
+        d(kutu('Zemin', (0.124, 0.004, 0.1), (0, -0.0405, 0.125), 0.3, 1))
+        d(elips('Kafa', 0.03, (0, -0.0425, 0.12), (1.15, 0.12, 0.92), 8, 18, 1))
+        for sx in (-1, 1):
+            d(donustur(kalip('Kulak', [(sx * 0.014, 0.135), (sx * 0.034, 0.135), (sx * 0.03, 0.158)], 0.0415, 0.0445, 0), (0, 0, 0), (90, 0, 0)))
+            d(elips('Goz', 0.0045, (sx * 0.013, -0.0455, 0.124), (1, 0.4, 1.2), 6, 10, 0))
+            for dz, a in ((0.114, 8), (0.108, -8)): d(boru('Biyik', [(sx * 0.024, -0.045, dz), (sx * 0.05, -0.045, dz + math.sin(math.radians(a)) * 0.026)], 0.0011, 4))
+        d(elips('Burun', 0.0035, (0, -0.046, 0.113), (1.3, 0.4, 1), 6, 10, 0))
+        balik = [(-0.012 + 0.022 * math.cos(math.radians(a)), 0.05 + 0.01 * math.sin(math.radians(a))) for a in range(-150, 151, 25)] + [(-0.045, 0.062), (-0.045, 0.038)]
+        o = kalip('Balik', balik, 0.0405, 0.0425, 1); donustur(o, (0, 0, 0), (90, 0, 0)); d(o)
+        for t in range(4): d(elips('Tane', 0.0055, (0.042 - (t % 2) * 0.012, -0.042, 0.035 + (t // 2) * 0.011), (1.2, 0.5, 0.9), 6, 8, 0))
+    for ad in ('Zemin', 'Kafa', 'Kulak', 'Goz', 'Biyik', 'Burun', 'Balik', 'Tane'): birlestir(ad)
+
+def gece_lambasi():
+    # prize takılan bulut gece lambası: beyaz plaka, kabarık bulut, uyuyan kapalı gözler, pembe yanaklar
+    kutu('Plaka', (0.082, 0.014, 0.082), (0, 0, 0), 0.4, 2)
+    for x, z, r in ((-0.024, -0.008, 0.026), (0.004, 0.01, 0.032), (0.034, -0.008, 0.024), (0.006, -0.018, 0.024)):
+        elips('Bulut', r, (x, -0.022, z), (1, 0.7, 1), 10, 20, 1)
+    for x in (-0.012, 0.02):
+        boru('Goz', [(x - 0.006, -0.045, 0.0), (x, -0.0465, -0.004), (x + 0.006, -0.045, 0.0)], 0.0013, 5)
+        elips('Yanak', 0.004, (x + (-0.006 if x < 0 else 0.006), -0.044, -0.009), (1.3, 0.4, 0.9), 6, 10, 0)
+    for ad in ('Bulut', 'Goz', 'Yanak'): birlestir(ad)
+
+def kurabiye_kutusu():
+    # yuvarlak teneke kurabiye kutusu (çap 20 cm): mavi gövde, altın şerit, kabartmalı kapak, kapakta kurabiye resimleri ve damla çikolatalar
+    torna('Govde', [(0, 0), (0.096, 0), (0.1, 0.004), (0.1, 0.088), (0, 0.088)], 40)
+    torna('Serit', [(0.1015, 0.062), (0.1015, 0.078)], 40, False)
+    torna('Kapak', [(0, 0.085), (0.104, 0.085), (0.106, 0.09), (0.106, 0.108), (0.1, 0.114), (0.06, 0.116), (0, 0.117)], 40)
+    for x, y in ((-0.045, -0.03), (0.04, -0.04), (0.0, 0.045)):
+        o = torna('Resim', [(0, 0), (0.024, 0), (0.026, 0.003), (0.022, 0.006), (0, 0.006)], 18); donustur(o, (x, y, 0.114))
+        for k in range(4): elips('Cikolata', 0.0035, (x + math.cos(k * 1.8) * 0.012, y + math.sin(k * 1.8) * 0.012, 0.1205), (1, 1, 0.6), 6, 8, 0)
+    for ad in ('Resim', 'Cikolata'): birlestir(ad)
+
+def pencere_kolu():
+    # pencere kolu: yuvarlak köşeli taban, öne çıkıp aşağı inen kol, pirinç kilit göbeği ve anahtar yarığı
+    kutu('Taban', (0.05, 0.02, 0.1), (0, 0, 0), 0.6, 3)
+    boru('Kol', [(0, -0.008, 0.0), (0, -0.026, 0.0), (0, -0.032, -0.03), (0, -0.032, -0.11)], [0.012, 0.012, 0.011, 0.01], 12)
+    o = torna('KilitGobek', [(0, 0), (0.013, 0), (0.013, 0.008), (0.011, 0.011), (0, 0.011)], 18); _one(o, -0.009); donustur(o, (0, 0, 0.03))
+    kutu('KilitDelik', (0.0035, 0.003, 0.012), (0, -0.0205, 0.03), 0.3, 1)
+
+def duvar_saati():
+    # yuvarlak ahşap duvar saati (çap 31 cm): kalın çerçeve, krem kadran, saat çizgileri, 9'da sarı hilal, merkez göbek
+    o = torna('Kasa', [(0, 0), (0.15, 0), (0.155, 0.01), (0.155, 0.05), (0.148, 0.058), (0.132, 0.058), (0.128, 0.052), (0, 0.052)], 48); _one(o, 0.025)
+    o = torna('Kadran', [(0, 0.052), (0.1285, 0.052), (0.1285, 0.055), (0, 0.055)], 48, False); _one(o, 0.025)
+    for h in range(1, 13):
+        a = h * 30
+        if h == 9:
+            o = kalip('Ay9', _hilal(0.013, 0.010, 0.005), -0.002, 0.002, 1); donustur(o, (-0.1, -0.032, 0), (90, 0, 0)); continue
+        o = kutu('Cizgi', (0.008, 0.004, 0.024 if h % 3 == 0 else 0.013), (0, 0, 0), 0.3, 1)
+        donustur(o, (math.sin(math.radians(a)) * 0.1, -0.032, math.cos(math.radians(a)) * 0.1), (0, a, 0))
+    elips('Gobek', 0.011, (0, -0.048, 0), (1, 0.6, 1), 8, 14, 0)
+    birlestir('Cizgi')
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
@@ -914,6 +1126,10 @@ if __name__ == '__main__':
                   ('ArabaGovde', araba_govde), ('ArabaTeker', araba_teker), ('KurmaAnahtari', kurma_anahtari), ('KupSusu', kup_susu), ('KoliBandi', koli_bandi),
                   ('SihirSapkasi', sihir_sapkasi), ('Vazo', vazo), ('CayTepsisi', cay_tepsisi), ('Cizme', cizme), ('ResimDefteri', resim_defteri), ('ElCantasi', el_cantasi),
                   ('KucukTop', kucuk_top), ('Yumak', yumak), ('Ucurtma', ucurtma), ('SandikGovde', sandik_govde), ('SandikKapak', sandik_kapak),
-                  ('MuzikKutusuGovde', muzik_govde), ('MuzikKutusuKapak', muzik_kapak), ('MuzikAy', muzik_ay), ('MuzikKol', muzik_kol)):
+                  ('MuzikKutusuGovde', muzik_govde), ('MuzikKutusuKapak', muzik_kapak), ('MuzikAy', muzik_ay), ('MuzikKol', muzik_kol),
+                  ('VanaGovde', vana_govde), ('AnaVanaGovde', ana_vana_govde), ('VanaKol', vana_kol), ('KlozetVanasi', klozet_vanasi), ('DugmeKapagi', dugme_kapagi),
+                  ('KapiKilidi', kapi_kilidi), ('KilitDil', kilit_dil), ('AnahtarAskisi', anahtar_askisi), ('BalikYemi', balik_yemi), ('BuyukSaksi', buyuk_saksi),
+                  ('YemlikTepsi', yemlik_tepsi), ('HortumMakara', hortum_makara), ('HortumTabanca', hortum_tabanca), ('Sebil', sebil), ('SebilMusluk', sebil_musluk),
+                  ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)

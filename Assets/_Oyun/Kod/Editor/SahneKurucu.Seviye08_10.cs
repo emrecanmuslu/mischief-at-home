@@ -143,10 +143,8 @@ namespace Yaramaz.Editor
         static void Sv8BalikYemiKur()
         {
             var k = new GameObject("Sv8BalikYemi").transform;
-            Kutu(k, "Kutu", new Vector3(0.09f, 0.12f, 0.09f), 0.45f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.72f, 0.28f), new Vector3(0, 0.06f, 0), true);
-            Kutu(k, "Etiket", new Vector3(0.093f, 0.055f, 0.093f), 0.45f, Kutu3B.Malzeme.Plastik, Sv8Mavi, new Vector3(0, 0.06f, 0));
-            Kutu(k, "EtiketBalik", new Vector3(0.04f, 0.022f, 0.004f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.55f, 0.18f), new Vector3(0, 0.06f, -0.047f));
-            Kutu(k, "Kapak", new Vector3(0.096f, 0.022f, 0.096f), 0.45f, Kutu3B.Malzeme.Plastik, Sv8Kirmizi, new Vector3(0, 0.129f, 0), true);
+            ModelEkle(k, "BalikYemi", Vector3.zero, 0f, 1f, MP("Kutu", new Color(0.95f, 0.72f, 0.28f)), MP("Etiket", Sv8Mavi), MP("Balik", new Color(0.98f, 0.55f, 0.18f)), MD("Goz", Sv8Koyu),
+                MP("Kapak", Sv8Kirmizi), MD("Delik", Sv8Koyu)); // Blender modeli (2026-12-15)
             KucukEsya(k, "yem", new Vector3(0, 0.07f, 0), new Vector3(0.096f, 0.14f, 0.096f), 0.11f, 0.12f, FizikMalzemesi("Plastik", 0.35f, 0.5f), Sv8YemRengi);
             Buyut(k, 1.3f, 0.16f);
             Kaydet(k, "Esya/Sv8BalikYemi");
@@ -160,7 +158,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sv8Yemlik").transform;
             Color beyaz = new(0.95f, 0.94f, 0.90f);
-            Kutu(k, "Tepsi", new Vector3(0.5f, 0.045f, 0.11f), 0.2f, Kutu3B.Malzeme.Plastik, beyaz, new Vector3(0, 0.0225f, 0), true);
+            ModelEkle(k, "YemlikTepsi", Vector3.zero, 0f, 1f, MP("Tepsi", beyaz), MP("Ara", beyaz * 0.92f), MD("Nokta", Sv8Kirmizi)); // Blender modeli (2026-12-15)
             var bolmeler = new (string kimlik, Color renk, bool acik)[]
             {
                 ("bolmeMavi", Sv8Mavi, false), ("bolmeKirmizi", Sv8Kirmizi, true), ("bolmeMor", Sv8Mor, false), ("bolmeYesil", Sv8Yesil, false), ("bolmeSari", Sv8Sari, true),
@@ -218,19 +216,10 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sv8Saksi").transform;
             Color saksi = new(0.78f, 0.45f, 0.32f), toprak = new(0.36f, 0.25f, 0.17f);
-            Kutu(k, "Saksi", new Vector3(0.42f, 0.38f, 0.42f), 0.3f, Kutu3B.Malzeme.Duz, saksi, new Vector3(0, 0.19f, 0), true);
-            Kutu(k, "SaksiAgiz", new Vector3(0.46f, 0.06f, 0.46f), 0.4f, Kutu3B.Malzeme.Duz, saksi * 1.05f, new Vector3(0, 0.38f, 0), true);
-            Kutu(k, "Toprak", new Vector3(0.38f, 0.03f, 0.38f), 0.3f, Kutu3B.Malzeme.Duz, toprak, new Vector3(0, 0.4f, 0));
-            Kutu(k, "Govde", new Vector3(0.05f, 0.55f, 0.05f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.45f, 0.32f, 0.20f), new Vector3(0, 0.67f, 0), true);
-            for (int i = 0; i < 7; i++)
-            {
-                float a = i * 51f + 10f, h = 0.72f + (i % 3) * 0.13f;
-                var yon = Quaternion.Euler(0, a, 0) * Vector3.right;
-                var y = Kutu(k, "Yaprak" + i, new Vector3(0.3f, 0.035f, 0.14f), 0.5f, Kutu3B.Malzeme.Duz,
-                    Color.Lerp(new Color(0.30f, 0.55f, 0.28f), new Color(0.45f, 0.66f, 0.34f), (i % 3) / 2f), yon * 0.16f + Vector3.up * h, true).transform;
-                y.localEulerAngles = new Vector3(0, a, -15f - (i % 2) * 10f);
-            }
-            Carpisma(k, "Yaprak", "Govde", "Toprak");
+            // Blender modeli (esya_modelle.py: BuyukSaksi): kalın ağızlı toprak saksı, toprak ve çakıllar, kauçuk ağacı (2026-12-15)
+            ModelEkle(k, "BuyukSaksi", Vector3.zero, 0f, 1f, MD("Saksi", saksi), MD("Toprak", toprak), MD("Tas", new Color(0.60f, 0.58f, 0.55f)), MD("Govde", new Color(0.45f, 0.32f, 0.20f)),
+                MD("YaprakA", new Color(0.30f, 0.55f, 0.28f)), MD("YaprakB", new Color(0.42f, 0.64f, 0.33f)), MD("Sap", new Color(0.35f, 0.55f, 0.28f)));
+            KutuCarpisma(k, "CSaksi", new Vector3(0, 0.205f, 0), new Vector3(0.44f, 0.41f, 0.44f));
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "saksi";
             Kaydet(k, "Mobilya/Sv8Saksi");
         }
@@ -241,11 +230,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sv8KurabiyeKutusu").transform;
             Color teneke = new(0.30f, 0.46f, 0.66f), altin = new(0.90f, 0.74f, 0.38f), kurabiye = new(0.85f, 0.64f, 0.40f);
-            Kutu(k, "Govde", new Vector3(0.2f, 0.09f, 0.2f), 0.45f, Kutu3B.Malzeme.Plastik, teneke, new Vector3(0, 0.045f, 0), true);
-            Kutu(k, "Serit", new Vector3(0.204f, 0.015f, 0.204f), 0.45f, Kutu3B.Malzeme.Plastik, altin, new Vector3(0, 0.07f, 0));
-            Kutu(k, "Kapak", new Vector3(0.21f, 0.03f, 0.21f), 0.45f, Kutu3B.Malzeme.Plastik, teneke * 0.92f, new Vector3(0, 0.1f, 0), true);
-            foreach (var (x, z) in new[] { (-0.045f, -0.03f), (0.04f, -0.04f), (0f, 0.045f) })
-                Kutu(k, "Resim", new Vector3(0.05f, 0.008f, 0.05f), 0.5f, Kutu3B.Malzeme.Duz, kurabiye, new Vector3(x, 0.118f, z));
+            // Blender modeli (esya_modelle.py: KurabiyeKutusu): yuvarlak teneke kutu, altın şerit, kabartmalı kapak, kapakta kurabiyeler (2026-12-15)
+            ModelEkle(k, "KurabiyeKutusu", Vector3.zero, 0f, 1f, MP("Govde", teneke), MP("Serit", altin), MP("Kapak", teneke * 0.92f), MD("Resim", kurabiye), MD("Cikolata", new Color(0.35f, 0.22f, 0.15f)));
             KucukEsya(k, "kurabiye", new Vector3(0, 0.058f, 0), new Vector3(0.21f, 0.116f, 0.21f), 0.16f, 0.35f, FizikMalzemesi("Metal", 0.2f, 0.5f), kurabiye);
             Kaydet(k, "Esya/Sv8KurabiyeKutusu");
         }
@@ -255,13 +241,8 @@ namespace Yaramaz.Editor
         static void Sv8GeceLambasiKur()
         {
             var k = new GameObject("Sv8GeceLambasi").transform;
-            Kutu(k, "Plaka", new Vector3(0.082f, 0.082f, 0.014f), 0.3f, Kutu3B.Malzeme.Plastik, PrizBeyaz, Vector3.zero);
-            Color isik = new(1f, 0.90f, 0.60f);
-            Kutu(k, "Bulut1", new Vector3(0.075f, 0.055f, 0.035f), 0.5f, Kutu3B.Malzeme.Plastik, isik, new Vector3(-0.022f, -0.008f, -0.026f));
-            Kutu(k, "Bulut2", new Vector3(0.065f, 0.065f, 0.035f), 0.5f, Kutu3B.Malzeme.Plastik, isik, new Vector3(0.018f, 0.008f, -0.026f));
-            Kutu(k, "Bulut3", new Vector3(0.05f, 0.045f, 0.035f), 0.5f, Kutu3B.Malzeme.Plastik, isik, new Vector3(0.045f, -0.012f, -0.026f));
-            foreach (float x in new[] { -0.012f, 0.02f })
-                Kutu(k, "Goz", new Vector3(0.008f, 0.004f, 0.004f), 0.5f, Kutu3B.Malzeme.Duz, Sv8Koyu, new Vector3(x, 0f, -0.045f));
+            // Blender modeli (esya_modelle.py: GeceLambasi): prize takılı plaka, kabarık bulut, uyuyan gözler, pembe yanaklar (2026-12-15)
+            ModelEkle(k, "GeceLambasi", Vector3.zero, 0f, 1f, MP("Plaka", PrizBeyaz), MP("Bulut", new Color(1f, 0.90f, 0.60f)), MD("Goz", Sv8Koyu), MD("Yanak", new Color(0.95f, 0.60f, 0.60f)));
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "geceLambasi";
             Kaydet(k, "Esya/Sv8GeceLambasi");
         }
@@ -293,22 +274,14 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sv8DuvarSaati").transform;
             Color ahsap = new(0.70f, 0.46f, 0.28f);
-            Kutu(k, "Kasa", new Vector3(0.3f, 0.3f, 0.05f), 0.5f, Kutu3B.Malzeme.Duz, ahsap, Vector3.zero);
-            Kutu(k, "Kadran", new Vector3(0.26f, 0.26f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8Krem, new Vector3(0, 0, -0.026f));
-            for (int h = 1; h <= 12; h++)
-            {
-                var p = Quaternion.Euler(0, 0, -h * 30f) * Vector3.up * 0.1f + new Vector3(0, 0, -0.032f);
-                if (h == 9) { Kutu(k, "Ay9", new Vector3(0.026f, 0.026f, 0.005f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8Sari, p); continue; }
-                var t = Kutu(k, "Cizgi" + h, new Vector3(0.008f, h % 3 == 0 ? 0.024f : 0.013f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, Sv8Koyu, p).transform;
-                t.localEulerAngles = new Vector3(0, 0, -h * 30f);
-            }
+            // Blender modeli (esya_modelle.py: DuvarSaati): yuvarlak ahşap çerçeve, krem kadran, saat çizgileri, 9'da sarı hilal, göbek (2026-12-15)
+            ModelEkle(k, "DuvarSaati", Vector3.zero, 0f, 1f, MD("Kasa", ahsap), MP("Kadran", Sv8Krem), MP("Ay9", Sv8Sari), MD("Cizgi", Sv8Koyu), MP("Gobek", Sv8Koyu));
             var akrep = Bos("Akrep", k, new Vector3(0, 0, -0.036f), 0);
             Kutu(akrep, "AkrepKol", new Vector3(0.014f, 0.07f, 0.004f), 0.4f, Kutu3B.Malzeme.Plastik, Sv8Koyu, new Vector3(0, 0.03f, 0));
             var yelkovan = Bos("Yelkovan", k, new Vector3(0, 0, -0.04f), 0);
             Kutu(yelkovan, "YelkovanKol", new Vector3(0.009f, 0.1f, 0.004f), 0.4f, Kutu3B.Malzeme.Plastik, Sv8Koyu, new Vector3(0, 0.045f, 0));
             var saniye = Bos("Saniye", k, new Vector3(0, 0, -0.044f), 0);
             Kutu(saniye, "SaniyeKol", new Vector3(0.004f, 0.105f, 0.003f), 0.3f, Kutu3B.Malzeme.Plastik, Sv8Kirmizi, new Vector3(0, 0.04f, 0));
-            Kutu(k, "Gobek", new Vector3(0.022f, 0.022f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, Sv8Koyu, new Vector3(0, 0, -0.048f));
             // saatin altında açık pil kutusu (kapağı sarkık): pil buraya
             Kutu(k, "PilKutusu", new Vector3(0.09f, 0.035f, 0.03f), 0.3f, Kutu3B.Malzeme.Plastik, Sv8Koyu * 1.4f, new Vector3(0, -0.172f, -0.005f));
             Kutu(k, "PilKapagi", new Vector3(0.09f, 0.03f, 0.004f), 0.3f, Kutu3B.Malzeme.Plastik, Sv8Koyu * 1.4f, new Vector3(0, -0.2f, -0.03f)).transform.localEulerAngles = new Vector3(-60f, 0, 0);
@@ -357,10 +330,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sv8PencereKolu").transform;
             Color beyaz = new(0.96f, 0.95f, 0.92f);
-            Kutu(k, "Taban", new Vector3(0.05f, 0.1f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, beyaz, Vector3.zero);
-            Kutu(k, "Kol", new Vector3(0.025f, 0.13f, 0.025f), 0.45f, Kutu3B.Malzeme.Plastik, beyaz, new Vector3(0, -0.05f, -0.025f));
-            Kutu(k, "KilitGobek", new Vector3(0.026f, 0.026f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0.03f, -0.014f));
-            Kutu(k, "KilitDelik", new Vector3(0.004f, 0.012f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, Sv8Koyu, new Vector3(0, 0.03f, -0.02f));
+            ModelEkle(k, "PencereKolu", Vector3.zero, 0f, 1f, MP("Taban", beyaz), MP("Kol", beyaz), MP("KilitGobek", Pirinc), MD("KilitDelik", Sv8Koyu)); // Blender modeli (2026-12-15)
             var y = Ekle<Yuva>(k, "AnahtarDeligi", new Vector3(0, 0.03f, -0.025f));
             y.kimlik = "pencereKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             y.isaret = Sv8Halka(y.transform, new Vector3(0, 0, -0.01f), 0.3f);

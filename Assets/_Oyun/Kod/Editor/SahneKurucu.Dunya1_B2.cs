@@ -230,28 +230,26 @@ namespace Yaramaz.Editor
             if (!ana)
             {
                 Color kol = new(0.36f, 0.48f, 0.62f), hortum = new(0.70f, 0.71f, 0.72f);
-                Kutu(k, "Flans", new Vector3(0.055f, 0.055f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, 0, -0.005f));
-                Kutu(k, "Govde", new Vector3(0.032f, 0.032f, 0.05f), 0.4f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, 0, -0.03f), true);
-                Kutu(k, "Somun", new Vector3(0.022f, 0.022f, 0.022f), 0.3f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(-0.024f, 0, -0.035f));
-                Kutu(k, "Hortum", new Vector3(0.16f, 0.013f, 0.013f), 0.5f, Kutu3B.Malzeme.Duz, hortum, new Vector3(-0.11f, 0, -0.035f));
+                // Blender modeli (esya_modelle.py: KlozetVanasi + VanaKol): krom flanş, gövde, somun, örgülü hortum (2026-12-15)
+                ModelEkle(k, "KlozetVanasi", Vector3.zero, 0f, 1f, MP("Flans", BnyMetal), MP("Govde", BnyMetal), MP("Somun", BnyMetal), MD("Hortum", hortum), MD("Orgu", hortum * 0.88f));
                 acik = Bos("Acik", k, Vector3.zero, k.gameObject.layer);
-                Kutu(acik, "Kol", new Vector3(0.02f, 0.07f, 0.018f), 0.45f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0, 0.025f, -0.062f));
+                ModelEkle(acik, "VanaKol", new Vector3(0, 0, -0.055f), 0f, 0.6f, MP("Gobek", kol), MP("Kol", kol));
                 kapali = Bos("Kapali", k, Vector3.zero, k.gameObject.layer);
-                Kutu(kapali, "Kol", new Vector3(0.07f, 0.02f, 0.018f), 0.45f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0.025f, 0, -0.062f));
+                var kd = Bos("KolYatay", kapali, new Vector3(0, 0, -0.055f), k.gameObject.layer); kd.localEulerAngles = new Vector3(0, 0, -90f);
+                ModelEkle(kd, "VanaKol", Vector3.zero, 0f, 0.6f, MP("Gobek", kol), MP("Kol", kol));
                 col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(-0.03f, 0.01f, -0.04f); col.size = new Vector3(0.2f, 0.12f, 0.09f);
                 k.localScale = Vector3.one * 1.3f; // telefonda dokunulur boy
             }
             else
             {
                 Color kol = new(0.72f, 0.24f, 0.20f), etiket = new(0.90f, 0.85f, 0.72f);
-                Kutu(k, "Boru", new Vector3(0.028f, 0.6f, 0.028f), 0.4f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0, -0.022f));
-                foreach (float y in new[] { -0.2f, 0.2f })
-                    Kutu(k, "Kelepce", new Vector3(0.05f, 0.015f, 0.04f), 0.3f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, y, -0.017f));
-                Kutu(k, "Govde", new Vector3(0.06f, 0.07f, 0.06f), 0.3f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0, -0.04f), true);
+                // Blender modeli (esya_modelle.py: AnaVanaGovde + VanaKol): pirinç boru, iki kelepçe, vana gövdesi, somunlar (2026-12-15)
+                ModelEkle(k, "AnaVanaGovde", Vector3.zero, 0f, 1f, MP("Boru", Pirinc), MP("Kelepce", BnyMetal), MP("Govde", Pirinc), MP("Somun", Pirinc), MP("Mil", BnyMetal));
                 acik = Bos("Acik", k, Vector3.zero, k.gameObject.layer);
-                Kutu(acik, "Kol", new Vector3(0.026f, 0.14f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0, 0.05f, -0.08f));
+                ModelEkle(acik, "VanaKol", new Vector3(0, 0, -0.08f), 0f, 1.2f, MP("Gobek", kol), MP("Kol", kol));
                 kapali = Bos("Kapali", k, Vector3.zero, k.gameObject.layer);
-                Kutu(kapali, "Kol", new Vector3(0.14f, 0.026f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, kol, new Vector3(0.06f, 0, -0.08f));
+                var kd = Bos("KolYatay", kapali, new Vector3(0, 0, -0.08f), k.gameObject.layer); kd.localEulerAngles = new Vector3(0, 0, -90f);
+                ModelEkle(kd, "VanaKol", Vector3.zero, 0f, 1.2f, MP("Gobek", kol), MP("Kol", kol));
                 Kutu(k, "Etiket", new Vector3(0.045f, 0.055f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, etiket, new Vector3(-0.045f, -0.055f, -0.045f)).transform.localEulerAngles = new Vector3(0, 0, 8f);
                 col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0.02f, 0.02f, -0.06f); col.size = new Vector3(0.2f, 0.22f, 0.1f);
             }

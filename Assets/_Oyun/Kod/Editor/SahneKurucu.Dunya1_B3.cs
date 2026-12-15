@@ -136,14 +136,12 @@ namespace Yaramaz.Editor
         static void B3KapiKilidiKur()
         {
             var k = new GameObject("B3_KapiKilidi").transform;
-            Kutu(k, "Govde", new Vector3(0.11f, 0.085f, 0.028f), 0.25f, KM.Plastik, B3Demir, new Vector3(0, 0, -0.004f), true);
-            Kutu(k, "Plaka", new Vector3(0.05f, 0.06f, 0.006f), 0.4f, KM.Plastik, Pirinc, new Vector3(0, 0, -0.021f));
-            Kutu(k, "Delik", new Vector3(0.008f, 0.022f, 0.004f), 0.4f, KM.Duz, B3Koyu, new Vector3(0, -0.004f, -0.025f));
-            Kutu(k, "Topuz", new Vector3(0.022f, 0.022f, 0.018f), 0.5f, KM.Plastik, Pirinc, new Vector3(-0.036f, 0.022f, -0.026f));
+            // Blender modeli (esya_modelle.py: KapiKilidi/KilitDil): demir kasa, vidalar, pirinç plaka ve anahtar deliği, topuz, karşılık (2026-12-15)
+            ModelEkle(k, "KapiKilidi", Vector3.zero, 0f, 1f, MP("Govde", B3Demir), MP("Vida", Pirinc), MP("Plaka", Pirinc), MD("Delik", B3Koyu), MP("Topuz", Pirinc), MP("Karsilik", B3Demir), MD("KarsilikDelik", B3Koyu));
             var dil = Bos("Dil", k, new Vector3(0.05f, -0.018f, -0.004f), 0);
-            Kutu(dil, "DilParca", new Vector3(0.04f, 0.016f, 0.016f), 0.3f, KM.Plastik, Pirinc * 0.9f, Vector3.zero);
-            Kutu(k, "Karsilik", new Vector3(0.035f, 0.07f, 0.03f), 0.25f, KM.Plastik, B3Demir, new Vector3(0.15f, 0, -0.004f), true);
-            Carpisma(k, "Plaka", "Delik", "Topuz", "DilParca");
+            ModelEkle(dil, "KilitDil", Vector3.zero, 0f, 1f, MP("Dil", Pirinc * 0.9f));
+            KutuCarpisma(k, "CGovde", new Vector3(0, 0, -0.004f), new Vector3(0.11f, 0.085f, 0.028f));
+            KutuCarpisma(k, "CKarsilik", new Vector3(0.15f, 0, -0.004f), new Vector3(0.035f, 0.07f, 0.03f));
             var y = Ekle<Yuva>(k, "AnahtarDeligi", new Vector3(0, 0, -0.03f));
             y.kimlik = "kapiKilidi"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             y.isaret = Sv8Halka(y.transform, new Vector3(0, 0, -0.01f), 0.3f);
@@ -158,25 +156,11 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B3_AnahtarAskisi").transform;
             Color tahta = new(0.66f, 0.47f, 0.30f);
-            Kutu(k, "Tahta", new Vector3(0.3f, 0.15f, 0.02f), 0.2f, KM.Duz, tahta, new Vector3(0, 0, -0.01f), true);
-            Kutu(k, "Alinlik", new Vector3(0.16f, 0.05f, 0.02f), 0.2f, KM.Duz, tahta, new Vector3(0, 0.095f, -0.01f), true);
-            foreach (int s in new[] { -1, 1 })
-                Kutu(k, "Cati", new Vector3(0.2f, 0.03f, 0.026f), 0.3f, KM.Duz, S04Koyu, new Vector3(s * 0.075f, 0.105f, -0.012f), true).transform.localEulerAngles = new Vector3(0, 0, -s * 28f);
-            Kutu(k, "Pencere", new Vector3(0.045f, 0.045f, 0.004f), 0.3f, KM.Duz, new Color(0.55f, 0.66f, 0.70f), new Vector3(0, 0.03f, -0.021f));
-            Kutu(k, "PencereKayit", new Vector3(0.005f, 0.045f, 0.005f), 0.3f, KM.Duz, S04Koyu, new Vector3(0, 0.03f, -0.023f));
-            foreach (float x in new[] { -0.1f, 0f, 0.1f })
-            {
-                Kutu(k, "Kanca", new Vector3(0.012f, 0.012f, 0.04f), 0.4f, KM.Plastik, Pirinc, new Vector3(x, -0.04f, -0.04f));
-                Kutu(k, "KancaUc", new Vector3(0.012f, 0.022f, 0.012f), 0.4f, KM.Plastik, Pirinc, new Vector3(x, -0.03f, -0.058f));
-            }
-            // süs anahtarlar (kanca -0,1: gümüş; +0,1: pirinç)
-            foreach (var (x, renk) in new[] { (-0.1f, new Color(0.74f, 0.74f, 0.72f)), (0.1f, Pirinc * 0.95f) })
-            {
-                Kutu(k, "AnahtarBas", new Vector3(0.03f, 0.03f, 0.006f), 0.5f, KM.Plastik, renk, new Vector3(x, -0.066f, -0.05f));
-                Kutu(k, "AnahtarSap", new Vector3(0.008f, 0.06f, 0.005f), 0.3f, KM.Plastik, renk, new Vector3(x, -0.11f, -0.05f));
-                Kutu(k, "AnahtarDis", new Vector3(0.012f, 0.01f, 0.005f), 0.3f, KM.Plastik, renk, new Vector3(x + 0.008f, -0.128f, -0.05f));
-            }
-            Carpisma(k, "Kanca", "Anahtar", "Pencere");
+            // Blender modeli (esya_modelle.py: AnahtarAskisi): ev biçimli pano, çatı, pencere, pirinç kancalar, asılı iki anahtar (2026-12-15)
+            ModelEkle(k, "AnahtarAskisi", Vector3.zero, 0f, 1f, MD("Tahta", tahta), MD("Cati", S04Koyu), MD("Pencere", new Color(0.55f, 0.66f, 0.70f)), MD("Kayit", S04Koyu), MP("Kanca", Pirinc),
+                MP("Anahtar1", new Color(0.74f, 0.74f, 0.72f)), MP("Anahtar2", Pirinc * 0.95f));
+            KutuCarpisma(k, "CTahta", new Vector3(0, 0.01f, -0.01f), new Vector3(0.3f, 0.17f, 0.02f));
+            KutuCarpisma(k, "CCati", new Vector3(0, 0.1f, -0.012f), new Vector3(0.33f, 0.06f, 0.026f));
             var y = Ekle<Yuva>(k, "BosKanca", new Vector3(0, -0.12f, -0.035f));
             y.transform.localRotation = Quaternion.LookRotation(Vector3.down, Vector3.back); // anahtarın +z'si (dişler) aşağı, düz yüzü odaya
             y.kimlik = "anahtarAskisi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "anahtar" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
