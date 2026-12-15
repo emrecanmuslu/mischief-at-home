@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 
 namespace Yaramaz.Editor
@@ -206,9 +206,7 @@ namespace Yaramaz.Editor
         static void PilKur()
         {
             var k = new GameObject("Pil").transform;
-            Kutu(k, "Govde", new Vector3(0.022f, 0.022f, 0.06f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.50f, 0.20f), new Vector3(0, 0.011f, 0.005f), false);
-            Kutu(k, "Alt", new Vector3(0.0225f, 0.0225f, 0.018f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.15f, 0.14f, 0.14f), new Vector3(0, 0.011f, -0.032f), false);
-            Kutu(k, "Uc", new Vector3(0.008f, 0.008f, 0.006f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.78f, 0.78f, 0.80f), new Vector3(0, 0.011f, 0.038f), false);
+            ModelEkle(k, "Pil", Vector3.zero, 180f, 1.15f, MP("Govde", new Color(0.85f, 0.50f, 0.20f)), MP("Alt", new Color(0.15f, 0.14f, 0.14f)), MP("Uc", new Color(0.78f, 0.78f, 0.80f)));
             KucukEsya(k, "pil", new Vector3(0, 0.011f, 0), new Vector3(0.022f, 0.022f, 0.08f), 0.08f, 0.04f, FizikMalzemesi("Plastik", 0.35f, 0.5f), new Color(0.85f, 0.50f, 0.20f));
             Buyut(k, 1.4f, 0.05f);
             Kaydet(k, "Esya/Pil");

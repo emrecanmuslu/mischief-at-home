@@ -270,11 +270,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("MtfUnPaketi").transform;
             Color kagit = new(0.96f, 0.93f, 0.84f), etiket = new(0.42f, 0.60f, 0.78f), bugday = new(0.92f, 0.74f, 0.32f);
-            Kutu(k, "Govde", new Vector3(0.2f, 0.27f, 0.11f), 0.12f, Kutu3B.Malzeme.Duz, kagit, new Vector3(0, 0.135f, 0), true);
-            Kutu(k, "Kivrim", new Vector3(0.2f, 0.035f, 0.05f), 0.3f, Kutu3B.Malzeme.Duz, kagit * 0.95f, new Vector3(0, 0.285f, 0), true);
-            Kutu(k, "Etiket", new Vector3(0.204f, 0.1f, 0.114f), 0.1f, Kutu3B.Malzeme.Duz, etiket, new Vector3(0, 0.13f, 0), false);
-            for (int i = 0; i < 3; i++)
-                Kutu(k, "Basak" + i, new Vector3(0.014f, 0.05f, 0.006f), 0.4f, Kutu3B.Malzeme.Duz, bugday, new Vector3(-0.025f + i * 0.025f, 0.13f, -0.059f), false).transform.localEulerAngles = new Vector3(0, 0, (i - 1) * -18f);
+            ModelEkle(k, "UnPaketi", Vector3.zero, 0f, 1f, MD("Govde", kagit), MD("Kivrim", kagit * 0.97f), MD("Katlama", kagit * 0.92f), MD("Etiket", etiket), MD("Basak", bugday));
             var s = KucukEsya(k, "un", new Vector3(0, 0.15f, 0), new Vector3(0.2f, 0.3f, 0.11f), 0.2f, 1.0f, FizikMalzemesi("MtfKagit", 0.05f, 0.8f), MtfUnRengi);
             s.kirilgan = true; s.kaldirma = 0.06f;
             Kaydet(k, "Esya/MtfUnPaketi");
@@ -431,11 +427,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("MtfTencere").transform;
             Color emaye = new(0.34f, 0.52f, 0.66f);
-            Kutu(k, "Govde", new Vector3(0.24f, 0.13f, 0.24f), 0.2f, Kutu3B.Malzeme.Plastik, emaye, new Vector3(0, 0.065f, 0), true);
-            Kutu(k, "Kapak", new Vector3(0.235f, 0.02f, 0.235f), 0.4f, Kutu3B.Malzeme.Plastik, emaye * 1.08f, new Vector3(0, 0.14f, 0), true);
-            Kutu(k, "Topuz", new Vector3(0.04f, 0.03f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.2f, 0.2f, 0.22f), new Vector3(0, 0.165f, 0), false);
-            foreach (float x in new[] { -0.145f, 0.145f })
-                Kutu(k, "Kulp", new Vector3(0.05f, 0.02f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.2f, 0.2f, 0.22f), new Vector3(x, 0.11f, 0), false);
+            var siyah = new Color(0.2f, 0.2f, 0.22f);
+            ModelEkle(k, "Tencere", Vector3.zero, 0f, 1f, MP("Govde", emaye), MP("Kapak", emaye * 1.08f), MP("Topuz", siyah), MP("Kulp", siyah));
             KucukEsya(k, "tencere", new Vector3(0, 0.085f, 0), new Vector3(0.24f, 0.17f, 0.24f), 0.2f, 1.0f, FizikMalzemesi("Metal", 0.2f, 0.5f), emaye);
             Kaydet(k, "Esya/MtfTencere");
         }

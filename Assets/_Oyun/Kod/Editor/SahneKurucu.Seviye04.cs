@@ -374,15 +374,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Topuklu").transform;
             Color koyu = new(0.30f, 0.15f, 0.14f);
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = s * 0.045f;
-                Kutu(k, "TabanOn", new Vector3(0.068f, 0.012f, 0.1f), 0.4f, KM.Duz, koyu, new Vector3(x, 0.006f, -0.06f), true);
-                Kutu(k, "Burun", new Vector3(0.07f, 0.04f, 0.09f), 0.5f, KM.Plastik, S04Kirmizi, new Vector3(x, 0.028f, -0.07f), true);
-                Kutu(k, "Kemer", new Vector3(0.06f, 0.012f, 0.135f), 0.4f, KM.Duz, koyu, new Vector3(x, 0.0435f, 0.04f), true).transform.localEulerAngles = new Vector3(-27.7f, 0, 0);
-                Kutu(k, "Topuk", new Vector3(0.018f, 0.075f, 0.02f), 0.4f, KM.Plastik, koyu, new Vector3(x, 0.0375f, 0.1f), true);
-                Kutu(k, "Arka", new Vector3(0.066f, 0.03f, 0.03f), 0.45f, KM.Plastik, S04Kirmizi, new Vector3(x, 0.085f, 0.098f), true);
-            }
+            ModelEkle(k, "Topuklu", Vector3.zero, 0f, 1f, MD("Taban", koyu), MP("Burun", S04Kirmizi), MP("Topuk", koyu), MP("Arka", S04Kirmizi));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.05f, 0.01f); col.size = new Vector3(0.17f, 0.1f, 0.24f);
             col.sharedMaterial = FizikMalzemesi("Plastik", 0.35f, 0.5f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.05f, 0); tut.radius = 0.15f;
@@ -417,8 +409,7 @@ namespace Yaramaz.Editor
         static void S04TerlikKur()
         {
             var k = new GameObject("Terlik").transform;
-            Kutu(k, "Taban", new Vector3(0.1f, 0.025f, 0.27f), 0.4f, KM.Duz, new Color(0.80f, 0.74f, 0.62f), new Vector3(0, 0.0125f, 0), true);
-            Kutu(k, "Bant", new Vector3(0.108f, 0.04f, 0.09f), 0.45f, KM.Duz, new Color(0.42f, 0.55f, 0.66f), new Vector3(0, 0.035f, -0.06f), true);
+            ModelEkle(k, "Terlik", Vector3.zero, 0f, 1f, MD("Taban", new Color(0.80f, 0.74f, 0.62f)), MD("Ic", new Color(0.90f, 0.85f, 0.76f)), MD("Bant", new Color(0.42f, 0.55f, 0.66f)));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.025f, 0); col.size = new Vector3(0.1f, 0.05f, 0.27f);
             col.sharedMaterial = FizikMalzemesi("Kumas", 0.05f, 0.9f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.03f, 0); tut.radius = 0.15f;

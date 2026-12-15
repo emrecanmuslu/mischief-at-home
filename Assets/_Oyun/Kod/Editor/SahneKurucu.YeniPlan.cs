@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
 
@@ -175,19 +175,19 @@ namespace Yaramaz.Editor
         // ------------------------------------------------------------------ Seviye 10/26: saç kurutma, baloncuk halkası
         static void SacKurutmaKur()
         {
-            // duvara asılı (2026-12-15 telefon testi: küçüktü, gövde duvarın içindeydi, dokununca duvara dönüp kayboluyordu):
-            // yerel z=0 duvar yüzü, +z odaya bakar; gövde askının önünde, ağzı odaya dönük; 1,4 kat büyük
+            // taşınır saç kurutma (2026-12-15 telefon testi: duvardaki kutu modeli tanınmıyor, taşınamıyor, dokununca duvara dönüp
+            // kayboluyordu; havası köpük topçuğu gibiydi): gerçekçi model (Blender), sürüklenen eşya; tutulduğu sürece çalışır, ağzı
+            // taşındığı yöne döner, çizgi film rüzgârı + motor sesi (Ufleyici). Ağzı yerel +z; sapının ucuna oturur.
             var k = YpKok("YnSacKurutma");
-            Kutu(k, "Askı", new Vector3(0.1f, 0.12f, 0.03f), 0.3f, KM.Plastik, YpKrem, new Vector3(0, 0, 0.015f), true);
-            var don = Bos("Govde", k, new Vector3(0, 0, 0.12f), 0);
-            Kutu(don, "Govde", new Vector3(0.1f, 0.1f, 0.18f), 0.5f, KM.Plastik, new Color(0.86f, 0.42f, 0.55f), new Vector3(0, 0, 0.02f), true);
-            Kutu(don, "Agiz", new Vector3(0.07f, 0.07f, 0.08f), 0.4f, KM.Plastik, new Color(0.76f, 0.34f, 0.46f), new Vector3(0, 0, 0.14f));
-            Kutu(don, "Sap", new Vector3(0.05f, 0.14f, 0.05f), 0.5f, KM.Plastik, new Color(0.86f, 0.42f, 0.55f), new Vector3(0, -0.1f, -0.02f));
-            var uc = Bos("Uc", don, new Vector3(0, 0, 0.2f), 0);
-            B1Cubuk(k, "Kablo", new Vector3(0, -0.06f, 0), new Vector3(0.05f, -0.35f, 0.02f), 0.008f, YpKoyu);
-            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, -0.04f, 0.13f); c.size = new Vector3(0.24f, 0.32f, 0.26f);
-            var a = k.gameObject.AddComponent<AkisKonisi>(); a.kimlik = "sacKurutma"; a.suModu = false; a.uc = uc; a.donen = don; a.nisanY = 0.55f; a.menzil = 2.8f; a.enCokAci = 70f;
-            k.localScale = Vector3.one * 1.4f;
+            Color pembe = new(0.86f, 0.42f, 0.55f), koyu = new(0.27f, 0.25f, 0.28f);
+            ModelEkle(k, "SacKurutma", Vector3.zero, 180f, 1f, MP("Govde", pembe), MP("Sap", pembe), MP("SapTaban", pembe * 0.88f),
+                MP("Agiz", new Color(0.36f, 0.34f, 0.37f)), MP("Izgara", koyu), MP("IzgaraHalka", new Color(0.62f, 0.60f, 0.63f)),
+                MP("Dugme", new Color(0.96f, 0.95f, 0.92f)), MP("Dugme2", new Color(0.95f, 0.78f, 0.35f)), MP("Kablo", koyu));
+            var uc = Bos("Uc", k, new Vector3(0, 0.17f, 0.15f), 0);
+            var s = KucukEsya(k, "sacKurutma", new Vector3(0, 0.1f, 0.01f), new Vector3(0.1f, 0.2f, 0.27f), 0.15f, 0.5f, FizikMalzemesi("Plastik", 0.3f, 0.5f), pembe);
+            s.tutus = SurukleEsya.TutusTuru.TekEl;
+            var u = k.gameObject.AddComponent<Ufleyici>(); u.uc = uc; u.menzil = 2.2f;
+            Buyut(k, 1.25f, 0.5f);
             Kaydet(k, "Esya/YnSacKurutma");
         }
 
@@ -207,8 +207,11 @@ namespace Yaramaz.Editor
             Vector3[] bb = { new(0.12f, 0.53f, 0.03f), new(0.16f, 0.6f, -0.02f), new(-0.11f, 0.56f, 0.02f), new(0.06f, 0.64f, 0f) };
             float[] bo = { 0.05f, 0.032f, 0.036f, 0.024f };
             for (int i = 0; i < bb.Length; i++) Kutu(k, "Baloncuk", Vector3.one * bo[i], 0.5f, KM.Plastik, new Color(0.84f, 0.93f, 1f), bb[i]);
-            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.25f, 0); c.size = new Vector3(0.24f, 0.55f, 0.12f);
-            k.gameObject.AddComponent<Etkilesimli>().kimlik = "baloncukHalkasi";
+            // taşınır (2026-12-15 telefon testi: yerdeki oyuncak kıpırdamıyordu): sürüklenen eşya; çarpıştırıcı şişe, tutma küresi halkaya kadar;
+            // devrilmez (yalnız dikey eksende döner)
+            KucukEsya(k, "baloncukHalkasi", new Vector3(0, 0.09f, 0), new Vector3(0.105f, 0.18f, 0.105f), 0.16f, 0.3f, FizikMalzemesi("Plastik", 0.3f, 0.5f), YpTuruncu);
+            foreach (var sc in k.GetComponents<SphereCollider>()) if (sc.isTrigger) { sc.center = new Vector3(0, 0.26f, 0); sc.radius = 0.2f; }
+            k.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             var h = k.gameObject.AddComponent<AkisHedefi>(); h.su = false; h.hava = true; h.sure = 1.0f; h.yaricap = 0.4f; h.olayEsya = "baloncukHalkasi"; h.olayYer = "ufuruldu";
             k.gameObject.AddComponent<BaloncukBulutu>();
             Kaydet(k, "Esya/YnBaloncukHalkasi");

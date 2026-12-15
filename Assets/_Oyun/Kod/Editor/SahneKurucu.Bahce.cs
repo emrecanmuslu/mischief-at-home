@@ -336,11 +336,7 @@ namespace Yaramaz.Editor
             const Kutu3B.Malzeme P = Kutu3B.Malzeme.Plastik;
             // musluk: kök duvar yüzünde, önü -z. Mil (kare uç) kolun takıldığı yer; kol yok → açılamaz, dokununca takırdar
             var m = Bos("Musluk", oda, BhcMuslukYeri, 0);
-            Kutu(m, "Rozet", new Vector3(0.09f, 0.09f, 0.012f), 0.4f, P, BhcMetal, new Vector3(0, 0, -0.006f), false);
-            Kutu(m, "Boru", new Vector3(0.032f, 0.032f, 0.09f), 0.45f, P, BhcMetal, new Vector3(0, 0, -0.055f), true);
-            Kutu(m, "Govde", new Vector3(0.065f, 0.07f, 0.065f), 0.35f, P, BhcMetal, new Vector3(0, 0, -0.12f), true);
-            Kutu(m, "Agiz", new Vector3(0.03f, 0.09f, 0.03f), 0.45f, P, BhcMetal, new Vector3(0, -0.075f, -0.13f), true);
-            Kutu(m, "Mil", new Vector3(0.018f, 0.04f, 0.018f), 0.3f, P, BhcMetal * 0.8f, new Vector3(0, 0.055f, -0.12f), false);
+            ModelEkle(m, "Musluk", Vector3.zero, 0f, 1f, MP("Rozet", BhcMetal * 0.95f), MP("Boru", BhcMetal), MP("Govde", BhcMetal), MP("Agiz", BhcMetal), MP("Dis", BhcMetal * 0.85f), MP("Mil", BhcMetal * 0.8f));
             var mc = m.gameObject.AddComponent<BoxCollider>(); mc.center = new Vector3(0, 0.01f, -0.09f); mc.size = new Vector3(0.11f, 0.26f, 0.15f);
             // kolun yuvası milin üstünde; yuva aşağı bakar (kol takılınca sapı mile girer, kanadı yatay), kilit çeyrek tur döndürür
             var dy = Ekle<Yuva>(m, "KolYeri", new Vector3(0, 0.155f, -0.12f));
@@ -622,9 +618,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("BahceKurek").transform;
             Color sap = new(0.85f, 0.35f, 0.32f), agiz = new(0.38f, 0.60f, 0.85f);
-            Kutu(k, "Sap", new Vector3(0.025f, 0.025f, 0.22f), 0.5f, Kutu3B.Malzeme.Plastik, sap, new Vector3(0, 0.0125f, -0.06f), false);
-            Kutu(k, "Tutamak", new Vector3(0.07f, 0.025f, 0.025f), 0.5f, Kutu3B.Malzeme.Plastik, sap, new Vector3(0, 0.0125f, -0.17f), false);
-            Kutu(k, "Agiz", new Vector3(0.1f, 0.016f, 0.11f), 0.4f, Kutu3B.Malzeme.Plastik, agiz, new Vector3(0, 0.01f, 0.1f), false);
+            ModelEkle(k, "Kurek", new Vector3(0, 0, -0.01f), 0f, 1f, MP("Sap", sap), MP("Tutamak", sap), MP("Boyun", agiz), MP("Agiz", agiz));
             KucukEsya(k, "kurek", new Vector3(0, 0.013f, -0.03f), new Vector3(0.1f, 0.026f, 0.33f), 0.13f, 0.08f, FizikMalzemesi("Plastik", 0.35f, 0.5f), agiz);
             Kaydet(k, "Oyuncak/BahceKurek");
         }

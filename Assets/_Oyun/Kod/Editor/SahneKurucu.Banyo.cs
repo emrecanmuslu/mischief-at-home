@@ -286,11 +286,8 @@ namespace Yaramaz.Editor
         static void BnyKopukKur()
         {
             var k = new GameObject("TirasKopugu").transform;
-            Kutu(k, "Govde", new Vector3(0.066f, 0.16f, 0.066f), 0.5f, Kutu3B.Malzeme.Plastik, BnyKopukMavi, new Vector3(0, 0.08f, 0), true);
-            Kutu(k, "Etiket", new Vector3(0.069f, 0.045f, 0.069f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.96f, 0.95f, 0.91f), new Vector3(0, 0.085f, 0), false);
-            Kutu(k, "Omuz", new Vector3(0.05f, 0.03f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, 0.168f, 0), false);
-            Kutu(k, "Baslik", new Vector3(0.03f, 0.03f, 0.04f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.86f, 0.32f, 0.26f), new Vector3(0, 0.192f, -0.005f), false);
-            Kutu(k, "Kopuk", new Vector3(0.04f, 0.03f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(0, 0.205f, -0.024f), false);
+            ModelEkle(k, "TirasKopugu", Vector3.zero, 0f, 1f, MP("Govde", BnyKopukMavi), MD("Etiket", new Color(0.96f, 0.95f, 0.91f)), MP("Omuz", BnyMetal),
+                MP("Baslik", new Color(0.86f, 0.32f, 0.26f)), MP("Uc", new Color(0.86f, 0.32f, 0.26f) * 0.85f), MD("Kopuk", Color.white));
             var s = KucukEsya(k, "kopuk", new Vector3(0, 0.105f, 0), new Vector3(0.07f, 0.21f, 0.07f), 0.11f, 0.3f, FizikMalzemesi("Metal", 0.2f, 0.5f), new Color(0.97f, 0.97f, 0.95f));
             s.tutus = SurukleEsya.TutusTuru.TekEl; s.odaSiniri = BnySinir;
             k.gameObject.AddComponent<KopukPatlamasi>();
@@ -303,15 +300,13 @@ namespace Yaramaz.Editor
         static void BnySiseKur()
         {
             var k = new GameObject("BaloncukSisesi").transform;
-            Kutu(k, "Govde", new Vector3(0.06f, 0.1f, 0.06f), 0.45f, Kutu3B.Malzeme.Plastik, BnyBaloncukMor, new Vector3(0, 0.05f, 0), true);
-            Kutu(k, "Su", new Vector3(0.063f, 0.035f, 0.063f), 0.45f, Kutu3B.Malzeme.Plastik, new Color(0.80f, 0.88f, 0.98f), new Vector3(0, 0.04f, 0), false);
-            Kutu(k, "Boyun", new Vector3(0.034f, 0.02f, 0.034f), 0.4f, Kutu3B.Malzeme.Plastik, Color.white, new Vector3(0, 0.11f, 0), false);
-            Kutu(k, "Kapak", new Vector3(0.042f, 0.018f, 0.042f), 0.4f, Kutu3B.Malzeme.Plastik, BnyTuruncu, new Vector3(0, 0.127f, 0), false);
+            ModelEkle(k, "BaloncukSisesi", Vector3.zero, 0f, 1f, MP("Govde", BnyBaloncukMor), MP("Su", new Color(0.80f, 0.88f, 0.98f)),
+                MD("Etiket", new Color(0.98f, 0.93f, 0.62f)), MP("Kapak", BnyTuruncu), MP("KapakDis", BnyTuruncu * 0.9f));
             // takılı çubuk (başta gizli): sap + halka (sekiz parçalı halka, disk değil)
-            var tc = new GameObject("TakiliCubuk").transform; tc.SetParent(k, false); tc.localPosition = new Vector3(0, 0.136f, 0);
+            var tc = new GameObject("TakiliCubuk").transform; tc.SetParent(k, false); tc.localPosition = new Vector3(0, 0.134f, 0);
             Kutu(tc, "Sap", new Vector3(0.007f, 0.09f, 0.007f), 0.4f, Kutu3B.Malzeme.Plastik, BnyTuruncu, new Vector3(0, 0.045f, 0), false);
             BnyHalka(tc, new Vector3(0, 0.112f, 0), 0.022f, true);
-            var y = Ekle<Yuva>(k, "Agiz", new Vector3(0, 0.136f, 0)); y.kimlik = "siseAgzi"; y.yaricap = 0.12f; y.kalici = true; y.kabul = new[] { "cubuk" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
+            var y = Ekle<Yuva>(k, "Agiz", new Vector3(0, 0.134f, 0)); y.kimlik = "siseAgzi"; y.yaricap = 0.12f; y.kalici = true; y.kabul = new[] { "cubuk" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(y.transform, false); isaret.localPosition = new Vector3(0, 0.004f, 0); isaret.localEulerAngles = new Vector3(90, 0, 0);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = BnySari; isaret.localScale = Vector3.one * 0.18f; y.isaret = isaret;
             var tut = new GameObject("Tutamak").transform; tut.SetParent(k, false); tut.localPosition = new Vector3(0, 0.06f, 0);
@@ -376,12 +371,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("LastikOrdek").transform;
             Color sari = new(1f, 0.82f, 0.25f);
-            Kutu(k, "Govde", new Vector3(0.1f, 0.07f, 0.12f), 0.5f, Kutu3B.Malzeme.Plastik, sari, new Vector3(0, 0.035f, 0.005f), true);
-            Kutu(k, "Kuyruk", new Vector3(0.05f, 0.04f, 0.03f), 0.5f, Kutu3B.Malzeme.Plastik, sari, new Vector3(0, 0.06f, 0.06f), false);
-            Kutu(k, "Bas", new Vector3(0.065f, 0.065f, 0.06f), 0.5f, Kutu3B.Malzeme.Plastik, sari, new Vector3(0, 0.095f, -0.035f), true);
-            Kutu(k, "Gaga", new Vector3(0.035f, 0.016f, 0.03f), 0.5f, Kutu3B.Malzeme.Plastik, BnyTuruncu, new Vector3(0, 0.088f, -0.075f), false);
-            foreach (float x in new[] { -0.018f, 0.018f })
-                Kutu(k, "Goz", new Vector3(0.01f, 0.012f, 0.006f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.12f, 0.09f, 0.07f), new Vector3(x, 0.105f, -0.064f), false);
+            ModelEkle(k, "LastikOrdek", Vector3.zero, 0f, 0.92f, MP("Govde", sari), MP("Kuyruk", sari), MP("Bas", sari), MP("Kanat", sari * 0.95f),
+                MP("Gaga", BnyTuruncu), MP("GozAk", Color.white), MP("Goz", new Color(0.12f, 0.09f, 0.07f)));
             var s = KucukEsya(k, "ordek", new Vector3(0, 0.06f, 0), new Vector3(0.1f, 0.12f, 0.13f), 0.11f, 0.05f, FizikMalzemesi("Lastik", 0.55f, 0.6f), sari);
             s.hoplama = 2.6f; s.odaSiniri = BnySinir;
             Buyut(k, 1.3f, 0.06f);
@@ -404,9 +395,8 @@ namespace Yaramaz.Editor
         static void BnyRuloKur()
         {
             var k = new GameObject("TuvaletKagidi").transform;
-            Kutu(k, "Rulo", new Vector3(0.11f, 0.1f, 0.11f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.96f, 0.93f), new Vector3(0, 0.05f, 0), true);
-            Kutu(k, "Bobin", new Vector3(0.035f, 0.004f, 0.035f), 0.4f, Kutu3B.Malzeme.Duz, new Color(0.72f, 0.60f, 0.45f), new Vector3(0, 0.1f, 0), false);
-            Kutu(k, "Ucu", new Vector3(0.08f, 0.06f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.96f, 0.93f), new Vector3(0, 0.03f, -0.057f), false);
+            ModelEkle(k, "TuvaletKagidi", Vector3.zero, 0f, 1f, MD("Rulo", new Color(0.97f, 0.96f, 0.93f)), MD("Ucu", new Color(0.97f, 0.96f, 0.93f)),
+                MD("Bobin", new Color(0.72f, 0.60f, 0.45f)));
             var s = KucukEsya(k, "rulo", new Vector3(0, 0.05f, 0), new Vector3(0.11f, 0.1f, 0.11f), 0.1f, 0.08f, FizikMalzemesi("Kumas", 0.05f, 0.9f), new Color(0.97f, 0.96f, 0.93f));
             s.odaSiniri = BnySinir;
             Kaydet(k, "Esya/TuvaletKagidi");

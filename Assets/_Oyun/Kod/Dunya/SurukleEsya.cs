@@ -58,6 +58,8 @@ namespace Yaramaz
         public Yuva Bulundugu => bulundugu;
         public Rigidbody Govde => rb;
         public bool Tutuluyor => tutuluyor;
+        /// Dik (dinlenme) duruşu: tutulurken gövde buna döner, bırakılınca bununla oturur (saç kurutma ağzını taşındığı yöne çevirir).
+        public Quaternion DikAci { get => dikAci; set => dikAci = value; }
 
         /// Çocuğun (1,05 m, uzanınca ~1,25 m) eşya alabildiği en yüksek yüzey (metre).
         public const float YetismeYuksekligi = 1.2f;

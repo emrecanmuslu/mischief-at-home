@@ -24,5 +24,22 @@ namespace Yaramaz
         void OnEnable() => Hepsi.Add(this);
         void OnDisable() => Hepsi.Remove(this);
         public Vector3 Merkez => transform.position;
+
+        /// Akış bu hedefin üstünde: birikir; süre dolunca tetiklenir (olay, IMekanikSonucu, sonraki hedef). Tetiklendiyse true.
+        public bool Biriktir(float dt)
+        {
+            if (!etkin || bitti) return false;
+            birikim += dt;
+            if (birikim < sure) return false;
+            bitti = true;
+            foreach (var m in GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olayYer);
+            if (!string.IsNullOrEmpty(sonraki))
+                foreach (var s in Hepsi) if (s.name == sonraki || (s.GetComponent<Etkilesimli>() is Etkilesimli e && e.kimlik == sonraki)) s.etkin = true;
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, string.IsNullOrEmpty(olayEsya) ? name : olayEsya, olayYer);
+            return true;
+        }
+
+        /// Akış üstünden çekildi: birikim yavaşça söner.
+        public void Sogut(float dt) => birikim = Mathf.Max(0f, birikim - dt * 0.5f);
     }
 }

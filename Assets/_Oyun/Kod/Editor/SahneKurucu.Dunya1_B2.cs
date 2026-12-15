@@ -115,11 +115,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B2_Sampuan").transform;
             Color bal = new(0.80f, 0.55f, 0.24f), etiket = new(0.93f, 0.89f, 0.78f), kapak = new(0.36f, 0.24f, 0.17f), cicek = new(0.55f, 0.34f, 0.42f);
-            Kutu(k, "Govde", new Vector3(0.075f, 0.16f, 0.045f), 0.45f, Kutu3B.Malzeme.Plastik, bal, new Vector3(0, 0.08f, 0), true);
-            Kutu(k, "Etiket", new Vector3(0.077f, 0.07f, 0.047f), 0.4f, Kutu3B.Malzeme.Duz, etiket, new Vector3(0, 0.075f, 0));
-            Kutu(k, "Cicek", new Vector3(0.024f, 0.024f, 0.049f), 0.5f, Kutu3B.Malzeme.Duz, cicek, new Vector3(0, 0.08f, 0));
-            Kutu(k, "Omuz", new Vector3(0.055f, 0.022f, 0.036f), 0.45f, Kutu3B.Malzeme.Plastik, bal * 0.94f, new Vector3(0, 0.168f, 0));
-            Kutu(k, "Kapak", new Vector3(0.036f, 0.028f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, kapak, new Vector3(0, 0.19f, 0));
+            ModelEkle(k, "Sampuan", Vector3.zero, 0f, 1f, MP("Govde", bal), MD("Etiket", etiket), MD("Cicek", cicek), MP("Kapak", kapak), MP("KapakDil", kapak * 0.85f));
             var s = KucukEsya(k, "sampuan", new Vector3(0, 0.1f, 0), new Vector3(0.075f, 0.205f, 0.048f), 0.11f, 0.3f, FizikMalzemesi("Plastik", 0.35f, 0.5f), bal);
             s.tutus = SurukleEsya.TutusTuru.TekEl; s.odaSiniri = BnySinir;
             var kp = k.gameObject.AddComponent<KopukPatlamasi>(); kp.renk = new Color(0.97f, 0.94f, 0.86f); kp.adet = 8; kp.guc = 0.8f;
@@ -132,12 +128,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B2_Corap").transform;
             Color hardal = new(0.78f, 0.60f, 0.30f), serit = new(0.58f, 0.27f, 0.22f);
-            Kutu(k, "Konc", new Vector3(0.07f, 0.03f, 0.17f), 0.5f, Kutu3B.Malzeme.Duz, hardal, new Vector3(0, 0.015f, 0.055f), true);
-            Kutu(k, "Ayak", new Vector3(0.11f, 0.028f, 0.07f), 0.5f, Kutu3B.Malzeme.Duz, hardal, new Vector3(0.035f, 0.014f, -0.03f), true);
-            Kutu(k, "Burun", new Vector3(0.03f, 0.03f, 0.072f), 0.5f, Kutu3B.Malzeme.Duz, serit, new Vector3(0.078f, 0.015f, -0.03f));
-            Kutu(k, "Topuk", new Vector3(0.035f, 0.031f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, serit, new Vector3(-0.012f, 0.0155f, -0.045f));
-            foreach (float z in new[] { 0.12f, 0.135f })
-                Kutu(k, "Bant", new Vector3(0.072f, 0.031f, 0.008f), 0.4f, Kutu3B.Malzeme.Duz, serit, new Vector3(0, 0.0155f, z));
+            // model: konç +z'ye, ayak +x'e (eski kutu çorapla aynı yerleşim)
+            ModelEkle(k, "Corap", new Vector3(0f, 0f, 0.02f), 0f, 1f, MD("Konc", hardal), MD("Ayak", hardal), MD("Burun", serit), MD("Topuk", serit), MD("Bant", serit), MD("Agiz", hardal * 0.95f));
             var s = KucukEsya(k, "corap", new Vector3(0.02f, 0.015f, 0.04f), new Vector3(0.13f, 0.03f, 0.21f), 0.11f, 0.05f, FizikMalzemesi("Kumas", 0.05f, 0.9f), hardal);
             s.tutus = SurukleEsya.TutusTuru.TekEl; s.odaSiniri = BnySinir;
             Kaydet(k, "Esya/B2_Corap");

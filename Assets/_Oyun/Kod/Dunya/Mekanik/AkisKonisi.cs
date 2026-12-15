@@ -81,15 +81,9 @@ namespace Yaramaz
             {
                 if (!h.etkin || h.bitti || (suModu ? !h.su : !h.hava)) continue;
                 var d = h.Merkez - nisan; d.y = 0;
-                if (d.magnitude > h.yaricap) { h.birikim = Mathf.Max(0f, h.birikim - Time.deltaTime * 0.5f); continue; }
-                h.birikim += Time.deltaTime;
+                if (d.magnitude > h.yaricap) { h.Sogut(Time.deltaTime); continue; }
                 if (Time.time - sonSes > 0.25f) { sonSes = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
-                if (h.birikim < h.sure) continue;
-                h.bitti = true;
-                foreach (var m in h.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(h.olayYer);
-                if (!string.IsNullOrEmpty(h.sonraki))
-                    foreach (var s in AkisHedefi.Hepsi) if (s.name == h.sonraki || (s.GetComponent<Etkilesimli>() is Etkilesimli e && e.kimlik == h.sonraki)) s.etkin = true;
-                Olaylar.Yayinla(OlayTuru.Dokunuldu, string.IsNullOrEmpty(h.olayEsya) ? h.name : h.olayEsya, h.olayYer);
+                if (!h.Biriktir(Time.deltaTime)) continue;
                 break;
             }
             if (suModu && !cocukOldu && !string.IsNullOrEmpty(cocukOlay) && BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.cocuk != null)

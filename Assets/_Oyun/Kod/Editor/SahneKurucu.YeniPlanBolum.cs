@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -131,7 +131,7 @@ namespace Yaramaz.Editor
             Seviye06(b);
             b.ogretEsya = b.ogretYer = null; b.anneSure = 0f; b.gece = false; b.ozel = BolumOzel.Normal;
             b.bitisYazisi = new Metin("yn10k.bitis", "Vııın! Baloncuk bulutu: köpük unutuldu, ayna tertemiz!");
-            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(-0.85f, 1.15f, 1.48f), 180), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.55f, 0, -0.35f), 30));
+            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(-0.8f, 0f, 0.75f), 150), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.55f, 0, -0.35f), 30));
             var hava = YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.SonrakiDurum, "kovala");
             // saç kurutma ana çözüm (kullanıcı 2026-12-15): "yükseğe kaldır" ilk 10 seviyede dört kez tekrarlıyordu; burada köpüğü ya da
             // sabunu yükseğe koymak çözüm değil: çocuk lavabonun kenarına tırmanıp kapar (kaza). Baloncuk şişesi gizli yol olarak kalır.
@@ -449,7 +449,7 @@ namespace Yaramaz.Editor
         static void Yn26Kopuk(BolumVerisi b)
         {
             Sv31(b);
-            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(1.48f, 1.15f, -0.27f), 270), YpY("Esya/YnBaloncukHalkasi", new Vector3(0.2f, 0, -0.5f), 20));
+            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(0.85f, 0f, 0.55f), 212), YpY("Esya/YnBaloncukHalkasi", new Vector3(0.2f, 0, -0.5f), 20));
             foreach (var d in b.durumlar)
                 GecisEkle(d, YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.Basari).BitisIle("yn26.bitis.hava", "Baloncuk fırtınası! Kedi de çocuk da baloncuk kovalıyor."));
         }
