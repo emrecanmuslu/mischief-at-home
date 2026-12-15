@@ -12,7 +12,7 @@ namespace Yaramaz.Editor
     /// </summary>
     public static partial class SahneKurucu
     {
-        const float DugumCap = 196f, SatirAra = 262f, BaslikBoy = 190f;
+        const float DugumCap = 196f, SatirAra = 262f, BaslikBoy = 190f, HaritaUstBoy = 270f;
 
         /// Bölüm grupları (seviye sayısı) ve renkleri. Seviye sayısını aşan grup haritada "Yakında" görünür.
         static BolumGrubu[] VarsayilanGruplar()
@@ -78,8 +78,8 @@ namespace Yaramaz.Editor
             var h = kok.gameObject.AddComponent<HaritaEkrani>();
             Color beyaz = Color.white;
 
-            // ---- kaydırma alanı (üst çubuğun altında)
-            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -190);
+            // ---- kaydırma alanı (üst çubuğun ve altındaki albüm rozetinin altında; 2026-12-15: rozet yolun üstüne binmesin)
+            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -HaritaUstBoy);
             var kayIm = kay.gameObject.AddComponent<Image>(); kayIm.color = new Color(1, 1, 1, 0); // boş yerden de kaydırılsın
             kay.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 40);
             var sr = kay.gameObject.AddComponent<ScrollRect>();
@@ -163,7 +163,8 @@ namespace Yaramaz.Editor
                     grupAd[g] = Yazi(madIc, "Ad", "harita.yakinda", "Yakında…", 36, ay.yaziKahve, true, new Vector2(0, -30), new Vector2(160, 56)); grupAd[g].fontSizeMin = 22;
                     mad.GetComponent<Kece>().RenkAyarla(new Color(renk.r, renk.g, renk.b, 0.85f));
                 }
-                Sus(new Vector2(-170, madY + 20), -12f, yakinda); Sus(new Vector2(175, madY - 10), 10f, yakinda);
+                // madalyonun iki yanında simetrik süs; madalyona değmesin (yarıçap 115 + süs 60 + boşluk)
+                Sus(new Vector2(-265, madY + 15), -12f, yakinda); Sus(new Vector2(265, madY + 15), 12f, yakinda);
                 y = madY - MadCap / 2f - 150f;
 
                 // seviyeler: zikzak yol (madalyondan başlar)

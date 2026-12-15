@@ -151,10 +151,11 @@ namespace Yaramaz
             if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
             if (puanPano.Acik) { PuanCevap(false); return true; }
             if (siralamaPano != null && siralamaPano.Acik) { PanoKapat(siralamaPano); return true; }
+            if (albumPano != null && albumPano.Acik) { AlbumKapat(); return true; }
             return false;
         }
 
-        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || (siralamaPano != null && siralamaPano.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
+        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || (siralamaPano != null && siralamaPano.Acik) || (albumPano != null && albumPano.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
 
         void IpucuEkle(int n)
         {

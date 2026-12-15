@@ -89,15 +89,18 @@ namespace Yaramaz
             }
             if (toplamYildiz != null) toplamYildiz.text = toplam.ToString();
 
-            // ok aktif seviyenin üstünde zıplar
+            // ok aktif seviyenin yanında (ekran ortasına bakan tarafta), seviyeyi gösterip yana zıplar
+            // (2026-12-15: üstteyken önceki seviyenin yıldızlarına biniyordu; karşı yandaki süse de değmez)
             if (isaret != null && acik >= 0 && acik < dugmeler.Length)
             {
                 var d = (RectTransform)dugmeler[acik].transform;
                 isaret.SetParent(d.parent, false); isaret.SetAsLastSibling();
-                float ust = d.anchoredPosition.y + d.sizeDelta.y * 0.5f + 70f;
-                isaret.anchoredPosition = new Vector2(d.anchoredPosition.x, ust);
+                float yon = d.anchoredPosition.x > 0f ? -1f : 1f; // ok bu yanda durur
+                float x = d.anchoredPosition.x + yon * (d.sizeDelta.x * 0.5f + 62f);
+                isaret.anchoredPosition = new Vector2(x, d.anchoredPosition.y);
+                isaret.localEulerAngles = new Vector3(0, 0, yon < 0f ? 90f : -90f); // aşağı ok → seviyeye dönük
                 ziplama.Stop();
-                ziplama = Tween.UIAnchoredPositionY(isaret, ust, ust + 26f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
+                ziplama = Tween.UIAnchoredPositionX(isaret, x, x + yon * 24f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
             }
             Onizle(acik + 1, simgeAl);
             KaydirAktife(acik);

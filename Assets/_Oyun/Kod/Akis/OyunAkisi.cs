@@ -1,3 +1,4 @@
+using System.IO;
 ﻿using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -243,6 +244,7 @@ namespace Yaramaz
             YakinBagla();
             GunlukBaslat();
             SiralamaBaslat();
+            AlbumBaslat();
             if (evKamerasi != null)
             {
                 evKamerasi.ZoomDegisti += ZoomGoster; ZoomGoster(evKamerasi.Zoom);
@@ -416,6 +418,9 @@ namespace Yaramaz
             MenuGoster(true);
             YildizTopla();
             harita.gameObject.SetActive(true);
+            // ana menü açık kalmışsa (açılış canlandırması sırasında dokunuş vb.) haritanın arkasında görünüp üst üste binmesin
+            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => { if (harita.gameObject.activeSelf) anaEkran.gameObject.SetActive(false); });
+            AlbumRozetYenile();
             harita.Goster(acik, YildizOku, OnizlemeSimgesi);
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
@@ -672,6 +677,7 @@ namespace Yaramaz
             {
                 string a = KAlbum + v.name + "_" + k.kimlik;
                 if (PlayerPrefs.GetInt(a, 0) == 0) { yeni = true; PlayerPrefs.SetInt(a, 1); PlayerPrefs.SetInt(KAlbumSayi, PlayerPrefs.GetInt(KAlbumSayi, 0) + 1); PlayerPrefs.Save(); }
+                if (yeni || !File.Exists(AlbumDosya(v, k))) AlbumFotoKaydet(v, k); // albüm sayfası için (2026-12-15)
             }
             if (albumToplam < 0) { albumToplam = 0; var l = BolumListesi.Ornek; if (l != null) foreach (var b in l.bolumler) if (b != null && b.kazalar != null) albumToplam += b.kazalar.Length; }
             kazaFotoResim.texture = KazaHissi.Foto;

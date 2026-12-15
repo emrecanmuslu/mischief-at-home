@@ -274,6 +274,7 @@ namespace Yaramaz.Editor
             akis.kameraFiltresi.kameraEfekti = hacim;
             PanellerKur(tuval.transform, akis);
             GunlukKur(tuval.transform, akis, anaEkran);
+            AlbumKur(tuval.transform, akis, (RectTransform)harita.transform); // albüm rozeti Bölümler ekranında (2026-12-15)
             YakinBakisKur(tuval.transform, akis, isik, anaKam); // yakından bak (2026-12-14)
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
             AltTuvallerKur(tuval.transform, akis, harita);

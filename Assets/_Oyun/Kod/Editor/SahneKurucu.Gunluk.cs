@@ -15,7 +15,7 @@ namespace Yaramaz.Editor
         static void GunlukKur(Transform tuval, OyunAkisi akis, RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat", "isin", "parilti", "kutu_hediyeGovde", "kutu_hediyeKapak", "kalpYuz_normal", "kalpYuz_mutlu", "kalpYuz_uzgun", "kupa", "asagi" })
+            foreach (var ad in new[] { "takvim", "sandik", "tik", "ampul", "oynat", "kalkan", "kalp", "kapat", "isin", "parilti", "kutu_hediyeGovde", "kutu_hediyeKapak", "kalpYuz_normal", "kalpYuz_mutlu", "kalpYuz_uzgun", "kupa", "asagi", "kamera" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -297,6 +297,45 @@ namespace Yaramaz.Editor
             akis.siralamaMadalyon = madY; akis.siralamaMadalyonKok = mad; akis.siralamaBilgi = sirBilgi; akis.siralamaSure = sirSure;
             akis.siralamaHedef = sirHedef; akis.siralamaDurum = sirDurum;
             akis.siralamaSatir = satir; akis.siralamaSatirSira = sSira; akis.siralamaSatirBas = sBas; akis.siralamaSatirAd = sAd; akis.siralamaSatirPuan = sPuan;
+
+        }
+        /// Yaramazlık albümü (kullanıcı kararı 2026-12-15): Bölümler ekranında kamera rozeti, kaydırmalı fotoğraf panosu
+        /// (kartlar oyunda kurulur: OyunAkisi.AlbumDoldur). Var olan sahneye tek başına da eklenebilir (eskisi silinir).
+        static void AlbumKur(Transform tuval, OyunAkisi akis, RectTransform rozetKok)
+        {
+            var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
+            string yol = $"{Kok}/Arayuz/Doku/Simgeler/kamera.png";
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
+            var eskiR = rozetKok.Find("AlbumRozeti"); if (eskiR != null) Object.DestroyImmediate(eskiR.gameObject);
+            var eskiE = tuval.Find("AlbumEkrani"); if (eskiE != null) Object.DestroyImmediate(eskiE.gameObject);
+            // Bölümler (harita) ekranında, başlığın altında ortada (kullanıcı 2026-12-15: ana menüde değil, simetrik);
+            // simge ile sayı arası ~10 px, sayı sola hizalı
+            var alr = Kece(rozetKok, "AlbumRozeti", ay.kiremit, new Vector2(230, 90), UstOrta, new Vector2(0, -205), 45); // başlığın tam altında ortada: üst çubuk simetrik
+            Simge(alr, "Kamera", "kamera", 58, new Vector2(-75, 2), beyaz);
+            var alrY = Yazi(alr, "Sayi", null, "0/0", 46, beyaz, true, new Vector2(38, 0), new Vector2(150, 80)); alrY.fontSizeMin = 24;
+            alrY.alignment = TextAlignmentOptions.Left;
+            akis.albumRozeti = alr; akis.albumRozetYazi = alrY; akis.albumRozetDugme = DugmeYap(alr, false);
+            // pano (ortak pano kalıbıyla aynı: krem panel, renkli şerit, sağ üstte kapat)
+            var boy = new Vector2(900, 1640);
+            var e = Bos2("AlbumEkrani", tuval); Doldur(e);
+            var kar = Karartma(e);
+            var alp = Kece(e, "Panel", ay.krem, boy, Orta, Vector2.zero, 70);
+            DikisRengi(alp, PanoDikis);
+            var sr = Kece(alp, "Serit", ay.kiremit, new Vector2(640, 150), Orta, new Vector2(0, boy.y / 2f), 75);
+            var sy = Yazi(sr, "Yazi", "album.baslik", "Yaramazlık Albümü", 84, beyaz, true, new Vector2(0, 4), new Vector2(560, 120)); sy.fontSizeMin = 44;
+            var alKapat = YuvarlakDugme(alp, "KapatDugmesi", ay.kiremit, "kapat", 120, Orta, new Vector2(boy.x / 2f - 50, boy.y / 2f - 40));
+            var alBilgi = Yazi(alp, "Bilgi", null, "0/0 yaramazlık yakalandı", 40, ay.yaziKahve, true, new Vector2(0, 680), new Vector2(720, 60)); alBilgi.fontSizeMin = 24;
+            var gor = Bos2("Gorunum", alp); gor.anchorMin = gor.anchorMax = new Vector2(0.5f, 0.5f); gor.sizeDelta = new Vector2(860, 1360); gor.anchoredPosition = new Vector2(0, -80);
+            gor.gameObject.AddComponent<RectMask2D>();
+            var gorIm = gor.gameObject.AddComponent<Image>(); gorIm.color = new Color(1, 1, 1, 0); // kaydırma dokunuşunu alsın
+            var icerik = Bos2("Icerik", gor); icerik.anchorMin = icerik.anchorMax = new Vector2(0.5f, 1f); icerik.pivot = new Vector2(0.5f, 1f);
+            icerik.sizeDelta = new Vector2(860, 400); icerik.anchoredPosition = Vector2.zero;
+            var kay = gor.gameObject.AddComponent<ScrollRect>(); kay.content = icerik; kay.viewport = gor; kay.horizontal = false; kay.vertical = true;
+            kay.movementType = ScrollRect.MovementType.Elastic; kay.scrollSensitivity = 40f; kay.decelerationRate = 0.12f;
+            alKapat.transform.SetAsLastSibling(); // kaydırma alanının üstünde kalsın
+            e.gameObject.SetActive(false);
+            akis.albumPano = new PanoRef { ekran = e, kar = kar, panel = alp };
+            akis.albumKapat = alKapat; akis.albumIcerik = icerik; akis.albumBilgi = alBilgi; akis.albumKaydir = kay;
         }
     }
 }
