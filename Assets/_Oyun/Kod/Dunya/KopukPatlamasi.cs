@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -40,32 +40,7 @@ namespace Yaramaz
         }
 
         /// Baloncuk üfleme: 'adet' baloncuk ağızdan çıkar, yana salınarak yükselir, söner.
-        public static void Ufle(Vector3 agiz, int adet = 8)
-        {
-            var renk = new Color(0.84f, 0.93f, 1f);
-            for (int i = 0; i < adet; i++)
-            {
-                var k = Al(renk, Kutu3B.Malzeme.Plastik);
-                var t = k.transform;
-                float boy = Random.Range(0.35f, 0.8f); // 3,5–8 cm baloncuk
-                var kay = Random.insideUnitCircle * 0.35f;
-                var orta = agiz + new Vector3(kay.x * 0.5f, Random.Range(0.25f, 0.45f), kay.y * 0.5f);
-                var ust = agiz + new Vector3(kay.x, Random.Range(0.6f, 1.1f), kay.y);
-                float sure = Random.Range(1.4f, 2.4f);
-                t.position = agiz; t.rotation = Quaternion.identity; t.localScale = Vector3.zero;
-                k.gameObject.SetActive(true);
-                bool ses = i % 2 == 0;
-                Sequence.Create()
-                    .ChainDelay(i * 0.07f + 0.001f)
-                    .Chain(Tween.Scale(t, Vector3.one * boy, 0.25f, Ease.OutBack))
-                    .Group(Tween.Position(t, orta, sure * 0.45f, Ease.OutSine))
-                    .Chain(Tween.Position(t, ust, sure * 0.55f, Ease.InOutSine))
-                    .Chain(Tween.Scale(t, Vector3.one * boy * 1.25f, 0.06f))
-                    .ChainCallback(() => { if (ses) Ses.Cal3B(Ses.Tur.Tik, t.position, 0.25f, 1.9f, 6f); })
-                    .Chain(Tween.Scale(t, Vector3.zero, 0.07f))
-                    .ChainCallback(() => k.gameObject.SetActive(false));
-            }
-        }
+        public static void Ufle(Vector3 agiz, int adet = 8) => Baloncuk.Ufle(agiz, Vector3.up * 0.35f, adet, 0.3f); // gerçek sabun baloncuğu (2026-12-15)
 
         static Kutu3B Al(Color renk, Kutu3B.Malzeme m)
         {

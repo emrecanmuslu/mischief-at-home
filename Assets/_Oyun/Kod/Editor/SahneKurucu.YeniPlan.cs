@@ -194,8 +194,7 @@ namespace Yaramaz.Editor
         static void BaloncukHalkasiKur()
         {
             var k = YpKok("YnBaloncukHalkasi");
-            // ayrıntılı (2026-12-15): köpük suyu şişesi (etiket, vidalı kapak, içte köpük), kapaktan çıkan çubuk, kalın tam halka,
-            // halkada köpük zarı yerine çevresinde asılı birkaç baloncuk (üflenince baloncuk çıkacağı okunur)
+            // ayrıntılı (2026-12-15): köpük suyu şişesi (etiket, vidalı kapak), kapaktan çıkan çubuk, kalın tam halka
             B1Canak(k, "Sise", new[] { new Vector2(0f, 0f), new Vector2(0.048f, 0f), new Vector2(0.052f, 0.01f), new Vector2(0.052f, 0.11f), new Vector2(0.044f, 0.13f), new Vector2(0.026f, 0.142f), new Vector2(0f, 0.142f) }, new Color(0.60f, 0.82f, 0.95f), Vector3.zero, 24);
             B1Canak(k, "Etiket", new[] { new Vector2(0f, 0.04f), new Vector2(0.0535f, 0.04f), new Vector2(0.0535f, 0.095f), new Vector2(0f, 0.095f) }, new Color(0.98f, 0.85f, 0.40f), Vector3.zero, 24);
             Kutu(k, "EtiketYildiz", new Vector3(0.025f, 0.025f, 0.006f), 0.5f, KM.Plastik, new Color(0.90f, 0.42f, 0.50f), new Vector3(0, 0.068f, -0.054f));
@@ -204,9 +203,7 @@ namespace Yaramaz.Editor
             B1Cubuk(k, "Cubuk", new Vector3(0, 0.17f, 0), new Vector3(0, 0.335f, 0), 0.01f, YpTuruncu);
             Halka(k, "Halka", 0.085f, 0.011f, 360f, YpTuruncu, new Vector3(0, 0.43f, 0), Vector3.zero, true);
             Kutu(k, "HalkaBaglanti", new Vector3(0.022f, 0.02f, 0.022f), 0.5f, KM.Plastik, YpTuruncu * 0.92f, new Vector3(0, 0.343f, 0));
-            Vector3[] bb = { new(0.12f, 0.53f, 0.03f), new(0.16f, 0.6f, -0.02f), new(-0.11f, 0.56f, 0.02f), new(0.06f, 0.64f, 0f) };
-            float[] bo = { 0.05f, 0.032f, 0.036f, 0.024f };
-            for (int i = 0; i < bb.Length; i++) Kutu(k, "Baloncuk", Vector3.one * bo[i], 0.5f, KM.Plastik, new Color(0.84f, 0.93f, 1f), bb[i]);
+            // (halka çevresindeki opak "baloncuk" topları kaldırıldı 2026-12-15: köpük gibi görünüyordu; gerçek baloncuklar üflenince çıkar)
             // taşınır (2026-12-15 telefon testi: yerdeki oyuncak kıpırdamıyordu): sürüklenen eşya; çarpıştırıcı şişe, tutma küresi halkaya kadar;
             // devrilmez (yalnız dikey eksende döner)
             KucukEsya(k, "baloncukHalkasi", new Vector3(0, 0.09f, 0), new Vector3(0.105f, 0.18f, 0.105f), 0.16f, 0.3f, FizikMalzemesi("Plastik", 0.3f, 0.5f), YpTuruncu);

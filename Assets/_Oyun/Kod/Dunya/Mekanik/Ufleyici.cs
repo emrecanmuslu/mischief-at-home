@@ -76,7 +76,12 @@ namespace Yaramaz
                 var d = h.Merkez - a0; d.y = 0f;
                 float ileri = Vector3.Dot(d, yon), yanUzak = (d - yon * ileri).magnitude;
                 if (ileri <= 0f || ileri > menzil || yanUzak > h.yaricap + ileri * Mathf.Tan(koniAcisi * Mathf.Deg2Rad)) { h.Sogut(dt); continue; }
-                if (Time.time - sonPuf > 0.12f) { sonPuf = Time.time; Parcacik.Tutam(h.Merkez + Vector3.up * 0.25f, new Color(0.96f, 0.98f, 1f), 1, 0.4f, 0.2f, 0.035f, 0.5f); }
+                if (h.TryGetComponent<BaloncukBulutu>(out var bb))
+                {
+                    // halkaya hava değdikçe halkadan tek tük baloncuk çıkar: "doğru yere üflüyorum" hissi
+                    if (Time.time - sonPuf > 0.22f) { sonPuf = Time.time; Baloncuk.Ufle(bb.Agiz, uc.forward * 0.7f + Vector3.up * 0.1f, 1, 0.15f, 0.03f, 0.06f, false); }
+                }
+                else if (Time.time - sonPuf > 0.12f) { sonPuf = Time.time; Parcacik.Tutam(h.Merkez + Vector3.up * 0.25f, new Color(0.96f, 0.98f, 1f), 1, 0.4f, 0.2f, 0.035f, 0.5f); }
                 if (Time.time - sonTitresim > 0.25f) { sonTitresim = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
                 if (h.Biriktir(dt)) { Titresim.Cal(Titresim.Tur.Orta); break; }
             }
