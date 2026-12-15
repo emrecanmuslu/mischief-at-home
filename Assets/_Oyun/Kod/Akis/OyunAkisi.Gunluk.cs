@@ -288,43 +288,33 @@ namespace Yaramaz
                 takvimKutuAd[sira].text = Dil.T("takvim.yarinKutu", "Yarın");
                 Tween.Scale(takvimKutu[sira], Vector3.one * 1.04f, 0.8f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
             }
+            // düğmeler hiç kaybolmaz (2026-12-15): kullanılamayınca yerinde soluk ve dokunulmaz durur
             bool reklam = Reklam.OdulluHazir;
+            takvimAlDugmesi.gameObject.SetActive(true);
+            takvimIkiKatDugmesi.gameObject.SetActive(true);
+            takvimAlYazi.text = bugun ? Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[bugunKutu]) : Dil.T("takvim.alindi", "Bugünkü hediye alındı");
             if (bugun)
-            {
-                takvimAlYazi.text = Dil.F("takvim.al", "AL: +{0} ipucu", TakvimOdul[bugunKutu]);
-                takvimAlDugmesi.gameObject.SetActive(true);
-                // "2 katı" düğmesi her zaman görünür (2026-12-14): reklam henüz yüklenmediyse soluk ve dokunulmaz; yüklenince
-                // (Reklam.OdulluYuklendi) takvim yeniden çizilir, düğme canlanır
-                takvimIkiKatDugmesi.gameObject.SetActive(true);
                 takvimIkiKatYazi.text = reklam ? Dil.T("takvim.ikiKat", "Reklam izle, 2 katı al") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
-            }
             else if (telafi > 0)
-            {
-                takvimAlDugmesi.gameObject.SetActive(false);
-                takvimIkiKatDugmesi.gameObject.SetActive(true);
                 takvimIkiKatYazi.text = reklam ? Dil.T("takvim.telafi", "Kaçırdığın günü al (reklam)") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
-            }
             else
-            {
-                takvimAlDugmesi.gameObject.SetActive(false);
-                takvimIkiKatDugmesi.gameObject.SetActive(false);
-            }
-            IkiKatSoluk(!reklam);
-            // tek düğme kaldıysa (kaçırılan gün) yukarı, AL'ın yerine geçer: altta boşluk kalmasın
-            ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, takvimAlDugmesi.gameObject.activeSelf ? -440f : -300f);
+                takvimIkiKatYazi.text = Dil.T("takvim.ikiKat", "Reklam izle, 2 katı al");
+            Soluk(takvimAlDugmesi, !bugun);
+            Soluk(takvimIkiKatDugmesi, !reklam || (!bugun && telafi <= 0));
+            ((RectTransform)takvimIkiKatDugmesi.transform).anchoredPosition = new Vector2(0, -440f);
             takvimBilgi.text = yarinVar ? Dil.F("takvim.yarinOdul", "Yarın +{0} ipucu seni bekliyor!", TakvimOdul[sira])
                 : !bugun && telafi == 0
                 ? Dil.T("takvim.yarin", "Yarın yeni hediyen seni bekliyor!")
                 : Dil.T("takvim.bilgi", "Bir gün kaçırsan da takvim sıfırlanmaz.");
         }
 
-        /// Reklam yoksa "2 katı / kaçırılan gün" düğmesi soluk ve dokunulmaz (yazısı "Reklam şu an yok").
-        void IkiKatSoluk(bool soluk)
+        /// Kullanılamayan takvim düğmesi: yerinde kalır, soluk ve dokunulmaz (reklam yok, bugünkü hediye alındı).
+        static void Soluk(Component dugme, bool soluk)
         {
-            if (takvimIkiKatDugmesi == null) return;
-            var cg = takvimIkiKatDugmesi.GetComponent<CanvasGroup>();
-            if (cg == null) cg = takvimIkiKatDugmesi.gameObject.AddComponent<CanvasGroup>();
-            cg.alpha = soluk ? 0.5f : 1f; cg.interactable = cg.blocksRaycasts = !soluk;
+            if (dugme == null) return;
+            var cg = dugme.GetComponent<CanvasGroup>();
+            if (cg == null) cg = dugme.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = soluk ? 0.45f : 1f; cg.interactable = cg.blocksRaycasts = !soluk;
         }
 
         /// Ödüllü reklam sonradan yüklendi: takvim açıksa düğme canlanır.
