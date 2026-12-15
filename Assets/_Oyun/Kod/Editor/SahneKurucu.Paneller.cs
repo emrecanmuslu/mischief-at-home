@@ -126,14 +126,14 @@ namespace Yaramaz.Editor
             var (emek, _, _) = SatirDugme(ayrPanel, "EmekSatiri", ay.mor, "bilgi", "Emeği geçenler", -228, "ayarlar.emek");
             var (gizlilik, _, _) = SatirDugme(ayrPanel, "GizlilikSatiri", ay.kahve, "kilit", "Gizlilik politikası", -356, "ayarlar.gizlilik");
             var (reklamIzin, _, _) = SatirDugme(ayrPanel, "ReklamIzinSatiri", ay.hardal, "kalkan", "Reklam izinleri", -484, "ayarlar.reklamIzin");
-            var (sifirla, sifirlaY, _) = SatirDugme(ayrPanel, "SifirlaSatiri", ay.kiremit, "tekrar", "İlerlemeyi sıfırla", -612);
+            // "İlerlemeyi sıfırla" satırı kaldırıldı (2026-12-15); kalan satırları OyunAkisi.SatirlariDiz ortalar
             var surum = Yazi(ayrPanel, "Surum", null, "Sürüm 0.1.0", 36, new Color(0.42f, 0.29f, 0.23f, 0.7f), false, new Vector2(0, -712), new Vector2(600, 50));
             var yapan = Yazi(ayrPanel, "Yapan", null, "Mekansuz Games", 40, new Color(0.42f, 0.29f, 0.23f, 0.85f), true, new Vector2(0, -768), new Vector2(600, 56));
             akis.ayarMuzikDugmesi = muzik; akis.ayarMuzikYazi = muzikY;
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
-            akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarReklamIzinDugmesi = reklamIzin; akis.ayarSifirlaDugmesi = sifirla; akis.ayarSifirlaYazi = sifirlaY;
+            akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarReklamIzinDugmesi = reklamIzin;
             akis.ayarReklamsizDugmesi = reklamsiz; akis.ayarReklamsizYazi = reklamsizY; akis.ayarGeriYukleDugmesi = geriYukle;
             akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;
 

@@ -95,12 +95,12 @@ namespace Yaramaz
         public RectTransform ayarlarPaneli;
         public KeceDugme ayarDilDugmesi;
         public TMP_Text ayarDilYazi;
-        public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi, ayarSifirlaDugmesi;
+        public KeceDugme ayarKapatDugmesi, ayarSesDugmesi, ayarEfektDugmesi, ayarEmekDugmesi, ayarGizlilikDugmesi;
         [Tooltip("Reklam izinleri (Google'ın izin formu; yalnız form gereken bölgede görünür). Gizlilik politikası ayrı satır.")]
         public KeceDugme ayarReklamIzinDugmesi;
         public KeceDugme ayarTitresimDugmesi;
         public TMP_Text ayarTitresimYazi;
-        public TMP_Text ayarSesYazi, ayarEfektYazi, ayarSifirlaYazi, surumYazisi;
+        public TMP_Text ayarSesYazi, ayarEfektYazi, surumYazisi;
         [Tooltip("Satın alma satırları (2026-12-13): reklamları kaldır, satın alımları geri yükle")]
         public KeceDugme ayarReklamsizDugmesi, ayarGeriYukleDugmesi;
         public TMP_Text ayarReklamsizYazi;
@@ -118,7 +118,7 @@ namespace Yaramaz
         public TMP_Text bildirimYazi;
 
         const int EnCokCan = 5, IlkIpucu = 3, EnCokIpucu = 9;
-        bool duraklatildi, ipucuOdendi; float sifirlaOnay = -1f, cikisOnay = -1f; Tween bildirimTw;
+        bool duraklatildi, ipucuOdendi; float cikisOnay = -1f; Tween bildirimTw;
         int bolumNo, acik, yildiz, ipucu = 3, can = EnCokCan;
         static readonly Color KararmaRengi = new(0.16f, 0.10f, 0.07f, 0f);
 
@@ -1041,7 +1041,6 @@ namespace Yaramaz
                     Magaza.GeriYukle(tamam => Bildir(tamam && Magaza.Reklamsiz ? Dil.T("magaza.geriGeldi", "Satın alımların geri yüklendi.")
                         : tamam ? Dil.T("magaza.geriYok", "Geri yüklenecek satın alım bulunamadı.") : Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et."))));
                 Magaza.Degisti += AyarYazilari;
-                ayarSifirlaDugmesi.tiklandi.AddListener(Sifirla);
                 if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             }
             if (emekEkrani != null) emekKapatDugmesi.tiklandi.AddListener(EmekKapat);
@@ -1069,7 +1068,7 @@ namespace Yaramaz
         /// Dil değişti: kodla yazılan ekran metinleri yenilenir (sabit yazılar DilYazi ile kendini yeniler).
         void DilDegisti()
         {
-            AyarYazilari(); SifirlaYazisi();
+            AyarYazilari(); SatirlariEsitle();
             Tween.Delay(this, 0.05f, t => t.SatirlariEsitle(), useUnscaledTime: true); // DilYazi'lı satırlar da yeni dile geçtikten sonra
             if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             OynaYazisi();
@@ -1174,7 +1173,7 @@ namespace Yaramaz
         void AyarlariAc()
         {
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
-            sifirlaOnay = -1f; SifirlaYazisi();
+            SatirlariEsitle();
             if (ayarReklamIzinDugmesi != null) ayarReklamIzinDugmesi.gameObject.SetActive(Reklam.GizlilikSecenegiVar);
             SatirlariDiz();
             PanoAc(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
@@ -1219,13 +1218,6 @@ namespace Yaramaz
 
         void EmekKapat() => PanoKapat(emekEkrani, emekKarartma, emekPaneli);
 
-        void SifirlaYazisi()
-        {
-            if (ayarSifirlaYazi != null)
-                ayarSifirlaYazi.text = sifirlaOnay > 0f ? Dil.T("ayarlar.sifirlaOnay", "Emin misin? Tekrar dokun") : Dil.T("ayarlar.sifirla", "İlerlemeyi sıfırla");
-            SatirlariEsitle();
-        }
-
         /// Ayarlar satırlarının yazıları aynı boyda olsun (2026-12-14): her biri sığdığı en büyük boya göre ölçülür,
         /// hepsi en küçüğüne çekilir; böylece uzun satır (ör. "Satın alımları geri yükle") ötekilerden küçük kalmaz, taşma da olmaz.
         /// Dil değişince ve bir frame sonra (DilYazi'lar da güncellendikten sonra) yeniden ölçülür.
@@ -1244,31 +1236,8 @@ namespace Yaramaz
             foreach (var y in liste) { y.enableAutoSizing = false; y.fontSize = enKucuk; }
         }
 
-        /// İlerlemeyi sıfırla: ilk dokunuş onay ister (3 sn), ikincisi seviyeleri ve yıldızları siler (ayarlar kalır).
-        /// Tek seferlik ödüllerin kayıtları (bonus seviye, ilk ipucusuz bitiriş, açılan sandık sayısı) silinmez: sıfırlayıp yeniden
-        /// toplamak ödül çiftliği olmasın (denetim 2026-12-14).
-        void Sifirla()
-        {
-            if (sifirlaOnay < 0f || Time.unscaledTime - sifirlaOnay > 3f)
-            {
-                sifirlaOnay = Time.unscaledTime; SifirlaYazisi(); Salla(ayarSifirlaDugmesi.transform);
-                return;
-            }
-            var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 0;
-            for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(YildizAnahtar(i));
-            PlayerPrefs.DeleteKey(KayitBolum); PlayerPrefs.DeleteKey(KayitAcik); // ipucu silinmez: satın alınmış olabilir (2026-12-14)
-            IpucuSeriBitir();
-            PlayerPrefs.Save();
-            KayitYukle();
-            sifirlaOnay = -1f; SifirlaYazisi();
-            OynaYazisi();
-            yildizSayisi.text = yildiz.ToString();
-            // ana menü penceresi açık seviyenin odasını canlı gösterir: sıfırlanınca 1. seviyeye döner (telefon testi 2026-12-15:
-            // pencerede eski seviye kalıyordu)
-            if (pencereAcik) PencereCanli(true);
-            GunlukMenuYenile();
-            Bildir(Dil.T("ayarlar.sifirlandi", "İlerleme sıfırlandı."));
-        }
+        // "İlerlemeyi sıfırla" kaldırıldı (2026-12-15 kullanıcı kararı): benzer oyunlarda yok, bölümler menüden yeniden oynanır;
+        // yanlışlıkla ilerleme kaybı ve bulut kaydıyla çakışma riski olmasın.
 
         // ---- görev kartı (telefon testi 2026-12-13, kullanıcı kararı: balon kalır, üst yazı kısalır)
         // Kart bölüm başında açık görünür, sonra yalnız simgeye küçülür (çocuğun hedefini balon zaten gösteriyor); dokununca açılır.
