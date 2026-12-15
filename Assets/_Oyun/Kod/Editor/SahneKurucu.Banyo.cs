@@ -384,7 +384,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Sabun").transform;
             Color pembe = new(0.95f, 0.74f, 0.78f);
-            Kutu(k, "Kalip", new Vector3(0.09f, 0.035f, 0.06f), 0.45f, Kutu3B.Malzeme.Plastik, pembe, new Vector3(0, 0.0175f, 0), true);
+            ModelEkle(k, "Sabun", Vector3.zero, 0f, 1f, MP("Kalip", pembe), MP("Kabartma", Color.Lerp(pembe, Color.white, 0.3f)), MP("Kopuk", new Color(0.97f, 0.97f, 0.98f))); // Blender modeli (2026-12-15)
             var s = KucukEsya(k, "sabun", new Vector3(0, 0.0175f, 0), new Vector3(0.09f, 0.035f, 0.06f), 0.08f, 0.1f, FizikMalzemesi("Sabun", 0.1f, 0.02f), pembe);
             s.odaSiniri = BnySinir;
             Buyut(k, 1.2f, 0.12f);

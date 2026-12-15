@@ -180,11 +180,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B2_TozDeterjan").transform;
             Color karton = new(0.86f, 0.50f, 0.26f), bant = new(0.32f, 0.45f, 0.60f), beyaz = new(0.96f, 0.95f, 0.91f);
-            Kutu(k, "Kutu", new Vector3(0.15f, 0.2f, 0.075f), 0.12f, Kutu3B.Malzeme.Duz, karton, new Vector3(0, 0.1f, 0), true);
-            Kutu(k, "Bant", new Vector3(0.152f, 0.04f, 0.077f), 0.12f, Kutu3B.Malzeme.Duz, bant, new Vector3(0, 0.155f, 0));
-            Kutu(k, "Bulut", new Vector3(0.07f, 0.045f, 0.078f), 0.5f, Kutu3B.Malzeme.Duz, beyaz, new Vector3(-0.015f, 0.085f, 0));
-            Kutu(k, "Bulut2", new Vector3(0.045f, 0.035f, 0.079f), 0.5f, Kutu3B.Malzeme.Duz, beyaz, new Vector3(0.03f, 0.095f, 0));
-            Kutu(k, "Tutamak", new Vector3(0.06f, 0.012f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, bant, new Vector3(0, 0.206f, 0));
+            // Blender modeli (esya_modelle.py: TozDeterjan): karton kutu, renkli bant, köpük bulutları, plastik taşıma sapı (2026-12-15)
+            ModelEkle(k, "TozDeterjan", Vector3.zero, 0f, 1f, MD("Kutu", karton), MD("Bant", bant), MD("Bulut", beyaz), MP("SapAyak", bant), MP("Tutamak", bant));
             var s = KucukEsya(k, "tozDeterjan", new Vector3(0, 0.103f, 0), new Vector3(0.15f, 0.206f, 0.077f), 0.12f, 0.6f, FizikMalzemesi("Kagit", 0.05f, 0.8f), beyaz);
             s.tutus = SurukleEsya.TutusTuru.TekEl; s.odaSiniri = MtfSinir;
             var kp = k.gameObject.AddComponent<KopukPatlamasi>(); kp.renk = beyaz; kp.adet = 10; kp.guc = 0.7f;
@@ -197,13 +194,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B2_Deterjan").transform;
             Color yesil = new(0.55f, 0.66f, 0.28f), krem = new(0.93f, 0.90f, 0.80f), elma = new(0.72f, 0.26f, 0.22f), yaprak = new(0.36f, 0.52f, 0.26f);
-            Kutu(k, "Govde", new Vector3(0.08f, 0.17f, 0.05f), 0.45f, Kutu3B.Malzeme.Plastik, yesil, new Vector3(0, 0.085f, 0), true);
-            Kutu(k, "Omuz", new Vector3(0.058f, 0.024f, 0.04f), 0.45f, Kutu3B.Malzeme.Plastik, yesil * 0.95f, new Vector3(0, 0.18f, 0));
-            Kutu(k, "Kapak", new Vector3(0.032f, 0.03f, 0.032f), 0.4f, Kutu3B.Malzeme.Plastik, krem, new Vector3(0, 0.205f, 0));
-            Kutu(k, "Uc", new Vector3(0.012f, 0.022f, 0.012f), 0.4f, Kutu3B.Malzeme.Plastik, krem, new Vector3(0, 0.229f, 0));
-            Kutu(k, "Etiket", new Vector3(0.082f, 0.065f, 0.052f), 0.4f, Kutu3B.Malzeme.Duz, krem, new Vector3(0, 0.08f, 0));
-            Kutu(k, "Elma", new Vector3(0.028f, 0.026f, 0.054f), 0.5f, Kutu3B.Malzeme.Duz, elma, new Vector3(0, 0.08f, 0));
-            Kutu(k, "Yaprak", new Vector3(0.012f, 0.008f, 0.055f), 0.5f, Kutu3B.Malzeme.Duz, yaprak, new Vector3(0.007f, 0.096f, 0)).transform.localEulerAngles = new Vector3(0, 0, 25f);
+            // Blender modeli (esya_modelle.py: Deterjan): bel kavramalı yassı şişe, vidalı kapak, basmalı uç, önde etiket ve elma (2026-12-15)
+            ModelEkle(k, "Deterjan", Vector3.zero, 0f, 1f, MP("Govde", yesil), MP("Kapak", krem), MP("Uc", krem), MD("Etiket", krem), MD("Elma", elma), MD("Yaprak", yaprak));
             var s = KucukEsya(k, "deterjan", new Vector3(0, 0.118f, 0), new Vector3(0.08f, 0.236f, 0.054f), 0.11f, 0.4f, FizikMalzemesi("Plastik", 0.35f, 0.5f), yesil);
             s.tutus = SurukleEsya.TutusTuru.TekEl; s.odaSiniri = MtfSinir;
             var kp = k.gameObject.AddComponent<KopukPatlamasi>(); kp.renk = new Color(0.86f, 0.93f, 0.76f); kp.adet = 9; kp.guc = 0.85f;

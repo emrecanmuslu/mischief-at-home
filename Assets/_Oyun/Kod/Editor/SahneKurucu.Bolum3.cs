@@ -21,22 +21,9 @@ namespace Yaramaz.Editor
             var k = new GameObject("MeyveSuyuKutusu").transform;
             Color karton = new(0.64f, 0.78f, 0.44f), elma = new(0.78f, 0.26f, 0.22f), yaprak = new(0.30f, 0.52f, 0.28f), pipet = new(0.93f, 0.86f, 0.66f);
             const float w = 0.08f, h = 0.115f, d = 0.05f;
-            Kutu(k, "Govde", new Vector3(w, h, d), 0.12f, KM.Duz, karton, new Vector3(0, h / 2, 0), true);
-            // çatı kıvrımı: iki eğik karton yüz (üçgen çatı) ve sırtta yapıştırma şeridi
-            foreach (int s in new[] { -1, 1 })
-                Kutu(k, "Cati", new Vector3(w * 0.98f, 0.004f, d * 0.58f), 0.2f, KM.Duz, karton * 0.96f, new Vector3(0, h + 0.006f, s * d * 0.22f))
-                    .transform.localEulerAngles = new Vector3(s * 28f, 0, 0);
-            Kutu(k, "Sirt", new Vector3(w, 0.012f, 0.006f), 0.2f, KM.Duz, karton * 0.92f, new Vector3(0, h + 0.016f, 0));
-            // önde elma resmi (yuvarlak köşeli kabartma), sapı ve yaprağı; altında beyaz şerit
-            Kutu(k, "Elma", new Vector3(0.036f, 0.034f, 0.005f), 0.5f, KM.Duz, elma, new Vector3(0, 0.06f, -d / 2 - 0.002f));
-            Kutu(k, "Sap", new Vector3(0.004f, 0.012f, 0.004f), 0.3f, KM.Duz, new Color(0.38f, 0.26f, 0.18f), new Vector3(0, 0.082f, -d / 2 - 0.003f));
-            Kutu(k, "Yaprak", new Vector3(0.014f, 0.008f, 0.004f), 0.5f, KM.Duz, yaprak, new Vector3(0.009f, 0.084f, -d / 2 - 0.003f))
-                .transform.localEulerAngles = new Vector3(0, 0, 25f);
-            Kutu(k, "Serit", new Vector3(w + 0.001f, 0.012f, d + 0.001f), 0.1f, KM.Duz, new Color(0.95f, 0.93f, 0.86f), new Vector3(0, 0.022f, 0));
-            // pipet: çatının arka yüzünden çıkar, eğik
-            Kutu(k, "Pipet", new Vector3(0.007f, 0.075f, 0.007f), 0.5f, KM.Duz, pipet, new Vector3(0.02f, h + 0.04f, 0.008f))
-                .transform.localEulerAngles = new Vector3(12f, 0, -14f);
-            Carpisma(k, "Cati", "Sirt", "Elma", "Sap", "Yaprak", "Serit", "Pipet");
+            // Blender modeli (esya_modelle.py: MeyveSuyu): üçgen çatılı karton, sırt şeridi, kabartma elma, beyaz şerit, eğik pipet (2026-12-15)
+            ModelEkle(k, "MeyveSuyu", Vector3.zero, 0f, 1f, MD("Govde", karton), MD("Cati", karton * 0.96f), MD("Sirt", karton * 0.92f), MD("Elma", elma),
+                MD("Sap", new Color(0.38f, 0.26f, 0.18f)), MD("Yaprak", yaprak), MD("Serit", new Color(0.95f, 0.93f, 0.86f)), MP("Pipet", pipet));
             var e = KucukEsya(k, "meyveSuyu", new Vector3(0, h / 2, 0), new Vector3(w, h, d), 0.1f, 0.15f, FizikMalzemesi("Karton", 0.15f, 0.7f), karton);
             e.tutus = SurukleEsya.TutusTuru.TekEl;
             Buyut(k, 1.4f, 0.18f);

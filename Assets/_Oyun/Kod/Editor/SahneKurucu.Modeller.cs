@@ -41,6 +41,12 @@ namespace Yaramaz.Editor
             return kok;
         }
 
+        /// Hazır modelli eşyaya görünmez kutu çarpıştırıcı (eski Kutu3B parçalarının verdiği katılık yerine).
+        static BoxCollider KutuCarpisma(Transform ust, string ad, Vector3 merkez, Vector3 boyut)
+        {
+            var t = Bos(ad, ust, merkez, ust.gameObject.layer); var c = t.gameObject.AddComponent<BoxCollider>(); c.size = boyut; return c;
+        }
+
         static (string, Color, KM) MP(string parca, Color renk) => (parca, renk, KM.Plastik);
         static (string, Color, KM) MD(string parca, Color renk) => (parca, renk, KM.Duz);
     }

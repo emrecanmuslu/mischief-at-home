@@ -544,6 +544,120 @@ def lastik_tavuk():
             a = math.radians(b - 90); boru('Ayak', [(sx * 0.03, 0.025, 0.004), (sx * 0.03 + 0.018 * math.cos(a), 0.025 + 0.018 * math.sin(a), 0.003)], [0.003, 0.002], 6)
     for ad in ('Ibik', 'Goz', 'Bacak', 'Ayak'): birlestir(ad)
 
+def kavanoz():
+    # kurabiye kavanozu: kalın camlı gövde (iç boşluklu), içinde kurabiyeler, vidalı kırmızı kapak + topuz, önde etiket
+    dis = [(0, 0), (0.075, 0), (0.088, 0.02), (0.092, 0.05), (0.092, 0.19), (0.08, 0.218), (0.064, 0.23), (0.064, 0.246)]
+    ic = [(0.058, 0.246), (0.058, 0.232), (0.074, 0.214), (0.086, 0.19), (0.086, 0.05), (0.082, 0.024), (0.07, 0.008), (0, 0.008)]
+    torna('Cam', dis + ic, 48)
+    for i, (x, y, z, a) in enumerate([(-0.03, -0.02, 0.03, 20), (0.032, 0.01, 0.03, -15), (0.0, 0.03, 0.035, 40), (-0.01, -0.01, 0.06, 70), (0.02, -0.03, 0.075, 110), (-0.03, 0.02, 0.085, 150)]):
+        o = torna('Kurabiye', [(0, 0), (0.03, 0), (0.033, 0.006), (0.03, 0.012), (0, 0.012)], 20); donustur(o, (x, y, z), (a, a * 0.5, 0))
+    torna('Kapak', [(0, 0.24), (0.07, 0.24), (0.072, 0.244), (0.072, 0.272), (0.068, 0.28), (0, 0.282)], 40)
+    for i in range(3):
+        h = halka('Dis', 0.072, 0.0015, 40, 6); donustur(h, (0, 0, 0.25 + i * 0.008))
+    torna('Tepe', [(0, 0.28), (0.012, 0.28), (0.01, 0.287), (0.018, 0.293), (0.019, 0.3), (0.014, 0.305), (0, 0.306)], 24)
+    yay_bant('Etiket', 0.0918, 0.0935, 0.09, 0.15, -125, -55, 24)
+    for ad in ('Kurabiye', 'Dis'): birlestir(ad)
+
+def tahta_kasik():
+    # tahta kaşık 30 cm: yassı oval sap (ucunda delik halkası), kaşık ağzı içi çukur; ağız +Y
+    o = boru('Sap', [(0, -0.15, 0.009), (0, -0.07, 0.01), (0, 0.0, 0.011), (0, 0.045, 0.012)], [0.011, 0.009, 0.0075, 0.007], 14); donustur(o, (0, 0, 0), (0, 0, 0), (1.25, 1, 0.75))
+    bm = bmesh.new(); sat = []; n = 10
+    for i in range(n + 1):
+        t = i / n; y = 0.045 + t * 0.085; gen = 0.03 * math.sin(math.pi * (0.12 + 0.88 * t)) + 0.006
+        sat.append([bm.verts.new((gen * math.sin(a), y, 0.016 - 0.012 * math.cos(a) * (0.4 + 0.6 * math.sin(math.pi * t)))) for a in [k * math.pi / 8 - math.pi / 2 for k in range(9)]])
+    for a, b in zip(sat, sat[1:]):
+        for k in range(8): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    ob = nesne('Agiz', bm); m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = 0.004; ob.modifiers.new('A', 'SUBSURF').levels = 1
+    h = halka('Delik', 0.006, 0.0022, 16, 6); donustur(h, (0, -0.138, 0.016))
+
+def ekmek_govde():
+    # ahşap ekmek kutusu gövdesi 36 x 24 x 18 cm: içi boş, kenarları pahlı, önde oyma ekmek resmi, altta ayak çıtaları
+    kutu('Taban', (0.36, 0.24, 0.02), (0, 0, 0.012), 0.4, 2)
+    for sy in (-1, 1): kutu('Duvar', (0.36, 0.02, 0.16), (0, sy * 0.11, 0.1), 0.35, 2)
+    for sx in (-1, 1): kutu('Duvar', (0.02, 0.22, 0.16), (sx * 0.17, 0, 0.1), 0.35, 2)
+    for sx in (-1, 1): kutu('Ayak', (0.03, 0.22, 0.008), (sx * 0.14, 0, 0.004), 0.5, 2)
+    o = elips('Ekmek', 0.05, (0, -0.121, 0.1), (1, 0.12, 0.5), 10, 24, 1)
+    for i in range(3): kutu('Cizik', (0.004, 0.003, 0.03), (-0.025 + i * 0.025, -0.1265, 0.105), 0.5, 1)
+    kutu('Kenar', (0.37, 0.25, 0.012), (0, 0, 0.176), 0.4, 2)
+    for ad in ('Duvar', 'Ayak', 'Cizik'): birlestir(ad)
+
+def ekmek_kapak():
+    # kapak 37 x 25 cm, ortası hafif kubbeli, önde topuz; orijin kapağın merkezi (oyunda açık hâli menteşeden döner)
+    kutu('Kapak', (0.37, 0.25, 0.03), (0, 0, -0.012), 0.4, 3)
+    o = elips('Kubbe', 0.12, (0, 0, 0.0), (1.45, 0.95, 0.18), 10, 32, 1)
+    o = torna('Topuz', [(0, 0), (0.008, 0), (0.007, 0.01), (0.014, 0.016), (0.015, 0.022), (0.011, 0.027), (0, 0.028)], 20); donustur(o, (0, -0.105, 0.0))
+
+def meyve_suyu():
+    # meyve suyu kartonu 8 x 11,5 x 5 cm, üçgen çatı, sırt şeridi, önde elma resmi (kabartma, yaprak, sap), altta beyaz şerit, eğik pipet
+    w, h, d = 0.08, 0.115, 0.05
+    kutu('Govde', (w, d, h), (0, 0, h / 2), 0.08, 2)
+    bm = bmesh.new(); v = [bm.verts.new(q) for q in ((-w / 2, -d / 2, h), (w / 2, -d / 2, h), (w / 2, d / 2, h), (-w / 2, d / 2, h), (-w / 2, 0, h + 0.022), (w / 2, 0, h + 0.022))]
+    for f in ((0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)): bm.faces.new([v[i] for i in f])
+    nesne('Cati', bm, False)
+    kutu('Sirt', (w, 0.004, 0.012), (0, 0, h + 0.026), 0.3, 1)
+    elips('Elma', 0.018, (0, -d / 2 - 0.001, 0.06), (1, 0.22, 0.95), 8, 20, 1)
+    boru('Sap', [(0, -d / 2 - 0.004, 0.076), (0.002, -d / 2 - 0.004, 0.086)], 0.0018, 6)
+    elips('Yaprak', 0.007, (0.008, -d / 2 - 0.004, 0.084), (1.3, 0.3, 0.6), 6, 12, 0)
+    kutu('Serit', (w + 0.001, d + 0.001, 0.012), (0, 0, 0.022), 0.1, 1)
+    boru('Pipet', [(0.02, 0.008, h + 0.01), (0.026, 0.012, h + 0.06), (0.03, 0.014, h + 0.068), (0.042, 0.016, h + 0.072)], 0.0035, 8)
+
+def deterjan():
+    # bulaşık deterjanı şişesi: yassı oval gövde (bel kavrama), omuz, vidalı kapak, uzun basmalı uç, önde etiket ve elma
+    bm = bmesh.new(); hal = []; n = 32
+    zs = [0, 0.006, 0.03, 0.07, 0.09, 0.11, 0.15, 0.168, 0.18, 0.188]
+    rs = [(0.036, 0.021), (0.04, 0.025), (0.04, 0.025), (0.037, 0.023), (0.034, 0.021), (0.037, 0.023), (0.04, 0.025), (0.034, 0.022), (0.022, 0.017), (0.016, 0.016)]
+    for z, (rx, ry) in zip(zs, rs): hal.append([bm.verts.new((rx * math.cos(2 * math.pi * i / n), ry * math.sin(2 * math.pi * i / n), z)) for i in range(n)])
+    for a, b in zip(hal, hal[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(list(reversed(hal[0]))); bm.faces.new(hal[-1]); nesne('Govde', bm)
+    torna('Kapak', [(0, 0.186), (0.017, 0.186), (0.018, 0.19), (0.018, 0.21), (0.014, 0.214), (0, 0.214)], 24)
+    torna('Uc', [(0, 0.212), (0.007, 0.212), (0.006, 0.226), (0.003, 0.234), (0, 0.235)], 16)
+    bm = bmesh.new(); hal = []
+    for z in (0.05, 0.11):
+        hal.append([bm.verts.new((0.0405 * math.cos(a), 0.0255 * math.sin(a), z)) for a in [math.radians(200 + k * 7) for k in range(21)]])
+    for a, b in zip(hal, hal[1:]):
+        for k in range(20): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    o = nesne('Etiket', bm); o.modifiers.new('S', 'SOLIDIFY').thickness = 0.0008
+    elips('Elma', 0.011, (0, -0.0268, 0.08), (1, 0.25, 0.95), 8, 16, 0)
+    elips('Yaprak', 0.005, (0.006, -0.0272, 0.091), (1.3, 0.3, 0.6), 6, 12, 0)
+
+def toz_deterjan():
+    # toz deterjan kutusu 15 x 7,5 x 20 cm: karton, üstte plastik taşıma sapı, renkli bant, önde köpük bulutları
+    kutu('Kutu', (0.15, 0.075, 0.2), (0, 0, 0.1), 0.06, 2)
+    kutu('Bant', (0.152, 0.077, 0.04), (0, 0, 0.155), 0.06, 1)
+    for x, z, r in ((-0.03, 0.085, 0.022), (-0.005, 0.095, 0.026), (0.025, 0.088, 0.02), (0.045, 0.1, 0.014)):
+        elips('Bulut', r, (x, -0.0385, z), (1, 0.15, 0.8), 8, 16, 1)
+    for sx in (-1, 1): kutu('SapAyak', (0.01, 0.02, 0.012), (sx * 0.035, 0, 0.205), 0.4, 1)
+    boru('Tutamak', [(-0.035, 0, 0.21), (-0.03, 0, 0.226), (0, 0, 0.23), (0.03, 0, 0.226), (0.035, 0, 0.21)], 0.006, 10)
+    for ad in ('Bulut', 'SapAyak'): birlestir(ad)
+
+def sabun():
+    # kalıp sabun 9 x 6 x 3,5 cm: yumuşak köşeli, üstte kabartma oval, üstünde iki köpük kabarcığı
+    kutu('Kalip', (0.09, 0.06, 0.035), (0, 0, 0.0175), 0.75, 4)
+    elips('Kabartma', 0.022, (0, 0, 0.034), (1.4, 0.9, 0.12), 8, 24, 1)
+    for x, y, r in ((0.025, 0.012, 0.008), (0.033, -0.004, 0.005)): elips('Kopuk', r, (x, y, 0.036 + r * 0.6), (1, 1, 1), 8, 14, 0)
+    birlestir('Kopuk')
+
+def kurabiye():
+    # zencefilli kurabiye adam 11,5 x 16 x 2 cm, sırtüstü yatar, baş +Y: kabarık hamur, beyaz krema kenar süsü, göz, gülüş, düğmeler
+    elips('Govde', 0.033, (0, 0.0, 0.01), (0.95, 1.15, 0.33), 8, 24, 1)
+    elips('Bas', 0.026, (0, 0.056, 0.01), (1, 1, 0.38), 8, 24, 1)
+    for sx in (-1, 1):
+        o = boru('Kol', [(sx * 0.02, 0.022, 0.01), (sx * 0.045, 0.018, 0.01), (sx * 0.055, 0.012, 0.01)], [0.013, 0.012, 0.012], 12); donustur(o, (0, 0, 0), (0, 0, 0), (1, 1, 0.75))
+        o = boru('Bacak', [(sx * 0.012, -0.025, 0.01), (sx * 0.022, -0.05, 0.01), (sx * 0.026, -0.065, 0.01)], [0.013, 0.013, 0.012], 12); donustur(o, (0, 0, 0), (0, 0, 0), (1, 1, 0.75))
+        boru('Krema', [(sx * 0.04, 0.025, 0.02), (sx * 0.044, 0.018, 0.021), (sx * 0.04, 0.011, 0.02)], 0.0022, 6)
+        boru('Krema', [(sx * 0.016, -0.055, 0.02), (sx * 0.024, -0.058, 0.021), (sx * 0.031, -0.055, 0.02)], 0.0022, 6)
+        elips('Goz', 0.0035, (sx * 0.009, 0.062, 0.02), (1, 1, 0.6), 6, 12, 0)
+    boru('Gulus', [(-0.009, 0.049, 0.019), (-0.004, 0.045, 0.02), (0.004, 0.045, 0.02), (0.009, 0.049, 0.019)], 0.0018, 6)
+    for i in range(3): elips('Dugme', 0.004, (0, 0.012 - i * 0.014, 0.021), (1, 1, 0.6), 6, 12, 0)
+    for ad in ('Kol', 'Bacak', 'Krema', 'Goz', 'Dugme'): birlestir(ad)
+
+def elma():
+    # elma 8 cm: üstü çukur, altı hafif basık, sap ve yaprak
+    torna('Govde', [(0, 0.006), (0.018, 0.004), (0.032, 0.012), (0.04, 0.03), (0.04, 0.048), (0.034, 0.064), (0.022, 0.072), (0.01, 0.07), (0, 0.064)], 32, alt=1)
+    boru('Sap', [(0, 0, 0.062), (0.002, 0, 0.078), (0.005, 0, 0.086)], [0.0028, 0.0024, 0.0022], 8)
+    o = elips('Yaprak', 0.012, (0.016, 0, 0.08), (1.4, 0.55, 0.18), 8, 16, 1); donustur(o, (0, 0, 0), (0, -20, 0))
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
@@ -551,6 +665,8 @@ if __name__ == '__main__':
                   ('TuvaletKagidi', tuvalet_kagidi), ('Pil', pil), ('UnPaketi', un_paketi), ('Kurek', kurek), ('Musluk', musluk), ('Anahtar', anahtar), ('Sepet', sepet),
                   ('RobotSupurge', robot_supurge), ('RobotFirca', robot_firca), ('IslakMendil', islak_mendil),
                   ('Ayi', ayi), ('TerlikKedi', lambda: terlik_cift(1)), ('TerlikOrdek', lambda: terlik_cift(2)), ('TerlikDuz', lambda: terlik_cift(0)),
-                  ('Kumanda', kumanda), ('Fener', fener), ('Kek', kek), ('Termos', termos), ('LastikTavuk', lastik_tavuk)):
+                  ('Kumanda', kumanda), ('Fener', fener), ('Kek', kek), ('Termos', termos), ('LastikTavuk', lastik_tavuk),
+                  ('Kavanoz', kavanoz), ('TahtaKasik', tahta_kasik), ('EkmekKutusuGovde', ekmek_govde), ('EkmekKutusuKapak', ekmek_kapak), ('MeyveSuyu', meyve_suyu),
+                  ('Deterjan', deterjan), ('TozDeterjan', toz_deterjan), ('Sabun', sabun), ('Kurabiye', kurabiye), ('Elma', elma)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)
