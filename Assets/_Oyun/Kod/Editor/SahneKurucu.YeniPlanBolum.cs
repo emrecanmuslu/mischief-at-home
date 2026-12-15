@@ -131,14 +131,25 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("yn10k.bitis", "Vııın! Baloncuk bulutu: köpük unutuldu, ayna tertemiz!");
             YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(0.3f, 1.05f, 1.44f), 180), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.55f, 0, -0.35f), 30));
             var hava = YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.SonrakiDurum, "kovala");
+            // saç kurutma ana çözüm (kullanıcı 2026-12-15): "yükseğe kaldır" ilk 10 seviyede dört kez tekrarlıyordu; burada köpüğü ya da
+            // sabunu yükseğe koymak çözüm değil: çocuk lavabonun kenarına tırmanıp kapar (kaza). Baloncuk şişesi gizli yol olarak kalır.
+            string[] yuksekler = { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" };
             foreach (var d in b.durumlar)
             {
                 if (d.kimlik == "kovala") { d.hedef = "baloncukHalkasi"; d.yaklasma = 0.5f; continue; } // baloncuk bulutu halkada
+                if (d.gecisler != null)
+                    foreach (var g in d.gecisler)
+                    {
+                        if (g.olay == OlayTuru.Konuldu && (g.esya == "kopuk" || g.esya == "sabun") && System.Array.IndexOf(yuksekler, g.yer) >= 0)
+                        { g.sonuc = Sonuc.Kaza; g.kaza = "tirmandi"; g.sonraki = null; g.bitis = null; }
+                        if (g.esya == "baloncuk") g.gizli = true; // şişe yolu gizli çözüm
+                    }
                 GecisOne(d, hava);
                 d.ipucuEsya = null; d.ipucuYazisi = null;
                 d.ipucuAdimlari = new[] { new IpucuAdim("sacKurutma", "baloncukHalkasi", new Metin("yn10k.ipucu", "Saç kurutma makinesine basılı tut ve havayı baloncuk halkasına doğru üfle!")) };
             }
             b.gorev = new Metin("yn10k.gorev", "Babanın tıraş köpüğü çocuğa göz kırpıyor!");
+            KazaEkle(b, new Kaza { kimlik = "tirmandi", yazi = new Metin("yn10k.kaza.tirmandi", "Lavabonun kenarına tırmandı, raftan köpüğü kaptı: fışşş, köpük sakal!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f });
         }
 
         // ================================================================== Seviye 12: Oyuncak Yağmuru! (Altın Bonus #1 · Çocuk odası A · T2)

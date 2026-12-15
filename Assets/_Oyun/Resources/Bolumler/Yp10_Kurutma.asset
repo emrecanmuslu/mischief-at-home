@@ -174,6 +174,7 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.9, y: 0, z: -0.7}
+  sabitBaslangic: 0
   cocukAci: 331
   cocukElinde: {fileID: 0}
   gece: 0
@@ -230,9 +231,9 @@ MonoBehaviour:
     - olay: 0
       esya: kopuk
       yer: aynaIci
-      sonuc: 0
-      sonraki: sabun
-      kaza: 
+      sonuc: 2
+      sonraki: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
@@ -248,9 +249,9 @@ MonoBehaviour:
     - olay: 0
       esya: kopuk
       yer: aynaKapali
-      sonuc: 0
-      sonraki: sabun
-      kaza: 
+      sonuc: 2
+      sonraki: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
@@ -266,9 +267,9 @@ MonoBehaviour:
     - olay: 0
       esya: kopuk
       yer: banyoRafi
-      sonuc: 0
-      sonraki: sabun
-      kaza: 
+      sonuc: 2
+      sonraki: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
@@ -284,9 +285,9 @@ MonoBehaviour:
     - olay: 0
       esya: kopuk
       yer: yuksek
-      sonuc: 0
-      sonraki: sabun
-      kaza: 
+      sonuc: 2
+      sonraki: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
@@ -467,7 +468,7 @@ MonoBehaviour:
       sonuc: 1
       sonraki: 
       kaza: 
-      gizli: 0
+      gizli: 1
       hemen: 0
       karartir: 0
       alir: 1
@@ -588,7 +589,7 @@ MonoBehaviour:
       sonuc: 1
       sonraki: 
       kaza: 
-      gizli: 0
+      gizli: 1
       hemen: 0
       karartir: 0
       alir: 1
@@ -606,7 +607,7 @@ MonoBehaviour:
       sonuc: 0
       sonraki: kovala
       kaza: 
-      gizli: 0
+      gizli: 1
       hemen: 0
       karartir: 0
       alir: 0
@@ -621,17 +622,17 @@ MonoBehaviour:
     - olay: 0
       esya: sabun
       yer: aynaIci
-      sonuc: 1
+      sonuc: 2
       sonraki: 
-      kaza: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
       alir: 0
       erken: 0
       bitis:
-        anahtar: bitis.kopuk.sabun
-        turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
+        anahtar: 
+        turkce: 
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -639,17 +640,17 @@ MonoBehaviour:
     - olay: 0
       esya: sabun
       yer: aynaKapali
-      sonuc: 1
+      sonuc: 2
       sonraki: 
-      kaza: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
       alir: 0
       erken: 0
       bitis:
-        anahtar: bitis.kopuk.sabun
-        turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
+        anahtar: 
+        turkce: 
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -657,17 +658,17 @@ MonoBehaviour:
     - olay: 0
       esya: sabun
       yer: banyoRafi
-      sonuc: 1
+      sonuc: 2
       sonraki: 
-      kaza: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
       alir: 0
       erken: 0
       bitis:
-        anahtar: bitis.kopuk.sabun
-        turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
+        anahtar: 
+        turkce: 
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -675,17 +676,17 @@ MonoBehaviour:
     - olay: 0
       esya: sabun
       yer: yuksek
-      sonuc: 1
+      sonuc: 2
       sonraki: 
-      kaza: 
+      kaza: tirmandi
       gizli: 0
       hemen: 0
       karartir: 0
       alir: 0
       erken: 0
       bitis:
-        anahtar: bitis.kopuk.sabun
-        turkce: "K\xF6p\xFCk de sabun da yukar\u0131da: lavabo kupkuru kald\u0131!"
+        anahtar: 
+        turkce: 
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
@@ -1232,6 +1233,21 @@ MonoBehaviour:
     kirilan: sise
     nereye: 
     yaklasma: 0.35
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+  - kimlik: tirmandi
+    yazi:
+      anahtar: yn10k.kaza.tirmandi
+      turkce: "Lavabonun kenar\u0131na t\u0131rmand\u0131, raftan k\xF6p\xFC\u011F\xFC
+        kapt\u0131: f\u0131\u015F\u015F\u015F, k\xF6p\xFCk sakal!"
+    kirilan: kopuk
+    nereye: kopukYeri
+    yaklasma: 0.45
     efekt: 0
     tasi: 
     alip: 
