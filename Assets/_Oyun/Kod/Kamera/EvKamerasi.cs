@@ -68,6 +68,8 @@ namespace Yaramaz
         [System.NonSerialized] public Transform surulen;
         [Tooltip("Çocuk görüşün bu oranının dışına çıkınca kamera döner (0,7 = kenardan %30 içeride tutar)")]
         public float takipPayi = 0.62f;
+        [Tooltip("Sürülen eşyada (robot süpürge) takip payı: merkezden bu oranda sapınca kamera döner (küçük = daha ortada)")]
+        public float surulenPayi = 0.25f;
         [Tooltip("Oyuncu kamerayı elle çevirdikten sonra bu kadar saniye takip beklemeye alınır")]
         public float elleBekleme = 2.5f;
         /// Sonuç anı (başarı/kaza): çocuk kadrajın ortasına alınır, yakınlaştırma 1x'e döner.
@@ -198,7 +200,9 @@ namespace Yaramaz
             float z = Mathf.Max(1f, zoomG);
             float yariV = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg;
             float yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (Screen.width / (float)Mathf.Max(1, Screen.height))) * Mathf.Rad2Deg;
-            float payH = sonucOdak ? 0f : yariH * takipPayi, payV = sonucOdak ? 0f : yariV * takipPayi;
+            // sürülen eşya (robot süpürge) kadrajın ortasına yakın tutulur: kenara varmadan, merkezden %25 sapınca takip başlar (kullanıcı 2026-12-15)
+            float pay = sonucOdak ? 0f : surulen != null ? surulenPayi : takipPayi;
+            float payH = yariH * pay, payV = yariV * pay;
             float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : 4f) * dt);
             if (Mathf.Abs(dYaw) > payH) yaw += (dYaw - Mathf.Sign(dYaw) * payH) * k;
             if (Mathf.Abs(dPitch) > payV) pitch += (dPitch - Mathf.Sign(dPitch) * payV) * k;
