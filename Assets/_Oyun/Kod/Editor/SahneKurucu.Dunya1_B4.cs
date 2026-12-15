@@ -231,10 +231,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B4_Kova").transform;
             Color renk = new(0.95f, 0.72f, 0.28f), kulp = new(0.38f, 0.60f, 0.85f);
-            BhcCanak(k, "Govde", new[] { new Vector2(0, 0), new Vector2(0.075f, 0), new Vector2(0.098f, 0.17f), new Vector2(0.106f, 0.172f), new Vector2(0.106f, 0.186f), new Vector2(0.094f, 0.186f), new Vector2(0.09f, 0.172f), new Vector2(0.07f, 0.02f), new Vector2(0, 0.02f) }, renk, Vector3.zero);
-            Kutu(k, "KulpUst", new Vector3(0.12f, 0.012f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(0, 0.26f, 0), false);
-            BhcDon(Kutu(k, "KulpSol", new Vector3(0.012f, 0.1f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(-0.08f, 0.215f, 0), false), new Vector3(0, 0, -35f));
-            BhcDon(Kutu(k, "KulpSag", new Vector3(0.012f, 0.1f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(0.08f, 0.215f, 0), false), new Vector3(0, 0, 35f));
+            KovaGorunum(k, renk, kulp); // ayrıntılı (2026-12-15)
             var su = BhcSaydam(k, "Su", new Vector3(0.165f, 0.012f, 0.165f), BhcSuRengi, new Vector3(0, 0.16f, 0));
             su.gameObject.SetActive(false);
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.093f, 0); col.size = new Vector3(0.2f, 0.186f, 0.2f);

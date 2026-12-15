@@ -543,13 +543,14 @@ namespace Yaramaz.Editor
         static void BhcMuslukKoluKur()
         {
             var k = new GameObject("BahceMuslukKolu").transform;
-            Kutu(k, "Kanat", new Vector3(0.13f, 0.02f, 0.026f), 0.45f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.01f, 0), true);
-            Kutu(k, "Sap", new Vector3(0.022f, 0.02f, 0.06f), 0.4f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.01f, 0.043f), false);
-            Kutu(k, "Yuva", new Vector3(0.03f, 0.022f, 0.02f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.011f, 0.073f), false);
-            // vana kolu okunsun (yakından bak, 2026-12-14): kanat uçları tombul tutamak, ortada metal göbek (saksının altına sığar: 2,6 cm)
-            Kutu(k, "UcSol", new Vector3(0.03f, 0.026f, 0.036f), 0.5f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(-0.056f, 0.013f, 0), false);
-            Kutu(k, "UcSag", new Vector3(0.03f, 0.026f, 0.036f), 0.5f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0.056f, 0.013f, 0), false);
-            Kutu(k, "Gobek", new Vector3(0.034f, 0.026f, 0.034f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0.004f), false);
+            // vana çarkı (ayrıntılı, 2026-12-15): tırtıklı dış halka, dört kol, metal göbek + somun, kare mil (musluğa geçen yer)
+            Halka(k, "Cark", 0.05f, 0.009f, 360f, BhcKolRengi, new Vector3(0, 0.011f, 0), new Vector3(90, 0, 0), true);
+            for (int i = 0; i < 12; i++) { float a = i * 30f * Mathf.Deg2Rad; Kutu(k, "Tirtik", new Vector3(0.012f, 0.02f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, BhcKolRengi * 0.9f, new Vector3(Mathf.Cos(a) * 0.055f, 0.011f, Mathf.Sin(a) * 0.055f)); }
+            for (int i = 0; i < 4; i++) { var kol = Kutu(k, "Kol" + i, new Vector3(0.1f, 0.01f, 0.012f), 0.45f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.011f, 0), false); kol.transform.localEulerAngles = new Vector3(0, 45f + i * 90f, 0); }
+            Kutu(k, "Gobek", new Vector3(0.032f, 0.026f, 0.032f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0), false);
+            Kutu(k, "Somun", new Vector3(0.016f, 0.008f, 0.016f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal * 0.8f, new Vector3(0, 0.028f, 0), false);
+            Kutu(k, "Sap", new Vector3(0.016f, 0.016f, 0.03f), 0.25f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.01f, 0.062f), false);
+            Kutu(k, "Yuva", new Vector3(0.024f, 0.02f, 0.014f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal * 0.85f, new Vector3(0, 0.011f, 0.078f), false);
             KucukEsya(k, "muslukKolu", new Vector3(0, 0.011f, 0.035f), new Vector3(0.13f, 0.022f, 0.09f), 0.1f, 0.08f, FizikMalzemesi("Metal", 0.2f, 0.5f), BhcKolRengi);
             Kaydet(k, "Esya/BahceMuslukKolu");
         }
@@ -585,9 +586,13 @@ namespace Yaramaz.Editor
         static void BhcTopKur()
         {
             var k = new GameObject("BahceTopu").transform;
-            Kutu(k, "Top", new Vector3(0.26f, 0.26f, 0.26f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.90f, 0.36f, 0.32f), new Vector3(0, 0.13f, 0), true);
-            Kutu(k, "Serit1", new Vector3(0.264f, 0.07f, 0.264f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.96f, 0.90f), new Vector3(0, 0.13f, 0), false);
-            Kutu(k, "Serit2", new Vector3(0.07f, 0.264f, 0.264f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.82f, 0.35f), new Vector3(0, 0.13f, 0), false);
+            // plaj topu (ayrıntılı, 2026-12-15): altı renkli dilim, kutuplarda beyaz göbek, şişirme ağzı
+            Color[] dr = { new(0.90f, 0.36f, 0.32f), new(0.98f, 0.96f, 0.90f), new(0.98f, 0.80f, 0.33f), new(0.36f, 0.58f, 0.82f), new(0.98f, 0.96f, 0.90f), new(0.45f, 0.70f, 0.42f) };
+            var topK = Bos("Top", k, new Vector3(0, 0.13f, 0), k.gameObject.layer); topK.localEulerAngles = new Vector3(0, 0, 18f);
+            for (int i = 0; i < 6; i++) KureDilimi(topK, "Dilim" + i, 0.13f, i * 60f, i * 60f + 60f, dr[i], Vector3.zero);
+            Kutu(topK, "GobekUst", new Vector3(0.05f, 0.016f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, dr[1], new Vector3(0, 0.127f, 0));
+            Kutu(topK, "GobekAlt", new Vector3(0.05f, 0.016f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, dr[1], new Vector3(0, -0.127f, 0));
+            var agiz = Kutu(topK, "SisirmeAgzi", new Vector3(0.012f, 0.018f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, dr[1] * 0.92f, new Vector3(0.0645f, 0.109f, 0.02f)); agiz.transform.localEulerAngles = new Vector3(0, 0, -30f);
             var col = k.gameObject.AddComponent<SphereCollider>(); col.center = new Vector3(0, 0.13f, 0); col.radius = 0.13f;
             col.sharedMaterial = FizikMalzemesi("BahceTopu", 0.7f, 0.5f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = col.center; tut.radius = 0.2f;
@@ -602,11 +607,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("BahceKova").transform;
             Color renk = new(0.95f, 0.72f, 0.28f);
-            BhcCanak(k, "Govde", new[] { new Vector2(0, 0), new Vector2(0.075f, 0), new Vector2(0.098f, 0.17f), new Vector2(0.106f, 0.172f), new Vector2(0.106f, 0.186f), new Vector2(0.094f, 0.186f), new Vector2(0.09f, 0.172f), new Vector2(0.07f, 0.02f), new Vector2(0, 0.02f) }, renk, Vector3.zero);
-            Color kulp = new(0.38f, 0.60f, 0.85f);
-            Kutu(k, "KulpUst", new Vector3(0.12f, 0.012f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(0, 0.26f, 0), false);
-            BhcDon(Kutu(k, "KulpSol", new Vector3(0.012f, 0.1f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(-0.08f, 0.215f, 0), false), new Vector3(0, 0, -35f));
-            BhcDon(Kutu(k, "KulpSag", new Vector3(0.012f, 0.1f, 0.012f), 0.5f, Kutu3B.Malzeme.Plastik, kulp, new Vector3(0.08f, 0.215f, 0), false), new Vector3(0, 0, 35f));
+            KovaGorunum(k, renk, new Color(0.38f, 0.60f, 0.85f)); // ayrıntılı (2026-12-15)
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.093f, 0); col.size = new Vector3(0.2f, 0.186f, 0.2f);
             col.sharedMaterial = FizikMalzemesi("Plastik", 0.35f, 0.5f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = col.center; tut.radius = 0.17f;

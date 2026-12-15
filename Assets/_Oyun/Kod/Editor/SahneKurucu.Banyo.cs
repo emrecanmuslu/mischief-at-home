@@ -327,13 +327,7 @@ namespace Yaramaz.Editor
         /// Sekiz parçalı halka (baloncuk çubuğunun ucu). dik: XY düzleminde (şişede, kameraya dönük); değilse XZ'de (yerde yatar).
         static void BnyHalka(Transform ust, Vector3 merkez, float r, bool dik)
         {
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * 45f, rad = a * Mathf.Deg2Rad;
-                var p = dik ? merkez + new Vector3(Mathf.Sin(rad), Mathf.Cos(rad), 0) * r : merkez + new Vector3(Mathf.Sin(rad), 0, Mathf.Cos(rad)) * r;
-                var parca = Kutu(ust, "Halka", new Vector3(0.019f, 0.006f, 0.006f), 0.4f, Kutu3B.Malzeme.Plastik, BnyTuruncu, p, false).transform;
-                parca.localEulerAngles = dik ? new Vector3(0, 0, -a) : new Vector3(0, a + 90f, 0);
-            }
+            Halka(ust, "Halka", r, 0.0034f, 360f, BnyTuruncu, merkez, dik ? Vector3.zero : new Vector3(90, 0, 0)); // tek parça halka (2026-12-15)
         }
 
         /// Baloncuk üfleme çubuğu (büyük boy: 24 cm, turuncu). Paspasın altına kaçmış; ucu paspasın kenarından azıcık görünür.

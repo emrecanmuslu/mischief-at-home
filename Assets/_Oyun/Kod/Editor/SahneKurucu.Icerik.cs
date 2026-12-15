@@ -246,8 +246,17 @@ namespace Yaramaz.Editor
             var g = Bos("Govde", v, Vector3.zero, 0).gameObject;
             g.AddComponent<MeshFilter>(); g.AddComponent<MeshRenderer>();
             var c = g.AddComponent<Canak3B>(); c.profil = VazoProfili; c.renk = VazoMavi; c.Kur();
-            Kutu(v, "Cicek", new Vector3(0.1f, 0.1f, 0.1f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.45f, 0.55f), new Vector3(0, 0.43f, 0), true);
-            Kutu(v, "Sap", new Vector3(0.018f, 0.14f, 0.018f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.35f, 0.62f, 0.30f), new Vector3(0, 0.34f, 0), true);
+            // ayrıntılı (2026-12-15): gövdede iki boyalı şerit + nokta süs; çiçek beş yapraklı, sarı göbekli; sapta iki yaprak
+            Color krem = new(0.98f, 0.93f, 0.80f), yesil = new(0.35f, 0.62f, 0.30f), pembe = new(1f, 0.45f, 0.55f);
+            Halka(v, "Serit1", 0.0975f, 0.0065f, 360f, krem, new Vector3(0, 0.12f, 0), new Vector3(90, 0, 0));
+            Halka(v, "Serit2", 0.0838f, 0.0065f, 360f, krem, new Vector3(0, 0.2f, 0), new Vector3(90, 0, 0));
+            for (int i = 0; i < 10; i++) { float a = i * 36f * Mathf.Deg2Rad; Kutu(v, "Nokta", new Vector3(0.014f, 0.014f, 0.014f), 0.5f, Kutu3B.Malzeme.Plastik, krem, new Vector3(Mathf.Cos(a) * 0.0945f, 0.16f, Mathf.Sin(a) * 0.0945f)); }
+            Kutu(v, "Sap", new Vector3(0.012f, 0.16f, 0.012f), 0.5f, Kutu3B.Malzeme.Duz, yesil, new Vector3(0, 0.34f, 0), true);
+            var y1 = Kutu(v, "Yaprak1", new Vector3(0.05f, 0.008f, 0.025f), 0.5f, Kutu3B.Malzeme.Duz, yesil, new Vector3(0.025f, 0.35f, 0)); y1.transform.localEulerAngles = new Vector3(0, 0, 30f);
+            var y2 = Kutu(v, "Yaprak2", new Vector3(0.045f, 0.008f, 0.022f), 0.5f, Kutu3B.Malzeme.Duz, yesil * 0.9f, new Vector3(-0.022f, 0.38f, 0.005f)); y2.transform.localEulerAngles = new Vector3(0, 20f, -28f);
+            var cic = Bos("Cicek", v, new Vector3(0, 0.43f, 0), 0); cic.localEulerAngles = new Vector3(-12f, 0, 0);
+            for (int i = 0; i < 5; i++) { float a = i * 72f * Mathf.Deg2Rad; Kutu(cic, "Tac", new Vector3(0.042f, 0.028f, 0.042f), 0.5f, Kutu3B.Malzeme.Plastik, pembe, new Vector3(Mathf.Cos(a) * 0.026f, 0, Mathf.Sin(a) * 0.026f), true); }
+            Kutu(cic, "Gobek", new Vector3(0.03f, 0.032f, 0.03f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.80f, 0.33f), new Vector3(0, 0.006f, 0));
             var col = v.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.22f, 0); col.height = 0.44f; col.radius = 0.095f;
             col.sharedMaterial = FizikMalzemesi("Seramik", 0.08f, 0.6f);
             var tutamak = v.gameObject.AddComponent<SphereCollider>(); tutamak.isTrigger = true; tutamak.center = new Vector3(0, 0.2f, 0); tutamak.radius = 0.26f; // kolay tutulsun (parmak ucu küçük vazoyu ıskalamasın)

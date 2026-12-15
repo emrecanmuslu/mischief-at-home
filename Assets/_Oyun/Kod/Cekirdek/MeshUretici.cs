@@ -256,5 +256,89 @@ namespace Yaramaz
                 return m;
             });
         }
+
+        // ---------------- Halka (simit, istenirse yay) ----------------
+        /// XY düzleminde, merkez (0,0); R = halka yarıçapı, r = boru yarıçapı, yay = derece (360 tam halka; daha azı uçları yuvarlak kapalı yay).
+        public static Mesh Halka(float R, float r, float yay = 360f, int dilim = 32, int boru = 10)
+        {
+            return Al($"halka_{R:F4}_{r:F4}_{yay:F1}_{dilim}_{boru}", () =>
+            {
+                var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+                bool tam = yay >= 359.9f;
+                float y = Mathf.Min(yay, 360f) * Mathf.Deg2Rad, bas = -y / 2f + Mathf.PI / 2f; // yay tepeden simetrik
+                int D = Mathf.Max(4, Mathf.CeilToInt(dilim * Mathf.Min(yay, 360f) / 360f));
+                for (int s = 0; s <= D; s++)
+                {
+                    float a = bas + y * s / D; var mrk = new Vector3(Mathf.Cos(a) * R, Mathf.Sin(a) * R, 0); var dis = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                    for (int i = 0; i <= boru; i++)
+                    {
+                        float b = i * Mathf.PI * 2 / boru; var nn = dis * Mathf.Cos(b) + Vector3.forward * Mathf.Sin(b);
+                        v.Add(mrk + nn * r); n.Add(nn);
+                    }
+                }
+                int B = boru + 1;
+                for (int s = 0; s < D; s++)
+                    for (int i = 0; i < boru; i++)
+                    {
+                        int a0 = s * B + i, a1 = a0 + 1, b0 = a0 + B, b1 = b0 + 1;
+                        t.Add(a0); t.Add(b0); t.Add(a1); t.Add(a1); t.Add(b0); t.Add(b1);
+                    }
+                if (!tam) // uçlara yarım küre kapak
+                    for (int u = 0; u < 2; u++)
+                    {
+                        float a = u == 0 ? bas : bas + y; var mrk = new Vector3(Mathf.Cos(a) * R, Mathf.Sin(a) * R, 0);
+                        var tan = new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0) * (u == 0 ? -1 : 1); var dis = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                        int k0 = v.Count; const int H = 4;
+                        for (int h = 0; h <= H; h++)
+                        {
+                            float e = h * Mathf.PI / 2 / H;
+                            for (int i = 0; i <= boru; i++)
+                            {
+                                float b = i * Mathf.PI * 2 / boru; var halk = dis * Mathf.Cos(b) + Vector3.forward * Mathf.Sin(b);
+                                var nn = (halk * Mathf.Cos(e) + tan * Mathf.Sin(e)).normalized; v.Add(mrk + nn * r); n.Add(nn);
+                            }
+                        }
+                        for (int h = 0; h < H; h++)
+                            for (int i = 0; i < boru; i++)
+                            {
+                                int a0 = k0 + h * B + i, a1 = a0 + 1, b0 = a0 + B, b1 = b0 + 1;
+                                if (u == 0) { t.Add(a0); t.Add(a1); t.Add(b0); t.Add(a1); t.Add(b1); t.Add(b0); }
+                                else { t.Add(a0); t.Add(b0); t.Add(a1); t.Add(a1); t.Add(b0); t.Add(b1); }
+                            }
+                    }
+                var m = new Mesh(); m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds();
+                return m;
+            });
+        }
+
+        // ---------------- Küre dilimi (plaj topu paneli) ----------------
+        /// Merkez (0,0,0), yarıçap r; y ekseni etrafında a0..a1 derece arası dilim (kutuptan kutba).
+        public static Mesh KureDilim(float r, float a0, float a1, int enlem = 16)
+        {
+            return Al($"kdilim_{r:F4}_{a0:F1}_{a1:F1}_{enlem}", () =>
+            {
+                var v = new List<Vector3>(); var t = new List<int>();
+                int D = Mathf.Max(2, Mathf.CeilToInt((a1 - a0) / 7.5f));
+                for (int s = 0; s <= D; s++)
+                {
+                    float a = (a0 + (a1 - a0) * s / D) * Mathf.Deg2Rad;
+                    for (int i = 0; i <= enlem; i++)
+                    {
+                        float e = i * Mathf.PI / enlem;
+                        v.Add(new Vector3(Mathf.Sin(e) * Mathf.Cos(a), Mathf.Cos(e), Mathf.Sin(e) * Mathf.Sin(a)) * r);
+                    }
+                }
+                int E = enlem + 1;
+                for (int s = 0; s < D; s++)
+                    for (int i = 0; i < enlem; i++)
+                    {
+                        int p0 = s * E + i, p1 = p0 + 1, q0 = p0 + E, q1 = q0 + 1;
+                        t.Add(p0); t.Add(q0); t.Add(p1); t.Add(p1); t.Add(q0); t.Add(q1);
+                    }
+                var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0);
+                var nn = new Vector3[v.Count]; for (int i = 0; i < v.Count; i++) nn[i] = v[i].normalized; m.normals = nn; m.RecalculateBounds();
+                return m;
+            });
+        }
     }
 }

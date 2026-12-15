@@ -75,12 +75,20 @@ namespace Yaramaz.Editor
         static void KeceMakasKur()
         {
             var k = YpKok("YnMakas");
-            Color celik = new(0.80f, 0.82f, 0.86f), sap = YpTuruncu;
-            var a = Kutu(k, "BicakA", new Vector3(0.018f, 0.008f, 0.12f), 0.3f, KM.Plastik, celik, new Vector3(-0.01f, 0.006f, 0.06f)); a.transform.localEulerAngles = new Vector3(0, -8, 0);
-            var b = Kutu(k, "BicakB", new Vector3(0.018f, 0.008f, 0.12f), 0.3f, KM.Plastik, celik, new Vector3(0.01f, 0.006f, 0.06f)); b.transform.localEulerAngles = new Vector3(0, 8, 0);
-            Kutu(k, "SapA", new Vector3(0.05f, 0.014f, 0.045f), 0.5f, KM.Plastik, sap, new Vector3(-0.03f, 0.007f, -0.03f));
-            Kutu(k, "SapB", new Vector3(0.05f, 0.014f, 0.045f), 0.5f, KM.Plastik, sap, new Vector3(0.03f, 0.007f, -0.03f));
-            Kutu(k, "Vida", new Vector3(0.014f, 0.016f, 0.014f), 0.5f, KM.Plastik, YpKoyu, new Vector3(0, 0.009f, 0.005f));
+            Color celik = new(0.62f, 0.66f, 0.72f), sap = YpTuruncu;
+            // ayrıntılı çocuk makası (2026-12-15): sivri uçlu iki çelik bıçak çapraz, vida, iki halka sap (biri oval), sap boyunları
+            for (int i = 0; i < 2; i++)
+            {
+                float yon = i == 0 ? -1f : 1f;
+                var bic = Bos("Bicak" + (i == 0 ? "A" : "B"), k, new Vector3(0, 0.005f + i * 0.004f, 0.005f), k.gameObject.layer); bic.localEulerAngles = new Vector3(0, yon * 7f, 0);
+                Kutu(bic, "Govde", new Vector3(0.018f, 0.007f, 0.085f), 0.3f, KM.Plastik, celik, new Vector3(-yon * 0.002f, 0, 0.045f));
+                Kutu(bic, "Uc", new Vector3(0.011f, 0.007f, 0.03f), 0.45f, KM.Plastik, celik, new Vector3(-yon * 0.001f, 0, 0.1f));
+                Kutu(bic, "Agiz", new Vector3(0.003f, 0.0045f, 0.08f), 0.3f, KM.Plastik, celik * 1.08f, new Vector3(yon * 0.007f, 0, 0.05f));
+                var boyun = Kutu(bic, "Boyun", new Vector3(0.012f, 0.007f, 0.035f), 0.4f, KM.Plastik, sap, new Vector3(-yon * 0.008f, 0, -0.02f)); boyun.transform.localEulerAngles = new Vector3(0, yon * 18f, 0);
+                var h = Halka(bic, "Sap", 0.019f, 0.0055f, 360f, sap, new Vector3(-yon * 0.027f, 0, -0.05f), new Vector3(90, 0, 0), true);
+                h.transform.localScale = i == 0 ? new Vector3(1f, 1.35f, 1f) : Vector3.one;
+            }
+            Kutu(k, "Vida", new Vector3(0.012f, 0.012f, 0.012f), 0.5f, KM.Plastik, YpKoyu, new Vector3(0, 0.01f, 0.005f));
             KucukEsya(k, "makas", new Vector3(0, 0.008f, 0.02f), new Vector3(0.11f, 0.016f, 0.19f), 0.1f, 0.08f, FizikMalzemesi("Plastik", 0.3f, 0.5f), sap);
             var p = k.gameObject.AddComponent<PopUpTetik>(); p.mod = PopUpModu.Kes; p.olayEsya = "kurdele"; p.olayYer = "kesildi"; p.etkiKimlik = "sepet";
             Buyut(k, 1.5f, 0.1f);
@@ -153,14 +161,19 @@ namespace Yaramaz.Editor
         static void BaloncukHalkasiKur()
         {
             var k = YpKok("YnBaloncukHalkasi");
-            B1Canak(k, "Sise", new[] { new Vector2(0f, 0f), new Vector2(0.05f, 0f), new Vector2(0.05f, 0.12f), new Vector2(0.03f, 0.15f), new Vector2(0f, 0.15f) }, new Color(0.60f, 0.82f, 0.95f), Vector3.zero, 20);
-            B1Cubuk(k, "Cubuk", new Vector3(0, 0.14f, 0), new Vector3(0, 0.34f, 0), 0.012f, YpTuruncu);
-            for (int i = 0; i < 12; i++)
-            {
-                float a = i * 30f * Mathf.Deg2Rad;
-                var p = Kutu(k, "Halka", new Vector3(0.03f, 0.02f, 0.02f), 0.5f, KM.Plastik, YpTuruncu, new Vector3(Mathf.Sin(a) * 0.09f, 0.43f + Mathf.Cos(a) * 0.09f, 0));
-                p.transform.localEulerAngles = new Vector3(0, 0, -i * 30f);
-            }
+            // ayrıntılı (2026-12-15): köpük suyu şişesi (etiket, vidalı kapak, içte köpük), kapaktan çıkan çubuk, kalın tam halka,
+            // halkada köpük zarı yerine çevresinde asılı birkaç baloncuk (üflenince baloncuk çıkacağı okunur)
+            B1Canak(k, "Sise", new[] { new Vector2(0f, 0f), new Vector2(0.048f, 0f), new Vector2(0.052f, 0.01f), new Vector2(0.052f, 0.11f), new Vector2(0.044f, 0.13f), new Vector2(0.026f, 0.142f), new Vector2(0f, 0.142f) }, new Color(0.60f, 0.82f, 0.95f), Vector3.zero, 24);
+            B1Canak(k, "Etiket", new[] { new Vector2(0f, 0.04f), new Vector2(0.0535f, 0.04f), new Vector2(0.0535f, 0.095f), new Vector2(0f, 0.095f) }, new Color(0.98f, 0.85f, 0.40f), Vector3.zero, 24);
+            Kutu(k, "EtiketYildiz", new Vector3(0.025f, 0.025f, 0.006f), 0.5f, KM.Plastik, new Color(0.90f, 0.42f, 0.50f), new Vector3(0, 0.068f, -0.054f));
+            B1Canak(k, "Kapak", new[] { new Vector2(0f, 0.138f), new Vector2(0.031f, 0.138f), new Vector2(0.031f, 0.168f), new Vector2(0.026f, 0.172f), new Vector2(0f, 0.172f) }, new Color(0.90f, 0.42f, 0.50f), Vector3.zero, 20);
+            for (int i = 0; i < 8; i++) { float a = i * 45f * Mathf.Deg2Rad; Kutu(k, "KapakDis", new Vector3(0.004f, 0.026f, 0.004f), 0.4f, KM.Plastik, new Color(0.80f, 0.36f, 0.44f), new Vector3(Mathf.Sin(a) * 0.031f, 0.153f, Mathf.Cos(a) * 0.031f)); }
+            B1Cubuk(k, "Cubuk", new Vector3(0, 0.17f, 0), new Vector3(0, 0.335f, 0), 0.01f, YpTuruncu);
+            Halka(k, "Halka", 0.085f, 0.011f, 360f, YpTuruncu, new Vector3(0, 0.43f, 0), Vector3.zero, true);
+            Kutu(k, "HalkaBaglanti", new Vector3(0.022f, 0.02f, 0.022f), 0.5f, KM.Plastik, YpTuruncu * 0.92f, new Vector3(0, 0.343f, 0));
+            Vector3[] bb = { new(0.12f, 0.53f, 0.03f), new(0.16f, 0.6f, -0.02f), new(-0.11f, 0.56f, 0.02f), new(0.06f, 0.64f, 0f) };
+            float[] bo = { 0.05f, 0.032f, 0.036f, 0.024f };
+            for (int i = 0; i < bb.Length; i++) Kutu(k, "Baloncuk", Vector3.one * bo[i], 0.5f, KM.Plastik, new Color(0.84f, 0.93f, 1f), bb[i]);
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.25f, 0); c.size = new Vector3(0.24f, 0.55f, 0.12f);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "baloncukHalkasi";
             var h = k.gameObject.AddComponent<AkisHedefi>(); h.su = false; h.hava = true; h.sure = 1.0f; h.yaricap = 0.4f; h.olayEsya = "baloncukHalkasi"; h.olayYer = "ufuruldu";

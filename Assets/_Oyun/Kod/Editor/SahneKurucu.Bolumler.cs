@@ -296,13 +296,12 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Yumak").transform;
             Kutu(k, "Top", new Vector3(0.1f, 0.1f, 0.1f), 0.5f, Kutu3B.Malzeme.Duz, YumakRengi, Vector3.zero, true);
-            for (int i = 0; i < 3; i++)
-            {
-                var s = Kutu(k, "Sarim" + i, new Vector3(0.104f, 0.012f, 0.104f), 0.5f, Kutu3B.Malzeme.Duz, YumakRengi * 0.85f, Vector3.zero, false);
-                s.transform.localEulerAngles = new Vector3(30 + i * 55, i * 60, 20);
-            }
-            var ip = Kutu(k, "Ip", new Vector3(0.008f, 0.008f, 0.09f), 0.5f, Kutu3B.Malzeme.Duz, YumakRengi, new Vector3(0.03f, -0.04f, -0.07f), false);
-            ip.transform.localEulerAngles = new Vector3(0, 25, 0);
+            // yün sarımları (ayrıntılı, 2026-12-15): topun üstünde farklı yönlerde ince halkalar; yere sarkan gevşek ip
+            Vector3[] sy = { new(0, 0, 0), new(90, 0, 0), new(40, 60, 0), new(-40, 60, 0), new(70, -50, 20), new(20, 120, 70), new(-65, 15, 40) };
+            for (int i = 0; i < sy.Length; i++)
+                Halka(k, "Sarim" + i, 0.051f, 0.0042f, 360f, YumakRengi * (i % 2 == 0 ? 0.78f : 1.12f), Vector3.zero, sy[i]);
+            Halka(k, "Ip", 0.04f, 0.0025f, 120f, YumakRengi * 0.95f, new Vector3(0.035f, -0.05f, -0.06f), new Vector3(90, 30, 0));
+            Halka(k, "IpUc", 0.025f, 0.0025f, 140f, YumakRengi * 0.95f, new Vector3(0.07f, -0.05f, -0.1f), new Vector3(90, 200, 0));
             var col = k.gameObject.AddComponent<SphereCollider>(); col.radius = 0.05f; col.sharedMaterial = FizikMalzemesi("Yun", 0.15f, 0.7f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.radius = 0.12f;
             var rb = Govde(k, 0.06f); rb.angularDamping = 0.15f;
