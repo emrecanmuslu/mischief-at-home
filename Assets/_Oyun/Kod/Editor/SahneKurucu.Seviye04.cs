@@ -301,12 +301,9 @@ namespace Yaramaz.Editor
         static void S04ResimDefteriKur()
         {
             var k = new GameObject("ResimDefteri").transform;
-            Kutu(k, "Kapak", new Vector3(0.34f, 0.006f, 0.48f), 0.2f, KM.Duz, new Color(0.55f, 0.47f, 0.38f), new Vector3(0, 0.003f, 0), true);
-            Kutu(k, "Sayfa", new Vector3(0.33f, 0.007f, 0.462f), 0.1f, KM.Duz, new Color(0.97f, 0.95f, 0.90f), new Vector3(0, 0.0095f, -0.007f), true);
-            for (int i = 0; i < 9; i++)
-                Kutu(k, "Spiral", new Vector3(0.012f, 0.014f, 0.02f), 0.5f, KM.Plastik, new Color(0.62f, 0.64f, 0.68f), new Vector3(-0.144f + i * 0.036f, 0.009f, 0.233f));
-            foreach (int s in new[] { -1, 1 })
-                Kutu(k, "Bant", new Vector3(0.06f, 0.002f, 0.022f), 0.3f, KM.Duz, new Color(0.92f, 0.88f, 0.72f), new Vector3(s * 0.148f, 0.0135f, -0.218f)).transform.localEulerAngles = new Vector3(0, s * 40f, 0);
+            // Blender modeli (esya_modelle.py: ResimDefteri): karton kapak, sayfada güneşli ev çizimi, tel spiral, köşe bantları (2026-12-15)
+            ModelEkle(k, "ResimDefteri", Vector3.zero, 0f, 1f, MD("Kapak", new Color(0.55f, 0.47f, 0.38f)), MD("Sayfa", new Color(0.97f, 0.95f, 0.90f)), MP("Spiral", new Color(0.62f, 0.64f, 0.68f)),
+                MD("Gunes", new Color(0.95f, 0.78f, 0.30f)), MD("Ev", new Color(0.85f, 0.55f, 0.40f)), MD("Cati", new Color(0.70f, 0.30f, 0.28f)), MD("Kapi", new Color(0.45f, 0.30f, 0.22f)), MD("KoseBant", new Color(0.92f, 0.88f, 0.72f)));
             KucukEsya(k, "defter", new Vector3(0, 0.007f, 0), new Vector3(0.34f, 0.014f, 0.48f), 0.22f, 0.3f, FizikMalzemesi("Kagit", 0.05f, 0.8f), new Color(0.97f, 0.95f, 0.90f));
             Kaydet(k, "Esya/KrdResimDefteri");
         }
@@ -390,12 +387,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("ElCantasi").transform;
             Color deri = new(0.55f, 0.32f, 0.30f);
-            Kutu(k, "Govde", new Vector3(0.3f, 0.2f, 0.12f), 0.35f, KM.Duz, deri, new Vector3(0, 0.1f, 0), true);
-            Kutu(k, "Kapak", new Vector3(0.305f, 0.08f, 0.125f), 0.35f, KM.Duz, deri * 0.88f, new Vector3(0, 0.17f, -0.002f), true);
-            Kutu(k, "Kilit", new Vector3(0.04f, 0.025f, 0.012f), 0.4f, KM.Plastik, Pirinc, new Vector3(0, 0.14f, -0.066f));
-            foreach (int s in new[] { -1, 1 })
-                Kutu(k, "KulpAyak", new Vector3(0.015f, 0.08f, 0.015f), 0.4f, KM.Duz, deri * 0.8f, new Vector3(s * 0.08f, 0.245f, 0), true);
-            Kutu(k, "Kulp", new Vector3(0.175f, 0.015f, 0.015f), 0.4f, KM.Duz, deri * 0.8f, new Vector3(0, 0.285f, 0), true);
+            // Blender modeli (esya_modelle.py: ElCantasi): daralan deri gövde, kapak, pirinç kilit, kavisli sap, dikiş (2026-12-15)
+            ModelEkle(k, "ElCantasi", Vector3.zero, 0f, 1f, MD("Govde", deri), MD("Kapak", deri * 0.88f), MP("Kilit", Pirinc), MP("Topuz", Pirinc), MD("Kulp", deri * 0.8f), MD("KulpAyak", deri * 0.8f), MD("Dikis", new Color(0.85f, 0.75f, 0.60f)));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.1f, 0); col.size = new Vector3(0.3f, 0.2f, 0.12f);
             col.sharedMaterial = FizikMalzemesi("Kumas", 0.05f, 0.9f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.13f, 0); tut.radius = 0.2f;

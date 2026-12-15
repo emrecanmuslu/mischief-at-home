@@ -111,24 +111,9 @@ namespace Yaramaz.Editor
         static void B3CayTepsisiKur()
         {
             var k = new GameObject("B3_CayTepsisi").transform;
-            Kutu(k, "Taban", new Vector3(0.40f, 0.01f, 0.26f), 0.3f, KM.Plastik, B3Bakir, new Vector3(0, 0.005f, 0), true);
-            Kutu(k, "KenarOn", new Vector3(0.42f, 0.025f, 0.012f), 0.4f, KM.Plastik, B3Bakir * 0.92f, new Vector3(0, 0.0125f, -0.135f));
-            Kutu(k, "KenarArka", new Vector3(0.42f, 0.025f, 0.012f), 0.4f, KM.Plastik, B3Bakir * 0.92f, new Vector3(0, 0.0125f, 0.135f));
-            Kutu(k, "KenarSol", new Vector3(0.012f, 0.025f, 0.27f), 0.4f, KM.Plastik, B3Bakir * 0.92f, new Vector3(-0.205f, 0.0125f, 0));
-            Kutu(k, "KenarSag", new Vector3(0.012f, 0.025f, 0.27f), 0.4f, KM.Plastik, B3Bakir * 0.92f, new Vector3(0.205f, 0.0125f, 0));
-            foreach (int yon in new[] { -1, 1 })
-                Kutu(k, "Kulp", new Vector3(0.03f, 0.012f, 0.1f), 0.5f, KM.Plastik, B3Bakir * 0.85f, new Vector3(yon * 0.224f, 0.026f, 0));
-            var tabak = B3P(0, 0, 0.025f, 0, 0.028f, 0.004f, 0.042f, 0.010f, 0.044f, 0.013f, 0.040f, 0.013f, 0.026f, 0.008f, 0, 0.008f);
-            var bardak = B3P(0, 0, 0.020f, 0, 0.021f, 0.006f, 0.016f, 0.030f, 0.018f, 0.045f, 0.024f, 0.075f, 0.022f, 0.075f, 0.020f, 0.062f, 0, 0.062f);
-            foreach (var (x, z) in new[] { (-0.13f, -0.055f), (-0.13f, 0.055f), (-0.035f, -0.055f), (-0.035f, 0.055f) })
-            {
-                BhcCanak(k, "Tabak", tabak, B3Porselen, new Vector3(x, 0.01f, z), false);
-                BhcCanak(k, "Bardak", bardak, B3Cay, new Vector3(x, 0.018f, z), false);
-                Kutu(k, "Kasik", new Vector3(0.006f, 0.003f, 0.05f), 0.4f, KM.Plastik, new Color(0.78f, 0.78f, 0.76f), new Vector3(x + 0.03f, 0.02f, z), false);
-            }
-            BhcCanak(k, "Sekerlik", B3P(0, 0, 0.025f, 0, 0.035f, 0.02f, 0.036f, 0.045f, 0.031f, 0.05f, 0, 0.05f), B3Porselen * 0.97f, new Vector3(0.11f, 0.01f, 0), false);
-            BhcCanak(k, "SekerlikKapak", B3P(0, 0, 0.033f, 0, 0.034f, 0.006f, 0.02f, 0.014f, 0, 0.016f), B3Porselen, new Vector3(0.11f, 0.06f, 0), false);
-            Kutu(k, "KapakTopuz", new Vector3(0.016f, 0.014f, 0.016f), 0.5f, KM.Plastik, B3Bakir, new Vector3(0.11f, 0.08f, 0));
+            // Blender modeli (esya_modelle.py: CayTepsisi): kenarlı bakır tepsi, kıvrık kulplar, ince belli bardaklar, tabaklar, kaşıklar, şekerlik (2026-12-15)
+            ModelEkle(k, "CayTepsisi", Vector3.zero, 0f, 1f, MP("Taban", B3Bakir), MP("Kenar", B3Bakir * 0.92f), MP("Kulp", B3Bakir * 0.85f), MP("Tabak", B3Porselen), MP("Bardak", B3Cay),
+                MP("Kasik", new Color(0.78f, 0.78f, 0.76f)), MP("Sekerlik", B3Porselen * 0.97f), MP("SekerlikKapak", B3Porselen), MP("Topuz", B3Bakir));
             var s = KucukEsya(k, "tepsi", new Vector3(0, 0.045f, 0), new Vector3(0.44f, 0.09f, 0.28f), 0.22f, 0.9f, FizikMalzemesi("Metal", 0.2f, 0.5f), B3Cay);
             s.kirilgan = true; s.tutus = SurukleEsya.TutusTuru.Kucak;
             Kaydet(k, "Esya/B3_CayTepsisi");
@@ -140,11 +125,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("B3_SihirSapkasi").transform;
             Color sapka = new(0.18f, 0.17f, 0.20f), bant = new(0.58f, 0.22f, 0.22f);
-            BhcCanak(k, "Sapka", B3P(0, 0, 0.13f, 0, 0.14f, 0.006f, 0.135f, 0.014f, 0.09f, 0.016f, 0.084f, 0.02f, 0.088f, 0.17f, 0.086f, 0.178f, 0, 0.178f), sapka, Vector3.zero);
-            BhcCanak(k, "Bant", B3P(0.0865f, 0.02f, 0.0885f, 0.022f, 0.0895f, 0.052f, 0.0875f, 0.054f), bant, Vector3.zero, false);
-            Kutu(k, "Degnek", new Vector3(0.2f, 0.012f, 0.012f), 0.4f, KM.Plastik, B3Koyu, new Vector3(0, 0.022f, -0.105f)).transform.localEulerAngles = new Vector3(0, 12f, 0);
-            foreach (int s in new[] { -1, 1 })
-                Kutu(k, "DegnekUc", new Vector3(0.03f, 0.0135f, 0.0135f), 0.4f, KM.Plastik, B3Porselen, new Vector3(s * 0.087f, 0.022f, -0.105f - s * 0.018f)).transform.localEulerAngles = new Vector3(0, 12f, 0);
+            ModelEkle(k, "SihirSapkasi", Vector3.zero, 0f, 1f, MD("Sapka", sapka), MD("Bant", bant), MP("Yildiz", new Color(0.95f, 0.80f, 0.35f)), MP("Degnek", B3Koyu), MP("DegnekUc", B3Porselen)); // Blender modeli (2026-12-15)
             KucukEsya(k, "sapka", new Vector3(0, 0.09f, 0), new Vector3(0.28f, 0.18f, 0.28f), 0.18f, 0.25f, FizikMalzemesi("Kumas", 0.05f, 0.9f), sapka);
             Kaydet(k, "Esya/B3_SihirSapkasi");
         }

@@ -99,22 +99,8 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("Ucurtma").transform;
             Color yelken = new(0.80f, 0.40f, 0.32f), desen = new(0.95f, 0.88f, 0.70f), cita = new(0.62f, 0.46f, 0.30f), kurdele = new(0.36f, 0.52f, 0.70f), fiyonk = new(0.92f, 0.74f, 0.34f);
-            Kutu(k, "Yelken", new Vector3(0.32f, 0.012f, 0.32f), 0.15f, KM.Duz, yelken, new Vector3(0, 0.008f, 0), true).transform.localEulerAngles = new Vector3(0, 45f, 0);
-            Kutu(k, "Desen", new Vector3(0.15f, 0.004f, 0.15f), 0.2f, KM.Duz, desen, new Vector3(0, 0.016f, 0)).transform.localEulerAngles = new Vector3(0, 45f, 0);
-            Kutu(k, "CitaUzun", new Vector3(0.45f, 0.01f, 0.012f), 0.4f, KM.Ahsap, cita, new Vector3(0, 0.021f, 0));
-            Kutu(k, "CitaKisa", new Vector3(0.012f, 0.01f, 0.45f), 0.4f, KM.Ahsap, cita, new Vector3(0, 0.021f, 0));
-            // kuyruk: arka uçtan (-x) zikzak kurdele parçaları ve iki fiyonk
-            var p = new Vector3(-0.225f, 0.006f, 0);
-            for (int i = 0; i < 5; i++)
-            {
-                var n = p + new Vector3(-0.075f, 0, (i % 2 == 0 ? 1 : -1) * 0.03f);
-                var parca = Kutu(k, "Kurdele", new Vector3(Vector3.Distance(p, n) + 0.006f, 0.004f, 0.016f), 0.4f, KM.Duz, kurdele, (p + n) * 0.5f);
-                parca.transform.localEulerAngles = new Vector3(0, -Mathf.Atan2(n.z - p.z, n.x - p.x) * Mathf.Rad2Deg, 0);
-                if (i == 1 || i == 3)
-                    foreach (int s in new[] { -1, 1 })
-                        Kutu(k, "Fiyonk", new Vector3(0.022f, 0.008f, 0.034f), 0.45f, KM.Duz, fiyonk, n + new Vector3(0, 0.002f, s * 0.022f)).transform.localEulerAngles = new Vector3(0, s * 25f, 0);
-                p = n;
-            }
+            // Blender modeli (esya_modelle.py: Ucurtma): baklava yelken, iki renkli panel, çapraz çıtalar, zikzak kuyruk ve fiyonklar (kuyruk -x) (2026-12-15)
+            ModelEkle(k, "Ucurtma", Vector3.zero, 0f, 1f, MD("Yelken", yelken), MD("Desen", desen), MD("Cita", cita), MD("Kurdele", kurdele), MD("Fiyonk", fiyonk));
             var e = KucukEsya(k, "ucurtma", new Vector3(0, 0.014f, 0), new Vector3(0.45f, 0.03f, 0.45f), 0.26f, 0.12f, FizikMalzemesi("Kumas", 0.05f, 0.9f), yelken);
             e.tutus = SurukleEsya.TutusTuru.TekEl;
             Kaydet(k, "Esya/Ucurtma");
@@ -125,9 +111,7 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("KucukTop").transform;
             Color mavi = new(0.36f, 0.56f, 0.78f);
-            Kutu(k, "Top", new Vector3(0.12f, 0.12f, 0.12f), 0.5f, KM.Plastik, mavi, new Vector3(0, 0.06f, 0), true);
-            Kutu(k, "Serit1", new Vector3(0.123f, 0.032f, 0.123f), 0.5f, KM.Plastik, new Color(0.96f, 0.80f, 0.36f), new Vector3(0, 0.06f, 0));
-            Kutu(k, "Serit2", new Vector3(0.032f, 0.123f, 0.123f), 0.5f, KM.Plastik, new Color(0.97f, 0.94f, 0.86f), new Vector3(0, 0.06f, 0));
+            ModelEkle(k, "KucukTop", Vector3.zero, 0f, 1f, MP("Top", mavi), MP("Serit1", new Color(0.96f, 0.80f, 0.36f)), MP("Serit2", new Color(0.97f, 0.94f, 0.86f))); // Blender modeli (2026-12-15)
             var col = k.gameObject.AddComponent<SphereCollider>(); col.center = new Vector3(0, 0.06f, 0); col.radius = 0.06f;
             col.sharedMaterial = FizikMalzemesi("BahceTopu", 0.7f, 0.5f);
             var tut = k.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = col.center; tut.radius = 0.14f;

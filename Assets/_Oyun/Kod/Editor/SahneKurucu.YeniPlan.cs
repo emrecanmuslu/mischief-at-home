@@ -128,12 +128,7 @@ namespace Yaramaz.Editor
         static void KoliBandiKur()
         {
             var k = YpKok("YnKoliBandi");
-            for (int i = 0; i < 10; i++)
-            {
-                float a = i * 36f * Mathf.Deg2Rad;
-                var p = Kutu(k, "Rulo", new Vector3(0.03f, 0.05f, 0.03f), 0.4f, KM.Plastik, YpTuruncu, new Vector3(Mathf.Sin(a) * 0.045f, 0.025f, Mathf.Cos(a) * 0.045f));
-                p.transform.localEulerAngles = new Vector3(0, i * 36f, 0);
-            }
+            ModelEkle(k, "KoliBandi", Vector3.zero, 0f, 1f, MD("Karton", new Color(0.72f, 0.55f, 0.36f)), MP("Bant", YpTuruncu), MP("Uc", YpTuruncu * 1.04f)); // Blender modeli (2026-12-15)
             KucukEsya(k, "koliBandi", new Vector3(0, 0.025f, 0), new Vector3(0.12f, 0.05f, 0.12f), 0.1f, 0.1f, FizikMalzemesi("Plastik", 0.3f, 0.5f), YpTuruncu);
             var t = k.gameObject.AddComponent<PopUpTetik>(); t.mod = PopUpModu.Bant; t.olayEsya = "kurabiyeKutusu"; t.olayYer = "bantlandi";
             Buyut(k, 1.4f, 0.12f);
@@ -258,14 +253,9 @@ namespace Yaramaz.Editor
         static void SariCizmeKur()
         {
             var k = YpKok("YnSariCizme");
-            foreach (float x in new[] { -0.07f, 0.07f })
-            {
-                Kutu(k, "Konc", new Vector3(0.11f, 0.26f, 0.11f), 0.4f, KM.Plastik, YpSari, new Vector3(x, 0.15f, 0.02f), true);
-                Kutu(k, "Ayak", new Vector3(0.11f, 0.07f, 0.2f), 0.5f, KM.Plastik, YpSari, new Vector3(x, 0.035f, -0.03f), true);
-                Kutu(k, "Taban", new Vector3(0.115f, 0.02f, 0.205f), 0.4f, KM.Plastik, new Color(0.35f, 0.30f, 0.25f), new Vector3(x, 0.01f, -0.03f));
-                Kutu(k, "Agiz", new Vector3(0.08f, 0.01f, 0.08f), 0.4f, KM.Duz, YpKoyu, new Vector3(x, 0.28f, 0.02f));
-            }
-            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.15f, 0); c.size = new Vector3(0.3f, 0.3f, 0.26f);
+            // Blender modeli (esya_modelle.py: Cizme): içi boş konçlar, yuvarlak burun, koyu taban, konç bandı; burun -z (2026-12-15)
+            ModelEkle(k, "Cizme", Vector3.zero, 0f, 1f, MP("Konc", YpSari), MD("Ic", YpKoyu), MP("Ayak", YpSari), MD("Taban", new Color(0.35f, 0.30f, 0.25f)), MP("Bant", YpKoyu));
+            var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.145f, -0.045f); c.size = new Vector3(0.27f, 0.29f, 0.22f);
             var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "cizme"; d.tekSefer = true; d.icindekiler = new[] { "anahtar" };
             var kl = k.gameObject.AddComponent<Kilit>(); kl.kapali = true; kl.anahtar = "-";
             Kaydet(k, "Esya/YnSariCizme");

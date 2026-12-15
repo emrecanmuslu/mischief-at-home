@@ -245,24 +245,14 @@ namespace Yaramaz.Editor
             const float w = 0.7f, h = 0.4f, d = 0.42f, t = 0.025f, taban = 0.04f;
             float yh = h - taban;
             var k = new GameObject("B5_OyuncakSandigi").transform;
-            foreach (var (x, z) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })
-                Kutu(k, "Ayak", new Vector3(0.05f, taban, 0.05f), 0.4f, KM.Duz, B5SandikKoyu, new Vector3(x * (w / 2 - 0.04f), taban / 2, z * (d / 2 - 0.04f)), true);
-            Kutu(k, "Dip", new Vector3(w, 0.02f, d), 0.1f, KM.Ahsap, B5Sandik, new Vector3(0, taban + 0.01f, 0), true);
-            Kutu(k, "On", new Vector3(w, yh, t), 0.1f, KM.Ahsap, B5Sandik, new Vector3(0, taban + yh / 2, -d / 2 + t / 2), true);
-            Kutu(k, "Arka", new Vector3(w, yh, t), 0.1f, KM.Ahsap, B5Sandik, new Vector3(0, taban + yh / 2, d / 2 - t / 2), true);
-            Kutu(k, "Sol", new Vector3(t, yh, d - 2 * t), 0.1f, KM.Ahsap, B5Sandik, new Vector3(-w / 2 + t / 2, taban + yh / 2, 0), true);
-            Kutu(k, "Sag", new Vector3(t, yh, d - 2 * t), 0.1f, KM.Ahsap, B5Sandik, new Vector3(w / 2 - t / 2, taban + yh / 2, 0), true);
-            // koyu tahta kuşak ve köşe pervazları (süs)
-            Kutu(k, "Desen", new Vector3(w + 0.006f, 0.035f, t + 0.006f), 0.3f, KM.Duz, B5SandikKoyu, new Vector3(0, taban + 0.07f, -d / 2 + t / 2));
-            Kutu(k, "Desen", new Vector3(w + 0.006f, 0.035f, t + 0.006f), 0.3f, KM.Duz, B5SandikKoyu, new Vector3(0, h - 0.05f, -d / 2 + t / 2));
-            foreach (int x in new[] { -1, 1 })
-                Kutu(k, "Kose", new Vector3(0.035f, yh, 0.035f), 0.3f, KM.Duz, B5SandikKoyu, new Vector3(x * (w / 2 - 0.012f), taban + yh / 2, -d / 2 + 0.012f));
-            // kapak: menteşe arka üst kenarda; kapak gövdesi menteşeden öne (-z) uzanır, önünde pirinç mandal
+            // Blender modeli (esya_modelle.py: SandikGovde/SandikKapak): tahta duvarlar, oluklar, boyalı kuşaklar, köşe dikmeleri, yan kulplar, mandal (2026-12-15)
+            ModelEkle(k, "SandikGovde", Vector3.zero, 0f, 1f, MD("Ayak", B5SandikKoyu), MD("Govde", B5Sandik), MD("Oluk", B5SandikKoyu), MD("Desen", B5SandikKoyu), MD("Kose", B5SandikKoyu), MP("Kulp", Pirinc));
+            KutuCarpisma(k, "CDip", new Vector3(0, taban / 2 + 0.01f, 0), new Vector3(w, taban + 0.02f, d));
+            foreach (int sz in new[] { -1, 1 }) KutuCarpisma(k, "CDuvar", new Vector3(0, taban + yh / 2, sz * (d / 2 - t / 2)), new Vector3(w, yh, t));
+            foreach (int sx in new[] { -1, 1 }) KutuCarpisma(k, "CDuvar", new Vector3(sx * (w / 2 - t / 2), taban + yh / 2, 0), new Vector3(t, yh, d - 2 * t));
             var mentese = Bos("Mentese", k, new Vector3(0, h, d / 2), 0);
-            Kutu(mentese, "Kapak", new Vector3(w + 0.02f, 0.03f, d + 0.012f), 0.15f, KM.Ahsap, B5Sandik * 1.06f, new Vector3(0, 0.015f, -d / 2), true);
-            Kutu(mentese, "KapakKusak", new Vector3(w + 0.024f, 0.012f, 0.05f), 0.3f, KM.Duz, B5SandikKoyu, new Vector3(0, 0.034f, -d / 2));
-            Kutu(mentese, "Mandal", new Vector3(0.06f, 0.05f, 0.012f), 0.3f, KM.Plastik, Pirinc, new Vector3(0, -0.012f, -d - 0.012f));
-            Carpisma(k, "Desen", "Kose", "KapakKusak", "Mandal");
+            ModelEkle(mentese, "SandikKapak", Vector3.zero, 0f, 1f, MD("Kapak", B5Sandik * 1.06f), MD("Oluk", B5SandikKoyu), MD("Kusak", B5SandikKoyu), MP("Mandal", Pirinc), MP("Percin", Pirinc), MP("Mentese", Pirinc));
+            KutuCarpisma(mentese, "CKapak", new Vector3(0, 0.015f, -d / 2), new Vector3(w + 0.02f, 0.03f, d + 0.012f));
             var a = k.gameObject.AddComponent<Acilir>();
             a.kimlik = "sandik"; a.tur = Acilir.Tur.Kapak; a.parca = mentese; a.acik = true;
             a.acikDonus = new Vector3(100f, 0, 0); // ön kenar yukarı kalkar, kapak hafif geriye yaslanır

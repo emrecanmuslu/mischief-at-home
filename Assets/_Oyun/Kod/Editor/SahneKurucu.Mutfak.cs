@@ -384,7 +384,7 @@ namespace Yaramaz.Editor
             var k = new GameObject("MtfMiknatis").transform;
             Color mavi = new(0.30f, 0.62f, 0.85f), pirinc = new(0.86f, 0.68f, 0.32f), celik = new(0.72f, 0.72f, 0.74f);
             ModelEkle(k, "Anahtar", Vector3.zero, 0f, 1f, MP("Bas", mavi), MP("Delik", mavi * 0.8f), MP("Halka", celik), MP("Omuz", pirinc), MP("Agiz", pirinc), MP("Oluk", pirinc * 0.8f));
-            var s = KucukEsya(k, "miknatis", new Vector3(0, 0.004f, 0f), new Vector3(0.028f, 0.009f, 0.1f), 0.09f, 0.04f, FizikMalzemesi("Metal", 0.3f, 0.5f), pirinc);
+            var s = KucukEsya(k, "miknatis", new Vector3(0, 0.004f, 0.008f), new Vector3(0.028f, 0.009f, 0.1f), 0.09f, 0.04f, FizikMalzemesi("Metal", 0.3f, 0.5f), pirinc);
             s.izBoyu = 0.12f;
             Buyut(k, 1.8f, 0.05f);
             Kaydet(k, "Esya/MtfMiknatis");

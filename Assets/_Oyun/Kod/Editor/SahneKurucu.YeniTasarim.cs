@@ -120,31 +120,14 @@ namespace Yaramaz.Editor
             var k = new GameObject("MuzikKutusu").transform;
             Color ceviz = new(0.55f, 0.36f, 0.24f), koyu = new(0.40f, 0.26f, 0.17f), ic = new(0.62f, 0.25f, 0.30f), ay = new(0.96f, 0.82f, 0.40f);
             const float w = 0.16f, h = 0.09f, d = 0.12f, t = 0.012f;
-            Kutu(k, "Dip", new Vector3(w, t, d), 0.2f, KM.Duz, ceviz, new Vector3(0, t / 2, 0), true);
-            Kutu(k, "On", new Vector3(w, h, t), 0.2f, KM.Duz, ceviz, new Vector3(0, h / 2, -d / 2 + t / 2), true);
-            Kutu(k, "Arka", new Vector3(w, h, t), 0.2f, KM.Duz, ceviz, new Vector3(0, h / 2, d / 2 - t / 2), true);
-            Kutu(k, "Sol", new Vector3(t, h, d - 2 * t), 0.2f, KM.Duz, ceviz, new Vector3(-w / 2 + t / 2, h / 2, 0), true);
-            Kutu(k, "Sag", new Vector3(t, h, d - 2 * t), 0.2f, KM.Duz, ceviz, new Vector3(w / 2 - t / 2, h / 2, 0), true);
-            Kutu(k, "IcKadife", new Vector3(w - 2 * t - 0.002f, 0.004f, d - 2 * t - 0.002f), 0.2f, KM.Duz, ic, new Vector3(0, t + 0.002f, 0));
-            Kutu(k, "Kusak", new Vector3(w + 0.004f, 0.012f, d + 0.004f), 0.3f, KM.Duz, koyu, new Vector3(0, 0.02f, 0));
-            // ay: direğin ucunda hilal (iki kavisli parça)
+            // Blender modeli (esya_modelle.py: MuzikKutusuGovde/Kapak/MuzikAy/MuzikKol): ceviz kutu, kadife iç, ay-yıldız kakma, iç ayna, kelebek kurma kolu (2026-12-15)
+            ModelEkle(k, "MuzikKutusuGovde", Vector3.zero, 0f, 1f, MD("Govde", ceviz), MD("Kadife", ic), MD("Kusak", koyu), MD("Ayak", koyu), MP("Kakma", ay));
             var ayKok = Bos("Ay", k, new Vector3(0, t, 0), 0);
-            Kutu(ayKok, "Direk", new Vector3(0.008f, 0.06f, 0.008f), 0.5f, KM.Plastik, new Color(0.86f, 0.68f, 0.32f), new Vector3(0, 0.03f, 0));
-            for (int i = 0; i < 5; i++)
-            {
-                float a = Mathf.Lerp(-70f, 70f, i / 4f) * Mathf.Deg2Rad;
-                var p = new Vector3(Mathf.Cos(a) * 0.022f - 0.006f, 0.075f + Mathf.Sin(a) * 0.022f, 0);
-                var parca = Kutu(ayKok, "Hilal", new Vector3(0.012f, 0.014f, 0.012f), 0.5f, KM.Plastik, ay, p);
-                parca.transform.localEulerAngles = new Vector3(0, 0, a * Mathf.Rad2Deg);
-            }
-            // kapak: arka kenardaki menteşeden açılır (yerel x ekseni)
+            ModelEkle(ayKok, "MuzikAy", Vector3.zero, 0f, 1f, MP("Direk", new Color(0.86f, 0.68f, 0.32f)), MP("Hilal", ay), MP("Yildiz", ay));
             var kapak = Bos("Kapak", k, new Vector3(0, h, d / 2), 0);
-            Kutu(kapak, "Ust", new Vector3(w + 0.006f, 0.014f, d + 0.004f), 0.3f, KM.Duz, ceviz * 1.05f, new Vector3(0, 0.007f, -d / 2), true);
-            Kutu(kapak, "Kakma", new Vector3(0.05f, 0.003f, 0.05f), 0.5f, KM.Duz, ay, new Vector3(0, 0.0155f, -d / 2));
-            // kurma kolu: sağ yüzde pirinç mil + kanatçık
+            ModelEkle(kapak, "MuzikKutusuKapak", Vector3.zero, 0f, 1f, MD("Ust", ceviz * 1.05f), MP("Kakma", ay), MP("Ayna", new Color(0.80f, 0.85f, 0.88f)));
             var kol = Bos("Kol", k, new Vector3(w / 2 + 0.006f, 0.05f, 0), 0);
-            Kutu(kol, "Mil", new Vector3(0.014f, 0.01f, 0.01f), 0.5f, KM.Plastik, Pirinc, Vector3.zero);
-            Kutu(kol, "Kanat", new Vector3(0.006f, 0.04f, 0.016f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.008f, 0, 0));
+            ModelEkle(kol, "MuzikKol", Vector3.zero, 0f, 1f, MP("Mil", Pirinc), MP("Kanat", Pirinc), MP("Gobek", Pirinc));
             var s = KucukEsya(k, "muzikKutusu", new Vector3(0, h / 2 + 0.005f, 0), new Vector3(w, h + 0.01f, d), 0.12f, 0.25f, FizikMalzemesi("Ahsap", 0.15f, 0.6f), ceviz);
             Buyut(k, 1.3f, 0.3f);
             var m = k.gameObject.AddComponent<MuzikKutusu>(); m.kol = kol; m.kapak = kapak; m.ay = ayKok;
@@ -157,22 +140,18 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("KurmaliAraba").transform;
             Color kirmizi = new(0.80f, 0.26f, 0.22f), krem = new(0.95f, 0.90f, 0.78f), lastik = new(0.20f, 0.18f, 0.17f), cam = new(0.55f, 0.72f, 0.80f);
-            Kutu(k, "Govde", new Vector3(0.07f, 0.032f, 0.14f), 0.35f, KM.Plastik, kirmizi, new Vector3(0, 0.032f, 0), true);
-            Kutu(k, "Tavan", new Vector3(0.058f, 0.03f, 0.065f), 0.4f, KM.Plastik, krem, new Vector3(0, 0.062f, -0.012f), true);
-            Kutu(k, "OnCam", new Vector3(0.05f, 0.022f, 0.004f), 0.3f, KM.Plastik, cam, new Vector3(0, 0.062f, 0.0215f));
-            Kutu(k, "Far", new Vector3(0.012f, 0.01f, 0.004f), 0.5f, KM.Plastik, krem, new Vector3(-0.022f, 0.036f, 0.07f));
-            Kutu(k, "Far", new Vector3(0.012f, 0.01f, 0.004f), 0.5f, KM.Plastik, krem, new Vector3(0.022f, 0.036f, 0.07f));
+            // Blender modeli (esya_modelle.py: ArabaGovde/ArabaTeker/KurmaAnahtari): teneke araba, kabin, camlar, farlar, tampon (2026-12-15)
+            var gri = new Color(0.72f, 0.72f, 0.74f);
+            ModelEkle(k, "ArabaGovde", Vector3.zero, 0f, 1f, MP("Govde", kirmizi), MP("Kabin", krem), MP("Cam", cam), MP("Far", krem), MP("Tampon", gri), MP("Izgara", lastik), MP("Serit", krem));
             var tekerlekler = new List<Transform>();
             foreach (var (x, z) in new[] { (-0.037f, 0.045f), (0.037f, 0.045f), (-0.037f, -0.045f), (0.037f, -0.045f) })
             {
                 var t = Bos("Tekerlek", k, new Vector3(x, 0.017f, z), 0);
-                Kutu(t, "Lastik", new Vector3(0.012f, 0.034f, 0.034f), 0.5f, KM.Plastik, lastik, Vector3.zero);
-                Kutu(t, "Jant", new Vector3(0.004f, 0.016f, 0.016f), 0.5f, KM.Plastik, krem, new Vector3(Mathf.Sign(x) * 0.006f, 0, 0));
+                ModelEkle(t, "ArabaTeker", Vector3.zero, 0f, 1f, MP("Lastik", lastik), MP("Jant", krem), MP("Gobek", gri));
                 tekerlekler.Add(t);
             }
             var anahtar = Bos("Anahtar", k, new Vector3(0, 0.035f, -0.075f), 0);
-            Kutu(anahtar, "Mil", new Vector3(0.006f, 0.006f, 0.014f), 0.5f, KM.Plastik, Pirinc, new Vector3(0, 0, -0.004f));
-            Kutu(anahtar, "Kanat", new Vector3(0.036f, 0.016f, 0.004f), 0.5f, KM.Plastik, Pirinc, new Vector3(0, 0, -0.012f));
+            ModelEkle(anahtar, "KurmaAnahtari", Vector3.zero, 0f, 1f, MP("Mil", Pirinc), MP("Gobek", Pirinc), MP("Kanat", Pirinc));
             // yön oku (2026-12-15): burnun önünde yere yakın sarı ok (iki çubuk ">"), elde/yerdeyken görünür
             var ok = Bos("YonOku", k, new Vector3(0, 0.006f, 0.135f), 0);
             foreach (var s in new[] { -1f, 1f })

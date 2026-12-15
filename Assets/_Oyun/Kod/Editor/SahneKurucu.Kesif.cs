@@ -192,12 +192,9 @@ namespace Yaramaz.Editor
         static void AnahtarKur()
         {
             var k = new GameObject("Anahtar").transform;
-            Kutu(k, "Bas", new Vector3(0.045f, 0.008f, 0.04f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0.004f, -0.045f), false);
-            Kutu(k, "Delik", new Vector3(0.016f, 0.01f, 0.014f), 0.5f, Kutu3B.Malzeme.Duz, Pirinc * 0.55f, new Vector3(0, 0.004f, -0.05f), false);
-            Kutu(k, "Sap", new Vector3(0.01f, 0.008f, 0.07f), 0.3f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0, 0.004f, 0.01f), false);
-            Kutu(k, "Dis1", new Vector3(0.014f, 0.008f, 0.008f), 0.3f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0.01f, 0.004f, 0.03f), false);
-            Kutu(k, "Dis2", new Vector3(0.01f, 0.008f, 0.008f), 0.3f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0.008f, 0.004f, 0.042f), false);
-            var s = KucukEsya(k, "anahtar", new Vector3(0, 0.005f, -0.005f), new Vector3(0.045f, 0.012f, 0.11f), 0.09f, 0.06f, FizikMalzemesi("Metal", 0.2f, 0.5f), Pirinc);
+            // gerçek anahtar modeli (esya_modelle.py: Anahtar; mutfaktaki ile aynı biçim, pirinç başlı) (2026-12-15)
+            ModelEkle(k, "Anahtar", new Vector3(0, 0, 0.004f), 180f, 1.3f, MP("Bas", Pirinc), MP("Delik", Pirinc * 0.8f), MP("Halka", new Color(0.72f, 0.72f, 0.74f)), MP("Omuz", Pirinc), MP("Agiz", Pirinc), MP("Oluk", Pirinc * 0.8f));
+            var s = KucukEsya(k, "anahtar", new Vector3(0, 0.005f, -0.006f), new Vector3(0.045f, 0.012f, 0.125f), 0.09f, 0.06f, FizikMalzemesi("Metal", 0.2f, 0.5f), Pirinc);
             Buyut(k, 1.4f, 0.08f);
             Kaydet(k, "Esya/Anahtar");
         }

@@ -19,7 +19,8 @@ namespace Yaramaz.Editor
             if (kok.name == "Bahce") return; // bahçe: panjur kanatları dolap kapağı değil
             var adaylar = new System.Collections.Generic.List<Transform>();
             foreach (var t in kok.GetComponentsInChildren<Transform>(true))
-                if (t != kok && KapakAdi.IsMatch(t.name) && t.GetComponent<Renderer>() != null && t.GetComponentInParent<Acilir>(true) == null) adaylar.Add(t);
+                if (t != kok && KapakAdi.IsMatch(t.name) && t.GetComponent<Renderer>() != null && t.GetComponentInParent<Acilir>(true) == null
+                    && t.GetComponentInParent<SurukleEsya>(true) == null) adaylar.Add(t); // taşınır eşyanın modelindeki "Kapak/Kanat" parçası dolap kapağı değil (2026-12-15)
             int n = 0;
             foreach (var kapak in adaylar) KapakAcilir(kok, kapak, n++);
         }
