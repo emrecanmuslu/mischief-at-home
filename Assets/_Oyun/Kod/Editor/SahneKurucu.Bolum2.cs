@@ -297,7 +297,7 @@ namespace Yaramaz.Editor
                 Bolme(new Vector3(0.5f, 0, -0.8f), new Vector3(1.2f, 0, -0.8f)),
                 // sağ duvarda ayakkabılık (üstünde mama paketi ve anahtar) ve portmanto
                 new Yerlesim { prefab = Prefab("Mobilya/KrdAyakkabilik"), konum = new Vector3(1.0f, 0, 1.0f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/B4_MamaPaketi"), konum = new Vector3(1.0f, 0.55f, 0.85f), aci = 80 },
+                new Yerlesim { prefab = Prefab("Esya/B4_MamaPaketi"), konum = new Vector3(1.0f, 0.55f, 0.85f), aci = 35 }, // etiketi kameraya baksın
                 new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = new Vector3(1.0f, 0.55f, 1.2f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Mobilya/KrdPortmanto"), konum = new Vector3(1.2f, 0, -0.15f), aci = 90 },
                 // kedi sol arkada oturuyor, boş kabı yanında; kapının önünde kabın yeri; kargo kutusu kapının yanında
