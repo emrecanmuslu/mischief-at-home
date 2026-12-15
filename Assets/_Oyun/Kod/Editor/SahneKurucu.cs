@@ -21,6 +21,8 @@ namespace Yaramaz.Editor
     {
         /// Geçişe kendi bitiş yazısını verir (2026-12-14): gizli/alternatif yolda bölümün genel bitiş yazısı yanlış düşmesin.
         static Gecis BitisIle(this Gecis g, string anahtar, string turkce) { g.bitis = new Metin(anahtar, turkce); return g; }
+        /// Yarı doğru (2026-12-15): kurtarır ama Temiz ev yıldızı gider ("Daha iyisi var!"); ör. eşyayı yükseğe kaldırmak.
+        static Gecis Bedelli(this Gecis g) { g.bedel = true; return g; }
 
         const string Kok = "Assets/_Oyun";
         const string SahneYolu = Kok + "/Sahneler/Oyun_EvKamerasi.unity";

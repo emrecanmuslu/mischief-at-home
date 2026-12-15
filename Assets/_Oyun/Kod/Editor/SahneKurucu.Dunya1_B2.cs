@@ -379,7 +379,7 @@ namespace Yaramaz.Editor
             Corap(g1);
 
             var g2 = new List<Gecis> { radyo };
-            foreach (var yer in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" }) g2.Add(MtfG("sampuan", yer, Sonuc.Basari).BitisIle("sv10.bitis.sampuan", "Sabun da şampuan da yukarıda: kaydırak iptal, pist kupkuru!"));
+            foreach (var yer in new[] { "aynaIci", "aynaKapali", "banyoRafi", "yuksek" }) g2.Add(MtfG("sampuan", yer, Sonuc.Basari).Bedelli().BitisIle("sv10.bitis.sampuan", "Sabun da şampuan da yukarıda: kaydırak iptal, pist kupkuru!"));
             foreach (var yer in new[] { "sepet", "kuvet", "klozet", "lavaboIci", "lavaboKapali", "yer", "alcak" }) g2.Add(BnyKoy("sampuan", yer, "sampuanAlcak"));
             g2.Add(BnyKoy("sampuan", "cocuk", "sampuanAlcak", hemen: true));
             SabunYanlis(g2, true); // sabunu yeniden boyuna indirmek: hemen kapar

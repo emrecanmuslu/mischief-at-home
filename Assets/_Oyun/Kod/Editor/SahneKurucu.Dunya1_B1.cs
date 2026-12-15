@@ -152,9 +152,9 @@ namespace Yaramaz.Editor
                     {
                         TvAc(),
                         // lamba yukarıda/kapalı dolapta güvende: başarı (2026-12-15: ayaklı lamba çıkmazı kalktı; çizgi film yine en keyifli yol)
-                        Lamba("raf", Sonuc.Basari).BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
-                        Lamba("yuksek", Sonuc.Basari).BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
-                        Lamba("dolapKapali", Sonuc.Basari).BitisIle("sv02.bitis.dolap", "Lamba dolapta: şapka planı suya düştü!"),
+                        Lamba("raf", Sonuc.Basari).Bedelli().BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
+                        Lamba("yuksek", Sonuc.Basari).Bedelli().BitisIle("sv02.bitis.yukari", "Lamba yukarıda: şapka planı suya düştü!"),
+                        Lamba("dolapKapali", Sonuc.Basari).Bedelli().BitisIle("sv02.bitis.dolap", "Lamba dolapta: şapka planı suya düştü!"),
                         // yanlış: çocuğun yetiştiği yer
                         Lamba("yer", Sonuc.Kaza, kaza: "alcak"), Lamba("alcak", Sonuc.Kaza, kaza: "alcak"), Lamba("dolap", Sonuc.Kaza, kaza: "alcak"),
                         Lamba("komodin", Sonuc.Kaza, kaza: "alcak"), Lamba("dolapIci", Sonuc.Kaza, kaza: "alcak"),
