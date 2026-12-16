@@ -89,9 +89,25 @@ namespace Yaramaz
 #endif
         }
 
+        static bool silindi;
+        /// GEÇİCİ test sıfırlaması (OyunAkisi.TestSifirla): buluttaki ilerleme silinir, bu oturumda bir daha yazılmaz.
+        public static void TumunuSil()
+        {
+            silindi = true; bekliyor = false; bekleyenPaket = null;
+#if UNITY_IOS && !UNITY_EDITOR
+            BulutKayit_Sil();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            if (!Siralama.Girisli) return;
+            var c = PlayGamesPlatform.Instance.SavedGame; if (c == null) return;
+            c.OpenWithAutomaticConflictResolution(Ad, DataSource.ReadNetworkOnly, ConflictResolutionStrategy.UseLongestPlaytime, (d, m) =>
+            { if (d == SavedGameRequestStatus.Success) c.Delete(m); });
+#endif
+        }
+
         static void Gonder()
         {
             bekliyor = false;
+            if (silindi) return;
             string json = Kayit.Disari();
 #if UNITY_IOS && !UNITY_EDITOR
             BulutKayit_Yaz(json);
@@ -113,6 +129,7 @@ namespace Yaramaz
         [DllImport("__Internal")] static extern void BulutKayit_Baslat();
         [DllImport("__Internal")] static extern string BulutKayit_Oku();
         [DllImport("__Internal")] static extern void BulutKayit_Yaz(string json);
+        [DllImport("__Internal")] static extern void BulutKayit_Sil();
 #endif
     }
 

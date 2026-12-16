@@ -31,4 +31,12 @@ void BulutKayit_Yaz(const char *json)
     [d synchronize];
 }
 
+// GEÇİCİ test sıfırlaması (2026-12-16): buluttaki ilerlemeyi siler
+void BulutKayit_Sil()
+{
+    NSUbiquitousKeyValueStore *d = [NSUbiquitousKeyValueStore defaultStore];
+    [d removeObjectForKey:Anahtar];
+    [d synchronize];
+}
+
 }

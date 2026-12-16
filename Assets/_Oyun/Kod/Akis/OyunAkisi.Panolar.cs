@@ -179,6 +179,7 @@ namespace Yaramaz
         {
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
             SatirlariEsitle();
+            TestSifirlaKur(); // GEÇİCİ: TestFlight testi; prod'dan önce kaldırılacak
             if (ayarReklamIzinDugmesi != null) ayarReklamIzinDugmesi.gameObject.SetActive(Reklam.GizlilikSecenegiVar);
             SatirlariDiz();
             PanoAc(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);
