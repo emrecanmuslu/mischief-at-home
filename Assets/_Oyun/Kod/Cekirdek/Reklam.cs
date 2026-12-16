@@ -1,6 +1,4 @@
 using System;
-using GoogleMobileAds.Api;
-using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
 using PrimeTween;
 using UnityEngine;
@@ -17,18 +15,8 @@ namespace Yaramaz
     /// </summary>
     public static class Reklam
     {
-        // AdMob birimleri (hesap: Mekansuz, 2026-12-13). Geliştirme derlemesinde ve editörde Google'ın TEST birimleri
-        // kullanılır (kendi reklamına tıklamak hesabı kapattırabilir); yalnız yayın derlemesinde gerçek birimler.
-#if UNITY_IOS
-        const string OdulluGercek = "ca-app-pub-2269501677957979/6238889991", GecisGercek = "ca-app-pub-2269501677957979/4652290240";
-        const string OdulluTest = "ca-app-pub-3940256099942544/1712485313", GecisTest = "ca-app-pub-3940256099942544/4411468910";
-#else
-        const string OdulluGercek = "ca-app-pub-2269501677957979/6294730314", GecisGercek = "ca-app-pub-2269501677957979/7278453585";
-        const string OdulluTest = "ca-app-pub-3940256099942544/5224354917", GecisTest = "ca-app-pub-3940256099942544/1033173712";
-#endif
-        static bool Deneme => Debug.isDebugBuild;
-        static string OdulluBirim => Deneme ? OdulluTest : OdulluGercek;
-        static string GecisBirim => Deneme ? GecisTest : GecisGercek;
+        /// Reklamı yükleyip gösteren ağ (ReklamAgi.cs). Mediation gelince yalnız bu satır değişir.
+        static IReklamAgi Ag = new AdMobAgi();
         const int GecisIlkSeviye = 9, GecisSeviyeAraligi = 3, GecisSeviyeAraligiIlkGun = 6;
         const float GecisSureAraligi = 120f, GecisSureAraligiIlkGun = 180f;
         const string KKurulum = "kurulum.gun";
@@ -53,14 +41,12 @@ namespace Yaramaz
             && gecen >= (ilkGun ? GecisSureAraligiIlkGun : GecisSureAraligi);
 
         static bool basladi, hazir;
-        static RewardedAd odullu;
-        static InterstitialAd gecis;
         static int seviyeSayaci;
         static float sonGecis = -999f;
 
         /// Tam ekran reklam açık: uygulama arka plana düşmüş sayılmaz (duraklatma panosu açılmasın).
         public static bool Gosteriyor { get; private set; }
-        public static bool OdulluHazir => odullu != null && odullu.CanShowAd();
+        public static bool OdulluHazir => hazir && Ag.OdulluHazir;
         /// Ödüllü reklam yüklendi (ana iş parçacığında): açık pano (takvim) "2 katı al" düğmesini yeniden çizer (2026-12-14).
         public static event Action OdulluYuklendi;
         // ödüllü yükleme başarısızsa artan arayla yeniden denenir (10, 30, 60, 120 sn...); başarıda sıfırlanır
@@ -71,7 +57,7 @@ namespace Yaramaz
             basladi && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { basladi = hazir = false; odullu = null; gecis = null; seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; }
+        static void Sifirla() { basladi = hazir = false; Ag = new AdMobAgi(); seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; }
 
         /// Açılışta bir kez: izin bilgisi güncellenir, gerekirse form gösterilir, sonra reklamlar yüklenir.
         public static void Baslat()
@@ -96,16 +82,7 @@ namespace Yaramaz
         {
             if (hazir) return;
             hazir = true;
-            // karma kitle (2026-12-16, öneriler kararı): yaş kapısında 13 yaş altı → çocuk işareti (kişiselleştirilmemiş, çocuğa uygun
-            // reklam, en çok G reyting); 13+ → kişiselleştirilmiş, tüm teklifçiler (yüksek eCPM), en çok T (MA kapalı: bebek temalı
-            // oyunda yetişkin reklam incelemede sorun çıkarır).
-            bool cocuk = YasKapisi.Cocuk;
-            MobileAds.SetRequestConfiguration(new RequestConfiguration
-            {
-                AgeRestrictedTreatment = cocuk ? AgeRestrictedTreatment.Child : AgeRestrictedTreatment.Unspecified,
-                MaxAdContentRating = cocuk ? MaxAdContentRating.G : MaxAdContentRating.T,
-            });
-            MobileAds.Initialize(_ => Ana(() => { OdulluYukle(); GecisYukle(); }));
+            Ag.Baslat(YasKapisi.Cocuk, () => { OdulluYukle(); GecisYukle(); });
         }
 
         /// Gizlilik seçenekleri formu (Ayarlar'daki düğme).
@@ -116,50 +93,38 @@ namespace Yaramaz
         {
             if (!hazir || odulluYukleniyor) return;
             yenidenTw.Stop();
-            odullu?.Destroy(); odullu = null;
             odulluYukleniyor = true;
-            RewardedAd.Load(OdulluBirim, new AdRequest(), (ad, hata) => Ana(() =>
+            Ag.OdulluYukle(oldu =>
             {
                 odulluYukleniyor = false;
-                if (hata != null || ad == null)
+                if (!oldu)
                 {
                     // ağ yok / doluluk yok: artan arayla yeniden dene (gerçek zamanla; oyun duraklasa da sayar)
                     float bekle = Yeniden[Mathf.Min(yenidenSira, Yeniden.Length - 1)]; yenidenSira++;
-                    Debug.LogWarning($"[Reklam] ödüllü yüklenemedi ({bekle} sn sonra yeniden): " + hata?.GetMessage());
                     yenidenTw.Stop();
                     yenidenTw = Tween.Delay(bekle, OdulluYukle, useUnscaledTime: true);
                     return;
                 }
                 yenidenSira = 0;
-                odullu = ad;
                 OdulluYuklendi?.Invoke();
-            }));
+            });
         }
 
-        /// Ödüllü reklamı gösterir; bitince 'odul' (izledi mi) çağrılır. Hazır değilse hemen false.
+        /// Ödüllü reklamı gösterir; bitince 'bitti' (sonuna dek izledi mi) çağrılır. Hazır değilse hemen false.
         public static void OdulluGoster(string yer, Action<bool> bitti)
         {
             Analiz.OdulluIstendi(yer, OdulluHazir);
             var once = bitti; bitti = izledi => { Analiz.OdulluBitti(yer, izledi); once?.Invoke(izledi); };
-            if (!OdulluHazir) { bitti?.Invoke(false); OdulluYukle(); return; }
-            var ad = odullu; odullu = null;
-            bool kazandi = false;
+            if (!OdulluHazir) { bitti(false); OdulluYukle(); return; }
             Gosteriyor = true; SesKis(true);
-            ad.OnAdFullScreenContentClosed += () => Ana(() => { Kapandi(); ad.Destroy(); OdulluYukle(); bitti?.Invoke(kazandi); });
-            ad.OnAdFullScreenContentFailed += _ => Ana(() => { Kapandi(); ad.Destroy(); OdulluYukle(); bitti?.Invoke(false); });
-            ad.Show(_ => kazandi = true);
+            Ag.OdulluGoster(kazandi => { Kapandi(); OdulluYukle(); bitti(kazandi); });
         }
 
         // ---------------- geçiş ----------------
         static void GecisYukle()
         {
             if (!hazir || Magaza.Reklamsiz) return;
-            gecis?.Destroy(); gecis = null;
-            InterstitialAd.Load(GecisBirim, new AdRequest(), (ad, hata) => Ana(() =>
-            {
-                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] geçiş yüklenemedi: " + hata?.GetMessage()); return; }
-                gecis = ad;
-            }));
+            Ag.GecisYukle();
         }
 
         /// Bir seviye bitti (bitiş ekranı): sayaç ilerler.
@@ -170,25 +135,19 @@ namespace Yaramaz
         public static void GecisDene(int tamamlanan, Action sonra)
         {
             bool uygun = !Magaza.Reklamsiz && KuralUyar(tamamlanan, seviyeSayaci, Time.realtimeSinceStartup - sonGecis, KurulumGunuMu)
-                         && gecis != null && gecis.CanShowAd();
+                         && hazir && Ag.GecisHazir;
             if (!uygun) { sonra?.Invoke(); return; }
-            var ad = gecis; gecis = null;
             seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;
             Analiz.GecisGosterildi(tamamlanan);
             Gosteriyor = true; SesKis(true);
-            ad.OnAdFullScreenContentClosed += () => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });
-            ad.OnAdFullScreenContentFailed += _ => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });
-            ad.Show();
+            Ag.GecisGoster(() => { Kapandi(); GecisYukle(); sonra?.Invoke(); });
         }
 
         /// Reklamsız satın alındı: hazır bekleyen geçiş reklamı bırakılır.
-        public static void ReklamsizOldu() { gecis?.Destroy(); gecis = null; }
+        public static void ReklamsizOldu() => Ag.GecisBirak();
 
         /// Reklamsız yetkisi mağazada artık yok (iade vb.): geçiş reklamı yeniden yüklenir.
         public static void ReklamsizBitti() => GecisYukle();
-
-        /// Reklam olayları Android'de başka iş parçacığından gelebilir: Unity nesnelerine dokunmadan önce ana döngüye alınır.
-        static void Ana(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
 
         static void Kapandi() { Gosteriyor = false; SesKis(false); }
         static void SesKis(bool reklam) => AudioListener.pause = reklam;
