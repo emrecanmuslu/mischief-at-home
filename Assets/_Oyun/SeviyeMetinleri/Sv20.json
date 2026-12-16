@@ -1,0 +1,964 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "Sv20",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "sv20.gorev",
+            "turkce": "Küçük bahçıvan ayakkabıları sulamaya gidiyor!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/sulama.png#sulama:Sprite",
+        "bitisYazisi": {
+            "anahtar": "sv20.bitis",
+            "turkce": "Çiçek suyunu içti, ayakkabılar kupkuru!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Koridor.prefab",
+        "kameraYeri": {
+            "x": -1.0,
+            "y": 2.5,
+            "z": -2.5999999046325685
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.koridor",
+            "turkce": "KORİDOR · KAM 3"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -1.2000000476837159,
+            "y": 1.2000000476837159,
+            "z": -2.799999952316284,
+            "w": 2.799999952316284
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KrdAyakkabilik.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.0,
+                    "y": 0.0,
+                    "z": -1.75
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B3_Nokta.prefab",
+                "kimlik": "ayakkabilar",
+                "konum": {
+                    "x": 0.949999988079071,
+                    "y": 0.30000001192092898,
+                    "z": -1.75
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B3_SuSicramasi.prefab",
+                "kimlik": "suAyakkabi",
+                "konum": {
+                    "x": 0.8199999928474426,
+                    "y": 0.25,
+                    "z": -1.75
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KrdPortmanto.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.2000000476837159,
+                    "y": 0.0,
+                    "z": -0.6000000238418579
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Raf.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.059999942779541,
+                    "y": 1.399999976158142,
+                    "z": 0.44999998807907107
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/BahceSaksi1.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.059999942779541,
+                    "y": 1.4600000381469727,
+                    "z": 0.2800000011920929
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KrdKonsol.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.9399999976158142,
+                    "y": 0.0,
+                    "z": 1.75
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Vazo.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.9399999976158142,
+                    "y": 0.800000011920929,
+                    "z": 1.5
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B3_SuKabi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.9399999976158142,
+                    "y": 0.800000011920929,
+                    "z": 2.119999885559082
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KucukTablo.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.8500000238418579,
+                    "y": 1.5,
+                    "z": 2.7699999809265138
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/KrdTerlik.prefab",
+                "kimlik": "terlik1",
+                "konum": {
+                    "x": -0.44999998807907107,
+                    "y": 0.0,
+                    "z": 0.6000000238418579
+                },
+                "aci": 15.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/KrdTerlik.prefab",
+                "kimlik": "terlik2",
+                "konum": {
+                    "x": -0.27000001072883608,
+                    "y": 0.0,
+                    "z": 0.7200000286102295
+                },
+                "aci": -10.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.5,
+            "y": 0.0,
+            "z": 1.899999976158142
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 158.0,
+        "cocukElinde": "@Assets/_Oyun/Prefablar/Esya/B3_SulamaKabi.prefab",
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.8799999952316284,
+                "g": 0.7200000286102295,
+                "b": 0.41999998688697817,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.9399999976158142,
+                "g": 0.8799999952316284,
+                "b": 0.7400000095367432,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.699999988079071,
+                "g": 0.41999998688697817,
+                "b": 0.2800000011920929,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.6704999804496765,
+                "g": 0.5830000042915344,
+                "b": 0.47599998116493227,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.44999998807907107,
+                "g": 0.6200000047683716,
+                "b": 0.41999998688697817,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "ayakkabi",
+        "durumlar": [
+            {
+                "kimlik": "ayakkabi",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/sulama.png#sulama:Sprite",
+                "niyetRenk": {
+                    "r": 0.4699999988079071,
+                    "g": 0.6399999856948853,
+                    "b": 0.7599999904632568,
+                    "a": 1.0
+                },
+                "hedef": "ayakkabilar",
+                "yaklasma": 0.6000000238418579,
+                "kosar": false,
+                "hizCarpani": 0.8500000238418579,
+                "varinca": 2,
+                "agirCekim": 20.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "ayakkabi",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "saksi",
+                        "yer": "yer",
+                        "sonuc": 0,
+                        "sonraki": "cicek",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "saksi",
+                        "yer": "alcak",
+                        "sonuc": 0,
+                        "sonraki": "cicek",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "saksi",
+                        "yer": "cocuk",
+                        "sonuc": 0,
+                        "sonraki": "cicek",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "vazo",
+                        "yer": "yer",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "vazoSulandi",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "vazo",
+                        "yer": "alcak",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "vazoSulandi",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "vazo",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "vazoSulandi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "terlik1",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "terlikSulandi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "terlik2",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "terlikSulandi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "suKabi",
+                        "yer": "yer",
+                        "sonuc": 0,
+                        "sonraki": "kap",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "suKabi",
+                        "yer": "alcak",
+                        "sonuc": 0,
+                        "sonraki": "kap",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "suKabi",
+                        "yer": "cocuk",
+                        "sonuc": 0,
+                        "sonraki": "kap",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "saksi",
+                        "yer": "yer",
+                        "yazi": {
+                            "anahtar": "sv20.ipucu.saksi",
+                            "turkce": "Asıl susayan raftaki çiçek: saksıyı indir, çocuğun yoluna koy."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "cicek",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/saksi.png#saksi:Sprite",
+                "niyetRenk": {
+                    "r": 0.4000000059604645,
+                    "g": 0.6000000238418579,
+                    "b": 0.3400000035762787,
+                    "a": 1.0
+                },
+                "hedef": "saksi",
+                "yaklasma": 0.44999998807907107,
+                "kosar": false,
+                "hizCarpani": 0.8999999761581421,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 1.399999976158142,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "saksi",
+                        "yer": "raf",
+                        "sonuc": 0,
+                        "sonraki": "ayakkabi",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "saksi",
+                        "yer": "yuksek",
+                        "sonuc": 0,
+                        "sonraki": "ayakkabi",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "saksi",
+                "ipucuYer": "yer",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "sv20.ipucu.bekle",
+                    "turkce": "Saksıyı yerde bırak: çiçek suyunu bekliyor."
+                },
+                "planYazisi": {
+                    "anahtar": "sv20.plan.cicek",
+                    "turkce": "Gerçek bir çiçek! Ayakkabıları bırakıp onu sulayacak."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "kap",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kedi.png#kedi:Sprite",
+                "niyetRenk": {
+                    "r": 0.9300000071525574,
+                    "g": 0.550000011920929,
+                    "b": 0.30000001192092898,
+                    "a": 1.0
+                },
+                "hedef": "suKabi",
+                "yaklasma": 0.4000000059604645,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 1.399999976158142,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "sv20.plan.kap",
+                    "turkce": "Kedinin su kabı bomboş! Doldurmaya koşuyor."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "ayakkabi",
+                "yazi": {
+                    "anahtar": "sv20.kaza.ayakkabi",
+                    "turkce": "'Büyüsünler diye!' Babanın ayakkabıları şimdi iki küçük havuz."
+                },
+                "kirilan": "",
+                "nereye": "suAyakkabi",
+                "yaklasma": 0.44999998807907107,
+                "efekt": 3,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "kimlik": "vazoSulandi",
+                "yazi": {
+                    "anahtar": "sv20.kaza.vazoSulandi",
+                    "turkce": "Plastik çiçeği suladı, suladı… vazo taştı, kaydı: çat!"
+                },
+                "kirilan": "vazo",
+                "nereye": "",
+                "yaklasma": 0.4000000059604645,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "kimlik": "terlikSulandi",
+                "yazi": {
+                    "anahtar": "sv20.kaza.terlikSulandi",
+                    "turkce": "Terliği saksı sandı: ağzına kadar doldurdu, sonra giydi. Şıpıdık şıpıdık!"
+                },
+                "kirilan": "",
+                "nereye": "suAyakkabi",
+                "yaklasma": 0.44999998807907107,
+                "efekt": 3,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "kimlik": "kirildi",
+                "yazi": {
+                    "anahtar": "sv20.kaza.kirildi",
+                    "turkce": "Saksı düştü: toprak koridorda, çiçek paspasın üstünde!"
+                },
+                "kirilan": "",
+                "nereye": "",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": ""
+    }
+}
