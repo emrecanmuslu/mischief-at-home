@@ -901,6 +901,15 @@ namespace Yaramaz
             uzanma = Tween.LocalEulerAngles(beden.transform, Vector3.zero, new Vector3(-16f, 0, 0), 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
+        /// Kaza sonu anne yakalayınca (2026-12-16): balonsuz irkilme (fotoğraf karesi temiz kalsın).
+        public void Yakalandi()
+        {
+            Dur(); KollariUzat(false, 0.2f);
+            BalonGizle(true);
+            if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
+            Ses.Cal3B(Ses.Tur.Sasir, SesKonumu, 0.8f, 1f, 10f);
+        }
+
         /// Planı bozulunca: "?" balonu, şaşırma.
         public void Saskin()
         {

@@ -126,9 +126,9 @@ namespace Yaramaz
         public static Texture Foto => foto;
 
         /// Dünya kamerasını bir kez küçük dokuya çizer (donmuş kare). Doku bir kez kurulur, her kazada yeniden kullanılır.
-        public static Texture FotoCek()
+        public static Texture FotoCek(Camera kaynak = null)
         {
-            var kam = Camera.main; if (kam == null) return null;
+            var kam = kaynak != null ? kaynak : Camera.main; if (kam == null) return null;
             if (foto == null) { foto = new RenderTexture(512, 350, 16, RenderTextureFormat.ARGB32) { name = "KazaFotografi" }; foto.Create(); }
             var eski = kam.targetTexture;
             kam.targetTexture = foto;

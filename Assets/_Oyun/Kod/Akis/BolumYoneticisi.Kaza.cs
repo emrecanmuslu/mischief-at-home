@@ -267,6 +267,21 @@ namespace Yaramaz
         {
             if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kutla(); // yaramazlık oldu: alkış, heyecan ya da kıkırdama
+            // anne yakalar (2026-12-16): kazadan sonra anne kadraja girer, sinematik kameraya kesilir; fotoğraf o kareden çekilir
+            if (AnneYakalar.Hazirla(bolumKok, cocuk))
+            {
+                if (evKamerasi != null) { evKamerasi.SonucOdak(true); evKamerasi.Ittir(1.15f, 0.3f, 0.5f, 0.4f); }
+                var tur = SonKazaTuru;
+                Tween.Delay(this, 0.65f, t => AnneYakalar.Gir(t.cocuk, tur));
+                Tween.Delay(this, 1.75f, t =>
+                {
+                    KazaHissi.FotoCek(AnneYakalar.Kamera);
+                    Ses.Cal(Ses.Tur.Tik, 0.9f, 0.55f); // deklanşör
+                    if (!t.dondu) { t.dondu = true; t.donmaOnce = Time.timeScale; Time.timeScale = 0f; }
+                    Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
+                });
+                return;
+            }
             // yakın plan ve "fotoğraf" (2026-12-15): kamera çocuğa 0,6 sn yaklaşır, kare donar (fotoğraf çekilir), sonra pano
             if (evKamerasi != null) { evKamerasi.SonucOdak(true); evKamerasi.Ittir(1.3f, 0.35f, 0.9f, 0.6f); }
             Tween.Delay(this, 0.75f, t =>

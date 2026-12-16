@@ -154,6 +154,7 @@ Her bölüm hepsini kullanmaz. Yeni etkileşim ilk çıktığı bölümde oynana
 - **Durumsal:** her ebeveynin tanıdığı anlar (duvara ruj, prize çatal, köpeğe ojeyle süs).
 - **Tepki:** çocuğun masum yüzü, ebeveynin hiçbir şeyden haberi olmaması.
 - **Sınır:** şiddet yok, çocuk asla gerçekten incinmez. Kaza komik ve sevimli kalır.
+- **Anne yakalar (kaza sonu, 2026-12-16, kullanıcı kararı):** kazadan ~0,65 sn sonra anne kadrajın kenarından girer (şaşırır ya da kızgınca parmakla gösterir, sonra kızgın bekler; Mixamo), çocuk ona döner ve irkilir (balonsuz). Görüntü güvenlik kamerasından değil, göz hizasındaki **sinematik omuz çekimine** kesilir (anne önde kenarda, çocuk ve dağınıklık karşıda); kaza fotoğrafı/albüm karesi bu kameradan çekilir (paylaş düğmesinin karesi). Uygun yer bulunamazsa eski yakın plan. Anne ve kamera seviye altında kurulur, pano kapanınca kalkar (`AnneYakalar.cs`). Sırada: kaza türüne göre annenin küçük tepkileri, paylaş düğmesi.
 
 ## 5. Karakterler
 
