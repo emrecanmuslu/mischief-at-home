@@ -143,6 +143,7 @@ namespace Yaramaz
 
         void Start()
         {
+            BildirimBaslat();
             EvDugmeKur(); // meta ev (görünüm sonra yeniden tasarlanacak; test için açık)
             KayitYukle();
             // bulut kaydı (2026-12-16): buluttaki ilerleme daha ileriyse yalnız ana menüdeyken uygulanır, ekranlar yenilenir
@@ -479,7 +480,7 @@ namespace Yaramaz
 
         /// Uygulama arka plana gidince bölüm molaya girer (dönünce ağır çekim kaldığı yerden hemen sürmesin).
         // tam ekran reklam uygulamayı arka plana atar: o an mola panosu açılmasın
-        void OnApplicationPause(bool durdu) { if (durdu) sureAtla = true; if (durdu && !Reklam.Gosteriyor) Duraklat(); }
+        void OnApplicationPause(bool durdu) { BildirimDurum(durdu); if (durdu) sureAtla = true; if (durdu && !Reklam.Gosteriyor) Duraklat(); }
         void OnApplicationFocus(bool odak) { if (!odak) sureAtla = true; if (!odak && !Application.isEditor && !Reklam.Gosteriyor) Duraklat(); }
 
         static void Salla(Transform t) { Tween.PunchLocalRotation(t, new Vector3(0, 0, 10), 0.4f, 8, useUnscaledTime: true); Titresim.Cal(Titresim.Tur.Uyari); Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); }

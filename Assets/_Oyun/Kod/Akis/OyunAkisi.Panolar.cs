@@ -65,6 +65,7 @@ namespace Yaramaz
                     : string.IsNullOrEmpty(Magaza.Fiyat) ? Dil.T("magaza.reklamsiz", "Reklamları kaldır") : Dil.F("magaza.reklamsizFiyat", "Reklamları kaldır · {0}", Magaza.Fiyat);
             if (ayarTitresimYazi != null) ayarTitresimYazi.text = Ayarlar.Titresim ? Dil.T("ayarlar.titresimAcik", "Titreşim: Açık") : Dil.T("ayarlar.titresimKapali", "Titreşim: Kapalı");
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
+            BildirimSatiriYaz();
             SatirlariEsitle();
         }
 

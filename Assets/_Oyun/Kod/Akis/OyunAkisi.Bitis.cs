@@ -271,8 +271,9 @@ namespace Yaramaz
             // seviye arası takvim (2026-12-15): hediye bekliyorsa (günde bir) ya da Seviye 10 "yarın" kancası; kapanınca reklam denemesi
             // seyrek geçiş reklamı (2026-12-13): yalnız bitiş ekranından sonra, kural uyarsa; kapanınca sonraki seviye
             void Reklamla() { Reklam.GecisDene(acik, SonrakiSeviye); }
-            if (AkisTakvimi(Reklamla)) return;
-            Reklamla();
+            void Akis() { if (AkisTakvimi(Reklamla)) return; Reklamla(); }
+            if (BildirimIzniSor(Akis)) return; // 3. seviyeden sonra bir kez: bildirim izni kartı
+            Akis();
         }
 
         void SonrakiSeviye()
