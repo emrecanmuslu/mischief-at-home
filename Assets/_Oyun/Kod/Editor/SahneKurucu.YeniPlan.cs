@@ -98,6 +98,12 @@ namespace Yaramaz.Editor
             var b = k.gameObject.AddComponent<BoxCollider>(); b.isTrigger = true; b.size = new Vector3(0.4f, 0.1f, 0.4f);
             var o = k.gameObject.AddComponent<Ortu>(); o.kimlik = "ortu"; o.hedef = "sepet";
             Kaydet(k, "Esya/YnOrtu");
+            // duvarda askıdaki örtü (Seviye 3, 2026-12-16)
+            var a = YpKok("YnOrtuAsili");
+            a.gameObject.AddComponent<MeshFilter>(); a.gameObject.AddComponent<MeshRenderer>();
+            var ab = a.gameObject.AddComponent<BoxCollider>(); ab.isTrigger = true; ab.size = new Vector3(0.4f, 0.1f, 0.4f);
+            var ao = a.gameObject.AddComponent<Ortu>(); ao.kimlik = "ortu"; ao.hedef = "sepet"; ao.asili = true;
+            Kaydet(a, "Esya/YnOrtuAsili");
         }
 
         static void KeceMakasKur()
