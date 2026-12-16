@@ -43,7 +43,7 @@ namespace Yaramaz.Editor
 
         /// Bölüm geçişi kartpostalı karesi (2026-12-16): açık seviyenin oyun kamerasından (geniş) ya da çocuğun yüzüne yakından
         /// (yakin) 4:3 kare çeker, Resources/Kartpostal/<dosya>.png'ye yazar. yon: yakın çekimde yüze göre yatay açı (derece).
-        public static string KartCek(string dosya, bool yakin, float yon = 20f, float uzak = 1.1f)
+        public static string KartCek(string dosya, bool yakin, float yon = 20f, float uzak = 1.1f, bool varlik = true)
         {
             var oa = OA; if (oa == null || oa.dunyaKamera == null) return "Play?";
             const int w = 768, h = 576;
@@ -75,9 +75,21 @@ namespace Yaramaz.Editor
             if (balonAcik) balon.gameObject.SetActive(true);
             var yol = "Assets/_Oyun/Resources/Kartpostal/" + dosya + ".png";
             System.IO.Directory.CreateDirectory("Assets/_Oyun/Resources/Kartpostal");
-            System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());
+            if (varlik) System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());
             System.IO.File.WriteAllBytes(Klasor + dosya + ".png", t.EncodeToPNG());
             return yol;
+        }
+
+        /// Kaza izi onayı (2026-12-16): çocuğa izi uygular, ~0,6 sn sonra yakın plan kare çeker (Kontrol/iz_<tur>.png).
+        public static string IzCek(string tur, float yon = 20f, float uzak = 1.0f)
+        {
+            if (Y == null || Y.cocuk == null) return "Play?";
+            foreach (var x in Y.cocuk.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (x.name == "Cocuk_Govde") x.enabled = true;
+            var t = (KazaHissi.Tur)System.Enum.Parse(typeof(KazaHissi.Tur), tur);
+            Y.cocuk.BalonGizle(true);
+            CocukIzi.Uygula(Y.cocuk, t, Color.clear);
+            PrimeTween.Tween.Delay(0.6f, () => KartCek("iz_" + tur, true, yon, uzak, false), useUnscaledTime: true);
+            return "ok";
         }
 
         public static string Durum()

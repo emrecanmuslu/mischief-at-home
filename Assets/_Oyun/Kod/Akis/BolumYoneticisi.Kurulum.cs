@@ -341,6 +341,7 @@ namespace Yaramaz
         void Temizle()
         {
             Temizleniyor = true;
+            CocukIzi.Kaldir(); AnneYakalar.Kaldir(); // kaza sonu izleri ve sahnesi
             for (int i = bolumKok.childCount - 1; i >= 0; i--)
             {
                 var c = bolumKok.GetChild(i).gameObject;
