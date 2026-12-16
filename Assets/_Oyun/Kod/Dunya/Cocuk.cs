@@ -906,7 +906,8 @@ namespace Yaramaz
         {
             Dur(); KollariUzat(false, 0.2f);
             BalonGizle(true);
-            if (animator != null) Oynat("Saskin", 0.12f); else beden.Zipla(0.3f);
+            // Saskin'de baş ~90° yana döner (fotoğrafta profil kalır); suçlu surat asma yüzü anneye dönük tutar
+            if (animator != null) Oynat("Somurt", 0.12f); else beden.Zipla(0.3f);
             Ses.Cal3B(Ses.Tur.Sasir, SesKonumu, 0.8f, 1f, 10f);
         }
 

@@ -132,7 +132,11 @@ namespace Yaramaz
             if (foto == null) { foto = new RenderTexture(512, 350, 16, RenderTextureFormat.ARGB32) { name = "KazaFotografi" }; foto.Create(); }
             var eski = kam.targetTexture;
             kam.targetTexture = foto;
+            // sinematik kamera: kadraj fotoğrafın (yatay) oranına göre yeniden sığdırılır — ikisi de tam, başlar kesilmez
+            float eskiFov = kam.fieldOfView; var eskiYon = kam.transform.rotation;
+            if (kaynak != null) AnneYakalar.FotoKadraji(kam, (float)foto.width / foto.height);
             kam.Render();
+            kam.fieldOfView = eskiFov; kam.transform.rotation = eskiYon;
             kam.targetTexture = eski;
             return foto;
         }

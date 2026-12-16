@@ -80,6 +80,28 @@ namespace Yaramaz.Editor
             return yol;
         }
 
+        /// Kadraj testi (2026-12-16): açık seviyede ilk kazanın sonunu oynatır; 2,3 sn sonra kaza fotoğrafını Kontrol/kadraj_<seviye>.png'ye yazar.
+        public static string KadrajTest()
+        {
+            if (Y == null || Y.cocuk == null) return "Play?";
+            Time.timeScale = 1f;
+            foreach (var x in Y.cocuk.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (x.name == "Cocuk_Govde") x.enabled = true;
+            var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var v = (BolumVerisi)Y.GetType().GetProperty("Veri", bf).GetValue(Y);
+            if (v == null || v.kazalar == null || v.kazalar.Length == 0) return "kaza yok";
+            Y.GetType().GetMethod("KazaSonu", bf).Invoke(Y, new object[] { v.kazalar[0] });
+            string ad = v.name;
+            PrimeTween.Tween.Delay(2.3f, () =>
+            {
+                if (!(KazaHissi.Foto is RenderTexture rt)) return;
+                var a = RenderTexture.active; RenderTexture.active = rt;
+                var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = a;
+                System.IO.File.WriteAllBytes(Klasor + "kadraj_" + ad + ".png", t.EncodeToPNG());
+                Object.DestroyImmediate(t);
+            }, useUnscaledTime: true);
+            return ad;
+        }
+
         /// Kaza izi onayı (2026-12-16): çocuğa izi uygular, ~0,6 sn sonra yakın plan kare çeker (Kontrol/iz_<tur>.png).
         public static string IzCek(string tur, float yon = 20f, float uzak = 1.0f)
         {
