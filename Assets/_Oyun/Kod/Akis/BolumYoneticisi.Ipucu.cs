@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using PrimeTween;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+
+namespace Yaramaz
+{
+    /// BolumYoneticisi parçası (2026-12-16 mimari ayrıştırma): ipucu.
+    public partial class BolumYoneticisi
+    {
+        // ---------------- ipucu ----------------
+        /// Bir kademe ipucu verir; verilemezse (son kademe ya da oyun yok) false.
+        public bool IpucuVer()
+        {
+            if (!aktif || durum == null) return false;
+            // adım listesi (2026-12-13): tamamlanmamış ilk adım; adım değişince kademe baştan
+            var adimlar = Adimlar(durum);
+            int n = adimlar.Length - 1;
+            for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
+            if (n != ipucuAdim) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = n; }
+            var yz = adimlar[n].yazi;
+            IpucuYazisi = yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
+            if (ipucuKademe >= 3) return false;
+            var esya = IpucuEsyasi(adimlar[n].esya);
+            // eşya kapalı bir çekmecede / dolapta / kutudaysa önce onun kapağı parlar
+            if (esya is SurukleEsya se && Kabi(se) is Etkilesimli kap) esya = kap;
+            var yer = Etkilesimli.Bul(adimlar[n].yer);
+            if (esya == null && yer == null) return false;
+            // tek basışta tam ipucu (2026-12-13 telefon testi: kademeli ipucu anlaşılmıyordu, her basış hak yiyor sanılıyordu):
+            // eşya + gideceği yer parlar, aralarında noktalı yol akar. Adım değişince sıradaki adım yine tek basışta, ücretsiz.
+            ipucuKademe = 3; ipucuKullanildi = true;
+            cocuk.BalonSalla();
+            if (esya != null) Parlat(esya);
+            if (yer != null) Parlat(yer);
+            if (esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yer.transform.position + Vector3.up * 0.15f);
+            return true;
+        }
+
+        static IpucuAdim[] Adimlar(Durum d) =>
+            d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer, d.ipucuYazisi) };
+
+        /// Son verilen ipucunun yazısı (seviyeye özel; yoksa null → genel yazı).
+        public string IpucuYazisi { get; private set; }
+
+        /// Adım yapıldı mı: eşya (ya da seçeneklerinden biri) o yerde, yuva dolu ya da yer bir kilitse açık.
+        public bool AdimTamam(IpucuAdim a)
+        {
+            // dokunma adımı (2026-12-15): kapak/kutu açıldıysa ya da alet çalıştıysa yapılmış sayılır; sonraki adım parlar
+            // (Seviye 39: kutu açılınca şalter; Seviye 17: yemlikten sonra bölme)
+            if (string.IsNullOrEmpty(a.yer))
+            {
+                if (string.IsNullOrEmpty(a.esya)) return false;
+                foreach (var alt in a.esya.Split('|'))
+                {
+                    if (!sonDurum.TryGetValue(alt, out var ds)) continue;
+                    // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
+                    if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
+                    if (ds == "acik" || ds == "calisti" || ds == "acildi" || ds == "izlendi" || ds == "temizledi") return true;
+                }
+                return false;
+            }
+            if (sonDurum.TryGetValue(a.yer, out var st) && st == "acildi") return true;
+            var yuva = Etkilesimli.Bul(a.yer) as Yuva;
+            if (string.IsNullOrEmpty(a.esya)) return yuva != null && yuva.dolu != null;
+            foreach (var alt in a.esya.Split('|'))
+            {
+                if (sonYer.TryGetValue(alt, out var y) && y == a.yer) return true;
+                if (yuva != null && yuva.dolu != null && yuva.dolu.kimlik == alt) return true;
+            }
+            return false;
+        }
+
+        /// İpucu eşyası: seçeneklerden henüz bir yere konmamış ilki; açılmış kutuysa içinden yerine konmamış ilki.
+        Etkilesimli IpucuEsyasi(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            Etkilesimli esya = null;
+            foreach (var alt in ad.Split('|'))
+            {
+                var e = Etkilesimli.Bul(alt); if (e == null) continue;
+                if (esya == null) esya = e;
+                if (!sonYer.ContainsKey(alt)) { esya = e; break; }
+            }
+            if (esya is DokunEsya dk && dk.Bitti && dk.icindekiler != null)
+                foreach (var k in dk.icindekiler)
+                    if (Etkilesimli.Bul(k) is SurukleEsya ic && ic.Suruklenebilir) { esya = ic; break; }
+            return esya;
+        }
+
+        /// Eşyayı saklayan kapalı kap (çekmece, dolap kapağı, kapaklı kutu); yoksa null. Yalnız ipucu anında (seyrek).
+        Etkilesimli Kabi(SurukleEsya e)
+        {
+            if (!e.kilitli) return null;
+            foreach (var a in bolumKok.GetComponentsInChildren<Acilir>()) if (a.Iceriyor(e)) return a;
+            foreach (var d in bolumKok.GetComponentsInChildren<DokunEsya>())
+                if (!d.acik && d.icindekiler != null && System.Array.IndexOf(d.icindekiler, e.kimlik) >= 0) return d;
+            return null;
+        }
+
+        /// Gösterilen ipucu adımı yapıldıysa parlamalar söner (bir sonraki basışta sıradaki adım gelir).
+        void IpucuAdimiBittiMi()
+        {
+            if (vurgulu.Count == 0 || durum == null || ipucuAdim < 0) return;
+            var a = Adimlar(durum);
+            if (ipucuAdim < a.Length && AdimTamam(a[ipucuAdim])) IpucuKapat();
+        }
+
+        public int IpucuKademesi => ipucuKademe;
+        /// Bu seviyenin önceki denemelerinde (Baştan / Tekrar) ipucu kullanıldı mı: OyunAkisi ayarlar, Kur() silmez (denetim 2026-12-14).
+        [System.NonSerialized] public bool oncekiIpucu;
+        public bool IpucuKullanildi => ipucuKullanildi || oncekiIpucu;
+        public bool Aktif => aktif;
+        /// Şu anki durumun kimliği (yoksa null); mekanikler doğru anda açılmak için bakar (YuzSilme).
+        public string DurumKimlik => durum != null ? durum.kimlik : null;
+
+        void Parlat(Etkilesimli e) { if (vurgulu.Contains(e)) return; e.Vurgu(true); vurgulu.Add(e); }
+
+        void IpucuKapat()
+        {
+            foreach (var e in vurgulu) if (e != null) e.Vurgu(false);
+            vurgulu.Clear();
+            yolTw.Stop();
+            foreach (var n in yolNoktalari) if (n != null) n.gameObject.SetActive(false);
+        }
+
+        void YolGoster(Vector3 a, Vector3 b)
+        {
+            yolA = a; yolB = b;
+            for (int i = 0; i < yolNoktalari.Length; i++)
+            {
+                if (yolNoktalari[i] == null)
+                {
+                    var g = new GameObject("IpucuNoktasi", typeof(MeshFilter), typeof(MeshRenderer));
+                    g.transform.SetParent(transform, false);
+                    var k = g.AddComponent<Kutu3B>(); k.boyut = Vector3.one * 0.13f; k.kose = 0.5f; k.malzeme = Kutu3B.Malzeme.Plastik;
+                    k.renk = new Color(1f, 0.84f, 0.42f); k.Kur();
+                    yolNoktalari[i] = g.transform;
+                }
+                yolNoktalari[i].gameObject.SetActive(true);
+            }
+            yolTw.Stop();
+            yolTw = Tween.Custom(this, 0f, 1f, 1.3f, (t, v) => t.YolGuncelle(v), Ease.Linear, -1);
+        }
+
+        void YolGuncelle(float faz)
+        {
+            var tepe = (yolA + yolB) * 0.5f + Vector3.up * (0.8f + Vector3.Distance(yolA, yolB) * 0.25f);
+            int n = yolNoktalari.Length;
+            for (int i = 0; i < n; i++)
+            {
+                float s = Mathf.Repeat((float)i / n + faz, 1f); // noktalar yol boyunca kayar
+                var p = Vector3.Lerp(Vector3.Lerp(yolA, tepe, s), Vector3.Lerp(tepe, yolB, s), s);
+                var t = yolNoktalari[i]; t.position = p;
+                t.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.2f, s);
+            }
+        }
+    }
+}

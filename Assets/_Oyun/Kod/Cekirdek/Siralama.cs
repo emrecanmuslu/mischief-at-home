@@ -105,25 +105,25 @@ namespace Yaramaz
             {
                 HaftaKontrol();
                 int n = BolumSayisi; long t = 0;
-                for (int i = 0; i < n; i++) t += Mathf.Clamp(PlayerPrefs.GetInt(KBolum + i, 0), 0, BolumTavan);
+                for (int i = 0; i < n; i++) t += Mathf.Clamp(Kayit.GetInt(KBolum + i, 0), 0, BolumTavan);
                 return Math.Min(t, (long)n * BolumTavan);
             }
         }
-        public static int BolumEnIyi(int no) { HaftaKontrol(); return Mathf.Clamp(PlayerPrefs.GetInt(KBolum + no, 0), 0, BolumTavan); }
-        public static int SonSira => PlayerPrefs.GetInt(KSira, 0);
+        public static int BolumEnIyi(int no) { HaftaKontrol(); return Mathf.Clamp(Kayit.GetInt(KBolum + no, 0), 0, BolumTavan); }
+        public static int SonSira => Kayit.GetInt(KSira, 0);
         /// Menü rozetinde en son gösterilen sıra (yükselince rozet zıplar).
-        public static int GosterilenSira { get => PlayerPrefs.GetInt(KGosterilen, 0); set { PlayerPrefs.SetInt(KGosterilen, value); PlayerPrefs.Save(); } }
-        public static bool Bekleyen => PlayerPrefs.GetInt(KBekleyen, 0) != 0;
+        public static int GosterilenSira { get => Kayit.GetInt(KGosterilen, 0); set { Kayit.SetInt(KGosterilen, value); Kayit.Save(); } }
+        public static bool Bekleyen => Kayit.GetInt(KBekleyen, 0) != 0;
 
         static void HaftaKontrol()
         {
             int h = HaftaNo;
-            if (PlayerPrefs.GetInt(KHafta, -1) == h) return;
+            if (Kayit.GetInt(KHafta, -1) == h) return;
             int n = BolumSayisi;
-            for (int i = 0; i < n; i++) PlayerPrefs.DeleteKey(KBolum + i);
-            PlayerPrefs.DeleteKey(KToplam); PlayerPrefs.SetInt(KHafta, h); // eski sürümün saklanan toplamı artık kullanılmaz
-            PlayerPrefs.SetInt(KSira, 0); PlayerPrefs.SetInt(KGosterilen, 0); PlayerPrefs.SetInt(KBekleyen, 0);
-            PlayerPrefs.Save(); Son = null;
+            for (int i = 0; i < n; i++) Kayit.DeleteKey(KBolum + i);
+            Kayit.DeleteKey(KToplam); Kayit.SetInt(KHafta, h); // eski sürümün saklanan toplamı artık kullanılmaz
+            Kayit.SetInt(KSira, 0); Kayit.SetInt(KGosterilen, 0); Kayit.SetInt(KBekleyen, 0);
+            Kayit.Save(); Son = null;
         }
 
         /// Bir bitişin puanı: yıldız × 100 + ipucusuzsa 50 + hız payı (hedefte ya da altında 50, iki katında 0).
@@ -143,8 +143,8 @@ namespace Yaramaz
             int enIyi = BolumEnIyi(no);
             puan = Mathf.Clamp(puan, 0, BolumTavan);
             if (puan <= enIyi) return (eski, eski, enIyi);
-            PlayerPrefs.SetInt(KBolum + no, puan); PlayerPrefs.SetInt(KBekleyen, 1);
-            PlayerPrefs.Save();
+            Kayit.SetInt(KBolum + no, puan); Kayit.SetInt(KBekleyen, 1);
+            Kayit.Save();
             return (eski, Toplam, puan);
         }
 
@@ -294,7 +294,7 @@ namespace Yaramaz
 
         internal static void PuanGeldi(string m)
         {
-            if (m == "1") { PlayerPrefs.SetInt(KBekleyen, 0); PlayerPrefs.Save(); Yukle(); return; }
+            if (m == "1") { Kayit.SetInt(KBekleyen, 0); Kayit.Save(); Yukle(); return; }
             // gönderim olmadı (puan bekletilir, sonra yeniden gönderilir): sıra yine yüklenir, pano boş kalmasın (2026-12-14)
             SonHata = true;
             Yukle();
@@ -315,7 +315,7 @@ namespace Yaramaz
             {
                 var d = JsonUtility.FromJson<Durum>(m);
                 Son = d; SonHata = false;
-                if (d.sira > 0) { PlayerPrefs.SetInt(KSira, d.sira); PlayerPrefs.Save(); }
+                if (d.sira > 0) { Kayit.SetInt(KSira, d.sira); Kayit.Save(); }
             }
             catch (Exception e) { Debug.LogWarning("[Sıralama] okunamadı: " + e.Message); SonHata = true; }
             Degisti?.Invoke();

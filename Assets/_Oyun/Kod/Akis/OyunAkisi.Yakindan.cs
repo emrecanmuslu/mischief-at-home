@@ -44,7 +44,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.kontrol = false;
             yonetici.YakinIsik(true);
             if (VerRozeti.Ornek != null && VerRozeti.Ornek.IpucuAcik) VerRozeti.Ornek.Gizle();
-            if (PlayerPrefs.GetInt(KYakinOgrendi, 0) == 0) { PlayerPrefs.SetInt(KYakinOgrendi, 1); PlayerPrefs.Save(); }
+            if (Kayit.GetInt(KYakinOgrendi, 0) == 0) { Kayit.SetInt(KYakinOgrendi, 1); Kayit.Save(); }
             yakinBakis.Ac(c, d, eylem => YakindanKapandi(d, eylem));
             return true;
         }
@@ -71,13 +71,13 @@ namespace Yaramaz
         /// 2. ve 3. seviyede (oyuncu yakın bakışı hiç açmadıysa, en çok 3 kez) bölüm başlayınca bir eşyanın üstünde balon.
         void YakinIpucuPlanla()
         {
-            if (bolumNo < 1 || bolumNo > 2 || PlayerPrefs.GetInt(KYakinOgrendi, 0) != 0 || PlayerPrefs.GetInt(KYakinIpucu, 0) >= 3) return;
+            if (bolumNo < 1 || bolumNo > 2 || Kayit.GetInt(KYakinOgrendi, 0) != 0 || Kayit.GetInt(KYakinIpucu, 0) >= 3) return;
             Tween.Delay(this, 2.4f, a => a.YakinIpucuGoster()); // oyun zamanıyla: mola/yakın bakış sırasında beklemez
         }
 
         void YakinIpucuGoster()
         {
-            if (VerRozeti.Ornek == null || yonetici == null || !yonetici.Aktif || yakinAcik || duraklatildi || PlayerPrefs.GetInt(KYakinOgrendi, 0) != 0) return;
+            if (VerRozeti.Ornek == null || yonetici == null || !yonetici.Aktif || yakinAcik || duraklatildi || Kayit.GetInt(KYakinOgrendi, 0) != 0) return;
             var kam = dunyaKamera != null ? dunyaKamera : Camera.main; if (kam == null) return;
             // ekranın ortasına en yakın, görünen, tutulabilir eşya (çocuğun hedefi değil: ona dikkat dağılmasın)
             SurukleEsya sec = null; float enIyi = float.MaxValue;
@@ -90,7 +90,7 @@ namespace Yaramaz
                 if (d < enIyi) { enIyi = d; sec = e; }
             }
             if (sec == null) return;
-            PlayerPrefs.SetInt(KYakinIpucu, PlayerPrefs.GetInt(KYakinIpucu, 0) + 1); PlayerPrefs.Save();
+            Kayit.SetInt(KYakinIpucu, Kayit.GetInt(KYakinIpucu, 0) + 1); Kayit.Save();
             VerRozeti.Ornek.Ipucu(sec.transform, Dil.T("yakin.ipucu", "Bir eşyaya dokun: yakından bak"), sec.boy + 0.1f);
             Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f);
             Tween.Delay(this, 6f, a => { if (VerRozeti.Ornek != null && VerRozeti.Ornek.IpucuAcik) VerRozeti.Ornek.Gizle(); });

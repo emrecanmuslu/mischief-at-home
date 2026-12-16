@@ -39,9 +39,9 @@ namespace Yaramaz
         {
             get
             {
-                if (PlayerPrefs.HasKey(KKurulum)) return PlayerPrefs.GetInt(KKurulum);
-                int g = PlayerPrefs.HasKey("oyun.sonGun") ? 0 : Bugun;
-                PlayerPrefs.SetInt(KKurulum, g); PlayerPrefs.Save();
+                if (Kayit.HasKey(KKurulum)) return Kayit.GetInt(KKurulum);
+                int g = Kayit.HasKey("oyun.sonGun") ? 0 : Bugun;
+                Kayit.SetInt(KKurulum, g); Kayit.Save();
                 return g;
             }
         }

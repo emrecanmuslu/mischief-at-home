@@ -43,7 +43,7 @@ namespace Yaramaz
             foreach (var b in l.bolumler)
             {
                 if (b == null || b.kazalar == null) continue;
-                foreach (var k in b.kazalar) { if (k == null) continue; toplam++; if (PlayerPrefs.GetInt(AlbumAnahtar(b, k), 0) != 0) gorulen++; }
+                foreach (var k in b.kazalar) { if (k == null) continue; toplam++; if (Kayit.GetInt(AlbumAnahtar(b, k), 0) != 0) gorulen++; }
             }
         }
 
@@ -119,7 +119,7 @@ namespace Yaramaz
                 foreach (var k in b.kazalar)
                 {
                     if (k == null) continue;
-                    bool goruldu = PlayerPrefs.GetInt(AlbumAnahtar(b, k), 0) != 0;
+                    bool goruldu = Kayit.GetInt(AlbumAnahtar(b, k), 0) != 0;
                     int sut = n % 2, sat = n / 2;
                     var kart = YeniKece("Kart" + n, albumIcerik, new Vector2(KartG, KartY), goruldu ? Color.white : krem * 0.97f, 16f);
                     kart.anchorMin = kart.anchorMax = new Vector2(0.5f, 1f);

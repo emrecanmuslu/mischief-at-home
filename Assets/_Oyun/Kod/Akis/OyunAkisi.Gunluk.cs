@@ -89,8 +89,8 @@ namespace Yaramaz
         {
             get
             {
-                int b = Bugun, e = PlayerPrefs.GetInt(KGunEnBuyuk, 0);
-                if (b > e) { PlayerPrefs.SetInt(KGunEnBuyuk, b); PlayerPrefs.Save(); return b; }
+                int b = Bugun, e = Kayit.GetInt(KGunEnBuyuk, 0);
+                if (b > e) { Kayit.SetInt(KGunEnBuyuk, b); Kayit.Save(); return b; }
                 return e;
             }
         }
@@ -102,22 +102,22 @@ namespace Yaramaz
             get
             {
                 long s = SimdiSn, e = UzunOku(KTeklifEnBuyuk);
-                if (s > e) { PlayerPrefs.SetString(KTeklifEnBuyuk, s.ToString()); return s; }
+                if (s > e) { Kayit.SetString(KTeklifEnBuyuk, s.ToString()); return s; }
                 return e;
             }
         }
 
         /// PlayerPrefs'teki sayı yazısı (bozuksa 0).
-        static long UzunOku(string k) => long.TryParse(PlayerPrefs.GetString(k, "0"), out long v) ? v : 0;
+        static long UzunOku(string k) => long.TryParse(Kayit.GetString(k, "0"), out long v) ? v : 0;
         bool puanBekliyor, dukkanZamanDurdu;
 
         void GunlukBaslat()
         {
             _ = Reklam.KurulumGunu; // kurulum günü (ilk açılışta yazılır; gün sayacından önce: eski oyuncu eski sayılsın)
             // oynanan farklı gün sayısı (puan isteği için)
-            if (Bugun > PlayerPrefs.GetInt(KOyunSon, 0) && !SaatGeri)
+            if (Bugun > Kayit.GetInt(KOyunSon, 0) && !SaatGeri)
             {
-                PlayerPrefs.SetInt(KOyunSon, Bugun); PlayerPrefs.SetInt(KOyunGun, PlayerPrefs.GetInt(KOyunGun, 0) + 1); PlayerPrefs.Save();
+                Kayit.SetInt(KOyunSon, Bugun); Kayit.SetInt(KOyunGun, Kayit.GetInt(KOyunGun, 0) + 1); Kayit.Save();
             }
             if (gunlukDugmesi != null) gunlukDugmesi.tiklandi.AddListener(TakvimAc);
             if (sandikDugmesi != null) sandikDugmesi.tiklandi.AddListener(SandikAc);
@@ -202,19 +202,19 @@ namespace Yaramaz
         {
             if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
             // oyun açılışında alınmamış hediye varsa her seferinde takvim açılır (2026-12-15); kapatılırsa menüde düğme vurgulanır
-            if (ilk && TakvimAlinabilir) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); return; }
+            if (ilk && TakvimAlinabilir) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
             if (puanBekliyor) { PuanSor(); return; }
             // dönüş günlerinde önce takvim, teklif sonraki menü açılışında (2026-12-15)
-            if (TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun) { PlayerPrefs.SetInt(KGunGoster, Bugun); PlayerPrefs.Save(); TakvimAc(); return; }
-            if (TeklifEtkin && PlayerPrefs.GetInt(KTeklifGoster, 0) == 0) { PlayerPrefs.SetInt(KTeklifGoster, 1); PlayerPrefs.Save(); TeklifAc(); }
+            if (TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
+            if (TeklifEtkin && Kayit.GetInt(KTeklifGoster, 0) == 0) { Kayit.SetInt(KTeklifGoster, 1); Kayit.Save(); TeklifAc(); }
         }
 
         // ================= takvim =================
-        static int GunSira { get => PlayerPrefs.GetInt(KGunSira, 0); set => PlayerPrefs.SetInt(KGunSira, value); }
-        static int GunTarih { get => PlayerPrefs.GetInt(KGunTarih, 0); set => PlayerPrefs.SetInt(KGunTarih, value); }
-        static int Telafi { get => GunTarih == Bugun && !SaatGeri ? Mathf.Clamp(PlayerPrefs.GetInt(KGunTelafi, 0), 0, 7) : 0; set => PlayerPrefs.SetInt(KGunTelafi, value); }
+        static int GunSira { get => Kayit.GetInt(KGunSira, 0); set => Kayit.SetInt(KGunSira, value); }
+        static int GunTarih { get => Kayit.GetInt(KGunTarih, 0); set => Kayit.SetInt(KGunTarih, value); }
+        static int Telafi { get => GunTarih == Bugun && !SaatGeri ? Mathf.Clamp(Kayit.GetInt(KGunTelafi, 0), 0, 7) : 0; set => Kayit.SetInt(KGunTelafi, value); }
         /// Bugün reklamla alınabilecek kaçırılan günlerin ilk kutusu (2026-12-15): kaçırılan günler bugünkü kutudan ÖNCE dizilir.
-        static int TelafiBas { get => PlayerPrefs.GetInt(KGunTelafiBas, 0); set => PlayerPrefs.SetInt(KGunTelafiBas, value); }
+        static int TelafiBas { get => Kayit.GetInt(KGunTelafiBas, 0); set => Kayit.SetInt(KGunTelafiBas, value); }
         /// Bugün alınacak kutu: kaçırılan gün kutularından sonra gelir.
         static int BugunKutu => Mathf.Clamp(GunSira + Mathf.Min(BekleyenTelafi, 6 - Mathf.Min(GunSira, 6)), 0, 6);
         static bool TakvimAlinabilir => !SaatGeri && Bugun > GunTarih;
@@ -224,7 +224,7 @@ namespace Yaramaz
         void TakvimAc()
         {
             if (takvimPano?.ekran == null) return;
-            if (TakvimAlinabilir && GunSira >= 7) { GunSira = 0; PlayerPrefs.Save(); } // hafta bitti: yeni takvim
+            if (TakvimAlinabilir && GunSira >= 7) { GunSira = 0; Kayit.Save(); } // hafta bitti: yeni takvim
             TakvimCiz();
             PanoAc(takvimPano);
             // kutular sırayla belirirken tık sesi yükselir; bugünkü kutu en son ışıltıyla
@@ -247,19 +247,19 @@ namespace Yaramaz
         bool AkisTakvimi(Action sonra)
         {
             if (takvimPano?.ekran == null || acik < 1 || PanoAcikMi) return false;
-            bool bekliyor = TakvimAlinabilir && PlayerPrefs.GetInt(KGunGoster, 0) < Bugun;
-            bool kanca = bolumNo == 9 && PlayerPrefs.GetInt(KKanca, 0) == 0 && !SaatGeri;
+            bool bekliyor = TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun;
+            bool kanca = bolumNo == 9 && Kayit.GetInt(KKanca, 0) == 0 && !SaatGeri;
             if (!bekliyor && !kanca) return false;
             if (!bekliyor)
             {
                 // kanca, ama bugünkü hediye zaten alınmış (2026-12-15, kullanıcı: "hakkım yok ama takvim açıldı"): pano açılmaz, kısa not düşülür
-                PlayerPrefs.SetInt(KKanca, 1); PlayerPrefs.Save();
+                Kayit.SetInt(KKanca, 1); Kayit.Save();
                 Bildir(Dil.T("takvim.yarin", "Yarın gel: takvimde yeni hediye seni bekliyor!"));
                 return false;
             }
-            if (bekliyor) PlayerPrefs.SetInt(KGunGoster, Bugun);
-            if (kanca) PlayerPrefs.SetInt(KKanca, 1);
-            PlayerPrefs.Save();
+            if (bekliyor) Kayit.SetInt(KGunGoster, Bugun);
+            if (kanca) Kayit.SetInt(KKanca, 1);
+            Kayit.Save();
             takvimSonra = sonra;
             TakvimAc();
             KilidiAc(0.45f); // geçiş düğmesinin kilidi: takvim düğmeleri dokunulabilsin
@@ -347,7 +347,7 @@ namespace Yaramaz
             if (!TakvimAlinabilir) return;
             int bas = Mathf.Clamp(GunSira, 0, 6), sira = BugunKutu; // kaçırılan günler (bas..sira-1) bugün reklamla alınabilir
             int odul = TakvimOdul[sira] * kat;
-            GunSira = sira + 1; GunTarih = Bugun; TelafiBas = bas; Telafi = sira - bas; PlayerPrefs.Save();
+            GunSira = sira + 1; GunTarih = Bugun; TelafiBas = bas; Telafi = sira - bas; Kayit.Save();
             Analiz.TakvimAlindi(sira + 1, odul, kat);
             KutuAcildi(sira, odul, kat > 1 ? Dil.T("takvim.ikiKatAlindi", "İki katı!") : null);
         }
@@ -356,7 +356,7 @@ namespace Yaramaz
         {
             int t = Telafi; if (t <= 0) return;
             int sira = Mathf.Clamp(TelafiBas, 0, 6);
-            TelafiBas = sira + 1; Telafi = t - 1; PlayerPrefs.Save();
+            TelafiBas = sira + 1; Telafi = t - 1; Kayit.Save();
             KutuAcildi(sira, TakvimOdul[sira], Dil.T("takvim.telafiAlindi", "Kaçırdığın gün geri geldi!"));
         }
 
@@ -392,7 +392,7 @@ namespace Yaramaz
         }
 
         // ================= yıldız sandığı =================
-        static int SandikAcilan => PlayerPrefs.GetInt(KSandik, 0);
+        static int SandikAcilan => Kayit.GetInt(KSandik, 0);
         /// n. sandığın (0'dan) eşiği; n < 0 → 0.
         static int SandikEsik(int n) => n < 0 ? 0 : n < SandikEsikleri.Length ? SandikEsikleri[n]
             : SandikEsikleri[SandikEsikleri.Length - 1] + (n - SandikEsikleri.Length + 1) * SandikAdim;
@@ -410,9 +410,9 @@ namespace Yaramaz
         {
             get
             {
-                int kayit = PlayerPrefs.GetInt(KSandikRekor, -1);
+                int kayit = Kayit.GetInt(KSandikRekor, -1);
                 int r = Mathf.Max(kayit, Mathf.Max(yildiz, SandikEsik(SandikAcilan - 1)));
-                if (r != kayit) { PlayerPrefs.SetInt(KSandikRekor, r); PlayerPrefs.Save(); }
+                if (r != kayit) { Kayit.SetInt(KSandikRekor, r); Kayit.Save(); }
                 return r;
             }
         }
@@ -431,7 +431,7 @@ namespace Yaramaz
                 Bildir(Dil.F("sandik.kalanYeni", "Sandığa {0} yıldız kaldı!", kalan));
                 return;
             }
-            PlayerPrefs.SetInt(KSandik, SandikAcilan + 1); PlayerPrefs.Save();
+            Kayit.SetInt(KSandik, SandikAcilan + 1); Kayit.Save();
             Analiz.SandikAcildi(SandikAcilan, SandikOdul);
             GunlukMenuYenile();
             Ses.Cal(Ses.Tur.Zipla, 0.6f, 1.1f);
@@ -587,7 +587,7 @@ namespace Yaramaz
         {
             get
             {
-                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || (acik < TeklifSeviye && PlayerPrefs.GetInt(KIpucuBitti, 0) == 0)) return false;
+                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || (acik < TeklifSeviye && Kayit.GetInt(KIpucuBitti, 0) == 0)) return false;
                 long bas = UzunOku(KTeklifBasla);
                 return bas <= 0 || TeklifSimdi - bas < TeklifSaat * 3600L;
             }
@@ -596,15 +596,15 @@ namespace Yaramaz
         /// İpucu ilk kez bitti: başlangıç paketi bundan sonra (8. seviyeyi beklemeden) menüde görünür.
         void IpucuBittiIsaretle()
         {
-            if (PlayerPrefs.GetInt(KIpucuBitti, 0) == 1) return;
-            PlayerPrefs.SetInt(KIpucuBitti, 1); PlayerPrefs.Save();
+            if (Kayit.GetInt(KIpucuBitti, 0) == 1) return;
+            Kayit.SetInt(KIpucuBitti, 1); Kayit.Save();
         }
 
         /// Teklif ilk kez gösterildi (rozet ya da pano): 72 saat şimdi başlar.
         void TeklifSureBaslat()
         {
             if (UzunOku(KTeklifBasla) > 0) return;
-            PlayerPrefs.SetString(KTeklifBasla, TeklifSimdi.ToString()); PlayerPrefs.Save();
+            Kayit.SetString(KTeklifBasla, TeklifSimdi.ToString()); Kayit.Save();
         }
 
         string TeklifKalan()
@@ -645,15 +645,15 @@ namespace Yaramaz
         /// 3 yıldızlı bitişte çağrılır: koşullar tutuyorsa menüye/haritaya dönünce sorulur.
         void PuanAday()
         {
-            if (PlayerPrefs.GetInt(KPuan, 0) != 0 || acik < PuanSeviye || PlayerPrefs.GetInt(KOyunGun, 0) < 2) return;
+            if (Kayit.GetInt(KPuan, 0) != 0 || acik < PuanSeviye || Kayit.GetInt(KOyunGun, 0) < 2) return;
             puanBekliyor = true;
         }
 
         void PuanSor()
         {
             puanBekliyor = false;
-            if (puanPano?.ekran == null || PlayerPrefs.GetInt(KPuan, 0) != 0) return;
-            PlayerPrefs.SetInt(KPuan, 1); PlayerPrefs.Save();
+            if (puanPano?.ekran == null || Kayit.GetInt(KPuan, 0) != 0) return;
+            Kayit.SetInt(KPuan, 1); Kayit.Save();
             PanoAc(puanPano);
             Tween.Delay(this, 0.35f, _ => Ses.Cal(Ses.Tur.Isilti, 0.55f), useUnscaledTime: true);
             PuanCanli();

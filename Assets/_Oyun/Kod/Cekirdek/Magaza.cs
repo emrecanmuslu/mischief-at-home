@@ -27,14 +27,14 @@ namespace Yaramaz
         const string AnahtarGoogle = "goog_vJjmYSQZCkNMHHwirerVZvoxHES";
         public const string ReklamsizUrun = "com.mekansuzgames.mischiefathome.reklamsiz";
         const string Yetki = "reklamsiz";
-        const string Kayit = "magaza.reklamsiz";
+        const string KReklamsiz = "magaza.reklamsiz";
 
         public enum Urun { Ipucu5, Ipucu15, Ipucu40, Baslangic }
         public static int IpucuAdedi(Urun u) => u switch { Urun.Ipucu5 => 5, Urun.Ipucu15 => 15, Urun.Ipucu40 => 40, _ => 10 };
         static string UrunAdi(Urun u) => u switch { Urun.Ipucu5 => "ipucu5", Urun.Ipucu15 => "ipucu15", Urun.Ipucu40 => "ipucu40", _ => "baslangic" };
         const string KayitBaslangic = "magaza.baslangic";
         /// Başlangıç paketi alındı (bir daha gösterilmez).
-        public static bool BaslangicAlindi => PlayerPrefs.GetInt(KayitBaslangic, 0) == 1;
+        public static bool BaslangicAlindi => Kayit.GetInt(KayitBaslangic, 0) == 1;
 
         const string KayitTaban = "magaza.taban", KayitVerilen = "magaza.verilen.";
         /// Müşteri bilgisinden çıkan, daha önce verilmemiş ipucu alımı (açılışta ya da geri yüklemede): oyun ipucuyu ekler.
@@ -44,7 +44,7 @@ namespace Yaramaz
         static Purchases.Package paket;
         static readonly System.Collections.Generic.Dictionary<Urun, Purchases.Package> urunler = new();
 
-        public static bool Reklamsiz => PlayerPrefs.GetInt(Kayit, 0) == 1;
+        public static bool Reklamsiz => Kayit.GetInt(KReklamsiz, 0) == 1;
         /// Fiyat (mağazanın yerel yazımıyla, ör. "₺49,99"); hazır değilse boş.
         public static string Fiyat { get; private set; } = "";
         public static bool Hazir => rc != null && paket != null;
@@ -107,8 +107,8 @@ namespace Yaramaz
             return null;
         }
 
-        static int Verilen(Urun u) => PlayerPrefs.GetInt(KayitVerilen + UrunAdi(u), 0);
-        static void VerilenYaz(Urun u, int n) => PlayerPrefs.SetInt(KayitVerilen + UrunAdi(u), n);
+        static int Verilen(Urun u) => Kayit.GetInt(KayitVerilen + UrunAdi(u), 0);
+        static void VerilenYaz(Urun u, int n) => Kayit.SetInt(KayitVerilen + UrunAdi(u), n);
 
         /// Çevrimiçi gelen müşteri bilgisi (null değil): reklamsız durumu ve eksik verilmiş ipucu alımları.
         /// geriAlabilir: alım sonucunda false (yeni alım bilgiye henüz yansımamış olabilir; reklamsız yanlışlıkla geri alınmasın).
@@ -120,8 +120,8 @@ namespace Yaramaz
             if (!yetki && bilgi.AllPurchasedProductIdentifiers != null)
                 foreach (var k in bilgi.AllPurchasedProductIdentifiers)
                     if (k == ReklamsizUrun || UrunBul(k) == Urun.Baslangic) { yetki = true; break; }
-            if (yetki && !Reklamsiz) { PlayerPrefs.SetInt(Kayit, 1); PlayerPrefs.Save(); Reklam.ReklamsizOldu(); Degisti?.Invoke(); }
-            else if (!yetki && Reklamsiz && geriAlabilir) { PlayerPrefs.SetInt(Kayit, 0); PlayerPrefs.Save(); Reklam.ReklamsizBitti(); Degisti?.Invoke(); } // iade
+            if (yetki && !Reklamsiz) { Kayit.SetInt(KReklamsiz, 1); Kayit.Save(); Reklam.ReklamsizOldu(); Degisti?.Invoke(); }
+            else if (!yetki && Reklamsiz && geriAlabilir) { Kayit.SetInt(KReklamsiz, 0); Kayit.Save(); Reklam.ReklamsizBitti(); Degisti?.Invoke(); } // iade
 
             // ---- ipucu alımları: mağazadaki sayı ile verilen sayı
             var sayi = new System.Collections.Generic.Dictionary<Urun, int>();
@@ -131,8 +131,8 @@ namespace Yaramaz
             if (bilgi.AllPurchasedProductIdentifiers != null && !sayi.ContainsKey(Urun.Baslangic)) // tüketilmez ürün listede olmayabilir
                 foreach (var k in bilgi.AllPurchasedProductIdentifiers) if (UrunBul(k) == Urun.Baslangic) { sayi[Urun.Baslangic] = 1; break; }
             if (sayi.TryGetValue(Urun.Baslangic, out int bs) && bs > 1) sayi[Urun.Baslangic] = 1; // tek sefer
-            if (sayi.ContainsKey(Urun.Baslangic) && !BaslangicAlindi) PlayerPrefs.SetInt(KayitBaslangic, 1);
-            bool taban = PlayerPrefs.GetInt(KayitTaban, 0) == 0;
+            if (sayi.ContainsKey(Urun.Baslangic) && !BaslangicAlindi) Kayit.SetInt(KayitBaslangic, 1);
+            bool taban = Kayit.GetInt(KayitTaban, 0) == 0;
             foreach (Urun u in Enum.GetValues(typeof(Urun)))
             {
                 int magazada = sayi.TryGetValue(u, out int m) ? m : 0, verilen = Verilen(u);
@@ -140,8 +140,8 @@ namespace Yaramaz
                 VerilenYaz(u, magazada);
                 if (!taban) IpucuGeldi?.Invoke(u, (magazada - verilen) * IpucuAdedi(u)); // önce kaydedilir: iki kez verilmez
             }
-            if (taban) PlayerPrefs.SetInt(KayitTaban, 1);
-            PlayerPrefs.Save();
+            if (taban) Kayit.SetInt(KayitTaban, 1);
+            Kayit.Save();
         }
 
         /// "Reklamları kaldır" satın alımı (mağazanın kendi onay penceresi açılır); sonuç: alındı mı.
@@ -179,10 +179,10 @@ namespace Yaramaz
                     VerilenYaz(u, Verilen(u) + 1);
                     if (u == Urun.Baslangic)
                     {
-                        PlayerPrefs.SetInt(KayitBaslangic, 1);
-                        PlayerPrefs.SetInt(Kayit, 1); Reklam.ReklamsizOldu(); // paket reklamsızlığı da içerir
+                        Kayit.SetInt(KayitBaslangic, 1);
+                        Kayit.SetInt(KReklamsiz, 1); Reklam.ReklamsizOldu(); // paket reklamsızlığı da içerir
                     }
-                    PlayerPrefs.Save();
+                    Kayit.Save();
                     Isle(s.CustomerInfo, false);
                 }
                 Degisti?.Invoke();

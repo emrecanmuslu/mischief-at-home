@@ -13,7 +13,7 @@ namespace Yaramaz
     /// Örtü indiğinde "hedef"in üstünü kapatıyorsa bir kez "Konuldu ortu → hedef" yayınlanır.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public class Ortu : Etkilesimli, ISuruklenir
+    public class Ortu : Etkilesimli, ISuruklenir, ITestCozum
     {
         [Tooltip("Kenar uzunluğu (m) ve kenar başına nokta")] public float boy = 0.58f; public int n = 13;
         [Tooltip("Örttüğü sayılan nesnenin kimliği")] public string hedef = "sepet";
@@ -338,6 +338,16 @@ namespace Yaramaz
             for (int i = 0; i < n * n; i++) inisGec[i] = duz[i].magnitude / enR * Gecikme;
             tutulan = -1; hal = Hal.Iniyor; inisT = 0f; inisSesi = false;
             Ses.Cal3B(Ses.Tur.Sur, merkez, 0.35f, 1.1f, 6f);
+        }
+
+        /// Gerileme testi (SeviyeTest): örtüyü tutup hedefin tam üstüne bırakır.
+        public void TestCoz()
+        {
+            if (kam == null) kam = Camera.main;
+            if (kam == null || string.IsNullOrEmpty(hedef) || !(Bul(hedef) is Etkilesimli h)) return;
+            Basla(kam.WorldToScreenPoint(transform.position));
+            tut = h.transform.position + Vector3.up * kaldirma;
+            Birak(kam.WorldToScreenPoint(h.transform.position));
         }
 
         void HedefHesapla(Vector2 ekran)
