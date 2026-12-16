@@ -33,6 +33,11 @@ namespace Yaramaz
 
         /// Bölüm bitti; parametre yıldız (1-3).
         public event Action<int> Basarildi;
+        /// Süre kazayla bitmek üzere (ağır çekim ya da anne sayacı): "+10 sn" teklifi (2026-12-16, öneriler kararı). Dinleyen
+        /// karar(true) derse süre uzar; dinleyen yoksa ya da karar(false) ise kaza olur. Her denemede bir kez sorulur.
+        public event Action<Action<bool>> EkSureTeklifi;
+        public const float EkSure = 10f;
+        bool ekSureSoruldu, ekSureBekliyor;
         public event Action<Kaza> KazaOldu;
         /// Zincirde yeni duruma geçildi ve çocuğun yeni planı yazıyla söylenecek (OyunAkisi bildirim balonunda gösterir).
         public event Action<string, Sprite> PlanDegisti;
@@ -554,6 +559,23 @@ namespace Yaramaz
             if (Veri.gece) GeceGorusu.Ac(bolumKok.GetComponentInChildren<KaranlikOda>() != null || bolumKok.GetComponentInChildren<B5_Karanlik>() != null);
             // anne geliyor sayacı (sistem 8)
             anneAktif = Veri.anneSure > 0f; anneKalan = Veri.anneSure; anneSon = -1;
+            ekSureSoruldu = ekSureBekliyor = false;
+        }
+
+        /// "+10 sn" teklifini sorar (deneme başına bir kez). Sorulduysa true: karar gelene dek oyun durur.
+        bool EkSureSor(Action uzat, Action reddet)
+        {
+            if (ekSureSoruldu || EkSureTeklifi == null) return false;
+            ekSureSoruldu = true; ekSureBekliyor = true;
+            float eski = Time.timeScale; Time.timeScale = 0f;
+            EkSureTeklifi(evet =>
+            {
+                ekSureBekliyor = false;
+                if (Time.timeScale == 0f) Time.timeScale = eski > 0f ? eski : 1f;
+                if (!aktif) return;
+                if (evet) uzat(); else reddet();
+            });
+            return true;
         }
 
         // ---------------- anne geliyor (sistem 8, Seviye 20, 2026-12-14) ----------------
@@ -579,6 +601,13 @@ namespace Yaramaz
         void AnneGeldi()
         {
             anneAktif = false;
+            var d = durum;
+            if (d != null && !string.IsNullOrEmpty(d.anneKaza) && EkSureSor(() => { anneKalan = EkSure; anneSon = -1; anneAktif = true; }, AnneGeldiDevam)) return;
+            AnneGeldiDevam();
+        }
+
+        void AnneGeldiDevam()
+        {
             var d = durum;
             if (d != null && !string.IsNullOrEmpty(d.anneKaza))
             {
@@ -790,6 +819,7 @@ namespace Yaramaz
 
         void Update()
         {
+            if (ekSureBekliyor) return; // "+10 sn" teklifi açık
             if (anneAktif) AnneGuncelle();
             if (!izle) return;
             if (!aktif || durum != izlenen) { AgirBitir(); return; }
@@ -846,6 +876,17 @@ namespace Yaramaz
 
         /// Ağır çekim bitti, çocuk yetişti: bekleyen yanlış yerin ya da durumun kendi kazası oynar.
         void SureDoldu()
+        {
+            // "+10 sn" (2026-12-16): çocuk hedefin dibinde, kolları uzanmış donakalır; kabul edilirse 10 sn daha ağır çekim
+            if (string.IsNullOrEmpty(bekleyenKaza) && EkSureSor(() =>
+                {
+                    kalanSaniye = EkSure; sonSayi = -1;
+                    cocuk.Yavasla(Mathf.Clamp(cocuk.KalanSure / EkSure, 0.0005f, 1f), 0f); // kalan yol tam 10 sn sürsün (alt sınır 0,02 yolu 5 sn'de bitiriyordu)
+                }, SureDolduDevam)) return;
+            SureDolduDevam();
+        }
+
+        void SureDolduDevam()
         {
             var d = izlenen;
             var k = !string.IsNullOrEmpty(bekleyenKaza) ? bekleyenKaza : d.sureDolunca;

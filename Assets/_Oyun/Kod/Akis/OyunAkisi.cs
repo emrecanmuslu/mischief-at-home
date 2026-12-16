@@ -264,6 +264,7 @@ namespace Yaramaz
             if (kazaIpucuDugmesi != null) kazaIpucuDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; bedavaIpucuVerildi = true; KazaKapat(); YenidenDene(bedavaIpucu: true); });
             yonetici.OgretimBitti += OgretimBitti;
             yonetici.Basarildi += BolumBitti;
+            yonetici.EkSureTeklifi += EkSureTeklif;
             yonetici.KazaOldu += KazaGoster;
             yonetici.HasarOldu += HasarGoster;
             yonetici.PlanDegisti += PlanGoster;
@@ -286,7 +287,7 @@ namespace Yaramaz
             SiralamaBirak();
             YakinBirak();
             if (yonetici == null) return;
-            yonetici.Basarildi -= BolumBitti; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
+            yonetici.Basarildi -= BolumBitti; yonetici.EkSureTeklifi -= EkSureTeklif; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
             Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu; Reklam.OdulluYuklendi -= OdulluReklamGeldi;
@@ -607,7 +608,7 @@ namespace Yaramaz
             if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); if (yonetici.Aktif) Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür.")); return; }
             // seviyeye özel yazılı ipucu (2026-12-13 kullanıcı kararı: kamera o yana bakmıyorsa parlama görünmüyordu)
             Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür."));
-            if (!ipucuOdendi) { ipucuOdendi = true; yonetici.oncekiIpucu = true; PlayerPrefs.SetInt(KIpucuOdendi, 1); ipucu--; IpucuKaydet(); Analiz.IpucuKullanildi(bolumNo + 1, ipucu); }
+            if (!ipucuOdendi) { ipucuOdendi = true; yonetici.oncekiIpucu = true; PlayerPrefs.SetInt(KIpucuOdendi, 1); ipucu--; IpucuKaydet(); Analiz.IpucuKullanildi(bolumNo + 1, ipucu); if (ipucu <= 0) IpucuBittiIsaretle(); }
             ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
             Ses.Cal(Ses.Tur.Tik);
@@ -662,7 +663,13 @@ namespace Yaramaz
         void KazaDuzen(bool ipucuVar)
         {
             if (kazaIpucuDugmesi == null) return;
-            kazaIpucuDugmesi.gameObject.SetActive(ipucuVar);
+            // reklamla seviyeyi geç (2026-12-16, öneriler kararı): aynı seviyede 3+ kazadan sonra, bedava ipucu satırının yerinde
+            bool atlaVar = !ipucuVar && seviyeKaza >= AtlaKaza && Reklam.OdulluHazir;
+            if (atlaVar && kazaAtlaDugmesi == null) AtlaDugmesiKur();
+            if (kazaAtlaDugmesi != null) kazaAtlaDugmesi.gameObject.SetActive(atlaVar);
+            if (atlaVar) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - 400f * 0.5f);
+            ipucuVar |= atlaVar; // pano düzeni aynı: ek satır var
+            kazaIpucuDugmesi.gameObject.SetActive(ipucuVar && !atlaVar);
             // kaza fotoğrafı (2026-12-15) şeridin altında: pano fotoğraf boyu (F) kadar uzar, öbürleri aynı aralıklarla aşağı kayar
             const float F = 400f;
             float h = (ipucuVar ? 880f : 720f) + F, ust = h * 0.5f;
@@ -672,7 +679,53 @@ namespace Yaramaz
             kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f - F);
             ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f);
             ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f);
+            if (kazaAtlaDugmesi != null) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f);
             ((RectTransform)kazaEvDugmesi.transform).anchoredPosition = new Vector2(0f, -ust + 30f);
+        }
+
+        // ---- ödüllü reklam: seviyeyi geç ve "+10 sn" (2026-12-16, öneriler kararı) ----
+        const int AtlaKaza = 3, EkSureIlkSeviye = 3;
+        KeceDugme kazaAtlaDugmesi;
+
+        /// Bedava ipucu düğmesinin kopyası: mavi, "Reklam izle, seviyeyi geç".
+        void AtlaDugmesiKur()
+        {
+            kazaAtlaDugmesi = Instantiate(kazaIpucuDugmesi, kazaIpucuDugmesi.transform.parent);
+            kazaAtlaDugmesi.name = "KazaAtla";
+            kazaAtlaDugmesi.tiklandi = new UnityEngine.Events.UnityEvent();
+            kazaAtlaDugmesi.tiklandi.AddListener(SeviyeyiAtla);
+            if (kazaAtlaDugmesi.TryGetComponent<Kece>(out var k)) k.RenkAyarla(new Color(0.36f, 0.56f, 0.80f));
+            var y = kazaAtlaDugmesi.GetComponentInChildren<TMP_Text>(true);
+            if (y != null) y.text = Dil.T("kaza.atla", "Reklam izle, seviyeyi geç");
+        }
+
+        void SeviyeyiAtla()
+        {
+            if (Mesgul()) return;
+            Reklam.OdulluGoster("atla", izledi =>
+            {
+                if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+                Analiz.Olay("level_skip", ("level_name", "sv" + (bolumNo + 1).ToString("00")), ("kaza", seviyeKaza));
+                KazaKapat();
+                if (yonetici != null) yonetici.oncekiIpucu = true; // atlanan seviye ipucusuz ödülü/yıldızı vermez
+                BolumBitti(1); // geçildi: 1 yıldız
+            });
+        }
+
+        /// Süre kazayla bitmek üzere: reklam hazırsa "+10 sn" kartı (ilk seviyelerde yok: öğrenme dönemi).
+        void EkSureTeklif(System.Action<bool> karar)
+        {
+            if (!Reklam.OdulluHazir || bolumNo < EkSureIlkSeviye) { karar(false); return; }
+            TeklifKarti.Ac(Dil.T("teklif.sureBaslik", "Az kaldı! Biraz daha süre ister misin?"),
+                Dil.F("teklif.sureDugme", "Reklam izle: +{0} sn", Mathf.RoundToInt(BolumYoneticisi.EkSure)), 6f, evet =>
+            {
+                if (!evet) { karar(false); return; }
+                Reklam.OdulluGoster("devam", izledi =>
+                {
+                    if (!izledi) Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene."));
+                    karar(izledi);
+                });
+            });
         }
 
         // ---- kaza fotoğrafı ve yaramazlık albümü (2026-12-15) ----

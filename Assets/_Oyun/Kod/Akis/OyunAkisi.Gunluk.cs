@@ -75,7 +75,7 @@ namespace Yaramaz
         /// Sandık eşikleri (toplam yıldız): ilki 6 (ilk oturumda görülsün), sonra her 15'te bir (21, 36, 51...).
         static readonly int[] SandikEsikleri = { 6, 21 };
         const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunTelafiBas = "gunluk.telafiBas", KGunGoster = "gunluk.gosterildi",
-            KSandik = "sandik.acilan", KSandikRekor = "sandik.yildizRekor", KTeklifBasla = "teklif.basla", KTeklifGoster = "teklif.gosterildi",
+            KSandik = "sandik.acilan", KSandikRekor = "sandik.yildizRekor", KTeklifBasla = "teklif.basla", KIpucuBitti = "ipucu.ilkBitis", KTeklifGoster = "teklif.gosterildi",
             KPuan = "puan.soruldu", KOyunGun = "oyun.gunSayisi", KOyunSon = "oyun.sonGun",
             KGunEnBuyuk = "gunluk.enBuyukGun", KTeklifEnBuyuk = "teklif.enBuyukSn", KKanca = "gunluk.kancaSv10";
         static readonly Magaza.Urun[] DukkanUrun = { Magaza.Urun.Ipucu5, Magaza.Urun.Ipucu15, Magaza.Urun.Ipucu40 };
@@ -438,7 +438,22 @@ namespace Yaramaz
             Sequence.Create(useUnscaledTime: true)
                 .Chain(Tween.PunchScale(kaynak, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true))
                 .ChainCallback(this, a => a.OdulGoster(KutuAcilisi.Tur.Sandik, Dil.T("sandik.baslik", "Yıldız sandığı!"),
-                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3, sonra));
+                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3, () => a.SandikIkiKat(sonra)));
+        }
+
+        /// Sandık açıldıktan sonra (2026-12-16, öneriler kararı): reklam hazırsa "2 katı al" teklifi; kabul edilirse ödül bir kez daha.
+        void SandikIkiKat(Action sonra)
+        {
+            if (!Reklam.OdulluHazir) { sonra?.Invoke(); return; }
+            TeklifKarti.Ac(Dil.T("sandik.ikiKatBaslik", "Sandığı 2 katına çıkar!"), Dil.F("sandik.ikiKatDugme", "Reklam izle: +{0} ipucu", SandikOdul), 7f, evet =>
+            {
+                if (!evet) { sonra?.Invoke(); return; }
+                Reklam.OdulluGoster("sandik2x", izledi =>
+                {
+                    if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); sonra?.Invoke(); return; }
+                    OdulGoster(KutuAcilisi.Tur.Sandik, Dil.T("takvim.ikiKatAlindi", "İki katı!"), Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 1, sonra);
+                });
+            });
         }
 
         // ---- bitiş panosundaki sandık çubuğu (2026-12-15): "12/15" + dolgu; bu bitişin yıldızları sayarak dolar; dolarsa sandık
@@ -505,6 +520,7 @@ namespace Yaramaz
                 if (evKamerasi != null) evKamerasi.kontrol = false;
             }
             dukkanSayi.text = Dil.F("dukkan.sayi", "İpucun: {0}", ipucu);
+            if (ipucu <= 0) IpucuBittiIsaretle();
             bool reklam = Reklam.OdulluHazir;
             dukkanReklamYazi.text = reklam ? Dil.T("dukkan.reklam", "Reklam izle: +1 ipucu") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
             for (int i = 0; i < DukkanUrun.Length; i++)
@@ -565,15 +581,23 @@ namespace Yaramaz
         }
 
         // ================= başlangıç paketi =================
-        /// İlk oturumda yok (2026-12-15): en az 8 seviye bitmiş ve 2. oyun gününde (kurulum günü değil). Süre ilk gösterilişte başlar.
+        /// Daha erken (2026-12-16, öneriler kararı; eskiden 2. oyun günü): 8 seviye bitince ya da ipucu ilk kez bitince, aynı gün de.
+        /// Süre ilk gösterilişte başlar.
         bool TeklifEtkin
         {
             get
             {
-                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || acik < TeklifSeviye || PlayerPrefs.GetInt(KOyunGun, 0) < 2 || Reklam.KurulumGunuMu) return false;
+                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || (acik < TeklifSeviye && PlayerPrefs.GetInt(KIpucuBitti, 0) == 0)) return false;
                 long bas = UzunOku(KTeklifBasla);
                 return bas <= 0 || TeklifSimdi - bas < TeklifSaat * 3600L;
             }
+        }
+
+        /// İpucu ilk kez bitti: başlangıç paketi bundan sonra (8. seviyeyi beklemeden) menüde görünür.
+        void IpucuBittiIsaretle()
+        {
+            if (PlayerPrefs.GetInt(KIpucuBitti, 0) == 1) return;
+            PlayerPrefs.SetInt(KIpucuBitti, 1); PlayerPrefs.Save();
         }
 
         /// Teklif ilk kez gösterildi (rozet ya da pano): 72 saat şimdi başlar.
