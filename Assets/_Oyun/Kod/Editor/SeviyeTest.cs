@@ -41,6 +41,41 @@ namespace Yaramaz.Editor
             if (oa.duraklatEkrani != null && oa.duraklatEkrani.gameObject.activeSelf) typeof(OyunAkisi).GetMethod("DevamEt", F).Invoke(oa, null);
         }
 
+        /// Bölüm geçişi kartpostalı karesi (2026-12-16): açık seviyenin oyun kamerasından (geniş) ya da çocuğun yüzüne yakından
+        /// (yakin) 4:3 kare çeker, Resources/Kartpostal/<dosya>.png'ye yazar. yon: yakın çekimde yüze göre yatay açı (derece).
+        public static string KartCek(string dosya, bool yakin, float yon = 20f, float uzak = 1.1f)
+        {
+            var oa = OA; if (oa == null || oa.dunyaKamera == null) return "Play?";
+            const int w = 768, h = 576;
+            Camera kam = oa.dunyaKamera; GameObject gecici = null;
+            if (yakin)
+            {
+                var an = Y.cocuk.GetComponentInChildren<Animator>(); var bas = an != null ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                var merkez = bas != null ? bas.position + Vector3.down * 0.08f : Y.cocuk.transform.position + Vector3.up * 1.1f;
+                var ileri = Vector3.ProjectOnPlane(an != null ? an.transform.forward : Y.cocuk.transform.forward, Vector3.up).normalized;
+                var bak = Quaternion.Euler(0f, yon, 0f) * ileri;
+                gecici = new GameObject("tmpKartKam"); kam = gecici.AddComponent<Camera>();
+                kam.CopyFrom(oa.dunyaKamera); kam.fieldOfView = 34f; kam.nearClipPlane = 0.05f;
+                kam.transform.position = merkez + bak * uzak + Vector3.up * 0.12f; kam.transform.LookAt(merkez);
+            }
+            var gizli = new System.Collections.Generic.List<Canvas>(); // dünyadaki ipucu balonları karede görünmesin
+            foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled && c.renderMode == RenderMode.WorldSpace) { c.enabled = false; gizli.Add(c); }
+            var gizliS = new System.Collections.Generic.List<SpriteRenderer>(); // çocuğun düşünce balonu (Bulut + Simge)
+            foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)) if (sr.enabled && (sr.name == "Bulut" || sr.name == "Simge")) { sr.enabled = false; gizliS.Add(sr); }
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
+            var eskiHedef = kam.targetTexture; float eskiOran = kam.aspect;
+            kam.targetTexture = rt; kam.aspect = (float)w / h; kam.Render(); kam.targetTexture = eskiHedef; kam.ResetAspect();
+            RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = null; rt.Release();
+            if (gecici != null) Object.DestroyImmediate(gecici);
+            foreach (var c in gizli) c.enabled = true;
+            foreach (var sr in gizliS) sr.enabled = true;
+            var yol = "Assets/_Oyun/Resources/Kartpostal/" + dosya + ".png";
+            System.IO.Directory.CreateDirectory("Assets/_Oyun/Resources/Kartpostal");
+            System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());
+            System.IO.File.WriteAllBytes(Klasor + dosya + ".png", t.EncodeToPNG());
+            return yol;
+        }
+
         public static string Durum()
         {
             var y = Y; if (y == null) return "yönetici yok";
