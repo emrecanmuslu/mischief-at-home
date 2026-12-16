@@ -1,0 +1,46 @@
+- yıldızların harcandığı hafif bir "Aile Albümü / Oda Geliştirme" meta katmanı (ör. her bölüm sonunda evin bir köşesine kalıcı hatıra objesi yerleşmesi) D7/D30 tutunmasını anlamlı ölçüde yükseltir. (tartışalım neler yapılabilir diye)
+- Mağaza & Politika Riski (COPPA / Google Play Families): Oyun 13+ hedefli ve kişiselleştirilmiş reklam açık (Reklam.cs), ancak keçe tarzı ikon (Ikon_1024.png) ve çocuk karakteri nedeniyle Google Play'in "çocuklara hitap ediyor" (appeals to children) bayrağına takılma ihtimali yüksek; kodda tarafsız yaş ekranı (age gate) yok. (Burada oyunu gerçekten kaç yaş aralığında insanlar oynar bunu bi değerlendirip tartışalım)
+- Stüdyo açılış videosunu 1,5–2 saniyelik hafif bir animasyonlu logo + kısa ses imzasına indirin (ve 2,8 MB .mp4 dosyasını kaldırın). (Burada haklı logoyu alttan yukarı soft geçişli bir animasyonla ve aynı ses efektiyle mp4 ü kaldırarak yapalım)
+- KecePopUp içindeki makas, koli bandı, kadran ve sürahiyi kodla çizilen primitif şekiller yerine 4–5 temiz keçe sprite'ına geçirin; bu, özellikle Seviye 3'teki ilk "vay canına" anının kalitesini ikiye katlar.
+- Farklı kaynaklardan gelen 3B karakter ve mobilyaları aynı mat/keçe-benzeri roughness ve paylaşılan sıcak renk paleti/ışıklandırma altında görsel olarak birbirine yaklaştırın.
+
+- Yeni ödüllü reklam yerleşimleri ekleyin (oyuncuyu zorlamadan):
+Ağır çekimde "+10 saniye ek süre" (süre dolunca anında "Devam et (+10 sn)" ödüllü reklam seçeneği — kaza anında en yüksek dönüşüm noktasıdır).
+Seviye Atla (Skip): Aynı seviyede 3+ kez kaza yapan oyuncuya "Reklam izle, bu seviyeyi geç" seçeneği sunmak hem terk etmeyi (churn) önler hem ödüllü reklam gelirini artırır.
+Yıldız Sandığı 2x: Sandık açılışında ödülü ikiye katlama seçeneği.
+- Başlangıç paketini daha erken görünür yapın: İlk geçiş reklamından hemen sonra (ör. 10. seviye sonrası veya ilk kez ipucu bittiğinde) gösterilmesi, 2. günü beklemekten daha mantıklıdır.
+- Mediation (Aracılık) hazırlığı: Şu an tek ağ (AdMob) var. Ölçeklenme aşamasında AppLovin MAX veya IronSource LevelPlay mediation'a geçmek eCPM'i genellikle belirgin biçimde iyileştirir (ilk soft-launch testinde tek AdMob yeterlidir). (Bunu tam bilmiyorum ama sen beni yönlendirirsin ne zaman dahil etmemiz gerektiğine)
+- Gelir olaylarını Analiz.cs'e ekleyin: hint_used, rewarded_offer, rewarded_complete, interstitial_shown, shop_opened, iap_click, iap_success.
+
+- Kullanılmayan 21 bölümü Assets/_Oyun/Resources/Bolumler/ dışına (arşive) taşıyın.
+- CJK/Rusça fontları Resources yerine Unity Addressables / Play Asset Delivery ile isteğe bağlı indirilebilir yapın APK/AAB boyutunu ~35–40 MB küçültün. (Bunu kesin yapalım aynı şekilde herkesin kullanmayacağı kişiye bağlı oyunun boyutunu büyüten dosyaları tespit edip indirilebilir yapalım bunu tartışalım analizinden sonra)
+- Çocuk modelini Blender'da ~12–15 bin üçgene LOD/decimate edin. (Aynı şekilde başka varsa yapılması gereken model onları da tespit edip yapalım)
+- BolumYoneticisi içindeki oda kurulum/tema/NavMesh kodlarını OdaKurucu, durum makinesini DurumMakinesi olarak en az 2–3 parçaya ayırın. (ileride blekide 250+ bölüme kadar arttıracağız geliştirilebilir yapıda olmalı)
+- Google Play Games / iCloud basit bulut kayıt (JSON yedek) ekleyin.
+- Polaroid Albüm Paylaşımı + Koleksiyon Ödülü: Albümde her 10 kaza fotoğrafı yakalandığında küçük bir oda süsü/rozet açılması, oyuncuyu "acaba yanlış yaparsam ne komik şey olacak?" diyerek bölümleri tekrar oynamaya teşvik eder.
+- Karakter İsimlendirme / Sıcak Mikro-Hikâyeler: Dünya 1'in 5 bölümünün (Günaydın → Öğle Telaşı → Misafir Geliyor → Bahçe Günü → Uyku Vakti) arasına 3 saniyelik sessiz çizgi-roman kareleri (keçe kartpostallar) eklemek oyuna unutulmaz bir ruh katar.
+
+
+Bir değerlendirme studiosunun yorumları
+
+PUANLAMA (100 Üzerinden)
+Kategori	Puan	Kısa Gerekçe
+Oynanış	76 / 100	Orijinal kanca, ilk 5 seviye temposu ve gizli çözümler çok iyi; ancak yeni mekaniklerin parmakla hissi doğrulanmamış ve 40 seviye sonrası döngü yok.
+Görsel Kalite	68 / 100	İkon ve keçe UI kimliği harika; fakat 3B karakter/eşya kaynak çeşitliliği ve kodla çizilen pop-up şekilleri görsel bütünlüğü düşürüyor.
+Kullanıcı Deneyimi (UX)	75 / 100	Parmak/bırakma mıknatısı, Tak!/Ver! balonları, tek basış yazılı ipucu, titreşim ve ses özeni çok yüksek; 6 sn sessiz açılış videosu ve 3D kamera öğrenme eğrisi pürüz.
+Teknik Kalite	64 / 100	Performans kademesi, URP optimizasyonu ve SDK entegrasyonları iyi; ancak God-class mimari, 1,1 MB kodla sahne kurulumu, 45 MB Resources/font şişkinliği ve bulut kayıt eksikliği ciddi borç.
+Monetizasyon	62 / 100	AdMob + RevenueCat + UMP düzgün kurulmuş ve oyuncu dostu; fakat gelir analitiği eksik, ipucu ekonomisi IAP için fazla bol, ödüllü reklam yerleşimleri dar ve COPPA/Families riski var.
+Ticari Potansiyel	67 / 100	Kısa video reklam (UA) kancası çok güçlü ve pazarda ayrışıyor; ancak 40 seviye ve meta eksikliğiyle LTV sınırlı. İçerik + politika + boyut çözülürse potansiyel 80+ bandına çıkabilir.
+GENEL PUAN	69 / 100	Yatırım öncesi değerlendirme: "Umut verici çekirdek ürün — ölçekli reklam harcaması öncesi hedefli cilalama ve içerik/politika tamamlama şart."
+
+EN ÖNEMLİ 10 EKSİK (Önem Sırasına Göre)
+Google Play Families / COPPA Politika Riski (Yaş Ekranı Yok): Oyun çocuk/keçe estetiğinde olmasına rağmen 13+ ve kişiselleştirilmiş reklam açık (Reklam.cs). Google incelemede "çocuklara hitap ediyor" diyerek reddedebilir veya reklam kısıtlayabilir. Çözüm: Tarafsız yaş kapısı (age gate) ve 13 yaş altı için kişiselleştirilmemiş reklam fallback'ini şimdiden hazır tutun.
+İçerik Süresi ve Meta Döngü Eksikliği (40 Seviye Tavanı): Can sistemi yok, 40 bölüm 1–2 günde biter; Dünya 2–4 ve yıldız harcanacak meta katman yok (GDD.md). Çözüm: Soft-launch sonrası hızlıca 80–100+ seviyeye çıkacak şablon ve yıldızlarla açılan hafif bir ev/albüm meta katmanı planlayın.
+Gelir ve Huni Analitiğinin Eksik Olması: Analiz.cs yalnızca 3 olay (level_start, level_end, kaza) gönderiyor; reklam, ipucu harcama, dükkân ve IAP olayları hiç ölçülmüyor. Çözüm: Tüm ekonomi ve reklam hunisi olaylarını Firebase Analytics'e ekleyin.
+APK/AAB Boyut Şişkinliği (~65 MB Font + 21 Kullanılmayan Bölüm): Assets/_Oyun/Resources/Fontlar/ (35,4 MB) ve 21 kullanılmayan bölüm asset'i build'e gömülü. Çözüm: Kullanılmayan 21 bölümü Resources'tan çıkarın; CJK fontlarını Addressables'a alın veya ilk sürümde yalnızca Latin dilleriyle çıkın.
+Yeni Mekaniklerin Gerçek Telefonda Dokunma Testinin Yapılmamış Olması: Pop-up'lar (makas/bant/kadran/dolum), robot süpürge joystick'i, hortum nişanı ve sepet yakalama otomatik testte atlanıyor (Sabah_Raporu_2026-12-15.md). Çözüm: Her yeni mekaniği 3–5 farklı ekran boyutunda ve oyunu bilmeyen 5 kişide gözlemleyerek test edin.
+Monetizasyon Kaldıraçlarının Zayıflığı: İpucu ekonomisi hâlâ çok cömert, Başlangıç Paketi 2. güne kilitli, ödüllü reklamda "ek süre / seviye atla" gibi yüksek dönüşümlü anlar yok (OyunAkisi.Gunluk.cs). Çözüm: Ek süre (+10 sn) ve 3 kaza sonrası "Reklamla Seviye Atla" ekleyin; Başlangıç Paketini 10. seviye sonrası gösterin.
+Görsel Bütünlük ve Kodla Çizilen Pop-Up'lar: 4 farklı kaynaktan gelen 3B karakterler, bazı kaba kutu eşyalar ve KecePopUp.cs'teki dikdörtgen/daire aletler, ikonun (Ikon_1024.png) yarattığı yüksek beklentiyi aşağı çekiyor. Çözüm: Pop-up aletlerini gerçek keçe sprite'lara dönüştürün ve kalan kaba eşyaları temizleyin.
+Bulut Kayıt Eksikliği: Tüm ilerleme yalnızca cihazda PlayerPrefs içinde (GDD.md). Cihaz değişikliği veya yeniden kurulumda oyuncu sıfırlanır. Çözüm: Zaten entegre olan Play Games / iCloud üzerinden basit JSON kayıt senkronizasyonu ekleyin.
+Sürdürülebilirlik ve İçerik Üretim Hattı Borcu: BolumYoneticisi.cs (1.612 satır), OyunAkisi.cs (1.410 satır) ve ~1,1 MB'lık SahneKurucu.*.cs kodları yeni bölüm ve ekip büyümesini frenliyor. Çözüm: Eski plan editör betiklerini temizleyin, çekirdek yöneticileri sorumluluklarına göre bölün.
+İlk Açılışta 6 Saniyelik Sessiz Logo Videosu ve Makine Çevirisi Riski: 2,8 MB'lık Mekansuz_Acilis.mp4 açılışı geciktiriyor (GDD.md); 9 dildeki makine çevirisi bulmaca ipuçlarında anlam kaybı riski taşıyor. Çözüm: Açılışı 1,5 sn'lik hafif animasyona indirin; soft-launch yapılan ülkelerin (EN, ID, PT, ES) ipucu ve kaza metinlerini anadil gözünden geçirin.
