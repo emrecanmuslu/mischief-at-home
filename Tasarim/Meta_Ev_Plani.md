@@ -16,6 +16,8 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 | Albüm | Kaza fotoğrafları albümü **ayrı kalır** (menüde kendi düğmesi; her 10 fotoğrafta rozet). |
 | **Performans (kullanıcı kuralı)** | **Ana menü yalnız görüntüler.** Menüde yalnız son düzenlenen oda yüklenir, eşyalar statik birleştirilir, gerçek ışık/gölge yok, çocuk tek ve basit animasyonla. Alışveriş, ızgara, sürükleme, katalog modelleri yalnız **Düzenle** ekranı açılınca yüklenir ve kapanınca bırakılır. Menünün ağırlığı bugünkünden belirgin artmaz. |
 
+> **Durum (2026-12-16):** ev ekranı ilk hâliyle beğenilmedi; "Evim" düğmesi gizlendi. Limit sıfırlanınca ekran baştan tasarlanacak (veri, ekonomi, oda şekilleri kodda hazır).
+
 ## Ana sayfa görünümü (kullanıcı kararları 2026-12-16, 2. tur)
 - **Ana sayfa eski halinde** (kullanıcı kararı 2026-12-16, 3. tur): pencerede seviye odası durur; ev yalnız pencerenin köşesindeki **"Evim"** düğmesiyle tam ekran açılır, **"Geri"** ile ana sayfaya dönülür.
 - **Sims gibi 3B:** ev ekranı tam ekran 3B diorama. Ev **çimenli bahçe adasının** üstünde (altında toprak katmanı).
