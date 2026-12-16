@@ -35,7 +35,15 @@ namespace Yaramaz
                     if (Time.unscaledTime >= sonrakiBakis) { sonrakiBakis = Time.unscaledTime + 0.3f; hedefYan = YanSec(k); }
                     yan = Mathf.MoveTowards(yan, hedefYan, Time.unscaledDeltaTime * 5f);
                 }
-                transform.position = takip.position + Vector3.up * ofset.y + k.right * (ofset.x * yan);
+                var yer = takip.position + Vector3.up * ofset.y + k.right * (ofset.x * yan);
+                // çocuk kameranın dibindeyken balon kadraj dışına/kenarına kaçmasın (2026-12-16, Seviye 8): ekranın içine çekilir
+                Vector3 v = kamera.WorldToViewportPoint(yer);
+                if (v.z > kamera.nearClipPlane)
+                {
+                    float x = Mathf.Clamp(v.x, 0.14f, 0.86f), y = Mathf.Clamp(v.y, 0.12f, 0.84f);
+                    if (x != v.x || y != v.y) yer = kamera.ViewportToWorldPoint(new Vector3(x, y, v.z));
+                }
+                transform.position = yer;
             }
             transform.rotation = k.rotation;
         }
@@ -44,9 +52,18 @@ namespace Yaramaz
         float YanSec(Transform k)
         {
             Vector3 taban = takip.position + Vector3.up * ofset.y;
+            // kadraj dışına düşen yan seçilmez
+            bool sagIc = Icerde(taban + k.right * ofset.x), solIc = Icerde(taban - k.right * ofset.x);
+            if (sagIc != solIc) return sagIc ? 1f : -1f;
             int sag = Kapanan(taban + k.right * ofset.x, k), sol = Kapanan(taban - k.right * ofset.x, k);
             if (sag == sol) return hedefYan;
             return sag < sol ? 1f : -1f;
+        }
+
+        bool Icerde(Vector3 p)
+        {
+            Vector3 v = kamera.WorldToViewportPoint(p);
+            return v.z > 0f && v.x > 0.1f && v.x < 0.9f && v.y < 0.9f;
         }
 
         int Kapanan(Vector3 merkez, Transform k)

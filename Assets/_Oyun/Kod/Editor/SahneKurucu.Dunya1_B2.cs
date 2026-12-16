@@ -308,6 +308,8 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("sv10.bitis", "Pist kupkuru, dans kralı sahnede!");
             b.oda = Prefab("Oda/Banyo");
             b.kameraYeri = new Vector3(-0.62f, 2.4f, -1.35f); b.kameraAdi = new Metin("kam.banyo", "BANYO · KAM 3"); b.odaSiniri = BnySinir;
+            // ikinci kamera (2026-12-16 mobil test: bölmenin arkasındaki sol köşe — çamaşır sepeti, klozet — ilk kameradan görünmüyordu)
+            b.kamera2Yeri = new Vector3(1.35f, 2.4f, -1.35f); b.kamera2Odak = new Vector3(-1.0f, 0.45f, 0.7f); b.kamera2Adi = new Metin("kam.banyo4", "BANYO · KAM 4");
             b.cocukElinde = null; b.gece = false;
             // Banyo C (Bölüm 2 · Seviye 11, 2026-12-14): dar banyo. Sol önde bölme (kapalı şerit), küvet arka duvar boyunca, lavabo ve
             // aynalı dolap sağ duvarda, klozet sol arkada (radyo rezervuarında), çamaşır sepeti bölmenin ucunda. T6, sarı vurgu.

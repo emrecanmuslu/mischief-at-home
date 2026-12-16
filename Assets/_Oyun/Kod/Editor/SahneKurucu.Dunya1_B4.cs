@@ -515,7 +515,7 @@ namespace Yaramaz.Editor
             b.yerlesimler = new[]
             {
                 // musluğun kolu milinde takılı (B4_BahceHortum yerine oturtur, su açık başlar); düzenleyici koldan SONRA kurulur
-                B4Yer("Esya/BahceMuslukKolu", BhcMuslukYeri + new Vector3(0f, 0.155f, -0.12f)),
+                B4Yer("Esya/BahceMuslukKolu", BhcMuslukYeri + new Vector3(0f, 0.10f, -0.12f)),
                 B4Yer("Esya/B4_BahceHortum", Vector3.zero),
                 // süs: kapının solunda saksılar, bank ve paspas, çamaşır ipi (kum havuzu ve kova yok)
                 B4Yer("Mobilya/B4_BuyukSaksi", new Vector3(-2.0f, 0, 2.1f), 10f),

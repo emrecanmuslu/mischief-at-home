@@ -14,6 +14,8 @@ namespace Yaramaz
         public string anahtar = "anahtar";
         [Tooltip("Anahtar deliği: anahtar buraya bırakılır (nokta yuva, yalnız anahtarı kabul eder)")]
         public Yuva delik;
+        [Tooltip("Anahtar yerine girince çeyrek tur döndüğü yerel eksen (anahtar: ileri; musluk çarkı: yukarı)")]
+        public Vector3 donmeEkseni = Vector3.forward;
         public bool kapali = true;
         public event System.Action Acildi;
 
@@ -29,13 +31,13 @@ namespace Yaramaz
             {
                 // anahtar deliğe girer ve çeyrek tur döner; sonra yerinde kalır (alınamaz)
                 e.kilitli = true;
-                var t = e.transform; var ileri = delik.transform.forward;
+                var t = e.transform; var ileri = delik.transform.TransformDirection(donmeEkseni); // içeri giriş yönü: dönme ekseni boyunca
                 // yuvaya oturma tween'i (0,2 sn) bitsin, sonra anahtar deliğe girer; delikle (çekmeceyle) birlikte hareket eder
                 Sequence.Create()
                     .ChainDelay(0.32f)
                     .ChainCallback(e, x => { x.GetComponent<Rigidbody>().interpolation = RigidbodyInterpolation.None; x.transform.SetParent(delik.transform, true); })
                     .Chain(Tween.Position(t, delik.transform.position - ileri * 0.01f, 0.18f, Ease.OutQuad))
-                    .Chain(Tween.Rotation(t, t.rotation * Quaternion.AngleAxis(90f, Vector3.forward), 0.25f, Ease.OutBack))
+                    .Chain(Tween.Rotation(t, t.rotation * Quaternion.AngleAxis(90f, donmeEkseni), 0.25f, Ease.OutBack))
                     .ChainCallback(this, k => k.Ac());
             }
             else Ac();

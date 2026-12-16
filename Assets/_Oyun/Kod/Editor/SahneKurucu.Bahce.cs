@@ -339,13 +339,13 @@ namespace Yaramaz.Editor
             ModelEkle(m, "Musluk", Vector3.zero, 0f, 1f, MP("Rozet", BhcMetal * 0.95f), MP("Boru", BhcMetal), MP("Govde", BhcMetal), MP("Agiz", BhcMetal), MP("Dis", BhcMetal * 0.85f), MP("Mil", BhcMetal * 0.8f));
             var mc = m.gameObject.AddComponent<BoxCollider>(); mc.center = new Vector3(0, 0.01f, -0.09f); mc.size = new Vector3(0.11f, 0.26f, 0.15f);
             // kolun yuvası milin üstünde; yuva aşağı bakar (kol takılınca sapı mile girer, kanadı yatay), kilit çeyrek tur döndürür
-            var dy = Ekle<Yuva>(m, "KolYeri", new Vector3(0, 0.155f, -0.12f));
-            dy.transform.localEulerAngles = new Vector3(90f, 0, 0);
+            var dy = Ekle<Yuva>(m, "KolYeri", new Vector3(0, 0.11f, -0.12f)); // milin ucu 0,075: çark sapı mile geçer (2026-12-16)
+            dy.transform.localEulerAngles = Vector3.zero; // çark yatay oturur (2026-12-16)
             dy.kimlik = "muslukYeri"; dy.duvar = true; dy.kalici = true; dy.yaricap = 0.22f; dy.kabul = new[] { "muslukKolu" }; dy.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(m, false); isaret.localPosition = new Vector3(0, 0.11f, -0.16f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = new Color(1f, 0.84f, 0.42f);
             isaret.localScale = Vector3.one * 0.4f; dy.isaret = isaret;
-            var kilit = m.gameObject.AddComponent<Kilit>(); kilit.delik = dy; kilit.anahtar = "muslukKolu";
+            var kilit = m.gameObject.AddComponent<Kilit>(); kilit.delik = dy; kilit.anahtar = "muslukKolu"; kilit.donmeEkseni = Vector3.up;
             var d = m.gameObject.AddComponent<DokunEsya>(); d.kimlik = "musluk"; d.tekSefer = true; d.acik = false;
             d.cevirerekAc = true; // kol takılınca dokun → çarkı sola çevir (2026-12-15, kullanıcı: çevirme mekaniği)
 
@@ -546,9 +546,11 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 4; i++) { var kol = Kutu(k, "Kol" + i, new Vector3(0.1f, 0.01f, 0.012f), 0.45f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.011f, 0), false); kol.transform.localEulerAngles = new Vector3(0, 45f + i * 90f, 0); }
             Kutu(k, "Gobek", new Vector3(0.032f, 0.026f, 0.032f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0), false);
             Kutu(k, "Somun", new Vector3(0.016f, 0.008f, 0.016f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal * 0.8f, new Vector3(0, 0.028f, 0), false);
-            Kutu(k, "Sap", new Vector3(0.016f, 0.016f, 0.03f), 0.25f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.01f, 0.062f), false);
-            Kutu(k, "Yuva", new Vector3(0.024f, 0.02f, 0.014f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal * 0.85f, new Vector3(0, 0.011f, 0.078f), false);
-            KucukEsya(k, "muslukKolu", new Vector3(0, 0.011f, 0.035f), new Vector3(0.13f, 0.022f, 0.09f), 0.1f, 0.08f, FizikMalzemesi("Metal", 0.2f, 0.5f), BhcKolRengi);
+            // sap ve yuva çarkın ORTASINDAN aşağı iner (2026-12-16 mobil test: sap kenardaydı, musluğa yamuk oturuyordu);
+            // takılınca çark musluğun üstünde yatay durur, sapı mile geçer, kendi ekseni (yukarı) etrafında döner
+            Kutu(k, "Sap", new Vector3(0.016f, 0.024f, 0.016f), 0.25f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, -0.012f, 0), false);
+            Kutu(k, "Yuva", new Vector3(0.022f, 0.014f, 0.022f), 0.3f, Kutu3B.Malzeme.Plastik, BhcMetal * 0.85f, new Vector3(0, -0.03f, 0), false);
+            KucukEsya(k, "muslukKolu", new Vector3(0, -0.006f, 0), new Vector3(0.13f, 0.05f, 0.13f), 0.1f, 0.08f, FizikMalzemesi("Metal", 0.2f, 0.5f), BhcKolRengi);
             Kaydet(k, "Esya/BahceMuslukKolu");
         }
 
