@@ -129,6 +129,17 @@ namespace Yaramaz
             Zoom = z; ZoomDegisti?.Invoke(Zoom);
         }
 
+        /// İki kameralı bölümde her kameranın son bakışı saklanır (2026-12-16 telefon testi: geçişte en son bakılan yerden devam).
+        public struct Bakis { public float merkezYaw, merkezPitch, yaw, pitch, zoom; }
+        public Bakis BakisAl() => new Bakis { merkezYaw = merkezYaw, merkezPitch = merkezPitch, yaw = yaw, pitch = pitch, zoom = Zoom };
+        public void BakisYukle(Bakis b)
+        {
+            merkezYaw = b.merkezYaw; merkezPitch = b.merkezPitch;
+            yaw = gYaw = b.yaw; pitch = gPitch = b.pitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0; tutuluyor = false;
+            ZoomAyarla(b.zoom); zoomG = b.zoom;
+            Uygula();
+        }
+
         /// Bölüm başında kamerayı verilen noktaların ortasına çevirir (çocuk ile hedefi aynı karede gösterir); gezinme sınırı da oraya taşınır.
         public void Odakla(params Vector3[] noktalar)
         {

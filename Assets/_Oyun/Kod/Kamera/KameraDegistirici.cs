@@ -16,6 +16,7 @@ namespace Yaramaz
         BolumYoneticisi yon; BolumVerisi veri;
         readonly Vector3[] yer = new Vector3[2]; readonly string[] ad = new string[2];
         int etkin; RectTransform dugme; TMPro.TMP_Text yazi;
+        readonly EvKamerasi.Bakis[] bakis = new EvKamerasi.Bakis[2]; readonly bool[] bakisVar = new bool[2];
 
         public void Kur(BolumYoneticisi y, BolumVerisi v, Transform kok)
         {
@@ -34,6 +35,7 @@ namespace Yaramaz
                 bool goster = yon != null && yon.Aktif && Time.timeScale > 0f;
                 if (goster && dugme == null) DugmeKur();
                 if (dugme != null && dugme.gameObject.activeSelf != goster) dugme.gameObject.SetActive(goster);
+                if (dugme != null && goster) dugme.anchoredPosition = SolAltYer(dugme.sizeDelta); // kadraj girişte kayarak gelir: yer izlenir
                 yield return w;
             }
         }
@@ -43,9 +45,8 @@ namespace Yaramaz
         void DugmeKur()
         {
             dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(230, 84), new Color(0.20f, 0.16f, 0.14f, 0.85f), 42);
-            // sol alt, ipucu düğmesinin karşısı (telefon testi 2026-12-16: üstte görev yazısına biniyordu; hiçbir arayüzün üstüne binmez)
-            dugme.anchorMin = dugme.anchorMax = new Vector2(0f, 0f); dugme.pivot = new Vector2(0f, 0f);
-            dugme.anchoredPosition = new Vector2(36, 260);
+            // sol alt, ipucu düğmesiyle aynı sırada, kadrajın köşe çizgilerinin altında (telefon testi 2026-12-16: hiçbir şeyin üstüne binmez)
+            dugme.anchoredPosition = SolAltYer(dugme.sizeDelta);
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
             var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(22, 22), new Color(0.95f, 0.30f, 0.25f), 11, false, false);
             nokta.anchoredPosition = new Vector2(-82, 0);
@@ -58,19 +59,48 @@ namespace Yaramaz
             Tween.PunchScale(dugme, Vector3.one * 0.15f, 0.5f, 4, startDelay: 1.2f, useUnscaledTime: true);
         }
 
+        /// Sol alttaki düğmenin yeri (Katman yerel, orta çapa): sol kenarı kadrajın sol alt köşe çizgisiyle hizalı, hemen o çizginin
+        /// ALTINDA (çizgiye binmez; ipucu düğmesiyle aynı sıra). Köşe çizgileri döndürülmüş olduğundan dört köşenin en küçüğü alınır.
+        static RectTransform solAltKose;
+        public static Vector2 SolAltYer(Vector2 boy)
+        {
+            var kr = Mekanik.Katman.rect; float o = Mekanik.Katman.localScale.x;
+            var yer = new Vector2(-kr.width * 0.5f + 36f + boy.x * 0.5f, -kr.height * 0.5f + 150f + boy.y * 0.5f);
+            var k = new Vector3[4];
+            if (solAltKose == null || !solAltKose.gameObject.activeInHierarchy)
+            {
+                solAltKose = null;
+                foreach (var t in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
+                {
+                    if (t.name != "Kose" || !t.gameObject.activeInHierarchy) continue;
+                    t.GetWorldCorners(k); var m = Vector3.Min(Vector3.Min(k[0], k[1]), Vector3.Min(k[2], k[3]));
+                    if (m.x < Screen.width * 0.5f && m.y < Screen.height * 0.5f) { solAltKose = t; break; }
+                }
+            }
+            if (solAltKose == null) return yer;
+            solAltKose.GetWorldCorners(k); // ekran üstü tuval: ekran pikseli
+            var en = Vector3.Min(Vector3.Min(k[0], k[1]), Vector3.Min(k[2], k[3]));
+            var sol = Mekanik.Yerel(new Vector2(en.x, en.y));
+            yer.x = sol.x + boy.x * 0.5f;
+            yer.y = Mathf.Max(sol.y - 14f - boy.y * 0.5f, -kr.height * 0.5f + 12f + boy.y * 0.5f);
+            return yer;
+        }
+
         /// Düğmede gidilecek kameranın numarası yazar.
         void Yaz() { if (yazi != null) yazi.text = Dil.F("kam.gec", "KAM {0}", etkin == 0 ? 2 : 1); }
 
         public void Gec()
         {
             if (yon == null || !yon.Aktif || yon.evKamerasi == null) return;
-            etkin = 1 - etkin;
             var ek = yon.evKamerasi;
+            bakis[etkin] = ek.BakisAl(); bakisVar[etkin] = true; // ayrılınan kameranın son bakışı
+            etkin = 1 - etkin;
             if (yon.kameraFiltresi != null) { yon.kameraFiltresi.Parazit(0.3f); yon.kameraFiltresi.AdAyarla(ad[etkin]); }
             ek.kameraAdi = ad[etkin];
             ek.transform.position = yer[etkin];
             var c = yon.cocuk != null ? yon.cocuk.transform.position + Vector3.up * 0.6f : yer[etkin] + Vector3.forward;
-            if (etkin == 1) ek.Odakla(veri.kamera2Odak != Vector3.zero ? veri.kamera2Odak : c);
+            if (bakisVar[etkin]) ek.BakisYukle(bakis[etkin]); // daha önce bakıldıysa kaldığı yerden
+            else if (etkin == 1) ek.Odakla(veri.kamera2Odak != Vector3.zero ? veri.kamera2Odak : c);
             else if (veri.kameraOdak != Vector3.zero) ek.Odakla(c, veri.kameraOdak);
             else ek.Odakla(c);
             Ses.Cal(Ses.Tur.Tik, 0.8f); Titresim.Cal(Titresim.Tur.Secim);

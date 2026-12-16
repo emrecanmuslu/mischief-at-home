@@ -262,42 +262,148 @@ namespace Yaramaz
 
         // Telefon testi 2026-12-16: keçe çizim yerine çocuğun kendi modelinin kafası gösterilir (bir kez çekilen yakın görüntü;
         // oyun bu sırada durduğundan her kare çizilmez). Model bulunamazsa eski keçe yüz çizilir.
-        public static float YuzMesafe = 0.6f, YuzFov = 28f, YuzYukari = 0.04f, AgizYukari = 0.0f, AgizIleri = 0.08f;
-        RenderTexture yuzRT;
+        // Telefon testi 2026-12-16 (2. tur, kullanıcı isteği): odada çocuğun yüzünün önüne canlı bir kamera konur, görüntüsü pencerede
+        // 3B oynar; çikolata lekeleri yüzün yüzeyine yapışık küçük 3B lekelerdir (kafa kemiğine bağlı), peçeteyle sürtüldükçe
+        // küçülüp kaybolur. Kafa kemiği eksenleri modelde döndürülmüş: yüz yönü kemiğin +Y'si, tepe -X'i (ölçüldü).
+        public static float YuzMesafe = 0.7f, YuzFov = 30f, YuzYukari = 0.045f, AgizYukari = -0.005f, AgizIleri = 0.09f;
+        const float EkranG = 660f, EkranY = 500f; // omuzlardan yukarısı: dikdörtgen canlı görüntü (2026-12-16: daire istenmedi)
+        Camera yuzKam; RenderTexture yuzRT; Light yuzIsik; RectTransform yuzKok; GameObject gizliBalon; Animator yuzAn; AnimatorUpdateMode yuzAnMod;
+        readonly List<Transform> leke3B = new(); readonly List<Vector3> lekeOlcek = new();
+        static Mesh lekeMesh; static Material lekeMat;
+
+        static Sprite daire;
+        static Sprite Daire()
+        {
+            if (daire != null) return daire;
+            const int n = 128; var t = new Texture2D(n, n, TextureFormat.Alpha8, false) { wrapMode = TextureWrapMode.Clamp };
+            var p = new Color32[n * n]; float r = n * 0.5f - 1f;
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                { float d = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude; p[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(r - d + 0.5f) * 255)); }
+            t.SetPixels32(p); t.Apply(false, true);
+            return daire = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        /// Çikolata lekesi: basık, kenarı düzensiz yumru (disk değil; birim boy, yerel +z yüzeyden dışarı).
+        static Mesh LekeMesh()
+        {
+            if (lekeMesh != null) return lekeMesh;
+            const int halka = 10, kat = 4; var v = new List<Vector3>(); var tr = new List<int>();
+            v.Add(new Vector3(0, 0, 1f));
+            for (int k = 1; k <= kat; k++)
+                for (int i = 0; i < halka; i++)
+                {
+                    float a = i * Mathf.PI * 2f / halka, e = k / (float)kat * Mathf.PI * 0.5f;
+                    float r = Mathf.Sin(e) * (0.85f + 0.3f * Mathf.PerlinNoise(i * 0.7f, k * 0.5f)), z = Mathf.Cos(e);
+                    v.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z));
+                }
+            for (int i = 0; i < halka; i++) { tr.Add(0); tr.Add(1 + i); tr.Add(1 + (i + 1) % halka); }
+            for (int k = 0; k < kat - 1; k++)
+                for (int i = 0; i < halka; i++)
+                {
+                    int a0 = 1 + k * halka + i, a1 = 1 + k * halka + (i + 1) % halka, b0 = a0 + halka, b1 = a1 + halka;
+                    tr.Add(a0); tr.Add(b0); tr.Add(b1); tr.Add(a0); tr.Add(b1); tr.Add(a1);
+                }
+            lekeMesh = new Mesh { name = "CikolataLeke" }; lekeMesh.SetVertices(v); lekeMesh.SetTriangles(tr, 0); lekeMesh.RecalculateNormals(); lekeMesh.RecalculateBounds();
+            return lekeMesh;
+        }
 
         bool YuzFotoKur(RectTransform yuz, out Vector2 agiz)
         {
             agiz = new Vector2(0, -100);
-            var c = FindFirstObjectByType<Cocuk>(); if (c == null) return false;
+            var c = BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.cocuk != null ? BolumYoneticisi.Etkin.cocuk : FindFirstObjectByType<Cocuk>();
+            if (c == null) return false;
             var an = c.GetComponentInChildren<Animator>();
             var bas = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null; if (bas == null) return false;
+            var smr = c.GetComponentInChildren<SkinnedMeshRenderer>(); if (smr == null) return false;
             float o = c.transform.lossyScale.y;
-            var ileri = an.transform.forward; ileri.y = 0f; ileri.Normalize(); // modelin yüzü animatör nesnesinin ileri yönünde
-            var merkez = bas.position + Vector3.up * (YuzYukari * o);
-            yuzRT = new RenderTexture(512, 512, 16); // MSAA'lı doku elle çizimde siyah kalıyor
-            var go = new GameObject("YuzKamerasi"); var kam = go.AddComponent<Camera>();
-            kam.enabled = false; kam.targetTexture = yuzRT; kam.fieldOfView = YuzFov; kam.nearClipPlane = 0.02f; kam.farClipPlane = 6f;
-            kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.96f, 0.91f, 0.80f);
-            kam.transform.position = merkez + ileri * (YuzMesafe * o); kam.transform.LookAt(merkez);
-            kam.Render();
-            var v = kam.WorldToViewportPoint(bas.position + Vector3.up * (AgizYukari * o) + ileri * (AgizIleri * o));
-            Destroy(go);
+            Vector3 yon = bas.up, tepe = -bas.right; // yüz yönü, kafanın tepesi
+            var merkez = bas.position + tepe * (YuzYukari * o);
+            // canlı kamera: yüzün önünde, kafanın eksenine hizalı; yakın düzlem araya giren eşyayı keser
+            yuzRT = new RenderTexture(792, 600, 16, RenderTextureFormat.ARGB32); yuzRT.Create();
+            yuzKam = new GameObject("YuzKamerasi").AddComponent<Camera>();
+            yuzKam.targetTexture = yuzRT; yuzKam.fieldOfView = YuzFov; yuzKam.nearClipPlane = 0.25f * o; yuzKam.farClipPlane = 8f;
+            yuzKam.transform.SetPositionAndRotation(merkez + yon * (YuzMesafe * o), Quaternion.LookRotation(-yon, tepe));
+            yuzKam.depth = -50;
+            // yüz ışığı (yalnız pencere açıkken): oda loş olsa da yüz seçilsin
+            yuzIsik = new GameObject("YuzIsigi").AddComponent<Light>(); yuzIsik.type = LightType.Point; yuzIsik.range = 1.8f * o; yuzIsik.intensity = 1.2f;
+            yuzIsik.color = new Color(1f, 0.93f, 0.85f); yuzIsik.shadows = LightShadows.None;
+            yuzIsik.transform.position = yuzKam.transform.position + tepe * (0.2f * o);
+            var v = yuzKam.WorldToViewportPoint(bas.position + tepe * (AgizYukari * o) + yon * (AgizIleri * o));
+            agiz = new Vector2((v.x - 0.5f) * EkranG, (v.y - 0.5f) * EkranY);
+
+            // çikolata lekeleri: yüzün o anki biçimi bir kez ışın çarpıştırıcısına çevrilir, ağzın çevresindeki noktalara ışın atılır;
+            // leke çarptığı yüzeye yapışır, kafa kemiğine bağlanır (kafa oynasa da yüzde kalır)
+            var bm = new Mesh(); smr.BakeMesh(bm, true);
+            var cgo = new GameObject("YuzCarpisma"); cgo.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+            var mc = cgo.AddComponent<MeshCollider>(); mc.sharedMesh = bm;
+            if (lekeMat == null)
+            {
+                lekeMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Cikolata" };
+                lekeMat.SetColor("_BaseColor", new Color(0.30f, 0.16f, 0.08f)); lekeMat.SetFloat("_Smoothness", 0.35f);
+            }
+            const float PikselM = 0.00052f; // leke ölçülerinin birimi: eski yakın çekimde bir görüntü pikseli ≈ 0,52 mm
+            // ağız köşeleri, alt dudak, yanaklar, üst dudak (görüntü pikseli, ağza göre); ağızdan uzağa (boyun, giysi) düşen atlanır
+            Vector4[] l = { new(-55, 0, 60, 40), new(58, -8, 66, 44), new(0, -42, 54, 34), new(-95, 25, 44, 30), new(100, 18, 50, 34), new(25, 30, 38, 26), new(-30, -35, 44, 30), new(80, -40, 32, 22) };
+            var agizD = bas.position + tepe * (AgizYukari * o) + yon * (AgizIleri * o);
+            for (int i = 0; i < l.Length; i++)
+            {
+                var hedef = agizD + (yuzKam.transform.right * l[i].x + yuzKam.transform.up * l[i].y) * (PikselM * o);
+                var ray = new Ray(yuzKam.transform.position, (hedef - yuzKam.transform.position).normalized);
+                if (!mc.Raycast(ray, out var hit, 3f) || (hit.point - agizD).magnitude > 0.075f * o) continue;
+                var t = new GameObject("Cikolata").transform;
+                t.SetPositionAndRotation(hit.point + hit.normal * 0.001f, Quaternion.LookRotation(hit.normal) * Quaternion.Euler(0, 0, i * 47f));
+                t.SetParent(bas, true);
+                var olc = new Vector3(l[i].z * PikselM * 0.5f * o, l[i].w * PikselM * 0.5f * o, 0.004f * o);
+                t.localScale = Vector3.one; t.localScale = new Vector3(olc.x / t.lossyScale.x, olc.y / t.lossyScale.y, olc.z / t.lossyScale.z);
+                t.gameObject.AddComponent<MeshFilter>().sharedMesh = LekeMesh();
+                var mr = t.gameObject.AddComponent<MeshRenderer>(); mr.sharedMaterial = lekeMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                leke3B.Add(t); lekeOlcek.Add(t.localScale); kir.Add(1f);
+            }
+            Destroy(cgo); Destroy(bm);
+            if (leke3B.Count == 0) { YuzTemizle(); return false; }
+
+            // pencere: keçe çerçevenin içinde dikdörtgen canlı görüntü
+            var mk = new GameObject("YuzEkran", typeof(RectTransform), typeof(UnityEngine.UI.RectMask2D)).GetComponent<RectTransform>();
+            mk.SetParent(yuz, false); mk.sizeDelta = new Vector2(EkranG, EkranY); mk.anchoredPosition = Vector2.zero;
+            var dk = yuz.Find("Dikis"); if (dk != null) dk.SetAsLastSibling(); // dikiş görüntünün üstünde
             var ri = new GameObject("YuzFoto", typeof(RectTransform), typeof(UnityEngine.UI.RawImage)).GetComponent<RectTransform>();
-            // yüz yuvarlağıyla kırpılır: keçe gövdesi maske olur, kendisi görünmez (dikiş/kenar kalır)
-            Transform ust = yuz; var kg = yuz.GetComponent<Kece>()?.Govde;
-            if (kg != null) { kg.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = false; ust = kg.transform; }
-            ri.SetParent(ust, false); ri.sizeDelta = new Vector2(450, 450); ri.anchoredPosition = Vector2.zero;
+            ri.SetParent(mk, false); ri.sizeDelta = new Vector2(EkranG, EkranY); ri.anchoredPosition = Vector2.zero; ri.localScale = Vector3.one;
             var rim = ri.GetComponent<UnityEngine.UI.RawImage>(); rim.texture = yuzRT; rim.raycastTarget = false;
-            agiz = new Vector2((v.x - 0.5f) * 450f, (v.y - 0.5f) * 450f);
+            yuzKok = yuz;
+            // oyun durmuşken de çocuk canlı kalsın: animasyonu gerçek zamanla işler (nefes, bakınma); kapanınca geri alınır
+            yuzAn = an; yuzAnMod = an.updateMode; an.updateMode = AnimatorUpdateMode.UnscaledTime;
+            // çocuğun düşünce balonu pencerenin üstüne binmesin
+            var bl = FindFirstObjectByType<KamerayaBak>();
+            if (bl != null && bl.gameObject.activeSelf) { gizliBalon = bl.gameObject; gizliBalon.SetActive(false); }
             return true;
+        }
+
+        /// Kamera, ışık, doku ve kalan lekeler kaldırılır (pencere kapanınca; leke yeniden açılışta yeniden konur).
+        void YuzTemizle()
+        {
+            if (yuzKam != null) Destroy(yuzKam.gameObject);
+            if (yuzIsik != null) Destroy(yuzIsik.gameObject);
+            if (yuzRT != null) { yuzRT.Release(); Destroy(yuzRT); }
+            foreach (var t in leke3B) if (t != null) Destroy(t.gameObject);
+            leke3B.Clear(); lekeOlcek.Clear(); yuzKam = null; yuzIsik = null; yuzRT = null;
+            if (gizliBalon != null) { gizliBalon.SetActive(true); gizliBalon = null; }
+            if (yuzAn != null) { yuzAn.updateMode = yuzAnMod; yuzAn = null; }
         }
 
         void SilKur()
         {
             Color ten = new(0.96f, 0.80f, 0.66f), sac = new(0.30f, 0.20f, 0.14f), koyu = new(0.22f, 0.15f, 0.11f);
-            var yuz = Mekanik.Kece("Yuz", alan, new Vector2(450, 450), ten, 225, false, true); yuz.anchoredPosition = new Vector2(0, -50);
             Vector2 ag = new(0, -100);
-            if (!YuzFotoKur(yuz, out ag))
+            var cerceve = Mekanik.Kece("YuzCerceve", alan, new Vector2(EkranG + 24f, EkranY + 24f), new Color(0.36f, 0.27f, 0.20f), 30, true, true);
+            cerceve.anchoredPosition = new Vector2(0, -40);
+            if (YuzFotoKur(cerceve, out ag))
+            {
+                mendil = Mekanik.Kece("Mendil", alan, new Vector2(130, 120), Color.white, 26, true, true);
+                mendil.localEulerAngles = new Vector3(0, 0, -12f); mendil.gameObject.SetActive(false);
+                return;
+            }
+            Destroy(cerceve.gameObject);
+            var yuz = Mekanik.Kece("Yuz", alan, new Vector2(450, 450), ten, 225, false, true); yuz.anchoredPosition = new Vector2(0, -50);
             {
                 var s = Mekanik.Kece("Sac", alan, new Vector2(500, 330), sac, 165, false, false); s.anchoredPosition = new Vector2(0, 60); s.SetAsFirstSibling();
                 var perc = Mekanik.Kece("Perçem", alan, new Vector2(300, 90), sac, 45, false, false); perc.anchoredPosition = new Vector2(-30, 150); perc.localEulerAngles = new Vector3(0, 0, 8f);
@@ -309,6 +415,12 @@ namespace Yaramaz
                 }
                 var agiz = Mekanik.Kece("Agiz", yuz, new Vector2(150, 74), new Color(0.62f, 0.20f, 0.20f), 37, false, false); agiz.anchoredPosition = new Vector2(0, -100);
                 var dil = Mekanik.Kece("Dil", agiz, new Vector2(80, 34), new Color(0.92f, 0.45f, 0.45f), 17, false, false); dil.anchoredPosition = new Vector2(0, -14);
+            }
+            if (leke3B.Count > 0)
+            {
+                mendil = Mekanik.Kece("Mendil", alan, new Vector2(130, 120), Color.white, 26, true, true);
+                mendil.localEulerAngles = new Vector3(0, 0, -12f); mendil.gameObject.SetActive(false);
+                return;
             }
             Vector2 kay = ag - new Vector2(0, -100); // lekeler ağzın çevresine (keçe yüzde ağız (0,-100))
             // çikolata lekeleri: ağzın çevresinde, düzensiz boy ve açı
@@ -330,6 +442,26 @@ namespace Yaramaz
             float yol = (y - silSon).magnitude; silSon = y;
             if (yol < 1.5f) return;
             bool silindi = false; int kalan = 0;
+            if (leke3B.Count > 0 && yuzKam != null)
+            {
+                for (int i = 0; i < leke3B.Count; i++)
+                {
+                    if (kir[i] <= 0f || leke3B[i] == null) continue;
+                    var vp = yuzKam.WorldToViewportPoint(leke3B[i].position);
+                    var ui = yuzKok.anchoredPosition + new Vector2((vp.x - 0.5f) * EkranG, (vp.y - 0.5f) * EkranY);
+                    if ((ui - y).magnitude < 85f)
+                    {
+                        kir[i] = Mathf.Max(0f, kir[i] - yol * 0.0045f); silindi = true;
+                        leke3B[i].localScale = Vector3.Scale(lekeOlcek[i], new Vector3(0.3f + 0.7f * kir[i], 0.3f + 0.7f * kir[i], kir[i]));
+                        if (kir[i] <= 0.06f) { kir[i] = 0f; leke3B[i].gameObject.SetActive(false); Ses.Cal(Ses.Tur.Isilti, 0.4f, 1.4f); }
+                    }
+                    if (kir[i] > 0f) kalan++;
+                }
+                float t3 = Time.unscaledTime;
+                if (silindi && t3 - sonSes > 0.12f) { sonSes = t3; Ses.Cal(Ses.Tur.Sur, 0.35f, 1.5f + UnityEngine.Random.Range(-0.1f, 0.1f)); Titresim.Cal(Titresim.Tur.Hafif, 0.3f); }
+                if (kalan == 0) { mendil.gameObject.SetActive(false); Basardi(); }
+                return;
+            }
             var yuzYer = lekeler.Count > 0 ? ((RectTransform)lekeler[0].transform.parent.parent).anchoredPosition : Vector2.zero;
             for (int i = 0; i < lekeler.Count; i++)
             {
@@ -434,7 +566,7 @@ namespace Yaramaz
             b?.Invoke(sonuc);
         }
 
-        void OnDestroy() { if (yuzRT != null) { yuzRT.Release(); Destroy(yuzRT); } if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
+        void OnDestroy() { YuzTemizle(); if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
 
         /// Bölüm sökülürken açık pencereyi sonuçsuz kapatır.
         public static void Temizle() { if (etkin != null) { etkin.bitti = null; Destroy(etkin.gameObject); } }
