@@ -319,7 +319,7 @@ namespace Yaramaz.Editor
                 B3Y("Esya/B3_TerlikKedi", new Vector3(0.955f, 0.632f, 1.75f), 90, durum: "giyilir"),
                 B3Y("Esya/KrdResimDefteri", new Vector3(0.955f, 0.448f, 1.75f)),
                 B3Y("Esya/KrdElCantasi", new Vector3(0.93f, 0.8f, 1.47f), 100),
-                B3Y("Mobilya/Kaktus", new Vector3(0.94f, 0.8f, 2.12f)),
+                B3Y("Mobilya/Kaktus", new Vector3(-1.0f, 0f, 2.5f)), // yerde köşede (2026-12-16: konsolda çekmece açılınca düşüp kırılıyor, yıldız götürüyordu)
                 // yanlış terlikler
                 B3Y("Esya/B3_TerlikOrdek", new Vector3(-0.55f, 0, 0.9f), 160),
                 B3Y("Esya/B3_TerlikBaba", new Vector3(-0.3f, 0.02f, 2.45f), 190),
@@ -345,14 +345,14 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     planYazisi = new Metin("sv24.plan.duvar", "Terlikler ayakta! Şimdi rujla duvara 'Hoş geldiniz' yazacak."), kimlik = "duvar", niyetSimge = ruj, niyetRenk = S04RujRengi,
-                    hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.9f, agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "duvar",
+                    hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.7f, agirCekim = 20f, agirCekimMesafe = 1.5f, varinca = Varis.Kaza, sureDolunca = "duvar", // nefes payı (2026-12-16)
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, esya = "defter", yer = "cizimYeri", sonuc = Sonuc.SonrakiDurum, sonraki = "kapi" }, canta },
                     ipucuAdimlari = new[] { new IpucuAdim("defter", "cizimYeri", new Metin("sv24.ipucu.defter", "Konsolun alt çekmecesindeki resim defterini duvara as: kart ona yazılsın.")) },
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv24.plan.kapi", "Kâğıda kocaman bir 'Hoş geldiniz' yazdı! Şimdi kapıyı açmaya koşuyor."), kimlik = "kapi", niyetSimge = kapi, niyetRenk = misafir,
-                    hedef = "disKapi", yaklasma = 0.45f, kosar = true, agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kapiActi",
+                    hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.8f, agirCekim = 20f, agirCekimMesafe = 1.5f, varinca = Varis.Kaza, sureDolunca = "kapiActi", // koşmaz, nefes payı (2026-12-16)
                     gecisler = new[] { B3Dokun("interkom", "acik", Sonuc.SonrakiDurum, sonraki: "interkom"), canta },
                     ipucuAdimlari = new[] { new IpucuAdim("interkom", null, new Metin("sv24.ipucu.interkom", "Kapının yanındaki interkoma bas: misafirle oradan konuşsun.")) },
                 },

@@ -463,7 +463,15 @@ namespace Yaramaz.Editor
         static void Yn26Kopuk(BolumVerisi b)
         {
             Sv31(b);
-            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(0.85f, 0f, 0.55f), 212), YpY("Esya/YnBaloncukHalkasi", new Vector3(0.2f, 0, -0.5f), 20));
+            // banyo büyüdü (2026-12-16 mobil test: kedi + kurutma + köpük halkasıyla dar banyo sıkışıktı): sol şerit bölmesi kalkar,
+            // oda tam 3 x 3; kamera sol ön köşeden; oyuncak sepeti ve kurutma makinesi açılan sola yayılır
+            b.yerlesimler = b.yerlesimler.Where(y => y.prefab == null || y.prefab.name != "Bolme").ToArray();
+            foreach (var y in b.yerlesimler)
+                if (y.prefab != null && (y.prefab.name == "B5_OyuncakSepeti" || y.prefab.name == "KurmaliAraba"))
+                    y.konum = new Vector3(-0.95f, y.konum.y, 0.75f);
+            b.odaSiniri = new Vector4(-1.5f, 1.5f, -1.5f, 1.5f);
+            b.kameraYeri = new Vector3(-1.35f, 2.45f, -1.35f);
+            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(-1.1f, 0f, -0.2f), 120), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.35f, 0, -0.55f), 20));
             foreach (var d in b.durumlar)
                 GecisEkle(d, YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.Basari).BitisIle("yn26.bitis.hava", "Baloncuk fırtınası! Kedi de çocuk da baloncuk kovalıyor."));
         }
