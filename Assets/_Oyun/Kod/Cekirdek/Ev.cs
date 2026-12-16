@@ -13,7 +13,7 @@ namespace Yaramaz
     /// </summary>
     public static class Ev
     {
-        const string KEk = "ev.ekyildiz", KHarcanan = "ev.harcanan", KOda = "ev.oda.", KBitti = "ev.bitti.", KSonOda = "ev.son";
+        const string KEk = "ev.ekyildiz", KHarcanan = "ev.harcanan", KOda = "ev.oda.", KBitti = "ev.bitti.", KTamam = "ev.tamam.", KSonOda = "ev.son";
 
         [Serializable] public class Yer
         {
@@ -78,7 +78,8 @@ namespace Yaramaz
         }
 
         public static int AlinanSayi(EvOdasi o) { int n = 0; if (o.esyalar != null) foreach (var e in o.esyalar) if (e != null && Alindi(o, e)) n++; return n; }
-        public static bool Tamam(EvOdasi o) => o.esyalar != null && o.esyalar.Length > 0 && AlinanSayi(o) >= o.esyalar.Length;
+        public static bool Tamam(EvOdasi o) => o != null && Kayit.GetInt(KTamam + o.kimlik, 0) == 1;
+        static bool TamamMi(EvOdasi o) => o.esyalar != null && o.esyalar.Length > 0 && AlinanSayi(o) >= o.esyalar.Length;
 
         /// Satın al: bakiye yeter, eşya açık ve alınmamışsa yıldız harcanır, eşya envantere girer.
         public static bool Al(EvOdasi o, EvEsyasi e)
@@ -86,6 +87,7 @@ namespace Yaramaz
             if (o == null || e == null || Alindi(o, e) || !Acik(o, e) || Harcanabilir < e.fiyat) return false;
             Kayit.SetInt(KHarcanan, Harcanan + e.fiyat);
             Oku(o).esyalar.Add(new Yer { e = e.kimlik });
+            if (TamamMi(o)) Kayit.SetInt(KTamam + o.kimlik, 1); // oda bitti: sıradaki oda açılır (odalar yüklenmeden bilinir)
             Kayit.SetString(KSonOda, o.kimlik);
             Analiz.Olay("star_spend", ("adet", e.fiyat), ("esya", e.kimlik));
             Analiz.Olay("item_buy", ("esya", e.kimlik), ("oda", o.kimlik), ("fiyat", e.fiyat));
@@ -110,26 +112,36 @@ namespace Yaramaz
         }
 
         // ---------------- oda akışı ----------------
-        /// Açık oda: sırayla ilk bitmemiş oda (hepsi bittiyse son oda).
+        /// Açık oda: sırayla ilk bitmemiş oda (hepsi bittiyse son oda). Odalar yüklenmeden kayıttan bilinir.
         public static int EtkinOdaNo
         {
             get
             {
-                var l = EvListesi.Ornek; if (l == null || l.odalar == null || l.odalar.Length == 0) return -1;
-                for (int i = 0; i < l.odalar.Length; i++) if (l.odalar[i] != null && !Tamam(l.odalar[i])) return i;
-                return l.odalar.Length - 1;
+                var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return -1;
+                for (int i = 0; i < l.Sayi; i++) if (Kayit.GetInt(KTamam + l.odalar[i], 0) == 0) return i;
+                return l.Sayi - 1;
             }
         }
-        public static EvOdasi EtkinOda { get { int i = EtkinOdaNo; return i >= 0 ? EvListesi.Ornek.odalar[i] : null; } }
+        static EvOdasi etkin;
+        public static EvOdasi EtkinOda
+        {
+            get
+            {
+                int i = EtkinOdaNo; if (i < 0) return null;
+                var ad = EvListesi.Ornek.odalar[i];
+                if (etkin == null || etkin.name != ad) etkin = EvListesi.Oda(ad);
+                return etkin;
+            }
+        }
 
         /// Menüde gösterilecek oda: son düzenlenen (açık odalardan), yoksa etkin oda.
         public static EvOdasi MenuOdasi
         {
             get
             {
-                var l = EvListesi.Ornek; if (l == null || l.odalar == null) return null;
+                var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return null;
                 string son = Kayit.GetString(KSonOda, ""); int acikSon = EtkinOdaNo;
-                for (int i = 0; i <= acikSon && i < l.odalar.Length; i++) if (l.odalar[i] != null && l.odalar[i].kimlik == son) return l.odalar[i];
+                for (int i = 0; i <= acikSon && i < l.Sayi; i++) if (l.odalar[i] == son) return i == acikSon ? EtkinOda : EvListesi.Oda(son);
                 return EtkinOda;
             }
         }

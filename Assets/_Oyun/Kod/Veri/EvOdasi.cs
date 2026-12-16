@@ -6,11 +6,12 @@ namespace Yaramaz
     [CreateAssetMenu(menuName = "Yaramaz/Ev Odası")]
     public class EvOdasi : ScriptableObject
     {
-        [Tooltip("Kalıcı kimlik (kayıt anahtarı); değişmez.")] public string kimlik;
+        /// Kimlik = varlık adı (Resources/Ev/Odalar/<ad>); kayıt anahtarı olduğundan ad değiştirilmez.
+        public string kimlik => name;
         public string adAnahtar, adTr;
         [Tooltip("Zemin ızgarası (hücre). Hücre 0,25 m.")] public Vector2Int boyut = new(16, 12);
         [Tooltip("Duvar yüksekliği (hücre).")] public int duvarYukseklik = 10;
-        public Material duvar, zemin;
+        [Tooltip("Duvar ve zemin keçe rengi (Kutu3B ile kurulur, seviye odalarıyla aynı yapı).")] public Color duvar = new(0.93f, 0.87f, 0.78f), zemin = new(0.84f, 0.70f, 0.52f);
         public EvEsyasi[] esyalar;
         [Min(0)] public int ipucuOdulu = 2;
 

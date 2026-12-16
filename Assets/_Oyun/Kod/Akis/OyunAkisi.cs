@@ -452,7 +452,7 @@ namespace Yaramaz
         /// ana ekranda iki kez basınca çıkar.
         void Update()
         {
-            SiralamaZaman();
+            SiralamaZaman(); EvMenuGuncelle();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
             if (GunlukGeri()) return;
