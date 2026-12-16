@@ -71,6 +71,7 @@ namespace Yaramaz
         public Sprite sandikSprite, ampulSprite, takvimSprite;
 
         static readonly int[] TakvimOdul = { 1, 1, 1, 1, 2, 1, 3 }; // haftada 10 (kullanıcı kararı 2026-12-16: "daha sıkı"; eskiden 14)
+        const int SandikYildiz = 2, TakvimYildiz = 3; // meta ev yıldız kaynakları
         const int SandikAdim = 15, SandikOdul = 1, TeklifSaat = 72, TeklifSeviye = 8, PuanSeviye = 8, EnCokTelafi = 2;
         /// Sandık eşikleri (toplam yıldız): ilki 6 (ilk oturumda görülsün), sonra her 15'te bir (21, 36, 51...).
         static readonly int[] SandikEsikleri = { 6, 21 };
@@ -349,6 +350,7 @@ namespace Yaramaz
             int odul = TakvimOdul[sira] * kat;
             GunSira = sira + 1; GunTarih = Bugun; TelafiBas = bas; Telafi = sira - bas; Kayit.Save();
             Analiz.TakvimAlindi(sira + 1, odul, kat);
+            if (sira == 6) Ev.YildizEkle(TakvimYildiz * kat, "takvim"); // haftanın 7. günü: ipucuna ek yıldız (meta ev)
             KutuAcildi(sira, odul, kat > 1 ? Dil.T("takvim.ikiKatAlindi", "İki katı!") : null);
         }
 
@@ -433,12 +435,13 @@ namespace Yaramaz
             }
             Kayit.SetInt(KSandik, SandikAcilan + 1); Kayit.Save();
             Analiz.SandikAcildi(SandikAcilan, SandikOdul);
+            Ev.YildizEkle(SandikYildiz, "sandik"); // meta ev yıldız kaynağı (Meta_Ev_Plani faz 6)
             GunlukMenuYenile();
             Ses.Cal(Ses.Tur.Zipla, 0.6f, 1.1f);
             Sequence.Create(useUnscaledTime: true)
                 .Chain(Tween.PunchScale(kaynak, Vector3.one * 0.25f, 0.35f, 8, useUnscaledTime: true))
                 .ChainCallback(this, a => a.OdulGoster(KutuAcilisi.Tur.Sandik, Dil.T("sandik.baslik", "Yıldız sandığı!"),
-                    Dil.F("odul.ipucu", "+{0} ipucu", SandikOdul), SandikOdul, 3, () => a.SandikIkiKat(sonra)));
+                    Dil.F("odul.ipucuYildiz", "+{0} ipucu, +{1} yıldız", SandikOdul, SandikYildiz), SandikOdul, 3, () => a.SandikIkiKat(sonra)));
         }
 
         /// Sandık açıldıktan sonra (2026-12-16, öneriler kararı): reklam hazırsa "2 katı al" teklifi; kabul edilirse ödül bir kez daha.

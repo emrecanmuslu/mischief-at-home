@@ -147,7 +147,7 @@ namespace Yaramaz
             return sar;
         }
 
-        public Bounds Sinir(string kimlik) => sinirlar.TryGetValue(kimlik, out var b) ? b : new Bounds(Vector3.zero, Vector3.one * H);
+        public Bounds Sinir(string kimlik) => sinirlar.TryGetValue(kimlik, out var b) ? b : new Bounds(new Vector3(0f, H * 0.5f, 0f), Vector3.one * H);
 
         public EvEsyasi Esya(string kimlik)
         {
