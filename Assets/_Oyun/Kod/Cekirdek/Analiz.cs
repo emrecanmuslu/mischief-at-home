@@ -77,6 +77,43 @@ namespace Yaramaz
 #endif
         }
 
+        // ---------------- gelir ve ekonomi hunisi (2026-12-16, öneriler kararı) ----------------
+        // Olay adları küçük harf + alt çizgi (Firebase kuralı); parametreler yalnız metin ya da tam sayı. Kişisel veri yok.
+
+        /// Genel olay: Analiz.Olay("shop_opened", ("kaynak", "seviye")).
+        public static void Olay(string ad, params (string ad, object deger)[] p)
+        {
+#if UNITY_EDITOR
+            var sb = new System.Text.StringBuilder("[Analiz] ").Append(ad);
+            foreach (var x in p) sb.Append(' ').Append(x.ad).Append('=').Append(x.deger);
+            Debug.Log(sb.ToString());
+#else
+            Calistir(() =>
+            {
+                var liste = new Parameter[p.Length];
+                for (int i = 0; i < p.Length; i++)
+                    liste[i] = p[i].deger is int n ? new Parameter(p[i].ad, (long)n) : p[i].deger is long l ? new Parameter(p[i].ad, l)
+                        : p[i].deger is bool b ? new Parameter(p[i].ad, b ? 1L : 0L) : new Parameter(p[i].ad, p[i].deger?.ToString() ?? "");
+                FirebaseAnalytics.LogEvent(ad, liste);
+            });
+#endif
+        }
+
+        static string Sv(int seviye) => "sv" + seviye.ToString("00");
+        /// İpucu parası ödendi (seviyede ilk ipucu).
+        public static void IpucuKullanildi(int seviye, int kalan) => Olay("hint_used", ("level_name", Sv(seviye)), ("kalan", kalan));
+        /// Ödüllü reklam istendi (oyuncu teklifi kabul etti) — yer: ipucu, takvim2x, telafi, sandik2x, devam, atla, dukkan.
+        public static void OdulluIstendi(string yer, bool hazir) => Olay("rewarded_offer", ("yer", yer), ("hazir", hazir));
+        public static void OdulluBitti(string yer, bool izledi) => Olay(izledi ? "rewarded_complete" : "rewarded_fail", ("yer", yer));
+        public static void GecisGosterildi(int tamamlanan) => Olay("interstitial_shown", ("tamamlanan", tamamlanan));
+        public static void DukkanAcildi(string kaynak) => Olay("shop_opened", ("kaynak", kaynak));
+        public static void SatinAlmaDenendi(string urun) => Olay("iap_click", ("urun", urun));
+        public static void SatinAlmaBitti(string urun, bool tamam) => Olay(tamam ? "iap_success" : "iap_fail", ("urun", urun));
+        /// Seviye bitmeden çıkıldı (haritaya/eve dönüş).
+        public static void SeviyeTerk(int seviye, int sure, int kaza) => Olay("level_quit", ("level_name", Sv(seviye)), ("sure_sn", sure), ("kaza", kaza));
+        public static void SandikAcildi(int no, int odul) => Olay("chest_open", ("no", no), ("odul", odul));
+        public static void TakvimAlindi(int gun, int odul, int kat) => Olay("daily_gift", ("gun", gun), ("odul", odul), ("kat", kat));
+
         /// Çökme raporlarında son yeri göstermek için kısa iz (ör. "sv07 basladi").
         public static void Iz(string metin)
         {

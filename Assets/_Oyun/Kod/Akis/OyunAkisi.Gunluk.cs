@@ -334,7 +334,7 @@ namespace Yaramaz
             bool bugun = TakvimAlinabilir;
             if (!bugun && Telafi <= 0) return;
             if (!Reklam.OdulluHazir) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
-            Reklam.OdulluGoster(izledi =>
+            Reklam.OdulluGoster(bugun ? "takvim2x" : "telafi", izledi =>
             {
                 if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
                 if (bugun) TakvimKutuAc(2);
@@ -348,6 +348,7 @@ namespace Yaramaz
             int bas = Mathf.Clamp(GunSira, 0, 6), sira = BugunKutu; // kaçırılan günler (bas..sira-1) bugün reklamla alınabilir
             int odul = TakvimOdul[sira] * kat;
             GunSira = sira + 1; GunTarih = Bugun; TelafiBas = bas; Telafi = sira - bas; PlayerPrefs.Save();
+            Analiz.TakvimAlindi(sira + 1, odul, kat);
             KutuAcildi(sira, odul, kat > 1 ? Dil.T("takvim.ikiKatAlindi", "İki katı!") : null);
         }
 
@@ -431,6 +432,7 @@ namespace Yaramaz
                 return;
             }
             PlayerPrefs.SetInt(KSandik, SandikAcilan + 1); PlayerPrefs.Save();
+            Analiz.SandikAcildi(SandikAcilan, SandikOdul);
             GunlukMenuYenile();
             Ses.Cal(Ses.Tur.Zipla, 0.6f, 1.1f);
             Sequence.Create(useUnscaledTime: true)
@@ -511,6 +513,7 @@ namespace Yaramaz
                 dukkanFiyat[i].text = string.IsNullOrEmpty(f) ? "—" : f;
             }
             PanoAc(dukkanPano);
+            Analiz.DukkanAcildi(bolumEkrani.gameObject.activeSelf ? "seviye" : "menu");
             DukkanCanli();
         }
 
@@ -528,7 +531,7 @@ namespace Yaramaz
         void DukkanReklam()
         {
             if (!Reklam.OdulluHazir) { Salla(dukkanReklam.transform); Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
-            Reklam.OdulluGoster(izledi =>
+            Reklam.OdulluGoster("dukkan", izledi =>
             {
                 if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
                 DukkanKapat();

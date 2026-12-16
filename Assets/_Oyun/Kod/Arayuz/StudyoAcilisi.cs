@@ -3,76 +3,81 @@ using PrimeTween;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using UnityEngine.Video;
 
 namespace Yaramaz
 {
     /// <summary>
-    /// MEKANSUZ stüdyo açılışı (kullanıcı isteği 2026-12-13, Muhtar'daki gibi): oyun açılınca siyah zeminde hazır logo videosu
-    /// (Resources/Acilis/Mekansuz_Acilis.mp4, ~6 sn, sessiz) bir kez oynar; dokununca geçilir (0,3 sn kararır), bitince ana menü gelir.
-    /// Video hemen oynatılmaz: hazırlanıp ekran akıcı çizilmeye başlayınca (açılış takılması videoyu yutmasın). Açılamazsa ~6 sn
-    /// içinde kendiliğinden geçilir. Kendi tuvalini kurar, iş bitince kendini ve videoyu bellekten atar (Update yalnız açılışta).
+    /// MEKANSUZ stüdyo açılışı (2026-12-16, öneriler kararı: 6 sn'lik 2,8 MB video kalktı). Siyah zeminde logo (Resources/Acilis/
+    /// Mekansuz_Logo.png) yerinde sabit durur; üstündeki yumuşak kenarlı karanlık alttan yukarı kayarak kalkar, logo alttan yukarı
+    /// açılarak belirir (kullanıcı isteği: "karanlığın içinden alttan yukarı görünerek"), kısa durur, kararır (~2,2 sn). Hafif bir ışıltı sesi
+    /// eşlik eder (eski video sessizdi). Dokununca geçilir. Ekran akıcı çizilmeye başlamadan animasyon başlamaz (açılış takılması
+    /// yutmasın); 3 sn içinde başlayamazsa yine başlar. Kendi tuvalini kurar, bitince kendini ve logoyu bellekten atar.
     /// </summary>
     public class StudyoAcilisi : MonoBehaviour
     {
-        VideoPlayer vp; RenderTexture rt; VideoClip klip; CanvasGroup grup; Action bitince;
-        bool hazir, oynadi, bitiyor; int akiciKare; float bekleme, sure;
+        const float Giris = 1.0f, Tutma = 0.8f, Cikis = 0.35f, Yumusak = 0.45f; // Yumusak: perdenin geçişli alt kenarı (perde boyuna oran)
+        Texture2D doku, perdeDoku; CanvasGroup grup; RectTransform logo, perde; Action bitince; float logoBoy;
+        bool basladi, bitiyor; int akiciKare; float bekleme, sure;
 
-        /// Açılışı başlatır; video yoksa hemen bitince'yi çağırır.
+        /// Açılışı başlatır; logo yoksa hemen bitince'yi çağırır.
         public static void Oynat(Action bitince)
         {
-            var klip = Resources.Load<VideoClip>("Acilis/Mekansuz_Acilis");
-            if (klip == null) { bitince?.Invoke(); return; }
+            var doku = Resources.Load<Texture2D>("Acilis/Mekansuz_Logo");
+            if (doku == null) { bitince?.Invoke(); return; }
             var go = new GameObject("StudyoAcilisi");
             var a = go.AddComponent<StudyoAcilisi>();
-            a.klip = klip; a.bitince = bitince; a.Kur();
+            a.doku = doku; a.bitince = bitince; a.Kur();
         }
 
         void Kur()
         {
             var tuval = gameObject.AddComponent<Canvas>(); tuval.renderMode = RenderMode.ScreenSpaceOverlay; tuval.sortingOrder = 1000;
+            var olcek = gameObject.AddComponent<CanvasScaler>(); olcek.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            olcek.referenceResolution = new Vector2(1080, 1920); olcek.matchWidthOrHeight = 0f;
             gameObject.AddComponent<GraphicRaycaster>();
             grup = gameObject.AddComponent<CanvasGroup>();
             var zemin = new GameObject("Zemin", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            zemin.transform.SetParent(transform, false); Doldur(zemin.rectTransform); zemin.color = Color.black; // dokunuşları da tutar (alttaki menüye geçmez)
+            zemin.transform.SetParent(transform, false); zemin.color = Color.black; // dokunuşları da tutar (alttaki menüye geçmez)
+            var z = zemin.rectTransform; z.anchorMin = Vector2.zero; z.anchorMax = Vector2.one; z.offsetMin = z.offsetMax = Vector2.zero;
 
-            rt = new RenderTexture((int)klip.width, (int)klip.height, 0, RenderTextureFormat.ARGB32) { name = "Studyo_Acilis" }; rt.Create();
-            var resim = new GameObject("Video", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            resim.transform.SetParent(transform, false); resim.texture = rt; resim.raycastTarget = false;
-            var r = resim.rectTransform; r.anchorMin = new Vector2(0, 0.5f); r.anchorMax = new Vector2(1, 0.5f); r.pivot = new Vector2(0.5f, 0.5f);
-            // dikey ekranda video enine sığar (logo ekranın ortasında, yanları kararan karede)
-            var oran = resim.gameObject.AddComponent<AspectRatioFitter>();
-            oran.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight; oran.aspectRatio = klip.width / (float)klip.height;
-            r.localScale = Vector3.one * 1.25f; // logo %25 büyük (kullanıcı isteği 2026-12-14); videonun zemini siyah, taşan kenar görünmez
+            var resim = new GameObject("Logo", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            resim.transform.SetParent(transform, false); resim.texture = doku; resim.raycastTarget = false;
+            logo = resim.rectTransform; logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(0.5f, 0.5f);
+            float en = 860f; logoBoy = en * doku.height / doku.width; logo.sizeDelta = new Vector2(en, logoBoy); // dikey ekranda enin ~%80'i
 
-            vp = gameObject.AddComponent<VideoPlayer>();
-            vp.playOnAwake = false; vp.isLooping = false; vp.clip = klip; vp.renderMode = VideoRenderMode.RenderTexture; vp.targetTexture = rt;
-            vp.audioOutputMode = VideoAudioOutputMode.None; vp.skipOnDrop = true;
-            vp.prepareCompleted += v => hazir = true;
-            vp.loopPointReached += v => Bitir(0.35f);
-            vp.errorReceived += (v, m) => { Debug.LogWarning("[StudyoAcilisi] video oynatılamadı: " + m); Bitir(0.2f); };
-            vp.Prepare();
+            // karanlık perde: üstü tam siyah, alt kenarı yumuşak geçişli; logonun üstünden alttan yukarı kayarak kalkar
+            perdeDoku = new Texture2D(1, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "AcilisPerde" };
+            for (int y = 0; y < 128; y++) { float t = Mathf.Clamp01(y / 127f / Yumusak); perdeDoku.SetPixel(0, y, new Color(0, 0, 0, t * t * (3f - 2f * t))); }
+            perdeDoku.Apply();
+            var pr = new GameObject("Perde", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            pr.transform.SetParent(transform, false); pr.texture = perdeDoku; pr.raycastTarget = false;
+            perde = pr.rectTransform; perde.anchorMin = perde.anchorMax = new Vector2(0.5f, 0.5f); perde.pivot = new Vector2(0.5f, 0f);
+            float pb = logoBoy * 2.4f; perde.sizeDelta = new Vector2(en + 200f, pb);
+            perde.anchoredPosition = new Vector2(0, -logoBoy * 0.5f - pb * Yumusak - 10f); // tam siyah kısım logoyu baştan örter
         }
-
-        static void Doldur(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
 
         void Update()
         {
             if (bitiyor) return;
-            if (!oynadi)
+            if (!basladi)
             {
-                akiciKare = Time.unscaledDeltaTime < 0.05f ? akiciKare + 1 : 0; // art arda 12 akıcı kare = açılış yüklemesi bitti
-                if (hazir && akiciKare >= 12) { oynadi = true; vp.Play(); return; }
+                akiciKare = Time.unscaledDeltaTime < 0.05f ? akiciKare + 1 : 0; // art arda 10 akıcı kare = açılış yüklemesi bitti
                 bekleme += Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
-                if (bekleme > 6f) Bitir(0.2f);
+                if (akiciKare >= 10 || bekleme > 3f) Baslat();
                 return;
             }
-            // güvenlik: video ilerlemiyorsa (çözücü takıldı) ya da uzadıysa siyah ekranda kalınmaz
             sure += Time.unscaledDeltaTime;
-            if ((sure > 3f && vp.frame <= 0) || sure > (float)klip.length + 2f) { Bitir(0.3f); return; }
-            // dokununca / tıklayınca geçilir (video başlamadan basılan sayılmaz)
             var p = Pointer.current;
-            if (p != null && p.press.wasPressedThisFrame) Bitir(0.3f);
+            if (sure > 0.3f && p != null && p.press.wasPressedThisFrame) Bitir(0.3f); // dokununca geçilir
+        }
+
+        void Baslat()
+        {
+            basladi = true;
+            // perde, yumuşak alt kenarı logonun üstünü geçene dek yukarı kayar
+            Tween.UIAnchoredPosition(perde, new Vector2(0, logoBoy * 0.5f + 10f), Giris, Ease.InOutSine, useUnscaledTime: true);
+            Tween.Delay(this, 0.15f, a => Ses.Cal(Ses.Tur.Isilti, 0.6f), useUnscaledTime: true);
+            Tween.Delay(this, Giris + Tutma, a => a.Bitir(Cikis), useUnscaledTime: true);
         }
 
         void Bitir(float sure)
@@ -86,9 +91,8 @@ namespace Yaramaz
 
         void Birak()
         {
-            if (vp != null) vp.Stop();
-            if (rt != null) { rt.Release(); Destroy(rt); rt = null; }
-            klip = null;
+            doku = null;
+            if (perdeDoku != null) Destroy(perdeDoku);
             Destroy(gameObject);
             Resources.UnloadUnusedAssets();
         }

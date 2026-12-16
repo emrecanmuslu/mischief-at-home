@@ -149,8 +149,10 @@ namespace Yaramaz
         {
             if (Reklamsiz) { sonuc?.Invoke(true); return; }
             if (!Hazir) { sonuc?.Invoke(false); return; }
+            Analiz.SatinAlmaDenendi("reklamsiz");
             rc.PurchasePackage(paket, s =>
             {
+                Analiz.SatinAlmaBitti("reklamsiz", s.Error == null && !s.UserCancelled);
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
                 if (s.Error == null) Isle(s.CustomerInfo, false);
                 sonuc?.Invoke(Reklamsiz);
@@ -165,9 +167,11 @@ namespace Yaramaz
         public static void UrunAl(Urun u, Action<bool> sonuc)
         {
             if (!UrunHazir(u)) { sonuc?.Invoke(false); return; }
+            Analiz.SatinAlmaDenendi(UrunAdi(u));
             rc.PurchasePackage(urunler[u], s =>
             {
                 bool tamam = s.Error == null && !s.UserCancelled;
+                Analiz.SatinAlmaBitti(UrunAdi(u), tamam);
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
                 if (tamam)
                 {

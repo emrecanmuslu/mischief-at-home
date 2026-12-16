@@ -347,8 +347,16 @@ namespace Yaramaz
             if (evKamerasi != null) { evKamerasi.kontrol = !menu; if (menu) evKamerasi.gezin = false; }
         }
 
+        /// Seviye bitmeden menüye/haritaya dönülüyorsa "level_quit" ölçülür (bitiş panosundan dönüş sayılmaz).
+        void TerkOlc()
+        {
+            if (bolumEkrani != null && bolumEkrani.gameObject.activeSelf && (bitisEkrani == null || !bitisEkrani.gameObject.activeSelf))
+                Analiz.SeviyeTerk(bolumNo + 1, Mathf.RoundToInt(bolumSure), seviyeKaza);
+        }
+
         void AnaEkranaDon(bool ilk = false)
         {
+            if (!ilk) TerkOlc();
             MenuGoster(true);
             PencereCanli(true);
             OynaYazisi();
@@ -411,6 +419,7 @@ namespace Yaramaz
         /// Seviyeden (Ev / durdur / son seviye) haritaya dönüş.
         void HaritayaDon()
         {
+            TerkOlc();
             if (kameraFiltresi != null) kameraFiltresi.Parazit();
             MenuGoster(true);
             if (harita == null) { AnaEkranaDon(); return; }
@@ -598,7 +607,7 @@ namespace Yaramaz
             if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); if (yonetici.Aktif) Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür.")); return; }
             // seviyeye özel yazılı ipucu (2026-12-13 kullanıcı kararı: kamera o yana bakmıyorsa parlama görünmüyordu)
             Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür."));
-            if (!ipucuOdendi) { ipucuOdendi = true; yonetici.oncekiIpucu = true; PlayerPrefs.SetInt(KIpucuOdendi, 1); ipucu--; IpucuKaydet(); }
+            if (!ipucuOdendi) { ipucuOdendi = true; yonetici.oncekiIpucu = true; PlayerPrefs.SetInt(KIpucuOdendi, 1); ipucu--; IpucuKaydet(); Analiz.IpucuKullanildi(bolumNo + 1, ipucu); }
             ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
             Ses.Cal(Ses.Tur.Tik);
@@ -610,7 +619,7 @@ namespace Yaramaz
         void OdulluIpucu()
         {
             float eski = Time.timeScale; Time.timeScale = 0f;
-            Reklam.OdulluGoster(izledi =>
+            Reklam.OdulluGoster("ipucu", izledi =>
             {
                 Time.timeScale = duraklatildi ? 0f : eski;
                 if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }

@@ -136,8 +136,10 @@ namespace Yaramaz
         }
 
         /// Ödüllü reklamı gösterir; bitince 'odul' (izledi mi) çağrılır. Hazır değilse hemen false.
-        public static void OdulluGoster(Action<bool> bitti)
+        public static void OdulluGoster(string yer, Action<bool> bitti)
         {
+            Analiz.OdulluIstendi(yer, OdulluHazir);
+            var once = bitti; bitti = izledi => { Analiz.OdulluBitti(yer, izledi); once?.Invoke(izledi); };
             if (!OdulluHazir) { bitti?.Invoke(false); OdulluYukle(); return; }
             var ad = odullu; odullu = null;
             bool kazandi = false;
@@ -171,6 +173,7 @@ namespace Yaramaz
             if (!uygun) { sonra?.Invoke(); return; }
             var ad = gecis; gecis = null;
             seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;
+            Analiz.GecisGosterildi(tamamlanan);
             Gosteriyor = true; SesKis(true);
             ad.OnAdFullScreenContentClosed += () => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });
             ad.OnAdFullScreenContentFailed += _ => Ana(() => { Kapandi(); ad.Destroy(); GecisYukle(); sonra?.Invoke(); });

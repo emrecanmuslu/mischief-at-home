@@ -274,6 +274,8 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
   | Kaza ekranı | hata (üç vuruş) |
   | Seviye başarısı | başarı; bitiş panosunda her yıldızda artan orta tık |
 
+- **Analitik olayları (2026-12-16, Firebase, kişisel veri yok):** level_start, level_end, kaza, level_quit (bitmeden menü/haritaya dönüş: süre, kaza), hint_used (seviye, kalan), rewarded_offer / rewarded_complete / rewarded_fail (yer: ipucu, dukkan, takvim2x, telafi, sandik2x, devam, atla), interstitial_shown, shop_opened (seviye/menu), iap_click / iap_success / iap_fail (ürün), chest_open, daily_gift (gün, ödül, kat). `Analiz.cs`.
+
 ## 9. Gelir — karar 2026-12-13
 
 - **Reklam ağı:** Google AdMob (`Reklam.cs`). Hedef kitle 13+; çocuk etiketi konmaz. Avrupa'da izin formu (Google UMP) menü gelince sorulur. Ayarlar'da iki ayrı satır (mağaza denetimi 2026-12-14): **Gizlilik politikası** her zaman politika sayfasını açar; **Reklam izinleri** yalnız izin formu gereken bölgede görünür ve Google'ın izin seçeneklerini açar (görünür satırlar panoda eşit aralıkla ortalanır). iOS izleme izni (ATT) açıklaması GoogleMobileAdsSettings'te; ATT penceresini UMP gösterir. Uygulama gizlilik bildirimi `Assets/Plugins/iOS/PrivacyInfo.xcprivacy` (derlemede ana hedefe konur).
@@ -379,7 +381,7 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
 
 ## 13. İlk açılış
 
-0. **Stüdyo açılışı (2026-12-13):** Unity açılış ekranı kapalı; yerine siyah zeminde MEKANSUZ GAMES logo videosu (Muhtar'daki, ~6 sn, sessiz) oynar, dokununca geçilir, ardından ana menü (`StudyoAcilisi.cs`, `Resources/Acilis/Mekansuz_Acilis.mp4`). Logo 2026-12-14'ten beri %25 büyük. Menü tıklaması yumuşak keçe "pok" sesi (kendi üretimimiz); Ayarlar satırlarında yazı tam ortada ve hepsi aynı boyda.
+0. **Stüdyo açılışı (2026-12-16, video kalktı, −2,8 MB):** Unity açılış ekranı kapalı; siyah zeminde MEKANSUZ GAMES logosu (`Resources/Acilis/Mekansuz_Logo.png`, 1024 px) yerinde sabit durur, üstündeki yumuşak kenarlı karanlık alttan yukarı kayarak kalkar (logo alttan yukarı açılır), hafif ışıltı sesi; ~2,2 sn, dokununca geçilir, ardından ana menü (`StudyoAcilisi.cs`). Menü tıklaması yumuşak keçe "pok" sesi (kendi üretimimiz); Ayarlar satırlarında yazı tam ortada ve hepsi aynı boyda.
 1. Kısa tanıtım: ev, meşgul ebeveyn, yaramaz bakışlı çocuk (birkaç saniye, atlanabilir).
 2. Hemen 1. bölüm. Sürükleme oynanarak öğretilir.
 3. Yeni etkileşim ilk gerektiği bölümde öğretilir.
