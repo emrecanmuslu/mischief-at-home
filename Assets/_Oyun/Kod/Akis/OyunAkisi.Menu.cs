@@ -23,14 +23,12 @@ namespace Yaramaz
             {
                 if (!pencereAcik) return;
                 pencereAcik = false; dunyaKamera.targetTexture = null;
-                EvPencereKaldir();
                 if (kameraMenude) { dunyaKamera.cullingMask = 0; var ek0 = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek0 != null) ek0.renderShadows = false; }
                 return;
             }
             var l = BolumListesi.Ornek; if (l == null || l.bolumler.Length == 0) return;
-            bool evVar = Ev.MenuOdasi != null; // meta ev varsa pencere evi gösterir (seviye odası kurulmaz)
             var v = l.bolumler[Mathf.Clamp(acik, 0, l.bolumler.Length - 1)];
-            if (!evVar && (pencereVeri != v || yonetici.Veri != v)) { yonetici.Kur(v); pencereVeri = v; } // oynanmış (dağınık) oda değil, temiz kurulum
+            if ((pencereVeri != v || yonetici.Veri != v)) { yonetici.Kur(v); pencereVeri = v; } // oynanmış (dağınık) oda değil, temiz kurulum
             var rr = pencereResim.rectTransform.rect;
             int w = Performans.Dusuk ? 480 : 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), w / 2, w * 2);
             if (pencereDoku == null || pencereDoku.height != h || pencereDoku.width != w)
@@ -39,7 +37,6 @@ namespace Yaramaz
                 pencereDoku = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "PencereDoku", antiAliasing = Performans.Dusuk ? 1 : 2 }; // düşük kademe: 480 px, MSAA yok, gölge yok
             }
             pencereAcik = true;
-            if (evVar && EvSahneAc()) return;
             if (pencereKamYazi != null && evKamerasi != null) pencereKamYazi.text = evKamerasi.kameraAdi; // kamera adları zaten büyük harf, çevrili
             pencereResim.texture = pencereDoku; pencereResim.color = Color.white;
             dunyaKamera.targetTexture = pencereDoku;
