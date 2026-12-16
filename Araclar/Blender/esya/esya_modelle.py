@@ -362,12 +362,13 @@ def robot_firca():
 def islak_mendil():
     # ıslak mendil paketi (2026-12-15): yumuşak yastık paket 20 x 12 x 5 cm, üstte menteşeli plastik kapak (arkaya açık),
     # ağızdan dışarı sarkan kıvrımlı mendil, ön yüzde etiket şeridi. Ön -Y.
-    kutu('Paket', (0.2, 0.12, 0.05), (0, 0, 0.025), 0.9, 4, alt=1)
+    # 2026-12-16 mobil sadeleştirme: 10,2 bin -> ~3,5 bin üçgen (paket pahı 4 -> 3 kesim, dikiş dişleri pahsız, mendil alt bölme 2 -> 1)
+    kutu('Paket', (0.2, 0.12, 0.05), (0, 0, 0.025), 0.9, 3, alt=1)
     # iki uçta ısıyla yapıştırılmış tırtıklı dikiş (gerçek paketlerdeki gibi)
     for sx in (-1, 1):
         kutu('Dikis', (0.007, 0.104, 0.011), (sx * 0.1, 0, 0.025), 0.4, 2)
         for k in range(13):
-            kutu('Dikis', (0.0075, 0.0035, 0.0125), (sx * 0.1, -0.048 + k * 0.008, 0.025), 0.4, 1)
+            kutu('Dikis', (0.0075, 0.0035, 0.0125), (sx * 0.1, -0.048 + k * 0.008, 0.025), 0)
     # üstte kapak çevresinde renkli baskı şeridi (pakete oturur)
     kutu('Etiket', (0.128, 0.07, 0.0015), (0, 0, 0.0493), 0.5, 3)
     kutu('Cerceve', (0.096, 0.058, 0.006), (0, 0, 0.0505), 0.5, 3)
@@ -390,30 +391,53 @@ def islak_mendil():
         sat.append(sira)
     for a, b in zip(sat, sat[1:]):
         for k in range(NJ): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
-    ob = nesne('Mendil', bm); m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = 0.0012; m2 = ob.modifiers.new('A', 'SUBSURF'); m2.levels = 2
+    ob = nesne('Mendil', bm); m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = 0.0012; m2 = ob.modifiers.new('A', 'SUBSURF'); m2.levels = 1
     birlestir('Dikis')
 
 
 # ======================================================================= 16-40. bölüm eşyaları (2026-12-15, kural: etkileşimli eşya basit model olmaz)
-def elips(ad, r, yer, olcek=(1, 1, 1), enlem=10, dilim=20, alt=1):
+def elips(ad, r, yer, olcek=(1, 1, 1), enlem=10, dilim=20, alt=1, eski=None):
+    # eski=(enlem, dilim, alt): sadeleştirilmiş parçanın dış ölçüsü eski çözünürlüktekiyle aynı kalsın diye eksen başına telafi ölçeği
+    if eski: olcek = tuple(a * b for a, b in zip(olcek, telafi(eski, (enlem, dilim, alt))))
     o = kure(ad, r, enlem, dilim, alt); return donustur(o, yer, (0, 0, 0), olcek)
+
+# ---- 2026-12-16 mobil sadeleştirme yardımcıları
+_OLCU = {}
+def kure_olcu(enlem, dilim, alt):
+    """birim kürenin (alt bölme uygulanmış) eksen başına yarı genişliği"""
+    k = (enlem, dilim, alt)
+    if k not in _OLCU:
+        o = kure('_olcu', 1.0, enlem, dilim, alt); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh()
+        P = [v.co.copy() for v in me.vertices]; _OLCU[k] = tuple((max(p[i] for p in P) - min(p[i] for p in P)) / 2 for i in range(3))
+        e.to_mesh_clear(); m = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(m)
+    return _OLCU[k]
+
+def telafi(eski, yeni):
+    a, b = kure_olcu(*eski), kure_olcu(*yeni); return tuple(a[i] / b[i] for i in range(3))
+
+def ad_koru(ob):
+    # etkisiz değiştirici (180° kenar ayırma hiçbir kenarı ayırmaz): alt bölmesi kaldırılan parçanın FBX mesh adı (ör. 'Gul.012')
+    # dışa aktarımda eskisi gibi kalsın, Unity'deki mesh kimliği değişmesin
+    m = ob.modifiers.new('K', 'EDGE_SPLIT'); m.split_angle = math.pi; m.use_edge_sharp = False; return ob
 
 def ayi():
     # oturan peluş ayı, 28 cm (Unity'de 1,6 büyür): armut gövde, yuvarlak baş, açık renk ağız/karın/pati, kulak içi, iplik burun
-    elips('Govde', 0.07, (0, 0.005, 0.075), (1.05, 0.85, 1.1))
-    elips('Karin', 0.045, (0, -0.045, 0.072), (1, 0.35, 1.15))
-    elips('Bas', 0.062, (0, -0.004, 0.2), (1.08, 0.95, 0.95))
-    elips('Agiz', 0.026, (0, -0.056, 0.186), (1.15, 0.75, 0.85))
-    elips('Burun', 0.009, (0, -0.075, 0.196), (1.4, 0.8, 0.9), 8, 14, 0)
+    # 2026-12-16 mobil sadeleştirme: 20,5 bin -> ~5 bin üçgen (gövde/baş 6x12, küçük parçalar 4x8, hepsi alt bölmeli; kol/bacak 8 kenar)
+    E = (10, 20, 1)
+    elips('Govde', 0.07, (0, 0.005, 0.075), (1.05, 0.85, 1.1), 6, 12, eski=E)
+    elips('Karin', 0.045, (0, -0.045, 0.072), (1, 0.35, 1.15), 4, 10, eski=E)
+    elips('Bas', 0.062, (0, -0.004, 0.2), (1.08, 0.95, 0.95), 6, 12, eski=E)
+    elips('Agiz', 0.026, (0, -0.056, 0.186), (1.15, 0.75, 0.85), 4, 10, eski=E)
+    elips('Burun', 0.009, (0, -0.075, 0.196), (1.4, 0.8, 0.9), 6, 10, 0, eski=(8, 14, 0))
     boru('Dudak', [(-0.008, -0.074, 0.176), (-0.003, -0.077, 0.172), (0, -0.077, 0.178), (0.003, -0.077, 0.172), (0.008, -0.074, 0.176)], 0.0014, 6)
     for sx in (-1, 1):
-        elips('Goz', 0.0075, (sx * 0.024, -0.054, 0.214), (1, 0.6, 1.1), 8, 14, 0)
-        elips('Kulak', 0.024, (sx * 0.05, 0.004, 0.252), (1, 0.6, 1))
-        elips('KulakIc', 0.015, (sx * 0.051, -0.008, 0.25), (1, 0.4, 1))
-        o = boru('Kol', [(sx * 0.062, -0.005, 0.115), (sx * 0.082, -0.02, 0.085), (sx * 0.078, -0.035, 0.058)], [0.022, 0.021, 0.02], 14); o.modifiers.new('A', 'SUBSURF').levels = 1
-        elips('Pati', 0.017, (sx * 0.076, -0.042, 0.05), (1, 0.8, 1))
-        o = boru('Bacak', [(sx * 0.042, -0.01, 0.03), (sx * 0.048, -0.05, 0.026), (sx * 0.05, -0.075, 0.028)], [0.028, 0.026, 0.025], 14); o.modifiers.new('A', 'SUBSURF').levels = 1
-        elips('Taban', 0.02, (sx * 0.05, -0.098, 0.03), (1, 0.3, 1.15))
+        elips('Goz', 0.0075, (sx * 0.024, -0.054, 0.214), (1, 0.6, 1.1), 6, 10, 0, eski=(8, 14, 0))
+        elips('Kulak', 0.024, (sx * 0.05, 0.004, 0.252), (1, 0.6, 1), 4, 8, eski=E)
+        elips('KulakIc', 0.015, (sx * 0.051, -0.008, 0.25), (1, 0.4, 1), 4, 8, eski=E)
+        o = boru('Kol', [(sx * 0.062, -0.005, 0.115), (sx * 0.082, -0.02, 0.085), (sx * 0.078, -0.035, 0.058)], [0.023, 0.022, 0.021], 8); o.modifiers.new('A', 'SUBSURF').levels = 1
+        elips('Pati', 0.017, (sx * 0.076, -0.042, 0.05), (1, 0.8, 1), 4, 8, eski=E)
+        o = boru('Bacak', [(sx * 0.042, -0.01, 0.03), (sx * 0.048, -0.05, 0.026), (sx * 0.05, -0.075, 0.028)], [0.028, 0.026, 0.025], 8); o.modifiers.new('A', 'SUBSURF').levels = 1
+        elips('Taban', 0.02, (sx * 0.05, -0.098, 0.03), (1, 0.3, 1.15), 4, 8, eski=E)
     for ad in ('Goz', 'Kulak', 'KulakIc', 'Kol', 'Pati', 'Bacak', 'Taban'): birlestir(ad)
 
 def _terlik_tek(x, uz, gen, motif):
@@ -495,21 +519,23 @@ def fener():
 
 def kek():
     # iki katlı misafir keki porselen ayaklı tabakta: krema şeritleri, akan krema damlaları, tepede çilekler, krema gülleri
-    torna('Altlik', [(0, 0), (0.06, 0), (0.062, 0.006), (0.02, 0.02), (0.016, 0.07), (0.03, 0.08), (0.138, 0.085), (0.142, 0.095), (0.133, 0.095), (0, 0.09)], 48)
-    torna('Kat1', [(0, 0.09), (0.12, 0.09), (0.122, 0.094), (0.122, 0.16), (0.118, 0.165), (0, 0.165)], 48)
-    torna('Krema1', [(0, 0.163), (0.123, 0.163), (0.126, 0.168), (0.122, 0.176), (0, 0.177)], 48, alt=1)
-    torna('Kat2', [(0, 0.177), (0.075, 0.177), (0.077, 0.181), (0.077, 0.232), (0.073, 0.237), (0, 0.237)], 40)
-    torna('Krema2', [(0, 0.235), (0.078, 0.235), (0.081, 0.24), (0.075, 0.248), (0, 0.249)], 40, alt=1)
+    # 2026-12-16 mobil sadeleştirme: 10,8 bin -> ~3,5 bin üçgen (dilimler 48/40 -> 28/24, krema 24/20, gül/çilek alt bölmesiz, damla 8 -> 5 kenar)
+    torna('Altlik', [(0, 0), (0.06, 0), (0.062, 0.006), (0.02, 0.02), (0.016, 0.07), (0.03, 0.08), (0.138, 0.085), (0.142, 0.095), (0.133, 0.095), (0, 0.09)], 28)
+    torna('Kat1', [(0, 0.09), (0.12, 0.09), (0.122, 0.094), (0.122, 0.16), (0.118, 0.165), (0, 0.165)], 28)
+    torna('Krema1', [(0, 0.163), (0.123, 0.163), (0.126, 0.168), (0.122, 0.176), (0, 0.177)], 24, alt=1)
+    torna('Kat2', [(0, 0.177), (0.075, 0.177), (0.077, 0.181), (0.077, 0.232), (0.073, 0.237), (0, 0.237)], 24)
+    torna('Krema2', [(0, 0.235), (0.078, 0.235), (0.081, 0.24), (0.075, 0.248), (0, 0.249)], 20, alt=1)
     for i in range(16):  # akan damlalar: kat kenarından aşağı farklı boyda
         a = 2 * math.pi * i / 16; L = 0.012 + 0.02 * (0.5 + 0.5 * math.sin(i * 2.3))
         c, s_ = math.cos(a), math.sin(a); r = 0.1235
-        boru('Akinti', [(c * r, s_ * r, 0.168), (c * (r + 0.001), s_ * (r + 0.001), 0.168 - L * 0.6), (c * r, s_ * r, 0.168 - L)], [0.006, 0.0055, 0.0065], 8)
+        boru('Akinti', [(c * r, s_ * r, 0.168), (c * (r + 0.001), s_ * (r + 0.001), 0.168 - L * 0.6), (c * r, s_ * r, 0.168 - L)], [0.006, 0.0055, 0.0065], 5)
     for i in range(12):  # alt kat kenarında krema gülleri
         a = 2 * math.pi * (i + 0.5) / 12; c, s_ = math.cos(a) * 0.1, math.sin(a) * 0.1
-        o = torna('Gul', [(0, 0), (0.011, 0.0), (0.012, 0.006), (0.006, 0.012), (0.002, 0.018), (0, 0.019)], 10, alt=1); donustur(o, (c, s_, 0.175), (0, 0, i * 25))
+        o = ad_koru(torna('Gul', [(0, 0), (0.011, 0.0), (0.012, 0.006), (0.006, 0.012), (0.002, 0.018), (0, 0.019)], 8)); donustur(o, (c, s_, 0.175), (0, 0, i * 25))
     for i in range(3):  # çilek: sivri ucu yukarıda, dibinde yeşil yaprak tacı
         a = math.radians(i * 120 + 20); c, s_ = math.cos(a) * 0.035, math.sin(a) * 0.035
-        o = torna('Cilek', [(0, 0), (0.012, 0.0), (0.015, 0.008), (0.013, 0.017), (0.008, 0.025), (0, 0.031)], 14, alt=1); donustur(o, (c, s_, 0.247))
+        # alt bölme kalktı: uç eski yumuşatılmış yükseklikte (0,0295) kalsın
+        o = ad_koru(torna('Cilek', [(0, 0), (0.0115, 0.0), (0.0145, 0.008), (0.0125, 0.017), (0.0075, 0.025), (0, 0.0295)], 10)); donustur(o, (c, s_, 0.247))
         for k_ in range(5):
             b = math.radians(k_ * 72 + i * 20)
             boru('Yaprak', [(c + 0.006 * math.cos(b), s_ + 0.006 * math.sin(b), 0.25), (c + 0.017 * math.cos(b), s_ + 0.017 * math.sin(b), 0.249)], [0.0035, 0.0012], 5)
@@ -811,11 +837,12 @@ def kucuk_top():
 
 def yumak():
     # yün yumağı (merkez orijin, r 5 cm): çekirdek, iki tonda çapraz sarımlar, yerde kıvrılan uç
-    kure('Top', 0.047, 12, 24)
+    # 2026-12-16 mobil sadeleştirme: 15.0 bin -> ~3,7 bin üçgen (sarım 3->2 tel, halka 40x6 -> 20x4, çekirdek 12x24 -> 10x20)
+    kure('Top', 0.047, 10, 20)
     don = [(0, 0, 0), (90, 0, 0), (40, 60, 0), (-40, 60, 0), (70, -50, 20), (20, 120, 70), (-65, 15, 40), (55, 160, -30), (10, -75, 55), (-25, 100, -60)]
     for i, d in enumerate(don):
-        for k in range(3):
-            h = halka('SarimA' if i % 2 == 0 else 'SarimB', 0.049 - k * 0.0015, 0.0032, 40, 6); donustur(h, (0, 0, 0), (d[0] + k * 7, d[1] + k * 5, d[2]))
+        for k in range(2):
+            h = halka('SarimA' if i % 2 == 0 else 'SarimB', 0.049 - k * 0.0022, 0.0034, 20, 4); donustur(h, (0, 0, 0), (d[0] + k * 10, d[1] + k * 7, d[2]))
     boru('Ip', [(0.03, -0.035, -0.022), (0.04, -0.05, -0.04), (0.06, -0.075, -0.0475), (0.09, -0.09, -0.0475), (0.12, -0.08, -0.0475), (0.14, -0.095, -0.0475)], 0.0026, 8)
     for ad in ('SarimA', 'SarimB'): birlestir(ad)
 
@@ -994,16 +1021,17 @@ def balik_yemi():
 
 def buyuk_saksi():
     # büyük toprak saksı (çap 46 cm) ve kauçuk ağacı: kalın ağızlı saksı, toprak, eğik gövde, iri parlak yapraklar
-    torna('Saksi', [(0, 0), (0.17, 0), (0.175, 0.01), (0.2, 0.33), (0.228, 0.34), (0.234, 0.35), (0.234, 0.405), (0.226, 0.412), (0.212, 0.408), (0.205, 0.37), (0, 0.37)], 40)
-    torna('Toprak', [(0, 0.392), (0.12, 0.392), (0.2, 0.384), (0.206, 0.376), (0, 0.376)], 32)
-    for i in range(10): elips('Tas', 0.012 + (i % 3) * 0.003, (math.cos(i * 2.1) * 0.13, math.sin(i * 2.1) * 0.13, 0.39), (1, 1, 0.5), 6, 10, 0)
+    # 2026-12-16 mobil sadeleştirme: 14,1 bin -> ~4 bin üçgen (yaprak 8x18 alt bölmeli -> 4x32 düz yumuşak, dış ölçü telafili; saksı 40 -> 28 dilim, taşlar 4x8)
+    torna('Saksi', [(0, 0), (0.17, 0), (0.175, 0.01), (0.2, 0.33), (0.228, 0.34), (0.234, 0.35), (0.234, 0.405), (0.226, 0.412), (0.212, 0.408), (0.205, 0.37), (0, 0.37)], 28)
+    torna('Toprak', [(0, 0.392), (0.12, 0.392), (0.2, 0.384), (0.206, 0.376), (0, 0.376)], 20)
+    for i in range(10): elips('Tas', 0.012 + (i % 3) * 0.003, (math.cos(i * 2.1) * 0.13, math.sin(i * 2.1) * 0.13, 0.39), (1, 1, 0.5), 4, 8, 0)
     boru('Govde', [(0, 0, 0.38), (0.012, 0.004, 0.55), (0.004, -0.006, 0.75), (0.01, 0.0, 0.95)], [0.026, 0.022, 0.018, 0.012], 10)
     for i in range(11):
         a = i * 137.5; h = 0.6 + (i % 5) * 0.085 + i * 0.006; rr = 0.11 + (i % 3) * 0.025
         ad = 'YaprakA' if i % 2 == 0 else 'YaprakB'
-        o = elips(ad, 0.07, (0, 0, 0), (2.0, 0.85, 0.12), 8, 18, 1)
+        o = ad_koru(elips(ad, 0.07, (0, 0, 0), (2.0, 0.85, 0.12), 4, 32, 0, eski=(8, 18, 1)))
         donustur(o, (math.cos(math.radians(a)) * rr, math.sin(math.radians(a)) * rr, h), (0, 20 + (i % 4) * 8, a))
-        o = boru('Sap', [(0, 0, h - 0.03), (math.cos(math.radians(a)) * rr * 0.4, math.sin(math.radians(a)) * rr * 0.4, h - 0.01)], 0.004, 6)
+        o = boru('Sap', [(0, 0, h - 0.03), (math.cos(math.radians(a)) * rr * 0.4, math.sin(math.radians(a)) * rr * 0.4, h - 0.01)], 0.004, 4)
     for ad in ('Tas', 'YaprakA', 'YaprakB', 'Sap'): birlestir(ad)
 
 def yemlik_tepsi():
@@ -1015,16 +1043,17 @@ def yemlik_tepsi():
 
 def hortum_makara():
     # bahçe hortumu makarası: koyu ayak, iki yan çember + parmaklar, ortada sarılı yeşil hortum, yan kurma kolu; mil ekseni Y
+    # 2026-12-16 mobil sadeleştirme: 10,5 bin -> ~3,9 bin üçgen (iç hortum katları 16x4, dış kat 24x6, çark 24x6, parmaklar 5 kenar)
     kutu('Ayak', (0.42, 0.18, 0.04), (0, 0, 0.02), 0.3, 2)
     for sy in (-1, 1):
         for sx in (-1, 1): boru('Cerceve', [(sx * 0.15, sy * 0.075, 0.04), (0, sy * 0.075, 0.2)], 0.011, 8)
-        h = halka('Cark', 0.165, 0.009, 40, 8); donustur(h, (0, sy * 0.06, 0.2), (90, 0, 0))
+        h = halka('Cark', 0.165, 0.009, 24, 6); donustur(h, (0, sy * 0.06, 0.2), (90, 0, 0))
         for k in range(6):
-            a = k * math.pi / 3; boru('Cark', [(0, sy * 0.06, 0.2), (math.cos(a) * 0.16, sy * 0.06, 0.2 + math.sin(a) * 0.16)], 0.006, 6)
+            a = k * math.pi / 3; boru('Cark', [(0, sy * 0.06, 0.2), (math.cos(a) * 0.16, sy * 0.06, 0.2 + math.sin(a) * 0.16)], 0.006, 5)
     o = torna('Mil', [(0, -0.09), (0.012, -0.09), (0.012, 0.09), (0, 0.09)], 14); donustur(o, (0, 0, 0.2), (90, 0, 0))
     for kat in range(3):
         for j in range(5):
-            h = halka('Hortum', 0.085 + kat * 0.022, 0.011, 36, 8); donustur(h, (0, -0.044 + j * 0.022 + (kat % 2) * 0.011 * 0, 0.2), (90, 0, 0))
+            h = halka('Hortum', 0.085 + kat * 0.022, 0.011, 24 if kat == 2 else 16, 6 if kat == 2 else 4); donustur(h, (0, -0.044 + j * 0.022 + (kat % 2) * 0.011 * 0, 0.2), (90, 0, 0))
     boru('Kol', [(0, 0.09, 0.2), (0.07, 0.1, 0.2), (0.07, 0.13, 0.2)], 0.008, 8)
     for ad in ('Cerceve', 'Cark', 'Hortum', 'Kol'): birlestir(ad)
 
@@ -1143,11 +1172,12 @@ def agac():
     boru('Govde', [(0, 0, 1.5), (-0.25, -0.05, 1.6), (-0.55, -0.1, 1.7), (-0.72, -0.12, 1.84)], [0.06, 0.045, 0.035, 0.02], 10)
     boru('Govde', [(-0.36, -0.07, 1.64), (-0.46, -0.2, 1.72), (-0.52, -0.26, 1.86)], [0.03, 0.022, 0.014], 8)
     boru('Govde', [(0.0, 0.0, 1.8), (0.25, 0.08, 2.05)], [0.05, 0.03], 8)
+    # 2026-12-16 mobil sadeleştirme: 21,4 bin -> ~5,5 bin üçgen (yaprak kümeleri 10x18 alt bölmeli -> 8x20 düz yumuşak, küçükler 6x14; dış ölçü telafili)
     import random; r = random.Random(5)
     for i in range(14):
         x = -0.2 + r.random() * 0.75 - 0.35; y = r.random() * 0.55 - 0.25; z = 2.0 + r.random() * 0.5; rr = 0.24 + r.random() * 0.12
-        elips('YaprakA' if i % 2 == 0 else 'YaprakB', rr, (x, y, z), (1, 1, 0.8), 10, 18, 1)
-    for x, z in ((-0.72, 1.88), (-0.55, 1.95)): elips('YaprakB', 0.13, (x, -0.12, z), (1, 1, 0.8), 8, 14, 1)
+        ad_koru(elips('YaprakA' if i % 2 == 0 else 'YaprakB', rr, (x, y, z), (1, 1, 0.8), 8, 20, 0, eski=(10, 18, 1)))
+    for x, z in ((-0.72, 1.88), (-0.55, 1.95)): ad_koru(elips('YaprakB', 0.13, (x, -0.12, z), (1, 1, 0.8), 6, 14, 0, eski=(8, 14, 1)))
     for ad in ('Govde', 'YaprakA', 'YaprakB'): birlestir(ad)
 
 def uyuyan_baba():
@@ -1173,43 +1203,44 @@ def uyuyan_baba():
 def seker_sepeti():
     # Seviye 3 şeker sepeti (2026-12-15): oval hasır sepet 28 x 20 x 14 cm (dikey çubuk + yatay şerit örgü, kalın ağız kenarı),
     # üstte yay kulp (tepesi 28 cm), içi şeker yığını: iki ucu büzülmüş ambalajlı şekerler (4 renk) + yuvarlak lolipop
+    # 2026-12-16 mobil sadeleştirme: 13,0 bin -> ~3,8 bin üçgen (dilimler 40 -> 24/20, çubuklar düz 2 noktalı, şekerler/lolipop/yığın seyrek)
     H = 0.14; SX = 1.4
     def r(z): return 0.088 + 0.012 * (z / H)
     dis = [(0, 0), (0.08, 0), (0.086, 0.006)] + [(r(H * i / 6), H * i / 6) for i in range(1, 7)]
     ic = [(r(H * i / 6) - 0.007, H * i / 6) for i in range(6, 0, -1)] + [(0.075, 0.01), (0, 0.01)]
-    o = torna('Govde', dis + ic, 40); donustur(o, olcek=(SX, 1, 1))
+    o = torna('Govde', dis + ic, 20); donustur(o, olcek=(SX, 1, 1))
     n = 26
     for i in range(n):
         a = 2 * math.pi * (i + 0.5) / n
-        o = boru('Cubuk', [(math.cos(a) * (r(z) + 0.002), math.sin(a) * (r(z) + 0.002), z) for z in [0.006 + (H - 0.016) * k / 5 for k in range(6)]], 0.0024, 6)
+        o = boru('Cubuk', [(math.cos(a) * (r(z) + 0.002), math.sin(a) * (r(z) + 0.002), z) for z in (0.006, H - 0.01)], 0.0024, 4, kapak=False)
         donustur(o, olcek=(SX, 1, 1))
     for k in range(3):
         z = 0.03 + k * 0.035
-        o = halka('Serit', r(z) + 0.003, 0.0045, 40, 6); donustur(o, (0, 0, z), olcek=(SX, 1, 1))
-    o = halka('Kenar', r(H) - 0.002, 0.0075, 40, 8); donustur(o, (0, 0, H), olcek=(SX, 1, 1))
+        o = halka('Serit', r(z) + 0.003, 0.0045, 20, 4); donustur(o, (0, 0, z), olcek=(SX, 1, 1))
+    o = halka('Kenar', r(H) - 0.002, 0.0075, 20, 6); donustur(o, (0, 0, H), olcek=(SX, 1, 1))
     # kulp: iki uçtan kemer, örgülü görünsün diye iki ince boru sarmal
-    yay = [(-0.125 + 0.25 * t, 0, H + 0.135 * math.sin(math.pi * t)) for t in [k / 16 for k in range(17)]]
-    boru('Kulp', yay, 0.0065, 10)
-    boru('Kulp', [(x, 0.006 * math.sin(k * 1.6), z + 0.006 * math.cos(k * 1.6)) for k, (x, _, z) in enumerate(yay)], 0.003, 6)
-    for sx in (-1, 1): kutu('KulpBag', (0.014, 0.03, 0.03), (sx * 0.125, 0, H - 0.004), 0.5, 2)
+    yay = [(-0.125 + 0.25 * t, 0, H + 0.135 * math.sin(math.pi * t)) for t in [k / 12 for k in range(13)]]
+    boru('Kulp', yay, 0.0065, 8)
+    boru('Kulp', [(x, 0.006 * math.sin(k * 1.6 * 16 / 12), z + 0.006 * math.cos(k * 1.6 * 16 / 12)) for k, (x, _, z) in enumerate(yay)], 0.003, 5)
+    for sx in (-1, 1): kutu('KulpBag', (0.014, 0.03, 0.03), (sx * 0.125, 0, H - 0.004), 0.5, 1)
     # şeker yığını (içi dolu görünsün)
-    elips('Yigin', 0.1, (0, 0, H - 0.012), (1.25, 0.8, 0.22), 8, 24, 1)
+    elips('Yigin', 0.1, (0, 0, H - 0.012), (1.25, 0.8, 0.22), 4, 12, 1)
     yer = [(-0.08, -0.03, 0.0, 15, 0), (-0.035, 0.03, 0.01, -30, 1), (0.01, -0.035, 0.015, 60, 2), (0.055, 0.025, 0.008, 5, 3),
            (0.085, -0.02, 0.0, -50, 0), (-0.06, 0.035, 0.0, 80, 2), (0.02, 0.035, 0.02, 25, 1), (-0.02, -0.005, 0.03, -70, 3),
            (0.05, -0.04, 0.005, 40, 1), (-0.095, 0.005, -0.004, 100, 3)]
     for x, y, dz, a, c in yer:
         ad = 'Seker%d' % (c + 1)
-        g = elips(ad, 0.013, (0, 0, 0), (1.35, 1, 1), 8, 16, 0)
+        g = elips(ad, 0.013, (0, 0, 0), (1.35, 1, 1), 4, 8, 0)
         for s_ in (-1, 1):
-            u = torna(ad, [(0.002, 0), (0.006, 0.006), (0.011, 0.012), (0.009, 0.015), (0, 0.015)], 10)
+            u = torna(ad, [(0.002, 0), (0.007, 0.007), (0.011, 0.012), (0.009, 0.015), (0, 0.015)], 6)
             donustur(u, (s_ * 0.013, 0, 0), (0, s_ * 90, 0))
         for ob in [o for o in bpy.context.scene.objects if o.name.startswith(ad) and not o.get('yer')]:
             ob['yer'] = 1; donustur(ob, (x, y, H + 0.012 + dz), (0, 12, a))
     # lolipop: yassı spiral disk değil, kalın yuvarlak şeker + çubuk
-    o = elips('Lolipop', 0.022, (0.0, 0.0, 0.0), (1, 0.45, 1), 10, 20, 1); donustur(o, (-0.03, 0.01, H + 0.09), (0, 0, 20))
+    o = elips('Lolipop', 0.022, (0.0, 0.0, 0.0), (1, 0.45, 1), 4, 10, 1); donustur(o, (-0.03, 0.01, H + 0.09), (0, 0, 20))
     boru('Cubuk2', [(-0.025, 0.01, H + 0.068), (-0.012, 0.012, H + 0.02)], 0.0028, 8)
     for i in range(2):
-        h = halka('Serit2', 0.013 - i * 0.006, 0.0022, 20, 6); donustur(h, (-0.03, 0.0, H + 0.09), (90, 0, 20))
+        h = halka('Serit2', 0.013 - i * 0.006, 0.0022, 12, 4); donustur(h, (-0.03, 0.0, H + 0.09), (90, 0, 20))
     for ad in ('Cubuk', 'Serit', 'Kulp', 'KulpBag', 'Seker1', 'Seker2', 'Seker3', 'Seker4', 'Serit2'): birlestir(ad)
 
 # ---- sigorta kutusu (2026-12-15, Seviye 8: şalter modeli yenilendi). Kök kutunun ortası (z=0 orta), arka +Y (duvar), ön -Y.
@@ -1281,31 +1312,32 @@ def _oy(ob, kesici):
 AKV_X, AKV_T = -0.10, 0.71
 
 def akvaryum():
+    # 2026-12-16 mobil sadeleştirme: 12,5 bin -> ~5 bin üçgen (pah kesimleri azaldı, çakıl taneleri 3x6, taşlar alt bölmesiz, bitki şeridi 4 kenar)
     tx, tb = AKV_X, AKV_T
     # sehpa/dolap: gövde, iki kapak, yuvarlak topuzlar, kısa ayaklar, üst tabla (hafif taşkın)
-    kutu('Sehpa', (0.88, 0.38, 0.62), (0, 0.005, 0.37), 0.1, 3)
-    kutu('SehpaUst', (0.92, 0.42, 0.03), (0, 0, 0.695), 0.4, 3)
+    kutu('Sehpa', (0.88, 0.38, 0.62), (0, 0.005, 0.37), 0.1, 2)
+    kutu('SehpaUst', (0.92, 0.42, 0.03), (0, 0, 0.695), 0.4, 2)
     kutu('SehpaUst', (0.9, 0.4, 0.025), (0, 0.005, 0.0525), 0.4, 2)           # alt kuşak
     for sx in (-1, 1):
-        for sy in (-1, 1): torna('SehpaAyak', [(0, 0), (0.02, 0), (0.024, 0.02), (0.026, 0.045), (0, 0.045)], 14).data.transform(Matrix.Translation((sx * 0.4, sy * 0.15, 0)))
+        for sy in (-1, 1): torna('SehpaAyak', [(0, 0), (0.02, 0), (0.024, 0.02), (0.026, 0.045), (0, 0.045)], 6).data.transform(Matrix.Translation((sx * 0.4, sy * 0.15, 0)))
         x = sx * 0.215
-        kutu('SehpaKapak', (0.4, 0.016, 0.5), (x, -0.19, 0.37), 0.3, 3)
-        kutu('SehpaKapak', (0.32, 0.006, 0.42), (x, -0.199, 0.37), 0.3, 2)    # kapak göbeği (çerçeveli panel)
-        o = torna('SehpaKulp', [(0, 0), (0.008, 0), (0.006, 0.012), (0.013, 0.02), (0.012, 0.028), (0, 0.03)], 14); _one(o, -0.198)
+        kutu('SehpaKapak', (0.4, 0.016, 0.5), (x, -0.19, 0.37), 0.3, 2)
+        kutu('SehpaKapak', (0.32, 0.006, 0.42), (x, -0.199, 0.37), 0.3, 1)    # kapak göbeği (çerçeveli panel)
+        o = torna('SehpaKulp', [(0, 0), (0.008, 0), (0.006, 0.012), (0.013, 0.02), (0.012, 0.028), (0, 0.03)], 6); _one(o, -0.198)
         donustur(o, (x - sx * 0.15, 0, 0.42))
     # tank: koyu alt kuşak, cam hazne (içi boş kabuk), üst çerçeve, köşe silikonları
-    kutu('TankTaban', (0.67, 0.33, 0.035), (tx, 0, tb + 0.0175), 0.4, 3)
+    kutu('TankTaban', (0.67, 0.33, 0.035), (tx, 0, tb + 0.0175), 0.4, 2)
     cw, cd, ch, k = 0.66, 0.32, 0.45, 0.007
     for sy in (-1, 1): kutu('Cam', (cw, k, ch), (tx, sy * (cd / 2 - k / 2), tb + 0.03 + ch / 2), 0.5, 1)
     for sx in (-1, 1): kutu('Cam', (k, cd - 2 * k, ch), (tx + sx * (cw / 2 - k / 2), 0, tb + 0.03 + ch / 2), 0.5, 1)
     for sx in (-1, 1):
-        for sy in (-1, 1): kutu('Cerceve', (0.014, 0.014, ch), (tx + sx * (cw / 2 - 0.006), sy * (cd / 2 - 0.006), tb + 0.03 + ch / 2), 0.5, 2)
-    for sy in (-1, 1): kutu('Cerceve', (cw + 0.012, 0.02, 0.022), (tx, sy * (cd / 2 - 0.004), tb + 0.465), 0.45, 2)
-    for sx in (-1, 1): kutu('Cerceve', (0.02, cd + 0.004, 0.022), (tx + sx * (cw / 2 - 0.004), 0, tb + 0.465), 0.45, 2)
+        for sy in (-1, 1): kutu('Cerceve', (0.014, 0.014, ch), (tx + sx * (cw / 2 - 0.006), sy * (cd / 2 - 0.006), tb + 0.03 + ch / 2), 0)
+    for sy in (-1, 1): kutu('Cerceve', (cw + 0.012, 0.02, 0.022), (tx, sy * (cd / 2 - 0.004), tb + 0.465), 0.45, 1)
+    for sx in (-1, 1): kutu('Cerceve', (0.02, cd + 0.004, 0.022), (tx + sx * (cw / 2 - 0.004), 0, tb + 0.465), 0.45, 1)
     # su: camın hemen içinde, yüzey 1.16 (üstte ince hava payı)
     kutu('Su', (cw - 2 * k - 0.002, cd - 2 * k - 0.002, 0.42), (tx, 0, tb + 0.03 + 0.21), 0.06, 2)
     # çakıl: arkaya doğru yükselen tümsekli yatak + üstünde renkli çakıl taneleri
-    bm = bmesh.new(); nx, ny = 22, 10; w, d = cw - 2 * k - 0.004, cd - 2 * k - 0.004; V = {}
+    bm = bmesh.new(); nx, ny = 12, 5; w, d = cw - 2 * k - 0.004, cd - 2 * k - 0.004; V = {}
     for i in range(nx + 1):
         for j in range(ny + 1):
             x = -w / 2 + w * i / nx; y = -d / 2 + d * j / ny
@@ -1322,14 +1354,14 @@ def akvaryum():
     for i in range(46):
         x = tx - 0.3 + ((i * 0.6180339) % 1) * 0.6; y = -0.13 + ((i * 0.37 + 0.11) % 1) * 0.26
         z = tb + 0.03 + 0.03 + 0.028 * ((y + 0.15) / 0.3) + 0.002
-        elips('CakilRenk%d' % (i % 3 + 1), 0.009 + (i % 4) * 0.002, (x, y, z), (1.2, 1, 0.65), 4, 8, 0)
+        elips('CakilRenk%d' % (i % 3 + 1), 0.009 + (i % 4) * 0.002, (x, y, z), (1.2, 1, 0.65), 3, 5, 0)
     # süs kale (sağ arka): kule + mazgallar + kapı oyuğu + yanında küçük kule
     def kule(x, y, r, h, ad):
         z0 = tb + 0.045
-        torna(ad, [(0, z0), (r * 1.08, z0), (r, z0 + 0.01), (r * 0.96, z0 + h), (r * 1.15, z0 + h + 0.004), (r * 1.15, z0 + h + 0.018), (0, z0 + h + 0.018)], 20).data.transform(Matrix.Translation((x, y, 0)))
+        torna(ad, [(0, z0), (r * 1.08, z0), (r, z0 + 0.01), (r * 0.96, z0 + h), (r * 1.15, z0 + h + 0.004), (r * 1.15, z0 + h + 0.018), (0, z0 + h + 0.018)], 12).data.transform(Matrix.Translation((x, y, 0)))
         for m in range(6):
             a = 2 * math.pi * m / 6
-            kutu(ad, (r * 0.42, r * 0.42, 0.016), (x + math.cos(a) * r * 0.98, y + math.sin(a) * r * 0.98, z0 + h + 0.026), 0.4, 1)
+            kutu(ad, (r * 0.42, r * 0.42, 0.016), (x + math.cos(a) * r * 0.98, y + math.sin(a) * r * 0.98, z0 + h + 0.026), 0)
         return z0
     z0 = kule(tx + 0.15, 0.065, 0.042, 0.13, 'Kale'); kule(tx + 0.21, 0.09, 0.028, 0.08, 'Kale')
     kutu('Kale', (0.07, 0.05, 0.06), (tx + 0.18, 0.06, z0 + 0.03), 0.3, 2)
@@ -1339,24 +1371,25 @@ def akvaryum():
     boru('BayrakDirek', [(tx + 0.15, 0.065, z0 + 0.14), (tx + 0.15, 0.065, z0 + 0.21)], 0.0018, 6)
     # taşlar (ön sağ, yuvarlak dere taşı kümesi)
     for x, y, r, s in ((0.24, -0.05, 0.035, (1.3, 1, 0.7)), (0.275, -0.02, 0.025, (1.1, 1, 0.8)), (0.205, -0.085, 0.02, (1.2, 1, 0.6))):
-        elips('Tas', r, (tx + x, y, tb + 0.065 + r * s[2] * 0.5), s, 8, 14, 1)
+        ad_koru(elips('Tas', r, (tx + x, y, tb + 0.065 + r * s[2] * 0.5), s, 6, 10, 0, eski=(8, 14, 1)))
     # su bitkileri: tabandan dalgalanan yassı yapraklar (sol taraf kümeleri + sağda bir küme)
     for kx, ky, n, boy in ((-0.24, 0.08, 7, 0.32), (-0.18, 0.1, 5, 0.25), (0.27, 0.1, 5, 0.22), (-0.27, -0.06, 4, 0.15)):
         for i in range(n):
             a = i * 2.4 + kx * 10; r0 = 0.01 + (i % 3) * 0.006; b = boy * (0.7 + 0.3 * ((i * 0.618) % 1))
             px, py = tx + kx + math.cos(a) * r0, ky + math.sin(a) * r0; z0 = tb + 0.055
             yon = Vector((math.cos(a), math.sin(a), 0)); dal = Vector((-yon.y, yon.x, 0)) * 0.012
-            P = [Vector((px, py, z0)) + yon * (0.012 * t * t * 3) + dal * math.sin(t * 7 + i) + Vector((0, 0, b * t)) for t in [s / 8 for s in range(9)]]
+            NS, BD = 6, 4  # yaprak boyunca nokta / kesit kenarı
+            P = [Vector((px, py, z0)) + yon * (0.012 * t * t * 3) + dal * math.sin(t * 7 + i) + Vector((0, 0, b * t)) for t in [s / (NS - 1) for s in range(NS)]]
             ad = 'BitkiA' if i % 2 == 0 else 'BitkiB'
-            o = boru(ad, [tuple(p) for p in P], [0.009 * (1 - 0.7 * (s / 8) ** 2) + 0.001 for s in range(9)], 6)
+            o = boru(ad, [tuple(p) for p in P], [0.009 * (1 - 0.7 * (s / (NS - 1)) ** 2) + 0.001 for s in range(NS)], BD)
             # şerit yaprak: halka merkezine göre dışa (yon) doğrultuda yassılaştır, genişlik dal yönünde kalır
             for vi, v in enumerate(o.data.vertices):
-                c = P[min(vi // 6, 8)]; dv = v.co - c; v.co = c + dv - yon * dv.dot(yon) * 0.75
+                c = P[min(vi // BD, NS - 1)]; dv = v.co - c; v.co = c + dv - yon * dv.dot(yon) * 0.75
     # ışık kapağı (sabit), önünde sağda ışık düğmesi yuvası; düğme ayrı ad (Dugme)
-    kutu('Kapak', (0.68, 0.34, 0.06), (tx, 0, 1.22), 0.4, 3)
-    kutu('Kapak', (0.6, 0.29, 0.012), (tx, 0, 1.254), 0.5, 2)                 # üst kabartma
+    kutu('Kapak', (0.68, 0.34, 0.06), (tx, 0, 1.22), 0.4, 2)
+    kutu('Kapak', (0.6, 0.29, 0.012), (tx, 0, 1.254), 0.5, 1)                 # üst kabartma
     kutu('DugmeYuva', (0.07, 0.01, 0.042), (tx + 0.27, -0.172, 1.22), 0.5, 2)
-    kutu('Dugme', (0.05, 0.012, 0.03), (tx + 0.27, -0.179, 1.22), 0.6, 3)
+    kutu('Dugme', (0.05, 0.012, 0.03), (tx + 0.27, -0.179, 1.22), 0.6, 2)
     for ad in ('Sehpa', 'SehpaUst', 'SehpaAyak', 'SehpaKapak', 'SehpaKulp', 'Cam', 'Cerceve', 'CakilRenk1', 'CakilRenk2', 'CakilRenk3',
                'Kale', 'KaleKapi', 'Tas', 'BitkiA', 'BitkiB', 'Kapak'): birlestir(ad)
 
