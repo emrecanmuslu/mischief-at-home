@@ -20,7 +20,7 @@
 | Oyuncu | Görünmez el. Ebeveyn ya ekranda yoktur ya da arka planda meşguldür (telefonda, yemek yapıyor, uyuyor). |
 | Zaman | **Karışık:** çoğu bölüm sıralıdır, çocuk ancak oyuncu bir şey yapınca ilerler. Bazı "acil" bölümler zamanlıdır. |
 | Yanlış hamle | Komik kaza, seviye baştan (can yok, bölüm 7). |
-| Hedef kitle | Geniş kitle, **13+**. Tema çocuk ama oyun "çocuklar için" pazarlanmaz. |
+| Hedef kitle | **Karma kitle** (2026-12-16): asıl oyuncu 18–45 yetişkin (Brain Test / Tricky Story kitlesi); keçe/bebek teması yüzünden çocuklar da oynayabilir → ilk açılışta tarafsız yaş kapısı. Oyun "çocuklar için" pazarlanmaz. |
 | Görsel | Stilize, sevimli aile; sade low-poly oda ve eşyalar; pastel ortam; etkileşimli eşyalar daha canlı renkte; izometrik kamera. Duvar tabloları ve pencere ardındaki manzaralar pastel boya çizim (2026-12-13); pencerelerde kayıt, korniş ve perde. |
 | Varlıklar | Ücretsiz paketler (CC0/CC-BY, ticari kullanıma açık: Quaternius, Kenney, Poly Pizza…) ve Blender. Animasyonlar Mixamo. |
 | Dil | Altyapı baştan çok dilli. Geliştirme **Türkçe** ilerler; öbür diller sonra Türkçe üzerinden eklenir. |
@@ -278,8 +278,12 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
 
 ## 9. Gelir — karar 2026-12-13
 
-- **Reklam ağı:** Google AdMob (`Reklam.cs`). Hedef kitle 13+; çocuk etiketi konmaz. Avrupa'da izin formu (Google UMP) menü gelince sorulur. Ayarlar'da iki ayrı satır (mağaza denetimi 2026-12-14): **Gizlilik politikası** her zaman politika sayfasını açar; **Reklam izinleri** yalnız izin formu gereken bölgede görünür ve Google'ın izin seçeneklerini açar (görünür satırlar panoda eşit aralıkla ortalanır). iOS izleme izni (ATT) açıklaması GoogleMobileAdsSettings'te; ATT penceresini UMP gösterir. Uygulama gizlilik bildirimi `Assets/Plugins/iOS/PrivacyInfo.xcprivacy` (derlemede ana hedefe konur).
+- **Reklam ağı:** Google AdMob (`Reklam.cs`). **Yaş kapısı (2026-12-16, `YasKapisi.cs`):** ilk açılışta, reklam başlamadan bir kez doğum yılı (tarafsız: bu yıldan başlar, −/+ basılı tutunca hızlanır, yıla dokunup sürüklenir; TAMAM yıl değişince açılır). 13 altı → AdMob çocuk işareti (kişiselleştirilmemiş, en çok G reyting), UMP yaş altı etiketi, Firebase kişiselleştirilmiş reklam sinyali kapalı; 13+ → kişiselleştirilmiş, en çok T. Yıl yalnız cihazda; analitiğe yalnız "13 altı mı" bayrağı gider. Mediation (AppLovin MAX / LevelPlay) soft launch sonrası, günlük ~5–10 bin oyuncuda. Avrupa'da izin formu (Google UMP) menü gelince sorulur. Ayarlar'da iki ayrı satır (mağaza denetimi 2026-12-14): **Gizlilik politikası** her zaman politika sayfasını açar; **Reklam izinleri** yalnız izin formu gereken bölgede görünür ve Google'ın izin seçeneklerini açar (görünür satırlar panoda eşit aralıkla ortalanır). iOS izleme izni (ATT) açıklaması GoogleMobileAdsSettings'te; ATT penceresini UMP gösterir. Uygulama gizlilik bildirimi `Assets/Plugins/iOS/PrivacyInfo.xcprivacy` (derlemede ana hedefe konur).
 - **Ödüllü reklam (isteğe bağlı):** ipucu bitince ipucu düğmesine dokunmak sorar, 4 sn içinde ikinci dokunuş kısa reklamı oynatır → +1 ipucu, ipucu hemen verilir. Reklam hazır değilse eski "ipucun kalmadı" bildirimi.
+- **Ek ödüllü yerleşimler (2026-12-16, öneriler kararı; hepsi isteğe bağlı, yalnız reklam hazırsa, ortak keçe teklif kartı `TeklifKarti.cs`: yeşil "Reklam izle", "Hayır, teşekkürler", birkaç saniyede kendiliğinden kapanan çubuk):**
+  - **+10 sn devam:** ağır çekim süresi ya da anne sayacı kazayla bitecekken (Seviye 4'ten itibaren, deneme başına bir kez) oyun durur, teklif gelir; kabulde çocuk hedefin dibinde 10 sn daha ağır çekimde kalır / anne 10 sn gecikir.
+  - **Seviyeyi geç:** aynı seviyede 3+ kazadan sonra kaza panosunda mavi "Reklam izle, seviyeyi geç" (bedava ipucu satırının yerinde). Geçilen seviye 1 yıldız; ipucusuz ödülü ve yıldızı yok.
+  - **Sandık 2 katı:** yıldız sandığı açıldıktan sonra "Sandığı 2 katına çıkar!" → +1 ipucu daha.
 - **Geçiş reklamı (seyrek):** yalnız bitiş ekranından sonra (Devam ya da Ev'e dönüş), çözüm anını asla bölmez. 4. seviyeden önce yok; en az 3 seviyede bir ve 2 dakikada bir.
 - **Uygulama içi satın alma:** RevenueCat (`Magaza.cs`; Adena Baby ile aynı panel). Tek ürün **"Reklamları kaldır"** (ömür boyu, kimlik `com.mekansuzgames.mischiefathome.reklamsiz`, RevenueCat yetkisi `reklamsiz`). Geçiş reklamlarını kapatır; ödüllü reklam isteğe bağlı kalır. Ayarlar'da fiyatlı satır + "Satın alımları geri yükle".
 - Reklam gösterilirken ses ve oyun durur; arka plana geçiş mola panosunu açmaz.
@@ -287,7 +291,7 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
   - **Günlük Hediye takvimi (7 gün):** ödüller 1·1·1·1·2·1·3 ipucu (2026-12-16; eskiden 1·1·2·1·2·2·5). Her gün bir kutu; kaçırılan gün takvimi sıfırlamaz. "Yumuşak yol": kaçırılan gün (en çok 2) reklam izlenerek geri alınır. Bugünkü kutu "Reklam izle, 2 katı al" ile iki kat alınabilir. Menüde Günlük düğmesinde kırmızı "!" noktası. Takvim günde bir kez menüye gelince kendiliğinden açılır.
   - **Yıldız sandığı:** ilki 6, sonra 21 ve her 15 yıldızda bir sandık, +1 ipucu (2026-12-16; eskiden +2). Menüdeki Sandık düğmesinde ilerleme rozeti ("7/15"); dolu değilken dokununca sallanır ve kalan yıldızı söyler.
   - **İpucu dükkânı:** ipucu bitince ipucu düğmesi dükkânı açar (seviye içinde oyun durur). Reklam izle +1; paketler 5 / 15 ("Popüler") / 40 ("En avantajlı") ipucu.
-  - **Başlangıç paketi:** ilk açılıştan 72 saat; 10 ipucu + reklamsız oyun, tek seferlik. Menü köşesinde eğik "Teklif!" rozeti ve geri sayım; ilk kez bir kez kendiliğinden açılır.
+  - **Başlangıç paketi:** 8 seviye bitince ya da ipucu ilk kez bitince görünür (2026-12-16; eskiden 2. oyun günü), ilk gösterilişten 72 saat; 10 ipucu + reklamsız oyun, tek seferlik. Menü köşesinde eğik "Teklif!" rozeti ve geri sayım; ilk kez bir kez kendiliğinden açılır.
   - **Puan isteği:** hemen çıkmaz — en az 8. seviye geçilmiş, en az 2 farklı günde oynanmış ve 3 yıldızlı bir bitişten sonra haritaya dönünce, ömürde bir kez. "Çok sevdim!" mağaza puanlamasını açar (iOS kendi penceresi), "Pek değil" teşekkür eder.
   - **Kendiliğinden açılma sırası:** puan > başlangıç paketi (ilk kez) > takvim (günde bir); menüye her gelişte en çok biri.
   - **Mağaza ürünleri (kullanıcı kurar):** RevenueCat offering paketleri `ipucu5`, `ipucu15`, `ipucu40`, `baslangic` (başlangıç paketi `reklamsiz` yetkisine de bağlı); App Store Connect ve Play Console'da aynı ürünler.
@@ -400,7 +404,7 @@ Kopyalanmaz, yalnız ilke alınır:
 2. 10 bölümün kesin çözümleri ve sırası (deneme sırasında).
 3. Can, reklam ve satın alma değerleri (son ürüne doğru).
 4. Çıkış kapsamı: kaç ev/dünya, kaç bölüm (deneme sonucuna göre).
-5. Mağaza uyumluluğu, gizlilik, yaş derecelendirmesi (13+).
+5. Mağaza uyumluluğu, gizlilik, yaş derecelendirmesi (karma kitle + yaş kapısı, 2026-12-16).
 6. Dil tablosu biçimi: kendi basit tablomuz mu, Unity Localization paketi mi (paket onay ister).
 
 ## 16. Yol haritası (deneme sürümü)
