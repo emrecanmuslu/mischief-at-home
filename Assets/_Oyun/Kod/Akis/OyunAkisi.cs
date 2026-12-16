@@ -277,8 +277,8 @@ namespace Yaramaz
             if (kalpler.Length > 0 && kalpler[0] != null) kalpler[0].transform.parent.gameObject.SetActive(canSistemi);
             if (canSayisi != null) canSayisi.transform.parent.gameObject.SetActive(canSistemi);
             Magaza.Baslat();
-            // MEKANSUZ logo videosu, sonra ana menü; reklam izni (Avrupa'da form) menü gelince sorulur
-            StudyoAcilisi.Oynat(() => { AnaEkranaDon(ilk: true); Reklam.Baslat(); });
+            // MEKANSUZ logo, sonra ana menü; ilk açılışta yaş kapısı (2026-12-16), sonra reklam izni (Avrupa'da form)
+            StudyoAcilisi.Oynat(() => { AnaEkranaDon(ilk: true); YasKapisi.Sor(Reklam.Baslat); });
         }
 
         void OnDestroy()

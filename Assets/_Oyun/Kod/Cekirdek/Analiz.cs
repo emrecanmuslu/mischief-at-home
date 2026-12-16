@@ -99,6 +99,15 @@ namespace Yaramaz
 #endif
         }
 
+        /// Yaş kapısı cevaplandı: yalnız "13 altı mı" bayrağı gider (yıl/yaş gönderilmez). 13 altında kişiselleştirilmiş reklam sinyali kapanır.
+        public static void YasKapisi(bool cocuk)
+        {
+#if !UNITY_EDITOR
+            Calistir(() => { if (cocuk) FirebaseAnalytics.SetUserProperty(FirebaseAnalytics.UserPropertyAllowAdPersonalizationSignals, "false"); });
+#endif
+            Olay("age_gate", ("cocuk", cocuk));
+        }
+
         static string Sv(int seviye) => "sv" + seviye.ToString("00");
         /// İpucu parası ödendi (seviyede ilk ipucu).
         public static void IpucuKullanildi(int seviye, int kalan) => Olay("hint_used", ("level_name", Sv(seviye)), ("kalan", kalan));

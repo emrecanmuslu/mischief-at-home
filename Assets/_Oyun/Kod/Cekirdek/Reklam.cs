@@ -78,7 +78,7 @@ namespace Yaramaz
         {
             if (basladi) return;
             basladi = true;
-            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = false };
+            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = YasKapisi.Cocuk }; // yaş kapısı (2026-12-16)
             ConsentInformation.Update(istek, hata =>
             {
                 if (hata != null) Debug.LogWarning("[Reklam] izin bilgisi: " + hata.Message);
@@ -96,13 +96,14 @@ namespace Yaramaz
         {
             if (hazir) return;
             hazir = true;
-            // yaş/kitle dengesi (2026-12-14, kullanıcı kararı: önerilerle ilerle, gelir düşmesin): oyun çocuklara yönelik DEĞİL
-            // (hedef kitle 13+) → kişiselleştirilmiş reklam ve tüm teklifçiler açık (yüksek eCPM). Yetişkin (MA) reklamlar kapalı:
-            // bebek temalı oyunda müstehcen reklam mağaza incelemesinde sorun çıkarır; T ve altı reklam havuzunun neredeyse tamamı.
+            // karma kitle (2026-12-16, öneriler kararı): yaş kapısında 13 yaş altı → çocuk işareti (kişiselleştirilmemiş, çocuğa uygun
+            // reklam, en çok G reyting); 13+ → kişiselleştirilmiş, tüm teklifçiler (yüksek eCPM), en çok T (MA kapalı: bebek temalı
+            // oyunda yetişkin reklam incelemede sorun çıkarır).
+            bool cocuk = YasKapisi.Cocuk;
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
-                AgeRestrictedTreatment = AgeRestrictedTreatment.Unspecified, // çocuk/genç işareti yok (eski TFCD/TFUA'nın yerine)
-                MaxAdContentRating = MaxAdContentRating.T,
+                AgeRestrictedTreatment = cocuk ? AgeRestrictedTreatment.Child : AgeRestrictedTreatment.Unspecified,
+                MaxAdContentRating = cocuk ? MaxAdContentRating.G : MaxAdContentRating.T,
             });
             MobileAds.Initialize(_ => Ana(() => { OdulluYukle(); GecisYukle(); }));
         }
