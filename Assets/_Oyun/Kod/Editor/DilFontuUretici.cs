@@ -10,13 +10,13 @@ namespace Yaramaz.Editor
 {
     /// <summary>
     /// Latin dışı diller için yedek yazı tipleri (2026-12-14): dil tablosundaki o dilin metinlerinde geçen harflerden durağan
-    /// TMP atlası üretir (Resources/Fontlar/Dil_&lt;kod&gt;). Kaynak Noto Sans TTF'ler (OFL) Fontlar/Diller'de durur, oyuna girmez
+    /// TMP atlası üretir (_Oyun/DilFontlari/Dil_&lt;kod&gt;; isteğe bağlı paket, DilFontPaketi). Kaynak Noto Sans TTF'ler (OFL) Fontlar/Diller'de durur, oyuna girmez
     /// (atlas durağan, kaynak bağı kesilir). Dil tablosu değişince yeniden çalıştırılır.
     /// </summary>
     public static class DilFontuUretici
     {
         const string Kaynak = "Assets/_Oyun/Fontlar/Diller/";
-        const string Hedef = "Assets/_Oyun/Resources/Fontlar/";
+        const string Hedef = "Assets/_Oyun/DilFontlari/";
         const string Tablo = "Assets/_Oyun/Resources/Dil/Arayuz.csv";
 
         [MenuItem("Yaramaz/Dil yazı tiplerini üret")]

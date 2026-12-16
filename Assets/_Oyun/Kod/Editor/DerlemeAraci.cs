@@ -34,6 +34,7 @@ namespace Yaramaz.Editor
                     target = BuildTarget.iOS, targetGroup = BuildTargetGroup.iOS,
                     locationPathName = yer, options = BuildOptions.None
                 };
+                DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
                 sonuc = $"{r.summary.result} hata={r.summary.totalErrors} sure={r.summary.totalTime} -> {yer}";
             }
@@ -147,6 +148,7 @@ namespace Yaramaz.Editor
                     locationPathName = Path.Combine(Cikti, $"MischiefAtHome_{PlayerSettings.Android.bundleVersionCode}.aab"),
                     options = BuildOptions.None
                 };
+                DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
                 sonuc = $"{r.summary.result} hata={r.summary.totalErrors} boyut={r.summary.totalSize / 1048576f:0.0}MB sure={r.summary.totalTime} -> {o.locationPathName}";
             }
