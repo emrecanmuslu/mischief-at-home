@@ -95,8 +95,32 @@ namespace Yaramaz
             ilerleme = Sol;
         }
 
+        // Keçe çizimler (2026-12-16, kullanıcı seçimi: hepsi A): Araclar/Arayuz/popup_simge.py üretir, Resources/Popup'ta durur.
+        // Çizim yoksa eski keçe parçalı çizime düşülür.
+        static readonly Dictionary<string, Sprite> cizimler = new();
+        static Sprite Cizim(string ad)
+        {
+            if (!cizimler.TryGetValue(ad, out var sp)) cizimler[ad] = sp = Resources.Load<Sprite>("Popup/" + ad);
+            return sp;
+        }
+
+        static RectTransform Resim(string ad, Transform ust, Sprite sp, float boy)
+        {
+            var r = new GameObject(ad, typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
+            r.SetParent(ust, false); r.sizeDelta = new Vector2(boy, boy);
+            var im = r.GetComponent<UnityEngine.UI.Image>(); im.sprite = sp; im.raycastTarget = false; im.preserveAspect = true;
+            return r;
+        }
+
         static RectTransform MakasKur(Transform ust)
         {
+            if (Cizim("makas_A") is Sprite ma && Cizim("makas_B") is Sprite mb)
+            {
+                var m = Mekanik.Duz("Makas", ust, new Vector2(10, 10), new Color(0, 0, 0, 0));
+                Resim("BicakA", m, ma, 270f); Resim("BicakB", m, mb, 270f); // vida merkezde: iki yarı vida çevresinde açılıp kapanır
+                Resim("Vida", m, Cizim("makas_Vida"), 270f);
+                return m;
+            }
             var k = Mekanik.Duz("Makas", ust, new Vector2(10, 10), new Color(0, 0, 0, 0));
             var a = Mekanik.Duz("BicakA", k, new Vector2(120, 16), new Color(0.78f, 0.80f, 0.84f)); a.pivot = new Vector2(0, 0.5f);
             var b = Mekanik.Duz("BicakB", k, new Vector2(120, 16), new Color(0.70f, 0.72f, 0.76f)); b.pivot = new Vector2(0, 0.5f);
@@ -114,17 +138,25 @@ namespace Yaramaz
             for (float x = Sol; x <= Sag; x += 40f) { var r = Mekanik.Duz("Kesik", alan, new Vector2(22, 6), Color.white); r.anchoredPosition = new Vector2(x, -20); kesikler.Add(r); }
             bantSerit = Mekanik.Duz("Bant", alan, new Vector2(0, 70), new Color(0.95f, 0.62f, 0.25f, 0.85f));
             bantSerit.pivot = new Vector2(0, 0.5f); bantSerit.anchoredPosition = new Vector2(Sol, -20);
-            makas = Mekanik.Kece("Rulo", alan, new Vector2(120, 120), new Color(0.95f, 0.62f, 0.25f), 60);
-            Mekanik.Kece("Gobek", makas, new Vector2(56, 56), Mekanik.KeceKrem, 28, false, false);
+            if (Cizim("bant_Rulo") is Sprite br) makas = Resim("Rulo", alan, br, 190f);
+            else
+            {
+                makas = Mekanik.Kece("Rulo", alan, new Vector2(120, 120), new Color(0.95f, 0.62f, 0.25f), 60);
+                Mekanik.Kece("Gobek", makas, new Vector2(56, 56), Mekanik.KeceKrem, 28, false, false);
+            }
             makas.anchoredPosition = new Vector2(Sol, -20);
             ilerleme = Sol;
         }
 
         void KadranKur()
         {
-            var tabla = Mekanik.Kece("Tabla", alan, new Vector2(520, 520), new Color(0.88f, 0.88f, 0.86f), 260); tabla.anchoredPosition = new Vector2(0, -30);
+            var kt = Cizim("kadran_Tabla");
+            var tabla = kt != null ? Mekanik.Duz("Tabla", alan, new Vector2(520, 520), new Color(0, 0, 0, 0))
+                                   : Mekanik.Kece("Tabla", alan, new Vector2(520, 520), new Color(0.88f, 0.88f, 0.86f), 260);
+            if (kt != null) Resim("Resim", tabla, kt, 605f).SetAsFirstSibling();
+            tabla.anchoredPosition = new Vector2(0, -30);
             kadranMerkez = tabla.anchoredPosition;
-            string[] etiket = { "30°", "40°", "60°", "90°", "", "★", "~", "↺" };
+            string[] etiket = { "30°", "40°", "60°", "90°", "80°", "20°", "50°", "70°" }; // yalnız rakam: fontta ★ ~ ↺ yok (kare çıkıyordu)
             for (int i = 0; i < 8; i++)
             {
                 float a = i * 45f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
@@ -134,8 +166,12 @@ namespace Yaramaz
                 if (kilit) KilitSimge(d);
                 else Mekanik.Yazi("Etiket", d, new Vector2(84, 60), Vector2.zero, 30, Mekanik.KeceKahve, etiket[i]);
             }
-            ibre = Mekanik.Duz("Ibre", tabla, new Vector2(26, 150), Mekanik.KeceKirmizi); ibre.pivot = new Vector2(0.5f, 0f);
-            Mekanik.Kece("Gobek", tabla, new Vector2(90, 90), Mekanik.KeceKahve, 45);
+            if (Cizim("kadran_Dugme") is Sprite kd) ibre = Resim("Ibre", tabla, kd, 560f); // düğmenin çizgisi ibre: düğme döner
+            else
+            {
+                ibre = Mekanik.Duz("Ibre", tabla, new Vector2(26, 150), Mekanik.KeceKirmizi); ibre.pivot = new Vector2(0.5f, 0f);
+                Mekanik.Kece("Gobek", tabla, new Vector2(90, 90), Mekanik.KeceKahve, 45);
+            }
             hedefAci = Mathf.Repeat(Mathf.Round(hedefAci / 45f) * 45f, 360f);
             ilerleme = 0f; ibre.localEulerAngles = Vector3.zero;
         }
@@ -159,8 +195,18 @@ namespace Yaramaz
             }
             var hedef = Mekanik.Duz("Hedef", bardak, new Vector2(300, (bant.y - bant.x) * 420f), new Color(0.45f, 0.75f, 0.42f, 0.25f));
             hedef.anchorMin = hedef.anchorMax = new Vector2(0.5f, 0f); hedef.pivot = new Vector2(0.5f, 0f); hedef.anchoredPosition = new Vector2(0, 20 + bant.x * 420f);
-            makas = Mekanik.Kece("Mandal", alan, new Vector2(220, 220), Mekanik.KeceKirmizi, 110); makas.anchoredPosition = new Vector2(220, -60);
-            Mekanik.Yazi("Bas", makas, new Vector2(190, 100), Vector2.zero, 44, Color.white, Dil.T("popup.bas", "BAS"));
+            if (Cizim("surahi_Surahi") is Sprite su)
+            {
+                // sürahi: basılı tutunca bardağa doğru eğilir (Doldur), bırakınca doğrulur; altında BAS yazısı
+                makas = Resim("Surahi", alan, su, 400f); makas.anchoredPosition = new Vector2(200, 0); makas.pivot = new Vector2(0.4f, 0.3f);
+                var by = Mekanik.Kece("Bas", alan, new Vector2(170, 76), Mekanik.KeceKirmizi, 38); by.anchoredPosition = new Vector2(200, -230);
+                Mekanik.Yazi("Yazi", by, new Vector2(150, 70), Vector2.zero, 40, Color.white, Dil.T("popup.bas", "BAS"));
+            }
+            else
+            {
+                makas = Mekanik.Kece("Mandal", alan, new Vector2(220, 220), Mekanik.KeceKirmizi, 110); makas.anchoredPosition = new Vector2(220, -60);
+                Mekanik.Yazi("Bas", makas, new Vector2(190, 100), Vector2.zero, 44, Color.white, Dil.T("popup.bas", "BAS"));
+            }
         }
 
         // ---- Vana (2026-12-15, Seviye 9 musluk): kırmızı çark parmakla sola (saat yönünün tersine) çevrilir; çevrildikçe yanda su
@@ -190,19 +236,23 @@ namespace Yaramaz
                 }
             }
             ibre = Mekanik.Duz("Cark", tabla, new Vector2(10, 10), new Color(0, 0, 0, 0));
-            Mekanik.Kece("Halka", ibre, new Vector2(470, 470), Mekanik.KeceKirmizi, 235);
-            Mekanik.Kece("Ic", ibre, new Vector2(370, 370), Mekanik.KeceKrem, 185, false, false);
-            for (int i = 0; i < 12; i++)
+            if (Cizim("vana_Cark") is Sprite vc) Resim("Resim", ibre, vc, 500f);
+            else
             {
-                float a = i * 30f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
-                var t = Mekanik.Kece("Tirtik", ibre, new Vector2(46, 46), Mekanik.KeceKirmizi * 0.92f, 23, false, false); t.anchoredPosition = yon * 232f;
+                Mekanik.Kece("Halka", ibre, new Vector2(470, 470), Mekanik.KeceKirmizi, 235);
+                Mekanik.Kece("Ic", ibre, new Vector2(370, 370), Mekanik.KeceKrem, 185, false, false);
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * 30f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                    var t = Mekanik.Kece("Tirtik", ibre, new Vector2(46, 46), Mekanik.KeceKirmizi * 0.92f, 23, false, false); t.anchoredPosition = yon * 232f;
+                }
+                for (int i = 0; i < 2; i++)
+                {
+                    var kol = Mekanik.Duz("Kol", ibre, new Vector2(40, 380), Mekanik.KeceKirmizi); kol.localEulerAngles = new Vector3(0, 0, 45f + i * 90f);
+                }
+                Mekanik.Kece("Gobek", ibre, new Vector2(120, 120), new Color(0.72f, 0.72f, 0.74f), 60);
+                Mekanik.Kece("Somun", ibre, new Vector2(54, 54), new Color(0.55f, 0.55f, 0.58f), 12, false, false);
             }
-            for (int i = 0; i < 2; i++)
-            {
-                var kol = Mekanik.Duz("Kol", ibre, new Vector2(40, 380), Mekanik.KeceKirmizi); kol.localEulerAngles = new Vector3(0, 0, 45f + i * 90f);
-            }
-            Mekanik.Kece("Gobek", ibre, new Vector2(120, 120), new Color(0.72f, 0.72f, 0.74f), 60);
-            Mekanik.Kece("Somun", ibre, new Vector2(54, 54), new Color(0.55f, 0.55f, 0.58f), 12, false, false);
             // su göstergesi: sağda damla biçimli değil, keçe hazne; çevirdikçe mavi su yükselir
             var hazne = Mekanik.Kece("Hazne", alan, new Vector2(150, 460), new Color(0.84f, 0.92f, 0.96f), 40); hazne.anchoredPosition = new Vector2(275, -40);
             dolu = Mekanik.Duz("Su", hazne, new Vector2(110, 0), new Color(0.36f, 0.62f, 0.85f)); dolu.anchorMin = dolu.anchorMax = new Vector2(0.5f, 0f);
@@ -520,6 +570,7 @@ namespace Yaramaz
             dolum += Time.unscaledDeltaTime * 0.34f;
             dolu.sizeDelta = new Vector2(260, Mathf.Min(dolum, 1.02f) * 420f);
             makas.localScale = Vector3.one * 0.92f;
+            if (makas.name == "Surahi") makas.localEulerAngles = new Vector3(0, 0, Mathf.MoveTowards(makas.localEulerAngles.z > 180f ? 0f : makas.localEulerAngles.z, 38f, Time.unscaledDeltaTime * 160f));
             float t = Time.unscaledTime;
             if (t - sonSes > 0.16f) { sonSes = t; Ses.Cal(Ses.Tur.Sur, 0.35f, 0.6f + dolum * 0.6f); }
             if (dolum >= 1f) { basili = false; Tasti(); }
@@ -535,6 +586,7 @@ namespace Yaramaz
             else if (mod == PopUpModu.Dolum)
             {
                 makas.localScale = Vector3.one;
+                if (makas.name == "Surahi") Tween.LocalRotation(makas, Vector3.zero, 0.2f, Ease.OutBack, useUnscaledTime: true);
                 if (dolum >= bant.x && dolum <= bant.y) Basardi();
                 else if (dolum > bant.y) Tasti();
             }
