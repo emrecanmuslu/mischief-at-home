@@ -171,7 +171,7 @@ namespace Yaramaz.Editor
         static void KapiOnuKur()
         {
             var k = new GameObject("KapiOnu").transform;
-            var y = k.gameObject.AddComponent<Yuva>(); y.kimlik = "kapiOnu"; y.yaricap = 0.4f; y.kabul = new[] { "kediKabi" };
+            var y = k.gameObject.AddComponent<Yuva>(); y.kimlik = "kapiOnu"; y.yaricap = 0.6f; y.kabul = new[] { "kediKabi" }; // yarıçap 2026-12-16: 0,4 tutturması zordu
             y.isaret = B4Halka(k, new Vector3(0, 0.012f, 0), 0.9f);
             Kaydet(k, "Esya/KapiOnu");
         }

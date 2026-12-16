@@ -78,6 +78,7 @@ namespace Yaramaz
             CanlilikBaslat();
             BalonGizle(true);
             ElindekiniAt(hemen: true);
+            if (basindaki != null) { Destroy(basindaki); basindaki = null; }
             KollariUzat(false, 0f);
         }
 
@@ -524,6 +525,36 @@ namespace Yaramaz
         }
 
         /// Elindekini bırakır: yere düşer (hemen: siler).
+        GameObject basindaki;
+
+        /// Elindeki eşyayı (şapka) başına giyer (2026-12-16, Seviye 17: şapka elde kalınca "almadı" sanılıyordu): eller serbest kalır,
+        /// eşya başın üstüne kayıp oturur, başla birlikte hareket eder; yeni seviyede silinir.
+        public void BasinaGiy(GameObject g, float olcek = 0.8f)
+        {
+            if (g == null || bas == null) return;
+            if (elindeki == g)
+            {
+                alma.Stop();
+                if (eller != null) eller.Birak();
+                kucakta = false; TutmaPozu(false); elindeki = null;
+            }
+            if (basindaki != null && basindaki != g) Destroy(basindaki);
+            basindaki = g;
+            if (g.TryGetComponent<Rigidbody>(out var rb)) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; }
+            foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var t = g.transform;
+            Tween.StopAll(t);
+            t.SetParent(bas, true);
+            var hedefYer = bas.InverseTransformPoint(bas.position + Vector3.up * 0.1f);
+            var hedefAci = Quaternion.Inverse(bas.rotation) * Quaternion.LookRotation(transform.forward, Vector3.up);
+            var hedefOlcek = t.localScale * olcek;
+            Tween.LocalPosition(t, hedefYer + Vector3.up * 0.25f, 0.2f, Ease.OutQuad)
+                .Chain(Tween.LocalPosition(t, hedefYer, 0.22f, Ease.InQuad));
+            Tween.LocalRotation(t, hedefAci, 0.35f, Ease.OutQuad);
+            Tween.Scale(t, hedefOlcek, 0.42f, Ease.OutBack);
+            Tween.Delay(this, 0.42f, c => { Ses.Cal3B(Ses.Tur.Tik, c.SesKonumu, 0.6f, 1.2f, 8f); Parcacik.Sac(c.SesKonumu + Vector3.up * 0.15f, new Color(0.62f, 0.45f, 0.86f), 6, 0.2f); });
+        }
+
         public void ElindekiniAt(bool hemen = false)
         {
             if (elindeki == null) return;

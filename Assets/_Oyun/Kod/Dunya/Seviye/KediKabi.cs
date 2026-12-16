@@ -19,6 +19,10 @@ namespace Yaramaz
         public string paket = "mama", kedi = "kedi";
         [Tooltip("Kedi bu yuvadaki kapta yerse yolu keser (boş = yok)")]
         public string yolYuvasi = "kapiOnu";
+        [Tooltip("Çocuğun gittiği yer: kap yuvada olmasa da çocukla bu hedef arasındaki yolun üstündeyse yol kesilmiş sayılır (2026-12-16, " +
+                 "Seviye 13: çocuk kameradan uzaklaşarak yürüdüğü için kabı tam halkaya koymak zordu)")]
+        public string yolHedef = "disKapi";
+        [Tooltip("Kabın yola en çok bu kadar yanda (m) olması yeter")] public float yolGenisligi = 0.6f;
         public Color taneRengi = new(0.60f, 0.40f, 0.24f);
 
         SurukleEsya esya; Sequence dizi; bool doldu, kesti;
@@ -82,12 +86,25 @@ namespace Yaramaz
             hv.YemeGit(transform, Yiyor);
         }
 
+        /// Kap çocuğun önünde, hedefe giden yolun üstünde mi (yatay; çocuğun arkasında kalan sayılmaz).
+        bool YolUstunde()
+        {
+            if (string.IsNullOrEmpty(yolHedef) || !(Etkilesimli.Bul(yolHedef) is Etkilesimli h)) return false;
+            var c = FindAnyObjectByType<Cocuk>(); if (c == null) return false;
+            Vector2 a = new(c.transform.position.x, c.transform.position.z), z = new(h.transform.position.x, h.transform.position.z),
+                    p = new(transform.position.x, transform.position.z);
+            Vector2 d = z - a; float boy2 = d.sqrMagnitude; if (boy2 < 0.01f) return false;
+            float t = Vector2.Dot(p - a, d) / boy2;
+            if (t < 0.05f || t > 1.05f) return false;
+            return Vector2.Distance(p, a + d * Mathf.Clamp01(t)) <= yolGenisligi;
+        }
+
         /// Kedi kabın başında yemeye başladı: kap yolun üstündeyse yolu kesti.
         void Yiyor()
         {
             if (kesti || string.IsNullOrEmpty(yolYuvasi) || esya == null) return;
             var b = esya.Bulundugu;
-            if (b == null || b.kimlik != yolYuvasi) return;
+            if ((b == null || b.kimlik != yolYuvasi) && !YolUstunde()) return;
             kesti = true;
             Olaylar.Yayinla(OlayTuru.Dokunuldu, Kimlik, "yolKesti");
         }

@@ -52,10 +52,18 @@ namespace Yaramaz
             m2.SetColor("_BaseColor", Color.Lerp(renk2, new Color(1f, 0.93f, 0.6f), v * 0.5f));
         }
 
-        public bool Suruklenebilir => isActiveAndEnabled;
+        [Tooltip("Oyuncu tutamaz; yalnız koddan sürülür (Seviye 17 masa örtüsü: çocuk çeker)")] public bool oyuncuTutamaz;
+        public bool Suruklenebilir => isActiveAndEnabled && !oyuncuTutamaz;
+        [System.NonSerialized] public Transform takip; // tutulurken tutulan nokta bunu izler (çocuğun eli)
 
-        void Start()
+        bool hazir;
+        void Start() => Hazirla();
+
+        /// Ağı ve başlangıç biçimini kurar (Start'tan önce koddan da çağrılabilir; bir kez).
+        public void Hazirla()
         {
+            if (hazir) return;
+            hazir = true;
             kam = Camera.main;
             mf = GetComponent<MeshFilter>();
             tutamak = GetComponent<BoxCollider>(); if (tutamak == null) tutamak = gameObject.AddComponent<BoxCollider>();
@@ -168,6 +176,7 @@ namespace Yaramaz
         void Sark(float dt)
         {
             var once = tut;
+            if (takip != null) tutHedef = takip.position;
             tut = Vector3.SmoothDamp(tut, tutHedef, ref tutHiz, 0.07f, 3.5f, dt);
             var hiz = (tut - once) / Mathf.Max(dt, 1e-4f);
             // salınım: yay hedefi hızın tersi; kritikaltı sönüm (bir iki kez sallanıp durur)
@@ -362,6 +371,36 @@ namespace Yaramaz
             for (int i = 0; i < n * n; i++) inisGec[i] = duz[i].magnitude / enR * Gecikme;
             tutulan = -1; hal = Hal.Iniyor; inisT = 0f; inisSesi = false;
             Ses.Cal3B(Ses.Tur.Sur, merkez, 0.35f, 1.1f, 6f);
+        }
+
+        // ---- koddan sürme (çocuk çeker, 2026-12-16) ----
+        /// Dünya noktasına en yakın kumaş noktasından tutar; sonra Cek/takip ile taşınır.
+        public void KoddanTut(Vector3 dunya)
+        {
+            Hazirla();
+            float en = float.MaxValue; int sec = 0;
+            for (int i = 0; i < n * n; i++) { float d = (p[i] - dunya).sqrMagnitude; if (d < en) { en = d; sec = i; } }
+            tutulan = sec; ortuldu = false; hal = Hal.Tutuluyor;
+            System.Array.Copy(p, bas, n * n); gecisT = 0f;
+            tut = p[sec]; tutHiz = Vector3.zero; salinim = salinimHiz = Vector3.zero; tutHedef = tut;
+            enUzak = 0f; for (int i = 0; i < n * n; i++) enUzak = Mathf.Max(enUzak, (duz[i] - duz[sec]).magnitude);
+            if (kam == null) kam = Camera.main;
+            if (kam != null) aci = kam.transform.eulerAngles.y;
+        }
+
+        /// Tutulan noktanın gideceği yer (dünya).
+        public void Cek(Vector3 hedefNokta) { takip = null; tutHedef = hedefNokta; }
+
+        /// Bırakır: kumaş verilen yere toplu (katlı oranla) iner.
+        public void KoddanBirak(Vector3 merkez, float toplu = 0.55f)
+        {
+            if (tutulan < 0) return;
+            takip = null;
+            System.Array.Copy(p, bas, n * n);
+            Ser(merkez, aci, hedefP, toplu);
+            float enR = boy * 0.7072f;
+            for (int i = 0; i < n * n; i++) inisGec[i] = duz[i].magnitude / enR * Gecikme;
+            tutulan = -1; hal = Hal.Iniyor; inisT = 0f; inisSesi = false;
         }
 
         /// Gerileme testi (SeviyeTest): örtüyü tutup hedefin tam üstüne bırakır.

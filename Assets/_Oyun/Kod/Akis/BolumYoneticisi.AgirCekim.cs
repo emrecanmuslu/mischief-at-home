@@ -296,7 +296,11 @@ namespace Yaramaz
                 var nokta = e.Yaklasma(t.cocuk.transform.position, e.yaricap + 0.2f);
                 Sequence s = (new Vector2(nokta.x - t.cocuk.transform.position.x, nokta.z - t.cocuk.transform.position.z)).sqrMagnitude > 0.04f
                     ? t.cocuk.Yuru(nokta, 0f, true) : Sequence.Create().ChainDelay(0.05f);
-                s.ChainCallback(() => t.cocuk.Al(e, () => { if (t.aktif) t.DurumaGir(sonraki); }, saril: false));
+                s.ChainCallback(() => t.cocuk.Al(e, () =>
+                {
+                    if (e != null && e.kimlik == "sapka") t.cocuk.BasinaGiy(e.gameObject); // şapka elde kalmaz, başa giyilir (2026-12-16)
+                    if (t.aktif) t.DurumaGir(sonraki);
+                }, saril: false));
             });
         }
 

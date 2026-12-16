@@ -72,15 +72,49 @@ namespace Yaramaz
             }
             Ses.Cal3B(Ses.Tur.Sur, p + Vector3.up * 0.75f, 1f, 0.8f, 14f);
             Titresim.Cal(Titresim.Tur.Orta, 0.8f);
-            if (ortu == null) return;
-            var son = new Vector3(durak.x, 0.02f, durak.z) - yon * 0.1f;
-            var donus = Quaternion.LookRotation(yon) * Quaternion.Euler(0f, 0f, 8f);
+            // kumaş (2026-12-16, kullanıcı: örtüyü kütük gibi alıyordu): çocuğun eli kenarı kavrar, kendine çeker; örtü masanın
+            // üstünden kayar, kenardan sarkar, geriye savrulur ve çocuğun önüne yığılır
+            var k = KumasKur(); if (k == null) return;
+            var el = Elin();
+            k.KoddanTut(new Vector3(durak.x, p.y + 0.72f, durak.z));
+            var ilk = new Vector3(durak.x, 0.62f, durak.z);
             Sequence.Create()
-                .Chain(Tween.Position(ortu, ortu.position + yon * 0.5f + Vector3.up * 0.05f, 0.18f, Ease.OutQuad))
-                .Chain(Tween.Position(ortu, son, 0.32f, Ease.InQuad))
-                .Group(Tween.Rotation(ortu, donus, 0.32f))
-                .Group(Tween.Scale(ortu, new Vector3(0.7f, 0.22f, 0.8f), 0.32f, Ease.InQuad))
-                .ChainCallback(this, o => Parcacik.Sac(son + Vector3.up * 0.05f, o.konfeti1 * 0.8f, 6, 0.3f));
+                .ChainCallback(k, o => o.Cek(ilk + Vector3.up * 0.12f))
+                .ChainDelay(0.14f)
+                .ChainCallback(k, o => { if (el != null) o.takip = el; else o.Cek(durak + yon * 0.35f + Vector3.up * 0.7f); })
+                .ChainDelay(0.55f)
+                .ChainCallback(k, o => o.Cek(durak + yon * 0.55f + Vector3.up * 0.55f))
+                .ChainDelay(0.3f)
+                .ChainCallback(this, o =>
+                {
+                    k.KoddanBirak(new Vector3(durak.x, 0f, durak.z) - yon * 0.05f, 0.5f);
+                    Tween.Delay(o, 0.45f, b => Parcacik.Sac(new Vector3(durak.x, 0.05f, durak.z), b.konfeti1 * 0.8f, 6, 0.3f));
+                });
+        }
+
+        Transform Elin()
+        {
+            var by = BolumYoneticisi.Etkin;
+            return by != null && by.cocuk != null ? by.cocuk.el : null;
+        }
+
+        /// Katı örtüyü gizler, yerine aynı renkte kumaş örtü (Ortu) kurar; oyuncu tutamaz, yalnız çekilir.
+        Ortu KumasKur()
+        {
+            if (ortu == null) return null;
+            Color r1 = new(0.95f, 0.92f, 0.84f);
+            var ustR = ortu.Find("OrtuUst") is Transform u ? u.GetComponent<Renderer>() : null;
+            if (ustR != null && ustR.sharedMaterial != null && ustR.sharedMaterial.HasProperty("_BaseColor")) r1 = ustR.sharedMaterial.GetColor("_BaseColor");
+            ortu.gameObject.SetActive(false); // kumaş masanın kendi üst yüzüne serilsin
+            var g = new GameObject("OrtuKumas", typeof(MeshFilter), typeof(MeshRenderer));
+            g.transform.SetParent(transform.parent, false);
+            g.transform.SetPositionAndRotation(transform.position + Vector3.up * 0.74f, transform.rotation);
+            var k = g.AddComponent<Ortu>();
+            k.kimlik = "ortuKumas"; k.hedef = null; k.oyuncuTutamaz = true; k.katli = 1f; k.boy = 1.3f; k.n = 13;
+            k.renk1 = r1; k.renk2 = r1 * 0.9f; k.renk2.a = 1f;
+            k.baslangicYeri = g.transform.position;
+            k.Hazirla();
+            return k;
         }
 
         /// Başarı: masa boşsa ve çocuk dibindeyse örtü bir hamlede çekilir (gösteri).
@@ -97,19 +131,19 @@ namespace Yaramaz
             cekildi = true;
             var yon = d.sqrMagnitude > 0.0001f ? d.normalized : Vector3.back;
             var p = transform.position;
-            // tak! örtü çocuğa doğru fırlar, havada bir dalgalanır (yassılaşıp genişler), sonra çocuğun yanına süzülür
-            var tepe = ortu.position + yon * 0.9f + Vector3.up * 0.45f;
+            // tak! çocuk kenarı kavrar, bir hamlede kendine doğru yukarı çeker; örtü havada dalgalanır, yanına süzülür
             var yan = Vector3.Cross(Vector3.up, yon) * 0.45f;
-            var son = new Vector3(c.transform.position.x, 0.02f, c.transform.position.z) + yan;
+            var son = new Vector3(c.transform.position.x, 0f, c.transform.position.z) + yan;
             Ses.Cal3B(Ses.Tur.Sur, p + Vector3.up * 0.75f, 1f, 1.5f, 14f);
+            var k = KumasKur(); if (k == null) return;
+            var kenar = p + yon * 0.45f; // masanın çocuğa bakan kenarı
+            k.KoddanTut(new Vector3(kenar.x, p.y + 0.72f, kenar.z));
             Sequence.Create()
-                .Chain(Tween.Position(ortu, tepe, 0.22f, Ease.OutQuad))
-                .Group(Tween.Rotation(ortu, Quaternion.LookRotation(yon) * Quaternion.Euler(-25f, 0f, 0f), 0.22f))
-                .Chain(Tween.Scale(ortu, new Vector3(1.1f, 0.4f, 1.1f), 0.25f, Ease.OutSine))
-                .Group(Tween.Rotation(ortu, Quaternion.LookRotation(yon) * Quaternion.Euler(10f, 15f, 0f), 0.25f))
-                .Chain(Tween.Position(ortu, son, 0.45f, Ease.InOutSine))
-                .Group(Tween.Scale(ortu, new Vector3(0.8f, 0.2f, 0.8f), 0.45f))
-                .ChainCallback(this, o => o.Alkis(p));
+                .ChainCallback(k, o => o.Cek(c.transform.position + yon * 0.1f + Vector3.up * 1.25f))
+                .ChainDelay(0.4f)
+                .ChainCallback(k, o => o.Cek(c.transform.position + yan * 0.6f + Vector3.up * 1.0f))
+                .ChainDelay(0.35f)
+                .ChainCallback(this, o => { k.KoddanBirak(son, 0.6f); o.Alkis(p); });
         }
 
         void Alkis(Vector3 p)
