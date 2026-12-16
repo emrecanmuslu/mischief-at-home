@@ -62,6 +62,27 @@ namespace Yaramaz
         /// Sol alttaki düğmenin yeri (Katman yerel, orta çapa): sol kenarı kadrajın sol alt köşe çizgisiyle hizalı, hemen o çizginin
         /// ALTINDA (çizgiye binmez; ipucu düğmesiyle aynı sıra). Köşe çizgileri döndürülmüş olduğundan dört köşenin en küçüğü alınır.
         static RectTransform solAltKose;
+        /// Kadrajın alt köşe çizgilerinin üst ucu (Katman yerel y); kadraj yoksa null. Alttaki bantlar bunun üstüne konur.
+        public static float? AltKoseUst()
+        {
+            SolAltBul(); if (solAltKose == null) return null;
+            var k = new Vector3[4]; solAltKose.GetWorldCorners(k);
+            var M = Vector3.Max(Vector3.Max(k[0], k[1]), Vector3.Max(k[2], k[3]));
+            return Mekanik.Yerel(new Vector2(M.x, M.y)).y;
+        }
+
+        static void SolAltBul()
+        {
+            if (solAltKose != null && solAltKose.gameObject.activeInHierarchy) return;
+            solAltKose = null; var k = new Vector3[4];
+            foreach (var t in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
+            {
+                if (t.name != "Kose" || !t.gameObject.activeInHierarchy) continue;
+                t.GetWorldCorners(k); var m = Vector3.Min(Vector3.Min(k[0], k[1]), Vector3.Min(k[2], k[3]));
+                if (m.x < Screen.width * 0.5f && m.y < Screen.height * 0.5f) { solAltKose = t; break; }
+            }
+        }
+
         public static Vector2 SolAltYer(Vector2 boy)
         {
             var kr = Mekanik.Katman.rect; float o = Mekanik.Katman.localScale.x;

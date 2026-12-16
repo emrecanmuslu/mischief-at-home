@@ -316,7 +316,9 @@ namespace Yaramaz
             var bas = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null; if (bas == null) return false;
             var smr = c.GetComponentInChildren<SkinnedMeshRenderer>(); if (smr == null) return false;
             float o = c.transform.lossyScale.y;
-            Vector3 yon = bas.up, tepe = -bas.right; // yüz yönü, kafanın tepesi
+            // kamera çocuğun tam karşısında: gövdenin baktığı yön (yatay), dik duran kamera (kafa eğik olsa da)
+            Vector3 yon = Vector3.ProjectOnPlane(an.transform.forward, Vector3.up).normalized, tepe = Vector3.up;
+            if (yon.sqrMagnitude < 0.01f) yon = Vector3.ProjectOnPlane(bas.up, Vector3.up).normalized;
             var merkez = bas.position + tepe * (YuzYukari * o);
             // canlı kamera: yüzün önünde, kafanın eksenine hizalı; yakın düzlem araya giren eşyayı keser
             yuzRT = new RenderTexture(792, 600, 16, RenderTextureFormat.ARGB32); yuzRT.Create();
@@ -328,7 +330,7 @@ namespace Yaramaz
             yuzIsik = new GameObject("YuzIsigi").AddComponent<Light>(); yuzIsik.type = LightType.Point; yuzIsik.range = 1.8f * o; yuzIsik.intensity = 1.2f;
             yuzIsik.color = new Color(1f, 0.93f, 0.85f); yuzIsik.shadows = LightShadows.None;
             yuzIsik.transform.position = yuzKam.transform.position + tepe * (0.2f * o);
-            var v = yuzKam.WorldToViewportPoint(bas.position + tepe * (AgizYukari * o) + yon * (AgizIleri * o));
+            var v = yuzKam.WorldToViewportPoint(bas.position - bas.right * (AgizYukari * o) + bas.up * (AgizIleri * o));
             agiz = new Vector2((v.x - 0.5f) * EkranG, (v.y - 0.5f) * EkranY);
 
             // çikolata lekeleri: yüzün o anki biçimi bir kez ışın çarpıştırıcısına çevrilir, ağzın çevresindeki noktalara ışın atılır;
@@ -344,7 +346,7 @@ namespace Yaramaz
             const float PikselM = 0.00052f; // leke ölçülerinin birimi: eski yakın çekimde bir görüntü pikseli ≈ 0,52 mm
             // ağız köşeleri, alt dudak, yanaklar, üst dudak (görüntü pikseli, ağza göre); ağızdan uzağa (boyun, giysi) düşen atlanır
             Vector4[] l = { new(-55, 0, 60, 40), new(58, -8, 66, 44), new(0, -42, 54, 34), new(-95, 25, 44, 30), new(100, 18, 50, 34), new(25, 30, 38, 26), new(-30, -35, 44, 30), new(80, -40, 32, 22) };
-            var agizD = bas.position + tepe * (AgizYukari * o) + yon * (AgizIleri * o);
+            var agizD = bas.position - bas.right * (AgizYukari * o) + bas.up * (AgizIleri * o);
             for (int i = 0; i < l.Length; i++)
             {
                 var hedef = agizD + (yuzKam.transform.right * l[i].x + yuzKam.transform.up * l[i].y) * (PikselM * o);

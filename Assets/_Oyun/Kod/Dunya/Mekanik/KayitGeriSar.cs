@@ -308,6 +308,8 @@ namespace Yaramaz
             // alt bant: Oynat/Durdur, sürüklenebilir işaretli şerit ve sayaç, CANLI
             var bant = Mekanik.Kece("Bant", ekran, new Vector2(960, 150), new Color(0.2f, 0.16f, 0.14f, 0.88f), 40);
             bant.anchorMin = bant.anchorMax = new Vector2(0.5f, 0f); bant.anchoredPosition = new Vector2(0, 420); // ipucu düğmesinin üstünde
+            var ku = KameraDegistirici.AltKoseUst(); // kadrajın alt köşe çizgilerine binmesin: onların üstünde
+            if (ku.HasValue) bant.anchoredPosition = new Vector2(0, ku.Value + Mekanik.Katman.rect.height * 0.5f + 24f + 75f);
             var serit = Mekanik.Duz("Serit", bant, new Vector2(500, 10), new Color(1f, 1f, 1f, 0.35f));
             serit.anchoredPosition = new Vector2(-10, -14); bantGen = 500f;
             for (int i = 0; i <= 8; i++)
