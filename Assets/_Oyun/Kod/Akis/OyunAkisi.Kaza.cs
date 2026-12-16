@@ -131,6 +131,9 @@ namespace Yaramaz
             kazaAlbumYazi.font = kazaYazisi.font;
             kazaAlbumYazi.text = Dil.F("kaza.album", "Yaramazlık albümü: {0}/{1}", Mathf.Min(Kayit.GetInt(KAlbumSayi, 0), albumToplam), albumToplam);
             kazaYeni.gameObject.SetActive(yeni);
+            kazaPaylasYazi.font = kazaYazisi.font;
+            kazaPaylasYazi.text = Dil.T("kaza.paylas", "Paylaş");
+            kazaPaylas.gameObject.SetActive(KazaHissi.Foto != null);
             if (yeni)
             {
                 kazaYeniYazi.font = kazaYazisi.font;
@@ -155,6 +158,17 @@ namespace Yaramaz
             kazaYeni = YeniKece("Yeni", kazaFoto, new Vector2(150f, 64f), ay != null ? ay.hardal : new Color(0.89f, 0.64f, 0.26f), 22f);
             kazaYeni.anchoredPosition = new Vector2(200f, 170f); kazaYeni.localEulerAngles = new Vector3(0, 0, 12f);
             kazaYeniYazi = YeniYazi("Yazi", kazaYeni, new Vector2(130f, 56f), new Vector2(0f, 2f), 34f, Color.white);
+            // paylaş (2026-12-16): fotoğrafın sol üst köşesinde; dikey polaroid kart üretip sistemin paylaşım menüsünü açar
+            kazaPaylas = YeniKece("Paylas", kazaFoto, new Vector2(170f, 64f), new Color(0.36f, 0.56f, 0.80f), 22f);
+            kazaPaylas.anchoredPosition = new Vector2(-195f, 170f); kazaPaylas.localEulerAngles = new Vector3(0, 0, -8f);
+            var pd = kazaPaylas.gameObject.AddComponent<KeceDugme>(); pd.tiklandi.AddListener(KazaPaylas);
+            kazaPaylasYazi = YeniYazi("Yazi", kazaPaylas, new Vector2(150f, 56f), new Vector2(0f, 2f), 32f, Color.white);
+        }
+        RectTransform kazaPaylas; TMP_Text kazaPaylasYazi;
+
+        void KazaPaylas()
+        {
+            PaylasimKarti.Paylas(KazaHissi.FotoBuyuk, yonetici.SonKazaTuru, kazaYazisi.font);
         }
 
         static RectTransform YeniKece(string ad, Transform ust, Vector2 boy, Color renk, float yaricap)

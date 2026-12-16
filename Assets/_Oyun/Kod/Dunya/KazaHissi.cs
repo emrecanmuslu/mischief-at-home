@@ -122,8 +122,11 @@ namespace Yaramaz
         }
 
         // ---------------- kaza fotoğrafı ----------------
-        static RenderTexture foto;
+        static RenderTexture foto, fotoBuyuk;
         public static Texture Foto => foto;
+        /// Paylaşım kartı için aynı karenin büyük hâli (1080 geniş; yalnız sinematik çekimde).
+        public static Texture FotoBuyuk => fotoBuyuk != null && fotoBuyukVar ? fotoBuyuk : foto;
+        static bool fotoBuyukVar;
 
         /// Dünya kamerasını bir kez küçük dokuya çizer (donmuş kare). Doku bir kez kurulur, her kazada yeniden kullanılır.
         public static Texture FotoCek(Camera kaynak = null)
@@ -136,6 +139,12 @@ namespace Yaramaz
             float eskiFov = kam.fieldOfView; var eskiYon = kam.transform.rotation;
             if (kaynak != null) AnneYakalar.FotoKadraji(kam, (float)foto.width / foto.height);
             kam.Render();
+            fotoBuyukVar = false;
+            if (kaynak != null)
+            {
+                if (fotoBuyuk == null) { fotoBuyuk = new RenderTexture(1080, 738, 24, RenderTextureFormat.ARGB32) { name = "KazaFotografiBuyuk", antiAliasing = 2 }; fotoBuyuk.Create(); }
+                kam.targetTexture = fotoBuyuk; kam.Render(); fotoBuyukVar = true;
+            }
             kam.fieldOfView = eskiFov; kam.transform.rotation = eskiYon;
             kam.targetTexture = eski;
             return foto;

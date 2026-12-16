@@ -29,3 +29,4 @@ Oyunda kullanılan dış varlıklar (CC0, CC-BY, Mixamo, OFL fontlar) burada lis
 | Ses: çocuk kıkırdaması ("Child Giggle"; ilk kıkırdama kesildi, yükseltildi, tek kanal) | [Freesound #578761](https://freesound.org/people/wolfdoctor/sounds/578761/) | wolfdoctor | CC BY 4.0 |
 | Ses: çocuk şaşırması (sasir_2; kesildi, perde/ses düzeyi öbür çocuk sesleriyle eşlendi, tek kanal) | [Freesound #363579](https://freesound.org/s/363579/) | SkyRaeVoicing | CC BY 3.0 |
 | Sesler: çocuk sesi — kıkırdamalar (#660407 datari, #365632 OBXJohn, #506937 Nakhas), "ıh-ıh" reddi (#260185 SpliceSound, #518184 royal.cline1), şaşırma (#812418 CuboRodante); kesildi, perde/ses düzeyi tek çocuk gibi eşlendi, tek kanal | [Freesound](https://freesound.org) | datari, OBXJohn, Nakhas, SpliceSound, royal.cline1, CuboRodante | CC0 1.0 (atıf gerekmez, açıklık için) |
+- **NativeShare** — Süleyman Yasir Kula (yasirkula), MIT Lisansı — https://github.com/yasirkula/UnityNativeShare
