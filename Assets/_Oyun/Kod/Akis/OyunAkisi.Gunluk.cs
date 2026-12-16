@@ -19,7 +19,7 @@ namespace Yaramaz
     /// Bağlılık ve gelir (2026-12-14, kullanıcı kararları):
     /// • Günlük hediye: 7 günlük takvim, her gün bir kutu (ipucu). Gün kaçarsa takvim SIFIRLANMAZ (yumuşak yol); kaçırılan
     ///   gün(ler) bugünkü kutudan sonra reklam izlenerek alınır (en çok 2). Bugünkü kutu reklamla iki katı alınabilir.
-    /// • Yıldız sandığı: ilki 6 yıldızda, sonra her 15 yıldızda bir sandık, açınca +2 ipucu. Bitiş panosunda ilerleme çubuğu;
+    /// • Yıldız sandığı: ilki 6 yıldızda, sonra her 15 yıldızda bir sandık, açınca +1 ipucu. Bitiş panosunda ilerleme çubuğu;
     ///   sandık dolunca orada açılır (ilk oturum, 2026-12-15).
     /// • Takvim akış içinde de (2026-12-15): günde bir, bir seviye bitince sonraki seviyeden önce açılır (hediye bekliyorsa);
     ///   Seviye 10'un ilk bitişinde "yarın" kancası (yarınki kutu öne çıkar).
@@ -70,8 +70,8 @@ namespace Yaramaz
 
         public Sprite sandikSprite, ampulSprite, takvimSprite;
 
-        static readonly int[] TakvimOdul = { 1, 1, 2, 1, 2, 2, 5 };
-        const int SandikAdim = 15, SandikOdul = 2, TeklifSaat = 72, TeklifSeviye = 8, PuanSeviye = 8, EnCokTelafi = 2;
+        static readonly int[] TakvimOdul = { 1, 1, 1, 1, 2, 1, 3 }; // haftada 10 (kullanıcı kararı 2026-12-16: "daha sıkı"; eskiden 14)
+        const int SandikAdim = 15, SandikOdul = 1, TeklifSaat = 72, TeklifSeviye = 8, PuanSeviye = 8, EnCokTelafi = 2;
         /// Sandık eşikleri (toplam yıldız): ilki 6 (ilk oturumda görülsün), sonra her 15'te bir (21, 36, 51...).
         static readonly int[] SandikEsikleri = { 6, 21 };
         const string KGunSira = "gunluk.sira", KGunTarih = "gunluk.tarih", KGunTelafi = "gunluk.telafi", KGunTelafiBas = "gunluk.telafiBas", KGunGoster = "gunluk.gosterildi",

@@ -120,7 +120,7 @@ namespace Yaramaz
         public RectTransform bildirim;
         public TMP_Text bildirimYazi;
 
-        const int EnCokCan = 5, IlkIpucu = 3, EnCokIpucu = 9;
+        const int EnCokCan = 5, IlkIpucu = 3, EnCokIpucu = 5; // ipucusuz bitiriş ödülü elde 5 olana dek (2026-12-16, eskiden 9)
         bool duraklatildi, ipucuOdendi; float cikisOnay = -1f; Tween bildirimTw;
         int bolumNo, acik, yildiz, ipucu = 3, can = EnCokCan;
         static readonly Color KararmaRengi = new(0.16f, 0.10f, 0.07f, 0f);

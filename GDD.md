@@ -235,15 +235,15 @@ Her bölümde en az bir **gizli etkileşim** ya da alternatif çözüm olabilir.
 
 Oyunda can yok: kaza yalnız seviyeyi baştan başlatır, beklemek ya da ödemek gerekmez. Ekonominin tek kaldıracı **ipucu** (bölüm 8). Kodda `OyunAkisi.canSistemi` bayrağı ve kalp rozetleri duruyor (kapalı); açılmayacak.
 
-**İpucu dağılımı denetimi (2026-12-16, 40 seviyelik benzetim, 4000 oyuncu):** gelirler: başlangıç 3, ilk ipucusuz bitiriş +1 (elde 9'dan azsa), bonus seviye +1, sandık +2 (6, 21, sonra her 15 yıldız), takvim haftada 14 (1·1·2·1·2·2·5).
+**İpucu dağılımı (2026-12-16, kullanıcı kararı "daha sıkı"):** gelirler: başlangıç 3, ilk ipucusuz bitiriş +1 (elde **5**'ten azsa; eskiden 9), bonus seviye +1, sandık **+1** (6, 21, sonra her 15 yıldız; eskiden +2), takvim haftada **10** (1·1·1·1·2·1·3; eskiden 1·1·2·1·2·2·5 = 14). Benzetim (40 seviye, 4000 oyuncu):
 
-| Oyuncu seviyelerin kaçında takılıyor | Her gün oynuyor (günde ~5 seviye): 40. seviyede elde | Takvimsiz: elde | Takvimsiz: ipucusuz kaldığı an |
+| Oyuncu seviyelerin kaçında takılıyor | Her gün oynuyor: 40. seviyede elde | Takvimsiz: elde | Takvimsiz: ipucusuz kaldığı an |
 |---|---|---|---|
-| %30 | 27 | 14 | 0 |
-| %50 | 19 | 10 | 0,2 |
-| %70 | 11 | 4 | 4 |
+| %30 | 14 (eskiden 27) | 7 (14) | 0 |
+| %50 | 8 (19) | 5 (10) | 0,7 (0,2) |
+| %70 | 4 (11) | 2 (4) | 7 (4) |
 
-Sonuç: ücretsiz oyuncu neredeyse hiç ipucusuz kalmaz; birikmenin çoğu takvimden. Değerler şimdilik değişmedi (2026-12-14 kararları). Daraltma gerekirse ilk aday takvimi haftada ~10'a indirmek (ör. 1·1·1·1·2·1·3).
+Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç kez ipucusuz kalır (reklam +1 ya da dükkân).
 
 ## 8. Yıldız, ipucu, ödül
 
@@ -256,7 +256,7 @@ Sonuç: ücretsiz oyuncu neredeyse hiç ipucusuz kalmaz; birikmenin çoğu takvi
 - **İpucu (tek basış, 2026-12-13):** seviyeye özel yazı + eşya ve gideceği yer parlar, aralarında noktalı yol. Çok adımlı seviyede adım yapılınca sıradaki adım gösterilir.
 
   Oyuncu ipucu almadan da her bölümü çözebilir.
-- **İpucu ekonomisi (2026-12-13):** sayı cihazda kayıtlı (başlangıç 3, en çok 9). Bir seviyede yalnız bir ipucu harcanır (ilk dokunuşta 1 düşer); aynı denemede sonraki adımlar ve tekrar basışlar ücretsiz. İpucusuz bitirilen her seviye **yalnız ilk kez** +1 ipucu (kullanıcı kararı 2026-12-14; tekrar oynamak vermez). **Aynı seviyenin denemeleri (denetim 2026-12-14):** Baştan ya da kazadan sonra Tekrar ipucuyu sıfırlamaz: seviye bitene ya da başka seviye başlayana kadar "ipucu kullanıldı" kalır (ipucusuz yıldızı, +1 ödülü ve sıralamanın +50'si gelmez); ipucu o seviye için bir kez ödenir, yeniden başlatınca yeniden göstermek bedava. **Bonus seviyeler (2026-12-14, kullanıcı kararı):** ilk bitirişte ayrıca +1 ipucu (üst sınırı aşabilir); bitiş panosunda "Bonus ödülü: +1 ipucu!" ışıltıyla görünür. İlerlemeyi sıfırla tek seferlik ödülleri (bonus ödülü, ilk ipucusuz bitiriş, açılmış sandıklar) **sıfırlamaz** (denetim 2026-12-14: sıfırlayıp yeniden toplanamaz). Bonus bitişi daha coşkulu: şerit altın "Bonus!", konfeti iki kat ve iki alt köşeden de fışkırır, yıldızlar oturunca bir tur döner ve parlar, yıldızlardan sonra ikinci konfeti dalgası ve şerit sallanır. Bonus görev yazıları "Bonus! … biri yeter!" diye başlar (birden çok doğru yol olduğu söylenir). Bitince bildirim: "İpucun kalmadı! İpucu kullanmadan ilk kez bitirdiğin her seviye +1 ipucu verir." (dükkân bilgi satırı da aynı). Tekrar oynayıp yıldız artmazsa ödül rozeti görünmez.
+- **İpucu ekonomisi (2026-12-13):** sayı cihazda kayıtlı (başlangıç 3; ipucusuz bitiriş ödülü elde 5 olana dek, 2026-12-16). Bir seviyede yalnız bir ipucu harcanır (ilk dokunuşta 1 düşer); aynı denemede sonraki adımlar ve tekrar basışlar ücretsiz. İpucusuz bitirilen her seviye **yalnız ilk kez** +1 ipucu (kullanıcı kararı 2026-12-14; tekrar oynamak vermez). **Aynı seviyenin denemeleri (denetim 2026-12-14):** Baştan ya da kazadan sonra Tekrar ipucuyu sıfırlamaz: seviye bitene ya da başka seviye başlayana kadar "ipucu kullanıldı" kalır (ipucusuz yıldızı, +1 ödülü ve sıralamanın +50'si gelmez); ipucu o seviye için bir kez ödenir, yeniden başlatınca yeniden göstermek bedava. **Bonus seviyeler (2026-12-14, kullanıcı kararı):** ilk bitirişte ayrıca +1 ipucu (üst sınırı aşabilir); bitiş panosunda "Bonus ödülü: +1 ipucu!" ışıltıyla görünür. İlerlemeyi sıfırla tek seferlik ödülleri (bonus ödülü, ilk ipucusuz bitiriş, açılmış sandıklar) **sıfırlamaz** (denetim 2026-12-14: sıfırlayıp yeniden toplanamaz). Bonus bitişi daha coşkulu: şerit altın "Bonus!", konfeti iki kat ve iki alt köşeden de fışkırır, yıldızlar oturunca bir tur döner ve parlar, yıldızlardan sonra ikinci konfeti dalgası ve şerit sallanır. Bonus görev yazıları "Bonus! … biri yeter!" diye başlar (birden çok doğru yol olduğu söylenir). Bitince bildirim: "İpucun kalmadı! İpucu kullanmadan ilk kez bitirdiğin her seviye +1 ipucu verir." (dükkân bilgi satırı da aynı). Tekrar oynayıp yıldız artmazsa ödül rozeti görünmez.
 - **Koleksiyon:** aile fotoğrafları, oyuncaklar, dekorasyon. Bulmacayı kolaylaştırmaz.
 
 - **Titreşim (dokunsal tepki, 2026-12-13):** iOS Taptic Engine (kendi eklentimiz `Assets/Plugins/iOS/Titresim.mm`), Android hazır titreşim efektleri. Ayarlar'da "Titreşim: Açık/Kapalı" (varsayılan açık); reklam sırasında titreşim yok; art arda gelenler seyreltilir. Olaylar:
@@ -282,8 +282,8 @@ Sonuç: ücretsiz oyuncu neredeyse hiç ipucusuz kalmaz; birikmenin çoğu takvi
 - **Uygulama içi satın alma:** RevenueCat (`Magaza.cs`; Adena Baby ile aynı panel). Tek ürün **"Reklamları kaldır"** (ömür boyu, kimlik `com.mekansuzgames.mischiefathome.reklamsiz`, RevenueCat yetkisi `reklamsiz`). Geçiş reklamlarını kapatır; ödüllü reklam isteğe bağlı kalır. Ayarlar'da fiyatlı satır + "Satın alımları geri yükle".
 - Reklam gösterilirken ses ve oyun durur; arka plana geçiş mola panosunu açmaz.
 - **Bağlılık ve gelir eklentileri (kullanıcı kararı 2026-12-14; diğerleri — kozmetik, etkinlik, paylaşım, seviye atlama — şimdilik yok):**
-  - **Günlük Hediye takvimi (7 gün):** ödüller 1·1·2·1·2·2·5 ipucu. Her gün bir kutu; kaçırılan gün takvimi sıfırlamaz. "Yumuşak yol": kaçırılan gün (en çok 2) reklam izlenerek geri alınır. Bugünkü kutu "Reklam izle, 2 katı al" ile iki kat alınabilir. Menüde Günlük düğmesinde kırmızı "!" noktası. Takvim günde bir kez menüye gelince kendiliğinden açılır.
-  - **Yıldız sandığı:** her 15 yıldızda bir sandık, +2 ipucu. Menüdeki Sandık düğmesinde ilerleme rozeti ("7/15"); dolu değilken dokununca sallanır ve kalan yıldızı söyler.
+  - **Günlük Hediye takvimi (7 gün):** ödüller 1·1·1·1·2·1·3 ipucu (2026-12-16; eskiden 1·1·2·1·2·2·5). Her gün bir kutu; kaçırılan gün takvimi sıfırlamaz. "Yumuşak yol": kaçırılan gün (en çok 2) reklam izlenerek geri alınır. Bugünkü kutu "Reklam izle, 2 katı al" ile iki kat alınabilir. Menüde Günlük düğmesinde kırmızı "!" noktası. Takvim günde bir kez menüye gelince kendiliğinden açılır.
+  - **Yıldız sandığı:** ilki 6, sonra 21 ve her 15 yıldızda bir sandık, +1 ipucu (2026-12-16; eskiden +2). Menüdeki Sandık düğmesinde ilerleme rozeti ("7/15"); dolu değilken dokununca sallanır ve kalan yıldızı söyler.
   - **İpucu dükkânı:** ipucu bitince ipucu düğmesi dükkânı açar (seviye içinde oyun durur). Reklam izle +1; paketler 5 / 15 ("Popüler") / 40 ("En avantajlı") ipucu.
   - **Başlangıç paketi:** ilk açılıştan 72 saat; 10 ipucu + reklamsız oyun, tek seferlik. Menü köşesinde eğik "Teklif!" rozeti ve geri sayım; ilk kez bir kez kendiliğinden açılır.
   - **Puan isteği:** hemen çıkmaz — en az 8. seviye geçilmiş, en az 2 farklı günde oynanmış ve 3 yıldızlı bir bitişten sonra haritaya dönünce, ömürde bir kez. "Çok sevdim!" mağaza puanlamasını açar (iOS kendi penceresi), "Pek değil" teşekkür eder.

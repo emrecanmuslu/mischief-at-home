@@ -141,7 +141,7 @@ namespace Yaramaz.Editor
             var kaBaslik = Yazi(ka, "Baslik", null, "Yıldız sandığı!", 92, beyaz, true, new Vector2(0, 640), new Vector2(900, 130));
             var kaDokun = Yazi(ka, "Dokun", null, "Dokun! (3)", 70, beyaz, true, new Vector2(0, -380), new Vector2(800, 110));
             var kaEl = Simge(ka, "El", "el", 130, new Vector2(240, -230), beyaz);
-            var kaOdul = Yazi(ka, "Odul", null, "+2 ipucu", 84, beyaz, true, new Vector2(0, -400), new Vector2(860, 200));
+            var kaOdul = Yazi(ka, "Odul", null, "+1 ipucu", 84, beyaz, true, new Vector2(0, -400), new Vector2(860, 200));
             kaOdul.textWrappingMode = TextWrappingModes.Normal; kaOdul.fontSizeMin = 44;
             var kaTamamK = Kece(ka, "TamamDugmesi", ay.turuncu, new Vector2(480, 150), Orta, new Vector2(0, -600), 75);
             Yazi(kaTamamK, "Yazi", "odul.tamam", "Harika!", 68, beyaz, true, new Vector2(0, 2), new Vector2(420, 110));
