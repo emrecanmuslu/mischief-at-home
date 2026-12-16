@@ -49,7 +49,7 @@ namespace Yaramaz
         void BulutYuklendi()
         {
             if (this == null) return;
-            KayitYukle(); AnaIpucuYaz();
+            Ev.Yenile(); KayitYukle(); AnaIpucuYaz();
             AnaEkranaDon();
             Bildir(Dil.T("bulut.yuklendi", "İlerlemen buluttan yüklendi."));
         }
@@ -59,6 +59,7 @@ namespace Yaramaz
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;
             yildiz = 0;
             for (int i = 0; i < n; i++) yildiz += YildizOku(i);
+            Ev.Kazanilan = yildiz; // meta ev bakiyesi (harcanabilir = kazanılan + ek − harcanan)
             _ = SandikRekor; // sandık rekoru toplamla birlikte güncellenir
         }
 
