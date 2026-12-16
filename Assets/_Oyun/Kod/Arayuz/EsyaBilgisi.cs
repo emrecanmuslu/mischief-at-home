@@ -22,8 +22,28 @@ namespace Yaramaz
             if (model != null && model.StartsWith("LastikOrdek")) return Dil.T("esya.ordek", "Lastik ördek");
             if (model != null && model.StartsWith("MuzikKutusu")) return Dil.T("esya.muzikKutusu", "Müzik kutusu");
             if (model != null && model.StartsWith("MtfVana")) return Dil.T("esya.gazVanasi", "Gaz vanası");
+            // dolap/beyaz eşya kapakları: kimlik "kapak_<Mobilya>_<n>" (2026-12-16: "Eşya" yazıyordu)
+            if (kimlik != null && kimlik.StartsWith("kapak_"))
+            {
+                if (kimlik.Contains("Gardirop")) return Dil.T("esya.gardiropKapagi", "Gardırop kapağı");
+                if (kimlik.Contains("Kitaplik")) return Dil.T("esya.kitaplikKapagi", "Kitaplık kapağı");
+                if (kimlik.Contains("Buzdolabi")) return Dil.T("esya.buzdolabiKapagi", "Buzdolabı kapağı");
+                if (kimlik.Contains("Ocak")) return Dil.T("esya.firinKapagi", "Fırın kapağı");
+                return Dil.T("esya.dolapKapagi", "Dolap kapağı");
+            }
+            if (kimlik != null && kimlik.StartsWith("komodinCekmece")) return Dil.T("esya.komodinCekmecesi", "Komodin çekmecesi");
             switch (kimlik)
             {
+                case "camasirMakinesi": return Dil.T("esya.camasirMakinesi", "Çamaşır makinesi");
+                case "makineKapagi": return Dil.T("esya.makineKapagi", "Makine kapağı");
+                case "cizme": return Dil.T("esya.cizme", "Yağmur çizmesi");
+                case "kayit": return Dil.T("esya.kayit", "Kamera kaydı");
+                case "koliBandi": return Dil.T("esya.koliBandi", "Koli bandı");
+                case "sebil": return Dil.T("esya.sebil", "Su sebili");
+                case "sirtCantasi": return Dil.T("esya.sirtCantasi", "Sırt çantası");
+                case "supurge": return Dil.T("esya.robotSupurge", "Robot süpürge");
+                case "suVanasi": return Dil.T("esya.suVanasi", "Su vanası");
+                case "termos": return Dil.T("esya.termos", "Termos");
                 case "akvaryumIsigi": return Dil.T("esya.akvaryumIsigi", "Akvaryum ışığı");
                 case "anahtar": return Dil.T("esya.anahtar", "Anahtar");
                 case "ruj": return Dil.T("esya.ruj", "Annenin ruju");
