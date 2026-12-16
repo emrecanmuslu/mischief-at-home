@@ -33,6 +33,19 @@ namespace Yaramaz
             a.AndroidChannelName = Dil.T("bildirim.kanal", "Hatırlatmalar");
             a.AndroidChannelDescription = Dil.T("bildirim.kanalAciklama", "Hediye ve sandık hatırlatmaları");
             NotificationCenter.Initialize(a);
+            // sistem izni başka yoldan zaten verildiyse kendi kartımızı bir daha sormayız (2026-12-16)
+            if (Durum == 0 && SistemIzniVar()) Durum = 1;
+        }
+
+        static bool SistemIzniVar()
+        {
+#if UNITY_ANDROID
+            return Unity.Notifications.Android.AndroidNotificationCenter.UserPermissionToPost == Unity.Notifications.Android.PermissionStatus.Allowed;
+#elif UNITY_IOS
+            return Unity.Notifications.iOS.iOSNotificationCenter.GetNotificationSettings().AuthorizationStatus == Unity.Notifications.iOS.AuthorizationStatus.Authorized;
+#else
+            return false;
+#endif
         }
 
         /// Kendi kartımızdan sonra: sistem izni istenir, sonuç kaydedilir.

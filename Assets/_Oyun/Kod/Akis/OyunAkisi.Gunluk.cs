@@ -120,7 +120,7 @@ namespace Yaramaz
             {
                 Kayit.SetInt(KOyunSon, Bugun); Kayit.SetInt(KOyunGun, Kayit.GetInt(KOyunGun, 0) + 1); Kayit.Save();
             }
-            if (gunlukDugmesi != null) gunlukDugmesi.tiklandi.AddListener(TakvimAc);
+            if (gunlukDugmesi != null) { gunlukDugmesi.dikkat = true; gunlukDugmesi.tiklandi.AddListener(TakvimAc); }
             if (sandikDugmesi != null) sandikDugmesi.tiklandi.AddListener(SandikAc);
             if (takvimKapat != null) takvimKapat.tiklandi.AddListener(TakvimKapat);
             if (takvimAlDugmesi != null) takvimAlDugmesi.tiklandi.AddListener(TakvimAl);
@@ -181,7 +181,7 @@ namespace Yaramaz
             SiralamaRozetYenile();
         }
 
-        /// Alınmamış günlük hediye varsa (2026-12-15): düğme nabız atar, kırmızı nokta zıplayıp sallanır (birkaç saniyede bir).
+        /// Alınmamış günlük hediye varsa (2026-12-16): düğme birkaç saniyede bir büyüyüp titrer, kırmızı nokta sabit durur.
         bool gunlukVurgulu;
         void GunlukVurgu(bool bekliyor)
         {
@@ -191,12 +191,6 @@ namespace Yaramaz
             if (bekliyor == gunlukVurgulu) return;
             gunlukVurgulu = bekliyor;
             Tween.StopAll(gunlukNokta); gunlukNokta.localScale = Vector3.one; gunlukNokta.localEulerAngles = Vector3.zero;
-            if (!bekliyor) return;
-            Sequence.Create(-1, useUnscaledTime: true)
-                .Chain(Tween.Scale(gunlukNokta, Vector3.one * 1.3f, 0.18f, Ease.OutQuad, useUnscaledTime: true))
-                .Chain(Tween.Scale(gunlukNokta, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true))
-                .Group(Tween.PunchLocalRotation(gunlukNokta, new Vector3(0, 0, 18), 0.5f, 6, useUnscaledTime: true))
-                .ChainDelay(2.2f);
         }
 
         void MenuOtomatikPano(bool ilk = false)

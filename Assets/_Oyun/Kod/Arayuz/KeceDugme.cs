@@ -13,13 +13,15 @@ namespace Yaramaz
     public class KeceDugme : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
     {
         public bool nabiz;
+        /// Nabız yerine dikkat çekme (2026-12-16): birkaç saniyede bir büyüyüp titrer (ör. alınmamış günlük hediye).
+        public bool dikkat;
         public UnityEvent tiklandi = new();
 
-        Tween nabizTw; bool basili; Kece kece; float kayma;
+        Tween nabizTw; Sequence dikkatSq; bool basili; Kece kece; float kayma;
 
         void Awake() { kece = GetComponent<Kece>(); kayma = kece.golgeKayma; }
         void OnEnable() { transform.localScale = Vector3.one; if (nabiz) NabizBaslat(); }
-        void OnDisable() { nabizTw.Stop(); Tween.StopAll(transform); basili = false; }
+        void OnDisable() { NabizDur(); Tween.StopAll(transform); basili = false; }
 
         /// Nabzı açar/kapatır (düğme açıkken de hemen etkili).
         public void NabizAyarla(bool a)
@@ -28,19 +30,34 @@ namespace Yaramaz
             nabiz = a;
             if (!isActiveAndEnabled || basili) return;
             if (a) NabizBaslat();
-            else { nabizTw.Stop(); transform.localScale = Vector3.one; }
+            else { NabizDur(); transform.localScale = Vector3.one; }
         }
 
         void NabizBaslat()
         {
-            nabizTw.Stop();
+            NabizDur();
+            if (dikkat)
+            {
+                dikkatSq = Sequence.Create(-1, useUnscaledTime: true)
+                    .ChainDelay(1.4f)
+                    .Chain(Tween.Scale(transform, 1.14f, 0.16f, Ease.OutQuad, useUnscaledTime: true))
+                    .Group(Tween.PunchLocalRotation(transform, new Vector3(0, 0, 9), 0.55f, 9, useUnscaledTime: true))
+                    .Chain(Tween.Scale(transform, 1f, 0.4f, Ease.OutBack, useUnscaledTime: true));
+                return;
+            }
             nabizTw = Tween.Scale(transform, 1.05f, 0.8f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 1.2f, useUnscaledTime: true);
+        }
+
+        void NabizDur()
+        {
+            nabizTw.Stop();
+            if (dikkatSq.isAlive) { dikkatSq.Stop(); transform.localEulerAngles = Vector3.zero; }
         }
 
         public void OnPointerDown(PointerEventData e)
         {
             if (Dokunma.Kilitli) return;
-            basili = true; nabizTw.Stop(); Tween.StopAll(transform);
+            basili = true; NabizDur(); Tween.StopAll(transform);
             Tween.Scale(transform, new Vector3(1.05f, 0.9f, 1f), 0.08f, Ease.OutQuad, useUnscaledTime: true);
             GolgeAyarla(kayma * 0.3f);
             Ses.Cal(Ses.Tur.Bas);

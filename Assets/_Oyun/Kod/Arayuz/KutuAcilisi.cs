@@ -58,6 +58,9 @@ namespace Yaramaz
             kalan = toplam = Mathf.Max(1, dokunus);
             sayi = ipucuOnce; hedefSayi = ipucuOnce + ipucuEk;
             gameObject.SetActive(true); transform.SetAsLastSibling();
+            // her şeyin (Evim/mekanik katmanı 400 dahil) üstünde açılır (2026-12-16)
+            if (!TryGetComponent<Canvas>(out var cv)) { cv = gameObject.AddComponent<Canvas>(); gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>(); }
+            cv.overrideSorting = true; cv.sortingOrder = 600;
             Durdur();
 
             govde.sprite = tur == Tur.Sandik ? sandikGovde : hediyeGovde;
