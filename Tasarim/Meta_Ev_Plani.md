@@ -16,7 +16,7 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 | Albüm | Kaza fotoğrafları albümü **ayrı kalır** (menüde kendi düğmesi; her 10 fotoğrafta rozet). |
 | **Performans (kullanıcı kuralı)** | **Ana menü yalnız görüntüler.** Menüde yalnız son düzenlenen oda yüklenir, eşyalar statik birleştirilir, gerçek ışık/gölge yok, çocuk tek ve basit animasyonla. Alışveriş, ızgara, sürükleme, katalog modelleri yalnız **Düzenle** ekranı açılınca yüklenir ve kapanınca bırakılır. Menünün ağırlığı bugünkünden belirgin artmaz. |
 
-> **Durum (2026-12-16):** ev ekranının görünümü beğenilmedi; "Evim" düğmesi gizli (`OyunAkisi.Start` içinde `EvDugmeKur` yorumda). Görünüm limit sıfırlanınca baştan tasarlanacak. **Mekanik hazır:**
+> **Durum (2026-12-16):** ev ekranının görünümü beğenilmedi; "Evim" düğmesi test için açık (oyun yayında değil). Görünüm limit sıfırlanınca baştan tasarlanacak. **Mekanik hazır:**
 > - `EvDuzenle` (Dunya/): bas-sürükle, görünmez ızgara, yüzey seçimi (eşya üstü → duvar → zemin), oda şekli + kutu çakışması (iç içe geçme yok), yeşil/kırmızı iz plakası, geçersizse eski yerine döner, Döndür (duvarda arka ↔ sol), uzun bas / Kaldır = envanter (üstündekiler de iner), pıt diye oturma (yaylanma, ses, titreşim).
 > - Katalog (işlevsel, sade): kart = ad + fiyat/durum (Önce büyük eşya · N yıldız · Koy · Odada); satın al → odada ilk uygun yere konur.
 > - Oda bitişi: bütün eşyalar alınınca +2 ipucu (kutu açılışı), sıradaki oda açılır, kamera ona geçer.

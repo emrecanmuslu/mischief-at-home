@@ -143,7 +143,7 @@ namespace Yaramaz
 
         void Start()
         {
-            // EvDugmeKur(); // meta ev ekranı beğenilmedi (2026-12-16); yeniden tasarlanınca açılacak
+            EvDugmeKur(); // meta ev (görünüm sonra yeniden tasarlanacak; test için açık)
             KayitYukle();
             // bulut kaydı (2026-12-16): buluttaki ilerleme daha ileriyse yalnız ana menüdeyken uygulanır, ekranlar yenilenir
             BulutKayit.Uygulanabilir = () => anaEkran != null && anaEkran.gameObject.activeSelf && (yonetici == null || !yonetici.Aktif);
