@@ -23,7 +23,26 @@ namespace Yaramaz
         [Tooltip("Gövde nesnenin ön yönünden en çok bu kadar döner (duvara asılı alet duvara dönüp içine girmesin; 180: serbest)")]
         public float enCokAci = 180f;
         public string cocukOlay = "cocukIslandi";
+        [Tooltip("Görseli başka bileşen çiziyor (Hortum: fizikli hortum + su jeti); buradaki keçe damlalar çizilmez")]
+        public bool disGorsel;
         bool akiyor; Vector3 nisan; float cocukSure, sonPuf, sonSes; bool cocukOldu;
+        public bool Akiyor => akiyor;
+        public Vector3 Nisan => nisan;
+
+        /// Suyun gerçekten gittiği nokta: nişan etkin bir hedefin üstündeyse hedefin kendisi (daldaki top yüksekte), değilse nişan.
+        public Vector3 GorselHedef
+        {
+            get
+            {
+                foreach (var h in AkisHedefi.Hepsi)
+                {
+                    if (!h.etkin || h.bitti || (suModu ? !h.su : !h.hava)) continue;
+                    var d = h.Merkez - nisan; d.y = 0;
+                    if (d.magnitude <= h.yaricap) return h.Merkez;
+                }
+                return nisan;
+            }
+        }
         Vector3 Uc => uc != null ? uc.position : transform.position + Vector3.up * 0.2f;
 
         public bool Bas(Vector2 ekran)
@@ -76,7 +95,7 @@ namespace Yaramaz
         {
             if (!akiyor) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) { Birak(default); return; }
-            Gorsel();
+            if (!disGorsel) Gorsel();
             foreach (var h in AkisHedefi.Hepsi)
             {
                 if (!h.etkin || h.bitti || (suModu ? !h.su : !h.hava)) continue;

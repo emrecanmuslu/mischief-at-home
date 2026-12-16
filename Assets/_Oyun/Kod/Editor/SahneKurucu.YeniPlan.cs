@@ -314,7 +314,13 @@ namespace Yaramaz.Editor
             ModelEkle(don, "HortumTabanca", Vector3.zero, 0f, 1f, MP("Govde", YpTuruncu), MP("Bas", YpKoyu), MP("Sap", YpTuruncu), MP("Tetik", YpKoyu), MP("Hortum", YpYesil));
             var uc = Bos("Uc", don, new Vector3(0, 0, 0.16f), 0);
             var c = k.gameObject.AddComponent<BoxCollider>(); c.center = new Vector3(0, 0.22f, -0.05f); c.size = new Vector3(0.5f, 0.45f, 0.4f);
-            var a2 = k.gameObject.AddComponent<AkisKonisi>(); a2.kimlik = "hortum"; a2.suModu = true; a2.uc = uc; a2.donen = don; a2.nisanY = 0.4f; a2.menzil = 4.5f;
+            var a2 = k.gameObject.AddComponent<AkisKonisi>(); a2.kimlik = "hortum"; a2.suModu = true; a2.uc = uc; a2.donen = null; a2.nisanY = 0.4f; a2.menzil = 4.5f;
+            a2.disGorsel = true;
+            // fizikli hortum + su jeti (2026-12-16, kullanıcı: gerçek fizikle uzanan, gerçek su fışkırtan hortum)
+            var h = k.gameObject.AddComponent<Hortum>(); h.tabanca = don;
+            h.cikisYerel = new Vector3(0f, 0.08f, -0.04f); h.girisYerel = new Vector3(0f, -0.2f, -0.07f); // tamburun altı; tabancanın sap ucundaki kısa hortum
+            h.hortumMalzeme = Lit("Yp_Hortum", YpYesil * 0.92f, 0.45f, 0f);
+            h.suMalzeme = Lit("Yp_SuJeti", new Color(0.55f, 0.80f, 0.98f), 0.92f, 0f);
             Kaydet(k, "Esya/YnHortum");
         }
 
