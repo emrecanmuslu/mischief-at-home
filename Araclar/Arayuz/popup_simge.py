@@ -34,17 +34,23 @@ def maske(ciz):
     return np.asarray(im.resize((N, N), Image.LANCZOS)) / 255.0
 
 
+def asin(im, k):
+    """Yuvarlak aşındırma (~k/2 px içeri). MinFilter kare çekirdeği daireyi baklavaya çeviriyordu (2026-12-16: bant_Rulo kenar kırıkları)."""
+    b = np.asarray(im.filter(ImageFilter.GaussianBlur(k / 4.1))) / 255.0
+    return Image.fromarray((np.clip((b - 0.95) / 0.05, 0, 1) * 255).astype(np.uint8))
+
+
 def parca(ciz, renk, dikis=True, saydam=1.0):
     """Tek keçe parça RGBA (float)."""
     a = maske(ciz)
     im = Image.fromarray((a * 255).astype(np.uint8))
-    ic = np.asarray(im.filter(ImageFilter.MinFilter(15))) / 255.0      # kenardan ~7 px içeri
-    ic2 = np.asarray(im.filter(ImageFilter.MinFilter(31))) / 255.0
+    ic = np.asarray(asin(im, 15)) / 255.0      # kenardan ~7 px içeri
+    ic2 = np.asarray(asin(im, 31)) / 255.0
     kenar = np.clip(a - ic2, 0, 1)                                      # kenar koyulaşması bandı
     c = np.array(renk, float)[None, None, :] / 255.0
     rgb = c * (0.9 + 0.16 * LIF[..., None]) * (1 - 0.16 * kenar[..., None])
     if dikis:
-        hat = np.clip(ic - np.asarray(Image.fromarray((ic * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))) / 255.0, 0, 1)
+        hat = np.clip(ic - np.asarray(asin(Image.fromarray((ic * 255).astype(np.uint8)), 5)) / 255.0, 0, 1)
         yy, xx = np.mgrid[0:N, 0:N]
         kesik = (((xx + yy) // 9) % 2 == 0) | (((xx - yy) // 9) % 2 == 0) & False
         kesik = ((np.floor(xx / 9) + np.floor(yy / 9)) % 2 == 0)

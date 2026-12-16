@@ -1,0 +1,39 @@
+# Mischief at Home: minify (R8) açıkken Unity köprüsü ve eklentilerin Java sınıfları silinmesin (2026-12-16)
+# Unity çekirdeği
+-keep class com.unity3d.** { *; }
+-keep class bitter.jnibridge.** { *; }
+-keep class org.fmod.** { *; }
+-dontwarn com.unity3d.**
+
+# Unity Mobile Notifications
+-keep class com.unity.androidnotifications.** { *; }
+
+# Google Mobile Ads (AdMob) Unity eklentisi
+-keep class com.google.unity.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-keep public class com.google.android.gms.ads.** { public *; }
+-dontwarn com.google.android.gms.ads.**
+
+# Google Play Games
+-keep class com.google.games.bridge.** { *; }
+-keep class com.google.android.gms.games.** { *; }
+-keep class com.google.android.gms.common.api.ResultCallback { *; }
+-keep class com.google.android.gms.signin.** { *; }
+-keep class com.google.android.gms.auth.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+-dontwarn com.google.android.gms.**
+
+# Firebase (Analytics, Crashlytics, app)
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep public class * extends java.lang.Exception
+
+# RevenueCat + Google Play Billing
+-keep class com.revenuecat.** { *; }
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.revenuecat.**
+
+# Play Asset Delivery / Play Core
+-keep class com.google.android.play.** { *; }
+-dontwarn com.google.android.play.**

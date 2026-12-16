@@ -62,6 +62,9 @@ namespace Yaramaz.Editor
             foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled && c.renderMode == RenderMode.WorldSpace) { c.enabled = false; gizli.Add(c); }
             var gizliS = new System.Collections.Generic.List<SpriteRenderer>(); // çocuğun düşünce balonu (Bulut + Simge)
             foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)) if (sr.enabled && (sr.name == "Bulut" || sr.name == "Simge")) { sr.enabled = false; gizliS.Add(sr); }
+            // balonun tamamı ("!" ve "?" dahil; 2026-12-16 uzman notu: "!" balonsuz havada kalıyordu)
+            var balon = Y.cocuk != null ? Y.cocuk.balon : null; bool balonAcik = balon != null && balon.gameObject.activeSelf;
+            if (balonAcik) balon.gameObject.SetActive(false);
             var rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
             var eskiHedef = kam.targetTexture; float eskiOran = kam.aspect;
             kam.targetTexture = rt; kam.aspect = (float)w / h; kam.Render(); kam.targetTexture = eskiHedef; kam.ResetAspect();
@@ -69,6 +72,7 @@ namespace Yaramaz.Editor
             if (gecici != null) Object.DestroyImmediate(gecici);
             foreach (var c in gizli) c.enabled = true;
             foreach (var sr in gizliS) sr.enabled = true;
+            if (balonAcik) balon.gameObject.SetActive(true);
             var yol = "Assets/_Oyun/Resources/Kartpostal/" + dosya + ".png";
             System.IO.Directory.CreateDirectory("Assets/_Oyun/Resources/Kartpostal");
             System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());

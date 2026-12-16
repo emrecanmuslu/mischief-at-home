@@ -33,8 +33,9 @@ namespace Yaramaz
             var k = g.AddComponent<YasKapisi>(); k.sonra = sonra; k.Kur();
         }
 
-        Action sonra; int yil; bool degisti, bitti; TMP_Text yilYazi; RectTransform tamam, kart; CanvasGroup grup;
-        float surukleY; int basili; float basiliSure, sonraki;
+        Action sonra; int yil; bool degisti, bitti; RectTransform tamam, kart; CanvasGroup grup;
+        const int Satir = 7; const float SatirBoy = 74f;
+        TMP_Text[] satirlar; float konum, hiz; bool tutuluyor;
 
         void Kur()
         {
@@ -48,14 +49,19 @@ namespace Yaramaz
             Mekanik.Yazi("Bilgi", kart, new Vector2(760, 110), new Vector2(0, 175), 34, Mekanik.KeceKahve * 0.85f,
                 Dil.T("yas.bilgi", "Oyun deneyimini yaşına göre ayarlamak için soruyoruz. Bilgin cihazında kalır."));
 
-            var kutu = Mekanik.Kece("YilKutusu", kart, new Vector2(380, 170), Color.white, 40);
-            kutu.anchoredPosition = new Vector2(0, 10);
+            // yıl çarkı (2026-12-16, uzman notu: 2026'dan 1990'a −/+ ile inmek zahmetliydi): savrulunca ataletle akar, en yakın yıla oturur
+            var kutu = Mekanik.Kece("YilKutusu", kart, new Vector2(420, 250), Color.white, 40);
+            kutu.anchoredPosition = new Vector2(0, -25);
             var kg = kutu.GetComponent<Kece>(); if (kg.Govde != null) kg.Govde.raycastTarget = true;
             kutu.gameObject.AddComponent<YasSurukle>().kapi = this;
-            yilYazi = Mekanik.Yazi("Yil", kutu, new Vector2(340, 150), Vector2.zero, 96, Mekanik.KeceKahve, yil.ToString());
-
-            Dugme("Eksi", new Vector2(-300, 10), "-", -1);
-            Dugme("Arti", new Vector2(300, 10), "+", +1);
+            var serit = new GameObject("Secili", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            serit.SetParent(kutu, false); serit.sizeDelta = new Vector2(380, 74);
+            var si = serit.GetComponent<Image>(); si.color = new Color(Mekanik.KeceSari.r, Mekanik.KeceSari.g, Mekanik.KeceSari.b, 0.45f); si.raycastTarget = false;
+            var maske = new GameObject("Maske", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            maske.SetParent(kutu, false); maske.sizeDelta = new Vector2(400, 230);
+            satirlar = new TMP_Text[Satir];
+            for (int i = 0; i < Satir; i++) satirlar[i] = Mekanik.Yazi("Yil" + i, maske, new Vector2(360, SatirBoy), Vector2.zero, 62, Mekanik.KeceKahve, "");
+            konum = yil; CarkYaz();
 
             tamam = Mekanik.Kece("Tamam", kart, new Vector2(420, 130), Mekanik.KeceYesil, 50);
             tamam.anchoredPosition = new Vector2(0, -250);
@@ -68,35 +74,55 @@ namespace Yaramaz
             Tween.Scale(kart, new Vector3(0.9f, 0.9f, 1f), Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
         }
 
-        void Dugme(string ad, Vector2 yer, string isaret, int yon)
-        {
-            var d = Mekanik.Kece(ad, kart, new Vector2(150, 150), Mekanik.KeceSari, 75);
-            d.anchoredPosition = yer;
-            var dg = d.GetComponent<Kece>(); if (dg.Govde != null) dg.Govde.raycastTarget = true;
-            Mekanik.Yazi("Isaret", d, new Vector2(120, 120), new Vector2(0, 6), 96, Mekanik.KeceKahve, isaret);
-            var b = d.gameObject.AddComponent<YasBasili>(); b.kapi = this; b.yon = yon;
-        }
-
-        // basılı tutunca: ilk adım hemen, 0,35 sn sonra tekrarlar, giderek hızlanır
-        internal void Bas(int yon) { basili = yon; basiliSure = 0f; Degistir(yon); sonraki = 0.35f; }
-        internal void Birak(int yon) { if (basili == yon) basili = 0; }
+        // − / + düğmeleri kalktı; YasBasili uyumluluk için boş kalır
+        internal void Bas(int yon) { }
+        internal void Birak(int yon) { }
 
         void Update()
         {
-            if (basili == 0 || bitti) return;
-            basiliSure += Time.unscaledDeltaTime;
-            if (basiliSure >= sonraki) { Degistir(basili); sonraki = basiliSure + Mathf.Lerp(0.12f, 0.03f, Mathf.Clamp01((basiliSure - 0.35f) / 2f)); }
+            if (bitti || tutuluyor || satirlar == null) return;
+            if (Mathf.Abs(hiz) > 0.3f)
+            {
+                konum += hiz * Time.unscaledDeltaTime;
+                hiz *= Mathf.Exp(-3.2f * Time.unscaledDeltaTime); // atalet söner
+            }
+            else
+            {
+                hiz = 0f;
+                konum = Mathf.MoveTowards(konum, Mathf.Round(konum), Time.unscaledDeltaTime * 4f); // en yakın yıla oturur
+            }
+            Sinirla(); CarkYaz();
         }
 
-        void Degistir(int adim)
+        void Sinirla()
         {
-            int yeni = Mathf.Clamp(yil + adim, EnEski, DateTime.Now.Year);
-            if (yeni == yil) return;
-            yil = yeni; yilYazi.text = yil.ToString();
-            Tween.StopAll(yilYazi.transform); yilYazi.transform.localScale = Vector3.one;
-            Tween.PunchScale(yilYazi.transform, Vector3.one * 0.08f, 0.15f, 4, useUnscaledTime: true);
-            Ses.Cal(Ses.Tur.Tik, 0.35f, 1f + (DateTime.Now.Year - yil) % 10 * 0.02f);
-            if (!degisti) { degisti = true; TamamGoster(); }
+            float enYeni = DateTime.Now.Year;
+            if (konum < EnEski) { konum = EnEski; hiz = 0f; }
+            if (konum > enYeni) { konum = enYeni; hiz = 0f; }
+        }
+
+        void CarkYaz()
+        {
+            int orta = Mathf.RoundToInt(konum);
+            for (int i = 0; i < Satir; i++)
+            {
+                int y = orta + i - Satir / 2;
+                var t = satirlar[i];
+                bool var_ = y >= EnEski && y <= DateTime.Now.Year;
+                t.text = var_ ? y.ToString() : "";
+                float uzak = y - konum; // aşağıda yeni yıllar
+                t.rectTransform.anchoredPosition = new Vector2(0f, -uzak * SatirBoy);
+                float a = Mathf.Clamp01(1f - Mathf.Abs(uzak) / 2.6f);
+                t.alpha = 0.25f + 0.75f * a * a;
+                t.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1.12f, a);
+            }
+            if (orta != yil)
+            {
+                yil = orta;
+                Ses.Cal(Ses.Tur.Tik, 0.3f, 1f + (DateTime.Now.Year - yil) % 10 * 0.02f);
+                Titresim.Cal(Titresim.Tur.Secim, 0.4f);
+                if (!degisti) { degisti = true; TamamGoster(); }
+            }
         }
 
         void TamamGoster()
@@ -106,15 +132,17 @@ namespace Yaramaz
             if (degisti) Tween.PunchScale(tamam, Vector3.one * 0.08f, 0.3f, 6, useUnscaledTime: true);
         }
 
-        internal void SurukleBasla() { surukleY = 0f; }
+        internal void SurukleBasla() { tutuluyor = true; hiz = 0f; }
 
-        internal void Surukle(float dy)
+        /// dy: ekran (1080x1920 ölçeğinde) piksel; yukarı sürükle = içerik yukarı = yeni yıllar.
+        internal void Surukle(float dy, float dt)
         {
-            surukleY += dy;
-            const float Adim = 38f; // ekranda ~38 px = 1 yıl (yukarı sürükle = daha eski yıl, çark gibi)
-            while (surukleY >= Adim) { surukleY -= Adim; Degistir(-1); }
-            while (surukleY <= -Adim) { surukleY += Adim; Degistir(+1); }
+            float d = dy / SatirBoy;
+            konum += d; Sinirla(); CarkYaz();
+            if (dt > 0f) hiz = Mathf.Lerp(hiz, d / dt, 0.5f);
         }
+
+        internal void SurukleBitti() { tutuluyor = false; hiz = Mathf.Clamp(hiz, -90f, 90f); }
 
         void Onayla()
         {
@@ -149,10 +177,13 @@ namespace Yaramaz
     }
 
     /// Yıl kutusunda yukarı/aşağı sürükleme (çark gibi).
-    public class YasSurukle : MonoBehaviour, IBeginDragHandler, IDragHandler
+    public class YasSurukle : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerDownHandler, IPointerUpHandler
     {
         internal YasKapisi kapi;
+        public void OnPointerDown(PointerEventData e) => kapi.SurukleBasla();
+        public void OnPointerUp(PointerEventData e) => kapi.SurukleBitti();
         public void OnBeginDrag(PointerEventData e) => kapi.SurukleBasla();
-        public void OnDrag(PointerEventData e) => kapi.Surukle(e.delta.y / Mathf.Max(0.5f, Screen.height / 1920f));
+        public void OnDrag(PointerEventData e) => kapi.Surukle(e.delta.y / Mathf.Max(0.5f, Screen.height / 1920f), Time.unscaledDeltaTime);
+        public void OnEndDrag(PointerEventData e) => kapi.SurukleBitti();
     }
 }

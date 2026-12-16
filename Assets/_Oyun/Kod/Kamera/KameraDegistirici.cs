@@ -61,7 +61,7 @@ namespace Yaramaz
 
         /// Sol alttaki düğmenin yeri (Katman yerel, orta çapa): sol kenarı kadrajın sol alt köşe çizgisiyle hizalı, hemen o çizginin
         /// ALTINDA (çizgiye binmez; ipucu düğmesiyle aynı sıra). Köşe çizgileri döndürülmüş olduğundan dört köşenin en küçüğü alınır.
-        static RectTransform solAltKose;
+        static RectTransform solAltKose; static float sonTarama = -10f;
         /// Kadrajın alt köşe çizgilerinin üst ucu (Katman yerel y); kadraj yoksa null. Alttaki bantlar bunun üstüne konur.
         public static float? AltKoseUst()
         {
@@ -74,6 +74,9 @@ namespace Yaramaz
         static void SolAltBul()
         {
             if (solAltKose != null && solAltKose.gameObject.activeInHierarchy) return;
+            // bulunamadıysa tüm RectTransform taraması en çok 0,25 sn de bir (2026-12-16 optimizasyon: kadrajsız ekranlarda her çağrıda tarıyordu)
+            if (Time.unscaledTime < sonTarama + 0.25f) return;
+            sonTarama = Time.unscaledTime;
             solAltKose = null; var k = new Vector3[4];
             foreach (var t in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
             {
@@ -88,16 +91,7 @@ namespace Yaramaz
             var kr = Mekanik.Katman.rect; float o = Mekanik.Katman.localScale.x;
             var yer = new Vector2(-kr.width * 0.5f + 36f + boy.x * 0.5f, -kr.height * 0.5f + 150f + boy.y * 0.5f);
             var k = new Vector3[4];
-            if (solAltKose == null || !solAltKose.gameObject.activeInHierarchy)
-            {
-                solAltKose = null;
-                foreach (var t in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
-                {
-                    if (t.name != "Kose" || !t.gameObject.activeInHierarchy) continue;
-                    t.GetWorldCorners(k); var m = Vector3.Min(Vector3.Min(k[0], k[1]), Vector3.Min(k[2], k[3]));
-                    if (m.x < Screen.width * 0.5f && m.y < Screen.height * 0.5f) { solAltKose = t; break; }
-                }
-            }
+            SolAltBul();
             if (solAltKose == null) return yer;
             solAltKose.GetWorldCorners(k); // ekran üstü tuval: ekran pikseli
             var en = Vector3.Min(Vector3.Min(k[0], k[1]), Vector3.Min(k[2], k[3]));

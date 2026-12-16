@@ -75,7 +75,7 @@ namespace Yaramaz
         {
             get
             {
-                if (Durum != 0) return false;
+                if (Durum != 0 || YasKapisi.Cocuk) return false; // 13 yaş altına bildirim izni sorulmaz (2026-12-16)
                 int ret = Kayit.GetInt("bildirim.ret", 0); if (ret >= 2) return false;
                 if (ret == 0) return true;
                 return long.TryParse(Kayit.GetString(KSoruldu, "0"), out long t) && (DateTime.Now - new DateTime(t)).TotalDays >= 7;
@@ -86,6 +86,7 @@ namespace Yaramaz
         public static void Degistir(MonoBehaviour sahip, Action bitti)
         {
             if (Acik) { Durum = 2; Temizle(); bitti?.Invoke(); return; }
+            if (YasKapisi.Cocuk) { bitti?.Invoke(); return; }
             sahip.StartCoroutine(IzinIste(evet => { if (!evet && Destekli) NotificationCenter.OpenNotificationSettings(); bitti?.Invoke(); }));
         }
 
@@ -93,7 +94,7 @@ namespace Yaramaz
         public static void Planla(List<Aday> adaylar)
         {
             Temizle();
-            if (!Acik || adaylar == null || adaylar.Count == 0) return;
+            if (!Acik || YasKapisi.Cocuk || adaylar == null || adaylar.Count == 0) return;
             var gunluk = new SortedDictionary<DateTime, Aday>();
             foreach (var a0 in adaylar)
             {
@@ -108,7 +109,6 @@ namespace Yaramaz
             {
                 var n = new Notification { Title = a.baslik, Text = a.metin, Data = a.tur, Badge = 1 };
                 NotificationCenter.ScheduleNotification(n, new NotificationDateTimeSchedule(a.zaman));
-                Analiz.Olay("notif_scheduled", ("tur", a.tur));
             }
         }
 

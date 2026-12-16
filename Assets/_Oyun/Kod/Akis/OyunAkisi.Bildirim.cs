@@ -139,6 +139,9 @@ namespace Yaramaz
         void BildirimSatiriYaz()
         {
             if (ayarBildirimDugmesi == null) return;
+            // 13 yaş altında bildirim yok: satır da görünmez (2026-12-16)
+            ayarBildirimDugmesi.gameObject.SetActive(!YasKapisi.Cocuk);
+            if (YasKapisi.Cocuk) return;
             var r = (RectTransform)ayarBildirimDugmesi.transform;
             bool izinVar = ayarReklamIzinDugmesi != null && ayarReklamIzinDugmesi.gameObject.activeSelf;
             r.anchoredPosition = new Vector2(r.anchoredPosition.x, izinVar ? -612f : -484f);
