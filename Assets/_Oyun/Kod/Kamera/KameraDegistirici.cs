@@ -43,8 +43,9 @@ namespace Yaramaz
         void DugmeKur()
         {
             dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(230, 84), new Color(0.20f, 0.16f, 0.14f, 0.85f), 42);
-            dugme.anchorMin = dugme.anchorMax = new Vector2(1f, 1f); dugme.pivot = new Vector2(1f, 1f);
-            dugme.anchoredPosition = new Vector2(-36, -255); // kamera adının altında (üstüne binmesin)
+            // sol alt, ipucu düğmesinin karşısı (telefon testi 2026-12-16: üstte görev yazısına biniyordu; hiçbir arayüzün üstüne binmez)
+            dugme.anchorMin = dugme.anchorMax = new Vector2(0f, 0f); dugme.pivot = new Vector2(0f, 0f);
+            dugme.anchoredPosition = new Vector2(36, 260);
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
             var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(22, 22), new Color(0.95f, 0.30f, 0.25f), 11, false, false);
             nokta.anchoredPosition = new Vector2(-82, 0);

@@ -60,9 +60,13 @@ namespace Yaramaz
         }
 
         /// Arayüz sesi (yönsüz).
+        /// Bu ana dek ışıltı sesi çalmaz (logo ışıltısından hemen sonra ana menüdeki ikinci ışıltı duyulmasın; 2026-12-16).
+        public static float IsiltiSusana;
+
         public static void Cal(Tur tur, float ses = 1f, float perde = 1f)
         {
             if (!Application.isPlaying) return;
+            if (tur == Tur.Isilti && Time.unscaledTime < IsiltiSusana) return;
             var k = Sec(tur); if (k == null) return;
             if (arayuz == null)
             {

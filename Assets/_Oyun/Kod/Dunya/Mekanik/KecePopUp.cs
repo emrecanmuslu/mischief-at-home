@@ -260,26 +260,63 @@ namespace Yaramaz
         readonly List<UnityEngine.UI.Graphic> lekeler = new(); readonly List<float> kir = new();
         RectTransform mendil; Vector2 silSon;
 
+        // Telefon testi 2026-12-16: keçe çizim yerine çocuğun kendi modelinin kafası gösterilir (bir kez çekilen yakın görüntü;
+        // oyun bu sırada durduğundan her kare çizilmez). Model bulunamazsa eski keçe yüz çizilir.
+        public static float YuzMesafe = 0.6f, YuzFov = 28f, YuzYukari = 0.04f, AgizYukari = 0.0f, AgizIleri = 0.08f;
+        RenderTexture yuzRT;
+
+        bool YuzFotoKur(RectTransform yuz, out Vector2 agiz)
+        {
+            agiz = new Vector2(0, -100);
+            var c = FindFirstObjectByType<Cocuk>(); if (c == null) return false;
+            var an = c.GetComponentInChildren<Animator>();
+            var bas = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null; if (bas == null) return false;
+            float o = c.transform.lossyScale.y;
+            var ileri = an.transform.forward; ileri.y = 0f; ileri.Normalize(); // modelin yüzü animatör nesnesinin ileri yönünde
+            var merkez = bas.position + Vector3.up * (YuzYukari * o);
+            yuzRT = new RenderTexture(512, 512, 16); // MSAA'lı doku elle çizimde siyah kalıyor
+            var go = new GameObject("YuzKamerasi"); var kam = go.AddComponent<Camera>();
+            kam.enabled = false; kam.targetTexture = yuzRT; kam.fieldOfView = YuzFov; kam.nearClipPlane = 0.02f; kam.farClipPlane = 6f;
+            kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.96f, 0.91f, 0.80f);
+            kam.transform.position = merkez + ileri * (YuzMesafe * o); kam.transform.LookAt(merkez);
+            kam.Render();
+            var v = kam.WorldToViewportPoint(bas.position + Vector3.up * (AgizYukari * o) + ileri * (AgizIleri * o));
+            Destroy(go);
+            var ri = new GameObject("YuzFoto", typeof(RectTransform), typeof(UnityEngine.UI.RawImage)).GetComponent<RectTransform>();
+            // yüz yuvarlağıyla kırpılır: keçe gövdesi maske olur, kendisi görünmez (dikiş/kenar kalır)
+            Transform ust = yuz; var kg = yuz.GetComponent<Kece>()?.Govde;
+            if (kg != null) { kg.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = false; ust = kg.transform; }
+            ri.SetParent(ust, false); ri.sizeDelta = new Vector2(450, 450); ri.anchoredPosition = Vector2.zero;
+            var rim = ri.GetComponent<UnityEngine.UI.RawImage>(); rim.texture = yuzRT; rim.raycastTarget = false;
+            agiz = new Vector2((v.x - 0.5f) * 450f, (v.y - 0.5f) * 450f);
+            return true;
+        }
+
         void SilKur()
         {
             Color ten = new(0.96f, 0.80f, 0.66f), sac = new(0.30f, 0.20f, 0.14f), koyu = new(0.22f, 0.15f, 0.11f);
-            var s = Mekanik.Kece("Sac", alan, new Vector2(500, 330), sac, 165, false, false); s.anchoredPosition = new Vector2(0, 60);
             var yuz = Mekanik.Kece("Yuz", alan, new Vector2(450, 450), ten, 225, false, true); yuz.anchoredPosition = new Vector2(0, -50);
-            var perc = Mekanik.Kece("Perçem", alan, new Vector2(300, 90), sac, 45, false, false); perc.anchoredPosition = new Vector2(-30, 150); perc.localEulerAngles = new Vector3(0, 0, 8f);
-            for (int i = -1; i <= 1; i += 2)
+            Vector2 ag = new(0, -100);
+            if (!YuzFotoKur(yuz, out ag))
             {
-                var g = Mekanik.Kece("Goz", yuz, new Vector2(56, 68), koyu, 30, false, false); g.anchoredPosition = new Vector2(i * 88, 50);
-                var p = Mekanik.Kece("Parilti", g, new Vector2(18, 18), Color.white, 9, false, false); p.anchoredPosition = new Vector2(9, 14);
-                var y = Mekanik.Kece("Yanak", yuz, new Vector2(84, 52), new Color(0.95f, 0.55f, 0.52f, 0.55f), 26, false, false); y.anchoredPosition = new Vector2(i * 140, -40);
+                var s = Mekanik.Kece("Sac", alan, new Vector2(500, 330), sac, 165, false, false); s.anchoredPosition = new Vector2(0, 60); s.SetAsFirstSibling();
+                var perc = Mekanik.Kece("Perçem", alan, new Vector2(300, 90), sac, 45, false, false); perc.anchoredPosition = new Vector2(-30, 150); perc.localEulerAngles = new Vector3(0, 0, 8f);
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    var g = Mekanik.Kece("Goz", yuz, new Vector2(56, 68), koyu, 30, false, false); g.anchoredPosition = new Vector2(i * 88, 50);
+                    var p = Mekanik.Kece("Parilti", g, new Vector2(18, 18), Color.white, 9, false, false); p.anchoredPosition = new Vector2(9, 14);
+                    var y = Mekanik.Kece("Yanak", yuz, new Vector2(84, 52), new Color(0.95f, 0.55f, 0.52f, 0.55f), 26, false, false); y.anchoredPosition = new Vector2(i * 140, -40);
+                }
+                var agiz = Mekanik.Kece("Agiz", yuz, new Vector2(150, 74), new Color(0.62f, 0.20f, 0.20f), 37, false, false); agiz.anchoredPosition = new Vector2(0, -100);
+                var dil = Mekanik.Kece("Dil", agiz, new Vector2(80, 34), new Color(0.92f, 0.45f, 0.45f), 17, false, false); dil.anchoredPosition = new Vector2(0, -14);
             }
-            var agiz = Mekanik.Kece("Agiz", yuz, new Vector2(150, 74), new Color(0.62f, 0.20f, 0.20f), 37, false, false); agiz.anchoredPosition = new Vector2(0, -100);
-            var dil = Mekanik.Kece("Dil", agiz, new Vector2(80, 34), new Color(0.92f, 0.45f, 0.45f), 17, false, false); dil.anchoredPosition = new Vector2(0, -14);
+            Vector2 kay = ag - new Vector2(0, -100); // lekeler ağzın çevresine (keçe yüzde ağız (0,-100))
             // çikolata lekeleri: ağzın çevresinde, düzensiz boy ve açı
             Vector4[] l = { new(-95, -95, 70, 46), new(88, -118, 78, 52), new(0, -165, 62, 40), new(-150, -40, 48, 34), new(150, -70, 54, 38), new(40, -60, 42, 30), new(-45, -170, 50, 34), new(120, -170, 36, 26) };
             for (int i = 0; i < l.Length; i++)
             {
                 var k = Mekanik.Kece("Leke", yuz, new Vector2(l[i].z, l[i].w), new Color(0.38f, 0.22f, 0.12f, 0.95f), l[i].w * 0.5f, false, false);
-                k.anchoredPosition = new Vector2(l[i].x, l[i].y); k.localEulerAngles = new Vector3(0, 0, i * 37f % 90f - 45f);
+                k.anchoredPosition = new Vector2(l[i].x, l[i].y) + kay; k.localEulerAngles = new Vector3(0, 0, i * 37f % 90f - 45f);
                 var g = k.GetComponent<Kece>().Govde; if (g != null) { lekeler.Add(g); kir.Add(1f); }
             }
             mendil = Mekanik.Kece("Mendil", alan, new Vector2(130, 120), Color.white, 26, true, true);
@@ -397,7 +434,7 @@ namespace Yaramaz
             b?.Invoke(sonuc);
         }
 
-        void OnDestroy() { if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
+        void OnDestroy() { if (yuzRT != null) { yuzRT.Release(); Destroy(yuzRT); } if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
 
         /// Bölüm sökülürken açık pencereyi sonuçsuz kapatır.
         public static void Temizle() { if (etkin != null) { etkin.bitti = null; Destroy(etkin.gameObject); } }

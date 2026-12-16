@@ -426,10 +426,17 @@ namespace Yaramaz
                 if (!buyuk && ust == c.el)
                 {
                     var hedefP = c.tutmaVar ? c.tutmaKonum : Vector3.zero;
+                    var hedefR = c.tutmaVar ? c.tutmaAci : Quaternion.identity;
+                    // ışık tutan eşya (fener): huzmesi çocuğun baktığı yöne döner (telefon testi 2026-12-16: fener ters tutuluyordu)
+                    if (HuzmeYonu(e, out var huzme))
+                    {
+                        var istenen = Quaternion.Inverse(ust.rotation) * (c.transform.forward - Vector3.up * 0.25f).normalized;
+                        hedefR = Quaternion.FromToRotation(hedefR * huzme, istenen) * hedefR;
+                    }
                     var tutamak = t.Find("Tutamak");
-                    if (tutamak != null) hedefP -= (c.tutmaVar ? c.tutmaAci : Quaternion.identity) * Vector3.Scale(tutamak.localPosition, t.localScale); // sap avucun ortasından geçer
+                    if (tutamak != null) hedefP -= hedefR * Vector3.Scale(tutamak.localPosition, t.localScale); // sap avucun ortasından geçer
                     Tween.LocalPosition(t, hedefP, 0.2f, Ease.OutQuad);
-                    Tween.LocalRotation(t, c.tutmaVar ? c.tutmaAci : Quaternion.identity, 0.2f, Ease.OutQuad);
+                    Tween.LocalRotation(t, hedefR, 0.2f, Ease.OutQuad);
                 }
                 else Tween.PunchScale(t, t.localScale * 0.08f, 0.25f, 6);
                 if (c.animator != null) c.animator.speed = buyuk ? 1.4f : egil ? 2f : 1.1f; // Egil'in doğrulması uzun: hızlı kalkar
@@ -956,6 +963,15 @@ namespace Yaramaz
             if (animator != null) { Oynat("Kikir", 0.15f); return; }
             beden.Zipla(0.4f);
             Tween.Delay(beden, 0.7f, b => b.Zipla(0.25f));
+        }
+
+        /// Eşyanın ışık yönü (kendi yerel ekseninde): spot ışığı varsa onun yönü, yoksa kimliği "fener" ise +Z (cam önde).
+        static bool HuzmeYonu(Etkilesimli e, out Vector3 yon)
+        {
+            yon = Vector3.forward;
+            foreach (var l in e.GetComponentsInChildren<Light>(true))
+                if (l.type == LightType.Spot) { yon = Quaternion.Inverse(e.transform.rotation) * l.transform.forward; return true; }
+            return e.kimlik != null && e.kimlik.Contains("fener");
         }
     }
 }

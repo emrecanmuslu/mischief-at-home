@@ -216,6 +216,9 @@ namespace Yaramaz
         }
 
         /// Gece rozeti açıkken anne sayacı onun üstüne çıkar (üst üste binmesin).
+        /// Ekran pikseli: anne sayacının alt kenarı bundan aşağı inmez (ör. robot süpürge joystick'i altında; yoksa -1).
+        public static float AnneAltEkran = -1f;
+
         void AnneYeri()
         {
             if (anneRozet == null || !(anneRozet.parent is RectTransform ust)) return;
@@ -228,6 +231,7 @@ namespace Yaramaz
                 for (int i = 0; i < 4; i++) alt = Mathf.Min(alt, ust.InverseTransformPoint(k[i]).y);
             }
             if (alt == float.MaxValue) alt = ust.rect.yMin + 260f;
+            if (AnneAltEkran > 0f) alt = Mathf.Max(alt, ust.InverseTransformPoint(new Vector3(0f, AnneAltEkran, 0f)).y - 34f);
             anneRozet.anchoredPosition = new Vector2(0f, alt - ust.rect.center.y + 34f);
         }
 

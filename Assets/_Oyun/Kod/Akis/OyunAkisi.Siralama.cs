@@ -106,10 +106,13 @@ namespace Yaramaz
         }
 
         // ================= sıralama kartı =================
+        string siralamaImza;
+
         void SiralamaAc()
         {
             if (siralamaPano?.ekran == null) return;
             PanoAc(siralamaPano);
+            siralamaImza = null;
             Siralama.SessizGiris(); // henüz denenmediyse (ilk oturum)
             SiralamaDoldur(false);
             if (Siralama.Girisli) Siralama.Gonder(); // bekleyen puan varsa gönderir, sonra sırayı yeniler
@@ -156,6 +159,12 @@ namespace Yaramaz
                     : Dil.T("siralama.baglantiYok", "Sıralamaya bağlanılamadı. Biraz sonra yeniden dene.");
                 return;
             }
+            // aynı veri art arda gelince (gönder + yenile) satır animasyonu ikinci kez oynamaz (telefon testi 2026-12-16)
+            var imza = new System.Text.StringBuilder().Append(son.sira).Append('|').Append(son.puan);
+            foreach (var x in son.liste) imza.Append('|').Append(x.s).Append(',').Append(x.p).Append(',').Append(x.ad);
+            string im = imza.ToString();
+            if (yeniVeri && im == siralamaImza) yeniVeri = false;
+            if (yeniVeri) siralamaImza = im;
             siralamaMadalyon.text = son.sira > 0 ? son.sira.ToString() : "—";
             siralamaBilgi.text = Dil.F("siralama.bilgi", "Herkes arasında · {0} puan", Bin(System.Math.Max(son.puan, Siralama.Toplam)));
             // bir sıra yukarı için gereken puan

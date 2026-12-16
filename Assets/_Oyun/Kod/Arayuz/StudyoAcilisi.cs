@@ -76,7 +76,7 @@ namespace Yaramaz
             basladi = true;
             // perde, yumuşak alt kenarı logonun üstünü geçene dek yukarı kayar
             Tween.UIAnchoredPosition(perde, new Vector2(0, logoBoy * 0.5f + 10f), Giris, Ease.InOutSine, useUnscaledTime: true);
-            Tween.Delay(this, 0.15f, a => Ses.Cal(Ses.Tur.Isilti, 0.6f), useUnscaledTime: true);
+            Tween.Delay(this, 0.15f, a => { Ses.Cal(Ses.Tur.Isilti, 0.6f); Ses.IsiltiSusana = Time.unscaledTime + Giris + Tutma + 1.5f; }, useUnscaledTime: true);
             Tween.Delay(this, Giris + Tutma, a => a.Bitir(Cikis), useUnscaledTime: true);
         }
 

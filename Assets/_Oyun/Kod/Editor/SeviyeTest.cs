@@ -237,6 +237,9 @@ namespace Yaramaz.Editor
                 rRapor.AppendLine($"   {rNo:00} [pencere] başarıldı");
                 return;
             }
+            // kayıt izleme açık kalır (2026-12-16: kendiliğinden kapanmıyor): oyuncu gibi CANLI'ya basılır
+            var kayit = Object.FindFirstObjectByType<KayitGeriSar>();
+            if (kayit != null && kayit.Oynuyor) { kayit.TestCoz(); rRapor.AppendLine($"   {rNo:00} [kayit] canlıya dönüldü"); return; }
             bool aktif = (bool)typeof(BolumYoneticisi).GetField("aktif", F).GetValue(y);
             if (!aktif) return;
             rAcildi = true;

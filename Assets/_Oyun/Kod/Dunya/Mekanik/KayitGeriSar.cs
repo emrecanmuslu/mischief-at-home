@@ -8,12 +8,12 @@ namespace Yaramaz
     /// <summary>
     /// Kamera kaydı (Seviye 18 ve 40; yeniden tasarım 2026-12-15, kullanıcı kararı "açılış kaydı + gerçek seçim"):
     /// bölüm başlayınca 4 saniyelik geçmiş KENDİLİĞİNDEN bant gibi oynar: üstte "● KAYIT · 4 sn önce", altta işaretli bant ve
-    /// ilerleyen okuma çizgisi, sağda "Atla". Kedi animasyonla yürüyüp gelir, pati atar, anahtar yay çizerek saklandığı yere
+    /// ilerleyen okuma çizgisi, solda Oynat/Durdur, sağda CANLI (2026-12-16: kendiliğinden kapanmaz, bant sürüklenerek sarılır). Kedi animasyonla yürüyüp gelir, pati atar, anahtar yay çizerek saklandığı yere
     /// (çizme) düşer, kedi kadrajdan çıkar. Sonra "CANLI" yanar ve oyun başlar. Odada başka saklanma yerleri de vardır
     /// (sahteYerler: ayakkabı kutusu, sırt çantası); boş çıkan yer yalnız zaman kaybettirir. Kayıt sol alttaki "▶ KAYIT"
     /// düğmesiyle yeniden izlenebilir. Arayüz yalnız bölüm etkinken kurulur (ana ekrandaki canlı pencerede görünmez). Update yok.
     /// </summary>
-    public class KayitGeriSar : MonoBehaviour, IDokunulur
+    public class KayitGeriSar : MonoBehaviour, IDokunulur, ITestCozum
     {
         public string kediKimlik = "kedi", esyaKimlik = "anahtar", sakliKimlik = "cizme";
         [Tooltip("Boş saklanma yerleri (DokunEsya kimlikleri): açılınca içleri boş çıkar")]
@@ -23,7 +23,7 @@ namespace Yaramaz
         [Tooltip("Kedinin geçmişte geldiği ve çıktığı yerler (dünya)")]
         public Vector3 kediGeldi, kediGitti;
         const float Sure = 4f;
-        RectTransform dugme, ekran; bool oynuyor, ilkKez = true; Sequence akis; Coroutine bekle;
+        RectTransform dugme, ekran; bool oynuyor, ilkKez = true; Coroutine bekle;
         RectTransform okuma; TMPro.TMP_Text sayac; float bantGen;
         readonly System.Collections.Generic.List<Renderer> gizli = new(); GameObject gizliBalon; System.Action geriYukle;
 
@@ -31,6 +31,8 @@ namespace Yaramaz
         {
             foreach (var id in sahteYerler)
                 if (Etkilesimli.Bul(id) is DokunEsya d) { d.icindekiler = new string[0]; d.degisti.AddListener(a => { if (a) Bos(d.transform); }); }
+            if (Etkilesimli.Bul(esyaKimlik) is Etkilesimli an0) { et = an0.transform; AnahtarGorunsun(false); }
+            if (Etkilesimli.Bul(sakliKimlik) is DokunEsya sd) sd.degisti.AddListener(a => { if (a) { sakliAcildi = true; AnahtarGorunsun(true); } });
             bekle = StartCoroutine(Basinca());
         }
 
@@ -47,7 +49,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             if (bekle != null) StopCoroutine(bekle);
-            if (akis.isAlive) akis.Stop();
+            if (surucu.isAlive) surucu.Stop();
             if (dugme != null) Destroy(dugme.gameObject);
             if (ekran != null) Destroy(ekran.gameObject);
             if (oynuyor) { Time.timeScale = 1f; Dokunma.Kilitli = false; geriYukle?.Invoke(); Goster(); }
@@ -62,7 +64,11 @@ namespace Yaramaz
             gizliBalon = null;
         }
 
+        public bool Oynuyor => oynuyor;
         public void Dokun() => Oynat();
+
+        /// Otomatik test: kayıt açıksa canlıya döner (kayıt artık kendiliğinden kapanmıyor).
+        public void TestCoz() { if (oynuyor) CanliyaDon(); else Oynat(); }
 
         /// Boş çıkan saklanma yeri: toz, boş tık, "yok" titreşimi (zaman kaybı; ceza yok).
         void Bos(Transform t)
@@ -90,6 +96,15 @@ namespace Yaramaz
         }
 
         // ------------------------------------------------------------------ oynatma
+        // Telefon testi 2026-12-16: kayıt kendiliğinden kapanmaz; bant sürüklenerek ileri/geri sarılır, Oynat/Durdur ve CANLI
+        // düğmeleri var. Her şey oynatma zamanından hesaplanır (Kare): kedinin yeri ve yürüyüş adımı gidilen yola kilitli
+        // (kayma yok), anahtar çizmenin İÇİNE düşer ve canlıda görünmez; oyuncu çizmeye dokununca çıkar.
+        const float YuruHiz = 1.1f; // kayıttaki kedinin yürüme hızı (m/sn)
+        static readonly int YuruH = Animator.StringToHash("Yuru"), PatiH = Animator.StringToHash("Pati"), BostaH = Animator.StringToHash("Bosta");
+        Transform kt, et; Animator an; Vector3 varis, sakliYer, kediYerC; Quaternion kediDonC;
+        float tA, tP, tK, tB, toplam, adimBoy = 0.45f, zaman, oncekiZaman; bool caliyor;
+        float onceZaman = 1f; bool onceKilit; Tween surucu; TMPro.TMP_Text oynatYazi;
+
         public void Oynat()
         {
             if (oynuyor || KecePopUp.Acik) return;
@@ -97,7 +112,7 @@ namespace Yaramaz
             var kedi = Etkilesimli.Bul(kediKimlik); var esya = Etkilesimli.Bul(esyaKimlik); var sakli = Etkilesimli.Bul(sakliKimlik);
             if (sakli == null) return;
             oynuyor = true;
-            float onceZaman = Time.timeScale; bool onceKilit = Dokunma.Kilitli;
+            onceZaman = Time.timeScale; onceKilit = Dokunma.Kilitli;
             Time.timeScale = 0f; Dokunma.Kilitli = true;
             Ses.Cal(Ses.Tur.Sur, 0.9f, 0.5f); // bant sarma hışırtısı
             ArayuzKur();
@@ -109,66 +124,120 @@ namespace Yaramaz
             gizliBalon = balon != null && balon.gameObject.activeSelf ? balon.gameObject : null;
             if (gizliBalon != null) gizliBalon.SetActive(false);
 
-            // kedi: animasyonlu (yürü, pati, yürü); zaman durmuşken de oynasın
-            Transform kt = kedi != null ? kedi.transform : null; var kediYer = kt != null ? kt.position : Vector3.zero; var kediDon = kt != null ? kt.rotation : Quaternion.identity;
+            kt = kedi != null ? kedi.transform : null; kediYerC = kt != null ? kt.position : Vector3.zero; kediDonC = kt != null ? kt.rotation : Quaternion.identity;
             var hv = kedi != null ? kedi.GetComponent<Hayvan>() : null; bool hvAcik = hv != null && hv.enabled; if (hv != null) hv.enabled = false;
-            var an = hv != null && hv.animator != null ? hv.animator : kt != null ? kt.GetComponentInChildren<Animator>() : null;
+            an = hv != null && hv.animator != null ? hv.animator : kt != null ? kt.GetComponentInChildren<Animator>() : null;
             var anKip = an != null ? an.updateMode : AnimatorUpdateMode.Normal; float anHiz = an != null ? an.speed : 1f;
-            if (an != null) { an.updateMode = AnimatorUpdateMode.UnscaledTime; an.speed = 1f; }
-            void Anim(string d) { if (an != null && an.isActiveAndEnabled) an.CrossFadeInFixedTime(d, 0.15f, 0); }
-
-            Transform et = esya != null ? esya.transform : null; bool etAcik = et != null && et.gameObject.activeSelf;
+            float pati = 0.6f;
+            if (an != null)
+            {
+                // kayıt boyunca hayvan animasyonu elle sürülür (hız 0, kare kare); adım boyu oyundaki yürüyüşten: hız 2,6 m/sn, animasyon 1,2 kat
+                an.updateMode = AnimatorUpdateMode.UnscaledTime; an.speed = 0f;
+                an.Play(YuruH, 0, 0f); an.Update(0f); float lY = an.GetCurrentAnimatorStateInfo(0).length;
+                if (lY > 0.05f) adimBoy = (hv != null ? hv.hiz : 2.6f) / 1.2f * lY;
+                an.Play(PatiH, 0, 0f); an.Update(0f); float lP = an.GetCurrentAnimatorStateInfo(0).length;
+                if (lP > 0.05f) pati = Mathf.Clamp(lP, 0.4f, 1.2f);
+            }
+            et = esya != null ? esya.transform : null;
             Vector3 etYer = et != null ? et.position : Vector3.zero;
-            if (et != null) { et.gameObject.SetActive(true); et.position = esyaEskiYer; }
-            var sakliYer = sakli.transform.position + Vector3.up * 0.15f;
+            sakliYer = sakli.transform.position + Vector3.up * 0.15f;
+            if (et != null) { et.gameObject.SetActive(true); AnahtarGorunsun(true); }
             geriYukle = () =>
             {
-                if (kt != null) { kt.position = kediYer; kt.rotation = kediDon; }
-                if (an != null) { an.updateMode = anKip; an.speed = anHiz; }
+                if (kt != null) { kt.position = kediYerC; kt.rotation = kediDonC; }
+                if (an != null) { an.updateMode = anKip; an.speed = anHiz; an.Play(BostaH, 0, 0f); }
                 if (hv != null) hv.enabled = hvAcik;
-                if (et != null) { et.position = etYer; et.gameObject.SetActive(etAcik); }
+                if (et != null) { et.position = etYer; AnahtarGorunsun(sakliAcildi); } // çizme açılmadıysa anahtar içinde, görünmez
             };
-            var s = Sequence.Create(useUnscaledTime: true);
+            // zaman çizelgesi: kedi gelir (yürü) → pati → anahtar çizmeye uçar → kedi gider
+            varis = Vector3.MoveTowards(kediGeldi, new Vector3(esyaEskiYer.x, kediGeldi.y, esyaEskiYer.z), Vector3.Distance(kediGeldi, esyaEskiYer) - 0.35f);
+            tA = kt != null ? Vector3.Distance(kediGeldi, varis) / YuruHiz : 0f;
+            tP = kt != null ? pati : 0f;
+            tK = tA + tP * 0.45f;                    // patinin vuruş anında anahtar kalkar
+            tB = Mathf.Max(tA + tP, tK + 0.8f) + 0.1f; // anahtar düşünce kedi gider
+            toplam = tB + (kt != null ? Vector3.Distance(varis, kediGitti) / YuruHiz : 0f) + 0.3f;
+            oncekiZaman = -1f; Kare(0f);
+            Oynat(0f);
+        }
+
+        /// Bant zamanı (sn) → sahne. Oynatırken ileri geçilen anlarda sesler çalar; sararken çalmaz.
+        void Kare(float t)
+        {
+            zaman = t;
+            bool ileri = caliyor && t > oncekiZaman;
             if (kt != null)
             {
-                var varis = Vector3.MoveTowards(kediGeldi, new Vector3(esyaEskiYer.x, kediGeldi.y, esyaEskiYer.z), Vector3.Distance(kediGeldi, esyaEskiYer) - 0.35f);
-                kt.position = kediGeldi; kt.rotation = Quaternion.LookRotation(Duz(esyaEskiYer - kediGeldi));
-                s.ChainCallback(() => Anim("Yuru"));
-                s.Chain(Tween.Position(kt, varis, 1.3f, useUnscaledTime: true));
-                s.ChainCallback(() => { Anim("Pati"); Ses.Cal3B(Ses.Tur.Kedi, kt.position, 0.6f); });
-                s.ChainDelay(0.35f);
+                Vector3 yon; float yol; int durum;
+                if (t < tA) { float u = tA > 0f ? t / tA : 1f; kt.position = Vector3.Lerp(kediGeldi, varis, u); yon = varis - kediGeldi; yol = Vector3.Distance(kediGeldi, varis) * u; durum = 0; }
+                else if (t < tB) { kt.position = varis; yon = esyaEskiYer - varis; yol = 0f; durum = t < tA + tP ? 1 : 2; }
+                else { float d = Vector3.Distance(varis, kediGitti); float u = d > 0.001f ? Mathf.Clamp01((t - tB) * YuruHiz / d) : 1f; kt.position = Vector3.Lerp(varis, kediGitti, u); yon = kediGitti - varis; yol = d * u; durum = 0; }
+                kt.rotation = Quaternion.LookRotation(Duz(yon));
+                if (an != null && an.isActiveAndEnabled)
+                {
+                    if (durum == 0) an.Play(YuruH, 0, Mathf.Repeat(yol / adimBoy, 1f));
+                    else if (durum == 1) an.Play(PatiH, 0, Mathf.Clamp01((t - tA) / tP));
+                    else an.Play(BostaH, 0, 0f);
+                    an.Update(0f);
+                }
+                if (ileri && oncekiZaman < tA && t >= tA) Ses.Cal3B(Ses.Tur.Kedi, kt.position, 0.6f);
             }
             if (et != null)
             {
-                s.ChainCallback(() => Ses.Cal3B(Ses.Tur.Zipla, esyaEskiYer, 0.7f, 1.4f));
-                s.Chain(Tween.Position(et, (esyaEskiYer + sakliYer) * 0.5f + Vector3.up * 0.45f, 0.4f, Ease.OutQuad, useUnscaledTime: true));
-                s.Chain(Tween.Position(et, sakliYer, 0.4f, Ease.InQuad, useUnscaledTime: true));
-                s.ChainCallback(() => { Ses.Cal3B(Ses.Tur.CarpmaPlastik, sakliYer, 0.8f, 1.3f); et.gameObject.SetActive(false); Tween.PunchScale(sakli.transform, sakli.transform.localScale * 0.12f, 0.3f, 6, useUnscaledTime: true); });
+                float u = Mathf.Clamp01((t - tK) / 0.8f);
+                var tepe = (esyaEskiYer + sakliYer) * 0.5f + Vector3.up * 0.45f;
+                et.position = u <= 0f ? esyaEskiYer : u < 0.5f ? Vector3.Lerp(esyaEskiYer, tepe, Ease01(u * 2f, true)) : Vector3.Lerp(tepe, sakliYer, Ease01((u - 0.5f) * 2f, false));
+                AnahtarGorunsun(u < 1f); // çizmenin içine düştü: görünmez
+                if (ileri && oncekiZaman < tK && t >= tK) Ses.Cal3B(Ses.Tur.Zipla, esyaEskiYer, 0.7f, 1.4f);
+                if (ileri && oncekiZaman < tK + 0.8f && t >= tK + 0.8f) { Ses.Cal3B(Ses.Tur.CarpmaPlastik, sakliYer, 0.8f, 1.3f); var st = Etkilesimli.Bul(sakliKimlik); if (st != null) Tween.PunchScale(st.transform, st.transform.localScale * 0.12f, 0.3f, 6, useUnscaledTime: true); }
             }
-            if (kt != null)
-            {
-                s.ChainCallback(() => { kt.rotation = Quaternion.LookRotation(Duz(kediGitti - kt.position)); Anim("Yuru"); });
-                s.Chain(Tween.Position(kt, kediGitti, 1.1f, useUnscaledTime: true));
-            }
-            s.ChainDelay(0.3f);
-            // bant: okuma çizgisi kayıt boyunca soldan sağa ilerler, sayaç −4'ten 0'a iner
-            Tween.Custom(this, 0f, 1f, s.durationTotal, (g, x) => g.Bant(x), useUnscaledTime: true);
-            s.ChainCallback(() =>
-            {
-                // canlı görüntüye dönüş: her şey yerine
-                geriYukle(); geriYukle = null; Anim("Bosta");
-                Goster();
-                Canli(onceZaman, onceKilit);
-            });
-            akis = s;
+            oncekiZaman = t;
+            Bant(toplam > 0f ? t / toplam : 1f);
         }
 
-        /// Atla: kayıt sonuna sarar (kedi ve eşya yerine döner).
-        void Atla()
+        static float Ease01(float x, bool cikis) => cikis ? 1f - (1f - x) * (1f - x) : x * x;
+
+        void Oynat(float bas)
         {
-            if (!oynuyor || !akis.isAlive) return;
+            if (surucu.isAlive) surucu.Stop();
+            if (bas >= toplam - 0.01f) bas = 0f; // sondaysa baştan
+            caliyor = true; oncekiZaman = bas; OynatYaz();
+            surucu = Tween.Custom(this, bas, toplam, toplam - bas, (g, x) => g.Kare(x), Ease.Linear, useUnscaledTime: true)
+                .OnComplete(this, g => { g.caliyor = false; g.OynatYaz(); }); // sonda durur, kendiliğinden kapanmaz
+        }
+
+        void Durdur() { if (surucu.isAlive) surucu.Stop(); caliyor = false; OynatYaz(); }
+
+        void OynatDurdur() { if (!oynuyor) return; Ses.Cal(Ses.Tur.Bas); if (caliyor) Durdur(); else Oynat(zaman); }
+
+        void OynatYaz() { if (oynatYazi != null) oynatYazi.text = caliyor ? Dil.T("kayit.durdur", "Durdur") : Dil.T("kayit.oynat", "Oynat"); }
+
+        /// Bant sürüklenince: oynatma durur, o ana sarılır.
+        void Sar(float x)
+        {
+            if (!oynuyor) return;
+            if (caliyor) Durdur();
+            Kare(Mathf.Clamp01(x) * toplam);
+        }
+
+        /// CANLI: kayıttan çıkılır, her şey canlı yerine döner.
+        void CanliyaDon()
+        {
+            if (!oynuyor) return;
             Ses.Cal(Ses.Tur.Bas);
-            akis.Complete();
+            if (surucu.isAlive) surucu.Stop();
+            caliyor = false;
+            geriYukle?.Invoke(); geriYukle = null;
+            Goster();
+            Canli(onceZaman, onceKilit);
+        }
+
+        bool sakliAcildi;
+        readonly System.Collections.Generic.List<Renderer> anahtarR = new();
+        void AnahtarGorunsun(bool a)
+        {
+            if (et == null) return;
+            if (anahtarR.Count == 0) et.GetComponentsInChildren(true, anahtarR);
+            foreach (var r in anahtarR) if (r != null && r.enabled != a) r.enabled = a;
         }
 
         void Canli(float onceZaman, bool onceKilit)
@@ -176,7 +245,7 @@ namespace Yaramaz
             Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit;
             oynuyor = false;
             Tween.StopAll(this);
-            var e = ekran; ekran = null; okuma = null; sayac = null;
+            var e = ekran; ekran = null; okuma = null; sayac = null; oynatYazi = null;
             if (e != null)
             {
                 // "● CANLI" yanar, perde yumuşakça kalkar
@@ -219,11 +288,11 @@ namespace Yaramaz
             ry.enableAutoSizing = true; ry.fontSizeMin = 22; ry.fontSizeMax = 40;
             rozet.localScale = Vector3.one * 0.6f; Tween.Scale(rozet, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
 
-            // alt bant: işaretli şerit, ilerleyen okuma çizgisi, sayaç ve Atla
+            // alt bant: Oynat/Durdur, sürüklenebilir işaretli şerit ve sayaç, CANLI
             var bant = Mekanik.Kece("Bant", ekran, new Vector2(960, 150), new Color(0.2f, 0.16f, 0.14f, 0.88f), 40);
             bant.anchorMin = bant.anchorMax = new Vector2(0.5f, 0f); bant.anchoredPosition = new Vector2(0, 420); // ipucu düğmesinin üstünde
-            var serit = Mekanik.Duz("Serit", bant, new Vector2(600, 10), new Color(1f, 1f, 1f, 0.35f));
-            serit.anchoredPosition = new Vector2(-120, -14); bantGen = 600f;
+            var serit = Mekanik.Duz("Serit", bant, new Vector2(500, 10), new Color(1f, 1f, 1f, 0.35f));
+            serit.anchoredPosition = new Vector2(-10, -14); bantGen = 500f;
             for (int i = 0; i <= 8; i++)
             {
                 bool buyuk = i % 2 == 0;
@@ -232,13 +301,25 @@ namespace Yaramaz
             }
             okuma = Mekanik.Duz("Okuma", serit, new Vector2(8, 56), new Color(0.95f, 0.30f, 0.25f));
             okuma.anchorMin = okuma.anchorMax = new Vector2(0f, 0.5f); okuma.anchoredPosition = Vector2.zero;
-            sayac = Mekanik.Yazi("Sayac", bant, new Vector2(600, 44), new Vector2(-120, 36), 30, new Color(1f, 1f, 1f, 0.85f), "");
-            var atla = Mekanik.Kece("Atla", bant, new Vector2(200, 96), new Color(0.93f, 0.72f, 0.28f), 48, false, false);
-            atla.anchoredPosition = new Vector2(360, 0);
+            // sürükleme alanı: şeridin üstünde geniş, görünmez dokunma bölgesi
+            var tut = Mekanik.Duz("Tutamak", bant, new Vector2(540, 130), new Color(1f, 1f, 1f, 0.001f));
+            tut.anchoredPosition = new Vector2(-10, 0);
+            var g0 = tut.GetComponent<UnityEngine.UI.Graphic>(); if (g0 != null) g0.raycastTarget = true;
+            var sr = tut.gameObject.AddComponent<BantSurukle>(); sr.serit = serit; sr.sarildi = Sar;
+            sayac = Mekanik.Yazi("Sayac", bant, new Vector2(500, 44), new Vector2(-10, 36), 30, new Color(1f, 1f, 1f, 0.85f), "");
+            var oy = Mekanik.Kece("Oynat", bant, new Vector2(170, 96), new Color(0.45f, 0.62f, 0.52f), 48, false, false);
+            oy.anchoredPosition = new Vector2(-375, 0);
+            var ok = oy.GetComponent<Kece>(); if (ok.Govde != null) ok.Govde.raycastTarget = true;
+            oynatYazi = Mekanik.Yazi("Yazi", oy, new Vector2(150, 80), Vector2.zero, 34, Color.white, "");
+            oynatYazi.enableAutoSizing = true; oynatYazi.fontSizeMin = 18; oynatYazi.fontSizeMax = 34;
+            oy.gameObject.AddComponent<Button>().onClick.AddListener(OynatDurdur);
+            var atla = Mekanik.Kece("Canli", bant, new Vector2(180, 96), new Color(0.93f, 0.72f, 0.28f), 48, false, false);
+            atla.anchoredPosition = new Vector2(375, 0);
             var ak = atla.GetComponent<Kece>(); if (ak.Govde != null) ak.Govde.raycastTarget = true;
-            var ay = Mekanik.Yazi("Yazi", atla, new Vector2(176, 80), Vector2.zero, 36, Color.white, Dil.T("kayit.atla", "Atla"));
-            ay.enableAutoSizing = true; ay.fontSizeMin = 20; ay.fontSizeMax = 36;
-            atla.gameObject.AddComponent<Button>().onClick.AddListener(Atla);
+            var ay = Mekanik.Yazi("Yazi", atla, new Vector2(160, 80), Vector2.zero, 34, Color.white, Dil.T("kayit.canli", "CANLI"));
+            ay.enableAutoSizing = true; ay.fontSizeMin = 18; ay.fontSizeMax = 34;
+            atla.gameObject.AddComponent<Button>().onClick.AddListener(CanliyaDon);
+            OynatYaz();
             Bant(0f);
         }
 
@@ -249,5 +330,19 @@ namespace Yaramaz
         }
 
         static Vector3 Duz(Vector3 v) { v.y = 0; return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward; }
+    }
+
+    /// Kayıt bandı: basılıp sürüklenince okuma çizgisi parmağı izler (0..1).
+    public class BantSurukle : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IDragHandler
+    {
+        public RectTransform serit; public System.Action<float> sarildi;
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) => Bildir(e);
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e) => Bildir(e);
+        void Bildir(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (serit == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(serit, e.position, e.pressEventCamera, out var p)) return;
+            sarildi?.Invoke((p.x - serit.rect.xMin) / Mathf.Max(1f, serit.rect.width));
+        }
+
     }
 }

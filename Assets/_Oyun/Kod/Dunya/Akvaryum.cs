@@ -83,7 +83,7 @@ namespace Yaramaz
             var f = baliklar[i];
             yuzme[i] = Sequence.Create()
                 .Chain(Tween.LocalPosition(f, basYer[i], 0.8f, Ease.InOutSine))
-                .Group(Tween.LocalRotation(f, Quaternion.LookRotation(Vector3.right), 0.3f))
+                .Group(Tween.LocalRotation(f, Quaternion.LookRotation(Vector3.left), 0.3f))
                 .ChainCallback(this, x => x.Dongu(i));
         }
 
@@ -93,7 +93,7 @@ namespace Yaramaz
             float m = menzil != null && i < menzil.Length ? menzil[i] : 0.25f;
             float d = sure != null && i < sure.Length ? sure[i] : 3f;
             var b = a + Vector3.right * m;
-            var ileri = Quaternion.LookRotation(Vector3.right); var geri = Quaternion.LookRotation(Vector3.left);
+            var ileri = Quaternion.LookRotation(Vector3.left); var geri = Quaternion.LookRotation(Vector3.right); // balık modelinin burnu -Z: yüzdüğü yönün tersine bakar (2026-12-16 ters yüzme düzeltmesi)
             f.localRotation = ileri;
             yuzme[i] = Sequence.Create(-1)
                 .Chain(Tween.LocalPosition(f, a, b + Vector3.up * 0.015f, d, Ease.InOutSine))
