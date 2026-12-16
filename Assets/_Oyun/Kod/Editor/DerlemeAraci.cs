@@ -87,6 +87,7 @@ namespace Yaramaz.Editor
             proj.WriteToFile(projYol);
             var yetki = new UnityEditor.iOS.Xcode.ProjectCapabilityManager(projYol, "Unity-iPhone/MischiefAtHome.entitlements", "Unity-iPhone");
             yetki.AddGameCenter();
+            yetki.AddiCloud(true, false, false, false, null); // bulut kaydı: iCloud anahtar-değer deposu (BulutKayit.mm)
             yetki.WriteToFile();
         }
 

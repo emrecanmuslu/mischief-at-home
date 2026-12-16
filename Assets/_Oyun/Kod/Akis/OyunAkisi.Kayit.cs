@@ -46,6 +46,14 @@ namespace Yaramaz
             YildizTopla();
         }
 
+        void BulutYuklendi()
+        {
+            if (this == null) return;
+            KayitYukle(); AnaIpucuYaz();
+            AnaEkranaDon();
+            Bildir(Dil.T("bulut.yuklendi", "İlerlemen buluttan yüklendi."));
+        }
+
         void YildizTopla()
         {
             var l = BolumListesi.Ornek; int n = l != null ? l.bolumler.Length : 1;

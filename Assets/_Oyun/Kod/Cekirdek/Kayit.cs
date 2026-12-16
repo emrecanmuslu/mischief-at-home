@@ -123,6 +123,22 @@ namespace Yaramaz
             return true;
         }
 
+        /// Paketteki ilerleme puanı (bulut karşılaştırması): yıldız toplamı × 1000 + açık seviye.
+        public static int Ilerleme(string json)
+        {
+            Paket p;
+            try { p = JsonUtility.FromJson<Paket>(json); } catch { return -1; }
+            if (p == null || p.ogeler == null) return -1;
+            int yildiz = 0, acik = 0;
+            foreach (var o in p.ogeler)
+            {
+                if (o.t != 0 || !int.TryParse(o.v, out int v)) continue;
+                if (o.k.StartsWith("kayit.yildiz.")) yildiz += Mathf.Clamp(v, 0, 3);
+                else if (o.k == "kayit.acik") acik = v;
+            }
+            return yildiz * 1000 + acik;
+        }
+
         /// Geliştirici dökümü: dizindeki anahtarlar (ekranda gösterilmez).
         public static string Dokum()
         {

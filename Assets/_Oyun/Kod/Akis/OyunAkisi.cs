@@ -144,6 +144,10 @@ namespace Yaramaz
         void Start()
         {
             KayitYukle();
+            // bulut kaydı (2026-12-16): buluttaki ilerleme daha ileriyse yalnız ana menüdeyken uygulanır, ekranlar yenilenir
+            BulutKayit.Uygulanabilir = () => anaEkran != null && anaEkran.gameObject.activeSelf && (yonetici == null || !yonetici.Aktif);
+            BulutKayit.Yuklendi += BulutYuklendi;
+            BulutKayit.Baslat();
             oynaDugmesi.tiklandi.AddListener(Oyna);
             if (anaIpucuDugmesi != null) anaIpucuDugmesi.tiklandi.AddListener(DukkanAc);
             bolumlerDugmesi.tiklandi.AddListener(HaritayaGec);
@@ -193,7 +197,7 @@ namespace Yaramaz
 
         void OnDestroy()
         {
-            SiralamaBirak();
+            SiralamaBirak(); BulutKayit.Yuklendi -= BulutYuklendi;
             YakinBirak();
             if (yonetici == null) return;
             yonetici.Basarildi -= BolumBitti; yonetici.EkSureTeklifi -= EkSureTeklif; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
