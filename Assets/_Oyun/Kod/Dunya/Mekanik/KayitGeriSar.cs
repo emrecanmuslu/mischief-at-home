@@ -36,18 +36,26 @@ namespace Yaramaz
             bekle = StartCoroutine(Basinca());
         }
 
+        bool oyuncuDokundu;
+        void OyuncuOlayi(Olay o) { if (o.tur == OlayTuru.Alindi || o.tur == OlayTuru.Dokunuldu) oyuncuDokundu = true; }
+
         /// Bölüm gerçekten başlayınca (görev kartı kapandı, zaman akıyor) kayıt kendiliğinden oynar.
         IEnumerator Basinca()
         {
             var w = new WaitForSecondsRealtime(0.2f);
             while (BolumYoneticisi.Etkin == null || !BolumYoneticisi.Etkin.Aktif || Time.timeScale <= 0f || KecePopUp.Acik) yield return w;
+            // oyuncu bu arada bir eşyaya dokunur/alırsa kayıt kendiliğinden açılıp işini bölmez (2026-12-16 mobil test);
+            // kayıt sol alttaki düğmeyle yine izlenir
+            oyuncuDokundu = false; Olaylar.Oldu += OyuncuOlayi;
             yield return new WaitForSecondsRealtime(0.9f);
-            if (BenimBolumum) Oynat();
+            Olaylar.Oldu -= OyuncuOlayi;
+            if (BenimBolumum && !oyuncuDokundu) Oynat();
             bekle = null;
         }
 
         void OnDestroy()
         {
+            Olaylar.Oldu -= OyuncuOlayi;
             if (bekle != null) StopCoroutine(bekle);
             if (surucu.isAlive) surucu.Stop();
             if (dugme != null) Destroy(dugme.gameObject);

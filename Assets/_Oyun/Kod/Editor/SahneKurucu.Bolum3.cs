@@ -168,10 +168,11 @@ namespace Yaramaz.Editor
                 B3Y("Mobilya/Sandalye", new Vector3(1.5f, 0, 1.55f), 90),
                 B3Y("Mobilya/Lamba", new Vector3(-2.1f, 0, 2.1f)),
                 B3Y("Mobilya/Tablo", new Vector3(-0.6f, 1.45f, 2.45f)),
-                // salon: kanepe sol duvara dik, oyuncak sepeti halıda, kapaklı dolap sağ duvarda (üstünde elma ve kurabiye)
-                B3Y("Mobilya/Kanepe", new Vector3(-1.9f, 0, -1.0f), 90),
-                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.9f, 0, -1.0f), 90f),
-                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.9f, 0, -1.0f), 90f, 0.035f),
+                // salon: kanepe sırtı bölmeye dayalı, yüzü kameraya (2026-12-16 mobil test: sol duvardayken kameranın dibinde kalıp
+                // kadrajın yarısını kapatıyordu); oyuncak sepeti halıda
+                B3Y("Mobilya/Kanepe", new Vector3(-1.5f, 0, 0.08f), 180),
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.5f, 0, 0.08f), 180f),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.5f, 0, 0.08f), 180f, 0.035f),
                 B3Y("Mobilya/B5_OyuncakSepeti", new Vector3(-0.45f, 0, -1.55f), -15),
                 B3Y("Oyuncak/Kup", new Vector3(-0.5f, 0.11f, -1.55f), 15, "kup1"),
                 // yemek odasının sol duvarında kapaklı dolap (2026-12-15: öbür oda da kullanılsın; ikinci kameradan görünür)
