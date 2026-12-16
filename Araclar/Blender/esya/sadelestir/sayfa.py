@@ -18,19 +18,21 @@ for i, ad in enumerate(L):
     d.text((x + 16, y + 10), '%s   %s -> %s ucgen   (%.0f -> %.0f KB)' % (ad, format(a['tri'], ',').replace(',', '.'), format(b['tri'], ',').replace(',', '.'), a['kb'], b['kb']), fill=(255, 230, 150), font=F)
     d.line([(x + cw // 2, y + 60), (x + cw // 2, y + ch + 40)], fill=(90, 90, 90), width=1)
 sayfa.save(os.path.join(W, 'onizleme_1.png'))
-# karakterler: her karakter için iki satır (doku, tel), sütunlar: tam/baş/el x önce/sonra
-s = 600; kar = [k for k in ('Cocuk', 'Anne') if os.path.exists(os.path.join(R, k + '_once_doku_tam.png'))]
-P = Image.new('RGB', (s * 6, 70 + len(kar) * (2 * s + 60)), (40, 40, 40)); d = ImageDraw.Draw(P)
-d.text((20, 18), 'Karakter sadelestirme DENEMESI - her ciftte SOL: once, SAG: sonra (bag. pozu; ust satir dokulu, alt satir tel kafes)', fill=(240, 240, 240), font=FB)
+# karakterler: her karakter bir sütun bloğu; satırlar çekimler, sütunlar: dokulu önce | dokulu sonra | tel önce | tel sonra
+s = 450; CK = [('tam', 'tam boy'), ('bas', 'bas'), ('sac', 'sac (arkadan)'), ('yaka', 'yaka/boyun'), ('on', 'gogus/ceket onu'), ('el', 'el')]
+kar = [k for k in ('Cocuk', 'Anne') if os.path.exists(os.path.join(R, k + '_once_doku_tam.png'))]
 bilgi = json.load(open(os.path.join(W, 'karakter_bilgi.json'), encoding='utf-8')) if os.path.exists(os.path.join(W, 'karakter_bilgi.json')) else {}
+blok = 4 * s + 40
+P = Image.new('RGB', (len(kar) * blok, 150 + len(CK) * s), (40, 40, 40)); d = ImageDraw.Draw(P)
+d.text((20, 14), 'Karakter sadelestirme DENEMESI 2 - sutunlar: dokulu ONCE | dokulu SONRA | tel ONCE | tel SONRA (baglama pozu)', fill=(240, 240, 240), font=FB)
 for j, k in enumerate(kar):
-    y0 = 70 + j * (2 * s + 60)
-    d.text((16, y0 + 10), '%s   %s' % (k, bilgi.get(k, '')), fill=(255, 230, 150), font=F)
-    for r, kip in enumerate(('doku', 'tel')):
-        for c, ck in enumerate(('tam', 'bas', 'el')):
-            for e, ne in enumerate(('once', 'sonra')):
-                f = os.path.join(R, '%s_%s_%s_%s.png' % (k, ne, kip, ck))
-                if os.path.exists(f): P.paste(Image.open(f).convert('RGB'), ((c * 2 + e) * s, y0 + 50 + r * s))
-    for c in range(1, 6): d.line([(c * s, y0 + 50), (c * s, y0 + 50 + 2 * s)], fill=(200, 200, 200) if c % 2 == 0 else (90, 90, 90), width=3 if c % 2 == 0 else 1)
+    x0 = j * blok
+    d.text((x0 + 16, 62), '%s   %s' % (k, bilgi.get(k, '')), fill=(255, 230, 150), font=F)
+    for r, (ck, etiket) in enumerate(CK):
+        for c, (kip, ne) in enumerate((('doku', 'once'), ('doku', 'sonra'), ('tel', 'once'), ('tel', 'sonra'))):
+            f = os.path.join(R, '%s_%s_%s_%s.png' % (k, ne, kip, ck))
+            if os.path.exists(f): P.paste(Image.open(f).convert('RGB').resize((s, s)), (x0 + c * s, 110 + r * s))
+        d.text((x0 + 8, 114 + r * s), etiket, fill=(255, 230, 150), font=F)
+    for c in range(1, 4): d.line([(x0 + c * s, 110), (x0 + c * s, 110 + len(CK) * s)], fill=(220, 220, 220) if c == 2 else (90, 90, 90), width=4 if c == 2 else 1)
 P.save(os.path.join(W, 'onizleme_2.png'))
 print('tamam')
