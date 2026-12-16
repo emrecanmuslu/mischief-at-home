@@ -329,8 +329,36 @@ namespace Yaramaz.Editor
         static T Varlik<T>(string yol) where T : ScriptableObject
         {
             var v = AssetDatabase.LoadAssetAtPath<T>(yol);
+            if (v == null && yol.Contains(BolumKlasoru)) v = AssetDatabase.LoadAssetAtPath<T>(ArsivYolu(yol)); // listede olmayan bölüm arşivde (2026-12-16)
             if (v == null) { v = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(v, yol); }
             return v;
+        }
+
+        // Kullanılmayan bölüm verileri (2026-12-16, öneriler kararı): oyun listesinde olmayan BolumVerisi'ler Resources dışına,
+        // Assets/_Oyun/Arsiv/Bolumler'e taşınır (yapıya girmez, kurucu yine bulur ve günceller; listeye dönerse geri taşınır).
+        const string BolumKlasoru = "/Resources/Bolumler/";
+        static string ArsivYolu(string yol) => Kok + "/Arsiv/Bolumler/" + System.IO.Path.GetFileName(yol);
+
+        [MenuItem("Yaramaz/Kullanılmayan bölümleri arşivle")]
+        public static void KullanilmayanBolumleriArsivle()
+        {
+            var liste = AssetDatabase.LoadAssetAtPath<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
+            if (liste == null || liste.bolumler == null || liste.bolumler.Length == 0) { Debug.LogWarning("[Arşiv] liste yok"); return; }
+            var kullanilan = new HashSet<string>();
+            foreach (var b in liste.bolumler) if (b != null) kullanilan.Add(AssetDatabase.GetAssetPath(b));
+            Klasor(Kok + "/Arsiv"); Klasor(Kok + "/Arsiv/Bolumler");
+            int tasinan = 0, donen = 0;
+            foreach (var g in AssetDatabase.FindAssets("t:BolumVerisi", new[] { Kok + "/Resources/Bolumler" }))
+            {
+                var yol = AssetDatabase.GUIDToAssetPath(g);
+                if (kullanilan.Contains(yol)) continue;
+                var hata = AssetDatabase.MoveAsset(yol, ArsivYolu(yol));
+                if (string.IsNullOrEmpty(hata)) tasinan++; else Debug.LogWarning("[Arşiv] " + yol + ": " + hata);
+            }
+            foreach (var yol in kullanilan) // arşivde kalmış ama listeye dönmüş bölüm Resources'a geri
+                if (yol.Contains("/Arsiv/Bolumler/") && string.IsNullOrEmpty(AssetDatabase.MoveAsset(yol, Kok + BolumKlasoru.TrimEnd('/') + "/" + System.IO.Path.GetFileName(yol)))) donen++;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Arşiv] {tasinan} bölüm arşive taşındı, {donen} geri döndü.");
         }
 
         static void BolumleriKur()

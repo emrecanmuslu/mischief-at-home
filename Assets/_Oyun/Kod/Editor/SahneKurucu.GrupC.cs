@@ -21,7 +21,7 @@ namespace Yaramaz.Editor
             var kok = "Assets/_Oyun/Resources/Bolumler/";
             void Duzenle(string ad, System.Action<BolumVerisi> is_)
             {
-                var b = AssetDatabase.LoadAssetAtPath<BolumVerisi>(kok + ad + ".asset");
+                var b = AssetDatabase.LoadAssetAtPath<BolumVerisi>(kok + ad + ".asset") ?? AssetDatabase.LoadAssetAtPath<BolumVerisi>(ArsivYolu(ad + ".asset"));
                 if (b == null) { Debug.LogWarning("[GrupC] yok: " + ad); return; }
                 is_(b); EditorUtility.SetDirty(b);
             }
