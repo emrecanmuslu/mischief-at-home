@@ -49,21 +49,36 @@ namespace Yaramaz.Editor
         public static void Kur()
         {
             Directory.CreateDirectory(Kok + "/Odalar"); Directory.CreateDirectory(Kok + "/Esyalar");
-            var mutfak = Oda("Mutfak", "ev.oda.mutfak", "Mutfak", Mutfak, new Color(0.93f, 0.86f, 0.74f), new Color(0.78f, 0.60f, 0.44f));
-            var salon = Oda("Salon", "ev.oda.salon", "Salon", Salon, new Color(0.80f, 0.86f, 0.80f), new Color(0.72f, 0.55f, 0.40f));
+            // her odanın şekli farklı (kullanıcı kararı 2026-12-16); ilk satır en arka sıra
+            string R(string a, int n) { var b = new System.Text.StringBuilder(); for (int i = 0; i < n; i++) b.Append(a).Append('\n'); return b.ToString(); }
+            string S(int bos, int dolu, int bos2 = 0) => new string('.', bos) + new string('#', dolu) + new string('.', bos2);
+            var mutfak = Oda("Mutfak", "ev.oda.mutfak", "Mutfak", Mutfak, new Color(0.93f, 0.86f, 0.74f), new Color(0.78f, 0.60f, 0.44f),
+                new Vector2Int(16, 12), R(S(0, 16), 8) + R(S(0, 10, 6), 4), new Color(0.72f, 0.34f, 0.25f));
+            var salon = Oda("Salon", "ev.oda.salon", "Salon", Salon, new Color(0.80f, 0.86f, 0.80f), new Color(0.72f, 0.55f, 0.40f),
+                new Vector2Int(18, 14), R(S(5, 13), 4) + R(S(0, 18), 10), new Color(0.55f, 0.36f, 0.30f));
+            var cocuk = Oda("CocukOdasi", "ev.oda.cocuk", "Çocuk odası", new T[0], new Color(0.82f, 0.80f, 0.90f), new Color(0.74f, 0.62f, 0.50f),
+                new Vector2Int(14, 14), R(S(0, 14), 10) + S(1, 13) + "\n" + S(2, 12) + "\n" + S(3, 11) + "\n" + S(4, 10), new Color(0.45f, 0.50f, 0.62f));
+            var banyo = Oda("Banyo", "ev.oda.banyo", "Banyo", new T[0], new Color(0.80f, 0.90f, 0.92f), new Color(0.85f, 0.85f, 0.82f),
+                new Vector2Int(10, 10), R(S(0, 10), 7) + R("####..####", 3), new Color(0.62f, 0.32f, 0.28f));
+            var yatak = Oda("YatakOdasi", "ev.oda.yatak", "Yatak odası", new T[0], new Color(0.92f, 0.84f, 0.82f), new Color(0.70f, 0.52f, 0.40f),
+                new Vector2Int(18, 12), R(S(3, 12, 3), 4) + R(S(0, 18), 8), new Color(0.50f, 0.40f, 0.34f));
+            var sira = new[] { mutfak, salon, cocuk, banyo, yatak };
+            // odalar adada çapraz dizilir (ekranda yan yana görünsünler): her oda öncekinin sağ-arkasında
+            var k = Vector2Int.zero;
+            foreach (var o in sira) { o.konum = k; EditorUtility.SetDirty(o); k += new Vector2Int(15, 15); }
             var l = AssetDatabase.LoadAssetAtPath<EvListesi>(Kok + "/EvListesi.asset");
             if (l == null) { l = ScriptableObject.CreateInstance<EvListesi>(); AssetDatabase.CreateAsset(l, Kok + "/EvListesi.asset"); }
-            l.odalar = new[] { mutfak.name, salon.name };
+            l.odalar = System.Array.ConvertAll(sira, o => o.name);
             EditorUtility.SetDirty(l); AssetDatabase.SaveAssets();
-            Debug.Log("[Ev] içerik kuruldu: " + mutfak.esyalar.Length + " + " + salon.esyalar.Length + " eşya");
+            Debug.Log("[Ev] içerik kuruldu: " + sira.Length + " oda");
         }
 
-        static EvOdasi Oda(string ad, string anahtar, string tr, T[] liste, Color duvar, Color zemin)
+        static EvOdasi Oda(string ad, string anahtar, string tr, T[] liste, Color duvar, Color zemin, Vector2Int boyut, string sekil, Color cati)
         {
             string yol = Kok + "/Odalar/" + ad + ".asset";
             var o = AssetDatabase.LoadAssetAtPath<EvOdasi>(yol);
             if (o == null) { o = ScriptableObject.CreateInstance<EvOdasi>(); AssetDatabase.CreateAsset(o, yol); }
-            o.adAnahtar = anahtar; o.adTr = tr; o.duvar = duvar; o.zemin = zemin; o.boyut = new Vector2Int(16, 12); o.duvarYukseklik = 10;
+            o.adAnahtar = anahtar; o.adTr = tr; o.duvar = duvar; o.zemin = zemin; o.boyut = boyut; o.duvarYukseklik = 10; o.sekil = sekil.TrimEnd('\n'); o.cati = cati;
             var es = new List<EvEsyasi>();
             foreach (var t in liste)
             {

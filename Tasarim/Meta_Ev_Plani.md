@@ -16,6 +16,14 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 | Albüm | Kaza fotoğrafları albümü **ayrı kalır** (menüde kendi düğmesi; her 10 fotoğrafta rozet). |
 | **Performans (kullanıcı kuralı)** | **Ana menü yalnız görüntüler.** Menüde yalnız son düzenlenen oda yüklenir, eşyalar statik birleştirilir, gerçek ışık/gölge yok, çocuk tek ve basit animasyonla. Alışveriş, ızgara, sürükleme, katalog modelleri yalnız **Düzenle** ekranı açılınca yüklenir ve kapanınca bırakılır. Menünün ağırlığı bugünkünden belirgin artmaz. |
 
+## Ana sayfa görünümü (kullanıcı kararları 2026-12-16, 2. tur)
+- **Sims gibi 3B:** pencere yok; ana sayfanın arkasında tam ekran 3B diorama. Ev **çimenli bahçe adasının** üstünde (altında toprak katmanı).
+- **Evin bütünü + doğa (HTML örneği A+C):** adada bütün odalar birlikte durur; arkada katman katman tepeler, ağaçlar, güneş, bulutlar, kuşlar, kelebekler.
+- **Sağa-sola kaydır:** kamera odadan odaya geçer (her seferinde bir oda ortada).
+- **Kilitli oda:** duvarları kapalı, çatılı (tam ev gibi), üstünde kilit ve fiyat/koşul; içi görünmez. Açılınca çatı kalkar, ön duvarlar kesilir (Sims kesiti).
+- **Her odanın şekli farklı** (L, uzun, köşesi kesik…): ızgara oda şekline göre maskelenir; yerleştirme ve tasarım oda şekline göre yapılır.
+- **Modeller Blender'da** keçe tarzında üretilir (çalı, ağaç, taş, bulut, tepe, çatı); oyuna konmadan önce gösterilip onay alınır.
+
 ## Ekonomi taslağı (fazda ayarlanacak)
 - Seviye başına ortalama ~2,4 yıldız → 20 seviye ≈ 48 yıldız ≈ 1 oda.
 - Eşya fiyatı: küçük süs 2, orta eşya 4, büyük mobilya 6–8. Odanın "çapa" eşyası (ocak, kanepe, yatak) önce alınabilir, oda ondan sonra dolar.
