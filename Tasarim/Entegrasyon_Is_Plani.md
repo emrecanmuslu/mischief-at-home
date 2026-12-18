@@ -21,7 +21,11 @@
 - Ses efektleri (14 WAV) mono ogg yapılır; henüz bağlanmaz.
 - Meta Ev planı ile GDD farklarının temizlenmesi (yalnız belge).
 
-## Aşama 2 — Mobilya yenileme (Dünya 1'i etkiler, bağımlılık: 0)
+## ✅ Aşama 2 — Mobilya yenileme (2026-12-18, kısmen; kalanlar aşağıda)
+> **Yapıldı (gerçek modele geçti):** Klozet, Bahçe Bankı, Ayakkabılık. Zaten FBX tabanlıydı, dokunulmadı: Kanepe, Koltuk, Yatak, Masa, Sandalye, Dolap.
+> **Yapılmadı, nedeni:** (1) kapak/çekmece/kilit/kaza yuvası olanlar (Televizyon, KrdKonsol, Mtf* mutfak, Lavabo, AynaDolabi, Buzdolabı, Kitaplık, Gardırop, ÇekmeceliDolap, B5 OyuncakSandığı): FBX kapakları ayrı parça değil, oynanış bozulur; Blender'da kapak/çekmece ayrı parça yapılmalı. (2) Ölçü uyuşmayanlar: KrdPortmanto (FBX bambaşka, 1,36×1,89 m vs 1,01×0,84), Kuvet (90° döner, kenar 0,17 m yüksek, yuva), BahçeKumHavuzu (1,64 vs 1,10 m), KediKulesi (basamak çapaları eski yükseklikte). Bunlar için ya FBX ölçeklenir ya da prefab yuvaları yeni ölçüye göre güncellenir (ayrı onay).
+> Araç: `Yaramaz/Entegrasyon/Küp mobilyaları modele çevir` (SahneKurucu.ModelDonustur.cs); oynanış parçalarına dokunmaz.
+## Aşama 2 ayrıntısı (ilk plan)
 - Önce kimlik/collider/bileşen koruyan tek bir prefab ile "pilot" (örn. Kanepe), ss ile onay.
 - Sonra gruplar halinde: salon, mutfak, banyo, çocuk odası, bahçe; her grup sonunda ilgili bölümler oynanır.
 - Hafif eşyalar (kırlent, kova, ütü…) ayrı `SurukleEsya` olarak bağlanır.
