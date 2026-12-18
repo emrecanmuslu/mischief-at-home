@@ -1,0 +1,53 @@
+# Entegrasyon iş planı (kolaydan zora, bağımlılığa göre)
+
+> Durum: Aşama 0 başladı (2026-12-18). Biten aşamaların başına ✅ konur.
+
+## Kararlar (kullanıcı, 2026-12-18)
+- Kaza izi FBX'i bugünkü `CocukIzi` ile aynı şeyi yapıyorsa FBX ile değiştirilebilir; aynı değilse tamamlar.
+- A/B/C/D oda şekilleri 1–40 bölümlerde rastgele dağıtılır; bölümler birbirini tekrar etmesin. Oda düzeni ve renk de değişebilir.
+- Dünya 2 ve 3 aynı sürümde çıkar; önce bu iş planı.
+- Gece işleri için `Gece_Yapilacaklar.md`: yalnız Türkçe yazılır, 9 dil "gece çevrilecek" diye listelenir; kullanıcı "gece işlerini yap" deyince toplu çevrilir.
+
+## ✅ Aşama 0 — Zemin (2026-12-18) (en kolay, her şeyin önkoşulu)
+- `Gece_Yapilacaklar.md` kökte oluşturulur (bölüm: yeni anahtarlar, hedef diller).
+- Yönerge güncellenir: 4 karar işlenir; oda düzeni/renk kuralı eklenir.
+- 136 FBX envanteri: gerçek sayı, boyut, üçgen sayısı, doku, kaynak betik var mı.
+- Eski primitif prefab listesi çıkarılır ve yeni FBX ile eşleştirilir (eksik eşleşme raporu).
+
+## Aşama 1 — Düşük risk, bağımsız işler
+- Resmî logo (ana menü başlığı/açılış) ve mağaza görselleri. **Uygulama ikonu değişmez: mevcut ikon kullanılır** (`AppIcon_1024.png` oyuna alınmaz; kullanıcı kararı 2026-12-18). Kod bağımlılığı yok.
+- Dünya 2/3 UI simgeleri (38 PNG) `Simgeler/` standardına alınır.
+- Ses efektleri (14 WAV) mono ogg yapılır; henüz bağlanmaz.
+- Meta Ev planı ile GDD farklarının temizlenmesi (yalnız belge).
+
+## Aşama 2 — Mobilya yenileme (Dünya 1'i etkiler, bağımlılık: 0)
+- Önce kimlik/collider/bileşen koruyan tek bir prefab ile "pilot" (örn. Kanepe), ss ile onay.
+- Sonra gruplar halinde: salon, mutfak, banyo, çocuk odası, bahçe; her grup sonunda ilgili bölümler oynanır.
+- Hafif eşyalar (kırlent, kova, ütü…) ayrı `SurukleEsya` olarak bağlanır.
+- `OrtakMalzeme.Uygula` çalıştırılır; renk paleti uyumu kontrol edilir.
+- Çıktı: Dünya 1'de primitif mobilya kalmaz.
+
+## Aşama 3 — Kaza izi (bağımlılık: Aşama 2 değil, `CocukIzi`)
+- `kaza_izi` FBX'leri bugünkü 12 türün izleriyle karşılaştırılır (ss ile); aynıysa değiştir, farklıysa tamamla.
+- Zayıf türler (Kopuk, Çamur, Minder, Kırılma, Buhar, Sigorta, Kedi) önce iyileştirilir.
+- Dünya 2/3 kaza türleri bu aşamada eklenir (`KazaHissi.Tur`, `PaylasimKarti.Baslik`).
+
+## Aşama 4 — Oda şekilleri ve çeşitlilik (bağımlılık: Aşama 2)
+- 6 oda × 4 şekil için kurucu kod; kör nokta kuralı (%0, `KAM 1`) test edilir.
+- 1–40 bölüm için her bölümün şekli/düzeni/rengi önceden belirlenmiş "rastgele" tohumla seçilir (oynanış tutarlı kalsın).
+- Çözülebilirlik: şekil değişince eşyalar odada yerinde ve görüş hattında mı; `SeviyeTest` ile hepsi açılır.
+- Risk: büyük; bölümler 10'arlık paketlerle yapılır, her paket oynanır.
+
+## Aşama 5 — Meta Ev (bağımlılık: Aşama 2 ve 4)
+- Evim girişi, bahçe adası panoraması, Düzenle ekranı; doğa/dekor FBX'leri yalnız Evim açılınca yüklenir.
+- Yıldız ekonomisi, oda şekli satın alma (10★/15★/20★), bildirimler, kartpostal.
+
+## Aşama 6 — Dünya 2 ve 3 (en zor, bağımlılık: 2, 3, 4)
+- Önce 5+5 yeni mekanik koda; sonra 80 bölüm 10'arlık paketlerle.
+- Her dünya ayrı Addressables grubu; AAB boyutu ölçülür.
+- Pencere manzaraları, gölge tiyatrosu, tablolar, sesler bağlanır.
+
+## Her aşamada
+- Küçük commit, gürültü (`ProjectSettings`, font, malzeme, Addressables) geri alınır.
+- Yeni metinler Türkçe + İngilizce; öbür 9 dil `Gece_Yapilacaklar.md`'ye.
+- Push yalnız kullanıcı isteyince.

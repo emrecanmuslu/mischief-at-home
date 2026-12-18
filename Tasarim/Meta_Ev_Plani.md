@@ -22,14 +22,22 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 > - Oda bitişi: bütün eşyalar alınınca +2 ipucu (kutu açılışı), sıradaki oda açılır, kamera ona geçer.
 > - Yıldız kaynakları: sandık +2 yıldız, takvimin 7. günü +3 yıldız (2 katında 6), ev ekranında reklamla +2 yıldız (günde 3). Mağaza yıldız paketleri ve oda kartpostalı tasarımla birlikte.
 
-## Ana sayfa görünümü (kullanıcı kararları 2026-12-16, 2. tur)
-- **Ana sayfa eski halinde** (kullanıcı kararı 2026-12-16, 3. tur): pencerede seviye odası durur; ev yalnız pencerenin köşesindeki **"Evim"** düğmesiyle tam ekran açılır, **"Geri"** ile ana sayfaya dönülür.
-- **Sims gibi 3B:** ev ekranı tam ekran 3B diorama. Ev **çimenli bahçe adasının** üstünde (altında toprak katmanı).
-- **Evin bütünü + doğa (HTML örneği A+C):** adada bütün odalar birlikte durur; arkada katman katman tepeler, ağaçlar, güneş, bulutlar, kuşlar, kelebekler.
-- **Sağa-sola kaydır:** kamera odadan odaya geçer (her seferinde bir oda ortada).
-- **Kilitli oda:** duvarları kapalı, çatılı (tam ev gibi), üstünde kilit ve fiyat/koşul; içi görünmez. Açılınca çatı kalkar, ön duvarlar kesilir (Sims kesiti).
-- **Her odanın şekli farklı** (L, uzun, köşesi kesik…): ızgara oda şekline göre maskelenir; yerleştirme ve tasarım oda şekline göre yapılır.
-- **Modeller Blender'da** keçe tarzında üretilir (çalı, ağaç, taş, bulut, tepe, çatı); oyuna konmadan önce gösterilip onay alınır.
+## Ana sayfa görünümü (kullanıcı kararları 2026-12-16, 2. tur · 2026-12-17 tur 9)
+- **Ana sayfa girişi — Tur 9 · B "OYNA'nın yanında ikili aksiyon"** (kullanıcı kararı 2026-12-17, taslak `Tasarim/UI_Taslaklar/tur9/anamenu_evim.html`): pencerede seviye odası sade kalır (`SALON · KAM 1`); alttaki **OYNA** düğmesi hafif sola çekilir, sağına aynı yükseklikte çamgöbeği keçe **Evim** kartı gelir (ev simgesi + `Evim` + aktif oda `N/12` ilerlemesi + alınabilir eşya varsa kırmızı sayı rozeti). Dokununca Evim tam ekran açılır, **"Geri"** ile ana sayfaya dönülür. Alt sıradaki 4 yuvarlak düğme (Bölümler, Günlük, Sandık, Ayarlar) değişmez.
+- **Genel görünüm seçimi — Tur 9 · A "Bahçe adası panoraması"** (kullanıcı kararı 2026-12-17, taslak `Tasarim/UI_Taslaklar/tur9/evim.html`):
+  - **İki ayrı mod:** genel görünümde açık odaya (ya da alttaki **Düzenle** düğmesine) dokunulunca kamera aynı izometrik açıda odaya yaklaşır ve Düzenle moduna geçer.
+  - **Yerleşim:** bütün ev tek çimenli bahçe adasının üstünde (altında toprak katmanı); odalar ip gibi düz değil hafif zikzak/basamaklı, aralarında ağaç, çalı ve taş patika. Sağa-sola kaydırınca kamera odadan odaya geçer, komşu odalar kenardan görünür.
+  - **Oda etiketi:** ortadaki odanın altında keçe etiket (oda adı + `7/12 eşya` ilerleme çubuğu; bitmiş odada "Tamamlandı ✓" mührü). Altında büyük **Düzenle** düğmesi (alınabilir eşya rozetiyle) ve sayfa noktaları.
+  - **Kilitli oda:** kapalı duvarlı, çatılı (tam ev gibi), üstünde sallanan asma kilit + **"Seviye N'de açılır"** koşulu (yıldızla alınmaz). Alttaki büyük düğme `OYNA · Seviye X`'e döner.
+  - **Üst bar:** solda Geri, ortada `Evim` başlığı, sağ üstte harcanabilir yıldız sayacı ve hemen altında küçük **`+2★ ▶`** ödüllü reklam düğmesi (günde 3 hak noktası).
+  - **Atmosfer:** gökyüzü ve oda ışıkları **cihaz saatine göre** gündüz (06–17) / akşam (17–20) / gece (20–06) değişir; akşam ve gecede oda lambaları/TV sıcak ışık yayar.
+- **Düzenle ekranı seçimi — Tur 9 · A "Dikişli çekmece + üstten yüzen hap"** (kullanıcı kararı 2026-12-17, taslak `Tasarim/UI_Taslaklar/tur9/duzenle.html`):
+  - **Üst bar:** solda Geri (Evim genel görünümüne döner), ortada oda adı + `N/12 eşya` mini ilerleme çubuğu, sağda harcanabilir yıldız sayacı ve altında `+2★ ▶` ödüllü reklam düğmesi.
+  - **Alt çekmece (katalog):** krem keçe alt çekmece, üstte tutacak (yukarı çekilince/dokunulunca 1 sıradan 2–3 sıralı tam ızgaraya büyür) ve 4 kategori sekmesi (`Mobilya`, `Süs`, `Duvar`, `Zemin`). Kartlarda: eşya görseli + kısa ad + yıldız fiyatı (alınmışsa `"Odada"` veya `"Koy"` rozeti).
+  - **Çekmece gizlenme kuralı:** katalogdan bir eşya seçilince (veya odadaki mevcut bir eşyaya dokunulunca) **alt çekmece aşağı kayıp gizlenir**; oyuncu yerleştirip onaylayınca ya da vazgeçince **çekmece geri gelir**.
+  - **Önce dene, sonra al + yüzen hap:** yeni eşya odada yarı saydam önizlenir; yalnız yerleştirme sırasında zeminde hafif noktalı keçe ızgara ve eşyanın altında yeşil/kırmızı iz plakası belirir. Eşyanın hemen üstünde konuşma balonu gibi tek satır yüzen keçe hap barı çıkar: `✕` (vazgeç), `↻` (90° döndür), odadaysa `📦` (envantere kaldır), `✓ Al N★` / `✓ Tamam`.
+- **Her odanın şekli farklı** (L, uzun, köşesi kesik…): ızgara oda şekline göre maskelenir; yerleştirme ve tasarım oda şekline göre yapılır. **Oda Şekli (Kat Planı) Seçimi & 3 Katmanlı Simetri Sistemi (2026-12-17):** Oyuncu Meta Ev'de her oda için **Tip A (Klasik, ücretsiz)**, **Tip B (L-Tipi, 10★)**, **Tip C (Cumbalı, 15★)** ve **Tip D (45° Köşe Kesik, 20★)** kat planlarını yıldızla açabilir; aynı 4 şekil ve 3 katmanlı simetri/yaşayan ev yerleşim kuralları 1–40 bölümlerinde de geçerlidir (bkz. `Tasarim/Oda_Sekilleri_ve_Yerlesim_Sistemi.md`, görsel prototipler `Araclar/Blender/oda_sekilleri/onizleme/salon_abcd.html`).
+- **Modeller Blender'da** keçe tarzında üretilir (çalı, ağaç, taş, bulut, tepe, çatı); oyuna konmadan önce gösterilip onay alınır. **Onaylandı (2026-12-17):** 9 adet detaylandırılmış stilize FBX `Araclar/Blender/meta_ev/` klasöründe hazır (`Ev_Agac_Yuvarlak`, `Ev_Agac_Cam`, `Ev_Cali_Cicekli`, `Ev_Tas_Patika`, `Ev_Tas_Kaya`, `Ev_Bulut`, `Ev_Tepe`, `Ev_Kilitli_Cati`, `Ev_Asma_Kilit`; 4 açılı önizlemeler `onizleme/galeri.html`, tablo `README.md`).
 
 ## Ekonomi taslağı (fazda ayarlanacak)
 - Seviye başına ortalama ~2,4 yıldız → 20 seviye ≈ 48 yıldız ≈ 1 oda.

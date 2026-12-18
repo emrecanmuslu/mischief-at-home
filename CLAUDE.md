@@ -4,6 +4,8 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 
 ## Önce oku
 - **`GDD.md`**: bütün tasarım kararlarının tek kaynağı. Yeni karar alınınca GDD güncellenir.
+- **`Tasarim/Entegrasyon_Ana_Rehberi.md`**: kullanıcı onaylı tüm hazır 3B FBX (136 model), 2B görsel, ses, mağaza paketi, 24 oda kat planı ve entegrasyon kurallarının tek ana indeksidir. Yeni model/oda/mekanik entegrasyonundan önce mutlaka buraya bakılır.
+- **`Tasarim/Entegrasyon_Yonergesi.md`**: hazır modelleri/planları oyuna alma sırası, kuralları ve bitiş kontrolü (Ana Rehberin tamamlayıcısı). Entegrasyon işine başlamadan önce okunur.
 - Geliştirme adımları GDD **bölüm 16**'dadır; ⏳ işaretli adım şu anki adımdır.
 
 ## Ayrı proje
@@ -44,7 +46,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
   - Gereksiz Update, animasyon ve fizik yok.
   - Sık sorgular önbelleğe alınır.
 - Dünya sesleri kaynağından gelir (3B); arayüz sesleri ve müzik 2B.
-- **Dil:** ekranda görünen her metin `Dil.T("anahtar", "Türkçe")` / `Dil.F(...)` / `Metin("anahtar", "Türkçe")` ile yazılır, koda çıplak metin gömülmez. Diller: Türkçe + İngilizce. Yeni metin eklenince `python -I Araclar/Dil/dil_cikar.py` çalıştırılır, İngilizcesi `Araclar/Dil/en_ceviri.py` içine yazılıp o da çalıştırılır (CSV utf-8-sig).
+- **Dil:** ekranda görünen her metin `Dil.T("anahtar", "Türkçe")` / `Dil.F(...)` / `Metin("anahtar", "Türkçe")` ile yazılır, koda çıplak metin gömülmez. Diller: 11 dil (`tr, en, de, ru, zh-Hans, es, fr, id, ja, ko, pt-BR`). Yeni metin eklenince `python -I Araclar/Dil/dil_cikar.py` çalıştırılır, İngilizcesi `Araclar/Dil/en_ceviri.py` içine yazılıp çalıştırılır; **diğer diller için çevirisi bekleyen yeni anahtarlar mutlaka kökteki `Gece_Yapilacaklar.md` dosyasına eklenir** (kullanıcı kararı 2026-12-18).
 - MCP for Unity (CoplayDev) bu projede de kurulu. Unity açıkken **Window → MCP for Unity → Start Server**.
 
 ## Varlıklar
@@ -58,3 +60,4 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 - **Etkileşimli eşya basit model olmaz** (kullanıcı kuralı 2026-12-15): oyuncunun dokunduğu, sürüklediği ya da kullandığı her eşya (robot süpürge, ıslak mendil vb.) kutu/silindir birleşimi gibi kaba bir yer tutucu olarak kalmaz; gerçek biçimine benzeyen, ayrıntılı ve sevimli bir modelle yapılır (Blender'da üretilir ya da ücretsiz model bulunur). Model oyuna konmadan önce kullanıcıya gösterilir. Kullanıcının istediği model işi başka işlerin arkasına atılmaz.
 - **Modeller yeniden kullanılır** (kullanıcı kuralı 2026-12-13): projeye giren her model (eşya, mobilya, karakter, oda parçası) bir kez hazırlanır ve **prefab** olarak ortak kütüphanede durur (`Assets/_Oyun/Prefablar/<Tür>/`). Bölümler ve sahneler bu prefabları yerleştirir; aynı modelin kopyası, sahneye özel düzenlenmiş eşi ya da bölüm başına ayrı hazırlığı yapılmaz. Bölüme özgü fark (renk, konum, davranış) bölüm verisinde ya da bileşen ayarında tutulur.
 - **Yeni kaza türü = yeni çocuk izi (kullanıcı kuralı 2026-12-16):** `KazaHissi.Tur`'a yeni tür eklenince `CocukIzi.Uygula`'ya o türün çocuk üstündeki gerçekçi/komik izi ve `PaylasimKarti.Baslik`'a paylaşım başlığı da eklenir; iz kullanıcıya ss ile onaylatılır.
+- **Primitif mobilya yasağı, kaldırılabilir eşya ayrımı & doku bütünlüğü (kullanıcı kuralı 2026-12-17):** Oyunda artık hiçbir mobilya küp/primitif prefab olarak kullanılmaz; tümü `Araclar/Blender/` altındaki ayrı parçalı FBX'lerle kurulur (`Tasarim/Entegrasyon_Ana_Rehberi.md`). Mobilya üzerindeki hiçbir hafif eşya (kırlent, yastık, kesme tahtası, kova, ütü vb.) gövdeye birleşik olmaz; parmakla kaldırılabilmesi için ayrı alt nesne/prefab tutulur. Tüm oyun eşyalarının shader, pürüzlülük ve pastel-keçe renk paleti birbirine uyumlu tutulur.

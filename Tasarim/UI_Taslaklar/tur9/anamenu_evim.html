@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 9. tur · Ana menüde Evim girişi</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  .kontrol-bar{ display:flex; gap:10px; align-items:center; margin:-8px 0 20px; flex-wrap:wrap; }
+  .kontrol-bar a, .kontrol-bar button{ font:800 14.5px 'Baloo'; border:0; border-radius:14px; padding:7px 15px 5px; cursor:pointer; background:#f6efe2; color:var(--koyu); text-decoration:none; box-shadow:0 2px 0 rgba(70,40,20,.15); }
+  .kontrol-bar button.secili{ background:var(--koyu); color:#fff; }
+
+  .screen{ user-select:none; }
+
+  /* ===== MEVCUT ANA MENÜ İSKELETİ (SahneKurucu.cs + Gunluk.cs birebir oranlar) ===== */
+  .ust-bar{ position:absolute; left:0; right:0; top:48px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; z-index:20; }
+  .ust-sag{ display:flex; gap:7px; align-items:center; }
+  .hap{ height:36px; border-radius:18px; padding:0 11px 0 9px; display:inline-flex; align-items:center; gap:5px; font:800 17px/1 'Baloo'; }
+  .hap svg{ width:19px; height:19px; flex:none; }
+
+  .logo{ position:absolute; left:42px; right:42px; top:98px; border-radius:22px; text-align:center; padding:10px 10px 8px; z-index:4; }
+  .logo b{ display:block; font:800 38px/.92 'Baloo'; color:#6b4a3a; }
+  .logo span{ display:block; font:800 21px/1.05 'Baloo'; color:var(--turuncu); }
+
+  /* Canlı oda penceresi */
+  .pencere{ position:absolute; left:20px; right:20px; top:198px; bottom:230px; border-radius:26px; background:var(--krem); padding:13px; z-index:3; outline-offset:-5px; }
+  .pencere-ic{ position:relative; width:100%; height:100%; border-radius:17px; overflow:hidden; background:#6b5240 url('../../../Assets/_Oyun/Arayuz/Ikon/Ikon_1024.png') center 48%/118% no-repeat; box-shadow:inset 0 0 0 2px rgba(255,255,255,.72); }
+  .pencere-ic::before{ content:""; position:absolute; inset:6px; border:2px dashed rgba(255,255,255,.72); border-radius:13px; z-index:2; pointer-events:none; }
+  .pencere-ic::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(60,30,10,.04) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 58%, rgba(70,40,20,.38) 100%); pointer-events:none; z-index:1; }
+  .kam-tag{ position:absolute; left:12px; bottom:12px; z-index:5; border-radius:13px; padding:4px 10px 2px; font:800 11.5px 'Baloo'; display:flex; align-items:center; gap:5px; }
+  .kam-tag i{ width:8px; height:8px; border-radius:50%; background:var(--kiremit); }
+
+  /* Başlangıç paketi sallanan Teklif! rozeti (sağ üst köşe) */
+  .teklif{ position:absolute; right:12px; top:194px; width:96px; border-radius:16px; padding:7px 6px 5px; text-align:center; z-index:12; transform-origin:50% 0; animation:sallaT 3.2s ease-in-out infinite; cursor:pointer; }
+  .teklif::before{ content:""; position:absolute; left:50%; top:-18px; width:2px; height:18px; background:#6b4a3a; transform:translateX(-50%); }
+  .teklif::after{ content:""; position:absolute; left:50%; top:-23px; width:9px; height:9px; border-radius:50%; background:#543d32; transform:translateX(-50%); }
+  .teklif b{ display:block; font:800 14px/1 'Baloo'; }
+  .teklif small{ display:block; font:800 10.5px/1.1 'Baloo'; opacity:.92; margin-top:2px; }
+  @keyframes sallaT{ 0%,100%{ transform:rotate(4deg); } 50%{ transform:rotate(-3deg); } }
+  .teklif.kapali{ display:none; }
+
+  /* OYNA düğmesi */
+  .oyna-satir{ position:absolute; left:24px; right:24px; bottom:132px; height:82px; z-index:8; display:flex; gap:10px; align-items:stretch; }
+  .oyna{ flex:1; border:0; border-radius:26px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:4px; }
+  .oyna b{ font:800 36px/.95 'Baloo'; letter-spacing:.5px; }
+  .oyna span{ font:800 15px/1.1 'Baloo'; opacity:.94; }
+
+  /* Alt yuvarlak düğmeler */
+  .alt-bar{ position:absolute; left:14px; right:14px; bottom:24px; display:flex; justify-content:space-around; align-items:flex-end; z-index:8; }
+  .alt-og{ display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; }
+  .alt-btn{ width:56px; height:56px; border-radius:50%; border:0; cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; color:#fff; }
+  .alt-btn svg{ width:26px; height:26px; }
+  .alt-ad{ font:800 12px/1 'Baloo'; color:var(--koyu); }
+
+  /* Rozetler */
+  .nok-kirmizi{ position:absolute; right:-3px; top:-4px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--kiremit); color:#fff; font:800 11.5px/21px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.28); }
+  .nok-sandik{ position:absolute; right:-8px; top:-5px; padding:1px 6px 0; border-radius:9px; background:var(--hardal); color:#fff; font:800 10.5px/17px 'Baloo'; box-shadow:0 2px 3px rgba(0,0,0,.24); }
+  .roz-yok .evim-say{ display:none; }
+
+  /* Tost */
+  .tost{ position:absolute; left:24px; right:24px; top:146px; z-index:30; border-radius:15px; padding:8px 12px 6px; text-align:center; font:800 13.5px 'Baloo'; opacity:0; transform:translateY(-8px); transition:all .22s; pointer-events:none; }
+  .tost.acik{ opacity:1; transform:none; }
+
+  /* ===== VARYANT A: Pencerenin sağ alt köşesinde "Evim" keçe düğmesi ===== */
+  .va .oyna-satir{ left:46px; right:46px; }
+  .va .evim-a{ position:absolute; right:12px; bottom:12px; z-index:6; border:0; cursor:pointer; border-radius:16px; padding:6px 13px 4px 10px; display:flex; align-items:center; gap:6px; font:800 15px 'Baloo'; }
+  .va .evim-a svg{ width:19px; height:19px; }
+
+  /* ===== VARYANT B: OYNA'nın sağında "Evim" keçe kartı ===== */
+  .vb .oyna b{ font-size:32px; }
+  .vb .evim-b{ width:104px; flex:none; border:0; cursor:pointer; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; position:relative; padding-top:3px; }
+  .vb .evim-b svg{ width:28px; height:28px; }
+  .vb .evim-b b{ font:800 16px/1 'Baloo'; }
+  .vb .evim-b small{ font:800 11px/1 'Baloo'; opacity:.9; }
+
+  /* ===== VARYANT C: Alt sırada 5'li düğme (ortada yükseltilmiş Evim) ===== */
+  .vc .oyna-satir{ left:46px; right:46px; bottom:138px; }
+  .vc .pencere{ bottom:236px; }
+  .vc .alt-bar{ left:10px; right:10px; bottom:22px; justify-content:space-between; }
+  .vc .alt-btn{ width:50px; height:50px; }
+  .vc .alt-btn svg{ width:23px; height:23px; }
+  .vc .alt-ad{ font-size:11px; }
+  .vc .evim-c{ width:66px; height:66px; margin-bottom:2px; transform:translateY(-6px); }
+  .vc .evim-c svg{ width:31px; height:31px; }
+  .vc .evim-c-ad{ color:var(--camgobegi); font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="sayfa-bas"><h1>9. tur · Ana menüde "Evim" girişi</h1></div>
+<p class="giris">Mevcut ana ekran düzeni (<code>SahneKurucu.cs</code> + <code>Gunluk.cs</code>: üstte Sıralama / İpucu / Yıldız, ortada Logo + canlı oda penceresi, altta OYNA ve 4 yuvarlak düğme) bozulmadan <b>Evim</b> girişinin 3 farklı konumu. Aşağıdaki düğmelerden <b>Teklif!</b> rozeti açıkken veya alınabilir eşya varken nasıl durduğunu test edebilirsin.</p>
+
+<div class="kontrol-bar">
+  <a href="evim.html">← Evim genel görünüm</a>
+  <a href="duzenle.html">← Düzenle ekranı</a>
+  <button id="btnTeklif" class="secili">Teklif! rozeti: Açık</button>
+  <button id="btnRozet" class="secili">Alınabilir eşya rozeti (3): Açık</button>
+</div>
+
+<div class="satir">
+  <div class="kolon">
+    <div class="kolon-ad"><span class="harf">A</span><h2>Pencere sağ alt köşe (kamera rozeti simetriği)</h2></div>
+    <div class="phone"><div class="screen duvar va" id="ekA"></div></div>
+    <div class="aciklama">
+      <p>Pencerenin sol altındaki <code>● SALON · KAM 1</code> rozetinin tam karşısına, sağ alta dikişli <b>Evim</b> düğmesi oturur (alınabilir eşya varsa kırmızı <code>3</code> rozeti ve hafif nabız).</p>
+      <ul>
+        <li class="arti">Mevcut ana menüdeki hiçbir düğme küçülmez, yer değiştirmez; <code>Teklif!</code> (sağ üst) ile çakışmaz.</li>
+        <li class="arti">"Odaya bakıyorum → Evim'e giriyorum" ilişkisi görsel olarak çok doğal.</li>
+        <li class="eksi">Canlı oda penceresinin sağ alt köşesinden küçük bir parça örter.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="kolon">
+    <div class="kolon-ad"><span class="harf">B</span><h2>OYNA'nın yanında ikili aksiyon</h2></div>
+    <div class="phone"><div class="screen duvar vb" id="ekB"></div></div>
+    <div class="aciklama">
+      <p>Kocaman <b>OYNA</b> biraz sola çekilir, sağına aynı yükseklikte keçe <b>Evim</b> kartı (ev ikonu + <code>Evim</code> + <code>7/12</code> ilerleme + kırmızı <code>3</code> rozeti) gelir.</p>
+      <ul>
+        <li class="arti">Başparmağa en yakın nokta; Meta Ev oyunun ikinci ana sütunu gibi güçlü görünür.</li>
+        <li class="arti">Pencere tamamen temiz kalır; alt 4'lü sıra bozulmaz.</li>
+        <li class="eksi">OYNA düğmesi ~%30 daralır (yine de çok büyük ve belirgin).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="kolon">
+    <div class="kolon-ad"><span class="harf">C</span><h2>Alt sırada 5'li bar (ortada vurgulu Evim)</h2></div>
+    <div class="phone"><div class="screen duvar vc" id="ekC"></div></div>
+    <div class="aciklama">
+      <p>Alt sıradaki 4 yuvarlak düğme 5'e çıkar; <b>Evim</b> tam ortada biraz daha büyük ve yukarı taşmış keçe madalyon olur: <code>Bölümler · Günlük · [Evim] · Sandık · Ayarlar</code>.</p>
+      <ul>
+        <li class="arti">Pencere ve kocaman OYNA hiç dokunulmadan kalır; tüm ekran geçişleri tek alt çubukta toplanır.</li>
+        <li class="arti">Simetrik ve çok düzenli (ortadaki odak noktası).</li>
+        <li class="eksi">Alt düğmeler 5'li olunca biraz küçülür (56 → 50 px); dar telefonlarda yazılar sıkışabilir.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const IK={
+  kupa:'<svg viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zm0 2H3v2a3 3 0 0 0 3 3m12-5h3v2a3 3 0 0 1-3 3m-6 3v4m-4 3h8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ampul:'<svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  yildiz:'<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 9l6.6-.8z" fill="#ffd54a" stroke="#9a6418" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  harita:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zm6-2v14m6-12v14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/></svg>',
+  takvim:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 10h16M8 3v4m8-4v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  sandik:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 13h18M10 11h4v4h-4z" fill="none" stroke="#fff" stroke-width="2"/></svg>',
+  cark:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  ev:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V20h13V9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+};
+
+function kur(ek, tip){
+  const evA = tip==='A' ? `<button class="evim-a kece ince k-turuncu nabiz" data-ev="1">${IK.ev}<span>Evim</span><span class="nok-kirmizi evim-say">3</span></button>` : '';
+  const evB = tip==='B' ? `<button class="evim-b kece k-camgobegi" data-ev="1">${IK.ev}<b>Evim</b><small>7/12</small><span class="nok-kirmizi evim-say">3</span></button>` : '';
+  const evC = tip==='C' ? `<div class="alt-og"><button class="alt-btn evim-c kece k-camgobegi nabiz" data-ev="1">${IK.ev}<span class="nok-kirmizi evim-say">3</span></button><span class="alt-ad evim-c-ad">Evim</span></div>` : '';
+
+  ek.innerHTML=`
+    <div class="durum"><span>9:41</span><span>100%</span></div>
+    <div class="ust-bar">
+      <div class="hap kece ince k-hardal">${IK.kupa}<span>#12</span></div>
+      <div class="ust-sag">
+        <div class="hap kece ince k-hardal">${IK.ampul}<span>3</span></div>
+        <div class="hap kece ince k-camgobegi">${IK.yildiz}<span>23</span></div>
+      </div>
+    </div>
+
+    <div class="logo kece krem"><b>Mischief</b><span>at Home</span></div>
+
+    <div class="teklif kece ince k-kiremit"><b>Teklif!</b><small>71:42:18</small></div>
+
+    <div class="pencere kece krem">
+      <div class="pencere-ic">
+        <div class="kam-tag kece ince k-camgobegi"><i></i><span>SALON · KAM 1</span></div>
+        ${evA}
+      </div>
+    </div>
+
+    <div class="oyna-satir">
+      <button class="oyna kece k-turuncu nabiz"><b>OYNA</b><span>Seviye 33</span></button>
+      ${evB}
+    </div>
+
+    <div class="alt-bar">
+      <div class="alt-og"><button class="alt-btn kece ince k-camgobegi">${IK.harita}</button><span class="alt-ad">Bölümler</span></div>
+      <div class="alt-og"><button class="alt-btn kece ince k-hardal">${IK.takvim}<span class="nok-kirmizi">!</span></button><span class="alt-ad">Günlük</span></div>
+      ${evC}
+      <div class="alt-og"><button class="alt-btn kece ince k-kahve">${IK.sandik}<span class="nok-sandik">7/15</span></button><span class="alt-ad">Sandık</span></div>
+      <div class="alt-og"><button class="alt-btn kece ince k-mor">${IK.cark}</button><span class="alt-ad">Ayarlar</span></div>
+    </div>
+
+    <div class="tost kece krem"></div>
+  `;
+
+  const tost=ek.querySelector('.tost'); let tz;
+  const goster=m=>{ tost.innerHTML=m; tost.classList.add('acik'); clearTimeout(tz); tz=setTimeout(()=>tost.classList.remove('acik'),1800); };
+  ek.querySelector('[data-ev]').onclick=()=>goster('🏡 <b>Evim</b> tam ekran açılır (Bahçe adası panoraması)');
+  ek.querySelector('.oyna').onclick=()=>goster('▶ <b>Seviye 33</b> başlar');
+  ek.querySelector('.teklif').onclick=()=>goster('🎁 Başlangıç paketi teklifi açılır');
+}
+
+['A','B','C'].forEach(t=>kur(document.getElementById('ek'+t),t));
+
+let teklifAcik=true, rozetAcik=true;
+document.getElementById('btnTeklif').onclick=function(){
+  teklifAcik=!teklifAcik;
+  this.classList.toggle('secili',teklifAcik);
+  this.textContent='Teklif! rozeti: '+(teklifAcik?'Açık':'Kapalı');
+  document.querySelectorAll('.teklif').forEach(e=>e.classList.toggle('kapali',!teklifAcik));
+};
+document.getElementById('btnRozet').onclick=function(){
+  rozetAcik=!rozetAcik;
+  this.classList.toggle('secili',rozetAcik);
+  this.textContent='Alınabilir eşya rozeti (3): '+(rozetAcik?'Açık':'Kapalı');
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('roz-yok',!rozetAcik));
+};
+</script>
+</body>
+</html>
