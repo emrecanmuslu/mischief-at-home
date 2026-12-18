@@ -19,7 +19,7 @@ namespace Yaramaz.Editor
                 ("Gardirop", "Mob_Gardirop", null), ("Kitaplik", "Mob_Kitaplik", null), ("CekmeceliDolap", "Mob_CekmeceliDolap", null),
                 ("MtfBuzdolabi", "Yapi_BuzdolabiRetro", null), ("AynaDolabi", "Yapi_AynaDolabi", null), ("KrdKonsol", "Yapi_DresuarAyna", new[] { "Ayna", "AynaCerceve" }),
                 ("MtfTezgahCekmeceli", "Yapi_MutfakTezgahTekil", null), ("MtfTezgahKilitli", "Yapi_MutfakTezgahTekil", null),
-                ("Televizyon", "Yapi_TVUnitesi", null), ("Lavabo", "Yapi_BanyoLavaboSeti", new[] { "AynaDolabi_Govde", "AynaDolabi_Kapak", "AynaDolabi_Cam", "AynaDolabi_Kapak_Kulp" }), ("MtfOcak", "Yapi_MutfakOcakFirin", null) };
+                ("Televizyon", "Yapi_TVUnitesi", new[] { "TV", "Ekran" }), ("Lavabo", "Yapi_BanyoLavaboSeti", new[] { "AynaDolabi_Govde", "AynaDolabi_Kapak", "AynaDolabi_Cam", "AynaDolabi_Kapak_Kulp" }), ("MtfOcak", "Yapi_MutfakOcakFirin", null) };
             var sb = new System.Text.StringBuilder();
             foreach (var (p, f, h) in liste) { try { sb.AppendLine(AcilirDonustur(p, f, h)); } catch (System.Exception e) { sb.AppendLine(p + ": HATA " + e.Message); } }
             AssetDatabase.SaveAssets();
