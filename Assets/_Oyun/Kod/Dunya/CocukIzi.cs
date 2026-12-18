@@ -23,6 +23,7 @@ namespace Yaramaz
         {
             Kaldir();
             if (c == null) return;
+            izKok = c.transform;
             var smr = c.GetComponentInChildren<SkinnedMeshRenderer>();
             var an = c.GetComponentInChildren<Animator>();
             Transform Kemik(HumanBodyBones b) => an != null && an.isHuman ? an.GetBoneTransform(b) : null;
@@ -48,12 +49,15 @@ namespace Yaramaz
                     break;
                 case KazaHissi.Tur.Cizim: // yüzde ve ellerde ruj lekeleri, elinde ruj
                     Kat(smr, new Color(0.78f, 0.08f, 0.16f), new Vector4(0.9f, 0f, 1f, 0.1f), new Vector2(0.12f, 0f), 0.8f, 0.05f, 0.95f, 0.35f, 0.15f);
-                    if (sagEl != null) TakD(Ruj(), sagEl, sagEl.position + ileri * 0.03f, Quaternion.LookRotation(ileri, Vector3.up) * Quaternion.Euler(-60f, 0f, 0f));
+                    if (!ModelTak("Kaza_Ruj_El", sagEl) && sagEl != null) TakD(Ruj(), sagEl, sagEl.position + ileri * 0.03f, Quaternion.LookRotation(ileri, Vector3.up) * Quaternion.Euler(-60f, 0f, 0f));
                     break;
                 case KazaHissi.Tur.Kopuk: // başında köpük öbeği, omuzlarda köpük; saç ıslak parlak
                     Kat(smr, new Color(0.95f, 0.97f, 1f), new Vector4(0f, 0.6f, 0.25f, 0f), new Vector2(0.15f, 0.6f), 0.62f, 0.08f, 0.85f, 0.6f, 0.5f);
+                    if (!ModelTak("Kaza_Kopuk_BasTaci", bas) | !ModelTak("Kaza_Kopuk_Omuz", Kemik(HumanBodyBones.UpperChest)))
+                    {
                     for (int i = 0; i < 9; i++) { var a = i * 0.7f; float r = i == 0 ? 0f : Random.Range(0.03f, 0.075f); TakD(Kopuk(Random.Range(0.045f, 0.075f)), bas, tepe + (ileri * Mathf.Cos(a) + yan * Mathf.Sin(a)) * r + Vector3.up * Random.Range(0f, 0.04f) * (1f - r * 8f), Quaternion.identity); }
                     foreach (var om in new[] { omuzL, omuzR }) if (om != null) for (int i = 0; i < 3; i++) TakD(Kopuk(Random.Range(0.03f, 0.045f)), om, om.position + Vector3.up * 0.04f + ileri * Random.Range(-0.03f, 0.03f) + yan * Random.Range(-0.03f, 0.03f), Quaternion.identity);
+                    }
                     Dongu(0.4f, () => Parcacik.Tutam(tepe + Vector3.up * 0.04f, new Color(0.92f, 0.96f, 1f), 2, 0.35f, 0.15f, 0.045f, 1.3f));
                     break;
                 case KazaHissi.Tur.Su: // sırılsıklam: saç ve giysi koyulaşır, parlar; damlalar düşer
@@ -64,7 +68,8 @@ namespace Yaramaz
                     Kat(smr, new Color(0.30f, 0.20f, 0.11f), new Vector4(0.4f, 0.15f, 0.9f, 1f), new Vector2(0.6f, 0.05f), 0.66f, 0.06f, 1f, 0.4f, 0.75f);
                     break;
                 case KazaHissi.Tur.Minder: // saçına tüyler takılmış, havada tüy uçuşur
-                    for (int i = 0; i < 8; i++) { var a = i * 0.8f; float r = Random.Range(0.02f, 0.07f); TakD(Tuy(null, 1.7f), bas, tepe + (ileri * Mathf.Cos(a) + yan * Mathf.Sin(a)) * r - Vector3.up * 0.01f, Quaternion.Euler(Random.Range(-50f, 50f), Random.Range(0f, 360f), Random.Range(-50f, 50f))); }
+                    if (!ModelTak("Kaza_Tuy_Kumesi", bas))
+                        for (int i = 0; i < 8; i++) { var a = i * 0.8f; float r = Random.Range(0.02f, 0.07f); TakD(Tuy(null, 1.7f), bas, tepe + (ileri * Mathf.Cos(a) + yan * Mathf.Sin(a)) * r - Vector3.up * 0.01f, Quaternion.Euler(Random.Range(-50f, 50f), Random.Range(0f, 360f), Random.Range(-50f, 50f))); }
                     Dongu(0.45f, () => { var b0 = tepe + Vector3.up * 0.15f; Parcacik.Ucur(b0, b0 + ileri * Random.Range(-0.4f, 0.4f) + yan * Random.Range(-0.4f, 0.4f) + Vector3.down * 0.9f, new Color(0.97f, 0.95f, 0.9f), 0.03f, 1.4f, 0.1f); });
                     break;
                 case KazaHissi.Tur.Kirilma: // üstü tozlu, elinde kırık parça
@@ -82,7 +87,8 @@ namespace Yaramaz
                     break;
                 case KazaHissi.Tur.Kedi: // giysisinde ve saçında kedi tüyü
                     Kat(smr, new Color(0.92f, 0.62f, 0.36f), new Vector4(0f, 0.2f, 0.45f, 0.55f), new Vector2(0.6f, 0f), 0.86f, 0.04f, 0.85f, 0f, 0f);
-                    if (gogus != null) for (int i = 0; i < 6; i++) TakD(Tuy(new Color(0.9f, 0.58f, 0.32f), 1.3f), gogus, gogus.position + ileri * 0.075f + yan * Random.Range(-0.08f, 0.08f) + Vector3.up * Random.Range(-0.12f, 0.06f), Quaternion.LookRotation(ileri) * Quaternion.Euler(0f, 0f, Random.Range(0f, 180f)));
+                    if (!ModelTak("Kaza_Kedi_Tuyu", Kemik(HumanBodyBones.UpperChest) ?? gogus))
+                        if (gogus != null) for (int i = 0; i < 6; i++) TakD(Tuy(new Color(0.9f, 0.58f, 0.32f), 1.3f), gogus, gogus.position + ileri * 0.075f + yan * Random.Range(-0.08f, 0.08f) + Vector3.up * Random.Range(-0.12f, 0.06f), Quaternion.LookRotation(ileri) * Quaternion.Euler(0f, 0f, Random.Range(0f, 180f)));
                     break;
                 default: // toz
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.62f, 0.12f, 0.75f, 0f, 0.5f);
@@ -137,6 +143,25 @@ namespace Yaramaz
         static Material Duz(Color c, float parlak = 0.3f)
         {
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.color = c; m.SetFloat("_Smoothness", parlak); return m;
+        }
+
+        /// Blender'da üretilmiş iz aksesuarı: pivotu hedef kemiğin başı; yerel sıfırla kemiğe bağlanır. Dosya yoksa false (kodla üretilen yedek kullanılır).
+        static Transform izKok;
+        static bool ModelTak(string ad, Transform kemik)
+        {
+            if (kemik == null) return false;
+            var pf = Resources.Load<GameObject>("Karakter/KazaIzi/" + ad);
+            if (pf == null) return false;
+            // kemiğin yerel eksenleri rastgele dönük olabilir: konum kemikte, yön çocuğun kendisi gibi (dik, önü ileri); sonra kemiğe bağlanır
+            var yon = izKok != null ? izKok.rotation : Quaternion.identity;
+            var g = Object.Instantiate(pf, kemik.position + yon * pf.transform.localPosition, yon * pf.transform.localRotation); // kök düğümün kendi kayması korunur
+            g.transform.SetParent(kemik, true);
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var hedef = g.transform.localScale; g.transform.localScale = Vector3.zero;
+            Tween.Scale(g.transform, hedef, 0.25f, Ease.OutBack, useUnscaledTime: true);
+            nesneler.Add(g);
+            return true;
         }
 
         static GameObject Ilkel(PrimitiveType t, Color c, Vector3 olcek, float parlak = 0.3f)

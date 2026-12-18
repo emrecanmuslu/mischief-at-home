@@ -58,3 +58,9 @@
 - Küçük commit, gürültü (`ProjectSettings`, font, malzeme, Addressables) geri alınır.
 - Yeni metinler Türkçe + İngilizce; öbür 9 dil `Gece_Yapilacaklar.md`'ye.
 - Push yalnız kullanıcı isteyince.
+
+### Aşama 3 ilerleme (2026-12-18)
+- Kopuk (baş tacı + omuz), Minder (tüy kümesi), Kedi (tüy tutamı), Çizim (ruj) izleri kodla üretilen küreler/kapsüller yerine `kaza_izi` FBX modelleriyle (`Resources/Karakter/KazaIzi/`) giydiriliyor; dosya yoksa eski kodlu yedek çalışır. Konum kemikte, yön çocuğun gövdesi gibi (kemik eksenleri rastgele dönük).
+- Kopuk, Minder ve Kedi oyunda görüntüyle doğrulandı; Ruj elde görüntüyle bakılmadı.
+- Açık: Çamur, Kırılma (Kirik_Parca_El), Buhar, Sigorta izleri ve Dünya 2/3 kaza türleri (`KazaHissi.Tur` + `PaylasimKarti.Baslik`).
+
