@@ -114,7 +114,7 @@ namespace Yaramaz
         {
             hizOlcek = s;
             if (hareket.isAlive) hareket.timeScale = s;
-            if (animator != null) animator.speed = animHiz * s;
+            if (animator != null) animator.speed = animHiz * (hareket.isAlive ? Mathf.Max(s, 0.3f) : s); // yürürken adım animasyonu donmaz (kayma olmasın)
         }
 
         public bool Yuruyor => hareket.isAlive;

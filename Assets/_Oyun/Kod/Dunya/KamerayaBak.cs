@@ -18,11 +18,22 @@ namespace Yaramaz
         [Tooltip("Kaçınmada balonun ekrandaki yarıçapı (metre, dünyada)")]
         public float yaricap = 0.3f;
 
+        Vector3 taban, yazilan; bool yazildi;
+
+        /// Balonun kendi ölçeği (açılış/kapanış/titreme) korunur; üstüne mesafe/kadraj çarpanı biner.
+        void OlcekYaz(float f)
+        {
+            if (!yazildi || transform.localScale != yazilan) taban = transform.localScale;
+            yazilan = taban * f; transform.localScale = yazilan; yazildi = true;
+        }
+
         float yan = 1f, hedefYan = 1f, sonrakiBakis;
 
         void Awake() { if (kamera == null) kamera = Camera.main; }
 
-        void OnEnable() { sonrakiBakis = 0f; }
+        void OnEnable() { sonrakiBakis = 0f; yazildi = false; }
+
+        void OnDisable() { if (yazildi) transform.localScale = taban; yazildi = false; }
 
         void LateUpdate()
         {
@@ -36,13 +47,15 @@ namespace Yaramaz
                     yan = Mathf.MoveTowards(yan, hedefYan, Time.unscaledDeltaTime * 5f);
                 }
                 var yer = takip.position + Vector3.up * ofset.y + k.right * (ofset.x * yan);
-                // çocuk kameranın dibindeyken balon kadraj dışına/kenarına kaçmasın (2026-12-16, Seviye 8): ekranın içine çekilir
+                // balon çocuğun başında sabit kalır, ekranın içine çekilmez/kaymaz (2026-12-18): kadraj dışındaysa görünmez, kameraya yakınsa küçülür
                 Vector3 v = kamera.WorldToViewportPoint(yer);
+                float f = 0f;
                 if (v.z > kamera.nearClipPlane)
                 {
-                    float x = Mathf.Clamp(v.x, 0.14f, 0.86f), y = Mathf.Clamp(v.y, 0.12f, 0.84f);
-                    if (x != v.x || y != v.y) yer = kamera.ViewportToWorldPoint(new Vector3(x, y, v.z));
+                    float kenar = Mathf.Min(v.x, 1f - v.x, v.y, 1f - v.y); // 0: ekran kenarı
+                    f = Mathf.Clamp01(kenar / 0.05f) * Mathf.Clamp(v.z / 4f, 0.45f, 1f);
                 }
+                OlcekYaz(f);
                 transform.position = yer;
             }
             transform.rotation = k.rotation;

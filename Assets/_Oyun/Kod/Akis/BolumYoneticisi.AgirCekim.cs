@@ -81,7 +81,9 @@ namespace Yaramaz
                 cocuk.Uzan(h.transform.position);
                 Vardi(d);
             });
-            cocuk.Yavasla(Mathf.Clamp(cocuk.KalanSure / Mathf.Max(0.5f, kalanSaniye), 0.02f, 1f), 0f);
+            // kedi yer değiştirdi: kedi ağır çekimden çıkar, çocuk onu normale yakın hızda, yürüyerek izler (kayma yok)
+            Hayvan.HepsiYavasla(1f, 0.3f);
+            cocuk.Yavasla(Mathf.Clamp(cocuk.KalanSure / Mathf.Max(0.5f, kalanSaniye), 0.6f, 1f), 0f);
         }
 
         /// Ağır çekim bitti, çocuk yetişti: bekleyen yanlış yerin ya da durumun kendi kazası oynar.

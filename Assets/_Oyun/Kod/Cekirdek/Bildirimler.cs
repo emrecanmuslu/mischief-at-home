@@ -75,6 +75,7 @@ namespace Yaramaz
         {
             get
             {
+                if (Durum == 0 && Destekli && SistemIzniVar()) Durum = 1; // izin başka yoldan açıksa kart hiç çıkmaz
                 if (Durum != 0 || YasKapisi.Cocuk) return false; // 13 yaş altına bildirim izni sorulmaz (2026-12-16)
                 int ret = Kayit.GetInt("bildirim.ret", 0); if (ret >= 2) return false;
                 if (ret == 0) return true;
