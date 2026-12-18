@@ -60,7 +60,8 @@
 - Push yalnız kullanıcı isteyince.
 
 ### Aşama 3 ilerleme (2026-12-18)
-- Kopuk (baş tacı + omuz), Minder (tüy kümesi), Kedi (tüy tutamı), Çizim (ruj) izleri kodla üretilen küreler/kapsüller yerine `kaza_izi` FBX modelleriyle (`Resources/Karakter/KazaIzi/`) giydiriliyor; dosya yoksa eski kodlu yedek çalışır. Konum kemikte, yön çocuğun gövdesi gibi (kemik eksenleri rastgele dönük).
-- Kopuk, Minder ve Kedi oyunda görüntüyle doğrulandı; Ruj elde görüntüyle bakılmadı.
-- Açık: Çamur, Kırılma (Kirik_Parca_El), Buhar, Sigorta izleri ve Dünya 2/3 kaza türleri (`KazaHissi.Tur` + `PaylasimKarti.Baslik`).
-
+- Kodla üretilen izler yerine `kaza_izi` FBX modelleri (`Resources/Karakter/KazaIzi/`) giydiriliyor; dosya yoksa kodlu yedek çalışır. Konum kemikte, yön çocuğun gövdesi gibi; malzemeler kopyalanır (Kaldir dosya malzemesini yok etmesin).
+- Giydirilen ve oyunda görüntüyle doğrulananlar: Kopuk, Minder, Kedi (tüy), Abajur, Rulo, Yem, Krema (+ elde Ruj, Kırık parça: yerleşim ve temizlik doğrulandı).
+- Yeni türler (`KazaHissi.Tur`): Abajur (kirilan lamba), Rulo (rulo), Yem (yem/yemlik/mama), Krema (kek/kekKasesi/kurabiye); başlıklar `PaylasimKarti.Baslik`'te, 9 dil çevirisi `Gece_Yapilacaklar.md`'de.
+- Modeli olmayan Çamur, Buhar, Sigorta izleri kodlu kalır. Hediye fiyonk, kitap, çorap, yıldız halka, ter damlası modelleri hangi kazaya bağlanacağı (kimlik eşlemesi) belli olunca eklenecek.
+- Dünya 2/3 kaza türleri (BoyaKovası, PatlakSimit, Kablo, Bant, Dondurma, Yosun/Yengeç, KumKovası, Fincan) Aşama 6'da, kazalar yazılırken eklenir; FBX'ler hazır.

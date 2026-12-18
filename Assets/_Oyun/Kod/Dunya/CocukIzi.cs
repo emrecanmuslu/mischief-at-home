@@ -74,7 +74,7 @@ namespace Yaramaz
                     break;
                 case KazaHissi.Tur.Kirilma: // üstü tozlu, elinde kırık parça
                     Kat(smr, new Color(0.66f, 0.64f, 0.60f), new Vector4(0.25f, 0.35f, 0.4f, 0.25f), new Vector2(0.25f, 0.5f), 0.68f, 0.12f, 0.7f, 0f, 0.5f);
-                    if (sagEl != null) TakD(Parca(esyaRengi), sagEl, sagEl.position + ileri * 0.015f, Quaternion.LookRotation(-ileri, Vector3.up) * Quaternion.Euler(10f, 20f, 0f));
+                    if (!ModelTak("Kaza_Kirik_Parca_El", sagEl) && sagEl != null) TakD(Parca(esyaRengi), sagEl, sagEl.position + ileri * 0.015f, Quaternion.LookRotation(-ileri, Vector3.up) * Quaternion.Euler(10f, 20f, 0f));
                     break;
                 case KazaHissi.Tur.Buhar: // yüzü hafif isli, tepesinden buhar
                     Kat(smr, new Color(0.20f, 0.17f, 0.15f), new Vector4(0.7f, 0.4f, 0.2f, 0f), new Vector2(0f, 0.1f), 0.7f, 0.1f, 0.7f, 0f, 0.5f);
@@ -89,6 +89,20 @@ namespace Yaramaz
                     Kat(smr, new Color(0.92f, 0.62f, 0.36f), new Vector4(0f, 0.2f, 0.45f, 0.55f), new Vector2(0.6f, 0f), 0.86f, 0.04f, 0.85f, 0f, 0f);
                     if (!ModelTak("Kaza_Kedi_Tuyu", Kemik(HumanBodyBones.UpperChest) ?? gogus))
                         if (gogus != null) for (int i = 0; i < 6; i++) TakD(Tuy(new Color(0.9f, 0.58f, 0.32f), 1.3f), gogus, gogus.position + ileri * 0.075f + yan * Random.Range(-0.08f, 0.08f) + Vector3.up * Random.Range(-0.12f, 0.06f), Quaternion.LookRotation(ileri) * Quaternion.Euler(0f, 0f, Random.Range(0f, 180f)));
+                    break;
+                case KazaHissi.Tur.Abajur: // başında abajur şapka, üstü hafif tozlu
+                    Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.5f, 0f, 0.5f);
+                    ModelTak("Kaza_Abajur_Sapka", bas);
+                    break;
+                case KazaHissi.Tur.Rulo: // gövdesine tuvalet kâğıdı sarılı, elinde boş karton rulo
+                    ModelTak("Kaza_TK_Sargi", Kemik(HumanBodyBones.Chest) ?? gogus); ModelTak("Kaza_TK_Rulo", sagEl);
+                    break;
+                case KazaHissi.Tur.Yem: // elinde ters dönmüş yem kutusu, üstü tozlu
+                    Kat(smr, new Color(0.62f, 0.52f, 0.40f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.55f, 0f, 0.5f);
+                    ModelTak("Kaza_Yem_Kutu_El", sagEl);
+                    break;
+                case KazaHissi.Tur.Krema: // yüzde ve saçta krema, elinde ısırılmış kurabiye
+                    ModelTak("Kaza_Krema_Yuz", bas, new Vector3(0f, 0.012f, 0.04f)); // saç ağı modelden kalın: krema tüyün üstüne çıksın ModelTak("Kaza_Kurabiye_El", sagEl);
                     break;
                 default: // toz
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.62f, 0.12f, 0.75f, 0f, 0.5f);
@@ -147,17 +161,25 @@ namespace Yaramaz
 
         /// Blender'da üretilmiş iz aksesuarı: pivotu hedef kemiğin başı; yerel sıfırla kemiğe bağlanır. Dosya yoksa false (kodla üretilen yedek kullanılır).
         static Transform izKok;
-        static bool ModelTak(string ad, Transform kemik)
+        static bool ModelTak(string ad, Transform kemik, Vector3 ek = default(Vector3))
         {
             if (kemik == null) return false;
             var pf = Resources.Load<GameObject>("Karakter/KazaIzi/" + ad);
             if (pf == null) return false;
             // kemiğin yerel eksenleri rastgele dönük olabilir: konum kemikte, yön çocuğun kendisi gibi (dik, önü ileri); sonra kemiğe bağlanır
             var yon = izKok != null ? izKok.rotation : Quaternion.identity;
-            var g = Object.Instantiate(pf, kemik.position + yon * pf.transform.localPosition, yon * pf.transform.localRotation); // kök düğümün kendi kayması korunur
+            // kök düğümün kendi kayması korunur; yalnız mesh + kayma toplamı kemikten >0,4 m uzağa düşüyorsa (Abajur dosyasında kayma yanlış) kayma yerine başın tepesine konur
+            var kay = pf.transform.localPosition; var mf = pf.GetComponentInChildren<MeshFilter>();
+            if (mf != null && (kay + mf.sharedMesh.bounds.center).magnitude > 0.4f) kay = Vector3.up * 0.14f;
+            var g = Object.Instantiate(pf, kemik.position + yon * (kay + ek), yon * pf.transform.localRotation);
             g.transform.SetParent(kemik, true);
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
-            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var r in g.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = new Material(ms[i]); // Kaldir() malzemeyi yok eder; dosya malzemesine dokunulmasın
+                r.sharedMaterials = ms;
+            }
             var hedef = g.transform.localScale; g.transform.localScale = Vector3.zero;
             Tween.Scale(g.transform, hedef, 0.25f, Ease.OutBack, useUnscaledTime: true);
             nesneler.Add(g);

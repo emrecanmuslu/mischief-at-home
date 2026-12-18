@@ -13,7 +13,7 @@ namespace Yaramaz
     /// </summary>
     public static class KazaHissi
     {
-        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta }
+        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema }
 
         public static Tur TurBul(Kaza k)
         {
@@ -25,6 +25,10 @@ namespace Yaramaz
                 case KazaEfekti.KediKabarir: return Tur.Kedi;
             }
             if (k.nereye == "kanepe") return Tur.Minder;
+            if (k.kirilan == "lamba") return Tur.Abajur;
+            if (k.kirilan == "rulo" || k.kirilan == "rulo2") return Tur.Rulo;
+            if (k.kirilan == "yem" || k.kirilan == "yemlik" || k.kirilan == "mama") return Tur.Yem;
+            if (k.kirilan == "kek" || k.kirilan == "kekKasesi" || k.kirilan == "kurabiye") return Tur.Krema;
             if (k.kirilan == "un") return Tur.Un;
             if (k.kirilan == "kopuk" || k.kirilan == "sise" || k.nereye == "sabun") return Tur.Kopuk;
             if (k.nereye == "elCantasi") return Tur.Pudra;

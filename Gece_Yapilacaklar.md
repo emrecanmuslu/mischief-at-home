@@ -14,6 +14,10 @@
 - `ayarlar.testSifirla`: "Test: her şeyi sıfırla" (geçici özellik; mağazadan önce kaldırılacağı için düşük öncelik)
 - `ayarlar.testSifirlaOnay`: "Emin misin? Tekrar dokun" (geçici)
 - `ayarlar.testSifirlandi`: "Sıfırlandı. Uygulama kapanıyor..." (geçici)
+- `paylas.abajur`: "Yeni şapkam nasıl olmuş?" (kaza paylaşım başlığı)
+- `paylas.rulo`: "Tuvalet kâğıdı mumyası yakalandı!"
+- `paylas.yem`: "Yem kutusu başıma devrildi!"
+- `paylas.krema`: "Krema yüzüme çok yakıştı!"
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)
