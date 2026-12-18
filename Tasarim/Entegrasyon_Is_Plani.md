@@ -22,8 +22,9 @@
 - Meta Ev planı ile GDD farklarının temizlenmesi (yalnız belge).
 
 ## ✅ Aşama 2 — Mobilya yenileme (2026-12-18, kısmen; kalanlar aşağıda)
-> **Yapıldı (gerçek modele geçti):** Klozet, Bahçe Bankı, Ayakkabılık. Zaten FBX tabanlıydı, dokunulmadı: Kanepe, Koltuk, Yatak, Masa, Sandalye, Dolap.
-> **Yapılmadı, nedeni:** (1) kapak/çekmece/kilit/kaza yuvası olanlar (Televizyon, KrdKonsol, Mtf* mutfak, Lavabo, AynaDolabi, Buzdolabı, Kitaplık, Gardırop, ÇekmeceliDolap, B5 OyuncakSandığı): FBX kapakları ayrı parça değil, oynanış bozulur; Blender'da kapak/çekmece ayrı parça yapılmalı. (2) Ölçü uyuşmayanlar: KrdPortmanto (FBX bambaşka, 1,36×1,89 m vs 1,01×0,84), Kuvet (90° döner, kenar 0,17 m yüksek, yuva), BahçeKumHavuzu (1,64 vs 1,10 m), KediKulesi (basamak çapaları eski yükseklikte). Bunlar için ya FBX ölçeklenir ya da prefab yuvaları yeni ölçüye göre güncellenir (ayrı onay).
+> **Yapıldı (gerçek modele geçti):** Klozet, Bahçe Bankı, Ayakkabılık, Küvet, Bahçe Kum Havuzu, Kedi Kulesi (son üçü eski sınır kutusuna oturtuldu; yuva/çapa yerinde). Zaten FBX tabanlıydı: Kanepe, Koltuk, Yatak, Masa, Sandalye, Dolap.
+> **Kalan 1:** kapak/çekmece/kilit/kaza yuvası olanlar (Televizyon, KrdKonsol, Mtf* mutfak, Lavabo, AynaDolabi, Buzdolabı, Kitaplık, Gardırop, ÇekmeceliDolap, B5 OyuncakSandığı): kullanıcı FBX'leri başka yapay zekâ ile parçalayacak (kapak/çekmece ayrı parça); parçalar gelince aynı araç + kapak bağlama yapılır.
+> **Kalan 2:** KrdPortmanto: `Yapi_Portmanto` bambaşka bir eşya (1,36×1,89×0,47 m; eski duvar paneli 1,01×0,84×0,17); eski küp hali duruyor, tasarım kararı gerekir.
 > Araç: `Yaramaz/Entegrasyon/Küp mobilyaları modele çevir` (SahneKurucu.ModelDonustur.cs); oynanış parçalarına dokunmaz.
 ## Aşama 2 ayrıntısı (ilk plan)
 - Önce kimlik/collider/bileşen koruyan tek bir prefab ile "pilot" (örn. Kanepe), ss ile onay.

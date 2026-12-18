@@ -15,17 +15,17 @@ namespace Yaramaz.Editor
         [MenuItem("Yaramaz/Entegrasyon/Küp mobilyaları modele çevir")]
         public static string KutuModelDonustur()
         {
-            var liste = new (string prefab, string klasor, string fbx)[] {
-                ("KrdPortmanto", "oda_yapilari", "Yapi_Portmanto"), ("Kuvet", "mobilya_yenileme", "Mob_KlasikKuvet"),
-                ("BahceBanki", "mobilya_yenileme", "Mob_BahceBanki"), ("BahceKumHavuzu", "mobilya_yenileme", "Mob_BahceKumHavuzu"),
-                ("KrdAyakkabilik", "mobilya_yenileme", "Mob_Ayakkabilik"), ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi") };
+            var liste = new (string prefab, string klasor, string fbx, float aci, bool oturt)[] {
+                ("KrdAyakkabilik", "mobilya_yenileme", "Mob_Ayakkabilik", 0f, false), ("BahceBanki", "mobilya_yenileme", "Mob_BahceBanki", 0f, false),
+                ("Kuvet", "mobilya_yenileme", "Mob_KlasikKuvet", 90f, true), ("BahceKumHavuzu", "mobilya_yenileme", "Mob_BahceKumHavuzu", 0f, true),
+                ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true) };
             var sb = new System.Text.StringBuilder();
-            foreach (var (prefab, klasor, fbx) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx));
+            foreach (var (prefab, klasor, fbx, aci, oturt) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx, aci, oturt));
             AssetDatabase.SaveAssets();
             return sb.ToString();
         }
 
-        static string Donustur(string prefab, string klasor, string fbx)
+        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt)
         {
             string hedef = EsyaModelYolu + fbx + ".fbx";
             if (!File.Exists(hedef))
@@ -60,19 +60,31 @@ namespace Yaramaz.Editor
                 }
                 foreach (var k in kutular)
                 {
-                    foreach (var t in new System.Type[] { typeof(MeshRenderer), typeof(MeshFilter), typeof(Kutu3B) })
-                    { var c = k.GetComponent(t); if (c != null) Object.DestroyImmediate(c); }
+                    var go = k.gameObject;
+                    foreach (var t in new System.Type[] { typeof(Kutu3B), typeof(MeshRenderer), typeof(MeshFilter) } /* Kutu3B önce: MeshRenderer'a bağımlı */)
+                    { var c = go.GetComponent(t); if (c != null) Object.DestroyImmediate(c); }
                 }
-                var mdl = ModelEkle(kok.transform, fbx, Vector3.zero, 0f, 1f, boya.ToArray());
-                Bounds yeni = default; bool y0 = true;
-                foreach (var mr in mdl.GetComponentsInChildren<MeshRenderer>())
-                { var b = KokYerel(kok.transform, mr.bounds); if (y0) { yeni = b; y0 = false; } else yeni.Encapsulate(b); }
+                var mdl = ModelEkle(kok.transform, fbx, Vector3.zero, aci, 1f, boya.ToArray());
+                Bounds yeni = ModelSinir(kok.transform, mdl);
+                if (oturt) // eski sınır kutusuna eksen eksen oturt (hafif esnetme; çapalar/yuvalar eski yerinde kalsın)
+                {
+                    mdl.localScale = new Vector3(eski.size.x / yeni.size.x, eski.size.y / yeni.size.y, eski.size.z / yeni.size.z);
+                    yeni = ModelSinir(kok.transform, mdl);
+                }
                 mdl.localPosition = new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
                 if (!carpisma) KutuCarpisma(kok.transform, "Carpisma", eski.center, eski.size);
                 PrefabUtility.SaveAsPrefabAsset(kok, yol);
                 return $"{prefab}: eski {eski.size:F2} yeni {yeni.size:F2} {(carpisma ? "" : "(çarpıştırıcı eklendi)")}";
             }
             finally { PrefabUtility.UnloadPrefabContents(kok); }
+        }
+
+        static Bounds ModelSinir(Transform kok, Transform mdl)
+        {
+            Bounds r = default; bool ilk = true;
+            foreach (var mr in mdl.GetComponentsInChildren<MeshRenderer>())
+            { var b = KokYerel(kok, mr.bounds); if (ilk) { r = b; ilk = false; } else r.Encapsulate(b); }
+            return r;
         }
 
         static Bounds KokYerel(Transform kok, Bounds dunya)
