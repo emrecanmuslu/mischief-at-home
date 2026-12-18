@@ -185,14 +185,10 @@ namespace Yaramaz.Editor
         static void BnyKlozetKur()
         {
             var k = new GameObject("Klozet").transform;
-            Kutu(k, "Rezervuar", new Vector3(0.4f, 0.36f, 0.17f), 0.25f, Kutu3B.Malzeme.Plastik, BnyBeyaz, new Vector3(0, 0.62f, -0.095f), true);
-            Kutu(k, "RezervuarKapak", new Vector3(0.42f, 0.03f, 0.19f), 0.3f, Kutu3B.Malzeme.Plastik, BnyBeyaz, new Vector3(0, 0.815f, -0.095f), true);
-            Kutu(k, "SifonDugme", new Vector3(0.06f, 0.012f, 0.06f), 0.5f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, 0.836f, -0.095f), false);
-            Kutu(k, "Boru", new Vector3(0.12f, 0.1f, 0.06f), 0.3f, Kutu3B.Malzeme.Plastik, BnyBeyaz, new Vector3(0, 0.41f, -0.06f), false);
-            Kutu(k, "Govde", new Vector3(0.34f, 0.36f, 0.46f), 0.35f, Kutu3B.Malzeme.Plastik, BnyBeyaz, new Vector3(0, 0.18f, -0.37f), true);
-            Kutu(k, "Kapak", new Vector3(0.37f, 0.045f, 0.46f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.98f, 0.97f, 0.95f), new Vector3(0, 0.3825f, -0.38f), true);
-            Kutu(k, "KapakMentese", new Vector3(0.2f, 0.03f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, BnyMetal, new Vector3(0, 0.395f, -0.135f), false);
-            Carpisma(k, "SifonDugme", "KapakMentese");
+            // gerçek model (Entegrasyon Aşama 2 pilotu, 2026-12-18): Araclar/Blender/mobilya_yenileme/Mob_Klozet.fbx; kök arka duvar dibinde, ön -z
+            ModelEkle(k, "Mob_Klozet", new Vector3(0, 0, -0.30f), 0f, 1f, MP("Porselen", BnyBeyaz), MP("Krom", BnyMetal));
+            KutuCarpisma(k, "GovdeCarpisma", new Vector3(0, 0.2f, -0.37f), new Vector3(0.34f, 0.4f, 0.46f));
+            KutuCarpisma(k, "RezervuarCarpisma", new Vector3(0, 0.62f, -0.095f), new Vector3(0.4f, 0.36f, 0.17f));
             var y = Ekle<Yuva>(k, "KapakUstu", new Vector3(0, 0.405f, -0.38f)); y.kimlik = "klozet"; y.serbest = true; y.alan = new Vector2(0.13f, 0.17f);
             Kaydet(k, "Mobilya/Klozet");
         }
