@@ -23,8 +23,8 @@
 
 ## ✅ Aşama 2 — Mobilya yenileme (2026-12-18, kısmen; kalanlar aşağıda)
 > **Yapıldı (gerçek modele geçti):** Klozet, Bahçe Bankı, Ayakkabılık, Küvet, Bahçe Kum Havuzu, Kedi Kulesi (son üçü eski sınır kutusuna oturtuldu; yuva/çapa yerinde). Zaten FBX tabanlıydı: Kanepe, Koltuk, Yatak, Masa, Sandalye, Dolap.
-> **Kalan 1:** kapak/çekmece/kilit/kaza yuvası olanlar (Televizyon, KrdKonsol, Mtf* mutfak, Lavabo, AynaDolabi, Buzdolabı, Kitaplık, Gardırop, ÇekmeceliDolap, B5 OyuncakSandığı): kullanıcı FBX'leri başka yapay zekâ ile parçalayacak (kapak/çekmece ayrı parça); parçalar gelince aynı araç + kapak bağlama yapılır.
-> **Kalan 2:** KrdPortmanto: `Yapi_Portmanto` bambaşka bir eşya (1,36×1,89×0,47 m; eski duvar paneli 1,01×0,84×0,17); eski küp hali duruyor, tasarım kararı gerekir.
+> **Açılır mobilyalar (2026-12-18, yeni parçalı FBX'ler `Araclar/Blender/acilir_mobilyalar_revize/`):** Gardırop, Çekmeceli Dolap, Buzdolabı, Ayna Dolabı ve Duvar Portmanto'su gerçek modele geçti; kapak/çekmece parçaları Acilir'e bağlı, kimlik/kilit/yuva korundu (araç: `Yaramaz/Entegrasyon/Açılır mobilyaları modele çevir`, SahneKurucu.AcilirDonustur.cs). Açılış yönü ve menteşe bilgisayarla hesaplandı, oyunda dokunarak denenmedi.
+> **Kalan:** (1) Kitaplık (FBX 0,40 m derin, eski 0,63; raf yükseklikleri farklı) ve KrdKonsol (FBX 1,87 m boy dresuar; eski 0,81 m konsol): ölçü uyuşmuyor, eski küp hali duruyor. (2) Televizyon, Lavabo + AynaDolabı seti, Mutfak tezgâhı (2 prefab), Ocak/Fırın (kapak X ekseninde açılıyor): araç henüz bu yapılara uyarlanmadı. (3) Kedi Kulesi çapaları ve tüm değişenler telefonda/oyunda denenecek.
 > Araç: `Yaramaz/Entegrasyon/Küp mobilyaları modele çevir` (SahneKurucu.ModelDonustur.cs); oynanış parçalarına dokunmaz.
 ## Aşama 2 ayrıntısı (ilk plan)
 - Önce kimlik/collider/bileşen koruyan tek bir prefab ile "pilot" (örn. Kanepe), ss ile onay.

@@ -18,7 +18,8 @@ namespace Yaramaz.Editor
             var liste = new (string prefab, string klasor, string fbx, float aci, bool oturt)[] {
                 ("KrdAyakkabilik", "mobilya_yenileme", "Mob_Ayakkabilik", 0f, false), ("BahceBanki", "mobilya_yenileme", "Mob_BahceBanki", 0f, false),
                 ("Kuvet", "mobilya_yenileme", "Mob_KlasikKuvet", 90f, true), ("BahceKumHavuzu", "mobilya_yenileme", "Mob_BahceKumHavuzu", 0f, true),
-                ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true) };
+                ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true),
+                ("KrdPortmanto", "acilir_mobilyalar_revize", "Yapi_DuvarPortmanto", 0f, true) };
             var sb = new System.Text.StringBuilder();
             foreach (var (prefab, klasor, fbx, aci, oturt) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx, aci, oturt));
             AssetDatabase.SaveAssets();

@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Yaramaz.Editor
+{
+    /// <summary>
+    /// Entegrasyon Aşama 2b (2026-12-18): kapaklı/çekmeceli küp mobilyayı parçalı FBX ile değiştirir (acilir_mobilyalar_revize).
+    /// Eski Acilir nesneleri (kimlik, kilit, yuva, iç hacim) korunur; yalnız hareket eden parça yeni FBX kapağı/çekmecesi olur
+    /// (Acilir.parca = yeni parça, çarpıştırıcı onda). Gövde ve sabit parçalar eski sınır kutusuna oturtulmuş statik modeldir.
+    /// </summary>
+    public static partial class SahneKurucu
+    {
+        [MenuItem("Yaramaz/Entegrasyon/Açılır mobilyaları modele çevir")]
+        public static string AcilirModelDonustur()
+        {
+            var liste = new (string prefab, string fbx)[] {
+                ("Gardirop", "Mob_Gardirop"), ("Kitaplik", "Mob_Kitaplik"), ("CekmeceliDolap", "Mob_CekmeceliDolap"),
+                ("MtfBuzdolabi", "Yapi_BuzdolabiRetro"), ("AynaDolabi", "Yapi_AynaDolabi"), ("KrdKonsol", "Yapi_DresuarAyna") };
+            var sb = new System.Text.StringBuilder();
+            foreach (var (p, f) in liste) { try { sb.AppendLine(AcilirDonustur(p, f)); } catch (System.Exception e) { sb.AppendLine(p + ": HATA " + e.Message); } }
+            AssetDatabase.SaveAssets();
+            return sb.ToString();
+        }
+
+        static readonly HashSet<string> SadeBilesen = new() { "Transform", "MeshFilter", "MeshRenderer", "Kutu3B", "BoxCollider", "MeshCollider" };
+
+        static string AcilirDonustur(string prefab, string fbx)
+        {
+            string hedef = EsyaModelYolu + fbx + ".fbx";
+            if (!File.Exists(hedef)) { File.Copy($"Araclar/Blender/acilir_mobilyalar_revize/{fbx}.fbx", hedef); AssetDatabase.ImportAsset(hedef); }
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(hedef);
+            string yol = $"{PrefabKok}/Mobilya/{prefab}.prefab";
+            var kok = PrefabUtility.LoadPrefabContents(yol);
+            try
+            {
+                var kr = kok.transform;
+                if (kr.Find("Model") != null) return prefab + ": zaten model";
+                var aciliyor = new List<Acilir>(kok.GetComponentsInChildren<Acilir>(true));
+                if (aciliyor.Count == 0) return prefab + ": Acilir yok";
+                // 1) eski sınır kutuları (tümü) ve her Acilir'in hareketli görsel merkezi
+                Bounds eski = default; bool ilk = true;
+                foreach (var k in kok.GetComponentsInChildren<Kutu3B>(true)) { var mr = k.GetComponent<MeshRenderer>(); if (mr == null) continue; var b = KokYerel(kr, mr.bounds); if (ilk) { eski = b; ilk = false; } else eski.Encapsulate(b); }
+                var eskiMerkez = new List<Vector3>();
+                foreach (var a in aciliyor)
+                {
+                    Bounds b = default; bool i0 = true;
+                    foreach (var k in a.parca.GetComponentsInChildren<Kutu3B>(true)) { var mr = k.GetComponent<MeshRenderer>(); if (mr == null || k.name.StartsWith("Miknatis")) continue; var bb = KokYerel(kr, mr.bounds); if (i0) { b = bb; i0 = false; } else b.Encapsulate(bb); }
+                    eskiMerkez.Add(i0 ? kr.InverseTransformPoint(a.parca.position) : b.center);
+                }
+                // 2) FBX örneği, renkler, ölçek oturtma
+                var mdl = (GameObject)PrefabUtility.InstantiatePrefab(model); PrefabUtility.UnpackPrefabInstance(mdl, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+                mdl.name = "Model"; mdl.transform.SetParent(kr, false); mdl.transform.localPosition = Vector3.zero; mdl.transform.localEulerAngles = new Vector3(0, 180f, 0);
+                var ay = ArayuzAyarlari.Ornek; MeshRenderer enBuyuk = null; float hacim = 0;
+                foreach (var mr in mdl.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var m = mr.sharedMaterial; Color c = Color.white; if (m != null) c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                    string ad = mr.name.ToLower();
+                    mr.sharedMaterial = ad.Contains("ahsap") || ad.Contains("tahta") ? ay.ahsap : ay.plastik;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = true;
+                    mr.gameObject.AddComponent<ModelRengi>().renk = c;
+                    var s = mr.GetComponent<MeshFilter>().sharedMesh.bounds.size; float h = s.x * s.y * s.z; if (h > hacim) { hacim = h; enBuyuk = mr; }
+                }
+                if (enBuyuk != null) enBuyuk.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var yeni = ModelSinir(kr, mdl.transform);
+                var oran = new Vector3(eski.size.x / yeni.size.x, eski.size.y / yeni.size.y, eski.size.z / yeni.size.z);
+                if (Mathf.Max(oran.x, oran.y, oran.z) > 1.4f || Mathf.Min(oran.x, oran.y, oran.z) < 0.6f) return $"{prefab}: ATLANDI ölçü uyuşmuyor oran {oran:F2} (eski {eski.size:F2} yeni {yeni.size:F2})";
+                mdl.transform.localScale = oran; yeni = ModelSinir(kr, mdl.transform);
+                mdl.transform.localPosition = new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
+                // 3) hareketli parça adayları (FBX'in üst düzey Kapak*/Cekmece* düğümleri)
+                var adaylar = new List<Transform>();
+                foreach (var t in mdl.GetComponentsInChildren<Transform>(true))
+                    if (t != mdl.transform && (t.name.StartsWith("Kapak") || t.name.StartsWith("Cekmece") || t.name.StartsWith("FirinKapak")) && t.GetComponent<MeshRenderer>() != null && !t.name.EndsWith("Kulp") && !t.name.EndsWith("IcKutu") && !t.name.EndsWith("Ayna") && !t.name.EndsWith("Cam"))
+                        adaylar.Add(t);
+                if (adaylar.Count < aciliyor.Count) return $"{prefab}: ATLANDI hareketli parça {adaylar.Count} < Acilir {aciliyor.Count}";
+                var sonuc = new System.Text.StringBuilder();
+                // 4) eşleştir ve bağla
+                var koruma = new List<(Transform, Transform)>();
+                for (int i = 0; i < aciliyor.Count; i++)
+                {
+                    var a = aciliyor[i]; Transform D = null; float en = float.MaxValue;
+                    foreach (var d in adaylar) { var dm = d.GetComponent<MeshRenderer>(); var c = kr.InverseTransformPoint(dm.bounds.center); float u = (c - eskiMerkez[i]).sqrMagnitude; if (u < en) { en = u; D = d; } }
+                    adaylar.Remove(D);
+                    var eskiParca = a.parca;
+                    // eski parçadaki oynanış nesneleri (yuva, kilit simgesi…) ve mıknatıslar D'ye taşınır
+                    var tasi = new List<Transform>();
+                    foreach (var t in eskiParca.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t == eskiParca) continue;
+                        bool ozel = false; foreach (var c in t.GetComponents<Component>()) if (c != null && !SadeBilesen.Contains(c.GetType().Name)) ozel = true;
+                        if (ozel || t.name.StartsWith("Miknatis")) tasi.Add(t);
+                    }
+                    foreach (var t in tasi) if (t != null) t.SetParent(D, true);
+                    D.SetParent(a.transform, true);
+                    // eski görseller ve çarpıştırıcılar
+                    if (eskiParca != a.transform) Object.DestroyImmediate(eskiParca.gameObject);
+                    else for (int k = a.transform.childCount - 1; k >= 0; k--) { var ch = a.transform.GetChild(k); if (ch != D && !tasi.Contains(ch) && ch.GetComponent<Acilir>() == null) Object.DestroyImmediate(ch.gameObject); }
+                    foreach (var c in a.GetComponents<Collider>()) Object.DestroyImmediate(c);
+                    a.parca = D;
+                    var mf = D.GetComponent<MeshFilter>(); var bc = D.gameObject.AddComponent<BoxCollider>(); bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size;
+                    // yön: kapakta serbest kenar öne (-z) açılsın; çekmecede öne kayma (-z, ana eksen)
+                    if (a.tur == Acilir.Tur.Kapak)
+                    {
+                        float aci = Mathf.Abs(a.acikDonus.y); var pivot = D.position; var cD = D.GetComponent<MeshRenderer>().bounds.center;
+                        float zPoz = (pivot + Quaternion.Euler(0, aci, 0) * (cD - pivot)).z, zNeg = (pivot + Quaternion.Euler(0, -aci, 0) * (cD - pivot)).z;
+                        a.acikDonus = new Vector3(0, zPoz < zNeg ? aci : -aci, 0);
+                    }
+                    else
+                    {
+                        a.acikKayma = new Vector3(0, 0, -Mathf.Abs(a.acikKayma.z));
+                        var ic = D.Find(D.name + "_IcKutu");
+                        if (ic != null) { var ib = ic.GetComponent<MeshRenderer>().bounds; var c0 = D.InverseTransformPoint(ib.center); a.icMerkez = c0; var sz = ic.GetComponent<MeshFilter>().sharedMesh.bounds.size; a.icBoyut = new Vector3(Mathf.Abs(sz.x) * 0.8f, Mathf.Max(0.05f, Mathf.Abs(sz.y) * 0.8f), Mathf.Abs(sz.z) * 0.8f); }
+                    }
+                    EditorUtility.SetDirty(a);
+                    sonuc.Append($"{a.name}→{D.name} ");
+                }
+                // 5) eski sabit parçaların görseli kalkar (çarpıştırıcı kalır)
+                foreach (var k in kok.GetComponentsInChildren<Kutu3B>(true))
+                {
+                    if (k == null || k.name.StartsWith("Miknatis")) continue;
+                    var go = k.gameObject;
+                    foreach (var t in new System.Type[] { typeof(Kutu3B), typeof(MeshRenderer), typeof(MeshFilter) }) { var c = go.GetComponent(t); if (c != null) Object.DestroyImmediate(c); }
+                }
+                PrefabUtility.SaveAsPrefabAsset(kok, yol);
+                return $"{prefab}: tamam oran {oran:F2} | {sonuc}";
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
+        }
+    }
+}
