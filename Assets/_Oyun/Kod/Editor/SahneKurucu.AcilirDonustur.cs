@@ -108,12 +108,7 @@ namespace Yaramaz.Editor
                     // yön: kapakta serbest kenar öne (-z) açılsın; çekmecede öne kayma (-z, ana eksen)
                     if (a.tur == Acilir.Tur.Kapak)
                     {
-                        bool xEkseni = Mathf.Abs(a.acikDonus.x) > Mathf.Abs(a.acikDonus.y);
-                        float aci = xEkseni ? Mathf.Abs(a.acikDonus.x) : Mathf.Abs(a.acikDonus.y);
-                        var pivot = D.position; var cD = D.GetComponent<MeshRenderer>().bounds.center;
-                        Vector3 Z(float d) { var q = D.rotation * (xEkseni ? Quaternion.Euler(d, 0, 0) : Quaternion.Euler(0, d, 0)) * Quaternion.Inverse(D.rotation); return pivot + q * (cD - pivot); }
-                        float sg = Z(aci).z < Z(-aci).z ? aci : -aci;
-                        a.acikDonus = xEkseni ? new Vector3(sg, 0, 0) : new Vector3(0, sg, 0);
+                        a.acikDonus = KapakDonus(D, a.acikDonus);
                     }
                     else
                     {
@@ -135,6 +130,44 @@ namespace Yaramaz.Editor
                 return $"{prefab}: tamam oran {oran:F2} | {sonuc}";
             }
             finally { PrefabUtility.UnloadPrefabContents(kok); }
+        }
+
+        /// FBX düğümlerinin kendi dönüşü olabilir (Blender→Unity): menteşe ekseni (dünyada dikey; fırın kapağında yatay) parçanın
+        /// yerel eksenlerinden hangisine denk geliyorsa dönüş o eksende verilir; yön, serbest kenar öne (-z) gelecek şekilde seçilir.
+        static Vector3 KapakDonus(Transform D, Vector3 eski)
+        {
+            bool xE = Mathf.Abs(eski.x) > Mathf.Max(Mathf.Abs(eski.y), Mathf.Abs(eski.z));
+            float aci = Mathf.Max(Mathf.Abs(eski.x), Mathf.Abs(eski.y), Mathf.Abs(eski.z));
+            var yerel = Quaternion.Inverse(D.rotation) * (xE ? Vector3.right : Vector3.up);
+            int ax = 0; float en = 0; for (int i = 0; i < 3; i++) if (Mathf.Abs(yerel[i]) > en) { en = Mathf.Abs(yerel[i]); ax = i; }
+            var eksen = Vector3.zero; eksen[ax] = 1f;
+            var pivot = D.position; var cD = D.GetComponent<MeshRenderer>().bounds.center;
+            float Z(float d) { var q = D.rotation * Quaternion.AngleAxis(d, eksen) * Quaternion.Inverse(D.rotation); return (pivot + q * (cD - pivot)).z; }
+            float sg = Z(aci) < Z(-aci) ? aci : -aci;
+            return eksen * sg;
+        }
+
+        [MenuItem("Yaramaz/Entegrasyon/Kapak yönlerini düzelt")]
+        public static string KapakYonleriniDuzelt()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var n in new[] { "Gardirop", "Kitaplik", "MtfBuzdolabi", "AynaDolabi", "MtfTezgahCekmeceli", "MtfTezgahKilitli", "Lavabo", "MtfOcak" })
+            {
+                string yol = $"{PrefabKok}/Mobilya/{n}.prefab"; var kok = PrefabUtility.LoadPrefabContents(yol);
+                try
+                {
+                    foreach (var a in kok.GetComponentsInChildren<Acilir>(true))
+                    {
+                        if (a.tur != Acilir.Tur.Kapak || a.parca == null || a.parca.GetComponent<MeshRenderer>() == null) continue;
+                        var yeni = KapakDonus(a.parca, a.acikDonus); sb.Append($"{n}/{a.name}: {a.acikDonus} → {yeni}; "); a.acikDonus = yeni; EditorUtility.SetDirty(a);
+                    }
+                    PrefabUtility.SaveAsPrefabAsset(kok, yol);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(kok); }
+                sb.AppendLine();
+            }
+            AssetDatabase.SaveAssets();
+            return sb.ToString();
         }
     }
 }
