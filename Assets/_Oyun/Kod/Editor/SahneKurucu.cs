@@ -135,10 +135,10 @@ namespace Yaramaz.Editor
             var anaIpucuSayi = Yazi(ipucuR, "Sayi", null, "3", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
             var anaIpucuD = DugmeYap(ipucuR, false);
             // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
-            var logo = Kece(anaEkran, "Logo", ay.krem, new Vector2(820, 240), UstOrta, new Vector2(0, -275), 66);
-            logo.GetComponent<Kece>().dikis = true; DikisRengi(logo, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            Yazi(logo, "Ad", null, "Mischief", 124, new Color(0.42f, 0.29f, 0.23f), true, new Vector2(0, 28), new Vector2(740, 130));
-            Yazi(logo, "Alt", null, "at Home", 66, ay.turuncu, true, new Vector2(0, -66), new Vector2(600, 76));
+            // resmî oyun logosu (kullanıcı kararı 2026-12-17/18): şeffaf keçe-ahşap logo, panosuz
+            var logoSpr = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Logo_MischiefAtHome.png");
+            var logo = Resim(anaEkran, "Logo", logoSpr, Color.white, Vector2.zero, new Vector2(560, 255)).rectTransform;
+            Yerlestir(logo, UstOrta, new Vector2(0, -275), new Vector2(560, 255));
             var (pencereResim, pencereKam) = PencereKur(anaEkran);
             var oyna = Kece(anaEkran, "OynaDugmesi", ay.turuncu, new Vector2(760, 230), AltOrta, new Vector2(0, 430), 115);
             Yazi(oyna, "Yazi", "ana.oyna", "OYNA", 110, beyaz, true, new Vector2(0, 22), new Vector2(600, 120));

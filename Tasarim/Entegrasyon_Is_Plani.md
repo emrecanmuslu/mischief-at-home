@@ -14,7 +14,8 @@
 - 136 FBX envanteri: gerçek sayı, boyut, üçgen sayısı, doku, kaynak betik var mı.
 - Eski primitif prefab listesi çıkarılır ve yeni FBX ile eşleştirilir (eksik eşleşme raporu).
 
-## Aşama 1 — Düşük risk, bağımsız işler
+## ✅ Aşama 1 — Düşük risk, bağımsız işler (2026-12-18)
+> Yapıldı: logo ana menüde; 38 simge `Arayuz/Doku/Simgeler/` içinde (kullanım Aşama 6'da); 14 SFX mono ogg olarak `Resources/Sesler/Dunya23/` içinde (bağlama Aşama 6'da).
 - Resmî logo (ana menü başlığı/açılış) ve mağaza görselleri. **Uygulama ikonu değişmez: mevcut ikon kullanılır** (`AppIcon_1024.png` oyuna alınmaz; kullanıcı kararı 2026-12-18). Kod bağımlılığı yok.
 - Dünya 2/3 UI simgeleri (38 PNG) `Simgeler/` standardına alınır.
 - Ses efektleri (14 WAV) mono ogg yapılır; henüz bağlanmaz.
