@@ -20,6 +20,18 @@ Sonuç: eşyaları taşımak 35 bulmacayı yeniden tasarlamak demek (risk çok b
   - **D — Panoramik köşe:** arka-sağ köşe 45° pah, iki duvar parçası yerine büyük köşe penceresi (dış manzara). Pah dışa doğru (köşe noktası sınırın dışında), oyun alanı kesilmez.
 - Uygunluk denetimi (kodda, bölüm başına): değiştirilen duvar parçasının önünde **duvara asılı / duvara yaslı yüksek** eşya varsa (konum duvar çizgisine ≤0,35 m, y > 0,3 m ya da kapı/pencere/raf/tablo/saat) o şekil o bölüm için **yasak**. Yerdeki eşyalar serbest.
 
+## 2b. Öbür yapay zekânın 24 tasarımıyla eşleme (`Araclar/Blender/oda_sekilleri/onizleme/*.png` incelendi)
+| Oda | A | B | C | D | 1–40'ta uygulanış |
+|---|---|---|---|---|---|
+| Salon | kare | L (içe) | cumba (dışa) | köşe kesik (içe) | B ve D dışa açılan niş / panoramik köşe olarak; C aynen |
+| Çocuk | kare | L + çadır köşesi (içe) | cumba (dışa) | köşe kesik + ranza (içe) | B/D dışa; çadır ve ranza yalnız boş alanda |
+| Koridor | dar uzun | merdiven sahanlığı | sekizgen (köşeler içe) | ahşap kemer | B merdiven yalnız boş alanda; C köşe pahları dışa; D kemer duvar süsü (alan kesmez) |
+| Mutfak | L tezgâh | ada tezgâh | kiler nişi (dışa) | uzun galeri + bar | B ada ve D bar yalnız boş alanda; C aynen |
+| Banyo | kare | spa platformu | cam duşakabin | çamaşır nişi (dışa) | B/C yalnız boş alanda; D aynen |
+| Bahçe | çitli çim | pergola | taş teras + havuz | patika + sebze tarhı | yapılar oyun alanında eşya olmayan yere ya da çit hattına |
+- "Boş alan" denetimi: yapının taban izi bölümdeki hiçbir yerleşime ≤0,4 m yaklaşmamalı ve kameradan bölüm eşyalarını kapatmamalı; olmuyorsa o şekil o bölümde seçilmez.
+- Meta Ev (Aşama 5) tasarımların **asıl** hâllerini kullanır (içe kesen L/kesik dahil), çünkü orada bulmaca yok.
+
 ## 3. Bölüm–şekil dağıtımı
 - Her oda tipi için A/B/C/D, bölüm sırasına göre **ardışık iki bölüm aynı oda+şekil olmayacak**, her oda tipinde dört şekil de en az bir kez görünecek biçimde dağıtılır.
 - Sabit tohum: dağıtım kod içinde tablo (`OdaSekilTablosu`); "rastgele" görünür ama her kurulumda aynı (oynanış tutarlı).
