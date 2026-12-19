@@ -72,6 +72,9 @@ namespace Yaramaz.Editor
                 ("Televizyon", "Yapi_TVUnitesi", new[] { "TV", "Ekran" }), ("Lavabo", "Yapi_BanyoLavaboSeti", new[] { "AynaDolabi_Govde", "AynaDolabi_Kapak", "AynaDolabi_Cam", "AynaDolabi_Kapak_Kulp" }), ("MtfOcak", "Yapi_MutfakOcakFirin", null) };
             var sb = new System.Text.StringBuilder();
             foreach (var (p, f, h) in liste) { try { sb.AppendLine(AcilirDonustur(p, f, h)); } catch (System.Exception e) { sb.AppendLine(p + ": HATA " + e.Message); } }
+            // Aşama 2 kalan (2026-12-19): kodla kurulan kapaklı dolaplar ve komodin (uret_kalan.py, mobilya_yenileme klasörü)
+            foreach (var (p, f) in new[] { ("KapakliDolap", "Mob_KapakliDolap"), ("B2_TemizlikDolabi", "Mob_TemizlikDolabi"), ("KucukDolap", "Mob_KucukDolap") })
+            { try { sb.AppendLine(AcilirDonustur(p, f, null, "mobilya_yenileme")); } catch (System.Exception e) { sb.AppendLine(p + ": HATA " + e.Message); } }
             AssetDatabase.SaveAssets();
             return sb.ToString();
         }
@@ -81,10 +84,10 @@ namespace Yaramaz.Editor
 
         static readonly HashSet<string> SadeBilesen = new() { "Transform", "MeshFilter", "MeshRenderer", "Kutu3B", "BoxCollider", "MeshCollider" };
 
-        static string AcilirDonustur(string prefab, string fbx, string[] haric)
+        static string AcilirDonustur(string prefab, string fbx, string[] haric, string klasor = "acilir_mobilyalar_revize")
         {
             string hedef = EsyaModelYolu + fbx + ".fbx";
-            if (!File.Exists(hedef)) { File.Copy($"Araclar/Blender/acilir_mobilyalar_revize/{fbx}.fbx", hedef); AssetDatabase.ImportAsset(hedef); }
+            if (!File.Exists(hedef)) { File.Copy($"Araclar/Blender/{klasor}/{fbx}.fbx", hedef); AssetDatabase.ImportAsset(hedef); }
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(hedef);
             string yol = $"{PrefabKok}/Mobilya/{prefab}.prefab";
             var kok = PrefabUtility.LoadPrefabContents(yol);

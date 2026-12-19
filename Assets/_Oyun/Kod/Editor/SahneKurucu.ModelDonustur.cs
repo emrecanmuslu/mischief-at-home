@@ -22,11 +22,28 @@ namespace Yaramaz.Editor
                 ("KrdPortmanto", "acilir_mobilyalar_revize", "Yapi_DuvarPortmanto", 0f, true) };
             var sb = new System.Text.StringBuilder();
             foreach (var (prefab, klasor, fbx, aci, oturt) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx, aci, oturt));
+            // Aşama 2 kalan (2026-12-19, uret_kalan.py): Yuva altındaki işaretler kendiliğinden korunur.
+            // Örtülü masada örtü (B3_Ortu onu söker/gizler, OrtuUst rengini okur) korunur; yalnız masa modele geçer.
+            // Davul ve kapı zilinde model "Gorsel" altına konur (B1_Davul/B3_Zil onu PunchScale ile titretir).
+            sb.AppendLine(Donustur("Raf", "mobilya_yenileme", "Mob_DuvarRafi", 0f, true));
+            sb.AppendLine(Donustur("MtfDuvarRafi", "mobilya_yenileme", "Mob_MutfakDuvarRafi", 0f, true));
+            sb.AppendLine(Donustur("BanyoRafi", "mobilya_yenileme", "Mob_BanyoRafi", 0f, true));
+            sb.AppendLine(Donustur("HavluAskisi", "mobilya_yenileme", "Mob_HavluAskisi", 0f, true));
+            sb.AppendLine(Donustur("CamasirSepeti", "mobilya_yenileme", "Mob_CamasirSepeti", 0f, true));
+            sb.AppendLine(Donustur("BahceCamasirSepeti", "mobilya_yenileme", "Mob_BahceCamasirSepeti", 0f, true));
+            sb.AppendLine(Donustur("B5_OyuncakSepeti", "mobilya_yenileme", "Mob_OyuncakSepeti", 0f, true));
+            sb.AppendLine(Donustur("BahceCamasirIpi", "mobilya_yenileme", "Mob_CamasirIpi", 0f, true));
+            sb.AppendLine(Donustur("B3_OrtuluMasa", "mobilya_yenileme", "Mob_OrtuluMasa", 0f, true, korunan: new[] { "Ortu" }));
+            sb.AppendLine(Donustur("B1_Davul", "mobilya_yenileme", "Mob_Davul", 0f, true, ebeveyn: "Gorsel"));
+            sb.AppendLine(Donustur("B3_KapiZili", "mobilya_yenileme", "Mob_KapiZili", 0f, true, ebeveyn: "Gorsel", carpismaEkle: false)); // duvarda 2,1 m: eskiden de çarpıştırıcısızdı
             AssetDatabase.SaveAssets();
             return sb.ToString();
         }
 
-        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt)
+        /// korunan: bu adlı çocuklar (ve altları) dokunulmaz, sınıra katılmaz (oynanışta kullanılan küp görseller).
+        /// Yuva altındaki küpler (ipucu işareti) her zaman korunur. ebeveyn: model bu çocuğun altına konur ve yalnız onun altındaki
+        /// görseller değişir (görseli titreten bileşenler için). carpismaEkle: eski görselde çarpıştırıcı yoksa kutu çarpıştırıcı eklensin mi.
+        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt, string[] korunan = null, string ebeveyn = null, bool carpismaEkle = true)
         {
             string hedef = EsyaModelYolu + fbx + ".fbx";
             if (!File.Exists(hedef))
@@ -39,9 +56,13 @@ namespace Yaramaz.Editor
             var kok = PrefabUtility.LoadPrefabContents(yol);
             try
             {
-                if (kok.transform.Find("Model") != null) return prefab + ": zaten model";
-                var kutular = kok.GetComponentsInChildren<Kutu3B>(true);
-                if (kutular.Length == 0) return prefab + ": Kutu3B yok";
+                var hedefKok = ebeveyn == null ? kok.transform : kok.transform.Find(ebeveyn);
+                if (hedefKok == null) return prefab + ": HATA ebeveyn yok " + ebeveyn;
+                if (hedefKok.Find("Model") != null) return prefab + ": zaten model";
+                var kutular = new List<MonoBehaviour>();
+                foreach (var k in hedefKok.GetComponentsInChildren<Kutu3B>(true)) if (!Korunur(kok.transform, k.transform, korunan)) kutular.Add(k);
+                foreach (var k in hedefKok.GetComponentsInChildren<Canak3B>(true)) if (!Korunur(kok.transform, k.transform, korunan)) kutular.Add(k);
+                if (kutular.Count == 0) return prefab + ": Kutu3B yok";
                 Bounds eski = default; bool ilk = true; bool carpisma = false;
                 foreach (var k in kutular)
                 {
@@ -50,6 +71,7 @@ namespace Yaramaz.Editor
                     if (ilk) { eski = b; ilk = false; } else eski.Encapsulate(b);
                     if (k.GetComponent<Collider>() != null) carpisma = true;
                 }
+                if (kok.GetComponent<Collider>() != null || !carpismaEkle) carpisma = true; // kökte gövde çarpıştırıcısı var (davul) ya da istenmiyor
                 // FBX parça renkleri kendi malzemelerinden
                 var boya = new List<(string, Color, Kutu3B.Malzeme)>();
                 foreach (var mr in model.GetComponentsInChildren<MeshRenderer>(true))
@@ -62,22 +84,33 @@ namespace Yaramaz.Editor
                 foreach (var k in kutular)
                 {
                     var go = k.gameObject;
-                    foreach (var t in new System.Type[] { typeof(Kutu3B), typeof(MeshRenderer), typeof(MeshFilter) } /* Kutu3B önce: MeshRenderer'a bağımlı */)
+                    foreach (var t in new System.Type[] { typeof(Kutu3B), typeof(Canak3B), typeof(MeshRenderer), typeof(MeshFilter) } /* Kutu3B/Canak3B önce: MeshRenderer'a bağımlı */)
                     { var c = go.GetComponent(t); if (c != null) Object.DestroyImmediate(c); }
                 }
-                var mdl = ModelEkle(kok.transform, fbx, Vector3.zero, aci, 1f, boya.ToArray());
+                var mdl = ModelEkle(hedefKok, fbx, Vector3.zero, aci, 1f, boya.ToArray());
                 Bounds yeni = ModelSinir(kok.transform, mdl);
                 if (oturt) // eski sınır kutusuna eksen eksen oturt (hafif esnetme; çapalar/yuvalar eski yerinde kalsın)
                 {
                     mdl.localScale = new Vector3(eski.size.x / yeni.size.x, eski.size.y / yeni.size.y, eski.size.z / yeni.size.z);
                     yeni = ModelSinir(kok.transform, mdl);
                 }
-                mdl.localPosition = new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
+                mdl.position += kok.transform.TransformVector(new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z));
                 if (!carpisma) KutuCarpisma(kok.transform, "Carpisma", eski.center, eski.size);
                 PrefabUtility.SaveAsPrefabAsset(kok, yol);
                 return $"{prefab}: eski {eski.size:F2} yeni {yeni.size:F2} {(carpisma ? "" : "(çarpıştırıcı eklendi)")}";
             }
             finally { PrefabUtility.UnloadPrefabContents(kok); }
+        }
+
+        /// Küp görsel oynanışta mı: korunan adlı bir atanın altında ya da bir Yuva'nın altında (ipucu işareti).
+        static bool Korunur(Transform kok, Transform t, string[] korunan)
+        {
+            for (var q = t; q != null && q != kok; q = q.parent)
+            {
+                if (korunan != null && System.Array.IndexOf(korunan, q.name) >= 0) return true;
+                if (q.GetComponent<Yuva>() != null) return true;
+            }
+            return false;
         }
 
         static Bounds ModelSinir(Transform kok, Transform mdl)
