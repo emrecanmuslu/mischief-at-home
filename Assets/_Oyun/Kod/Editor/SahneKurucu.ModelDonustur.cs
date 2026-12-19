@@ -35,7 +35,9 @@ namespace Yaramaz.Editor
             sb.AppendLine(Donustur("BahceCamasirIpi", "mobilya_yenileme", "Mob_CamasirIpi", 0f, true));
             sb.AppendLine(Donustur("B3_OrtuluMasa", "mobilya_yenileme", "Mob_OrtuluMasa", 0f, true, korunan: new[] { "Ortu" }));
             sb.AppendLine(Donustur("B1_Davul", "mobilya_yenileme", "Mob_Davul", 0f, true, ebeveyn: "Gorsel"));
-            sb.AppendLine(Donustur("B3_KapiZili", "mobilya_yenileme", "Mob_KapiZili", 0f, true, ebeveyn: "Gorsel", carpismaEkle: false)); // duvarda 2,1 m: eskiden de çarpıştırıcısızdı
+            // kapı zili: duvara yaslı 10 x 16 x 3 cm zil plakası + basma düğmesi (eski sarkan borular yok; koordinatör incelemesi 2026-12-19);
+            // eski kutunun yerine ortalanır, arkası duvarda (z 0). Duvarda 2,1 m: eskiden de çarpıştırıcısızdı.
+            sb.AppendLine(Donustur("B3_KapiZili", "mobilya_yenileme", "Mob_KapiZili", 0f, false, ebeveyn: "Gorsel", carpismaEkle: false, merkez: new Vector3(0f, 0f, -0.015f)));
             AssetDatabase.SaveAssets();
             return sb.ToString();
         }
@@ -43,7 +45,8 @@ namespace Yaramaz.Editor
         /// korunan: bu adlı çocuklar (ve altları) dokunulmaz, sınıra katılmaz (oynanışta kullanılan küp görseller).
         /// Yuva altındaki küpler (ipucu işareti) her zaman korunur. ebeveyn: model bu çocuğun altına konur ve yalnız onun altındaki
         /// görseller değişir (görseli titreten bileşenler için). carpismaEkle: eski görselde çarpıştırıcı yoksa kutu çarpıştırıcı eklensin mi.
-        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt, string[] korunan = null, string ebeveyn = null, bool carpismaEkle = true)
+        /// merkez: verilirse model eski sınıra oturtulmaz, sınır kutusunun merkezi köke göre bu noktaya konur (biçimi değişen eşya).
+        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt, string[] korunan = null, string ebeveyn = null, bool carpismaEkle = true, Vector3? merkez = null)
         {
             string hedef = EsyaModelYolu + fbx + ".fbx";
             if (!File.Exists(hedef))
@@ -94,7 +97,8 @@ namespace Yaramaz.Editor
                     mdl.localScale = new Vector3(eski.size.x / yeni.size.x, eski.size.y / yeni.size.y, eski.size.z / yeni.size.z);
                     yeni = ModelSinir(kok.transform, mdl);
                 }
-                mdl.position += kok.transform.TransformVector(new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z));
+                var fark = merkez.HasValue ? merkez.Value - yeni.center : new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
+                mdl.position += kok.transform.TransformVector(fark);
                 if (!carpisma) KutuCarpisma(kok.transform, "Carpisma", eski.center, eski.size);
                 PrefabUtility.SaveAsPrefabAsset(kok, yol);
                 return $"{prefab}: eski {eski.size:F2} yeni {yeni.size:F2} {(carpisma ? "" : "(çarpıştırıcı eklendi)")}";

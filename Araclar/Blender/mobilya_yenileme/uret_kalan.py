@@ -389,22 +389,24 @@ def m_davul():
     parca("Ip", bm, M("DavulIp", "EBE0C7", 0.9)); parca("Dugum", bd, M("DavulPirinc", "CC9E54", 0.45))
 
 # ---------------- 8. Kapi zili ----------------
-def m_kapi_zili():  # Unity: kutu 0.20 x 0.11 x 0.045 (z -0.045..0), borular x +-0.05 asagida
-    bm = bmesh.new(); add_box(bm, (0, -0.0225, 0), (0.20, 0.045, 0.11), bevel=0.012)
-    add_box(bm, (0, -0.0225, 0.06), (0.21, 0.05, 0.014), bevel=0.005)  # ust pervaz
-    parca("AhsapKutu", bm, M("AhsapCeviz", "9E6B47", 0.72))
+def m_kapi_zili():  # duvara yasli zil plakasi 0.10 x 0.16 x 0.03 (arkasi duz, Blender y=0 duvar); ustte izgara, altta yuvarlak dugme
+    bm = bmesh.new(); add_box(bm, (0, -0.006, 0), (0.10, 0.012, 0.16), bevel=0.01)
+    parca("AhsapPlaka", bm, M("AhsapCeviz", "9E6B47", 0.72))
+    bm = bmesh.new(); add_box(bm, (0, -0.016, 0.0), (0.078, 0.01, 0.136), bevel=0.006)
+    parca("AhsapIcPlaka", bm, M("AhsapCita", "AE764F", 0.72))
     bm = bmesh.new()
-    add_box(bm, (0, -0.046, 0.005), (0.15, 0.004, 0.06), bevel=0.0015)
+    for k in range(4): add_cyl(bm, (0, -0.0215, 0.052 - k * 0.012), 0.0028, 0.0028, 0.05, 6, (0, 90, 0))  # ses izgarasi citalari
     parca("Izgara", bm, M("IzgaraKoyu", "805438", 0.8))
     bm = bmesh.new()
-    for i in range(4): add_cyl(bm, (0, -0.05, -0.015 + i * 0.013), 0.0035, 0.0035, 0.13, 6, (0, 90, 0))
-    parca("AhsapCita", bm, M("AhsapCita", "AE764F", 0.72))
-    bm = bmesh.new()
-    for s in (-1, 1):
-        add_cyl(bm, (s * 0.05, -0.025, -0.135), 0.01, 0.01, 0.16, 10)
-        add_torus(bm, (s * 0.05, -0.025, -0.06), 0.011, 0.003, 10, 4)
-        add_cyl(bm, (s * 0.05, -0.025, -0.057), 0.002, 0.002, 0.004, 4)
-    parca("Boru", bm, M("Pirinc", "DBAD52", 0.4))
+    add_torus(bm, (0, -0.022, -0.032), 0.019, 0.0045, 16, 6, (90, 0, 0))  # pirinc cerceve halka
+    add_lathe(bm, (0, 0, 0), [(0.0155, 0.0), (0.0155, 0.004), (0.012, 0.007), (0.006, 0.0085), (0.0008, 0.009)], 14, cap_alt=True, cap_ust=True)
+    parca("Dugme", bm, M("Pirinc", "DBAD52", 0.4))
+    o = bpy.data.objects["Dugme"]
+    # kubbe orijinde z ekseninde kuruldu: X'te +90 derece (z -> -y, one) dondurulup dugme yerine tasinir (torus koseleri haric)
+    me = o.data; n_tor = 16 * 6; R = Matrix.Rotation(math.radians(90), 3, 'X')
+    for k, v in enumerate(me.vertices):
+        if k >= n_tor: v.co = R @ v.co + Vector((0, -0.021, -0.032))
+    me.update()
 
 STATIK = [
     ("k01_raf", "Mob_DuvarRafi", m_raf), ("k02_mtf_duvar_rafi", "Mob_MutfakDuvarRafi", m_mtf_duvar_rafi),
