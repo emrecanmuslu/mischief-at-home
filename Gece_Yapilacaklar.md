@@ -22,6 +22,10 @@
 - `paylas.kitap`: "Kitap yağmurunda yıldızları saydım"
 - `paylas.corap`: "Kayıp çorabı buldum: başımda!"
 - `paylas.ter`: "Az kalsın paçayı kurtarıyordum!"
+- **Meta Ev (Entegrasyon Aşama 5, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 132 anahtar.
+  - Arayüz: `ev.*` (Evim kartı, panorama, Düzenle çekmecesi/sekmeler/hap, şekil, kartpostal; ör. `ev.baslik`, `ev.sekme*`, `ev.alFiyat`, `ev.sekilSigmaz`, `ev.kartpostalBaslik`, `ev.yeniOdaBildirim`), `bildirim.evOda1/2/Baslik`, `paylas.oda`, `paylas.odaMuhur`.
+  - Oda/şekil/eşya adları: `ev.oda.*` (6), `ev.sekil.*` (14), `ev.esya.<oda>.<esya>` (76) — kaynak `Assets/_Oyun/Kod/Veri/EvMetinleri.cs` (otomatik üretilir).
+  - Kaldırılan eski anahtarlar (artık kullanılmıyor): `ev.dondur, ev.fiyat, ev.geri, ev.kaldir, ev.kaydir, ev.kilitli, ev.kilitliNot, ev.oncecapa, ev.oncecapaUyari, ev.reklamYildiz, ev.yildiz`.
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

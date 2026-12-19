@@ -1,6 +1,6 @@
 # Entegrasyon iş planı (kolaydan zora, bağımlılığa göre)
 
-> Durum (2026-12-19): Aşama 0 ve 1 bitti; Aşama 2 bitti (32 prefab model; 6 bilerek atlandı); Aşama 3 kısmen (13 tür modelli, Çamur/Buhar/Sigorta Blender bekliyor); 4–6 başlamadı. Biten aşamaların başına ✅ konur.
+> Durum (2026-12-19): Aşama 0 ve 1 bitti; Aşama 2 bitti (32 prefab model; 6 bilerek atlandı); Aşama 3 kısmen (13 tür modelli, Çamur/Buhar/Sigorta Blender bekliyor); Aşama 4 ve 5 yapıldı; 6 başlamadı. Biten aşamaların başına ✅ konur.
 
 ## Kararlar (kullanıcı, 2026-12-18)
 - Kaza izi FBX'i bugünkü `CocukIzi` ile aynı şeyi yapıyorsa FBX ile değiştirilebilir; aynı değilse tamamlar.
@@ -33,7 +33,7 @@
 1. ✅ Aşama 2 kalan (2026-12-19): 14 prefab modellendi ve kurulum hattına bağlandı; 6 gerekçeyle atlandı (yukarıda). Kullanıcı toplu bakacak.
 2. ✅ Aşama 4 (2026-12-19): 6 oda × B/C/D (18 varyant, hepsi dışa) + sabit bölüm–şekil tablosu (24/40 şekilli, her oda tipinde dört şekil) kuruldu, kurulum hattına bağlandı; ayrıntı ve sapmalar `Tasarim/Asama4_Oda_Sekilleri_Plani.md` §7. Kullanıcı onay sayfasına toplu bakacak.
 3. ✅ Dünya 1 tek regresyon (2026-12-19, Aşama 2 + 4 sonrası): `SeviyeTest.Regresyon(1, 40)` → 40/40 geçti (Seviye 11 ve 33'te yalnız DOTween uyarısı). Seviye 31 (Sv20) "saksı kırıldı" kazası bu koşuda çıkmadı; kök neden bulunamadı, ara sıra bulgusu açık.
-4. Aşama 5 (Meta Ev), sonra Aşama 6 (Dünya 2/3).
+4. ✅ Aşama 5 (Meta Ev, 2026-12-19): ayrıntı aşağıda. Sırada Aşama 6 (Dünya 2/3).
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)
@@ -55,9 +55,19 @@
 - Çözülebilirlik: şekil değişince eşyalar odada yerinde ve görüş hattında mı; `SeviyeTest` ile hepsi açılır.
 - Risk: büyük; bölümler 10'arlık paketlerle yapılır, her paket oynanır.
 
-## Aşama 5 — Meta Ev (bağımlılık: Aşama 2 ve 4)
+## ✅ Aşama 5 — Meta Ev (bağımlılık: Aşama 2 ve 4)
 - Evim girişi, bahçe adası panoraması, Düzenle ekranı; doğa/dekor FBX'leri yalnız Evim açılınca yüklenir.
 - Yıldız ekonomisi, oda şekli satın alma (10★/15★/20★), bildirimler, kartpostal.
+
+> **Durum (2026-12-19): yapıldı.** Kod: `OyunAkisi.Ev.cs` (giriş kartı, panorama, ada, gün saati), `OyunAkisi.EvDuzen.cs` (Düzenle, şekil, kartpostal), `EvOda.cs` (çokgen oda, yapılar, kurallar), `EvDuzenle.cs` (dene→al oturumu), `Ev.cs` (ekonomi, açılış, şekil kaydı); içerik `Yaramaz/Ev/İçeriği kur` (`Editor/EvIcerik.cs`).
+> - **Giriş (tur 9 · B):** OYNA yanında camgöbeği "Evim" kartı (ilerleme N/M, alınabilir eşya rozeti, nabız). Kart ana menüde yalnız hafif `EvListesi.ozet`'i okur; oda varlıkları/modeller Evim açılınca yüklenir, kapanınca `UnloadUnusedAssets`.
+> - **Panorama (tur 9 · A):** tek bahçe adası (çim + toprak katman), odalar yan yana; oklar/kaydırma, sayfa noktaları, etiket (ad, çubuk, "Tamamlandı" mührü → kartpostal), büyük düğme (Düzenle / kilitliyse "OYNA · Seviye N"). Kilitli oda: kapalı duvar + kiremit çatı + sallanan asma kilit. Gün saati (gündüz / akşam / gece yıldızlı gök, lamba parıltısı). Doğa FBX'leri: ağaç ×2, çalı, patika, kaya, bulut, çatı, kilit (`Resources/Ev/Modeller`).
+> - **Odalar ve açılış:** Mutfak 1 · Salon 20 · Çocuk odası 40 · Koridor 60 · Banyo 80 · Yatak odası 100 (12–14 eşya; çapa eşya önce). Seviye ilerleyince yeni oda bir kez bildirilir (menü tostu + Evim rozeti + yerel bildirim adayı).
+> - **Düzenle (tur 9 · A, dikişli çekmece + yüzen hap):** sekmeler Mobilya · Süs · Duvar · Zemin · Şekil; tutacakla 1 sıradan ızgaraya büyür. Eşya önce odada yarı saydam denenir (sürükle, ↻, yeşil/kırmızı taban), hap: ✕ · ↻ · envanter · "Al N★"/"Tamam". Kurallar: zemin/duvar/üst yüzey, kutu çakışması yok (iç içe geçme yok), halılar ayrı katman (mobilya halının üstüne konur), üst yüzey eşyaları ev sahibiyle taşınır, çocuk oturum boyunca kenara çekilir.
+> - **Şekiller (A ücretsiz, B 10★, C 15★, D 20★):** Salon/Çocuk/Yatak: Klasik · L · Cumbalı · Köşesi kesik; Mutfak: Klasik · Ada tezgâhlı · Kiler nişli · Uzun galeri + bar; Koridor: Dar uzun · Merdiven sahanlıklı · Sekizgen · Ahşap kemerli; Banyo: Klasik · Spa platformlu · Cam duşakabinli · Çamaşır nişli. Önce önizlenir; sığmayan eşya sayısı söylenir, alınınca envantere döner (bedava yeniden konur). Alınan şekiller arasında ücretsiz geçiş.
+> - **Ekonomi:** kazanılan yıldız (bölüm yıldızları) + ek (takvim 7. gün, sandık, reklam "+2★" günde sınırlı) − harcanan. Oda bitince +2 ipucu (kutu açılışı) ve kartpostal (fotoğraf, "YENİ ODA!" mührü, Paylaş → `PaylasimKarti.OdaPaylas`).
+> - **Analytics:** `ev_open`, `star_spend` (eşya/şekil), `item_buy`, `shape_buy`, `room_complete`, `room_unlock`, `room_postcard`, `room_share`.
+> - **Sapmalar:** (1) Bahçe odası bu aşamada yok (6 oda; Koridor merdiven şekli için eklendi). (2) Aşama 4 §7'deki çadır/ranza Meta Ev'e alınmadı (modeli yok). (3) Arka plan tepeleri (Ev_Tepe) adanın arkasında havada asılı göründüğü için kullanılmadı; yerine ada arka kenarında ağaç sırası. (4) Mağazaya yıldız paketi eklenmedi (mağaza konsolunda ürün tanımı ve fiyat kararı gerekiyor). (5) OYNA/Evim yerleşimi sahne kurucuda değil, çalışma anında (`EvDugmeKur`) yapılıyor. (6) Eşyalar ilk denemede oda ortasına konur (oyuncu taşır); otomatik "duvara yasla" yok.
 
 ## Aşama 6 — Dünya 2 ve 3 (en zor, bağımlılık: 2, 3, 4)
 - Önce 5+5 yeni mekanik koda; sonra 80 bölüm 10'arlık paketlerle.

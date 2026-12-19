@@ -16,6 +16,8 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 | Albüm | Kaza fotoğrafları albümü **ayrı kalır** (menüde kendi düğmesi; her 10 fotoğrafta rozet). |
 | **Performans (kullanıcı kuralı)** | **Ana menü yalnız görüntüler.** Menüde yalnız son düzenlenen oda yüklenir, eşyalar statik birleştirilir, gerçek ışık/gölge yok, çocuk tek ve basit animasyonla. Alışveriş, ızgara, sürükleme, katalog modelleri yalnız **Düzenle** ekranı açılınca yüklenir ve kapanınca bırakılır. Menünün ağırlığı bugünkünden belirgin artmaz. |
 
+> **Durum (2026-12-19, Entegrasyon Aşama 5): tur 9 tasarımıyla yeniden yapıldı** — OYNA yanında Evim kartı, bahçe adası panoraması (gün saati), dikişli çekmeceli Düzenle (önce dene sonra al, yüzen hap), oda şekli satın alma (A/B/C/D), 6 oda (Mutfak 1 · Salon 20 · Çocuk 40 · Koridor 60 · Banyo 80 · Yatak 100), kartpostal + paylaşım. Ayrıntı ve sapmalar: `Tasarim/Entegrasyon_Is_Plani.md` Aşama 5. Mağaza yıldız paketi hâlâ yok (ürün tanımı bekliyor). Aşağıdaki 2026-12-16 notu tarihçedir.
+>
 > **Durum (2026-12-16):** ev ekranının görünümü beğenilmedi; "Evim" düğmesi test için açık (oyun yayında değil). Görünüm limit sıfırlanınca baştan tasarlanacak. **Mekanik hazır:**
 > - `EvDuzenle` (Dunya/): bas-sürükle, görünmez ızgara, yüzey seçimi (eşya üstü → duvar → zemin), oda şekli + kutu çakışması (iç içe geçme yok), yeşil/kırmızı iz plakası, geçersizse eski yerine döner, Döndür (duvarda arka ↔ sol), uzun bas / Kaldır = envanter (üstündekiler de iner), pıt diye oturma (yaylanma, ses, titreşim).
 > - Katalog (işlevsel, sade): kart = ad + fiyat/durum (Önce büyük eşya · N yıldız · Koy · Odada); satın al → odada ilk uygun yere konur.
