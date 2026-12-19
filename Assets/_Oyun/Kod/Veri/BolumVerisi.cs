@@ -301,5 +301,7 @@ namespace Yaramaz
         public string tetik;
         [Tooltip("Tırman (2026-12-14, Seviye 28/33): kaza yerine vardıktan sonra çocuk bu dünya noktasına (y = basamağın üstü) tırmanır, uzanır; sonra kaza. Sıfır = yok")]
         public Vector3 tirmanYeri;
+        [Tooltip("Çocuk izi / kaza hissi türü (KazaHissi.Tur adı, ör. \"BoyaKovasi\"); boş: kimlik/eşyadan çıkarılır (Dünya 2/3, 2026-12-19)")]
+        public string iz;
     }
 }

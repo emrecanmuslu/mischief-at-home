@@ -123,6 +123,39 @@ namespace Yaramaz
                 case KazaHissi.Tur.Ter: // leke yok: şakakta ter damlası
                     ModelTak("Kaza_Ter_Damlasi", bas, new Vector3(0.075f, -0.09f, 0.02f)); // model başın tepesinde kalıyordu: şakağa iner
                     break;
+                // ---- Dünya 2/3 (Aşama 6, 2026-12-19): kaza_izi/uret_d23.py modelleri
+                case KazaHissi.Tur.BoyaKovasi: // başında boya kovası, saçtan yüze kırmızı damlalar
+                    Kat(smr, new Color(0.80f, 0.14f, 0.12f), new Vector4(0.6f, 1f, 0.5f, 0.1f), new Vector2(0.35f, 0.2f), 0.62f, 0.08f, 0.9f, 0.45f, 0.45f);
+                    ModelTak("Kaza_D2_BoyaKovasi_Bas", bas);
+                    Dongu(0.5f, () => { var p = bas.position + ileri * 0.06f + yan * Random.Range(-0.07f, 0.07f); Parcacik.Ucur(p, p + Vector3.down * 0.9f, new Color(0.80f, 0.16f, 0.14f), 0.022f, 0.5f); });
+                    break;
+                case KazaHissi.Tur.PatlakSimit: // belinde sönmüş şişme simit
+                    ModelTak("Kaza_D2_PatlakSimit_Bel", Kemik(HumanBodyBones.Spine) ?? gogus); // bel
+                    break;
+                case KazaHissi.Tur.Kablo: // gövdesine dolanmış üç renkli kablo ve fiş, saçları hafif dik
+                    ModelTak("Kaza_D2_KabloDolasmis", Kemik(HumanBodyBones.Chest) ?? gogus);
+                    Dongu(0.6f, () => Parcacik.Tutam(tepe + Vector3.up * 0.03f, new Color(1f, 0.86f, 0.35f), 1, 0.2f, 0.1f, 0.025f, 0.5f));
+                    break;
+                case KazaHissi.Tur.Bant: // eline dolanmış koli bandı
+                    ModelTak("Kaza_D2_BantSarmis_El", sagEl);
+                    break;
+                case KazaHissi.Tur.Dondurma: // başında ters dondurma külahı, saçta erimiş dondurma
+                    Kat(smr, new Color(0.98f, 0.80f, 0.86f), new Vector4(0.25f, 1f, 0f, 0f), new Vector2(0f, 0f), 0.6f, 0.08f, 0.85f, 0.6f, 0.4f);
+                    ModelTak("Kaza_D3_Dondurma_Bas", bas);
+                    break;
+                case KazaHissi.Tur.YosunYengec: // saçta yosun, tepede oyuncak yengeç; üstü kumlu
+                    Kat(smr, new Color(0.86f, 0.76f, 0.54f), new Vector4(0.2f, 0.3f, 0.6f, 0.9f), new Vector2(0.4f, 0.2f), 0.7f, 0.12f, 0.6f, 0f, 0.8f);
+                    ModelTak("Kaza_D3_YosunYengec_Bas", bas);
+                    break;
+                case KazaHissi.Tur.KumKovasi: // başında ters kum kovası, kum dökülür
+                    Kat(smr, new Color(0.88f, 0.78f, 0.56f), new Vector4(0.3f, 0.6f, 0.5f, 0.9f), new Vector2(0.5f, 0.3f), 0.66f, 0.12f, 0.75f, 0f, 0.85f);
+                    ModelTak("Kaza_D3_KumKovasi_Bas", bas);
+                    Dongu(0.4f, () => Parcacik.Tutam(tepe, new Color(0.93f, 0.83f, 0.60f), 2, 0.05f, 0.18f, 0.03f, 0.9f));
+                    break;
+                case KazaHissi.Tur.Fincan: // elinde yamuk porselen fincan, üstü hafif tozlu
+                    Kat(smr, new Color(0.62f, 0.60f, 0.56f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.72f, 0.12f, 0.45f, 0f, 0.5f);
+                    ModelTak("Kaza_D3_FincanYigin_El", sagEl);
+                    break;
                 default: // toz
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.62f, 0.12f, 0.75f, 0f, 0.5f);
                     break;
@@ -189,8 +222,17 @@ namespace Yaramaz
             var yon = izKok != null ? izKok.rotation : Quaternion.identity;
             // kök düğümün kendi kayması korunur; yalnız mesh + kayma toplamı kemikten >0,4 m uzağa düşüyorsa (Abajur, Fiyonk, Kitap dosyalarında kayma yanlış) kayma yerine başın tepesine konur
             var kay = pf.transform.localPosition; var mf = pf.GetComponentInChildren<MeshFilter>();
+            // Dünya 2-3 izleri (Kaza_D2_*/Kaza_D3_*): parçaların kendi kayması mesh'i köke ortalar; kök doğrudan kemiğe konur
+            // (aşağıdaki 0,4 m denetimi yalnız mesh sınırına baktığından bu dosyaları yanlışlıkla başın tepesine taşırdı)
+            if (ad.StartsWith("Kaza_D2_") || ad.StartsWith("Kaza_D3_"))
+                return Bagla(Object.Instantiate(pf, kemik.position + yon * ek, yon * pf.transform.localRotation), kemik, true);
             if (mf != null && (kay + mf.sharedMesh.bounds.center).magnitude > 0.4f) { var mb = mf.sharedMesh.bounds; kay = Vector3.up * (0.07f - mb.min.y); } // alt kenarı saç içinde, başın tepesine oturur
             var g = Object.Instantiate(pf, kemik.position + yon * (kay + ek), yon * pf.transform.localRotation);
+            return Bagla(g, kemik, true);
+        }
+
+        static bool Bagla(GameObject g, Transform kemik, bool buyut)
+        {
             g.transform.SetParent(kemik, true);
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
             foreach (var r in g.GetComponentsInChildren<Renderer>())
@@ -206,8 +248,11 @@ namespace Yaramaz
                 }
                 r.sharedMaterials = ms;
             }
-            var hedef = g.transform.localScale; g.transform.localScale = Vector3.zero;
-            Tween.Scale(g.transform, hedef, 0.25f, Ease.OutBack, useUnscaledTime: true);
+            if (buyut)
+            {
+                var hedef = g.transform.localScale; g.transform.localScale = Vector3.zero;
+                Tween.Scale(g.transform, hedef, 0.25f, Ease.OutBack, useUnscaledTime: true);
+            }
             nesneler.Add(g);
             return true;
         }

@@ -13,11 +13,15 @@ namespace Yaramaz
     /// </summary>
     public static class KazaHissi
     {
-        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema, Hediye, Kitap, Corap, Ter }
+        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema, Hediye, Kitap, Corap, Ter,
+            // Dünya 2/3 (Aşama 6, 2026-12-19)
+            BoyaKovasi, PatlakSimit, Kablo, Bant, Dondurma, YosunYengec, KumKovasi, Fincan }
 
         public static Tur TurBul(Kaza k)
         {
             if (k == null) return Tur.Toz;
+            if (!string.IsNullOrEmpty(k.iz) && System.Enum.TryParse<Tur>(k.iz, out var acik)) return acik; // bölüm verisinde açıkça
+            var d23 = Dunya23Tur(k); if (d23.HasValue) return d23.Value;
             switch (k.efekt)
             {
                 case KazaEfekti.Sigorta: return Tur.Sigorta;
@@ -41,6 +45,22 @@ namespace Yaramaz
             return string.IsNullOrEmpty(k.kirilan) ? Tur.Toz : Tur.Kirilma;
         }
 
+        /// Dünya 2/3 eşyalarından tür (yalnız yeni dünyaların kimlikleri; Dünya 1 kazalarını etkilemez).
+        static Tur? Dunya23Tur(Kaza k)
+        {
+            string e = k.kirilan ?? "", n = k.nereye ?? "";
+            bool Var(string a) => e == a || n == a;
+            if (Var("boyaKutusu")) return Tur.BoyaKovasi;
+            if (Var("sismeMinder") || Var("sismeHavuz") || Var("elPompasi") || Var("simit")) return Tur.PatlakSimit;
+            if (Var("ucluPriz")) return Tur.Kablo;
+            if (Var("tatilValizi") || Var("makyajCantasi") || Var("kampCadir") || Var("plajCantasi") || Var("koliBandiD2")) return Tur.Bant;
+            if (Var("dondurma") || Var("recel") || Var("pasta")) return Tur.Dondurma;
+            if (Var("oyuncakYengec") || Var("yayliPalyaco")) return Tur.YosunYengec;
+            if (n.StartsWith("kumTepe") || Var("kumKalesi") || Var("kumKovasi")) return Tur.KumKovasi;
+            if (Var("fincanKulesi") || Var("camFanus") || Var("kumbara")) return Tur.Fincan;
+            return null;
+        }
+
         /// Kaza panosu açılırken çalan arayüz sesi: kazanın türüne uyan (cam/seramik, yumuşak pat, tıslama, köpük patırtısı).
         public static void PanoSesi(Tur t)
         {
@@ -52,6 +72,10 @@ namespace Yaramaz
                 case Tur.Kopuk: case Tur.Su: Ses.Cal(Ses.Tur.Tepki, 0.7f, 1.3f); break;
                 case Tur.Buhar: Ses.Cal(Ses.Tur.Kapak, 0.7f, 1.2f); break;
                 case Tur.Cizim: Ses.Cal(Ses.Tur.Kapak, 0.6f, 1.1f); break;
+                case Tur.PatlakSimit: Dunya23Ses.Cal("pompa_patla", Ses.Tur.Kaza, 0.7f); break;
+                case Tur.Kablo: Dunya23Ses.Cal("kablo_kivilcim", Ses.Tur.Sigorta, 0.7f); break;
+                case Tur.Fincan: Ses.Cal(Ses.Tur.CarpmaSeramik, 0.8f); break;
+                case Tur.YosunYengec: Dunya23Ses.Cal("palyaco_boing", Ses.Tur.Zipla, 0.8f); break;
                 default: Ses.Cal(Ses.Tur.Firlat, 0.9f, 0.85f); break;
             }
         }
@@ -125,8 +149,31 @@ namespace Yaramaz
                     Parcacik.Sac(cocuk + Vector3.up * 0.2f, new Color(0.60f, 0.74f, 0.86f), 10, 0.4f);
                     for (int i = 0; i < 3; i++) { var p = cocuk; Tween.Delay(sahip, i * 0.18f, _ => Ses.Cal3B(Ses.Tur.Tepki, p, 0.45f, 1.6f, 9f)); }
                     return true;
+                case Tur.BoyaKovasi: // kırmızı boya sıçraması
+                    Parcacik.Sac(cocuk + Vector3.up * 0.9f, new Color(0.80f, 0.16f, 0.14f), 14, 0.6f);
+                    Ses.Cal3B(Ses.Tur.Kapak, cocuk + Vector3.up, 0.9f, 0.7f, 12f);
+                    return true;
+                case Tur.PatlakSimit: // GÜM: şişme parçaları ve hava
+                    Parcacik.Tutam(hedef + Vector3.up * 0.3f, new Color(0.40f, 0.66f, 0.80f), 12, 0.6f, 0.6f, 0.06f, 1.0f);
+                    Dunya23Ses.Cal3B("pompa_patla", Ses.Tur.Kaza, hedef, 1f);
+                    return true;
+                case Tur.Kablo: // kıvılcım
+                    Parcacik.Sac(hedef + Vector3.up * 0.2f, new Color(1f, 0.86f, 0.30f), 10, 0.5f);
+                    Dunya23Ses.Cal3B("kablo_kivilcim", Ses.Tur.Sigorta, hedef, 0.9f);
+                    return true;
+                case Tur.Dondurma: // yapışkan tatlı sıçraması
+                    Parcacik.Sac(cocuk + Vector3.up * 1.0f, new Color(0.98f, 0.80f, 0.86f), 10, 0.5f);
+                    Ses.Cal3B(Ses.Tur.Camur, cocuk + Vector3.up, 0.8f, 1.2f, 12f);
+                    return true;
+                case Tur.KumKovasi: case Tur.YosunYengec: // kum savrulur
+                    Parcacik.Tutam(cocuk + Vector3.up * 0.8f, new Color(0.93f, 0.83f, 0.60f), 16, 0.6f, 0.6f, 0.08f, 1.3f);
+                    Ses.Cal3B(Ses.Tur.Firlat, cocuk, 0.8f, 0.8f, 12f);
+                    return true;
+                case Tur.Fincan:
+                    Parcacik.Sac(hedef + Vector3.up * 0.3f, new Color(0.96f, 0.94f, 0.88f), 10, 0.5f);
+                    return false; // kırılma tozu da çıksın
             }
-            return t == Tur.Cizim || t == Tur.Sigorta || t == Tur.Kirilma;
+            return t == Tur.Cizim || t == Tur.Sigorta || t == Tur.Kirilma || t == Tur.Bant;
         }
 
         // ---------------- kaza fotoğrafı ----------------
