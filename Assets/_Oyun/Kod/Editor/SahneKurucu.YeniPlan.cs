@@ -19,6 +19,7 @@ namespace Yaramaz.Editor
             B1DavulKur();
             BahcePrefablari();
             YeniPlanPrefablari();
+            EntegrasyonMobilyalari(); // küp prefabları yeniden üretildiyse gerçek modele çevrilir (2026-12-19)
             BolumleriKur();
             YeniPlanListesi();
             GrupC(); // Seviye 1-10 düzenlemeleri: BolumleriKur onları siler (Faz B-D kurulumunda kaybolmuştu, 2026-12-15)

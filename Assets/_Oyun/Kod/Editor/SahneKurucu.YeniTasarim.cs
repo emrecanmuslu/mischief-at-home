@@ -18,6 +18,7 @@ namespace Yaramaz.Editor
             YeniTasarimPrefablari();
             B1DavulKur();
             BahcePrefablari();
+            EntegrasyonMobilyalari(); // küp prefabları yeniden üretildiyse gerçek modele çevrilir (2026-12-19)
             BolumleriKur();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] Yeni tasarım varlıkları ve bölümler kuruldu.");

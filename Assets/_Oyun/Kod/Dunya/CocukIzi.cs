@@ -177,7 +177,14 @@ namespace Yaramaz
             foreach (var r in g.GetComponentsInChildren<Renderer>())
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = new Material(ms[i]); // Kaldir() malzemeyi yok eder; dosya malzemesine dokunulmasın
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    ms[i] = new Material(ms[i]); // Kaldir() malzemeyi yok eder; dosya malzemesine dokunulmasın
+                    // ortak aile (OrtakMalzeme): mat, metal yok; ıslak köpük/krema parlak kalır (su gibi)
+                    string an = ms[i].name; if (!an.Contains("Kopuk") && !an.Contains("Krema")) ms[i].SetFloat("_Smoothness", Mathf.Min(ms[i].GetFloat("_Smoothness"), 0.12f));
+                    ms[i].SetFloat("_Metallic", 0f);
+                }
                 r.sharedMaterials = ms;
             }
             var hedef = g.transform.localScale; g.transform.localScale = Vector3.zero;

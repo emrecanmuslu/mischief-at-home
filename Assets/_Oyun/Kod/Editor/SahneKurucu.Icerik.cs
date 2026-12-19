@@ -24,6 +24,7 @@ namespace Yaramaz.Editor
             SalonKur(); RafKur(); MasaKur(); KanepeKur(); VazoKur(); KupKur(); CocukKur(); SusleriKur(); YeniPrefablariKur();
             Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
             B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari(); YeniTasarimPrefablari();
+            EntegrasyonMobilyalari(); // küp prefabları yeniden üretildiyse gerçek modele çevrilir (2026-12-19)
             BolumleriKur();
             GrupC(); // Seviye 1-10 son düzenlemeleri (2026-12-15)
             AssetDatabase.SaveAssets();

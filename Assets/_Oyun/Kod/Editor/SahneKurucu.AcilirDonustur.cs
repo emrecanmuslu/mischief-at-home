@@ -12,6 +12,31 @@ namespace Yaramaz.Editor
     /// </summary>
     public static partial class SahneKurucu
     {
+        /// Entegrasyon Aşama 2 dönüşümleri kurulum hattının parçasıdır (Yönerge §1.1: prefab elle düzenlenmez): mobilya prefabları
+        /// küp kodundan yeniden üretilince bu çağrı onları yeniden gerçek modele çevirir. Zaten çevrilmiş prefaba dokunmaz.
+        [MenuItem("Yaramaz/Entegrasyon/Tüm mobilya dönüşümlerini uygula")]
+        public static string EntegrasyonMobilyalari()
+        {
+            var r = KutuModelDonustur() + AcilirModelDonustur() + KitaplikAltDaralt();
+            Debug.Log("[Kurucu] Entegrasyon mobilyaları:\n" + r);
+            return r;
+        }
+
+        /// Kitaplık alt gövde çarpıştırıcısı yeni alt kapakların önüne taşıyor, dokunmayı yutuyordu: derinliği kapak kalınlığı kadar kısalır.
+        static string KitaplikAltDaralt()
+        {
+            string yol = $"{PrefabKok}/Mobilya/Kitaplik.prefab"; var kok = PrefabUtility.LoadPrefabContents(yol); bool degisti = false;
+            try
+            {
+                if (kok.transform.Find("Model") != null)
+                    foreach (var c in kok.GetComponentsInChildren<BoxCollider>(true))
+                        if (c.name == "Alt" && c.size.z > 0.55f) { c.size = new Vector3(c.size.x, c.size.y, c.size.z - 0.08f); c.center += new Vector3(0f, 0f, 0.04f); degisti = true; }
+                if (degisti) PrefabUtility.SaveAsPrefabAsset(kok, yol);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
+            return "Kitaplik Alt çarpıştırıcısı: " + (degisti ? "daraltıldı" : "zaten uygun") + "\n";
+        }
+
         [MenuItem("Yaramaz/Entegrasyon/Açılır mobilyaları modele çevir")]
         public static string AcilirModelDonustur()
         {
