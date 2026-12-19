@@ -34,6 +34,7 @@
 2. ✅ Aşama 4 (2026-12-19): 6 oda × B/C/D (18 varyant, hepsi dışa) + sabit bölüm–şekil tablosu (24/40 şekilli, her oda tipinde dört şekil) kuruldu, kurulum hattına bağlandı; ayrıntı ve sapmalar `Tasarim/Asama4_Oda_Sekilleri_Plani.md` §7. Kullanıcı onay sayfasına toplu bakacak.
 3. ✅ Dünya 1 tek regresyon (2026-12-19, Aşama 2 + 4 sonrası): `SeviyeTest.Regresyon(1, 40)` → 40/40 geçti (Seviye 11 ve 33'te yalnız DOTween uyarısı). Seviye 31 (Sv20) "saksı kırıldı" kazası bu koşuda çıkmadı; kök neden bulunamadı, ara sıra bulgusu açık.
 4. ✅ Aşama 5 (Meta Ev, 2026-12-19): ayrıntı aşağıda. Sırada Aşama 6 (Dünya 2/3).
+5. ✅ Aşama 6 bölüm 1 (2026-12-19): Dünya 2/3 mekanikleri + dünya altyapısı (aşağıda). Sırada bölüm 2: 80 bölüm, `Tasarim/Asama6_Bolum_Paketleri.md` paketleriyle.
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)
@@ -73,6 +74,17 @@
 - Önce 5+5 yeni mekanik koda; sonra 80 bölüm 10'arlık paketlerle.
 - Her dünya ayrı Addressables grubu; AAB boyutu ölçülür.
 - Pencere manzaraları, gölge tiyatrosu, tablolar, sesler bağlanır.
+
+### Aşama 6 · bölüm 1 — mekanikler ve altyapı (2026-12-19, ✅)
+- **Pencereler (KecePopUp):** Pompa, Fermuar, Vida, Kablo (fiş izleme, keçe cihaz çizimleri), BuharSil (gizli ipucu + %98 tam silme bonusu), TahtaCiz (eski oku sil, yeni ok çiz); Dünya 3: Frekans (gizli frekans + tuzak), DengeKule, DengeLabirent (ivmeölçer + parmak karma, bilye tuzağı). Ayarlar `PopUpTetik` durum dizisinden (`mod=…;bant=…;tohum=…`). Play'de her biri bir kez çözüldü (olaylar: sisirildi/patladi, fermuarKapali, vidaAcildi, kabloCekildi, buharTamSilindi, okDolap, frekansTuttu/yanlisFrekans, dengelendi/devrildi, labirentBitti).
+- **Dünya bileşenleri:** SismeEsya, KokuBulutu, SuKaldirma, Dedektor + DedektorNokta + TuzakFirlatici, IsikYansima (Ayna / Gölge tiyatrosu, `Resources/Golgeler`). Geçici nesnelerle olayları doğrulandı (yansidi, kokuCekti, yuzdu, tuzakAcildi).
+- **Ortak değişiklikler:** `BolumYoneticisi.KaliciDurum` D2/D3 durumları; `SiradakiAdimHedefi()`; kamera değiştirici dürtüsü (sıradaki adım öbür kameradaysa düğme sarı halkayla atar); `Zemin` yeni yüzeyler; `Ses.Klip/Klip3B`; `Dunya23Ses` (Addressables grubu `Dunya23`, 14 ses, tembel yükleme; menü `Yaramaz/Entegrasyon/Dünya 2-3 ses paketini kur`).
+- **Kaza izi:** 8 yeni tür (BoyaKovasi, PatlakSimit, Kablo, Bant, Dondurma, YosunYengec, KumKovasi, Fincan) + paylaşım kartı başlıkları; `Kaza.iz` alanıyla bölüm verisinden seçilir. Görüntüyle doğrulandı.
+- **Odalar:** `SahneKurucu.Dunya23Oda.cs` (Ebeveyn, Balkon, Çatı/garaj, Veranda, Plaj avlu; her birinin _B şekli + D2_YanOda). **Eşyalar:** `SahneKurucu.Dunya23Esya.cs`. İkisi de `İçeriği Kur` hattında.
+- **Dünya altyapısı:** `BolumListesi.dunyalar` (ad, ilk grup, grup sayısı, renk); harita üstte dünya sekmeleri (kilitli dünyada sallanma + uyarı balonu); 15 grup (D2 b6–b10, D3 b11–b15). Menü `Yaramaz/Entegrasyon/Haritayı yeniden kur (dünyalar)`.
+- **Bölüm paketleri:** `Tasarim/Asama6_Bolum_Paketleri.md` (80 bölüm, 8 paket × 10; ekleme yolu, kaza izi önerileri, riskler).
+- **Sapmalar:** Denge pencereleri ayrı `DengePopUp.cs` yerine KecePopUp içinde (tek pencere kodu); KokuBulutu şerit yerine `Parcacik.Ucur` topakları; kum tepeciği `DokunEsya` yerine `DedektorNokta`; dünya adları geçici ("Bizim Ev", "Koca Ev", "Yazlık"); sekmeler altta menü çubuğuyla çakıştığı için üstte. Kum ayak sesi (`sfx_adim_kum`) bağlı değil: `Zemin`'de Kum türü yok.
+- **Gerileme:** paylaşılan kod değiştiği için Seviye 16, 29, 40 `SeviyeTest.Regresyon` ile → 3/3 geçti.
 
 ## Her aşamada
 - Küçük commit, gürültü (`ProjectSettings`, font, malzeme, Addressables) geri alınır.

@@ -1,0 +1,148 @@
+# Aşama 6 — Dünya 2/3 Bölüm Paketleri (80 seviye, 8 paket × 10)
+
+> 2026-12-19 · Entegrasyon Aşama 6 bölüm 1'in çıktısı. Mekanikler, odalar, eşya prefabları, kaza izleri ve dünya altyapısı hazır; seviyeler bu belgedeki paketlerle **10'arlı** eklenir. Ayrıntılı sahne şartnamesi: `Dunya2_40Bolum_Plani.md` §6 ve `Dunya3_40Bolum_Plani.md` §6 (oda, kamera, yerleşim, akış, kaza, gizli çözüm). Bu belge sıra, kapsam ve veri yolunu verir.
+
+## 1. Seviye verisi nasıl eklenir
+
+1. **Dosya:** her seviye bir JSON: `Assets/_Oyun/SeviyeMetinleri/<Dosya>.json` (biçim `Kod/Editor/SeviyeMetni.cs`; en kolayı benzer bir Dünya 1 seviyesini kopyalamak). Varlık bağlantıları `"@Assets/…yol"` (alt varlık `"@yol#ad:Tür"`): oda `@Assets/_Oyun/Prefablar/Oda/EbeveynOdasi.prefab`, eşya `@Assets/_Oyun/Prefablar/Esya/D2_ElPompasi.prefab` …
+2. **Mekanik ayarı seviyede, prefab kopyası yok:** yerleşimin `durum` alanı `anahtar=deger;…` (`IBaslangicDurumu`):
+   - `PopUpTetik`: `mod=Pompa;olayEsya=minder;etkiKimlik=minder;bant=0.72,0.90` · Fermuar `ac=1;sessiz=1;sikisik=1` · Vida `yon=-1|1` · Kablo `dogru=1;renk=kirmizi,mavi,sari;simge=muzik,tv,balik;tohum=3` · BuharSil `ipucu=gulen|pati|kadran;ipucuAci=135;tam=1` · TahtaCiz `hedefler=sandik,pencere,dolap;okEski=0` · Frekans `hedef=0.78;gizli=0.22;tuzak=0.5` · DengeKule `sure=3.5;salinim=1` · DengeLabirent `tohum=2;bilye=1`.
+   - `olayYer` boş/`tamam` bırakılırsa varsayılan olaylar yayınlanır: `sisirildi/patladi`, `fermuarKapali|fermuarAcik`, `vidaAcildi|vidaSikildi`, `kabloCekildi/yanlisFis`, `buharSilindi` (`buharTamSilindi`), `okSandik|okPencere|okDolap`, `frekansTuttu` (`gizliFrekans`, `yanlisFrekans`), `dengelendi/devrildi`, `labirentBitti`. Dünya bileşenleri: `kokuCekti/kotuKoku`, `yuzdu/bosAkar`, `bulundu/tuzakAcildi`, `yansidi/yanlisAci`, `golgeAcik/kotuGolge`.
+   - `SismeEsya` `sisik=1`, `SuKaldirma` `dolu=1`, `DedektorNokta` `hedef=1;acik=1`, `IsikYansima` `kip=golge;dogru=2;tuzak=0`.
+   - Kalıcı durumlar (`BolumYoneticisi.KaliciDurum`) ve ipucu adımı tamamlanması bu olayları tanır.
+3. **Kaza izi:** `Kaza.iz` alanına tür adı yazılır (ör. `"iz": "BoyaKovasi"`); boşsa kimlikten çıkarılır (Dünya 1 kuralları + Dünya 2/3 eşya kimlikleri).
+4. **İçe aktar:** menü `Yaramaz/Seviye metni/Hepsini içe aktar` → `Resources/Bolumler/<ad>.asset` kurulur/güncellenir, `BolumListesi.bolumler` sonuna eklenir. **Sıra önemlidir:** Dünya 1 = 0–39, Dünya 2 = 40–79, Dünya 3 = 80–119; paketler sırayla eklenir.
+5. **Harita:** menü `Yaramaz/Entegrasyon/Haritayı yeniden kur (dünyalar)` (açık sahnede yalnız Bölümler ekranı), sahneyi kaydet. Düğümler listeden dizilir; seviyesi gelmeyen bölüm "Yakında…" madalyonu olur.
+6. **Metin:** `python -I Araclar/Dil/dil_cikar.py` (artık `SeviyeMetinleri/*.json` içindeki anahtar/turkce çiftlerini de toplar) → İngilizce sütun → 9 dil `Gece_Yapilacaklar.md`'ye.
+7. **Denetim:** `SeviyeDenetimi.Denetle()` 0 hata; paketteki her seviye `SeviyeTest.Ac(no)` + `SeviyeTest.Dokun(kimlik)` (ITestCozum) ile bir kez; regresyon yalnız paketin 10 seviyesi.
+
+## 2. Dünya altyapısı (kuruldu)
+
+- `BolumListesi.dunyalar[]` (`Dunya`: ad `Metin`, `ilkGrup`, `grupSayisi`, renk) + `gruplar[]` 15 grup (Dünya 1: 0–4, Dünya 2: 5–9 `harita.b6..b10`, Dünya 3: 10–14 `harita.b11..b15`; her biri 8 seviye). Eski 6. "Yakında" grubu kalktı (yerini Dünya 2 sekmesi aldı).
+- **İlerleme tek sayaç** (`kayit.acik`): Dünya 2'nin ilk seviyesi, Dünya 1'in son seviyesi bitince açılır; ayrı kayıt/göç gerekmez. Yıldızlar seviye sırasıyla aynı.
+- **Bölümler (harita) ekranı:** albüm rozetinin altında 3 dünya sekmesi (No + ad + kilit rozeti). Her dünyanın ayrı kaydırılan yolu (`HaritaEkrani.dunyaIcerik`). Açılışta en son açık seviyenin dünyası seçilir. Kilitli sekmeye dokunmak: sallanır, uyarı titreşimi, balon "Önce Dünya {0} bitmeli!" / seviyesi yoksa "Bu dünya yakında geliyor!".
+- Bölüm geçiş kartpostalı `Resources/Kartpostal/b<grup>_<1..3>` yoksa atlanır (Dünya 2/3 kartpostalları henüz yok).
+- `SeviyeTest.Ac` artık listedeki son seviyeye kadar açar.
+
+## 3. Paketler
+
+Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinleşir); *(yeni)* olanlar Aşama 6'da eklenen 8 tür (model `Resources/Karakter/KazaIzi/Kaza_D2_*/Kaza_D3_*`).
+
+### Paket 1 · Dünya 2 · Seviye 41–50
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 41 | ``D2_41_SismeYatak`` | Ebeveyn A · T9 | — | **YENİ:** Pompa Pop-up (`Pompa`) | `PatlakSimit` *(yeni)* |
+| 42 | ``D2_42_BalkonSepeti`` | Balkon A · T10 | — | **REMİKS:** Makas Pop-up (`Kes`) + Balon | `Hediye` |
+| 43 | ``D2_43_TatilValizi`` | Ebeveyn B (L) · T13 | — | **YENİ:** Fermuar Pop-up (`Fermuar`) + Kilit | `Bant` *(yeni)* |
+| 44 | ``D2_44_KilerRuzgar`` | Kiler (Banyo) A · T11 | — | **REMİKS:** Vana + Saç Kurutma (`Ufleyici`) | `Pudra` |
+| 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`) | `Kirilma` |
+| 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil | `BoyaKovasi` *(yeni)* |
+| 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`) | `Un` |
+| 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida | `Bant` *(yeni)* |
+| 49 | ``D2_49_SismeHavuz`` | Balkon A · T10 | — | Pompa + Hortum (`Hortum`) | `PatlakSimit` *(yeni)* |
+| 50 | ``D2_50_CatiBonus`` | Çatı/Garaj A · T14 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (Balonlu/Hızlı) | `Kitap` |
+### Paket 2 · Dünya 2 · Seviye 51–60
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 51 | ``D2_51_BuharliAyna`` | Banyo A · T13 | — | **YENİ:** Buhar Silme (`BuharSil`) + Kadran | `Buhar` |
+| 52 | ``D2_52_DolasikKablo`` | Salon A · T15 | — | **YENİ:** Dolaşık Kablo (`Kablo`) | `Kablo` *(yeni)* |
+| 53 | ``D2_53_BalkonCicek`` | Balkon B · T10 | **TERS GÜN #1** | Yardım: Makas (`Kes`) + Dolum (`Dolum`) | `Su` |
+| 54 | ``D2_54_KilerRecel`` | Kiler ↔ Mutfak (`KAM 1↔2`) · T11 | — | `KAM 1↔2` + Koku Bulutu | `Krema` |
+| 55 | ``D2_55_RecelPanik`` | Mutfak A · T14 | **DELİLLERİ KARART 20s** | Robot Süpürge + Yüz Sil + Buhar/İz Sil | `Krema` |
+| 56F | ``D2_56_AtolyeFinal`` | Çatı/Garaj B · T12 | F | **FİNAL:** Kablo + BuharSil + Pompa | `BoyaKovasi` *(yeni)* |
+| 57 | ``D2_57_KapiBalon`` | Koridor A · T15 | — | Fermuar + Makas (`Kes`) | `Bant` *(yeni)* |
+| 58 | ``D2_58_BisikletPompa`` | Balkon A · T10 | — | Pompa Remiksi | `PatlakSimit` *(yeni)* |
+| 59 | ``D2_59_HazineOku`` | Çocuk Odası B · T14 | — | **YENİ:** Tahta Ok Değiştirme (`TahtaCiz`) | `Cizim` |
+| 60 | ``D2_60_UtuFisi`` | Kiler (Mutfak C) · T11 | — | Kayıt Geri Sar + Kablo | `Kablo` *(yeni)* |
+### Paket 3 · Dünya 2 · Seviye 61–70
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 61 | ``D2_61_SimSupurge`` | Ebeveyn B · T13 | — | Robot Süpürge + Koku Bulutu | `Toz` |
+| 62 | ``D2_62_BalkonBonus`` | Balkon A · T10 | **BONUS #2** | Çoklu Doğru: Saç Kurutma / Hortum / Pompa | `Su` |
+| 63 | ``D2_63_DusAlarm`` | Banyo ↔ Ebeveyn (`KAM 1↔2`) · T13 | — | BuharSil + `KAM 1↔2` + Kadran | `Buhar` |
+| 64F | ``D2_64_FirtinaFinal`` | Balkon B · T15 | F | **FİNAL:** Makas + Pompa + Fermuar | `PatlakSimit` *(yeni)* |
+| 65 | ``D2_65_LavantaParfum`` | Ebeveyn A · T13 | — | Yanıltıcı Balon + Koku + Fermuar | `Pudra` |
+| 66 | ``D2_66_CatiGramofon`` | Çatı/Garaj A · T12 | — | BuharSil + Kayıt Geri Sar | `Toz` |
+| 67 | ``D2_67_GarajYikama`` | Bahçe C · T10 | — | Koli Bandı + Bahçe Hortumu | `Camur` |
+| 68 | ``D2_68_VantilatorFis`` | Salon B · T14 | — | Vida + Dolaşık Kablo | `Kablo` *(yeni)* |
+| 69 | ``D2_69_FindikEzmesi`` | Kiler (Mutfak D) · T11 | — | Sakla-Ara + Bant + Vana | `Krema` |
+| 70 | ``D2_70_TamirHediye`` | Çatı/Garaj A · T12 | **TERS GÜN #2** | Yardım: Vida + Fermuar + TahtaCiz | `Ter` |
+### Paket 4 · Dünya 2 · Seviye 71–80
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 71 | ``D2_71_CatiMerdiven`` | Koridor ↔ Çatı (`KAM 1↔2`) · T15 | — | `KAM 1↔2` + Sürgü / Oyuncak Tren | `BoyaKovasi` *(yeni)* |
+| 72F | ``D2_72_HazineFinal`` | Çatı/Garaj B · T12 | F | **FİNAL:** TahtaCiz + Kablo + Pompa | `Kablo` *(yeni)* |
+| 73 | ``D2_73_GeceEbeveyn`` | Ebeveyn A · T16 (GECE) | IR GECE | Gürültü Barı + Sessiz Fermuar | `Corap` |
+| 74 | ``D2_74_YildizBalkon`` | Balkon A · T16 (GECE) | IR KARANLIK | Gezdirilen Fener + Makas | `Kirilma` |
+| 75 | ``D2_75_TarcinSutu`` | Mutfak B · T16 (GECE) | IR GECE | Sıvı Dolum + Koku Bulutu | `Dondurma` *(yeni)* |
+| 76 | ``D2_76_GeceMisir`` | Salon A · T16 (GECE) | **DELİLLERİ KARART 22s** | TV + Robot Süpürge + Battaniye | `Toz` |
+| 77 | ``D2_77_GeceCamasir`` | Kiler ↔ Banyo (`KAM 1↔2`) · T16 | IR GECE | `KAM 1↔2` + Kadran + Kablo | `Kablo` *(yeni)* |
+| 78 | ``D2_78_GeceBuhar`` | Banyo D · T16 (GECE) | IR GECE | BuharSil + Gürültü Barı | `Buhar` |
+| 79 | ``D2_79_KaranlikCati`` | Çatı/Garaj B · T16 (GECE) | IR KARANLIK | Fener + Vida + Kablo | `Kablo` *(yeni)* |
+| 80F | ``D2_80_BuyukFinal`` | Ebeveyn ↔ Balkon (`KAM 1↔2`) · T16 | **DÜNYA 2 FİNALİ** | Fermuar + Gürültü + Geri Sar + BuharSil + Pompa + Koku | `PatlakSimit` *(yeni)* |
+### Paket 5 · Dünya 3 · Seviye 81–90
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 81 | ``D3_81_TipaAnahtar`` | Yazlık Banyo A · T17 | — | **YENİ:** Su Kaldırma (`SuKaldirma`) | `Su` |
+| 82 | ``D3_82_LimonataTezgah`` | Veranda A · T22 | — | **REMİKS:** Makas (`Kes`) + Dolum (`Dolum`) | `Dondurma` *(yeni)* |
+| 83 | ``D3_83_KumdakiDuduk`` | Plaj Avlu A · T23 | — | **YENİ:** Oyuncak Dedektör (`Dedektor`) | `YosunYengec` *(yeni)* |
+| 84 | ``D3_84_BuyukanneRadyo`` | Büyükanne Mutfağı A · T19 | — | **YENİ:** Radyo Frekansı (`Frekans`) | `Ter` |
+| 85 | ``D3_85_FincanKulesi`` | Yazlık Salon A · T18 | — | **YENİ:** Hibrit Kule Dengesi (`DengePopUp`) | `Fincan` *(yeni)* |
+| 86 | ``D3_86_RanzaYelkenli`` | Misafir Odası A · T20 | — | **REMİKS:** Fermuar + Saç Kurutma (`Ufleyici`) | `Bant` *(yeni)* |
+| 87 | ``D3_87_GunesAynasi`` | Yazlık Salon B · T18 | — | **YENİ:** Ayna Yansıması (`IsikYansima`) | `Kedi` |
+| 88F | ``D3_88_IlkGunFinal`` | Veranda B · T22 | F | **FİNAL:** Su Kaldırma + Dedektör + Frekans | `KumKovasi` *(yeni)* |
+| 89 | ``D3_89_DarBoruYildiz`` | Plaj Avlu A · T23 | — | Su Kaldırma + Bahçe Hortumu | `Su` |
+| 90 | ``D3_90_MeyveBonus`` | Veranda A · T22 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (`SepetYakala`) | `Kitap` |
+### Paket 6 · Dünya 3 · Seviye 91–100
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 91 | ``D3_91_KumbaraLabirent`` | Misafir Odası B · T20 | — | **YENİ:** 2B Labirent Kutu (`DengePopUp`) | `Kirilma` |
+| 92 | ``D3_92_DortHediye`` | Yazlık Salon A · T18 | — | Dedektör + Yaylı Palyaço (+ Geri Sar Gizli) | `YosunYengec` *(yeni)* |
+| 93 | ``D3_93_BorekVeranda`` | Büyük Mutfak ↔ Veranda (`KAM 1↔2`) · T19 | — | `KAM 1↔2` + Denge + Koku Bulutu | `Fincan` *(yeni)* |
+| 94 | ``D3_94_KumKalesi`` | Plaj Avlu B · T23 | **TERS GÜN #1** | Yardım: Dedektör + Su/Hortum (+ Pompa) | `KumKovasi` *(yeni)* |
+| 95 | ``D3_95_HamurPanik`` | Büyükanne Mutfağı A · T19 | **DELİLLERİ KARART 20s** | Robot Süpürge + Yüz Sil + Cam El İzi Sil | `Un` |
+| 96F | ``D3_96_CaySaatiFinal`` | Yazlık Salon B · T18 | F | **FİNAL:** Kule Dengesi + Ayna + Frekans | `Fincan` *(yeni)* |
+| 97 | ``D3_97_TavsanGolge`` | Misafir Odası A · T20 | — | **YENİ:** Dev Gölge Tiyatrosu (`IsikYansima`) | `Ter` |
+| 98 | ``D3_98_PlajCantasi`` | Yazlık Antre A · T21 | — | Kayıt Geri Sar + Fermuar | `Bant` *(yeni)* |
+| 99 | ``D3_99_SallananFanus`` | Yazlık Salon A · T18 | — | Hayvan Yönlendirme + Kule Dengesi | `Su` |
+| 100 | ``D3_100_TelsizYuz`` | Veranda ↔ Mutfak (`KAM 1↔2`) · T22 | **100. SEVİYE!** | `KAM 1↔2` + Telsiz Frekans + Hortum | `Kablo` *(yeni)* |
+### Paket 7 · Dünya 3 · Seviye 101–110
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 101 | ``D3_101_YuzenKilit`` | Yazlık Banyo A · T17 | — | BuharSil + Su Kaldırma | `Buhar` |
+| 102 | ``D3_102_SismeKablo`` | Plaj Avlu A · T23 | — | Dolaşık Kablo + Pompa | `PatlakSimit` *(yeni)* |
+| 103 | ``D3_103_YastikDedektor`` | Misafir Odası B · T20 | — | Dedektör + 2B Labirent Kutu | `Kirilma` |
+| 104F | ``D3_104_AvluFinal`` | Plaj Avlu B · T23 | F | **FİNAL:** Ayna + Su Kaldırma + Dedektör | `KumKovasi` *(yeni)* |
+| 105 | ``D3_105_RecelDenge`` | Büyükanne Mutfağı B · T19 | — | Kule Dengesi + Koku Bulutu | `Krema` |
+| 106 | ``D3_106_YazlikBonus`` | Yazlık Salon A · T18 | **BONUS #2** | Çoklu Doğru: Gölge / Frekans / Saç Kurutma | `Ter` |
+| 107 | ``D3_107_PlajKutuVana`` | Veranda A · T22 | — | 2B Labirent Kutu + Vana | `Kirilma` |
+| 108 | ``D3_108_KumsalKacagi`` | Yazlık Antre ↔ Veranda (`KAM 1↔2`) · T21 | — | `KAM 1↔2` + Dedektör + Fermuar | `YosunYengec` *(yeni)* |
+| 109 | ``D3_109_KusBanyosu`` | Plaj Avlu A · T23 | — | Hortum + Ayna Gökkuşağı Yansıması | `Su` |
+| 110 | ``D3_110_BuyukannePasta`` | Büyükanne Mutfağı A · T19 | **TERS GÜN #2** | Yardım: Dolum + Kule Dengesi + Frekans | `Dondurma` *(yeni)* |
+### Paket 8 · Dünya 3 · Seviye 111–120
+
+| # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
+|---|---|---|---|---|---|
+| 111 | ``D3_111_KuvetKablo`` | Yazlık Banyo D · T17 | — | Dolaşık Kablo + Su Kaldırma | `Kablo` *(yeni)* |
+| 112F | ``D3_112_PanayirFinal`` | Veranda B · T22 | F | **FİNAL:** Makas + Denge + Dedektör + Frekans | `Fincan` *(yeni)* |
+| 113 | ``D3_113_GeceLabirent`` | Misafir Odası A · T24 (GECE) | IR GECE | 2B Labirent Kutu + Gece Lambası | `Kirilma` |
+| 114 | ``D3_114_UyuyanBuyukanne`` | Yazlık Salon A · T24 (GECE) | IR GECE | Gürültü Barı + Ninni Frekansı | `Corap` |
+| 115 | ``D3_115_GeceBalina`` | Veranda A · T24 (GECE) | IR KARANLIK | Fener Taraması + Dev Balina Gölgesi | `Ter` |
+| 116 | ``D3_116_KaranlikKum`` | Plaj Avlu A · T24 (GECE) | IR KARANLIK | Fener Taraması + Dedektör | `YosunYengec` *(yeni)* |
+| 117 | ``D3_117_GeceDondurma`` | Yazlık Salon A · T24 (GECE) | **DELİLLERİ KARART 22s** | Denge + Robot Süpürge + Yüz Sil | `Dondurma` *(yeni)* |
+| 118 | ``D3_118_GeceSuKilit`` | Büyük Mutfak ↔ Veranda (`KAM 1↔2`) · T24 | IR GECE | `KAM 1↔2` + Su Kaldırma + Koku Bulutu | `Su` |
+| 119 | ``D3_119_GeceDenizalti`` | Yazlık Banyo D · T24 (GECE) | IR GECE | BuharSil + Su Kaldırma + Kadran | `Su` |
+| 120F | ``D3_120_TatilFinal`` | Veranda ↔ Salon (`KAM 1↔2`) · T24 | **DÜNYA 3 FİNALİ** | Denge + Dedektör + Su Kaldırma + Gölge + Frekans | `KumKovasi` *(yeni)* |
+
+## 4. Açık noktalar / riskler
+
+- **Bellek:** `BolumListesi` Resources'tan yüklenir ve her `BolumVerisi` oda/eşya prefabına doğrudan bağlıdır; 120 seviyede açılışta bütün dünyaların prefab/dokuları belleğe girebilir. Dünya 2/3 seviyeleri eklenirken oda/eşya bağlantısını Addressables'a (dünya başına grup, ses grubu `Dunya23` gibi) taşımak ve AAB boyutunu ölçmek gerekir (Entegrasyon planı Aşama 6 maddesi).
+- Plan §0.2 madde 2'deki `IBaslangicDurumu` genişletmeleri (`SepetYakala`, `GurultuBari`, `KayitGeriSar`, `AkisHedefi`) ilgili paket gelince yapılır (PopUpTetik ve yeni bileşenlerde var).
+- Dünya 2/3 bölüm geçiş kartpostalları ve harita bölüm süs/yaması dünya temasına göre ileride.

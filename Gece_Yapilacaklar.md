@@ -27,5 +27,11 @@
   - Oda/şekil/eşya adları: `ev.oda.*` (6), `ev.sekil.*` (14), `ev.esya.<oda>.<esya>` (76) — kaynak `Assets/_Oyun/Kod/Veri/EvMetinleri.cs` (otomatik üretilir).
   - Kaldırılan eski anahtarlar (artık kullanılmıyor): `ev.dondur, ev.fiyat, ev.geri, ev.kaldir, ev.kaydir, ev.kilitli, ev.kilitliNot, ev.oncecapa, ev.oncecapaUyari, ev.reklamYildiz, ev.yildiz`.
 
+- **Dünya 2/3 mekanikleri + dünya altyapısı (Entegrasyon Aşama 6 bölüm 1, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 43 anahtar.
+  - Keçe pencere başlıkları: `popup.pompa`, `popup.fermuar`, `popup.fermuarAc`, `popup.fermuarSessiz`, `popup.vidaSok`, `popup.vidaSik`, `popup.kablo`, `popup.buhar`, `popup.tahta`, `popup.frekans`, `popup.kule`, `popup.labirent`, `popup.tamam`.
+  - Harita: dünya adları `harita.d1..d3`, bölüm adları `harita.b6..b15`, `harita.dunyaKilit` ("Önce Dünya {0} bitmeli!"), `harita.dunyaYakinda`.
+  - Dünya 1 seviye metinlerinden tabloya ilk kez giren 7 anahtar (dil_cikar artık SeviyeMetinleri/*.json da tarıyor): `sv19.ipucu.aski`, `sv19.kaza.anahtarVer`, `sv19.kaza.anahtarYerde`, `sv19.kaza.kilitActi`, `sv35.ipucu.ordek`, `sv35.ipucu.tavuk`, `yn15.ipucu`.
+  - Kaza paylaşım başlıkları: `paylas.boyaKovasi`, `paylas.patlakSimit`, `paylas.kablo`, `paylas.bant`, `paylas.dondurma`, `paylas.yosunYengec`, `paylas.kumKovasi`, `paylas.fincan`.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

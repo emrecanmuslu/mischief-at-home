@@ -31,6 +31,24 @@ for d, _, dosyalar in os.walk(KOD):
                 if not a: continue
                 if a in bulunan and bulunan[a] != t: print(f"UYARI: {a} iki farklı Türkçe ({f})")
                 bulunan.setdefault(a, t)
+# Metinle tanımlı seviyeler (Aşama 6, 2026-12-19): Assets/_Oyun/SeviyeMetinleri/*.json içindeki {"anahtar","turkce"} çiftleri
+# (gorev, bitisYazisi, ipucu yazıları, kaza yazıları, kamera adları...). Dünya 2/3 seviyeleri yalnız JSON'dan gelir.
+import json
+def json_tara(o, f):
+    if isinstance(o, dict):
+        a, t = o.get("anahtar"), o.get("turkce")
+        if isinstance(a, str) and a and isinstance(t, str):
+            if a in bulunan and bulunan[a] != t: print(f"UYARI: {a} iki farkli Turkce ({f})")
+            bulunan.setdefault(a, t)
+        for v in o.values(): json_tara(v, f)
+    elif isinstance(o, list):
+        for v in o: json_tara(v, f)
+SEVIYE = os.path.join(KOK, "Assets", "_Oyun", "SeviyeMetinleri")
+if os.path.isdir(SEVIYE):
+    for f in sorted(os.listdir(SEVIYE)):
+        if f.endswith(".json"):
+            try: json_tara(json.load(open(os.path.join(SEVIYE, f), encoding="utf-8-sig")), f)
+            except ValueError as e: print(f"UYARI: {f} okunamadi: {e}")
 # Dizide duran anahtarlar (kalıpla yakalanmaz): SahneKurucu.Gunluk etiketA/etiketM
 for a, tr in {"dukkan.populer": "Popüler", "dukkan.avantaj": "En avantajlı"}.items(): bulunan.setdefault(a, tr)
 eski = {}

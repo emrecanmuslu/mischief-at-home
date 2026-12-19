@@ -26,9 +26,37 @@ namespace Yaramaz.Editor
                 new BolumGrubu { ad = new Metin("harita.b3", "Misafir Geliyor"), adet = 8, renk = ay.mor },
                 new BolumGrubu { ad = new Metin("harita.b4", "Bahçe Günü"), adet = 8, renk = ay.hardal },
                 new BolumGrubu { ad = new Metin("harita.b5", "Uyku Vakti"), adet = 8, renk = new Color(0.32f, 0.36f, 0.58f) },
-                // 6. bölüm (2026-12-14): henüz seviyesi yok → haritada kilitli "Yakında…" madalyonu (oyuncu devamının geleceğini görür)
-                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.kiremit },
+                // Dünya 2 (Aşama 6, 2026-12-19): 5 bölüm × 8 seviye (41–80); seviyesi gelmeyen bölüm haritada kilitli "Yakında…"
+                new BolumGrubu { ad = new Metin("harita.b6", "Ebeveynlerin Dünyası"), adet = 8, renk = new Color(0.831f, 0.447f, 0.416f) },
+                new BolumGrubu { ad = new Metin("harita.b7", "Kiler ve Tamirat"), adet = 8, renk = new Color(0.431f, 0.608f, 0.498f) },
+                new BolumGrubu { ad = new Metin("harita.b8", "Balkon Esintisi"), adet = 8, renk = new Color(0.357f, 0.584f, 0.722f) },
+                new BolumGrubu { ad = new Metin("harita.b9", "Çatı Katı Hazinesi"), adet = 8, renk = new Color(0.788f, 0.541f, 0.243f) },
+                new BolumGrubu { ad = new Metin("harita.b10", "Büyük Gece Operasyonu"), adet = 8, renk = new Color(0.204f, 0.235f, 0.400f) },
+                // Dünya 3: 5 bölüm × 8 seviye (81–120)
+                new BolumGrubu { ad = new Metin("harita.b11", "Yazlığa Hoş Geldiniz"), adet = 8, renk = new Color(0.294f, 0.639f, 0.710f) },
+                new BolumGrubu { ad = new Metin("harita.b12", "Büyükanne Mutfağı"), adet = 8, renk = new Color(0.898f, 0.682f, 0.267f) },
+                new BolumGrubu { ad = new Metin("harita.b13", "Güneşli Avlu"), adet = 8, renk = new Color(0.875f, 0.478f, 0.369f) },
+                new BolumGrubu { ad = new Metin("harita.b14", "Yazlık Festival"), adet = 8, renk = new Color(0.447f, 0.620f, 0.388f) },
+                new BolumGrubu { ad = new Metin("harita.b15", "Yıldızlı Yaz Gecesi"), adet = 8, renk = new Color(0.180f, 0.247f, 0.420f) },
             };
+        }
+
+        /// Dünyalar (Aşama 6, 2026-12-19): her biri 5 bölüm grubu. Haritada altta sekme; her dünyanın ayrı kaydırılan yolu.
+        static Dunya[] VarsayilanDunyalar() => new[]
+        {
+            new Dunya { ad = new Metin("harita.d1", "Bizim Ev"), ilkGrup = 0, grupSayisi = 5, renk = ArayuzAyarlari.Ornek.turuncu },
+            new Dunya { ad = new Metin("harita.d2", "Koca Ev"), ilkGrup = 5, grupSayisi = 5, renk = new Color(0.831f, 0.447f, 0.416f) },
+            new Dunya { ad = new Metin("harita.d3", "Yazlık"), ilkGrup = 10, grupSayisi = 5, renk = new Color(0.294f, 0.639f, 0.710f) },
+        };
+
+        /// Bölüm listesinin grup/dünya tanımı eskiyse (Dünya 1 dönemi: 6 grup, dünya yok) varsayılana çekilir.
+        static void ListeDunyalariAyarla(BolumListesi liste)
+        {
+            if (liste == null) return;
+            bool degisti = false;
+            if (liste.gruplar == null || liste.gruplar.Length < 15) { liste.gruplar = VarsayilanGruplar(); degisti = true; }
+            if (liste.dunyalar == null || liste.dunyalar.Length == 0) { liste.dunyalar = VarsayilanDunyalar(); degisti = true; }
+            if (degisti) { EditorUtility.SetDirty(liste); AssetDatabase.SaveAssets(); }
         }
 
         /// Ekranın tamamını kaplayan menü arka planı (güvenli alan dışı dahil): krem + puantiye.
@@ -79,14 +107,22 @@ namespace Yaramaz.Editor
             Color beyaz = Color.white;
 
             // ---- kaydırma alanı (üst çubuğun ve altındaki albüm rozetinin altında; 2026-12-15: rozet yolun üstüne binmesin)
-            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -HaritaUstBoy);
+            ListeDunyalariAyarla(liste);
+            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -(HaritaUstBoy + DunyaSekmeBoy)); // dünya sekmeleri albüm rozetinin altında
             var kayIm = kay.gameObject.AddComponent<Image>(); kayIm.color = new Color(1, 1, 1, 0); // boş yerden de kaydırılsın
             kay.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 40);
             var sr = kay.gameObject.AddComponent<ScrollRect>();
             sr.horizontal = false; sr.vertical = true; sr.movementType = ScrollRect.MovementType.Elastic;
             sr.elasticity = 0.12f; sr.inertia = true; sr.decelerationRate = 0.12f; sr.scrollSensitivity = 30f;
-            var icerik = Bos2("Icerik", kay);
-            icerik.anchorMin = new Vector2(0, 1); icerik.anchorMax = new Vector2(1, 1); icerik.pivot = new Vector2(0.5f, 1);
+            RectTransform IcerikYap(string ad)
+            {
+                var ic = Bos2(ad, kay);
+                ic.anchorMin = new Vector2(0, 1); ic.anchorMax = new Vector2(1, 1); ic.pivot = new Vector2(0.5f, 1);
+                return ic;
+            }
+            var dunyalar = liste != null && liste.dunyalar != null && liste.dunyalar.Length > 0 ? liste.dunyalar : VarsayilanDunyalar();
+            var dunyaIcerik = new RectTransform[dunyalar.Length]; var dunyaIlk = new int[dunyalar.Length]; var dunyaAdet = new int[dunyalar.Length];
+            var icerik = IcerikYap("Icerik");
             sr.viewport = kay; sr.content = icerik;
 
             int n = liste != null && liste.bolumler != null ? liste.bolumler.Length : 0;
@@ -99,7 +135,7 @@ namespace Yaramaz.Editor
             // gelmeyecekmiş gibi görünüyordu); her grup ayrı desenli kumaş yaması, yolu grubun yıldızını gösteren keçe madalyondan
             // başlar; yol kenarında düğme, yumak, makara, küçük yama süsleri.
             RectTransform Katman(string ad) { var k = Bos2(ad, icerik); k.anchorMin = Vector2.zero; k.anchorMax = Vector2.one; k.offsetMin = k.offsetMax = Vector2.zero; return k; }
-            var zemin = Katman("Zemin"); var susK = Katman("Susler"); var yolK = Katman("Yol");
+            RectTransform zemin = null, susK = null, yolK = null;
             string[] desenler = { "Yama_Ekose", "Yama_Puantiye", "Yama_Cizgi" };
             Color[] zeminRenk = { new(0.90f, 0.77f, 0.66f), new(0.80f, 0.86f, 0.82f), new(0.81f, 0.77f, 0.82f) };
             foreach (var dn in desenler) SpriteAyarla(dn, 0, true, true);
@@ -133,7 +169,14 @@ namespace Yaramaz.Editor
             }
 
             float y = -60f; int sira = 0;
-            for (int g = 0; g < gruplar.Length; g++)
+            for (int w = 0; w < dunyalar.Length; w++)
+            {
+            // her dünyanın kendi yolu (ayrı kaydırılan içerik; yalnız seçili dünya açık)
+            if (w > 0) icerik = IcerikYap("Icerik_D" + (w + 1));
+            dunyaIcerik[w] = icerik; dunyaIlk[w] = sira;
+            zemin = Katman("Zemin"); susK = Katman("Susler"); yolK = Katman("Yol");
+            y = -60f;
+            for (int g = dunyalar[w].ilkGrup; g < dunyalar[w].ilkGrup + dunyalar[w].grupSayisi && g < gruplar.Length; g++)
             {
                 var gr = gruplar[g];
                 int adet = Mathf.Clamp(n - sira, 0, gr.adet);
@@ -232,6 +275,10 @@ namespace Yaramaz.Editor
                 foreach (var gg in yama.GetComponentsInChildren<Graphic>()) gg.raycastTarget = false;
             }
             icerik.sizeDelta = new Vector2(0, -y + 120f);
+            dunyaAdet[w] = sira - dunyaIlk[w];
+            if (w > 0) icerik.gameObject.SetActive(false);
+            }
+            icerik = dunyaIcerik[0];
 
             var isaret = Simge(icerik, "Isaret", "asagi", 96, Vector2.zero, ay.kiremit).rectTransform;
             isaret.anchorMin = isaret.anchorMax = UstOrta;
@@ -259,7 +306,38 @@ namespace Yaramaz.Editor
             h.dugmeler = dugmeler; h.numaralar = numaralar; h.yildizlar = yildizlar;
             h.grupYildiz = grupYildiz; h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.isaret = isaret;
             h.grupBaslik = grupBaslik; h.grupAd = grupAd; h.gruplar = gruplar;
+            DunyaSekmeleriKur(kok, h, dunyalar);
+            h.dunyaIcerik = dunyaIcerik; h.dunyaIlk = dunyaIlk; h.dunyaAdet = dunyaAdet;
             return h;
+        }
+
+        const float DunyaSekmeBoy = 116f;
+
+        /// Üstteki dünya sekmeleri (albüm rozetinin altında; altta menü çubuğu var) (Aşama 6, 2026-12-19): her dünya bir keçe düğme (adı + kilit rozeti); üstünde kısa uyarı balonu.
+        static void DunyaSekmeleriKur(RectTransform kok, HaritaEkrani h, Dunya[] dunyalar)
+        {
+            var ay = ArayuzAyarlari.Ornek;
+            int n = dunyalar.Length; float gen = Mathf.Min(300f, (1000f - 30f * (n - 1)) / n);
+            var dugme = new KeceDugme[n]; var kilit = new GameObject[n];
+            for (int w = 0; w < n; w++)
+            {
+                float x = (w - (n - 1) / 2f) * (gen + 30f);
+                var t = Kece(kok, "Dunya" + (w + 1), dunyalar[w].renk, new Vector2(gen, 92), UstOrta, new Vector2(x, -HaritaUstBoy - 46f), 40);
+                t.gameObject.AddComponent<CanvasGroup>();
+                Yazi(t, "No", null, (w + 1).ToString(), 44, new Color(1, 1, 1, 0.9f), true, new Vector2(-gen / 2f + 38f, 0), new Vector2(46, 62));
+                Yazi(t, "Ad", dunyalar[w].ad.anahtar, dunyalar[w].ad.turkce, 34, Color.white, true, new Vector2(18, 0), new Vector2(gen - 80f, 62));
+                var kr = Kece(t, "Kilit", ay.kahve, new Vector2(48, 48), Orta, new Vector2(gen / 2f - 12f, 36f), 24);
+                var kk = kr.GetComponent<Kece>(); kk.dikis = false; kk.golgeKayma = 3; kk.Kur();
+                Simge(kr, "Simge", "kilit", 30, Vector2.zero, Color.white);
+                foreach (var g in kr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                kilit[w] = kr.gameObject;
+                dugme[w] = DugmeYap(t, false);
+            }
+            var balon = Kece(kok, "DunyaUyari", ay.krem, new Vector2(760, 96), UstOrta, new Vector2(0, -HaritaUstBoy - DunyaSekmeBoy - 50f), 48);
+            DikisRengi(balon, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var uy = Yazi(balon, "Yazi", null, "", 36, ay.yaziKahve, true, Vector2.zero, new Vector2(700, 70));
+            foreach (var g in balon.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            h.dunyaDugme = dugme; h.dunyaKilit = kilit; h.uyari = uy;
         }
     }
 }
