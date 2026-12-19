@@ -39,6 +39,8 @@ namespace Yaramaz.Editor
             ["D2_57_KapiBalon"] = 'A', ["D2_59_HazineOku"] = 'B', ["D2_60_UtuFisi"] = 'C',
             ["D2_63_DusAlarm"] = 'A', ["D2_67_GarajYikama"] = 'C', ["D2_68_VantilatorFis"] = 'B', ["D2_69_FindikEzmesi"] = 'D',
             ["D2_71_CatiMerdiven"] = 'A', ["D2_75_TarcinSutu"] = 'B', ["D2_76_GeceMisir"] = 'A', ["D2_77_GeceCamasir"] = 'A', ["D2_78_GeceBuhar"] = 'D',
+            // Dünya 3 yazlık iç odaları (D1 oda tipleri + yazlık tema)
+            ["D3_81_TipaAnahtar"] = 'A', ["D3_84_BuyukanneRadyo"] = 'A', ["D3_85_FincanKulesi"] = 'A', ["D3_86_RanzaYelkenli"] = 'A', ["D3_87_GunesAynasi"] = 'B',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

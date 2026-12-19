@@ -39,6 +39,7 @@
    - ✅ Paket 2 (51–60, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 3 (61–70, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 4 (71–80, 2026-12-19): denetim 0/0, regresyon 10/10.
+   - ✅ Paket 5 (81–90, Dünya 3 başlangıcı, 2026-12-19): denetim 0/0, regresyon 10/10; yan oda duvar dekoru (Dünya 2 yan odalarına da).
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)

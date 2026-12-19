@@ -830,10 +830,60 @@ namespace Yaramaz.Editor
             D23SagSerit(oda, "SupurgelikSag", R, -R, R, 0.045f, 0.09f, 0.04f, sup, true);
             Kutu(oda, "Pencere", new Vector3(0.9f, 0.8f, 0.08f), 0.08f, KM.Duz, new Color(0.62f, 0.80f, 0.88f), new Vector3(0.55f, 1.55f, R - 0.02f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.04f, 0.94f, 0.05f), 0.06f, KM.Duz, Color.white, new Vector3(0.55f, 1.55f, R + 0.01f), false);
-            Carpisma(oda, "Pencere", "Derz");
+            YanOdaDekor(oda, R);
+            Carpisma(oda, "Pencere", "Derz", "Dekor");
             PencereSusu(oda, "Pencere_Cati", new Vector3(0.55f, 1.55f, R - 0.06f), new Vector2(0.9f, 0.8f), new Color(0.66f, 0.54f, 0.40f));
             var y = Ekle<Yuva>(oda, "YanOdaYer", Vector3.zero); y.kimlik = "yanOdaYer"; y.serbest = true; y.alan = new Vector2(1.4f, 1.4f);
             return oda;
+        }
+
+        /// Yan oda duvar dekoru (Aşama 6 Dünya 3, 2026-12-19: KAM 2 görüntüleri çıplaktı). Yalnız görünen duvarlarda, 1,2 m'nin
+        /// üstünde (yerdeki seviye eşyalarına ve "yanOdaYer"e değmez): arka duvarda kavanozlu, kitaplı raf; sağ duvarda deniz manzaralı
+        /// çerçeveli resim ve askıda hasır şapka + havlu. Statik, çarpışmasız ("Dekor" adlı parçalar Carpisma'dan hariç).
+        static void YanOdaDekor(Transform oda, float R)
+        {
+            Color ahsap = new(0.56f, 0.40f, 0.28f), cerceve = new(0.92f, 0.89f, 0.82f);
+            // arka duvar rafı (pencerenin solu)
+            float rz = R - 0.12f;
+            Kutu(oda, "DekorRaf", new Vector3(0.8f, 0.04f, 0.22f), 0.1f, KM.Ahsap, ahsap, new Vector3(-0.85f, 1.72f, rz), true);
+            foreach (float x in new[] { -1.15f, -0.55f })
+                Kutu(oda, "DekorRafAyak", new Vector3(0.03f, 0.14f, 0.16f), 0.1f, KM.Ahsap, D23Ton(ahsap, 0.85f), new Vector3(x, 1.63f, rz + 0.02f), false);
+            Color[] kav = { new(0.86f, 0.52f, 0.36f), new(0.62f, 0.74f, 0.52f), new(0.92f, 0.78f, 0.42f) };
+            for (int i = 0; i < 3; i++)
+            {
+                float h = 0.14f + i % 2 * 0.04f;
+                Kutu(oda, "DekorKavanoz", new Vector3(0.1f, h, 0.1f), 0.45f, KM.Duz, kav[i], new Vector3(-1.12f + i * 0.14f, 1.74f + h / 2f, rz), false);
+                Kutu(oda, "DekorKavanozKapak", new Vector3(0.105f, 0.03f, 0.105f), 0.3f, KM.Duz, new Color(0.88f, 0.86f, 0.80f), new Vector3(-1.12f + i * 0.14f, 1.755f + h, rz), false);
+            }
+            Color[] kitap = { new(0.36f, 0.50f, 0.62f), new(0.72f, 0.36f, 0.32f), new(0.82f, 0.70f, 0.46f) };
+            for (int i = 0; i < 3; i++)
+                Kutu(oda, "DekorKitap", new Vector3(0.05f, 0.22f - i * 0.02f, 0.16f), 0.1f, KM.Duz, kitap[i], new Vector3(-0.68f + i * 0.055f, 1.74f + (0.22f - i * 0.02f) / 2f, rz), false);
+            // sağ duvar: çerçeveli deniz resmi
+            float rx = R - 0.03f;
+            Kutu(oda, "DekorCerceve", new Vector3(0.04f, 0.5f, 0.66f), 0.1f, KM.Ahsap, cerceve, new Vector3(rx, 1.62f, -0.45f), false);
+            Kutu(oda, "DekorResimGok", new Vector3(0.02f, 0.2f, 0.56f), 0.05f, KM.Duz, new Color(0.70f, 0.84f, 0.90f), new Vector3(rx - 0.02f, 1.71f, -0.45f), false);
+            Kutu(oda, "DekorResimDeniz", new Vector3(0.02f, 0.14f, 0.56f), 0.05f, KM.Duz, new Color(0.30f, 0.56f, 0.66f), new Vector3(rx - 0.02f, 1.54f, -0.45f), false);
+            Kutu(oda, "DekorResimKum", new Vector3(0.02f, 0.06f, 0.56f), 0.05f, KM.Duz, new Color(0.90f, 0.80f, 0.58f), new Vector3(rx - 0.02f, 1.44f, -0.45f), false);
+            Kutu(oda, "DekorResimYelken", new Vector3(0.02f, 0.1f, 0.06f), 0.3f, KM.Duz, Color.white, new Vector3(rx - 0.03f, 1.66f, -0.3f), false);
+            // sağ duvar: askı, hasır şapka ve havlu
+            Kutu(oda, "DekorAski", new Vector3(0.04f, 0.06f, 0.6f), 0.1f, KM.Ahsap, ahsap, new Vector3(rx, 1.5f, 0.75f), false);
+            foreach (float z in new[] { 0.55f, 0.95f })
+                Kutu(oda, "DekorAskiCivi", new Vector3(0.08f, 0.03f, 0.03f), 0.3f, KM.Duz, D23Ton(ahsap, 0.8f), new Vector3(rx - 0.05f, 1.5f, z), false);
+            Kutu(oda, "DekorSapkaKenar", new Vector3(0.03f, 0.34f, 0.34f), 0.5f, KM.Duz, new Color(0.84f, 0.72f, 0.48f), new Vector3(rx - 0.06f, 1.38f, 0.55f), false);
+            Kutu(oda, "DekorSapkaTepe", new Vector3(0.08f, 0.16f, 0.16f), 0.5f, KM.Duz, new Color(0.80f, 0.66f, 0.42f), new Vector3(rx - 0.1f, 1.4f, 0.55f), false);
+            Kutu(oda, "DekorSapkaBant", new Vector3(0.085f, 0.04f, 0.165f), 0.4f, KM.Duz, new Color(0.30f, 0.52f, 0.62f), new Vector3(rx - 0.1f, 1.36f, 0.55f), false);
+            Kutu(oda, "DekorHavlu", new Vector3(0.03f, 0.42f, 0.24f), 0.2f, KM.Duz, new Color(0.88f, 0.50f, 0.42f), new Vector3(rx - 0.05f, 1.29f, 0.95f), false);
+            for (int i = 0; i < 3; i++)
+                Kutu(oda, "DekorHavluCizgi", new Vector3(0.032f, 0.03f, 0.245f), 0.2f, KM.Duz, Color.white, new Vector3(rx - 0.05f, 1.16f + i * 0.08f, 0.95f), false);
+        }
+
+        [MenuItem("Yaramaz/Entegrasyon/Dünya 2-3 yan odasını kur")]
+        public static string Dunya23YanOdaKur()
+        {
+            var sb = new StringBuilder();
+            D23Kaydet(sb, YanOdaKur(), "Mobilya/D2_YanOda");
+            AssetDatabase.SaveAssets();
+            return sb.ToString();
         }
     }
 }

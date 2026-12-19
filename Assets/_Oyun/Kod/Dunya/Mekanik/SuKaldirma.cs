@@ -83,10 +83,15 @@ namespace Yaramaz
             else Tween.Delay(this, 1.6f, k => Olaylar.Yayinla(OlayTuru.Dokunuldu, k.kimlik, "yuzdu"));
         }
 
-        /// Yerleşim durumu: "dolu=1" (bölüm devamı) su dolu, eşya alınabilir başlar.
+        /// Yerleşim durumu: "yuzen=yildiz" (dipteki eşya), "tipa=…", "musluk=…" (su açan eşya), "dolu=1" (bölüm devamı) su dolu, eşya alınabilir başlar.
         public void BaslangicDurumu(string durum)
         {
-            if (!string.IsNullOrEmpty(durum) && (durum.Contains("dolu=1") || durum.Contains("yuzdu"))) Doldur(true);
+            if (string.IsNullOrEmpty(durum)) return;
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("yuzen", out var y)) yuzenEsya = y;
+            if (d.TryGetValue("tipa", out var t)) tipaKimlik = t;
+            if (d.TryGetValue("musluk", out var m)) suTetikEsya = m;
+            if (durum.Contains("dolu=1") || durum.Contains("yuzdu")) Doldur(true);
         }
 
         public void TestCoz() { tipali = true; Doldur(false); }

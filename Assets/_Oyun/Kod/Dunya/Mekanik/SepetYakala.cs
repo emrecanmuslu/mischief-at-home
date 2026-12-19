@@ -376,7 +376,7 @@ namespace Yaramaz
             golge.localScale = golgeOlcek * Mathf.Lerp(0.7f, 1f, yakin);
         }
 
-        void OnDestroy() { if (golge != null) Destroy(golge.gameObject); }
+        void OnDestroy() { Tween.StopAll(this); if (golge != null) Destroy(golge.gameObject); } // bekleyen gecikmeler sessizce düşer (ana menü odası kapanınca uyarı vermesin)
 
         void Dustu(SurukleEsya e)
         {

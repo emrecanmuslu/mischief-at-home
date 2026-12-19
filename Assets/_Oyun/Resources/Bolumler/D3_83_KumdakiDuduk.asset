@@ -1,0 +1,330 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_83_KumdakiDuduk
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_83.gorev
+    turkce: "Hazine bulaca\u011F\u0131m diye b\xFCy\xFCkannenin \xE7i\xE7ek saks\u0131s\u0131n\u0131
+      kazmaya gidiyor!"
+  gorevSimge: {fileID: 21300000, guid: ecbaad7ceeb838140b8e328cf11a7a22, type: 3}
+  bitisYazisi:
+    anahtar: d3_83.bitis
+    turkce: "Dedekt\xF6r bip bip etti, hazine anahtar\u0131 bulundu: \xE7ocuk korsan
+      oldu!"
+  oda: {fileID: 7510485791813190451, guid: e65541cf24fbcec49a0c662655a110a6, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.plajAvlu
+    turkce: "PLAJ AVLU \xB7 KAM 8"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 8960179536339068439, guid: 5f9b63d21ef703e45a7ede8384fe0488, type: 3}
+    kimlik: tepe1
+    konum: {x: -1.5, y: 0, z: -0.6}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8960179536339068439, guid: 5f9b63d21ef703e45a7ede8384fe0488, type: 3}
+    kimlik: tepe2
+    konum: {x: -0.55, y: 0, z: -1.7}
+    aci: 40
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8960179536339068439, guid: 5f9b63d21ef703e45a7ede8384fe0488, type: 3}
+    kimlik: tepe3
+    konum: {x: 1.25, y: 0, z: 0.9}
+    aci: 80
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: hedef=1;icindeki=anahtar
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8960179536339068439, guid: 5f9b63d21ef703e45a7ede8384fe0488, type: 3}
+    kimlik: tepe4
+    konum: {x: 0.35, y: 0, z: 1.95}
+    aci: 120
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1698713745357891719, guid: e7aa28e01b7046f4cacb29479e583e46, type: 3}
+    kimlik: anahtar
+    konum: {x: 1.25, y: 0.05, z: 0.9}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8353799935179275066, guid: db87c4729bed6044681445283d5ba06a, type: 3}
+    kimlik: dedektor
+    konum: {x: 0.45, y: 0, z: -1.55}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3317695619794822836, guid: fec26a7dc3b78be4cae0de0599e69826, type: 3}
+    kimlik: saksi
+    konum: {x: 2, y: 0, z: 1.4}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1336365736895486893, guid: fce232b3a6ce76449b3959c4053f2d8f, type: 3}
+    kimlik: saksi2
+    konum: {x: 2.15, y: 0, z: 1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6771402472310742034, guid: 47e81c27f8063eb48933fff658dfcfad, type: 3}
+    kimlik: kurek
+    konum: {x: 1.75, y: 0, z: 1.75}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2142974067039714838, guid: c4f5159925bf61844bf16b3ab03e8e52, type: 3}
+    kimlik: oyuncakYengec
+    konum: {x: 1.6, y: 0, z: -1.9}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.2, y: 0, z: -0.6}
+  sabitBaslangic: 0
+  cocukAci: 60
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.96, g: 0.95, b: 0.9, a: 1}
+    duvarB: {r: 0.7, g: 0.86, b: 0.94, a: 1}
+    zemin: {r: 0.93, g: 0.83, b: 0.6, a: 1}
+    supurgelik: {r: 0.725, g: 0.647, b: 0.468, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.34, g: 0.64, b: 0.8, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kaz
+  durumlar:
+  - kimlik: kaz
+    niyetSimge: {fileID: 21300000, guid: 0651a9c2658a32641bd2d3482258a7b1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 24
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kazdi
+    gecisler:
+    - olay: 2
+      esya: tepe3
+      yer: bulundu
+      sonuc: 0
+      sonraki: ver
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: oyuncakYengec
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_83.bitis.oyuncakYengec
+        turkce: "Kurmal\u0131 yengeci verdin: yan yan y\xFCr\xFCme yar\u0131\u015F\u0131!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: dedektor
+      yer: 
+      yazi:
+        anahtar: d3_83.ipucu.kaz.1
+        turkce: "Oyuncak dedekt\xF6r\xFC kum tepeciklerinin \xFCst\xFCnde gezdir;
+          bip sesi en h\u0131zl\u0131 olan tepeci\u011Fe dokun!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - oyuncakHayvan
+    - oyuncak
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ver
+    niyetSimge: {fileID: 21300000, guid: 770955a8c6fc1cc4d8bf414fb7d36e05, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kazdi
+    gecisler:
+    - olay: 0
+      esya: anahtar
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: oyuncakYengec
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_83.bitis.oyuncakYengec
+        turkce: "Kurmal\u0131 yengeci verdin: yan yan y\xFCr\xFCme yar\u0131\u015F\u0131!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: anahtar
+      yer: cocuk
+      yazi:
+        anahtar: d3_83.ipucu.ver.1
+        turkce: "Kumdan \xE7\u0131kan hazine anahtar\u0131n\u0131 \xE7ocu\u011Fa
+          ver."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_83.plan.ver
+      turkce: "Kumdan bir \u015Fey \xE7\u0131kt\u0131 ama \xE7ocuk h\xE2l\xE2 saks\u0131ya
+        gidiyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: kazdi
+    yazi:
+      anahtar: d3_83.kaza.kazdi
+      turkce: "Saks\u0131y\u0131 kazd\u0131: begonviller kumda, b\xFCy\xFCkanne \u015Fapkas\u0131n\u0131
+        tuttu!"
+    kirilan: 
+    nereye: saksi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: YosunYengec
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 1

@@ -16,6 +16,7 @@ namespace Yaramaz
         [Tooltip("Tuzaksa fırlayan oyuncak (boş: kendi alt nesnesindeki TuzakFirlatici)")] public TuzakFirlatici tuzak;
         [Tooltip("Açılınca kaybolan örtü (kum yığını üstü, yastık); boş: nesne basılır")] public Transform ortu;
         [System.NonSerialized] public bool acildi;
+        SurukleEsya gizli; // gizlenince kayıttan çıkar (Bul bulamaz): başta tutulur
 
         protected override void OnEnable() { base.OnEnable(); Hepsi.Add(this); }
         protected override void OnDisable() { base.OnDisable(); Hepsi.Remove(this); }
@@ -23,7 +24,7 @@ namespace Yaramaz
         void Start()
         {
             if (tuzak == null) tuzak = GetComponentInChildren<TuzakFirlatici>(true);
-            if (hedef && !acildi && Bul(icindeki) is SurukleEsya s) { s.Sakla(null); s.gameObject.SetActive(false); }
+            if (hedef && !acildi && Bul(icindeki) is SurukleEsya s) { gizli = s; s.Sakla(null); s.gameObject.SetActive(false); }
         }
 
         public void Dokun()
@@ -43,7 +44,7 @@ namespace Yaramaz
             else Tween.PunchScale(transform, Vector3.one * 0.12f, 0.3f, 6);
             if (hedef)
             {
-                if (Bul(icindeki) is SurukleEsya s)
+                if ((gizli != null ? gizli : Bul(icindeki)) is SurukleEsya s)
                 {
                     s.gameObject.SetActive(true); s.transform.position = p;
                     s.Havada(p + Vector3.up * 0.35f, 0.5f);
@@ -59,12 +60,13 @@ namespace Yaramaz
             }
         }
 
-        /// Yerleşim durumu: "acik=1" açılmış başlar (hedefin eşyası görünür).
+        /// Yerleşim durumu: "hedef=1;icindeki=anahtar" (hedef nokta ve içinden çıkan eşya), "acik=1" açılmış başlar.
         public void BaslangicDurumu(string durum)
         {
             if (string.IsNullOrEmpty(durum)) return;
             if (durum.Contains("hedef=1")) hedef = true;
             if (durum.Contains("hedef=0")) hedef = false;
+            if (DurumMetni.Ayir(durum).TryGetValue("icindeki", out var ic)) icindeki = ic;
             if (durum.Contains("acik=1") || durum.Contains("bulundu")) { acildi = true; if (ortu != null) ortu.gameObject.SetActive(false); }
         }
     }

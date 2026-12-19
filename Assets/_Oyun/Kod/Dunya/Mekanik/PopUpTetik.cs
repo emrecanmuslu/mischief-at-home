@@ -38,10 +38,17 @@ namespace Yaramaz
         public float frekans = 0.78f, gizliFrekans = -1f, tuzakFrekans = -1f;
         [Tooltip("Denge: yeşilde tutma süresi, salınım çarpanı; labirentte tuzak bilye")]
         public float kuleSure = 3.5f, salinim = 1f; public bool bilye;
-        bool bitti; PopUpAyar ayar;
+        [Tooltip("Başarıda içinden çıkan eşya (başta gizli; ör. kumbaradaki anahtar, plaj çantasındaki saç kurutma; Dünya 3)")]
+        public string cikar;
+        bool bitti; PopUpAyar ayar; SurukleEsya cikan;
         readonly Dictionary<string, string> son = new();
 
         string Kimlik => GetComponentInParent<Etkilesimli>() is Etkilesimli e ? e.kimlik : name;
+
+        void Start()
+        {
+            if (!bitti && !string.IsNullOrEmpty(cikar) && Etkilesimli.Bul(cikar) is SurukleEsya c) { cikan = c; c.Sakla(null); c.gameObject.SetActive(false); }
+        }
 
         void OnEnable() => Olaylar.Oldu += Duy;
         void OnDisable() => Olaylar.Oldu -= Duy;
@@ -103,6 +110,17 @@ namespace Yaramaz
             };
         }
 
+        /// İçindeki eşya (cikar) kabın üstünde havaya süzülür, oyuncu tutar (DokunEsya içindekiler gibi).
+        void Cikar()
+        {
+            var c = cikan != null ? cikan : Etkilesimli.Bul(cikar) as SurukleEsya;
+            if (string.IsNullOrEmpty(cikar) || c == null || c.gameObject.activeSelf) return;
+            var p = transform.position;
+            c.gameObject.SetActive(true); c.transform.position = p + Vector3.up * 0.1f;
+            c.Havada(p + Vector3.up * 0.45f, 0.5f);
+            Ses.Cal3B(Ses.Tur.Isilti, p, 0.7f, 1.1f, 10f);
+        }
+
         static string HataOlayi(PopUpModu m) => m switch
         {
             PopUpModu.Pompa => "patladi", PopUpModu.Kablo => "yanlisFis", PopUpModu.Frekans => "yanlisFrekans", PopUpModu.DengeKule => "devrildi",
@@ -150,6 +168,7 @@ namespace Yaramaz
                     case "sure": kuleSure = F(); break;
                     case "salinim": salinim = F(); break;
                     case "bilye": bilye = B(); break;
+                    case "cikar": cikar = v; break;
                 }
             }
         }
@@ -167,7 +186,7 @@ namespace Yaramaz
             if (s == 0) return;
             string ek = ayar != null ? ayar.ek : null;
             string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
-            if (s > 0) bitti = true;
+            if (s > 0) { bitti = true; Cikar(); }
             if (!string.IsNullOrEmpty(etkiKimlik) && Etkilesimli.Bul(etkiKimlik) is Etkilesimli e)
                 foreach (var m in e.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
             foreach (var m in GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);

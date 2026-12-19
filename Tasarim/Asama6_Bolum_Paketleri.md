@@ -92,7 +92,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 78 | ``D2_78_GeceBuhar`` | Banyo D · T16 (GECE) | IR GECE | BuharSil + Gürültü Barı | `Buhar` |
 | 79 | ``D2_79_KaranlikCati`` | Çatı/Garaj B · T16 (GECE) | IR KARANLIK | Fener + Vida + Kablo | `Kablo` *(yeni)* |
 | 80F | ``D2_80_BuyukFinal`` | Ebeveyn ↔ Balkon (`KAM 1↔2`) · T16 | **DÜNYA 2 FİNALİ** | Fermuar + Gürültü + Geri Sar + BuharSil + Pompa + Koku | `PatlakSimit` *(yeni)* |
-### Paket 5 · Dünya 3 · Seviye 81–90
+### Paket 5 · Dünya 3 · Seviye 81–90 — ✅ 2026-12-19
+
+> Yapıldı: üretici `Araclar/Seviye/d3_paket5.py` (+ `d3_ortak.py`: yazlık temaları T17–T24, yazlık oda/kamera adları, yan oda dekoru; `d3_uret.py`); denetim 0/0, regresyon 10/10. Altyapı: `DedektorNokta` durumu `icindeki=`, `SuKaldirma` durumu `yuzen=/tipa=/musluk=`, `PopUpTetik` durumu `cikar=` (başarıda içinden eşya çıkar), `SepetYakala` yok olurken gecikmelerini durdurur; yan oda kabuğuna duvar dekoru (raf, kavanoz, kitap, deniz resmi, askıda hasır şapka + havlu; Dünya 2 yan odalarına da geçer). Sapmalar: 81 dolap yerine banyo kapısı kilidi, kavanoz yok; 82 şemsiyeli pipet yerine hasır şapka gizlisi, sıra serbest; 83 madalyon yerine hazine anahtarı, tarh yerine saksı; 84 hamur topu yerine un paketi; 85 gizli = dantel minderi; 86 su leğeni = kova, denizci şapkası yerine hasır şapka; 87 ayna tuzak açısı yok (öğretici), gizli = top; 88 soğutucu yerine veranda kapısı kilidi, kepçe yerine kürek, buz çubuğu yerine hasır şapka; 89 deniz yıldızı = deniz kabuğu modeli, kolye yerine kova; 90 karpuz/şeftali/kavun yerine elma, reçel kavanozu, deniz kabuğu, bardak, kurabiye.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
