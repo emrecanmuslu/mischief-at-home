@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -32,6 +32,14 @@ namespace Yaramaz.Editor
             System.IO.Directory.CreateDirectory("Loglar");
             System.IO.File.WriteAllText("Loglar/SeviyeDenetimi.txt", rapor.ToString(), Encoding.UTF8);
             if (hataSay > 0) Debug.LogError(rapor.ToString()); else Debug.Log(rapor.ToString());
+        }
+
+        /// Nokta, seviyenin yan oda kutusunun (adı "YanOda" içeren yerleşim, 3,2 x 3,2 m) içinde mi.
+        static bool YanOdada(BolumVerisi b, Vector3 p)
+        {
+            foreach (var y in b.yerlesimler)
+                if (y.prefab != null && y.prefab.name.Contains("YanOda") && Mathf.Abs(p.x - y.konum.x) <= 1.75f && Mathf.Abs(p.z - y.konum.z) <= 1.75f) return true;
+            return false;
         }
 
         static void Seviye(BolumVerisi b, List<string> H, List<string> U)
@@ -75,7 +83,17 @@ namespace Yaramaz.Editor
                 {
                     if (y.prefab == null) { H.Add($"yerleşimde prefab yok (kimlik {y.kimlik})"); continue; }
                     Topla(y.prefab, y.kimlik);
+                    // yerleşim durumundaki olay eşyaları (PopUpTetik/AkisHedefi "olayEsya=kurdele", 2026-12-19): oyun sırasında yayınlanır
+                    if (!string.IsNullOrEmpty(y.durum))
+                        foreach (var parca in y.durum.Split(';'))
+                        {
+                            int e = parca.IndexOf('='); if (e <= 0) continue;
+                            var k = parca.Substring(0, e).Trim();
+                            if (k == "olayEsya" || k == "etkiKimlik") kimlik.Add(parca.Substring(e + 1).Trim());
+                        }
                     var p = y.konum;
+                    // KAM 2 yan oda kutusu (D2_YanOda, Dünya 2/3 iki oda deseni B): kutu ve içindekiler ana odanın sınırı dışında durur
+                    if (b.kamera2Yeri != Vector3.zero && YanOdada(b, p)) continue;
                     if (p.x < s.x - 0.35f || p.x > s.y + 0.35f || p.z < s.z - 0.35f || p.z > s.w + 0.35f) U.Add($"{y.prefab.name} oda sınırı dışında {p}");
                 }
             var cp = b.cocukYeri;

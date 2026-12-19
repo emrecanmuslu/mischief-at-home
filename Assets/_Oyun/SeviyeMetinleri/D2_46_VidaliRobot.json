@@ -1,0 +1,663 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D2_46_VidaliRobot",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d2_46.gorev",
+            "turkce": "Çatıda kırmızı boya kutusu açık: çocuk fırçayı kapıp boyayacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Boya.png#d2Boya:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d2_46.bitis",
+            "turkce": "Robot pilini aldı, yürümeye başladı: çocuk peşine takıldı!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/CatiGaraj.prefab",
+        "kameraYeri": {
+            "x": -2.3,
+            "y": 2.55,
+            "z": -2.05
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.cati",
+            "turkce": "ÇATI KATI · KAM 6"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.5,
+            "y": 2.5,
+            "z": -2.25,
+            "w": 2.25
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_CalismaTezgahi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.6,
+                    "y": 0.0,
+                    "z": 1.8
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_MekanikRobot.prefab",
+                "kimlik": "robot",
+                "konum": {
+                    "x": 0.35,
+                    "y": 0.94,
+                    "z": 1.75
+                },
+                "aci": 180.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "olayEsya=robotKapak",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Pil.prefab",
+                "kimlik": "pil",
+                "konum": {
+                    "x": 1.0,
+                    "y": 0.94,
+                    "z": 1.8
+                },
+                "aci": 70.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_BoyaKutusu.prefab",
+                "kimlik": "boyaKutusu",
+                "konum": {
+                    "x": -0.9,
+                    "y": 0.0,
+                    "z": 0.7
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/KucukHali.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.3,
+                    "y": 0.0,
+                    "z": -0.2
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/MuzikKutusu.prefab",
+                "kimlik": "muzikKutusu",
+                "konum": {
+                    "x": 1.9,
+                    "y": 0.0,
+                    "z": -0.3
+                },
+                "aci": 250.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/Kup.prefab",
+                "kimlik": "kup1",
+                "konum": {
+                    "x": 1.4,
+                    "y": 0.1,
+                    "z": 0.6
+                },
+                "aci": 15.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": 1.2,
+            "y": 0.0,
+            "z": -1.2
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 320.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.86,
+                "g": 0.76,
+                "b": 0.62,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.76,
+                "g": 0.65,
+                "b": 0.52,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.62,
+                "g": 0.45,
+                "b": 0.3,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.484,
+                "g": 0.351,
+                "b": 0.234,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.74,
+                "g": 0.4,
+                "b": 0.32,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "boya",
+        "durumlar": [
+            {
+                "kimlik": "boya",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Boya.png#d2Boya:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "boyaKutusu",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "boyaFirtina",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "robotKapak",
+                        "yer": "vidaAcildi",
+                        "sonuc": 0,
+                        "sonraki": "pil",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 3,
+                        "esya": "boyaKutusu",
+                        "yer": "",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "kirildi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "muzikKutusu",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_46.bitis.muzikKutusu",
+                            "turkce": "Müzik kutusunu kurdu: boyayı unuttu, dans ediyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "robot",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_46.ipucu.boya.1",
+                            "turkce": "Robotun sırtındaki pil kapağına dokun, vidayı sola çevirip sök."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "oyuncak",
+                    "araba"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "pil",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Robot.png#d2Robot:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "boyaKutusu",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "boyaFirtina",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "pil",
+                        "yer": "robotPil",
+                        "sonuc": 0,
+                        "sonraki": "robotIzle",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 3,
+                        "esya": "boyaKutusu",
+                        "yer": "",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "kirildi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "muzikKutusu",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_46.bitis.muzikKutusu",
+                            "turkce": "Müzik kutusunu kurdu: boyayı unuttu, dans ediyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "pil",
+                        "yer": "robotPil",
+                        "yazi": {
+                            "anahtar": "d2_46.ipucu.pil.1",
+                            "turkce": "Tezgâhtaki pili robotun pil yerine tak."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_46.plan.pil",
+                    "turkce": "Kapak açıldı ama robotun pili yok!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "robotIzle",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Robot.png#d2Robot:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "robot",
+                "yaklasma": 0.6,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_46.plan.robotIzle",
+                    "turkce": "Bip bip! Robot uyandı!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Heyecan",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "boyaFirtina",
+                "yazi": {
+                    "anahtar": "d2_46.kaza.boyaFirtina",
+                    "turkce": "Fırçayı salladı: çatı katı kırmızı puantiyeli oldu!"
+                },
+                "kirilan": "",
+                "nereye": "boyaKutusu",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "BoyaKovasi"
+            },
+            {
+                "kimlik": "kirildi",
+                "yazi": {
+                    "anahtar": "d2_46.kaza.kirildi",
+                    "turkce": "Boya kutusu devrildi: yerde kırmızı göl!"
+                },
+                "kirilan": "boyaKutusu",
+                "nereye": "",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "BoyaKovasi"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": true
+    }
+}

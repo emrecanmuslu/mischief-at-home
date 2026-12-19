@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -107,8 +107,8 @@ namespace Yaramaz
                 bool kilit = DunyaKilitli(i);
                 if (dunyaKilit != null && i < dunyaKilit.Length && dunyaKilit[i] != null) dunyaKilit[i].SetActive(kilit);
                 var t = dunyaDugme[i].transform; Tween.StopAll(t);
-                Tween.Scale(t, i == w ? Vector3.one * 1.08f : Vector3.one * 0.92f, 0.2f, Ease.OutQuad);
-                var cg = dunyaDugme[i].GetComponent<CanvasGroup>(); if (cg != null) cg.alpha = i == w ? 1f : kilit ? 0.6f : 0.85f;
+                Tween.Scale(t, i == w ? Vector3.one * 1.04f : Vector3.one * 0.95f, 0.2f, Ease.OutQuad); // şeridin içinde kalır (2026-12-19)
+                var cg = dunyaDugme[i].GetComponent<CanvasGroup>(); if (cg != null) cg.alpha = i == w ? 1f : kilit ? 0.78f : 0.9f; // kilitli sekme de okunur
             }
             icerik = dunyaIcerik[w]; kaydirma.content = icerik;
             KaydirAktife(odak);

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -12,7 +12,7 @@ namespace Yaramaz
     /// kırılır ("Dokunuldu esya dustu" → kaza), kırılmayanı çocuk yeniden alıp atar. Hepsi sepette: "Dokunuldu kimlik hepsiTutuldu".
     /// FixedUpdate yalnız bölüm oynarken iş yapar (sepet + havadaki birkaç eşya).
     /// </summary>
-    public class SepetYakala : Etkilesimli, IGirisYakalayici, ITestCozum
+    public class SepetYakala : Etkilesimli, IGirisYakalayici, ITestCozum, IBaslangicDurumu
     {
         public string[] atilacaklar;
         public float aralik = 2.4f, baslamaGecikme = 2.2f, sepetHizi = 5f;
@@ -29,6 +29,18 @@ namespace Yaramaz
         public Vector2 xAraligi = new(-1.2f, 0.4f), zAraligi = new(0.35f, 1.25f);
         [Tooltip("Sepetin dış yarıçapı (m): mobilyaya girmesin")] public float disYaricap = 0.38f;
         [Tooltip("Sepet modeli (yakalayınca esner)")] public Transform model;
+
+        /// Yerleşim durumu (Dünya 2 bonus, 2026-12-19): "atilacaklar=plak,kure,kupa;x=-1.2,0.4;z=0.35,1.25;tepe=1.65,2.05".
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("atilacaklar", out var v)) atilacaklar = DurumMetni.Liste(v);
+            Vector2 Ikili(string s, Vector2 vs) { var p = DurumMetni.Liste(s); return p.Length == 2 ? new Vector2(DurumMetni.Sayi(p[0]), DurumMetni.Sayi(p[1])) : vs; }
+            if (d.TryGetValue("x", out v)) xAraligi = Ikili(v, xAraligi);
+            if (d.TryGetValue("z", out v)) zAraligi = Ikili(v, zAraligi);
+            if (d.TryGetValue("tepe", out v)) tepeAraligi = Ikili(v, tepeAraligi);
+            if (d.TryGetValue("uzaklik", out v)) uzaklikAraligi = Ikili(v, uzaklikAraligi);
+        }
 
         /// Test (oto oynatma): sepet havadaki ilk eşyanın iniş yerine kendiliğinden gider.
         [System.NonSerialized] public bool otoTest;

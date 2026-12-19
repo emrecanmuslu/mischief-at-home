@@ -1,0 +1,342 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_41_SismeYatak
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d2_41.gorev
+    turkce: "Annenin parf\xFCm\xFCne ko\u015Fuyor: makyaj masas\u0131ndan f\u0131s
+      f\u0131s s\u0131kacak!"
+  gorevSimge: {fileID: 21300000, guid: b8f393b45352dd64ea7337d2807ac067, type: 3}
+  bitisYazisi:
+    anahtar: d2_41.bitis
+    turkce: "Minder \u015Fi\u015Fti: \xE7ocuk parf\xFCm\xFC unutup mindere z\u0131plad\u0131!"
+  oda: {fileID: 306183874890667209, guid: 44b2bb8c47e22cb418ba1416f8a439b5, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.ebeveyn
+    turkce: "EBEVEYN ODASI \xB7 KAM 4"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 1519332975461583010, guid: 9060399a712031b4eb592cdb5b4542a6, type: 3}
+    kimlik: 
+    konum: {x: -1.2, y: 0, z: 1.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2850141032533176730, guid: 8c4a046b6c0e2f8449fab1415e3d1a3f, type: 3}
+    kimlik: 
+    konum: {x: 0.1, y: 0, z: 2.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7786025484025072315, guid: d18b0d61cd0ded94c95b3c64fae53bbd, type: 3}
+    kimlik: 
+    konum: {x: 2.2, y: 0, z: 1.55}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 742367173066725403, guid: ff8043c949c0f2a499239a480b461e7c, type: 3}
+    kimlik: parfum
+    konum: {x: 2.06, y: 0.79, z: 1.55}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6928840594621817828, guid: c6cff8c21ceaa774b8feeec935f4317e, type: 3}
+    kimlik: uykuMaskesi
+    konum: {x: 0.1, y: 0.46, z: 2.15}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7187876551785457044, guid: 3cd4250ff3a80784d912b4a6d1634ceb, type: 3}
+    kimlik: minder
+    konum: {x: 0.55, y: 0, z: -0.35}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4180642028943989043, guid: bd1415f9905dad146bdef3a4a865e32f, type: 3}
+    kimlik: pompa
+    konum: {x: 1.15, y: 0, z: -0.75}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=minder;etkiKimlik=minder
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2177841357619416914, guid: 50050cc1421224544b914dea53cee47d, type: 3}
+    kimlik: kup1
+    konum: {x: -0.3, y: 0.1, z: -0.9}
+    aci: 25
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7399477712633625358, guid: f9594094828375941ab5b294781114d4, type: 3}
+    kimlik: top
+    konum: {x: 1.4, y: 0.06, z: 0.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.9, y: 0, z: -1.2}
+  sabitBaslangic: 0
+  cocukAci: 40
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.94, g: 0.85, b: 0.82, a: 1}
+    duvarB: {r: 0.88, g: 0.77, b: 0.75, a: 1}
+    zemin: {r: 0.74, g: 0.56, b: 0.4, a: 1}
+    supurgelik: {r: 0.577, g: 0.437, b: 0.312, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.48, g: 0.62, b: 0.66, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: parfum
+  durumlar:
+  - kimlik: parfum
+    niyetSimge: {fileID: 21300000, guid: b8f393b45352dd64ea7337d2807ac067, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: parfum
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: parfum
+    gecisler:
+    - olay: 2
+      esya: minder
+      yer: sisirildi
+      sonuc: 0
+      sonraki: zipla
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: minder
+      yer: patladi
+      sonuc: 2
+      sonraki: 
+      kaza: patladi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 3
+      esya: parfum
+      yer: 
+      sonuc: 2
+      sonraki: 
+      kaza: kirildi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: uykuMaskesi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_41.bitis.uykuMaskesi
+        turkce: "Uyku maskesini takt\u0131: b\xFCy\xFCkler gibi \u015Fekerleme yap\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: pompa
+      yer: 
+      yazi:
+        anahtar: d2_41.ipucu.parfum.1
+        turkce: "El pompas\u0131na dokun, minderi ye\u015Fil \xE7izgiye kadar \u015Fi\u015Fir!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - uyku
+    - yumusak
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: zipla
+    niyetSimge: {fileID: 21300000, guid: 2b4afcab916b3df42beef46787ebb158, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: minder
+    yaklasma: 0.45
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_41.plan.zipla
+      turkce: "Kocaman minder! Parf\xFCm\xFC b\u0131rak\u0131p ona ko\u015Fuyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Heyecan
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: parfum
+    yazi:
+      anahtar: d2_41.kaza.parfum
+      turkce: "F\u0131s f\u0131s f\u0131s: oda pembe parf\xFCm bulutuna d\xF6nd\xFC!"
+    kirilan: 
+    nereye: parfum
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Pudra
+  - kimlik: patladi
+    yazi:
+      anahtar: d2_41.kaza.patladi
+      turkce: "G\xDCM! Fazla pompalad\u0131n: \u015Fi\u015Fme minder patlad\u0131!"
+    kirilan: 
+    nereye: minder
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: PatlakSimit
+  - kimlik: kirildi
+    yazi:
+      anahtar: d2_41.kaza.kirildi
+      turkce: "Parf\xFCm \u015Fi\u015Fesi yere d\xFC\u015Ft\xFC, tuzla buz!"
+    kirilan: parfum
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kirilma
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 1

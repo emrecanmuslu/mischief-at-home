@@ -13,7 +13,7 @@ namespace Yaramaz
     /// (sahteYerler: ayakkabı kutusu, sırt çantası); boş çıkan yer yalnız zaman kaybettirir. Kayıt sol alttaki "▶ KAYIT"
     /// düğmesiyle yeniden izlenebilir. Arayüz yalnız bölüm etkinken kurulur (ana ekrandaki canlı pencerede görünmez). Update yok.
     /// </summary>
-    public class KayitGeriSar : MonoBehaviour, IDokunulur, ITestCozum
+    public class KayitGeriSar : MonoBehaviour, IDokunulur, ITestCozum, IBaslangicDurumu
     {
         public string kediKimlik = "kedi", esyaKimlik = "anahtar", sakliKimlik = "cizme";
         [Tooltip("Boş saklanma yerleri (DokunEsya kimlikleri): açılınca içleri boş çıkar")]
@@ -26,6 +26,19 @@ namespace Yaramaz
         RectTransform dugme, ekran; bool oynuyor, ilkKez = true; Coroutine bekle;
         RectTransform okuma; TMPro.TMP_Text sayac; float bantGen;
         readonly System.Collections.Generic.List<Renderer> gizli = new(); GameObject gizliBalon; System.Action geriYukle;
+
+        /// Yerleşim durumu (Dünya 2, 2026-12-19): "kedi=kedi;esya=anahtar;sakli=cizme2;sahte=cizme1,cizme3;eski=x,y,z;geldi=x,y,z;gitti=x,y,z".
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("kedi", out var v)) kediKimlik = v;
+            if (d.TryGetValue("esya", out v)) esyaKimlik = v;
+            if (d.TryGetValue("sakli", out v)) sakliKimlik = v;
+            if (d.TryGetValue("sahte", out v)) sahteYerler = DurumMetni.Liste(v);
+            if (d.TryGetValue("eski", out v)) esyaEskiYer = DurumMetni.Vektor(v, esyaEskiYer);
+            if (d.TryGetValue("geldi", out v)) kediGeldi = DurumMetni.Vektor(v, kediGeldi);
+            if (d.TryGetValue("gitti", out v)) kediGitti = DurumMetni.Vektor(v, kediGitti);
+        }
 
         void Start()
         {

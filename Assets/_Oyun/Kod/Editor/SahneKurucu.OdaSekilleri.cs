@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -33,6 +33,8 @@ namespace Yaramaz.Editor
             ["Yp26_Kopuk"] = 'B', ["Yp27_Hortum"] = 'C', ["Yn28_Ucurtma"] = 'A', ["Yp29_Sebil"] = 'D', ["Yn30_Izler"] = 'B',
             ["Sv20"] = 'A', ["Sv32"] = 'D', ["Sv33"] = 'B', ["Sv38"] = 'A', ["Sv34"] = 'A',
             ["Yp36_Baba"] = 'C', ["Yp37_Sut"] = 'A', ["Yp38_Gece"] = 'C', ["Sv39"] = 'D', ["Yp40_Final"] = 'A',
+            // Dünya 2'de D1 oda tiplerini kullananlar (Aşama 6, 2026-12-19): tabloda yoksa A'ya dönerdi
+            ["D2_44_KilerRuzgar"] = 'A', ["D2_45_BalkonZili"] = 'A', ["D2_47_KurabiyeKoku"] = 'B',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

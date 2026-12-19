@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using TMPro;
@@ -75,7 +75,9 @@ namespace Yaramaz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
-            Mekanik.Yazi("Baslik", panel, new Vector2(680, 110), new Vector2(-30, 360), 50, Mekanik.KeceKahve, baslik);
+            // başlık: keçe dikişinden ve kapat düğmesinden uzak, iç kenar boşluklu (2026-12-19 onay sayfası: ilk harf kesiliyordu)
+            var bt = Mekanik.Yazi("Baslik", panel, new Vector2(640, 116), new Vector2(-38, 360), 50, Mekanik.KeceKahve, baslik);
+            bt.margin = new Vector4(14, 4, 14, 4); bt.overflowMode = TMPro.TextOverflowModes.Overflow;
             switch (mod)
             {
                 case PopUpModu.Kes: KesKur(); break;

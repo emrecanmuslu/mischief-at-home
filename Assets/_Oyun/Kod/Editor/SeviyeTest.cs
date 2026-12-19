@@ -258,6 +258,40 @@ namespace Yaramaz.Editor
             return (p == null ? "kapalı" : "açık kapaniyor=" + typeof(KecePopUp).GetField("kapaniyor", F).GetValue(p) + " ek=" + (ayar != null ? ayar.ek : "")) + " olay=" + popUpOlay;
         }
 
+        // ---- onay sayfası kareleri (Aşama 6 Dünya 2, 2026-12-19): seviyeleri sırayla açar, ~3,5 sn sonra bölüm kamerasından
+        // (ve varsa KAM 2'den) kare çeker: Kontrol/onay_<no>.png, onay_<no>_k2.png. Bitince OnaySuruyor false.
+        static int[] oListe; static int oSira; static double oZaman; static bool oAcildi;
+        public static bool OnaySuruyor { get; private set; }
+        public static string OnayCek(params int[] liste)
+        {
+            if (!Application.isPlaying) return "Play değil";
+            oListe = liste; oSira = 0; oAcildi = false; OnaySuruyor = true; oZaman = EditorApplication.timeSinceStartup;
+            EditorApplication.update -= OnayAdim; EditorApplication.update += OnayAdim;
+            return "başladı";
+        }
+        static void OnayAdim()
+        {
+            if (!EditorApplication.isPlaying || oListe == null || oSira >= oListe.Length) { EditorApplication.update -= OnayAdim; OnaySuruyor = false; return; }
+            EditorApplication.QueuePlayerLoopUpdate();
+            double t = EditorApplication.timeSinceStartup;
+            int no = oListe[oSira];
+            if (!oAcildi) { if (t - oZaman < 0.5) return; try { Ac(no); } catch (System.Exception e) { Debug.LogException(e); } oAcildi = true; oZaman = t; return; }
+            if (t - oZaman < 3.8) return;
+            if (KecePopUp.Acik) KecePopUp.Temizle();
+            KartCek("onay_" + no, false, 20f, 1.1f, false);
+            var v = Y != null ? Y.Veri : null;
+            if (v != null && v.kamera2Yeri != Vector3.zero)
+            {
+                var oa = OA; var g = new GameObject("tmpOnayKam"); var k = g.AddComponent<Camera>(); k.CopyFrom(oa.dunyaKamera);
+                k.transform.position = v.kamera2Yeri; k.transform.LookAt(v.kamera2Odak);
+                var rt = new RenderTexture(768, 576, 24) { antiAliasing = 4 }; k.targetTexture = rt; k.aspect = 768f / 576f; k.Render();
+                RenderTexture.active = rt; var tx = new Texture2D(768, 576, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 768, 576), 0, 0); tx.Apply(); RenderTexture.active = null;
+                k.targetTexture = null; rt.Release(); Object.DestroyImmediate(g);
+                System.IO.File.WriteAllBytes(Klasor + "onay_" + no + "_k2.png", tx.EncodeToPNG());
+            }
+            oSira++; oAcildi = false; oZaman = t;
+        }
+
         public static string Ilerlet() { EditorApplication.QueuePlayerLoopUpdate(); return Durum(); }
 
         // ---------------- otomatik gerileme testi (2026-12-14) ----------------

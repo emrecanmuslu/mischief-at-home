@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using Unity.AI.Navigation;
@@ -212,7 +212,8 @@ namespace Yaramaz
             // Dünya 2/3 mekanikleri (Aşama 6, 2026-12-19): tamamlanan adım sonraki durumda kaybolmasın
             || s == "sisirildi" || s == "fermuarKapali" || s == "fermuarAcik" || s == "vidaAcildi" || s == "vidaSikildi" || s == "kabloCekildi"
             || s == "buharSilindi" || s == "buharTamSilindi" || s == "okDegisti" || s == "okSandik" || s == "okPencere" || s == "okDolap" || s == "kokuCekti"
-            || s == "yuzdu" || s == "bulundu" || s == "dengelendi" || s == "labirentBitti" || s == "yansidi" || s == "golgeAcik" || s == "frekansTuttu" || s == "gizliFrekans";
+            || s == "yuzdu" || s == "bulundu" || s == "dengelendi" || s == "labirentBitti" || s == "yansidi" || s == "golgeAcik" || s == "frekansTuttu" || s == "gizliFrekans"
+            || s == "caldi" || s == "tamam" || s == "silindi"; // Dünya 2 bölümleri (2026-12-19): çan, koşul birleştirici, yüz
 
         void Hatirla(Olay o)
         {

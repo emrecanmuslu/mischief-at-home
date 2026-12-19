@@ -8,7 +8,7 @@ namespace Yaramaz
     /// aynı nesnedeki IMekanikSonucu'lara haber verilir; "sonraki" hedef (kimlik, aynı türden) o an etkinleşir. Kaza hedefi de
     /// olabilir (açık kapı: "sulandi"). Kendi Etkilesimli'si yoksa adıyla anılır.
     /// </summary>
-    public class AkisHedefi : MonoBehaviour
+    public class AkisHedefi : MonoBehaviour, IBaslangicDurumu
     {
         public static readonly List<AkisHedefi> Hepsi = new();
         public bool hava = true, su = true;
@@ -37,6 +37,20 @@ namespace Yaramaz
                 foreach (var s in Hepsi) if (s.name == sonraki || (s.GetComponent<Etkilesimli>() is Etkilesimli e && e.kimlik == sonraki)) s.etkin = true;
             Olaylar.Yayinla(OlayTuru.Dokunuldu, string.IsNullOrEmpty(olayEsya) ? name : olayEsya, olayYer);
             return true;
+        }
+
+        /// Yerleşim durumu (2026-12-19): "etkin=0;tuzak=1;olayEsya=..;olayYer=..;sonraki=..;sure=1.2".
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("etkin", out var v)) etkin = DurumMetni.Evet(v);
+            if (d.TryGetValue("tuzak", out v)) tuzak = DurumMetni.Evet(v);
+            if (d.TryGetValue("olayEsya", out v)) olayEsya = v;
+            if (d.TryGetValue("olayYer", out v)) olayYer = v;
+            if (d.TryGetValue("sonraki", out v)) sonraki = v;
+            if (d.TryGetValue("sure", out v)) sure = DurumMetni.Sayi(v, sure);
+            if (d.TryGetValue("hava", out v)) hava = DurumMetni.Evet(v);
+            if (d.TryGetValue("su", out v)) su = DurumMetni.Evet(v);
         }
 
         /// Akış üstünden çekildi: birikim yavaşça söner.

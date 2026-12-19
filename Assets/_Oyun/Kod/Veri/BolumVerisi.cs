@@ -76,6 +76,8 @@ namespace Yaramaz
         public string ogretEsya;
         [Tooltip("... bu yere (kimlik) sürükleyen el animasyonu. Oyuncunun ilk sürüklemesine dek çocuğun ağır çekim sayacı başlamaz")]
         public string ogretYer;
+        [Tooltip("Yeni mekaniğin ilk gösterimi (Dünya 2/3, 2026-12-19): seviye ilk kez oynanırken görev kartından sonra şu anki adımın yazılı ipucu kendiliğinden çıkar (ipucu hakkı düşmez)")]
+        public bool yeniMekanik;
 
         /// Hız hedefi: elle verilmediyse çözümdeki oyuncu hamlesi sayısından (ipucu adımları) — kolay bölüm kısa, uzun zincir uzun.
         public float HizHedefi

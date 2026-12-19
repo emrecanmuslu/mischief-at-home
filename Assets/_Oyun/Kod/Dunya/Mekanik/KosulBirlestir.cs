@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Yaramaz
 {
@@ -6,7 +6,7 @@ namespace Yaramaz
     /// Koşul birleştirici (2026-12-15, "iki koşul da tamamlanınca" adımları): her koşul "Tur esya yer" (ör. "Dokunuldu supurge temizledi",
     /// "Konuldu pecete cocuk"); her eşyanın son olayına bakılır. Hepsi sağlanınca bir kez "Dokunuldu kimlik tamam" yayınlanır.
     /// </summary>
-    public class KosulBirlestir : Etkilesimli
+    public class KosulBirlestir : Etkilesimli, IBaslangicDurumu
     {
         public string[] kosullar;
         readonly System.Collections.Generic.Dictionary<string, string> son = new();
@@ -14,6 +14,13 @@ namespace Yaramaz
         bool bitti;
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; }
+
+        /// Yerleşim durumu (2026-12-19): "kosullar=Dokunuldu supurge temizledi|Dokunuldu cam buharSilindi".
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("kosullar", out var v)) kosullar = v.Split('|');
+        }
 
         void Duy(Olay o)
         {

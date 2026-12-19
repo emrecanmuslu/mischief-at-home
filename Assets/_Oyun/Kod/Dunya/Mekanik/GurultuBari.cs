@@ -9,7 +9,7 @@ namespace Yaramaz
     /// yakınındaysa (yalitimYaricap) yalnız +yumusakSes. Müzik kutusu çalarken bar saniyede ninni kadar düşer, kendiliğinden de
     /// yavaşça iner. 100 olunca baba sıçrar: "Dokunuldu kimlik uyandi". Update yalnız bar doluyken ya da ninni çalarken iş yapar.
     /// </summary>
-    public class GurultuBari : Etkilesimli
+    public class GurultuBari : Etkilesimli, IBaslangicDurumu
     {
         public string[] gurultululer = { "ordek", "tavuk" };
         public string sandikKimlik = "sandikIci", minderKimlik = "minder", muzikKimlik = "muzikKutusu";
@@ -19,6 +19,17 @@ namespace Yaramaz
         public float deger; bool muzik, uyandi;
         readonly System.Collections.Generic.Dictionary<string, string> sonYer = new();
         Vector3 dolguOlcek;
+
+        /// Yerleşim durumu (2026-12-19): "gurultululer=ordek,anahtar;sandik=..;minder=..;muzik=..;yerSes=45".
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("gurultululer", out var v)) gurultululer = DurumMetni.Liste(v);
+            if (d.TryGetValue("sandik", out v)) sandikKimlik = v;
+            if (d.TryGetValue("minder", out v)) minderKimlik = v;
+            if (d.TryGetValue("muzik", out v)) muzikKimlik = v;
+            if (d.TryGetValue("yerSes", out v)) yerSes = DurumMetni.Sayi(v, yerSes);
+        }
 
         void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); }
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }

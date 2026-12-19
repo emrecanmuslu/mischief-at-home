@@ -1,0 +1,414 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_44_KilerRuzgar
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d2_44.gorev
+    turkce: "Kilerde musluk a\xE7\u0131k: \xE7ocuk le\u011Fende k\xF6p\xFCk havuzu
+      kuracak!"
+  gorevSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
+  bitisYazisi:
+    anahtar: d2_44.bitis
+    turkce: "Su kesildi, r\xFCzg\xE2r \xE7an\u0131 \xE7ald\u0131: \xE7ocuk \xE7an\u0131n
+      sesine bay\u0131ld\u0131!"
+  oda: {fileID: 6394174098118551658, guid: a9ad2bb18920a064786394aaf38133f3, type: 3}
+  kameraYeri: {x: -1.3, y: 2.4, z: -1.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.kiler
+    turkce: "K\u0130LER \xB7 KAM 3"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -1.5, y: 1.5, z: -1.5, w: 1.5}
+  yerlesimler:
+  - prefab: {fileID: 1471797829337820404, guid: 0fa1165b3bd90084596031d223703771, type: 3}
+    kimlik: 
+    konum: {x: -0.55, y: 0, z: 1.25}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5406802040373279702, guid: c2bb6c5072ba0f540b9e4f3120df1691, type: 3}
+    kimlik: 
+    konum: {x: -0.75, y: 0.84, z: 1.22}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3176733162255640989, guid: 225a9181e5b41f448bdc83c9a1b991e4, type: 3}
+    kimlik: 
+    konum: {x: 0.75, y: 0, z: 1.25}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1844846437365308574, guid: ec8e84e213f2ae243af41c9b31bf05e5, type: 3}
+    kimlik: ruzgarCani
+    konum: {x: 0.6, y: 0.98, z: 1.25}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8279780334384461150, guid: 92297e3dea174af418f72bfe9f138302, type: 3}
+    kimlik: vana
+    konum: {x: 0, y: 0.22, z: 1.47}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8865065730504018259, guid: 986ed975530648848a200356c6fcd8e7, type: 3}
+    kimlik: legen
+    konum: {x: 0.9, y: 0, z: 0.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7939476889589651370, guid: a8ba6a45605c88a45ba55415f529d635, type: 3}
+    kimlik: 
+    konum: {x: 0.9, y: 0.1, z: 0.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=legen;olayYer=kopurdu;hava=1;su=0;tuzak=1
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3092164513752715067, guid: 65fa2e661c688d04ea3cbdf6b72a38a0, type: 3}
+    kimlik: sacKurutma
+    konum: {x: -0.9, y: 0, z: -0.75}
+    aci: 150
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2730618533065254294, guid: 964f986dc6fdb8c45b98304662308b68, type: 3}
+    kimlik: mandal
+    konum: {x: 0.2, y: 0, z: -1.1}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -1, y: 0, z: -1.1}
+  sabitBaslangic: 0
+  cocukAci: 45
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.82, g: 0.88, b: 0.8, a: 1}
+    duvarB: {r: 0.92, g: 0.93, b: 0.88, a: 1}
+    zemin: {r: 0.86, g: 0.84, b: 0.78, a: 1}
+    supurgelik: {r: 0.671, g: 0.655, b: 0.608, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.84, g: 0.56, b: 0.4, a: 1}
+    fayans: {r: 0.76, g: 0.85, b: 0.78, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kopuk
+  durumlar:
+  - kimlik: kopuk
+    niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: legen
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: sel
+    gecisler:
+    - olay: 2
+      esya: vana
+      yer: kapali
+      sonuc: 0
+      sonraki: can
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: legen
+      yer: kopurdu
+      sonuc: 2
+      sonraki: 
+      kaza: kopurdu
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: mandal
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_44.bitis.mandal
+        turkce: "Le\u011Fenin kenar\u0131na renkli mandallar diziyor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: vana
+      yer: 
+      yazi:
+        anahtar: d2_44.ipucu.kopuk.1
+        turkce: "Duvardaki vana \xE7ark\u0131na dokunup kiler suyunu kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - muzik
+    - oyuncak
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: can
+    niyetSimge: {fileID: 21300000, guid: a3aece27586716a4ea8ac082ce259bd1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: legen
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: sel
+    gecisler:
+    - olay: 2
+      esya: ruzgarCani
+      yer: caldi
+      sonuc: 0
+      sonraki: dinle
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: legen
+      yer: kopurdu
+      sonuc: 2
+      sonraki: 
+      kaza: kopurdu
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: mandal
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_44.bitis.mandal
+        turkce: "Le\u011Fenin kenar\u0131na renkli mandallar diziyor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: sacKurutma
+      yer: 
+      yazi:
+        anahtar: d2_44.ipucu.can.1
+        turkce: "Sa\xE7 kurutma makinesini \xFCt\xFC masas\u0131ndaki r\xFCzg\xE2r
+          \xE7an\u0131na tut."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_44.plan.can
+      turkce: "Su kesildi ama k\xF6p\xFCk i\xE7in h\xE2l\xE2 le\u011Fende!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: dinle
+    niyetSimge: {fileID: 21300000, guid: a3aece27586716a4ea8ac082ce259bd1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: ruzgarCani
+    yaklasma: 0.6
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_44.plan.dinle
+      turkce: "\u015E\u0131ng\u0131r \u015F\u0131ng\u0131r! \xC7an\u0131n sesine
+        ko\u015Fuyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Alkis
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: sel
+    yazi:
+      anahtar: d2_44.kaza.sel
+      turkce: "Yumu\u015Fat\u0131c\u0131 ve su: kiler k\xF6p\xFCk seline d\xF6nd\xFC!"
+    kirilan: 
+    nereye: legen
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kopuk
+  - kimlik: kopurdu
+    yazi:
+      anahtar: d2_44.kaza.kopurdu
+      turkce: "F\u0131\u015F\u015F\u015F! S\u0131cak hava le\u011Fene de\u011Fdi:
+        kiler k\xF6p\xFCk da\u011F\u0131na g\xF6m\xFCld\xFC!"
+    kirilan: 
+    nereye: legen
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kopuk
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

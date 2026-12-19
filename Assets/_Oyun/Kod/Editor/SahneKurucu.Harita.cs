@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -311,31 +311,39 @@ namespace Yaramaz.Editor
             return h;
         }
 
-        const float DunyaSekmeBoy = 116f;
+        // 2026-12-19 düzeltme (onay sayfası): sekmeler üst çubuğa/albüm rozetine biniyor, küçük ve karışıktı; uyarı balonu yolun üstüne
+        // biniyordu. Artık albüm rozetinin altında kendi şeridi var: üstte büyük sekmeler, altta uyarı satırı (şeridin içinde, hiçbir öğeye binmez).
+        const float DunyaSekmeBoy = 196f, SekmeBoy = 104f, UyariBoy = 64f;
 
-        /// Üstteki dünya sekmeleri (albüm rozetinin altında; altta menü çubuğu var) (Aşama 6, 2026-12-19): her dünya bir keçe düğme (adı + kilit rozeti); üstünde kısa uyarı balonu.
+        /// Üstteki dünya sekmeleri (albüm rozetinin altında; altta menü çubuğu var) (Aşama 6, 2026-12-19): her dünya bir keçe düğme (adı + kilit rozeti); altında kısa uyarı satırı.
         static void DunyaSekmeleriKur(RectTransform kok, HaritaEkrani h, Dunya[] dunyalar)
         {
             var ay = ArayuzAyarlari.Ornek;
-            int n = dunyalar.Length; float gen = Mathf.Min(300f, (1000f - 30f * (n - 1)) / n);
+            int n = dunyalar.Length; float gen = Mathf.Min(310f, (1010f - 24f * (n - 1)) / n);
+            float seritUst = -HaritaUstBoy, sekmeY = seritUst - 10f - SekmeBoy / 2f, uyariY = seritUst - 10f - SekmeBoy - 8f - UyariBoy / 2f;
+            var serit = Kece(kok, "DunyaSeridi", new Color(0.96f, 0.91f, 0.82f, 0.92f), new Vector2(1050f, DunyaSekmeBoy - 6f), UstOrta, new Vector2(0, seritUst - DunyaSekmeBoy / 2f), 40);
+            DikisRengi(serit, new Color(0.67f, 0.47f, 0.35f, 0.45f));
+            foreach (var g in serit.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             var dugme = new KeceDugme[n]; var kilit = new GameObject[n];
             for (int w = 0; w < n; w++)
             {
-                float x = (w - (n - 1) / 2f) * (gen + 30f);
-                var t = Kece(kok, "Dunya" + (w + 1), dunyalar[w].renk, new Vector2(gen, 92), UstOrta, new Vector2(x, -HaritaUstBoy - 46f), 40);
+                float x = (w - (n - 1) / 2f) * (gen + 24f);
+                var t = Kece(kok, "Dunya" + (w + 1), dunyalar[w].renk, new Vector2(gen, SekmeBoy), UstOrta, new Vector2(x, sekmeY), 44);
                 t.gameObject.AddComponent<CanvasGroup>();
-                Yazi(t, "No", null, (w + 1).ToString(), 44, new Color(1, 1, 1, 0.9f), true, new Vector2(-gen / 2f + 38f, 0), new Vector2(46, 62));
-                Yazi(t, "Ad", dunyalar[w].ad.anahtar, dunyalar[w].ad.turkce, 34, Color.white, true, new Vector2(18, 0), new Vector2(gen - 80f, 62));
-                var kr = Kece(t, "Kilit", ay.kahve, new Vector2(48, 48), Orta, new Vector2(gen / 2f - 12f, 36f), 24);
+                Yazi(t, "No", null, (w + 1).ToString(), 50, new Color(1, 1, 1, 0.95f), true, new Vector2(-gen / 2f + 40f, 0), new Vector2(50, 70));
+                var ad = Yazi(t, "Ad", dunyalar[w].ad.anahtar, dunyalar[w].ad.turkce, 40, Color.white, true, new Vector2(16, 0), new Vector2(gen - 96f, 70));
+                ad.enableAutoSizing = true; ad.fontSizeMin = 24; ad.fontSizeMax = 40;
+                var kr = Kece(t, "Kilit", ay.kahve, new Vector2(52, 52), Orta, new Vector2(gen / 2f - 14f, SekmeBoy / 2f - 10f), 26);
                 var kk = kr.GetComponent<Kece>(); kk.dikis = false; kk.golgeKayma = 3; kk.Kur();
-                Simge(kr, "Simge", "kilit", 30, Vector2.zero, Color.white);
+                Simge(kr, "Simge", "kilit", 32, Vector2.zero, Color.white);
                 foreach (var g in kr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
                 kilit[w] = kr.gameObject;
                 dugme[w] = DugmeYap(t, false);
             }
-            var balon = Kece(kok, "DunyaUyari", ay.krem, new Vector2(760, 96), UstOrta, new Vector2(0, -HaritaUstBoy - DunyaSekmeBoy - 50f), 48);
+            var balon = Kece(kok, "DunyaUyari", ay.krem, new Vector2(940, UyariBoy), UstOrta, new Vector2(0, uyariY), UyariBoy / 2f);
             DikisRengi(balon, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            var uy = Yazi(balon, "Yazi", null, "", 36, ay.yaziKahve, true, Vector2.zero, new Vector2(700, 70));
+            var uy = Yazi(balon, "Yazi", null, "", 34, ay.yaziKahve, true, Vector2.zero, new Vector2(880, UyariBoy - 8f));
+            uy.enableAutoSizing = true; uy.fontSizeMin = 22; uy.fontSizeMax = 34;
             foreach (var g in balon.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             h.dunyaDugme = dugme; h.dunyaKilit = kilit; h.uyari = uy;
         }

@@ -35,6 +35,7 @@
 3. ✅ Dünya 1 tek regresyon (2026-12-19, Aşama 2 + 4 sonrası): `SeviyeTest.Regresyon(1, 40)` → 40/40 geçti (Seviye 11 ve 33'te yalnız DOTween uyarısı). Seviye 31 (Sv20) "saksı kırıldı" kazası bu koşuda çıkmadı; kök neden bulunamadı, ara sıra bulgusu açık.
 4. ✅ Aşama 5 (Meta Ev, 2026-12-19): ayrıntı aşağıda. Sırada Aşama 6 (Dünya 2/3).
 5. ✅ Aşama 6 bölüm 1 (2026-12-19): Dünya 2/3 mekanikleri + dünya altyapısı (aşağıda). Sırada bölüm 2: 80 bölüm, `Tasarim/Asama6_Bolum_Paketleri.md` paketleriyle.
+   - ✅ Paket 1 (41–50, 2026-12-19): denetim 0/0, regresyon 10/10.
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)

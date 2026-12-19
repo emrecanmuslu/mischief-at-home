@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using Unity.AI.Navigation;
@@ -54,6 +54,17 @@ namespace Yaramaz
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
+            // KAM 2 yan oda kutusu (Dünya 2/3 iki oda deseni, 2026-12-19): içindeki eşyalar kendi kutusunda sürüklenir
+            foreach (var y in v.yerlesimler)
+            {
+                if (y.prefab == null || !y.prefab.name.Contains("YanOda")) continue;
+                var k = y.konum; var ys = new Vector4(k.x - 1.5f, k.x + 1.5f, k.z - 1.5f, k.z + 1.5f);
+                foreach (var e in esyalar)
+                {
+                    var p = e.transform.position;
+                    if (Mathf.Abs(p.x - k.x) <= 1.6f && Mathf.Abs(p.z - k.z) <= 1.6f) e.odaSiniri = ys;
+                }
+            }
             SermeleriSabitle(v);
             YolHaritasiKur();
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)

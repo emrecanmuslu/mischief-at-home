@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -302,6 +302,14 @@ namespace Yaramaz
         /// Bölüm verisinde öğretim varsa ve seviye daha önce bitirilmediyse el animasyonu başlar; bitirildiyse çocuk beklemez.
         void OgretimBaslat()
         {
+            // yeni mekaniğin ilk gösterimi (Dünya 2/3): ilk oynayışta yazılı ipucu kendiliğinden (2026-12-19)
+            if (yonetici != null && Veri != null && Veri.yeniMekanik && YildizOku(bolumNo) == 0)
+                Tween.Delay(this, 5.4f, t =>
+                {
+                    if (!t.yonetici.Aktif || !t.bolumEkrani.gameObject.activeSelf) return;
+                    var m = t.yonetici.IpucuMetni();
+                    if (!string.IsNullOrEmpty(m)) t.Bildir(m);
+                }, useUnscaledTime: true);
             if (yonetici == null || !yonetici.OgretimBekliyor) return;
             var v = Veri;
             if (surukleOgretici == null || v == null || YildizOku(bolumNo) > 0) { yonetici.OgretimAtla(); return; }

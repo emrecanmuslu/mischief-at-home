@@ -32,6 +32,7 @@
   - Harita: dünya adları `harita.d1..d3`, bölüm adları `harita.b6..b15`, `harita.dunyaKilit` ("Önce Dünya {0} bitmeli!"), `harita.dunyaYakinda`.
   - Dünya 1 seviye metinlerinden tabloya ilk kez giren 7 anahtar (dil_cikar artık SeviyeMetinleri/*.json da tarıyor): `sv19.ipucu.aski`, `sv19.kaza.anahtarVer`, `sv19.kaza.anahtarYerde`, `sv19.kaza.kilitActi`, `sv35.ipucu.ordek`, `sv35.ipucu.tavuk`, `yn15.ipucu`.
   - Kaza paylaşım başlıkları: `paylas.boyaKovasi`, `paylas.patlakSimit`, `paylas.kablo`, `paylas.bant`, `paylas.dondurma`, `paylas.yosunYengec`, `paylas.kumKovasi`, `paylas.fincan`.
+  - Aşama 6 Paket 1 (Dünya 2, 41–50, 2026-12-19): 9 dil çevirisi bekliyor — `d2_41.*` … `d2_50.*` (84 anahtar: görev, bitiş, ipucu, plan, kaza) ve kamera adları `kam.ebeveyn`, `kam.balkon`, `kam.balkon2`, `kam.cati`, `kam.kiler`. Türkçe + İngilizce yazıldı.
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

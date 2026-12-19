@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -35,6 +35,7 @@ namespace Yaramaz.Editor
                 // ---- Dünya 2 mobilya
                 ("D2_CiftYatak", D2CiftYatak), ("D2_MakyajMasasi", D2MakyajMasasi), ("D2_CalismaTezgahi", D2CalismaTezgahi), ("D2_KilerRafi", D2KilerRafi),
                 ("D2_UtuMasasi", () => D23Dekor("D2_UtuMasasi")), ("D2_KurutmaAski", () => D23Dekor("D2_KurutmaAski")),
+                ("D2_Kosul", D2Kosul),
                 // ---- Dünya 3 eşyaları
                 ("D3_LastikTipa", D3LastikTipa), ("D3_SuKovasiDerin", D3SuKovasi), ("D3_DarBoru", D3DarBoru), ("D3_Dedektor", D3Dedektor),
                 ("D3_KumTepecigi", D3KumTepecigi), ("D3_OyuncakYengec", D3OyuncakYengec), ("D3_YayliPalyaco", D3YayliPalyaco), ("D3_EskiRadyo", D3EskiRadyo),
@@ -338,6 +339,15 @@ namespace Yaramaz.Editor
             var y = D23Yuva(k, "VantilatorOnu", "vantilatorOnu", new Vector3(0, 0.005f, b.min.z - 0.2f), 0.22f);
             y.kabul = new[] { "kurabiyeTepsi", "lavanta", "tarcinSut", "pogaca", "sogan", "sirke" };
             D23Kaydet(k, "Esya/D2_MasaVantilator");
+        }
+
+        /// Görünmez koşul birleştirici (Dünya 2 "üç iş birden" bölümleri, 2026-12-19): koşullar yerleşim durumundan gelir
+        /// ("kosullar=Dokunuldu supurge temizledi|…"); hepsi olunca "Dokunuldu kosul tamam".
+        public static void D2Kosul()
+        {
+            var k = new GameObject("D2_Kosul").transform;
+            var kb = k.gameObject.AddComponent<KosulBirlestir>(); kb.kimlik = "kosul"; kb.kosullar = new string[0];
+            D23Kaydet(k, "Esya/D2_Kosul");
         }
 
         static void D2MakyajCantasi() { var (k, _, p) = D23PopUpEsya("D2_MakyajCantasi", "makyajCantasi", PopUpModu.Fermuar); p.fermuarAc = true; D23Kaydet(k, "Esya/D2_MakyajCantasi"); }

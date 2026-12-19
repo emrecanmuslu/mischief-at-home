@@ -28,7 +28,9 @@
 
 Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinleşir); *(yeni)* olanlar Aşama 6'da eklenen 8 tür (model `Resources/Karakter/KazaIzi/Kaza_D2_*/Kaza_D3_*`).
 
-### Paket 1 · Dünya 2 · Seviye 41–50
+### Paket 1 · Dünya 2 · Seviye 41–50 — ✅ 2026-12-19
+
+> Yapıldı: üretici `Araclar/Seviye/d2_paket1.py` (+ `d2_ortak.py`, `d2_uret.py`); denetim 0/0, regresyon 10/10. Sapmalar: 47 hedefi yumurta yerine masadaki porselen vazo (yumurta modeli yok); 44 rüzgâr çanı ütü masasında (rafın tepesi kameradan kör), vana arka duvarda; 50 atıcı yatak divan (`Yatak`).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
