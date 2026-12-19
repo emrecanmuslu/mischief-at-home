@@ -1,6 +1,6 @@
 # Entegrasyon iş planı (kolaydan zora, bağımlılığa göre)
 
-> Durum (2026-12-19): Aşama 0 ve 1 bitti; Aşama 2 bitti (32 prefab model; 6 bilerek atlandı); Aşama 3 kısmen (13 tür modelli, Çamur/Buhar/Sigorta Blender bekliyor); Aşama 4 ve 5 yapıldı; 6 başlamadı. Biten aşamaların başına ✅ konur.
+> Durum (2026-12-19): Aşama 0 ve 1 bitti; Aşama 2 bitti (32 prefab model; 6 bilerek atlandı); Aşama 3 bitti (2026-12-20: Çamur/Buhar/Sigorta da modelli); Aşama 4 ve 5 yapıldı; 6 başlamadı. Biten aşamaların başına ✅ konur.
 
 ## Kararlar (kullanıcı, 2026-12-18)
 - Kaza izi FBX'i bugünkü `CocukIzi` ile aynı şeyi yapıyorsa FBX ile değiştirilebilir; aynı değilse tamamlar.
@@ -52,7 +52,7 @@
 - `OrtakMalzeme.Uygula` çalıştırılır; renk paleti uyumu kontrol edilir.
 - Çıktı: Dünya 1'de primitif mobilya kalmaz.
 
-## Aşama 3 — Kaza izi (bağımlılık: Aşama 2 değil, `CocukIzi`)
+## ✅ Aşama 3 — Kaza izi (bağımlılık: Aşama 2 değil, `CocukIzi`)
 - `kaza_izi` FBX'leri bugünkü 12 türün izleriyle karşılaştırılır (ss ile); aynıysa değiştir, farklıysa tamamla.
 - Zayıf türler (Kopuk, Çamur, Minder, Kırılma, Buhar, Sigorta, Kedi) önce iyileştirilir.
 - Dünya 2/3 kaza türleri bu aşamada eklenir (`KazaHissi.Tur`, `PaylasimKarti.Baslik`).
@@ -103,6 +103,7 @@
 - Kodla üretilen izler yerine `kaza_izi` FBX modelleri (`Resources/Karakter/KazaIzi/`) giydiriliyor; dosya yoksa kodlu yedek çalışır. Konum kemikte, yön çocuğun gövdesi gibi; malzemeler kopyalanır (Kaldir dosya malzemesini yok etmesin).
 - Giydirilen ve oyunda görüntüyle doğrulananlar: Kopuk, Minder, Kedi (tüy), Abajur, Rulo, Yem, Krema (+ elde Ruj, Kırık parça: yerleşim ve temizlik doğrulandı).
 - Yeni türler (`KazaHissi.Tur`): Abajur (kirilan lamba), Rulo (rulo), Yem (yem/yemlik/mama), Krema (kek/kekKasesi/kurabiye); başlıklar `PaylasimKarti.Baslik`'te, 9 dil çevirisi `Gece_Yapilacaklar.md`'de.
-- Modeli olmayan Çamur, Buhar, Sigorta izleri kodlu kalır (plandaki 'zayıf türler' maddesinin bu üçü açık; Blender'a işlenecekler).
+- ~~Modeli olmayan Çamur, Buhar, Sigorta izleri kodlu kalır~~ → 2026-12-20 modellendi (`kaza_izi/uret_asama3.py`): Çamur = saçta sıçrama + akıntılar, yüzde (alın, yanak, çene, burun) ve sağ elde kabarık çamur topakları (`Kaza_Camur_Yuz`, `Kaza_Camur_El`; leke katı da duruyor); Buhar = saçtan S kıvrımıyla yükselip tepede kabaran yarı saydam bulut, yavaşça döner (`Kaza_Buhar_Bulut`); Sigorta = kavrulmuş zikzak diken saç tutamları + yanak/burun/alında is topakları + başın çevresinde 3 kıvılcım (`Kaza_Sigorta_Sac`; `SacDik` ile birlikte). Topaklar Blender'da çocuğun yüzeyine ışın atılarak oturtuldu (disk yok).
+- Bu üç model `CocukIzi.BindTak` ile takılır: kök = kemik × bindpose, yani model başın/elin o anki pozuna tam oturur (eğilmiş/koşan çocukta da). Eski `ModelTak` yalnız çocuğun yönünü kullandığından eğik başta yüz modelleri kayabilir; öbür izler istenirse aynı yola taşınabilir (mesh'leri T pozu koordinatında yeniden dışa aktarmak gerekir).
 - İz modellerinin içe aktarımı sadeleştirildi (animasyon/iskelet/kamera/ışık yok); malzemeler çalışırken ortak aileye uyar (mat, metal yok; ıslak köpük/krema parlak). 2026-12-19: Hediye (nereye hediye), Kitap + dönen yıldız halka (kitaplık, kırılmasız), Çorap (çamaşır makinesi), Ter (lekesiz yakalanma: tv/dış kapı/baba) türleri eklendi; modeller artık Animator'ün önüne göre döner (önceden 180° ters). 13 türün görüntüsü kullanıcı onayına sunuldu.
 - Dünya 2/3 kaza türleri (BoyaKovası, PatlakSimit, Kablo, Bant, Dondurma, Yosun/Yengeç, KumKovası, Fincan) Aşama 6'da, kazalar yazılırken eklenir; FBX'ler hazır.

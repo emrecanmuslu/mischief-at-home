@@ -64,8 +64,9 @@ namespace Yaramaz
                     Kat(smr, new Color(0.12f, 0.16f, 0.22f, 0.45f), new Vector4(0.5f, 1f, 1f, 1f), new Vector2(1f, 0.4f), 0.15f, 0.25f, 1f, 1f, 0.5f);
                     Dongu(0.16f, () => { var p = bas.position + ileri * Random.Range(-0.08f, 0.08f) + yan * Random.Range(-0.08f, 0.08f); Parcacik.Ucur(p, p + Vector3.down * 1f, new Color(0.65f, 0.82f, 0.95f), 0.025f, 0.45f); });
                     break;
-                case KazaHissi.Tur.Camur: // pijamada, bacaklarda, ellerde çamur lekesi; yanakta sıçrama
+                case KazaHissi.Tur.Camur: // pijamada, bacaklarda, ellerde çamur lekesi; saçta sıçrama, yüzde ve elde kabarık çamur topakları
                     Kat(smr, new Color(0.30f, 0.20f, 0.11f), new Vector4(0.4f, 0.15f, 0.9f, 1f), new Vector2(0.6f, 0.05f), 0.66f, 0.06f, 1f, 0.4f, 0.75f);
+                    BindTak("Kaza_Camur_Yuz", bas, c); BindTak("Kaza_Camur_El", sagEl, c);
                     break;
                 case KazaHissi.Tur.Minder: // saçına tüyler takılmış, havada tüy uçuşur
                     if (!ModelTak("Kaza_Tuy_Kumesi", bas))
@@ -78,11 +79,19 @@ namespace Yaramaz
                     break;
                 case KazaHissi.Tur.Buhar: // yüzü hafif isli, tepesinden buhar
                     Kat(smr, new Color(0.20f, 0.17f, 0.15f), new Vector4(0.7f, 0.4f, 0.2f, 0f), new Vector2(0f, 0.1f), 0.7f, 0.1f, 0.7f, 0f, 0.5f);
+                    if (BindTak("Kaza_Buhar_Bulut", bas, c)) // başın üstünde kıvrılan yarı saydam buhar bulutu, yavaşça kendi çevresinde döner
+                    {
+                        var h = nesneler[nesneler.Count - 1].transform;
+                        foreach (var r in h.GetComponentsInChildren<Renderer>()) foreach (var m in r.sharedMaterials) Saydam(m, 0.72f);
+                        var r0 = h.localRotation;
+                        Tween.Custom(h, 0f, 360f, 6f, (t, a) => t.localRotation = r0 * Quaternion.Euler(0f, a, 0f), Ease.Linear, cycles: -1, useUnscaledTime: true);
+                    }
                     Dongu(0.35f, () => Parcacik.Tutam(tepe, new Color(0.9f, 0.9f, 0.92f), 2, 0.5f, 0.1f, 0.08f, 1.4f));
                     break;
                 case KazaHissi.Tur.Sigorta: // saçlar diken diken, yüz isli, tepesinden duman
                     Kat(smr, new Color(0.12f, 0.11f, 0.11f), new Vector4(0.8f, 0.6f, 0.4f, 0f), new Vector2(0.2f, 0.2f), 0.58f, 0.1f, 0.8f, 0f, 0.5f);
                     SacDik(c);
+                    BindTak("Kaza_Sigorta_Sac", bas, c); // kavrulmuş diken saç tutamları, yanakta is topakları, başın çevresinde kıvılcım
                     Dongu(0.3f, () => Parcacik.Tutam(tepe + Vector3.up * 0.05f, new Color(0.35f, 0.35f, 0.37f), 2, 0.55f, 0.08f, 0.07f, 1.3f));
                     break;
                 case KazaHissi.Tur.Kedi: // giysisinde ve saçında kedi tüyü
@@ -231,6 +240,24 @@ namespace Yaramaz
             return Bagla(g, kemik, true);
         }
 
+        /// Aşama 3 izleri (2026-12-20, kaza_izi/uret_asama3.py): mesh koordinatları çocuğun bind (T) pozundaki Blender koordinatları.
+        /// Kök, kemiğin şu anki dönüşü × bindpose ile kurulur: model animasyon pozu ne olursa olsun yüze/ele tam oturur
+        /// (ModelTak yalnız çocuğun yönünü kullandığı için eğilmiş/dönmüş başta kayardı). Euler(90,0,0): FBX (Y yukarı) → mesh (Z yukarı).
+        static bool BindTak(string ad, Transform kemik, Cocuk c)
+        {
+            if (kemik == null || c == null) return false;
+            var pf = Resources.Load<GameObject>("Karakter/KazaIzi/" + ad);
+            if (pf == null) return false;
+            foreach (var smr in c.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                int i = System.Array.IndexOf(smr.bones, kemik);
+                if (i < 0 || smr.sharedMesh == null) continue;
+                var m = kemik.localToWorldMatrix * smr.sharedMesh.bindposes[i];
+                return Bagla(Object.Instantiate(pf, m.GetPosition(), m.rotation * Quaternion.Euler(90f, 0f, 0f)), kemik, true);
+            }
+            return ModelTak(ad, kemik);
+        }
+
         static bool Bagla(GameObject g, Transform kemik, bool buyut)
         {
             g.transform.SetParent(kemik, true);
@@ -243,7 +270,7 @@ namespace Yaramaz
                 {
                     ms[i] = new Material(ms[i]); // Kaldir() malzemeyi yok eder; dosya malzemesine dokunulmasın
                     // ortak aile (OrtakMalzeme): mat, metal yok; ıslak köpük/krema parlak kalır (su gibi)
-                    string an = ms[i].name; if (!an.Contains("Kopuk") && !an.Contains("Krema")) ms[i].SetFloat("_Smoothness", Mathf.Min(ms[i].GetFloat("_Smoothness"), 0.12f));
+                    string an = ms[i].name; if (!an.Contains("Kopuk") && !an.Contains("Krema") && !an.Contains("Islak")) ms[i].SetFloat("_Smoothness", Mathf.Min(ms[i].GetFloat("_Smoothness"), 0.12f));
                     ms[i].SetFloat("_Metallic", 0f);
                 }
                 r.sharedMaterials = ms;
@@ -255,6 +282,18 @@ namespace Yaramaz
             }
             nesneler.Add(g);
             return true;
+        }
+
+        /// URP Lit kopyasını yarı saydam yapar (buhar).
+        static void Saydam(Material m, float alfa)
+        {
+            if (m == null) return;
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", 1f); m.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white; c.a = alfa; m.SetColor("_BaseColor", c);
         }
 
         static GameObject Ilkel(PrimitiveType t, Color c, Vector3 olcek, float parlak = 0.3f)
