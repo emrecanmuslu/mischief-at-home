@@ -31,6 +31,10 @@ namespace Yaramaz
             KazaHissi.Tur.Rulo => Dil.T("paylas.rulo", "Tuvalet kâğıdı mumyası iş başında!"),
             KazaHissi.Tur.Yem => Dil.T("paylas.yem", "Yem kutusu başıma devrildi!"),
             KazaHissi.Tur.Krema => Dil.T("paylas.krema", "Krema yüzüme çok yakıştı!"),
+            KazaHissi.Tur.Hediye => Dil.T("paylas.hediye", "Hediyeyi ben açtım, fiyonk da benim!"),
+            KazaHissi.Tur.Kitap => Dil.T("paylas.kitap", "Kitap yağmurunda yıldızları saydım"),
+            KazaHissi.Tur.Corap => Dil.T("paylas.corap", "Kayıp çorabı buldum: başımda!"),
+            KazaHissi.Tur.Ter => Dil.T("paylas.ter", "Az kalsın paçayı kurtarıyordum!"),
             _ => Dil.T("paylas.toz", "Toz bulutundan sağ çıktım!"),
         };
 

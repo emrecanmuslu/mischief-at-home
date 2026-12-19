@@ -23,9 +23,9 @@ namespace Yaramaz
         {
             Kaldir();
             if (c == null) return;
-            izKok = c.transform;
             var smr = c.GetComponentInChildren<SkinnedMeshRenderer>();
             var an = c.GetComponentInChildren<Animator>();
+            izKok = an != null ? an.transform : c.transform; // modelin önü Animator nesnesinin önü (kök 180° ters dönük)
             Transform Kemik(HumanBodyBones b) => an != null && an.isHuman ? an.GetBoneTransform(b) : null;
             var bas = Kemik(HumanBodyBones.Head) ?? c.bas;
             var sagEl = Kemik(HumanBodyBones.RightHand) ?? c.el;
@@ -92,7 +92,7 @@ namespace Yaramaz
                     break;
                 case KazaHissi.Tur.Abajur: // başında abajur şapka, üstü hafif tozlu
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.5f, 0f, 0.5f);
-                    ModelTak("Kaza_Abajur_Sapka", bas);
+                    ModelTak("Kaza_Abajur_Sapka", bas, new Vector3(0f, -0.045f, 0f)); // abajur başa geçer: alt kenarı alında
                     break;
                 case KazaHissi.Tur.Rulo: // gövdesine tuvalet kâğıdı sarılı, elinde boş karton rulo
                     ModelTak("Kaza_TK_Sargi", Kemik(HumanBodyBones.Chest) ?? gogus); ModelTak("Kaza_TK_Rulo", sagEl);
@@ -102,7 +102,26 @@ namespace Yaramaz
                     ModelTak("Kaza_Yem_Kutu_El", sagEl);
                     break;
                 case KazaHissi.Tur.Krema: // yüzde ve saçta krema, elinde ısırılmış kurabiye
-                    ModelTak("Kaza_Krema_Yuz", bas, new Vector3(0f, 0.012f, 0.04f)); // saç ağı modelden kalın: krema tüyün üstüne çıksın ModelTak("Kaza_Kurabiye_El", sagEl);
+                    ModelTak("Kaza_Krema_Yuz", bas); ModelTak("Kaza_Kurabiye_El", sagEl);
+                    break;
+                case KazaHissi.Tur.Hediye: // başında kırmızı fiyonk ve kurdele
+                    ModelTak("Kaza_Hediye_Fiyonk", bas);
+                    break;
+                case KazaHissi.Tur.Kitap: // başında ters açık kitap, tepesinde dönen yıldızlar; üstü tozlu
+                    Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.45f, 0f, 0.5f);
+                    ModelTak("Kaza_Kitap_Sapka", bas);
+                    if (ModelTak("Kaza_Yildiz_Halka", bas))
+                    {
+                        // halka kendi dik ekseninde döner (modelin ekseni çocuğun dik ekseni; kemik eksenleri rastgele olduğundan yerel Y değil)
+                        var h = nesneler[nesneler.Count - 1].transform; var r0 = h.localRotation;
+                        Tween.Custom(h, 0f, 360f, 2.4f, (t, a) => t.localRotation = r0 * Quaternion.Euler(0f, a, 0f), Ease.Linear, cycles: -1, useUnscaledTime: true);
+                    }
+                    break;
+                case KazaHissi.Tur.Corap: // başında tek kırmızı çorap
+                    ModelTak("Kaza_Kirmizi_Corap", bas);
+                    break;
+                case KazaHissi.Tur.Ter: // leke yok: şakakta ter damlası
+                    ModelTak("Kaza_Ter_Damlasi", bas, new Vector3(0.075f, -0.09f, 0.02f)); // model başın tepesinde kalıyordu: şakağa iner
                     break;
                 default: // toz
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.62f, 0.12f, 0.75f, 0f, 0.5f);
@@ -168,9 +187,9 @@ namespace Yaramaz
             if (pf == null) return false;
             // kemiğin yerel eksenleri rastgele dönük olabilir: konum kemikte, yön çocuğun kendisi gibi (dik, önü ileri); sonra kemiğe bağlanır
             var yon = izKok != null ? izKok.rotation : Quaternion.identity;
-            // kök düğümün kendi kayması korunur; yalnız mesh + kayma toplamı kemikten >0,4 m uzağa düşüyorsa (Abajur dosyasında kayma yanlış) kayma yerine başın tepesine konur
+            // kök düğümün kendi kayması korunur; yalnız mesh + kayma toplamı kemikten >0,4 m uzağa düşüyorsa (Abajur, Fiyonk, Kitap dosyalarında kayma yanlış) kayma yerine başın tepesine konur
             var kay = pf.transform.localPosition; var mf = pf.GetComponentInChildren<MeshFilter>();
-            if (mf != null && (kay + mf.sharedMesh.bounds.center).magnitude > 0.4f) kay = Vector3.up * 0.14f;
+            if (mf != null && (kay + mf.sharedMesh.bounds.center).magnitude > 0.4f) { var mb = mf.sharedMesh.bounds; kay = Vector3.up * (0.07f - mb.min.y); } // alt kenarı saç içinde, başın tepesine oturur
             var g = Object.Instantiate(pf, kemik.position + yon * (kay + ek), yon * pf.transform.localRotation);
             g.transform.SetParent(kemik, true);
             foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);

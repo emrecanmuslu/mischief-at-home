@@ -18,6 +18,10 @@
 - `paylas.rulo`: "Tuvalet kâğıdı mumyası iş başında!"
 - `paylas.yem`: "Yem kutusu başıma devrildi!"
 - `paylas.krema`: "Krema yüzüme çok yakıştı!"
+- `paylas.hediye`: "Hediyeyi ben açtım, fiyonk da benim!"
+- `paylas.kitap`: "Kitap yağmurunda yıldızları saydım"
+- `paylas.corap`: "Kayıp çorabı buldum: başımda!"
+- `paylas.ter`: "Az kalsın paçayı kurtarıyordum!"
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

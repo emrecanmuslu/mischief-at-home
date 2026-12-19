@@ -13,7 +13,7 @@ namespace Yaramaz
     /// </summary>
     public static class KazaHissi
     {
-        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema }
+        public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema, Hediye, Kitap, Corap, Ter }
 
         public static Tur TurBul(Kaza k)
         {
@@ -25,6 +25,10 @@ namespace Yaramaz
                 case KazaEfekti.KediKabarir: return Tur.Kedi;
             }
             if (k.nereye == "kanepe") return Tur.Minder;
+            if (k.nereye == "hediye") return Tur.Hediye;
+            if (k.nereye == "kitaplik" && string.IsNullOrEmpty(k.kirilan)) return Tur.Kitap;
+            if (k.nereye == "camasirMakinesi") return Tur.Corap;
+            if (string.IsNullOrEmpty(k.kirilan) && (k.nereye == "tv" || k.nereye == "disKapi" || k.nereye == "baba")) return Tur.Ter; // lekesiz yakalanma: şakakta ter damlası
             if (k.kirilan == "lamba") return Tur.Abajur;
             if (k.kirilan == "rulo" || k.kirilan == "rulo2") return Tur.Rulo;
             if (k.kirilan == "yem" || k.kirilan == "yemlik" || k.kirilan == "mama") return Tur.Yem;
