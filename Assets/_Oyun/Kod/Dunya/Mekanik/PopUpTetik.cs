@@ -13,7 +13,7 @@ namespace Yaramaz
     /// sağlanmadıysa nesne sallanır, "Dokunuldu kimlik kosulsuz" yayınlanır. Başarıda "Dokunuldu olayEsya olayYer", taşınca
     /// "Dokunuldu olayEsya tasti" yayınlanır; sonuç nesnesine (etkiKimlik, IMekanikSonucu) haber verilir. Bir kez başarılır.
     /// </summary>
-    public class PopUpTetik : MonoBehaviour, IDokunulur, ITestCozum
+    public class PopUpTetik : MonoBehaviour, IDokunulur, ITestCozum, IBaslangicDurumu
     {
         public PopUpModu mod;
         [Tooltip("Yayınlanacak olayın eşyası (boş: bu nesnenin kimliği)")]
@@ -25,7 +25,20 @@ namespace Yaramaz
         public float hedefAci = 135f;
         public Vector2 bant = new(0.75f, 0.9f);
         public Color sivi = new(0.98f, 0.62f, 0.22f);
-        bool bitti;
+        [Header("Dünya 2/3 pencereleri (2026-12-19)")]
+        [Tooltip("Kablo: parlayan (fişi çekilecek) cihaz 0..2; renkler/simgeler virgüllü; tohum: düğüm/labirent düzeni")]
+        public int dogru; public string renkler = "kirmizi,mavi,sari", simgeler = "muzik,tv,balik"; public int tohum = 1;
+        [Tooltip("Fermuar: sessiz (gece, hızlı çekiş gürültü), aç (yoksa kapat), sıkışık. Vida: yon -1 sök, +1 sık")]
+        public bool sessiz, fermuarAc, sikisik; public int yon = -1;
+        [Tooltip("Buhar: altındaki ipucu (gulen, pati, kadran) ve açısı; tamBonus: %98 silinirse 'buharTamSilindi'")]
+        public string ipucu = "gulen"; public float ipucuAci = 135f; public bool tamBonus;
+        [Tooltip("Tahta: hedefler (virgüllü) ve eski okun gösterdiği hedef sırası")]
+        public string hedefler = "sandik,pencere,dolap"; public int okEski;
+        [Tooltip("Frekans: hedef, gizli kanal, tuzak (0..1; -1 yok)")]
+        public float frekans = 0.78f, gizliFrekans = -1f, tuzakFrekans = -1f;
+        [Tooltip("Denge: yeşilde tutma süresi, salınım çarpanı; labirentte tuzak bilye")]
+        public float kuleSure = 3.5f, salinim = 1f; public bool bilye;
+        bool bitti; PopUpAyar ayar;
         readonly Dictionary<string, string> son = new();
 
         string Kimlik => GetComponentInParent<Etkilesimli>() is Etkilesimli e ? e.kimlik : name;
@@ -45,7 +58,100 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, Kimlik, "kosulsuz");
                 return;
             }
-            KecePopUp.Ac(mod, Sonuc, hedefAci, bant, sivi);
+            if (mod >= PopUpModu.Pompa) { ayar = AyarYap(); KecePopUp.Ac(mod, ayar, Sonuc); }
+            else KecePopUp.Ac(mod, Sonuc, hedefAci, bant, sivi);
+        }
+
+        PopUpAyar AyarYap()
+        {
+            var a = new PopUpAyar
+            {
+                bant = mod == PopUpModu.Pompa && bant == new Vector2(0.75f, 0.9f) ? new Vector2(0.72f, 0.90f) : bant,
+                dogru = dogru, renkler = Liste(renkler), simgeler = Liste(simgeler), tohum = tohum, sessiz = sessiz, ac = fermuarAc, sikisik = sikisik, yon = yon,
+                ipucu = ipucu, ipucuAci = ipucuAci, tamBonus = tamBonus, hedefler = Liste(hedefler), okEski = okEski,
+                hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye,
+            };
+            var konum = transform.position;
+            a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
+            return a;
+        }
+
+        static string[] Liste(string s) => string.IsNullOrEmpty(s) ? new string[0] : s.Split(',');
+
+        /// Yeni pencerelerin varsayılan olay adları (bölüm verisi olayYer'i "tamam" bıraktıysa).
+        string BasariOlayi(string ek)
+        {
+            bool varsayilan = string.IsNullOrEmpty(olayYer) || olayYer == "tamam";
+            switch (mod)
+            {
+                case PopUpModu.BuharSil: if (ek == "tam") return "buharTamSilindi"; break;
+                case PopUpModu.TahtaCiz: return string.IsNullOrEmpty(ek) ? (varsayilan ? "okDegisti" : olayYer) : "ok" + char.ToUpperInvariant(ek[0]) + ek.Substring(1);
+                case PopUpModu.Frekans: if (ek == "gizli") return "gizliFrekans"; break;
+            }
+            if (!varsayilan) return olayYer;
+            return mod switch
+            {
+                PopUpModu.Pompa => "sisirildi",
+                PopUpModu.Fermuar => fermuarAc ? "fermuarAcik" : "fermuarKapali",
+                PopUpModu.Vida => yon < 0 ? "vidaAcildi" : "vidaSikildi",
+                PopUpModu.Kablo => "kabloCekildi",
+                PopUpModu.BuharSil => "buharSilindi",
+                PopUpModu.Frekans => "frekansTuttu",
+                PopUpModu.DengeKule => "dengelendi",
+                PopUpModu.DengeLabirent => "labirentBitti",
+                _ => olayYer,
+            };
+        }
+
+        static string HataOlayi(PopUpModu m) => m switch
+        {
+            PopUpModu.Pompa => "patladi", PopUpModu.Kablo => "yanlisFis", PopUpModu.Frekans => "yanlisFrekans", PopUpModu.DengeKule => "devrildi",
+            _ => "tasti",
+        };
+
+        /// Yerleşim durumu: "anahtar=deger;..." (her seviyede ayrı prefab kopyası gerekmesin; Dünya 2/3 planı §0.2).
+        public void BaslangicDurumu(string durum)
+        {
+            if (string.IsNullOrEmpty(durum)) return;
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var parca in durum.Split(';'))
+            {
+                int e = parca.IndexOf('='); if (e <= 0) continue;
+                string k = parca.Substring(0, e).Trim(), v = parca.Substring(e + 1).Trim();
+                float F() => float.TryParse(v, System.Globalization.NumberStyles.Float, ci, out var f) ? f : 0f;
+                int I() => int.TryParse(v, out var i) ? i : 0;
+                bool B() => v == "1" || v == "true" || v == "evet";
+                switch (k)
+                {
+                    case "mod": if (System.Enum.TryParse<PopUpModu>(v, out var md)) mod = md; break;
+                    case "olayEsya": olayEsya = v; break;
+                    case "olayYer": olayYer = v; break;
+                    case "onKosulEsya": onKosulEsya = v; break;
+                    case "onKosulYer": onKosulYer = v; break;
+                    case "etkiKimlik": etkiKimlik = v; break;
+                    case "hedefAci": hedefAci = F(); break;
+                    case "bant": { var b = v.Split(','); if (b.Length == 2 && float.TryParse(b[0], System.Globalization.NumberStyles.Float, ci, out var x) && float.TryParse(b[1], System.Globalization.NumberStyles.Float, ci, out var y)) bant = new Vector2(x, y); break; }
+                    case "dogru": dogru = I(); break;
+                    case "renk": renkler = v; break;
+                    case "simge": simgeler = v; break;
+                    case "tohum": tohum = I(); break;
+                    case "sessiz": sessiz = B(); break;
+                    case "ac": fermuarAc = B(); break;
+                    case "sikisik": sikisik = B(); break;
+                    case "yon": yon = I() >= 0 ? 1 : -1; break;
+                    case "ipucu": ipucu = v; break;
+                    case "ipucuAci": ipucuAci = F(); break;
+                    case "tam": tamBonus = B(); break;
+                    case "hedefler": hedefler = v; break;
+                    case "okEski": okEski = I(); break;
+                    case "hedef": frekans = F(); break;
+                    case "gizli": gizliFrekans = F(); break;
+                    case "tuzak": tuzakFrekans = F(); break;
+                    case "sure": kuleSure = F(); break;
+                    case "salinim": salinim = F(); break;
+                    case "bilye": bilye = B(); break;
+                }
+            }
         }
 
         public void TestCoz()
@@ -59,7 +165,8 @@ namespace Yaramaz
         {
             string esya = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya;
             if (s == 0) return;
-            string olay = s > 0 ? olayYer : "tasti";
+            string ek = ayar != null ? ayar.ek : null;
+            string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
             if (s > 0) bitti = true;
             if (!string.IsNullOrEmpty(etkiKimlik) && Etkilesimli.Bul(etkiKimlik) is Etkilesimli e)
                 foreach (var m in e.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);

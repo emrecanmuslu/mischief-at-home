@@ -21,7 +21,7 @@ namespace Yaramaz.Editor
         public static string Ac(int no)
         {
             var oa = OA; if (oa == null) return "OyunAkisi yok (Play?)";
-            typeof(OyunAkisi).GetField("acik", F).SetValue(oa, 39);
+            typeof(OyunAkisi).GetField("acik", F).SetValue(oa, Mathf.Max(39, (BolumListesi.Ornek != null && BolumListesi.Ornek.bolumler != null ? BolumListesi.Ornek.bolumler.Length : 40) - 1)); // Dünya 2/3 seviyeleri de açık (2026-12-19)
             PanolariKapat(oa);
             Dokunma.Kilitli = false;
             oa.kazaEkrani.gameObject.SetActive(false); oa.bitisEkrani.gameObject.SetActive(false); // önceki seviyenin sonucu kalmasın
@@ -212,6 +212,50 @@ namespace Yaramaz.Editor
             ScreenCapture.CaptureScreenshot(Klasor + ad + ".png");
             EditorApplication.QueuePlayerLoopUpdate();
             return "foto " + ad;
+        }
+
+        // ---- Dünya 2/3 keçe pencere denemesi (Aşama 6, 2026-12-19): geçici tetikle pencere açılır, parmak hareketi taklit edilir.
+        static GameObject popUpTetik; static string popUpOlay;
+        public static string PopUpAc(string durum)
+        {
+            if (Y == null) return "önce SeviyeTest.Ac";
+            if (popUpTetik != null) Object.Destroy(popUpTetik);
+            popUpTetik = new GameObject("tmpPopUpTetik"); popUpTetik.transform.SetParent(Y.transform, false);
+            var p = popUpTetik.AddComponent<PopUpTetik>(); p.olayEsya = "test"; p.BaslangicDurumu(durum);
+            popUpOlay = null; Olaylar.Oldu -= PopUpDinle; Olaylar.Oldu += PopUpDinle;
+            p.Dokun();
+            EditorApplication.QueuePlayerLoopUpdate();
+            return KecePopUp.Acik ? "açık" : "açılmadı";
+        }
+        static void PopUpDinle(Olay o) { if (o.esya == "test") popUpOlay = o.yer; }
+        static object PopUpCagir(string ad, params object[] a)
+        {
+            var p = Object.FindFirstObjectByType<KecePopUp>(); if (p == null) return null;
+            return typeof(KecePopUp).GetMethod(ad, F).Invoke(p, a);
+        }
+        /// Parmak: bas (x,y alan yerel), tekrar kare boyunca (x,y)'ye doğru sürükle, isteğe bağlı bırak.
+        public static string PopUpSur(float x0, float y0, float x1, float y1, int kare, bool birak)
+        {
+            if (Object.FindFirstObjectByType<KecePopUp>() == null) return "pencere yok; olay=" + popUpOlay;
+            var p = Object.FindFirstObjectByType<KecePopUp>();
+            typeof(KecePopUp).GetField("basili", F).SetValue(p, true);
+            typeof(KecePopUp).GetField("silSon", F).SetValue(p, new Vector2(x0, y0));
+            PopUpCagir("YeniBasti", new Vector2(x0, y0));
+            for (int i = 1; i <= kare && Object.FindFirstObjectByType<KecePopUp>() != null; i++)
+            {
+                var y = Vector2.Lerp(new Vector2(x0, y0), new Vector2(x1, y1), i / (float)kare);
+                bool bas = (bool)typeof(KecePopUp).GetField("basili", F).GetValue(p);
+                PopUpCagir("YeniKare", y, bas);
+            }
+            if (birak && Object.FindFirstObjectByType<KecePopUp>() != null) { typeof(KecePopUp).GetField("basili", F).SetValue(p, false); PopUpCagir("YeniBirakti", new Vector2(x1, y1)); }
+            EditorApplication.QueuePlayerLoopUpdate();
+            return PopUpDurum();
+        }
+        public static string PopUpDurum()
+        {
+            var p = Object.FindFirstObjectByType<KecePopUp>();
+            var ayar = p != null ? typeof(KecePopUp).GetField("ayar", F).GetValue(p) as PopUpAyar : null;
+            return (p == null ? "kapalı" : "açık kapaniyor=" + typeof(KecePopUp).GetField("kapaniyor", F).GetValue(p) + " ek=" + (ayar != null ? ayar.ek : "")) + " olay=" + popUpOlay;
         }
 
         public static string Ilerlet() { EditorApplication.QueuePlayerLoopUpdate(); return Durum(); }

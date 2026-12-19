@@ -7,7 +7,9 @@ using UnityEngine.InputSystem;
 
 namespace Yaramaz
 {
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil }
+    // Dünya 2/3 (Aşama 6, 2026-12-19): Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz (KecePopUp.Dunya2.cs), Frekans, DengeKule,
+    // DengeLabirent (KecePopUp.Dunya3.cs). Sıra değişmez (bölüm verisinde sayı olarak yazılı).
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -15,7 +17,7 @@ namespace Yaramaz
     /// Kadran: ibreyi kilit dilimine çevir; Dolum: basılı tut, sıvı yükselir, yeşil bantta bırak (taşarsa başarısız).
     /// Sonuç: 1 başarı, -1 başarısız (taştı), 0 vazgeçti (çarpı). Tek pencere açık olur; Update yalnız açıkken çalışır.
     /// </summary>
-    public class KecePopUp : MonoBehaviour
+    public partial class KecePopUp : MonoBehaviour
     {
         public static bool Acik => etkin != null;
         static KecePopUp etkin;
@@ -34,6 +36,18 @@ namespace Yaramaz
             var p = g.AddComponent<KecePopUp>();
             p.mod = mod; p.bitti = bitti; p.hedefAci = hedefAci; p.bant = bant == default ? new Vector2(0.75f, 0.9f) : bant;
             p.sivi = sivi == default ? new Color(0.98f, 0.62f, 0.22f) : sivi;
+            etkin = p; p.Kur();
+        }
+
+        /// Dünya 2/3 pencereleri: ayrıntılı ayarla açar (kablo düzeni, frekans hedefi, sessiz fermuar...). Pencere sonuçta ayar.ek'e
+        /// ayrıntı yazar (ör. TahtaCiz'de varılan hedef, Frekans'ta gizli kanal) ve bitti(sonuç) çağrılır.
+        public static void Ac(PopUpModu mod, PopUpAyar ayar, Action<int> bitti)
+        {
+            if (etkin != null) return;
+            var g = new GameObject("KecePopUp", typeof(RectTransform));
+            var p = g.AddComponent<KecePopUp>();
+            p.mod = mod; p.bitti = bitti; p.ayar = ayar ?? new PopUpAyar(); p.ayar.ek = null;
+            p.hedefAci = 135f; p.bant = p.ayar.bant; p.sivi = new Color(0.98f, 0.62f, 0.22f);
             etkin = p; p.Kur();
         }
 
@@ -57,6 +71,8 @@ namespace Yaramaz
                 PopUpModu.Kadran => Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!"),
                 PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle çikolata lekelerini sil!"),
+                PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
+                    or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             Mekanik.Yazi("Baslik", panel, new Vector2(680, 110), new Vector2(-30, 360), 50, Mekanik.KeceKahve, baslik);
@@ -67,7 +83,8 @@ namespace Yaramaz
                 case PopUpModu.Kadran: KadranKur(); break;
                 case PopUpModu.Vana: VanaKur(); break;
                 case PopUpModu.Sil: SilKur(); break;
-                default: DolumKur(); break;
+                case PopUpModu.Dolum: DolumKur(); break;
+                default: YeniKur(); break;
             }
             panel.localScale = Vector3.one * 0.6f;
             Tween.Scale(panel, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
@@ -290,8 +307,10 @@ namespace Yaramaz
             {
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
+                if (YeniModMu) YeniBasti(y);
             }
             if (p.press.wasReleasedThisFrame) { basili = false; if (mendil != null) mendil.gameObject.SetActive(false); Birakti(y); return; }
+            if (YeniModMu) { YeniKare(y, basili); return; }
             if (!basili) return;
             switch (mod)
             {
@@ -578,6 +597,7 @@ namespace Yaramaz
 
         void Birakti(Vector2 y)
         {
+            if (YeniModMu) { YeniBirakti(y); return; }
             if (mod == PopUpModu.Kadran)
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(ilerleme, hedefAci)) < 22f) { ibre.localEulerAngles = new Vector3(0, 0, -hedefAci); Basardi(); }
@@ -620,7 +640,7 @@ namespace Yaramaz
             b?.Invoke(sonuc);
         }
 
-        void OnDestroy() { YuzTemizle(); if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
+        void OnDestroy() { YuzTemizle(); YeniTemizle(); if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
 
         /// Bölüm sökülürken açık pencereyi sonuçsuz kapatır.
         public static void Temizle() { if (etkin != null) { etkin.bitti = null; Destroy(etkin.gameObject); } }
