@@ -5,7 +5,7 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 ## Kararlar
 | Konu | Karar |
 |---|---|
-| Ne | **Ailenin evi, oda oda.** Yeni oda, önceki oda dolunca açılır; seviye eklendikçe oda eklenir (oyun 250+ seviyeye uzayacak). |
+| Ne | **Ailenin evi, oda oda.** Yeni oda **Seviye N'de açılır** (2026-12-17 tur 9 kararı; eskiden "önceki oda dolunca"), yıldızla alınmaz; seviye eklendikçe oda eklenir (oyun 250+ seviyeye uzayacak). |
 | Tempo | **~20 seviyede 1 oda.** Oda başı ~12 eşya, toplam ~50 yıldız (eşya 2–8 yıldız). 40 seviyede ~2 oda, 250 seviyede ~12 oda. |
 | Oda sırası | Mutfak → Salon → Çocuk odası → Bahçe → Banyo → Yatak odası → Çatı katı → Garaj → Bodrum → … (içerik eklendikçe uzar). Oda boş duvar + zeminle başlar. |
 | Para | **Yıldız harcanır.** Harcanabilir yıldız ayrı bakiye; **toplam kazanılan yıldız** (sandık eşiği, sıralama, harita) değişmez, harcamak ilerlemeyi geri almaz. |
@@ -19,7 +19,7 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 > **Durum (2026-12-16):** ev ekranının görünümü beğenilmedi; "Evim" düğmesi test için açık (oyun yayında değil). Görünüm limit sıfırlanınca baştan tasarlanacak. **Mekanik hazır:**
 > - `EvDuzenle` (Dunya/): bas-sürükle, görünmez ızgara, yüzey seçimi (eşya üstü → duvar → zemin), oda şekli + kutu çakışması (iç içe geçme yok), yeşil/kırmızı iz plakası, geçersizse eski yerine döner, Döndür (duvarda arka ↔ sol), uzun bas / Kaldır = envanter (üstündekiler de iner), pıt diye oturma (yaylanma, ses, titreşim).
 > - Katalog (işlevsel, sade): kart = ad + fiyat/durum (Önce büyük eşya · N yıldız · Koy · Odada); satın al → odada ilk uygun yere konur.
-> - Oda bitişi: bütün eşyalar alınınca +2 ipucu (kutu açılışı), sıradaki oda açılır, kamera ona geçer.
+> - Oda bitişi: bütün eşyalar alınınca +2 ipucu (kutu açılışı) ve oda kartpostalı; sıradaki oda seviyesi gelmişse açıktır, kamera ona geçer.
 > - Yıldız kaynakları: sandık +2 yıldız, takvimin 7. günü +3 yıldız (2 katında 6), ev ekranında reklamla +2 yıldız (günde 3). Mağaza yıldız paketleri ve oda kartpostalı tasarımla birlikte.
 
 ## Ana sayfa görünümü (kullanıcı kararları 2026-12-16, 2. tur · 2026-12-17 tur 9)
@@ -47,7 +47,7 @@ Kullanıcıyla soru-cevapla alınan kararlar. Yapım bu plana göre fazlar hâli
 
 ## Fazlar
 1. **Veri ve ekonomi:** `Yildiz.Harcanabilir` bakiyesi (eski kayıtta: o ana dek kazanılan toplam), harcama/kazanma olayları, analitik (`star_spend`, `item_buy`, `room_complete`). Oda/eşya veri tipleri (`EvOdasi`, `EvEsyasi`: fiyat, yüzey, ızgara izi, model). Yerleşim kaydı (oda → eşya, hücre, yön) PlayerPrefs/JSON; bulut kaydına hazır.
-2. **Menü görünümü (hafif):** menüde ayrı küçük sahne kökü; yalnız etkin oda, eşyalar `StaticBatching`, ışık yerine pişmiş/unlit keçe malzemesi, sabit kamera hafif nefes alır. Çocuk: basit boşta/bakma döngüsü + ara sıra yeni eşyaya yürüme (yalnız menü açıkken, gerisi kapalı). Menüde "Evi düzenle" düğmesi + harcanabilir yıldız sayacı; alınabilir eşya varsa düğmede nabız ve rozet.
+2. **Menü görünümü (hafif)** — *2026-12-17 tur 9 · B ile değişti: pencere sade kalır, giriş OYNA yanındaki Evim kartı; aşağıdaki menü sahnesi yalnız Düzenle ekranı için geçerli:* menüde ayrı küçük sahne kökü; yalnız etkin oda, eşyalar `StaticBatching`, ışık yerine pişmiş/unlit keçe malzemesi, sabit kamera hafif nefes alır. Çocuk: basit boşta/bakma döngüsü + ara sıra yeni eşyaya yürüme (yalnız menü açıkken, gerisi kapalı). Menüde "Evi düzenle" düğmesi + harcanabilir yıldız sayacı; alınabilir eşya varsa düğmede nabız ve rozet.
 3. **Düzenle ekranı:** açılınca oda + katalog yüklenir; alt şeritte oda kataloğu (keçe kartlar, fiyat, kilit/alındı). Satın al → eşya parmağın altında; ızgara, yüzey algılama (zemin/duvar/eşya üstü), 90° döndür, çakışma kırmızısı, bırak = pıt diye otur + toz + ses + titreşim; uzun bas = envantere geri. Kamera: iki parmakla yakınlaş, sınırlı döndür. Kapanınca kaydet, modelleri bırak.
 4. **Oda akışı:** oda bitti kutlaması (konfeti, çocuk sevinir, +2 ipucu), kartpostal (odanın fotoğrafı, albüm benzeri kart, paylaş), sonraki oda açılışı (kapı açılır, yeni boş oda).
 5. **İçerik — ilk iki oda:** Mutfak ve Salon, her biri ~12 eşya. Mevcut eşya modelleri (Esya/*.fbx; seviyelerde zaten var) önce kullanılır, eksikler Blender betiğiyle aynı keçe tarzında üretilir (onaya gösterilir). Duvar/zemin dokuları odaya göre.
