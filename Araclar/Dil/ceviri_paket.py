@@ -16,7 +16,7 @@ def oku():
 
 def yaz(alanlar, satirlar):
     with open(CSV, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=alanlar); w.writeheader(); w.writerows(satirlar)
+        w = csv.DictWriter(f, fieldnames=alanlar, lineterminator="\n"); w.writeheader(); w.writerows(satirlar)
 
 def main():
     komut = sys.argv[1]

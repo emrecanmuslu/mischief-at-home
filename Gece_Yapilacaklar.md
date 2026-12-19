@@ -11,23 +11,23 @@
 5. Bitince tek commit: "Çeviri: <anahtar grubu> 9 dil".
 
 ## Bekleyen çeviriler (yalnız Türkçe/İngilizce hazır; 9 dil eksik)
-- `ayarlar.testSifirla`: "Test: her şeyi sıfırla" (geçici özellik; mağazadan önce kaldırılacağı için düşük öncelik)
-- `ayarlar.testSifirlaOnay`: "Emin misin? Tekrar dokun" (geçici)
-- `ayarlar.testSifirlandi`: "Sıfırlandı. Uygulama kapanıyor..." (geçici)
-- `paylas.abajur`: "Yeni şapkam nasıl olmuş?" (kaza paylaşım başlığı)
-- `paylas.rulo`: "Tuvalet kâğıdı mumyası iş başında!"
-- `paylas.yem`: "Yem kutusu başıma devrildi!"
-- `paylas.krema`: "Krema yüzüme çok yakıştı!"
-- `paylas.hediye`: "Hediyeyi ben açtım, fiyonk da benim!"
-- `paylas.kitap`: "Kitap yağmurunda yıldızları saydım"
-- `paylas.corap`: "Kayıp çorabı buldum: başımda!"
-- `paylas.ter`: "Az kalsın paçayı kurtarıyordum!"
-- **Meta Ev (Entegrasyon Aşama 5, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 132 anahtar.
+✅ - `ayarlar.testSifirla`: "Test: her şeyi sıfırla" (geçici özellik; mağazadan önce kaldırılacağı için düşük öncelik) (çevrildi 2026-12-20)
+✅ - `ayarlar.testSifirlaOnay`: "Emin misin? Tekrar dokun" (geçici) (çevrildi 2026-12-20)
+✅ - `ayarlar.testSifirlandi`: "Sıfırlandı. Uygulama kapanıyor..." (geçici) (çevrildi 2026-12-20)
+✅ - `paylas.abajur`: "Yeni şapkam nasıl olmuş?" (kaza paylaşım başlığı) (çevrildi 2026-12-20)
+✅ - `paylas.rulo`: "Tuvalet kâğıdı mumyası iş başında!" (çevrildi 2026-12-20)
+✅ - `paylas.yem`: "Yem kutusu başıma devrildi!" (çevrildi 2026-12-20)
+✅ - `paylas.krema`: "Krema yüzüme çok yakıştı!" (çevrildi 2026-12-20)
+✅ - `paylas.hediye`: "Hediyeyi ben açtım, fiyonk da benim!" (çevrildi 2026-12-20)
+✅ - `paylas.kitap`: "Kitap yağmurunda yıldızları saydım" (çevrildi 2026-12-20)
+✅ - `paylas.corap`: "Kayıp çorabı buldum: başımda!" (çevrildi 2026-12-20)
+✅ - `paylas.ter`: "Az kalsın paçayı kurtarıyordum!" (çevrildi 2026-12-20)
+✅ - **Meta Ev (Entegrasyon Aşama 5, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 132 anahtar. (çevrildi 2026-12-20)
   - Arayüz: `ev.*` (Evim kartı, panorama, Düzenle çekmecesi/sekmeler/hap, şekil, kartpostal; ör. `ev.baslik`, `ev.sekme*`, `ev.alFiyat`, `ev.sekilSigmaz`, `ev.kartpostalBaslik`, `ev.yeniOdaBildirim`), `bildirim.evOda1/2/Baslik`, `paylas.oda`, `paylas.odaMuhur`.
   - Oda/şekil/eşya adları: `ev.oda.*` (6), `ev.sekil.*` (14), `ev.esya.<oda>.<esya>` (76) — kaynak `Assets/_Oyun/Kod/Veri/EvMetinleri.cs` (otomatik üretilir).
   - Kaldırılan eski anahtarlar (artık kullanılmıyor): `ev.dondur, ev.fiyat, ev.geri, ev.kaldir, ev.kaydir, ev.kilitli, ev.kilitliNot, ev.oncecapa, ev.oncecapaUyari, ev.reklamYildiz, ev.yildiz`.
 
-- **Dünya 2/3 mekanikleri + dünya altyapısı (Entegrasyon Aşama 6 bölüm 1, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 43 anahtar.
+✅ - **Dünya 2/3 mekanikleri + dünya altyapısı (Entegrasyon Aşama 6 bölüm 1, 2026-12-19) — 9 dil çevirisi bekliyor** (tr+en hazır): 43 anahtar. (çevrildi 2026-12-20)
   - Keçe pencere başlıkları: `popup.pompa`, `popup.fermuar`, `popup.fermuarAc`, `popup.fermuarSessiz`, `popup.vidaSok`, `popup.vidaSik`, `popup.kablo`, `popup.buhar`, `popup.tahta`, `popup.frekans`, `popup.kule`, `popup.labirent`, `popup.tamam`.
   - Harita: dünya adları `harita.d1..d3`, bölüm adları `harita.b6..b15`, `harita.dunyaKilit` ("Önce Dünya {0} bitmeli!"), `harita.dunyaYakinda`.
   - Dünya 1 seviye metinlerinden tabloya ilk kez giren 7 anahtar (dil_cikar artık SeviyeMetinleri/*.json da tarıyor): `sv19.ipucu.aski`, `sv19.kaza.anahtarVer`, `sv19.kaza.anahtarYerde`, `sv19.kaza.kilitActi`, `sv35.ipucu.ordek`, `sv35.ipucu.tavuk`, `yn15.ipucu`.
