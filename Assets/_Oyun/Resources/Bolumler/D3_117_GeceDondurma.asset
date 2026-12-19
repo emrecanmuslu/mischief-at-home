@@ -1,0 +1,640 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_117_GeceDondurma
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_117.gorev
+    turkce: "Delilleri karart! Gece dondurma ka\u015F\u0131klanm\u0131\u015F: k\u0131r\u0131nt\u0131lar
+      hal\u0131da, tepsi sallan\u0131yor, y\xFCz \xE7ikolata; b\xFCy\xFCkanne 22
+      saniyede merdivende!"
+  gorevSimge: {fileID: 21300000, guid: 8d9c07073a44b6b4ca9c671fde522410, type: 3}
+  bitisYazisi:
+    anahtar: d3_117.bitis
+    turkce: "Tepsi dengede, hal\u0131 temiz, y\xFCz p\u0131r\u0131l p\u0131r\u0131l:
+      b\xFCy\xFCkanne \"Uslu torunum!\" dedi!"
+  oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.yazlikSalon
+    turkce: "YAZLIK SALON \xB7 KAM 1"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -0.6, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
+    kimlik: 
+    konum: {x: -2.1, y: 0, z: 2.1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: -0.6, y: 0, z: -0.4}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4636061073644571355, guid: dce467a46f6f1cd4395a0b6b7da0b4b4, type: 3}
+    kimlik: tepsi
+    konum: {x: -0.6, y: 0.72, z: -0.4}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: sure=3.4;salinim=1.0
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5640348716788384626, guid: 352901752d5585742b165e20d64e264f, type: 3}
+    kimlik: pecete
+    konum: {x: -0.85, y: 0.73, z: -0.55}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1084252152775341229, guid: aaaa56ae871cbf547976d79bc9e5de72, type: 3}
+    kimlik: kirinti1
+    konum: {x: 0.4, y: 0, z: 0.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1084252152775341229, guid: aaaa56ae871cbf547976d79bc9e5de72, type: 3}
+    kimlik: kirinti2
+    konum: {x: 0.1, y: 0, z: 0.3}
+    aci: 50
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1084252152775341229, guid: aaaa56ae871cbf547976d79bc9e5de72, type: 3}
+    kimlik: kirinti3
+    konum: {x: 0.8, y: 0, z: -0.3}
+    aci: 100
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1084252152775341229, guid: aaaa56ae871cbf547976d79bc9e5de72, type: 3}
+    kimlik: kirinti4
+    konum: {x: 0.3, y: 0, z: -1.2}
+    aci: 150
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2504558248559151850, guid: 678ab0ca2b27bb04ab3e47a397fb1d11, type: 3}
+    kimlik: supurge
+    konum: {x: 1.6, y: 0, z: -1.6}
+    aci: 315
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8869495609399943175, guid: 544af6fe486e9e441bedd75b12347ccb, type: 3}
+    kimlik: 
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1373290697040994940, guid: 18b538d6e1850324f98ad36c7462864b, type: 3}
+    kimlik: kosul
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: kosullar=Dokunuldu tepsi dengelendi|Dokunuldu supurge temizledi|Dokunuldu
+      yuz silindi
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
+    kimlik: kedi
+    konum: {x: -1.6, y: 0.01, z: 0.8}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -1.3, y: 0, z: 0.4}
+  sabitBaslangic: 0
+  cocukAci: 120
+  cocukElinde: {fileID: 0}
+  gece: 1
+  tema:
+    kullan: 1
+    duvarA: {r: 0.52, g: 0.62, b: 0.78, a: 1}
+    duvarB: {r: 0.62, g: 0.7, b: 0.82, a: 1}
+    zemin: {r: 0.48, g: 0.44, b: 0.38, a: 1}
+    supurgelik: {r: 0.374, g: 0.343, b: 0.296, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.44, g: 0.58, b: 0.72, a: 1}
+    fayans: {r: 0.54, g: 0.68, b: 0.76, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 22
+  anneYeri: {x: 2.15, y: 0, z: -1.72}
+  ilkDurum: panik
+  durumlar:
+  - kimlik: panik
+    niyetSimge: {fileID: 21300000, guid: 8d9c07073a44b6b4ca9c671fde522410, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 0
+      esya: pecete
+      yer: cocuk
+      sonuc: 0
+      sonraki: silYuz
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: kosul
+      yer: tamam
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: carpti
+      sonuc: 2
+      sonraki: 
+      kaza: carpti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: tepsi
+      yer: devrildi
+      sonuc: 2
+      sonraki: 
+      kaza: devrildi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: kaptanKedi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_117.bitis.supurge
+        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131: b\xFCy\xFCkanne g\xFClmekten
+          delilleri g\xF6rmedi!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: tepsi
+      yer: 
+      yazi:
+        anahtar: d3_117.ipucu.panik.1
+        turkce: "Sallanan dondurma tepsisine dokun, ye\u015Fil ortada dengede tut."
+    - esya: supurge
+      yer: 
+      yazi:
+        anahtar: d3_117.ipucu.panik.2
+        turkce: "Robot s\xFCp\xFCrgeye dokun, hal\u0131daki k\u0131r\u0131nt\u0131lar\u0131
+          s\xFCp\xFCr."
+    - esya: pecete
+      yer: cocuk
+      yazi:
+        anahtar: d3_117.ipucu.panik.3
+        turkce: "Masadaki pe\xE7eteyi \xE7ocu\u011Fa ver, \xE7ikolatal\u0131 y\xFCz\xFCn\xFC
+          sil."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - pecete
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: anneGordu
+  - kimlik: silYuz
+    niyetSimge: {fileID: 21300000, guid: 8d9c07073a44b6b4ca9c671fde522410, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: yuz
+      yer: silindi
+      sonuc: 0
+      sonraki: son
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: kosul
+      yer: tamam
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: carpti
+      sonuc: 2
+      sonraki: 
+      kaza: carpti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: tepsi
+      yer: devrildi
+      sonuc: 2
+      sonraki: 
+      kaza: devrildi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: kaptanKedi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_117.bitis.supurge
+        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131: b\xFCy\xFCkanne g\xFClmekten
+          delilleri g\xF6rmedi!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: yuz
+      yer: 
+      yazi:
+        anahtar: d3_117.ipucu.silYuz.1
+        turkce: "A\xE7\u0131lan pencerede \xE7ocu\u011Fun \xE7ikolatal\u0131 y\xFCz\xFCn\xFC
+          parma\u011F\u0131nla sil."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_117.plan.silYuz
+      turkce: "Pe\xE7eteyi ald\u0131: \xE7ikolatal\u0131 y\xFCz\xFCn\xFC sil!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: anneGordu
+  - kimlik: son
+    niyetSimge: {fileID: 21300000, guid: 8d9c07073a44b6b4ca9c671fde522410, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: kosul
+      yer: tamam
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: carpti
+      sonuc: 2
+      sonraki: 
+      kaza: carpti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: tepsi
+      yer: devrildi
+      sonuc: 2
+      sonraki: 
+      kaza: devrildi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: supurge
+      yer: kaptanKedi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_117.bitis.supurge
+        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131: b\xFCy\xFCkanne g\xFClmekten
+          delilleri g\xF6rmedi!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: tepsi
+      yer: 
+      yazi:
+        anahtar: d3_117.ipucu.son.1
+        turkce: "Sallanan dondurma tepsisine dokun, ye\u015Fil ortada dengede tut."
+    - esya: supurge
+      yer: 
+      yazi:
+        anahtar: d3_117.ipucu.son.2
+        turkce: "Robot s\xFCp\xFCrgeye dokun, hal\u0131daki k\u0131r\u0131nt\u0131lar\u0131
+          s\xFCp\xFCr."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_117.plan.son
+      turkce: "Y\xFCz tertemiz! Kalan delilleri kald\u0131r."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: anneGordu
+  kazalar:
+  - kimlik: anneGordu
+    yazi:
+      anahtar: d3_117.kaza.anneGordu
+      turkce: "B\xFCy\xFCkanne merdivende: dondurma lekesi, k\u0131r\u0131nt\u0131,
+        \xE7ikolatal\u0131 surat\u2026 yakaland\u0131k!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Dondurma
+  - kimlik: carpti
+    yazi:
+      anahtar: d3_117.kaza.carpti
+      turkce: "Bam! S\xFCp\xFCrge \xE7ocu\u011Fa \xE7arpt\u0131: dondurma k\xE2sesi
+        hal\u0131ya!"
+    kirilan: 
+    nereye: supurge
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Dondurma
+  - kimlik: devrildi
+    yazi:
+      anahtar: d3_117.kaza.devrildi
+      turkce: "Tepsi devrildi: eriyen dondurma hal\u0131da g\xF6l oldu!"
+    kirilan: 
+    nereye: tepsi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Dondurma
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

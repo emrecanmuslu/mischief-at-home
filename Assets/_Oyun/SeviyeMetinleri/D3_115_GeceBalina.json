@@ -1,0 +1,629 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D3_115_GeceBalina",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d3_115.gorev",
+            "turkce": "Elektrik kesik! Karanlıktan korkup çit kapısından bahçeye kaçacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Balina.png#d3Balina:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d3_115.bitis",
+            "turkce": "Çardak perdesinde dev dost balina: çocuk balinaya el sallıyor!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Veranda.prefab",
+        "kameraYeri": {
+            "x": -2.3,
+            "y": 2.5,
+            "z": -2.3
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.veranda",
+            "turkce": "VERANDA · KAM 7"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.5,
+            "y": 2.5,
+            "z": -2.5,
+            "w": 2.5
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/KaranlikOda.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B5_Fener.prefab",
+                "kimlik": "fener",
+                "konum": {
+                    "x": -1.6,
+                    "y": 0.04,
+                    "z": 0.2
+                },
+                "aci": 250.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "pilli",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Masa.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.35,
+                    "y": 0.04,
+                    "z": 0.75
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_GolgeLambasi.prefab",
+                "kimlik": "golgeLambasi",
+                "konum": {
+                    "x": 0.35,
+                    "y": 0.76,
+                    "z": 0.75
+                },
+                "aci": 180.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/D3_PelusBalina.prefab",
+                "kimlik": "balina",
+                "konum": {
+                    "x": 1.0,
+                    "y": 0.04,
+                    "z": -0.5
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/BahceKurek.prefab",
+                "kimlik": "tirmik",
+                "konum": {
+                    "x": -0.9,
+                    "y": 0.04,
+                    "z": 1.7
+                },
+                "aci": 60.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D3_Hamak.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 2.0,
+                    "y": 0.0,
+                    "z": 1.27
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/BahceSaksi1.prefab",
+                "kimlik": "saksi",
+                "konum": {
+                    "x": 1.9,
+                    "y": 0.0,
+                    "z": -1.6
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/B5_AyYastigi.prefab",
+                "kimlik": "ayYastigi",
+                "konum": {
+                    "x": -2.0,
+                    "y": 0.04,
+                    "z": -0.5
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.8,
+            "y": 0.0,
+            "z": -0.3
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 60.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": true,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.52,
+                "g": 0.62,
+                "b": 0.78,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.62,
+                "g": 0.7,
+                "b": 0.82,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.48,
+                "g": 0.44,
+                "b": 0.38,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.374,
+                "g": 0.343,
+                "b": 0.296,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.44,
+                "g": 0.58,
+                "b": 0.72,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.54,
+                "g": 0.68,
+                "b": 0.76,
+                "a": 1.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "fener",
+        "durumlar": [
+            {
+                "kimlik": "fener",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/b5Fener.png#b5Fener:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "saksi",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "kacti",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "fener",
+                        "yer": "calisti",
+                        "sonuc": 0,
+                        "sonraki": "golge",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "ayYastigi",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_115.bitis.ayYastigi",
+                            "turkce": "Fosforlu ay yastığını verdin: karanlıkta parlıyor, korku bitti!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "fener",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_115.ipucu.fener.1",
+                            "turkce": "Fenere dokun: karanlık veranda aydınlansın."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "ay"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "golge",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Balina.png#d3Balina:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "saksi",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "kacti",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "golgeLambasi",
+                        "yer": "golgeAcik",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "golgeLambasi",
+                        "yer": "kotuGolge",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "tirmik",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "ayYastigi",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_115.bitis.ayYastigi",
+                            "turkce": "Fosforlu ay yastığını verdin: karanlıkta parlıyor, korku bitti!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "balina",
+                        "yer": "lambaOnu",
+                        "yazi": {
+                            "anahtar": "d3_115.ipucu.golge.1",
+                            "turkce": "Peluş balinayı masadaki gölge lambasının önüne koy: dev dost balina!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_115.plan.golge",
+                    "turkce": "Işık geldi ama çocuk hâlâ çit kapısına gidiyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "kacti",
+                "yazi": {
+                    "anahtar": "d3_115.kaza.kacti",
+                    "turkce": "Karanlıktan korkup çit kapısından bahçeye kaçtı: komşunun köpeği havladı!"
+                },
+                "kirilan": "",
+                "nereye": "saksi",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Ter"
+            },
+            {
+                "kimlik": "tirmik",
+                "yazi": {
+                    "anahtar": "d3_115.kaza.tirmik",
+                    "turkce": "Tırmığın gölgesi dev pençe oldu: çocuk çığlık atıp hamağa saklandı!"
+                },
+                "kirilan": "",
+                "nereye": "",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Ter"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}

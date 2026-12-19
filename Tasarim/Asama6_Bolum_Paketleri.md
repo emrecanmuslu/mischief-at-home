@@ -124,7 +124,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 98 | ``D3_98_PlajCantasi`` | Yazlık Antre A · T21 | — | Kayıt Geri Sar + Fermuar | `Bant` *(yeni)* |
 | 99 | ``D3_99_SallananFanus`` | Yazlık Salon A · T18 | — | Hayvan Yönlendirme + Kule Dengesi | `Su` |
 | 100 | ``D3_100_TelsizYuz`` | Veranda ↔ Mutfak (`KAM 1↔2`) · T22 | **100. SEVİYE!** | `KAM 1↔2` + Telsiz Frekans + Hortum | `Kablo` *(yeni)* |
-### Paket 7 · Dünya 3 · Seviye 101–110
+### Paket 7 · Dünya 3 · Seviye 101–110 — ✅ 2026-12-20
+
+> Yapıldı: `Araclar/Seviye/d3_paket7.py`; denetim 0/0, regresyon 10/10. Sapmalar: 101 küvet = derin kova, kilitli dolap = çekmeceli dolap, tıpa buğulu aynanın arkasından düşer, gizli = tek ördek; 102 dev yatak = şişme havuz, ana şalter (bedel) yok, gizli = güneş gözlüğü; 103 dört kutu = yaylı palyaço kutuları (biri kumbarayı saklar), iniş pisti yerine maket gemi gizlisi; 104 güneş kremi çantası yerine kilitli oyuncak sandığı, kovaya su hortumla; 105 turta = tepsi modeli, bant bariyeri yok; 106 üç yoldan biri yeter (gölge, radyo, fırıldak); 107 vana kolu yerine vana dolabı kilidi (anahtar labirentten), sonra vana kapatılır, gizli = çarşafı sepete atmak; 108 saksılar = veranda yan odasında kum tepecikleri; 109 kuş banyosu = kova, sıra serbest (önce ayna da olur), rüzgâr çanı yok; 110 krema kabı = sebil + bardak, keçe mum yerine kurabiye gizlisi.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -138,7 +140,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 108 | ``D3_108_KumsalKacagi`` | Yazlık Antre ↔ Veranda (`KAM 1↔2`) · T21 | — | `KAM 1↔2` + Dedektör + Fermuar | `YosunYengec` *(yeni)* |
 | 109 | ``D3_109_KusBanyosu`` | Plaj Avlu A · T23 | — | Hortum + Ayna Gökkuşağı Yansıması | `Su` |
 | 110 | ``D3_110_BuyukannePasta`` | Büyükanne Mutfağı A · T19 | **TERS GÜN #2** | Yardım: Dolum + Kule Dengesi + Frekans | `Dondurma` *(yeni)* |
-### Paket 8 · Dünya 3 · Seviye 111–120
+### Paket 8 · Dünya 3 · Seviye 111–120 — ✅ 2026-12-20
+
+> Yapıldı: `Araclar/Seviye/d3_paket8.py`; denetim 0/0, regresyon 10/10; 81–120 toplu regresyon ve yan oda dekoru nedeniyle 41–80 bir kez daha koşuldu. Sapmalar: 111 küvet = derin kova, ışıklı gemi kazası, sigorta bedeli yok; 112 süs feneri = ışıklı balon sepeti, pikap yerine müzik kutusu; 113 gece lambası = pilsiz fener; 114 davul/çan yerine gıcırtılı ördek, havlu gürültü minderi, gizli = ay yastığı; 115 tırmık = kürek modeli (tırmık gölgesi), ateşböceği yerine ay yastığı; 116 pusula = kurmalı yengeç (ikinci hedef); 117 büyükanne 22 sn; 118 sıcak süt kupası, radyo ninnisi gizli; 119 dolap kadranı = çamaşır makinesi kadranı modeli, kâğıt gemi yerine havlu gizlisi; 120 KAM 1 veranda, KAM 2 yazlık salon, aile albümü (kayıt) gizlisi yok.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|

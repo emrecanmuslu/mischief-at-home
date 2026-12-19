@@ -1,0 +1,355 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_115_GeceBalina
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_115.gorev
+    turkce: "Elektrik kesik! Karanl\u0131ktan korkup \xE7it kap\u0131s\u0131ndan
+      bah\xE7eye ka\xE7acak!"
+  gorevSimge: {fileID: 21300000, guid: 45dfbd4eef918de4c8a2b509d49e4333, type: 3}
+  bitisYazisi:
+    anahtar: d3_115.bitis
+    turkce: "\xC7ardak perdesinde dev dost balina: \xE7ocuk balinaya el sall\u0131yor!"
+  oda: {fileID: 2288159482184034607, guid: 3dfe1719ad3de94468240fd96be7c7cb, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.veranda
+    turkce: "VERANDA \xB7 KAM 7"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 5993901950859011630, guid: 89bd6b16e360c724eb1d98197cdd352b, type: 3}
+    kimlik: 
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2016655706396991907, guid: 7a06ce391dcc5de4e950ecd1687bfdca, type: 3}
+    kimlik: fener
+    konum: {x: -1.6, y: 0.04, z: 0.2}
+    aci: 250
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: pilli
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.35, y: 0.04, z: 0.75}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1751646645204068402, guid: 3473d49640dee86478bd7ba87e52f757, type: 3}
+    kimlik: golgeLambasi
+    konum: {x: 0.35, y: 0.76, z: 0.75}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3383710383572534430, guid: 4a0747ed711680242bbe517a5808c40f, type: 3}
+    kimlik: balina
+    konum: {x: 1, y: 0.04, z: -0.5}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6771402472310742034, guid: 47e81c27f8063eb48933fff658dfcfad, type: 3}
+    kimlik: tirmik
+    konum: {x: -0.9, y: 0.04, z: 1.7}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4297683830576070761, guid: 4431d83812f74ea4aa8cc4048f42452f, type: 3}
+    kimlik: 
+    konum: {x: 2, y: 0, z: 1.27}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3317695619794822836, guid: fec26a7dc3b78be4cae0de0599e69826, type: 3}
+    kimlik: saksi
+    konum: {x: 1.9, y: 0, z: -1.6}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6023717899544121715, guid: f267b3f8d852a2340b395fe5f2ae364c, type: 3}
+    kimlik: ayYastigi
+    konum: {x: -2, y: 0.04, z: -0.5}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.8, y: 0, z: -0.3}
+  sabitBaslangic: 0
+  cocukAci: 60
+  cocukElinde: {fileID: 0}
+  gece: 1
+  tema:
+    kullan: 1
+    duvarA: {r: 0.52, g: 0.62, b: 0.78, a: 1}
+    duvarB: {r: 0.62, g: 0.7, b: 0.82, a: 1}
+    zemin: {r: 0.48, g: 0.44, b: 0.38, a: 1}
+    supurgelik: {r: 0.374, g: 0.343, b: 0.296, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.44, g: 0.58, b: 0.72, a: 1}
+    fayans: {r: 0.54, g: 0.68, b: 0.76, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: fener
+  durumlar:
+  - kimlik: fener
+    niyetSimge: {fileID: 21300000, guid: d1fdb058f7bddbc46ace3367e38b823a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kacti
+    gecisler:
+    - olay: 2
+      esya: fener
+      yer: calisti
+      sonuc: 0
+      sonraki: golge
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ayYastigi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_115.bitis.ayYastigi
+        turkce: "Fosforlu ay yast\u0131\u011F\u0131n\u0131 verdin: karanl\u0131kta
+          parl\u0131yor, korku bitti!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: fener
+      yer: 
+      yazi:
+        anahtar: d3_115.ipucu.fener.1
+        turkce: "Fenere dokun: karanl\u0131k veranda ayd\u0131nlans\u0131n."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - ay
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: golge
+    niyetSimge: {fileID: 21300000, guid: 45dfbd4eef918de4c8a2b509d49e4333, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kacti
+    gecisler:
+    - olay: 2
+      esya: golgeLambasi
+      yer: golgeAcik
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: golgeLambasi
+      yer: kotuGolge
+      sonuc: 2
+      sonraki: 
+      kaza: tirmik
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ayYastigi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_115.bitis.ayYastigi
+        turkce: "Fosforlu ay yast\u0131\u011F\u0131n\u0131 verdin: karanl\u0131kta
+          parl\u0131yor, korku bitti!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: balina
+      yer: lambaOnu
+      yazi:
+        anahtar: d3_115.ipucu.golge.1
+        turkce: "Pelu\u015F balinay\u0131 masadaki g\xF6lge lambas\u0131n\u0131n
+          \xF6n\xFCne koy: dev dost balina!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_115.plan.golge
+      turkce: "I\u015F\u0131k geldi ama \xE7ocuk h\xE2l\xE2 \xE7it kap\u0131s\u0131na
+        gidiyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: kacti
+    yazi:
+      anahtar: d3_115.kaza.kacti
+      turkce: "Karanl\u0131ktan korkup \xE7it kap\u0131s\u0131ndan bah\xE7eye ka\xE7t\u0131:
+        kom\u015Funun k\xF6pe\u011Fi havlad\u0131!"
+    kirilan: 
+    nereye: saksi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  - kimlik: tirmik
+    yazi:
+      anahtar: d3_115.kaza.tirmik
+      turkce: "T\u0131rm\u0131\u011F\u0131n g\xF6lgesi dev pen\xE7e oldu: \xE7ocuk
+        \xE7\u0131\u011Fl\u0131k at\u0131p hama\u011Fa sakland\u0131!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

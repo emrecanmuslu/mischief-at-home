@@ -34,13 +34,15 @@
 2. ✅ Aşama 4 (2026-12-19): 6 oda × B/C/D (18 varyant, hepsi dışa) + sabit bölüm–şekil tablosu (24/40 şekilli, her oda tipinde dört şekil) kuruldu, kurulum hattına bağlandı; ayrıntı ve sapmalar `Tasarim/Asama4_Oda_Sekilleri_Plani.md` §7. Kullanıcı onay sayfasına toplu bakacak.
 3. ✅ Dünya 1 tek regresyon (2026-12-19, Aşama 2 + 4 sonrası): `SeviyeTest.Regresyon(1, 40)` → 40/40 geçti (Seviye 11 ve 33'te yalnız DOTween uyarısı). Seviye 31 (Sv20) "saksı kırıldı" kazası bu koşuda çıkmadı; kök neden bulunamadı, ara sıra bulgusu açık.
 4. ✅ Aşama 5 (Meta Ev, 2026-12-19): ayrıntı aşağıda. Sırada Aşama 6 (Dünya 2/3).
-5. ✅ Aşama 6 bölüm 1 (2026-12-19): Dünya 2/3 mekanikleri + dünya altyapısı (aşağıda). Sırada bölüm 2: 80 bölüm, `Tasarim/Asama6_Bolum_Paketleri.md` paketleriyle.
+5. ✅ Aşama 6 (2026-12-19/20) TAMAM: bölüm 1 Dünya 2/3 mekanikleri + dünya altyapısı (aşağıda); bölüm 2 80 bölüm (41–120), `Tasarim/Asama6_Bolum_Paketleri.md` paketleriyle. Açık: Dünya 2/3 oda/eşya bağlantısının Addressables'a taşınması (bellek; kullanıcı sorusu).
    - ✅ Paket 1 (41–50, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 2 (51–60, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 3 (61–70, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 4 (71–80, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 5 (81–90, Dünya 3 başlangıcı, 2026-12-19): denetim 0/0, regresyon 10/10; yan oda duvar dekoru (Dünya 2 yan odalarına da).
    - ✅ Paket 6 (91–100, 2026-12-19): denetim 0/0, regresyon 10/10; açık hava odasında KAM 2'ye geçince yan manzara resmi gizlenir.
+   - ✅ Paket 7 (101–110, 2026-12-20): denetim 0/0, regresyon 10/10.
+   - ✅ Paket 8 (111–120, 2026-12-20): denetim 0/0, regresyon 10/10; 81–120 ve 41–80 toplu regresyon. **Aşama 6 tamam** (120 bölüm).
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)

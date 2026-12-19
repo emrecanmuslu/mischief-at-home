@@ -1,0 +1,361 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_113_GeceLabirent
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_113.gorev
+    turkce: "Gece! Ranzadan inip balkona \xE7\u0131kacak: y\u0131ld\u0131zl\u0131
+      gece lambas\u0131n\u0131n pili \u015Feffaf kumbaran\u0131n i\xE7inde!"
+  gorevSimge: {fileID: 21300000, guid: db0dbb31dd74b274ba95f42012cee1ae, type: 3}
+  bitisYazisi:
+    anahtar: d3_113.bitis
+    turkce: "Gece lambas\u0131 yand\u0131, tavan y\u0131ld\u0131z dolu: \xE7ocuk
+      y\u0131ld\u0131z sayarken uyudu!"
+  oda: {fileID: 2467121641447973114, guid: 7442b34355fa9be408a38f2fcb742d1e, type: 3}
+  kameraYeri: {x: -1.8, y: 2.45, z: -1.8}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.misafir
+    turkce: "M\u0130SAF\u0130R ODASI \xB7 KAM 2"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2, y: 2, z: -2, w: 2}
+  yerlesimler:
+  - prefab: {fileID: 6673396969942866926, guid: e6ea9fa137c352e4baee5832502e6a4e, type: 3}
+    kimlik: 
+    konum: {x: -1.35, y: 0, z: 0.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2850141032533176730, guid: 8c4a046b6c0e2f8449fab1415e3d1a3f, type: 3}
+    kimlik: 
+    konum: {x: 1.4, y: 0, z: 1.75}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5647365345900338473, guid: 93c953634f8b2784a9e35ce28fc0fa04, type: 3}
+    kimlik: kumbara
+    konum: {x: 1.4, y: 0.46, z: 1.72}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: tohum=13;cikar=pil;bilye=1
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9088779494136545136, guid: 4267b7ced5d8f0b43b44f6dabb4bb6a5, type: 3}
+    kimlik: pil
+    konum: {x: 1.4, y: 0.5, z: 1.72}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2016655706396991907, guid: 7a06ce391dcc5de4e950ecd1687bfdca, type: 3}
+    kimlik: fener
+    konum: {x: 0.3, y: 0, z: 1.5}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2347970539420806780, guid: 99484af9947d92c4f9157f30052d6ce4, type: 3}
+    kimlik: pencereKolu
+    konum: {x: -0.4, y: 1.05, z: 1.96}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
+    kimlik: 
+    konum: {x: 0.2, y: 0, z: -0.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1869784765576082198, guid: 1225911b2f326fd438f31d86f9ad98ad, type: 3}
+    kimlik: kabuk
+    konum: {x: 1.2, y: 0, z: -1.2}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.6, y: 0, z: -0.4}
+  sabitBaslangic: 0
+  cocukAci: 60
+  cocukElinde: {fileID: 0}
+  gece: 1
+  tema:
+    kullan: 1
+    duvarA: {r: 0.52, g: 0.62, b: 0.78, a: 1}
+    duvarB: {r: 0.62, g: 0.7, b: 0.82, a: 1}
+    zemin: {r: 0.48, g: 0.44, b: 0.38, a: 1}
+    supurgelik: {r: 0.374, g: 0.343, b: 0.296, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.44, g: 0.58, b: 0.72, a: 1}
+    fayans: {r: 0.54, g: 0.68, b: 0.76, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: labirent
+  durumlar:
+  - kimlik: labirent
+    niyetSimge: {fileID: 21300000, guid: 947978c6d8dfab249a8097887e807012, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: pencereKilidi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 24
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: balkon
+    gecisler:
+    - olay: 2
+      esya: kumbara
+      yer: labirentBitti
+      sonuc: 0
+      sonraki: pil
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: kabuk
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_113.bitis.kabuk
+        turkce: "Deniz kabu\u011Funu kula\u011F\u0131na verdin: dalga sesini dinleyerek
+          uyudu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: kumbara
+      yer: 
+      yazi:
+        anahtar: d3_113.ipucu.labirent.1
+        turkce: "Dolab\u0131n \xFCst\xFCndeki \u015Feffaf kumbaraya dokun, e\u011Ferek
+          pili labirentten \xE7\u0131kar. G\xFCr\xFClt\xFCl\xFC bilyeye dikkat!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - uyku
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: pil
+    niyetSimge: {fileID: 21300000, guid: d1fdb058f7bddbc46ace3367e38b823a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: pencereKilidi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: balkon
+    gecisler:
+    - olay: 2
+      esya: fener
+      yer: calisti
+      sonuc: 0
+      sonraki: uyku
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: kabuk
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_113.bitis.kabuk
+        turkce: "Deniz kabu\u011Funu kula\u011F\u0131na verdin: dalga sesini dinleyerek
+          uyudu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: pil
+      yer: fenerPil
+      yazi:
+        anahtar: d3_113.ipucu.pil.1
+        turkce: "Pili y\u0131ld\u0131zl\u0131 gece lambas\u0131na tak."
+    - esya: fener
+      yer: 
+      yazi:
+        anahtar: d3_113.ipucu.pil.2
+        turkce: "Gece lambas\u0131na dokun: tavan y\u0131ld\u0131zlarla dolsun."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_113.plan.pil
+      turkce: "Pil \xE7\u0131kt\u0131! \xC7ocuk balkon kap\u0131s\u0131n\u0131n koluna
+        uzan\u0131yor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: uyku
+    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: fener
+    yaklasma: 0.7
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_113.plan.uyku
+      turkce: "Tavanda y\u0131ld\u0131zlar! Hal\u0131ya uzan\u0131p seyrediyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Dusun
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: balkon
+    yazi:
+      anahtar: d3_113.kaza.balkon
+      turkce: "Balkon kap\u0131s\u0131n\u0131 a\xE7t\u0131: gece ku\u015Flar\u0131n\u0131
+        kovalarken saks\u0131lar devrildi!"
+    kirilan: 
+    nereye: pencereKilidi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kirilma
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

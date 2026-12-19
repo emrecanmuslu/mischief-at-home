@@ -1,0 +1,772 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D3_114_UyuyanBuyukanne",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d3_114.gorev",
+            "turkce": "Gece! Büyükanne koltukta uyukluyor: çocuk gıcırtılı ördeği sıkıp radyoyu son ses açacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/ay.png#ay:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d3_114.bitis",
+            "turkce": "Ördek sandıkta, radyoda ninni: büyükanne de çocuk da mışıl mışıl!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Salon.prefab",
+        "kameraYeri": {
+            "x": -2.3,
+            "y": 2.5,
+            "z": -2.3
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.yazlikSalon",
+            "turkce": "YAZLIK SALON · KAM 1"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.5,
+            "y": 2.5,
+            "z": -2.5,
+            "w": 2.5
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Kanepe.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.6,
+                    "y": 0.0,
+                    "z": 1.9
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Lamba.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -2.1,
+                    "y": 0.0,
+                    "z": 2.1
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/OvalHali.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.2,
+                    "y": 0.0,
+                    "z": 0.3
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D3_UyuyanBuyukanne.prefab",
+                "kimlik": "buyukanne",
+                "konum": {
+                    "x": 1.5,
+                    "y": 0.0,
+                    "z": 1.4
+                },
+                "aci": 225.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "gurultululer=ordek;minder=havlu",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KucukDolap.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.9,
+                    "y": 0.0,
+                    "z": -0.4
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_EskiRadyo.prefab",
+                "kimlik": "radyo",
+                "konum": {
+                    "x": 1.9,
+                    "y": 0.46,
+                    "z": -0.4
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "hedef=0.3;tuzak=0.75",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B5_OyuncakSandigi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -1.7,
+                    "y": 0.0,
+                    "z": 0.2
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/B5_GicirtiliOrdek.prefab",
+                "kimlik": "ordek",
+                "konum": {
+                    "x": 0.3,
+                    "y": 0.01,
+                    "z": -0.3
+                },
+                "aci": 200.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/BahceHavlu.prefab",
+                "kimlik": "havlu",
+                "konum": {
+                    "x": -0.6,
+                    "y": 0.0,
+                    "z": -1.0
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/B5_AyYastigi.prefab",
+                "kimlik": "ayYastigi",
+                "konum": {
+                    "x": 0.9,
+                    "y": 0.0,
+                    "z": -1.4
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.3,
+            "y": 0.0,
+            "z": -1.6
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 20.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": true,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.52,
+                "g": 0.62,
+                "b": 0.78,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.62,
+                "g": 0.7,
+                "b": 0.82,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.48,
+                "g": 0.44,
+                "b": 0.38,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.374,
+                "g": 0.343,
+                "b": 0.296,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.44,
+                "g": 0.58,
+                "b": 0.72,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.54,
+                "g": 0.68,
+                "b": 0.76,
+                "a": 1.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "ordek",
+        "durumlar": [
+            {
+                "kimlik": "ordek",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/b5Ordek.png#b5Ordek:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "ordek",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 20.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "gicirti",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "ordek",
+                        "yer": "sandikKapali",
+                        "sonuc": 0,
+                        "sonraki": "radyo",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "buyukanne",
+                        "yer": "uyandi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "uyandi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "",
+                        "yer": "gicirdadi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "gicirti",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "ayYastigi",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_114.bitis.ayYastigi",
+                            "turkce": "Ay yastığını verdin: büyükannenin koltuğunun dibinde kıvrıldı!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "ordek",
+                        "yer": "sandikIci",
+                        "yazi": {
+                            "anahtar": "d3_114.ipucu.ordek.1",
+                            "turkce": "Gıcırtılı ördeği yavaşça açık oyuncak sandığına bırak."
+                        }
+                    },
+                    {
+                        "esya": "sandik",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_114.ipucu.ordek.2",
+                            "turkce": "Sandığın kapağına dokun: kapansın, gıcırtı içeride kalsın."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "radyo",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/muzik.png#muzik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "radyo",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 16.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "rock",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "radyo",
+                        "yer": "frekansTuttu",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "radyo",
+                        "yer": "yanlisFrekans",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "rock",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "buyukanne",
+                        "yer": "uyandi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "uyandi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "",
+                        "yer": "gicirdadi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "gicirti",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "ayYastigi",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_114.bitis.ayYastigi",
+                            "turkce": "Ay yastığını verdin: büyükannenin koltuğunun dibinde kıvrıldı!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "radyo",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_114.ipucu.radyo.1",
+                            "turkce": "Radyoda ninni kanalını yakala: dalgaları üst üste oturt. Rock kanalına dikkat!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_114.plan.radyo",
+                    "turkce": "Ördek sustu! Şimdi radyoyu açmaya gidiyor."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "uyandi",
+                "yazi": {
+                    "anahtar": "d3_114.kaza.uyandi",
+                    "turkce": "Büyükanne sıçradı: \"Bu saatte ne yapıyorsun?\" Gece bitti!"
+                },
+                "kirilan": "",
+                "nereye": "buyukanne",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Corap"
+            },
+            {
+                "kimlik": "gicirti",
+                "yazi": {
+                    "anahtar": "d3_114.kaza.gicirti",
+                    "turkce": "VIIIK! Ördeği sıktı: büyükannenin örgüsü havaya uçtu!"
+                },
+                "kirilan": "",
+                "nereye": "ordek",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Corap"
+            },
+            {
+                "kimlik": "rock",
+                "yazi": {
+                    "anahtar": "d3_114.kaza.rock",
+                    "turkce": "Rock kanalı son ses: büyükanne koltuktan fırladı, örgü şişleri havada!"
+                },
+                "kirilan": "",
+                "nereye": "radyo",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Corap"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}
