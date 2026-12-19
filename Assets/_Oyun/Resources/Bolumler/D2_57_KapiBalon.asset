@@ -1,0 +1,361 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_57_KapiBalon
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d2_57.gorev
+    turkce: "Balon demetine tutunup d\u0131\u015F kap\u0131dan u\xE7acak!"
+  gorevSimge: {fileID: 21300000, guid: ae037f65feddf6b4191e965f5ef04c8c, type: 3}
+  bitisYazisi:
+    anahtar: d2_57.bitis
+    turkce: "Balonlar tavanda, annenin \xE7antas\u0131 kapal\u0131: \xE7ocuk balonlara
+      el sall\u0131yor!"
+  oda: {fileID: 6707635964523724747, guid: 7fb16c6534ea0dd42b9201e7a2f5106c, type: 3}
+  kameraYeri: {x: -1, y: 2.5, z: -2.6}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.koridor
+    turkce: "KOR\u0130DOR \xB7 KAM 4"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -1.2, y: 1.2, z: -2.8, w: 2.8}
+  yerlesimler:
+  - prefab: {fileID: 1408955566391308873, guid: f915d426631c3fb468fc229adf9272d6, type: 3}
+    kimlik: 
+    konum: {x: 0.94, y: 0, z: 1.75}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 816897979329810673, guid: adea22460ac7f3446a9172e61ed645fe, type: 3}
+    kimlik: makas
+    konum: {x: 0.95, y: 0.81, z: 1.55}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: mod=Kes;olayEsya=ip;olayYer=kesildi;etkiKimlik=balon
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8028117379674808899, guid: f8d83a1b66aa7b54faca0bb965f7190d, type: 3}
+    kimlik: balon
+    konum: {x: -0.6, y: 0, z: 2.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1960411569735257646, guid: 3349ddb177ba241489d8e87173441ea4, type: 3}
+    kimlik: 
+    konum: {x: 1.2, y: 0, z: -0.55}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2093461010669487536, guid: 56f6df512d951f343a3b2720707403b6, type: 3}
+    kimlik: canta
+    konum: {x: -0.75, y: 0, z: 0.2}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: ac=0;olayEsya=canta
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7468796119981214731, guid: a844dd15289b3264bb4273b656cb2c2f, type: 3}
+    kimlik: sapka
+    konum: {x: 0.85, y: 0, z: -1.6}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5932998365848301897, guid: 3a39a0697413eee4db4c0235804d0240, type: 3}
+    kimlik: terlik1
+    konum: {x: -0.3, y: 0, z: 1.15}
+    aci: 15
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: 0, y: 0, z: -1.9}
+  sabitBaslangic: 0
+  cocukAci: 0
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.78, g: 0.85, b: 0.9, a: 1}
+    duvarB: {r: 0.89, g: 0.92, b: 0.94, a: 1}
+    zemin: {r: 0.72, g: 0.66, b: 0.6, a: 1}
+    supurgelik: {r: 0.562, g: 0.515, b: 0.468, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.84, g: 0.46, b: 0.38, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kapi
+  durumlar:
+  - kimlik: kapi
+    niyetSimge: {fileID: 21300000, guid: ae037f65feddf6b4191e965f5ef04c8c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: balon
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: uctu
+    gecisler:
+    - olay: 2
+      esya: ip
+      yer: kesildi
+      sonuc: 0
+      sonraki: canta
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: sapka
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_57.bitis.sapka
+        turkce: "Sihirbaz \u015Fapkas\u0131n\u0131 takt\u0131: \"Balonlar, gelin!\"
+          diye b\xFCy\xFC yap\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: makas
+      yer: 
+      yazi:
+        anahtar: d2_57.ipucu.kapi.1
+        turkce: "Konsoldaki makasla balonlar\u0131 tutan ipi kes."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - sapka
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: canta
+    niyetSimge: {fileID: 21300000, guid: ce32b18e79cfa094c8c9708219e23b1a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: canta
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: pudra
+    gecisler:
+    - olay: 2
+      esya: canta
+      yer: fermuarKapali
+      sonuc: 0
+      sonraki: bak
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: sapka
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_57.bitis.sapka
+        turkce: "Sihirbaz \u015Fapkas\u0131n\u0131 takt\u0131: \"Balonlar, gelin!\"
+          diye b\xFCy\xFC yap\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: canta
+      yer: 
+      yazi:
+        anahtar: d2_57.ipucu.canta.1
+        turkce: "Annenin \xE7antas\u0131n\u0131n fermuar\u0131n\u0131 kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_57.plan.canta
+      turkce: "Balonlar u\xE7tu! \u015Eimdi annenin a\xE7\u0131k \xE7antas\u0131na
+        dalacak."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: bak
+    niyetSimge: {fileID: 21300000, guid: ae037f65feddf6b4191e965f5ef04c8c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: balon
+    yaklasma: 0.8
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_57.plan.bak
+      turkce: "\xC7anta kapand\u0131: balonlar\u0131 seyre dald\u0131."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: EtrafaBak
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: uctu
+    yazi:
+      anahtar: d2_57.kaza.uctu
+      turkce: "Balonlara tutundu, kap\u0131y\u0131 a\xE7t\u0131: kom\u015Fular u\xE7an
+        \xE7ocu\u011Fu alk\u0131\u015Fl\u0131yor!"
+    kirilan: 
+    nereye: disKapi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Bant
+  - kimlik: pudra
+    yazi:
+      anahtar: d2_57.kaza.pudra
+      turkce: "\xC7antadan pudra kutusunu kapt\u0131: koridor pembe bulut!"
+    kirilan: 
+    nereye: canta
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Pudra
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

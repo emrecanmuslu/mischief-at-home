@@ -35,6 +35,8 @@ namespace Yaramaz.Editor
             ["Yp36_Baba"] = 'C', ["Yp37_Sut"] = 'A', ["Yp38_Gece"] = 'C', ["Sv39"] = 'D', ["Yp40_Final"] = 'A',
             // Dünya 2'de D1 oda tiplerini kullananlar (Aşama 6, 2026-12-19): tabloda yoksa A'ya dönerdi
             ["D2_44_KilerRuzgar"] = 'A', ["D2_45_BalkonZili"] = 'A', ["D2_47_KurabiyeKoku"] = 'B',
+            ["D2_51_BuharliAyna"] = 'A', ["D2_52_DolasikKablo"] = 'A', ["D2_54_KilerRecel"] = 'A', ["D2_55_RecelPanik"] = 'A',
+            ["D2_57_KapiBalon"] = 'A', ["D2_59_HazineOku"] = 'B', ["D2_60_UtuFisi"] = 'C',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

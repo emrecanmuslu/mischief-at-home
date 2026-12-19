@@ -1,0 +1,550 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D2_59_HazineOku",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d2_59.gorev",
+            "turkce": "Kara tahtadaki hazine oku dolabı gösteriyor: çocuk üst raftaki şekerlere tırmanacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2KaraTahta.png#d2KaraTahta:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d2_59.bitis",
+            "turkce": "Ok sandığı gösterdi: çocuk hazine sandığına koşup oyuncakları buldu!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/CocukOdasi_B.prefab",
+        "kameraYeri": {
+            "x": -1.8,
+            "y": 2.45,
+            "z": -1.8
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.cocukOdasi",
+            "turkce": "ÇOCUK ODASI · KAM 2"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.0,
+            "y": 2.0,
+            "z": -2.0,
+            "w": 2.0
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Yatak.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.38,
+                    "y": 0.0,
+                    "z": 0.88
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KaraTahta.prefab",
+                "kimlik": "tahta",
+                "konum": {
+                    "x": 0.3,
+                    "y": 1.0,
+                    "z": 1.97
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "hedefler=sandik,pencere,dolap;okEski=2;olayYer=okSandik",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KapakliDolap.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -1.6,
+                    "y": 0.0,
+                    "z": 1.0
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Sv8KurabiyeKutusu.prefab",
+                "kimlik": "kurabiye",
+                "konum": {
+                    "x": -1.6,
+                    "y": 0.95,
+                    "z": 1.0
+                },
+                "aci": 15.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/OyuncakKutusu.prefab",
+                "kimlik": "oyuncakKutusu",
+                "konum": {
+                    "x": 0.75,
+                    "y": 0.0,
+                    "z": -0.95
+                },
+                "aci": 35.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/MtfTabure.prefab",
+                "kimlik": "tabure",
+                "konum": {
+                    "x": -0.9,
+                    "y": 0.0,
+                    "z": 0.4
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B3_SihirSapkasi.prefab",
+                "kimlik": "sapka",
+                "konum": {
+                    "x": 1.4,
+                    "y": 0.58,
+                    "z": 0.4
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/OvalHali.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.3
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.6
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 250.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.9,
+                "g": 0.79,
+                "b": 0.54,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.94,
+                "g": 0.89,
+                "b": 0.77,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.66,
+                "g": 0.48,
+                "b": 0.34,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.515,
+                "g": 0.374,
+                "b": 0.265,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.34,
+                "g": 0.5,
+                "b": 0.62,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "dolap",
+        "durumlar": [
+            {
+                "kimlik": "dolap",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "kurabiye",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "seker",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "tahta",
+                        "yer": "okSandik",
+                        "sonuc": 0,
+                        "sonraki": "sandik",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "tahta",
+                        "yer": "okPencere",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "pencere",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "sapka",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_59.bitis.sapka",
+                            "turkce": "Şapkayı taktı: \"Kaptan\" hazine haritasını yeniden çiziyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "tahta",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_59.ipucu.dolap.1",
+                            "turkce": "Kara tahtaya dokun, eski oku sil, oyuncak sandığına yeni ok çiz!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "sapka"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "sandik",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/sandik.png#sandik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "oyuncakKutusu",
+                "yaklasma": 0.55,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_59.plan.sandik",
+                    "turkce": "Hazine sandıkta! Ok yönünde koşuyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Sevinc",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "seker",
+                "yazi": {
+                    "anahtar": "d2_59.kaza.seker",
+                    "turkce": "Tabureyle dolaba tırmandı: şeker yağmuru, yüzü tebeşir tozu!"
+                },
+                "kirilan": "",
+                "nereye": "kurabiye",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Cizim"
+            },
+            {
+                "kimlik": "pencere",
+                "yazi": {
+                    "anahtar": "d2_59.kaza.pencere",
+                    "turkce": "Ok pencereyi gösterdi: çocuk pencere pervazına tırmandı!"
+                },
+                "kirilan": "",
+                "nereye": "kurabiye",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Cizim"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": true
+    }
+}

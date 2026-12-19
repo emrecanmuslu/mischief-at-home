@@ -235,7 +235,7 @@ def s49():
                'Bahçe hortumu çocuğun gözünde: balkonu su basacak!',
                'Havuz şişti, doldu: küçük kaptan ördeğini yüzdürüyor!', 'd2Havuz')
     s.yer(Y('D2_SismeHavuz', -0.4, 0, 0.35, 0, 'havuz', 'olayEsya=havuz;olayYer=doldu'),
-          Y('D2_ElPompasi', -1.4, 0, -0.9, 30, 'pompa', 'olayEsya=havuz;etkiKimlik=havuz'),
+          Y('D2_ElPompasi', 0.95, 0, -0.35, 30, 'pompa', 'olayEsya=havuz;etkiKimlik=havuz'),
           Y('YnHortum', 1.35, 0, 1.2, 200, 'hortum'),
           Y('YnKapiHedefi', -0.6, 0.1, 1.5, 0, '', 'olayEsya=kapi;olayYer=sulandi;hava=0;su=1;tuzak=1'),
           Y('BahceSaksi1', 1.9, 0, -1.25, 0, 'saksi1'), Y('BahceSaksi2', -1.9, 0, 1.3, 0, 'saksi2'),

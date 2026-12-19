@@ -36,6 +36,7 @@
 4. ✅ Aşama 5 (Meta Ev, 2026-12-19): ayrıntı aşağıda. Sırada Aşama 6 (Dünya 2/3).
 5. ✅ Aşama 6 bölüm 1 (2026-12-19): Dünya 2/3 mekanikleri + dünya altyapısı (aşağıda). Sırada bölüm 2: 80 bölüm, `Tasarim/Asama6_Bolum_Paketleri.md` paketleriyle.
    - ✅ Paket 1 (41–50, 2026-12-19): denetim 0/0, regresyon 10/10.
+   - ✅ Paket 2 (51–60, 2026-12-19): denetim 0/0, regresyon 10/10.
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)

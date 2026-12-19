@@ -1,0 +1,620 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D2_54_KilerRecel",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d2_54.gorev",
+            "turkce": "Taburesini rafa dayadı: koca çilek reçeli kavanozuna tırmanacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d2_54.bitis",
+            "turkce": "Poğaça kokusu mutfağı sardı: çocuk reçeli unutup sofraya oturdu!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak.prefab",
+        "kameraYeri": {
+            "x": -2.05,
+            "y": 2.5,
+            "z": -2.05
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.mutfak",
+            "turkce": "MUTFAK · KAM 3"
+        },
+        "kamera2Yeri": {
+            "x": 4.7,
+            "y": 2.4,
+            "z": -1.3
+        },
+        "kamera2Odak": {
+            "x": 6.0,
+            "y": 0.6,
+            "z": 0.4
+        },
+        "kamera2Adi": {
+            "anahtar": "kam.kiler2",
+            "turkce": "KİLER · KAM 2"
+        },
+        "odaSiniri": {
+            "x": -2.25,
+            "y": 2.25,
+            "z": -2.25,
+            "w": 2.25
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/MtfBuzdolabi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -1.85,
+                    "y": 0.0,
+                    "z": 1.9
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_KilerRafi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.35,
+                    "y": 0.0,
+                    "z": 1.95
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/MtfKavanoz.prefab",
+                "kimlik": "recel",
+                "konum": {
+                    "x": -0.35,
+                    "y": 1.27,
+                    "z": 1.92
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": true,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/MtfTabure.prefab",
+                "kimlik": "tabure",
+                "konum": {
+                    "x": 0.1,
+                    "y": 0.0,
+                    "z": 1.3
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/YnKoliBandi.prefab",
+                "kimlik": "koliBandi",
+                "konum": {
+                    "x": 1.6,
+                    "y": 0.0,
+                    "z": -1.2
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "olayEsya=recel;olayYer=bantlandi",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Masa.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.7,
+                    "y": 0.0,
+                    "z": -0.4
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Sandalye.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.7,
+                    "y": 0.0,
+                    "z": -0.98
+                },
+                "aci": 180.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_YanOda.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 6.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_MasaVantilator.prefab",
+                "kimlik": "vantilator",
+                "konum": {
+                    "x": 6.5,
+                    "y": 0.0,
+                    "z": 0.9
+                },
+                "aci": 200.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KurabiyeTepsi.prefab",
+                "kimlik": "kurabiyeTepsi",
+                "konum": {
+                    "x": 5.4,
+                    "y": 0.0,
+                    "z": -0.2
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SoganSepeti.prefab",
+                "kimlik": "sogan",
+                "konum": {
+                    "x": 6.9,
+                    "y": 0.0,
+                    "z": -0.5
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.9,
+            "y": 0.0,
+            "z": -1.5
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 30.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.82,
+                "g": 0.88,
+                "b": 0.8,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.92,
+                "g": 0.93,
+                "b": 0.88,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.86,
+                "g": 0.84,
+                "b": 0.78,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.671,
+                "g": 0.655,
+                "b": 0.608,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.84,
+                "g": 0.56,
+                "b": 0.4,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.76,
+                "g": 0.85,
+                "b": 0.78,
+                "a": 1.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "recel",
+        "durumlar": [
+            {
+                "kimlik": "recel",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "tabure",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "recelGolu",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "koku",
+                        "yer": "kokuCekti",
+                        "sonuc": 0,
+                        "sonraki": "sofra",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "koku",
+                        "yer": "kotuKoku",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "hapsu",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "recel",
+                        "yer": "bantlandi",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_54.bitis.recel",
+                            "turkce": "Kavanozun kapağını bantladın: çocuk açamadı, kavanoza sarılıp güldü!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "kurabiyeTepsi",
+                        "yer": "vantilatorOnu",
+                        "yazi": {
+                            "anahtar": "d2_54.ipucu.recel.1",
+                            "turkce": "KAM 2 ile kilere geç, poğaça tepsisini vantilatörün önüne koy."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "yiyecek",
+                    "koku"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "sofra",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "masa",
+                "yaklasma": 0.7,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_54.plan.sofra",
+                    "turkce": "Mmm, sıcak poğaça kokusu! Sofraya koşuyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Sevinc",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "recelGolu",
+                "yazi": {
+                    "anahtar": "d2_54.kaza.recelGolu",
+                    "turkce": "Kavanoz raftan kaydı: mutfakta çilek reçeli gölü!"
+                },
+                "kirilan": "",
+                "nereye": "tabure",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Krema"
+            },
+            {
+                "kimlik": "hapsu",
+                "yazi": {
+                    "anahtar": "d2_54.kaza.hapsu",
+                    "turkce": "Soğan kokusu! HAPŞUUU: kavanoz raftan uçtu, her yer reçel!"
+                },
+                "kirilan": "",
+                "nereye": "tabure",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Krema"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}

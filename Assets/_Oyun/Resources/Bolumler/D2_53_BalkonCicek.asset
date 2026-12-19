@@ -1,0 +1,402 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_53_BalkonCicek
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 1
+  gorev:
+    anahtar: d2_53.gorev
+    turkce: "Ters g\xFCn! Anneye \xE7i\xE7ek hediye edecek: kurdeleyi kesip \xE7i\xE7e\u011Fi
+      sulamak istiyor."
+  gorevSimge: {fileID: 21300000, guid: 026d447c0a0afa24ea3133f6c2a71f9b, type: 3}
+  bitisYazisi:
+    anahtar: d2_53.bitis
+    turkce: "Kurdele kesildi, \xE7i\xE7ek suland\u0131: anne \xE7ocu\u011Fa s\u0131ms\u0131k\u0131
+      sar\u0131ld\u0131!"
+  oda: {fileID: 1469528239740842917, guid: 2d1d385f0ddda534187c892490054f91, type: 3}
+  kameraYeri: {x: -2.05, y: 2.45, z: -1.45}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.balkon
+    turkce: "BALKON \xB7 KAM 5"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.25, y: 2.25, z: -1.6, w: 1.6}
+  yerlesimler:
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.3, y: 0, z: 0.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6051261689958526018, guid: d3a3d28001bcabc44b155e174d374b40, type: 3}
+    kimlik: 
+    konum: {x: 0.3, y: 0.73, z: 0.65}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2753582613554661521, guid: 8386ba26b6b10a740ac6c5910339be4e, type: 3}
+    kimlik: bardak
+    konum: {x: -1.4, y: 0, z: 1.15}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3317695619794822836, guid: fec26a7dc3b78be4cae0de0599e69826, type: 3}
+    kimlik: saksi
+    konum: {x: 1.25, y: 0, z: -0.1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 816897979329810673, guid: adea22460ac7f3446a9172e61ed645fe, type: 3}
+    kimlik: makas
+    konum: {x: -0.05, y: 0.73, z: 0.35}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7109036418359122656, guid: e65e99c1297ba5145ae7863c246aff5e, type: 3}
+    kimlik: firilak
+    konum: {x: -1.6, y: 0, z: -1}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1336365736895486893, guid: fce232b3a6ce76449b3959c4053f2d8f, type: 3}
+    kimlik: saksi2
+    konum: {x: -1.9, y: 0, z: 1.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.6, y: 0, z: -1}
+  sabitBaslangic: 0
+  cocukAci: 30
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.96, g: 0.91, b: 0.81, a: 1}
+    duvarB: {r: 0.92, g: 0.84, b: 0.72, a: 1}
+    zemin: {r: 0.78, g: 0.52, b: 0.38, a: 1}
+    supurgelik: {r: 0.608, g: 0.406, b: 0.296, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.36, g: 0.6, b: 0.58, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kurdele
+  durumlar:
+  - kimlik: kurdele
+    niyetSimge: {fileID: 21300000, guid: ae037f65feddf6b4191e965f5ef04c8c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: disle
+    gecisler:
+    - olay: 2
+      esya: kurdele
+      yer: kesildi
+      sonuc: 0
+      sonraki: su
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: firilak
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_53.bitis.firilak
+        turkce: "F\u0131r\u0131lda\u011F\u0131 \xE7i\xE7e\u011Fin yan\u0131na dikti:
+          anneye \xE7ifte hediye!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: makas
+      yer: 
+      yazi:
+        anahtar: d2_53.ipucu.kurdele.1
+        turkce: Masadaki makasla hediye kurdelesini kes.
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - cicek
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: su
+    niyetSimge: {fileID: 21300000, guid: c201654366468a94bbf7c1812ff6dafd, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kurudu
+    gecisler:
+    - olay: 2
+      esya: bardak
+      yer: doldu
+      sonuc: 0
+      sonraki: sula
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: bardak
+      yer: tasti
+      sonuc: 2
+      sonraki: 
+      kaza: tasti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: firilak
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_53.bitis.firilak
+        turkce: "F\u0131r\u0131lda\u011F\u0131 \xE7i\xE7e\u011Fin yan\u0131na dikti:
+          anneye \xE7ifte hediye!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: bardak
+      yer: muslukYuvasi
+      yazi:
+        anahtar: d2_53.ipucu.su.1
+        turkce: "Bo\u015F barda\u011F\u0131 su sebilinin muslu\u011Funun alt\u0131na
+          koy."
+    - esya: sebil
+      yer: 
+      yazi:
+        anahtar: d2_53.ipucu.su.2
+        turkce: "Sebile dokun, barda\u011F\u0131 ta\u015F\u0131rmadan ye\u015Fil
+          \xE7izgiye kadar doldur."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_53.plan.su
+      turkce: "Kurdele tamam! \u015Eimdi \xE7i\xE7e\u011Fi sulamak istiyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: sula
+    niyetSimge: {fileID: 21300000, guid: 026d447c0a0afa24ea3133f6c2a71f9b, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: bardak
+    yaklasma: 0.4
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_53.plan.sula
+      turkce: "Bardak doldu! Ko\u015Fup al\u0131yor."
+    istek: []
+    varincaAl: bardak
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Sevinc
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: disle
+    yazi:
+      anahtar: d2_53.kaza.disle
+      turkce: "Kurdeleyi di\u015Fiyle koparmaya \xE7al\u0131\u015Ft\u0131: saks\u0131
+        devrildi, toprak balkona sa\xE7\u0131ld\u0131!"
+    kirilan: 
+    nereye: saksi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  - kimlik: kurudu
+    yazi:
+      anahtar: d2_53.kaza.kurudu
+      turkce: "\xC7i\xE7e\u011Fi hortumla sulamaya kalkt\u0131: balkon g\xF6le d\xF6nd\xFC!"
+    kirilan: 
+    nereye: saksi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  - kimlik: tasti
+    yazi:
+      anahtar: d2_53.kaza.tasti
+      turkce: "Bardak ta\u015Ft\u0131: su sebilden balkona \u015F\u0131r\u0131l \u015F\u0131r\u0131l
+        akt\u0131!"
+    kirilan: 
+    nereye: bardak
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

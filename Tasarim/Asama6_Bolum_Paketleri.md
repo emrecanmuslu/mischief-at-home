@@ -44,7 +44,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida | `Bant` *(yeni)* |
 | 49 | ``D2_49_SismeHavuz`` | Balkon A · T10 | — | Pompa + Hortum (`Hortum`) | `PatlakSimit` *(yeni)* |
 | 50 | ``D2_50_CatiBonus`` | Çatı/Garaj A · T14 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (Balonlu/Hızlı) | `Kitap` |
-### Paket 2 · Dünya 2 · Seviye 51–60
+### Paket 2 · Dünya 2 · Seviye 51–60 — ✅ 2026-12-19
+
+> Yapıldı: `Araclar/Seviye/d2_paket2.py`; denetim 0/0, regresyon 10/10. Sapmalar: 51 kadran çamaşır makinesinin çocuk kilidi (kilitli dolap modeli yok); 52 müzik kulesi yerine radyo, sigorta bedeli yok; 53 dolum sulama kabı yerine bardak + su sebili (musluk yuvası yalnız bardak alır); 54 kiler KAM 2 yan odada (mutfak KAM 1); 56 ikinci plan yalnız Buhar Sil (kadranlı dolap yok); 57 fermuar spor çantası yerine annenin çantası, makas konsolda; 58 üç tekerli bisiklet yerine şişme minder, dar yeşil bant; 60 kayıtta kedi ütü etiketi yerine kurmalı arabayı saklar.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
