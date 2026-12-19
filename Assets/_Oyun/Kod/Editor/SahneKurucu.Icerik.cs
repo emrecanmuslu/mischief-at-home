@@ -25,6 +25,7 @@ namespace Yaramaz.Editor
             Seviye04Prefablari(); MutfakPrefablari(); BanyoPrefablari(); BahcePrefablari(); Seviye08_10Prefablari();
             B1Prefablari(); B2Prefablari(); B3Prefablari(); B4Prefablari(); B5Prefablari(); YeniTasarimPrefablari();
             EntegrasyonMobilyalari(); // küp prefabları yeniden üretildiyse gerçek modele çevrilir (2026-12-19)
+            Debug.Log("[Kurucu] " + Dunya23OdalariKur()); Debug.Log("[Kurucu] " + Dunya23EsyalariKur()); // Dünya 2/3 odaları ve eşyaları (Aşama 6, 2026-12-19)
             BolumleriKur();
             GrupC(); // Seviye 1-10 son düzenlemeleri (2026-12-15)
             OdaSekilleriniUygula(); // oda şekilleri B/C/D + bölüm dağıtımı (Aşama 4, 2026-12-19)
