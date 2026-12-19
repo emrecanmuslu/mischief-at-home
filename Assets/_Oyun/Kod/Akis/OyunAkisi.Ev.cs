@@ -20,7 +20,7 @@ namespace Yaramaz
         readonly List<Transform> evBulutlar = new();
         int evOdak; Vector3 evHedef; float evYaricap; bool evIlk;
         float evSurukBas = -1f, evSurukX; // kaydırma
-        RectTransform evEkran; TMPro.TMP_Text evOdaYazi;
+        RectTransform evEkran; TMPro.TMP_Text evOdaYazi; GameObject evIpucu;
         EvDuzenle duzen; RectTransform katalogIcerik, dondurDugme, kaldirDugme; TMPro.TMP_Text evYildizYazi, reklamYildizYazi;
         bool KutuAcik => kutuAcilisi != null && kutuAcilisi.Acik;
         const int ReklamYildiz = 2, ReklamYildizGunluk = 3;
@@ -38,7 +38,9 @@ namespace Yaramaz
             reklamYildizYazi = rk.GetComponentInChildren<TMPro.TMP_Text>();
             // katalog: alt şerit
             var serit = Mekanik.Kece("Katalog", evEkran, new Vector2(1040, 330), Mekanik.KeceKrem, 40);
-            serit.anchorMin = serit.anchorMax = new Vector2(0.5f, 0f); serit.pivot = new Vector2(0.5f, 0f); serit.anchoredPosition = new Vector2(0f, 40f);
+            // ekran genişliğine yayılır (sabit 1040 dar telefonlarda kenarlardan taşıyordu, 2026-12-19)
+            serit.anchorMin = new Vector2(0f, 0f); serit.anchorMax = new Vector2(1f, 0f); serit.pivot = new Vector2(0.5f, 0f);
+            serit.offsetMin = new Vector2(24f, 40f); serit.offsetMax = new Vector2(-24f, 370f);
             var vp = new GameObject("Gorunum", typeof(RectTransform), typeof(RectMask2D), typeof(Image)).GetComponent<RectTransform>();
             vp.SetParent(serit, false); vp.anchorMin = Vector2.zero; vp.anchorMax = Vector2.one; vp.offsetMin = new Vector2(20f, 16f); vp.offsetMax = new Vector2(-20f, -16f);
             vp.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.004f); // sürüklemeyi tutar
@@ -108,6 +110,7 @@ namespace Yaramaz
             bool var_ = kimlik != null;
             if (dondurDugme != null) dondurDugme.gameObject.SetActive(var_);
             if (kaldirDugme != null) kaldirDugme.gameObject.SetActive(var_);
+            if (evIpucu != null) evIpucu.SetActive(!var_); // Döndür/Kaldır aynı yerde çıkar
         }
 
         void KatalogYenile()
@@ -120,7 +123,12 @@ namespace Yaramaz
             {
                 var y = Mekanik.Yazi("Kilitli", katalogIcerik, new Vector2(960, 260), new Vector2(480f, 0f), 40, Mekanik.KeceKahve,
                     o.AcikOda ? Dil.T("ev.yakinda", "Bu odanın eşyaları yakında!") : Dil.T("ev.kilitliNot", "Önceki odayı bitirince açılır"));
-                katalogIcerik.sizeDelta = new Vector2(960f, 0f); return;
+                // görünüm genişliğinde ortalı (sabit 960 genişlik dar ekranda sağa kayıp kesiliyordu, 2026-12-19)
+                float vpEn = ((RectTransform)katalogIcerik.parent).rect.width;
+                katalogIcerik.sizeDelta = new Vector2(vpEn, 0f);
+                var yr = y.rectTransform; yr.anchorMin = Vector2.zero; yr.anchorMax = Vector2.one; yr.offsetMin = new Vector2(20f, 0f); yr.offsetMax = new Vector2(-20f, 0f);
+                y.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                return;
             }
             float x = 0f; const float En = 210f, Ara = 16f;
             foreach (var e in o.Oda.esyalar)
@@ -227,7 +235,8 @@ namespace Yaramaz
             ad.anchorMin = ad.anchorMax = new Vector2(0.5f, 1f); ad.pivot = new Vector2(0.5f, 1f); ad.anchoredPosition = new Vector2(0f, -380f);
             evOdaYazi = Mekanik.Yazi("Yazi", ad, new Vector2(520, 104), Vector2.zero, 48, Mekanik.KeceKahve, "");
             var ip = Mekanik.Yazi("Ipucu", evEkran, new Vector2(900, 80), Vector2.zero, 38, Mekanik.KeceKahve * 0.9f, Dil.T("ev.kaydir", "Odalar arasında gezmek için sağa-sola kaydır"));
-            var ipr = ip.rectTransform; ipr.anchorMin = ipr.anchorMax = new Vector2(0.5f, 0f); ipr.anchoredPosition = new Vector2(0f, 160f);
+            var ipr = ip.rectTransform; ipr.anchorMin = ipr.anchorMax = new Vector2(0.5f, 0f); ipr.anchoredPosition = new Vector2(0f, 420f); // kataloğun üstünde (altında kalıp görünmüyordu)
+            evIpucu = ip.gameObject;
             EvOdaYaz();
             EvDuzenleArayuz();
             EvDuzenleBagla();
