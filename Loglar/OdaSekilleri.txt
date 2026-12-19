@@ -1,0 +1,93 @@
+Oda şekilleri (Aşama 4) — 2026-12-19 17:43
+Kural: şekil dışa açılır, odaSiniri/eşya/kamera aynı; değiştirilen duvar aralığının ≤0,35 m önünde asılı (y>0,95 ya da duvar eşyası) ya da 1,2 m'den yüksek eşya/bölme varsa o şekil yasak; cep tabanının %85'i bölüm kamerasından görünmüyorsa (kör nokta) yasak.
+
+## Varyant prefabları
+Salon_B: L niş (sağ duvar arka parçası +0,9 m) · aralık: S[0,95,2,50]
+Salon_C: cumba (sağ duvar ön parçası, 3 pencere + sedir) · aralık: S[-2,40,-0,95]
+Salon_D: panoramik köşe pahı (sağ duvar arka parçası) · aralık: S[0,65,2,50]
+Mutfak_B: niş (sağ duvar, kahvaltı rafı) · aralık: S[-1,15,0,20]
+Mutfak_C: kiler nişi (sağ duvar, raflar + kavanozlar) · aralık: S[-1,15,0,20]
+Mutfak_D: kahvaltı cumbası (pencere + sedir) · aralık: S[-1,15,0,20]
+CocukOdasi_B: L oyun köşesi (arka-sağ köşe dışa) · aralık: A[1,45,2,00] S[1,15,2,00]
+CocukOdasi_C: köşe cumbası (2 pencere + L sedir) · aralık: A[1,45,2,00] S[1,15,2,00]
+CocukOdasi_D: panoramik köşe pahı · aralık: A[1,45,2,00] S[1,15,2,00]
+Koridor_B: antre nişi (sağ duvar ön parçası) · aralık: S[-2,30,-1,25]
+Koridor_C: fuaye cumbası (sağ duvar ön parçası, pencere + sedir) · aralık: S[-2,30,-1,25]
+Koridor_D: ahşap kemer (arka kapı önü) · aralık: S[2,19,2,41] L[2,19,2,41]
+Banyo_B: bank nişi (arka duvar, ahşap bank + bitki + raf) · aralık: A[-1,45,0,25]
+Banyo_C: pencereli köşe pahı (sağ duvar arka parçası) · aralık: S[0,45,1,50]
+Banyo_D: havlu nişi (sağ duvar arka parçası, raf dolabı + bitki) · aralık: S[0,45,1,50]
+Bahce_B: pergola/çardak (sağ çitin ardında) · aralık: yok
+Bahce_C: taş teras + mini havuz (sağ çitin ardında) · aralık: yok
+Bahce_D: taş patika + sebze tarhları (sağ çitin ardında) · aralık: yok
+
+## Bölüm – şekil tablosu
+ 1 Bolum01          Salon      şekil A  (uygun: -C-)
+      yasak → B: Raf S-duvarı önünde (asılı); D: Raf S-duvarı önünde (asılı);
+ 2 Bolum03          CocukOdasi şekil C  (uygun: BCD)
+ 3 Yp03_Sepet       Mutfak     şekil A  (uygun: BCD)
+ 4 Sv02             Salon      şekil C  (uygun: -C-)
+      yasak → B: Bolme S-duvarı önünde (asılı); D: Bolme S-duvarı önünde (asılı);
+ 5 Sv10             Banyo      şekil A  (uygun: ---)
+      yasak → B: HavluAskisi A-duvarı önünde (asılı); C: BanyoRafi S-duvarı önünde (asılı); D: BanyoRafi S-duvarı önünde (asılı);
+ 6 Yp06_Supurge     Mutfak     şekil B  (uygun: BCD)
+ 7 Bolum04          Koridor    şekil A  (uygun: BCD)
+ 8 Bolum02          Salon      şekil A  (uygun: -C-)
+      yasak → B: Raf S-duvarı önünde (asılı); D: Raf S-duvarı önünde (asılı);
+ 9 Bolum07          Bahce      şekil A  (uygun: BCD)
+10 Yp10_Kurutma     Banyo      şekil A  (uygun: ---)
+      yasak → B: AynaDolabi A-duvarı önünde (asılı); C: BanyoRafi S-duvarı önünde (asılı); D: BanyoRafi S-duvarı önünde (asılı);
+11 Yn10_Araba       Mutfak     şekil D  (uygun: BCD)
+12 Yp12_SepetBonus  CocukOdasi şekil D  (uygun: BCD)
+13 Yn13_Kapi        Koridor    şekil D  (uygun: --D)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); C: kör nokta (cep tabanının %0'i görünüyor);
+14 Yn12_Hediye      CocukOdasi şekil A  (uygun: ---)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); C: kör nokta (cep tabanının %0'i görünüyor); D: kör nokta (cep tabanının %0'i görünüyor);
+15 Yp15_Deliller    Salon      şekil D  (uygun: BCD)
+16 Yp16_Bant        Mutfak     şekil C  (uygun: BCD)
+17 Sv18             Salon      şekil A  (uygun: -C-)
+      yasak → B: Raf S-duvarı önünde (asılı); D: Raf S-duvarı önünde (asılı);
+18 Yp18_Anahtar     Koridor    şekil B  (uygun: BCD)
+19 Sv12             Mutfak     şekil B  (uygun: BCD)
+20 Bolum08          Salon      şekil A  (uygun: -C-)
+      yasak → B: Raf S-duvarı önünde (asılı); D: Raf S-duvarı önünde (asılı);
+21 Yp21_Camasir     Banyo      şekil D  (uygun: -CD)
+      yasak → B: AynaDolabi A-duvarı önünde (asılı);
+22 Sv21             Koridor    şekil C  (uygun: BCD)
+23 Sv23             Salon      şekil C  (uygun: -C-)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); D: Bolme S-duvarı önünde (asılı);
+24 Sv24             Koridor    şekil D  (uygun: --D)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); C: kör nokta (cep tabanının %0'i görünüyor);
+25 Sv26             Bahce      şekil B  (uygun: BCD)
+26 Yp26_Kopuk       Banyo      şekil B  (uygun: B--)
+      yasak → C: AynaDolabi S-duvarı önünde (asılı); D: AynaDolabi S-duvarı önünde (asılı);
+27 Yp27_Hortum      Bahce      şekil C  (uygun: BCD)
+28 Yn28_Ucurtma     CocukOdasi şekil A  (uygun: ---)
+      yasak → B: Gardirop A-duvarı önünde (yüksek); C: Gardirop A-duvarı önünde (yüksek); D: Gardirop A-duvarı önünde (yüksek);
+29 Yp29_Sebil       Mutfak     şekil D  (uygun: BCD)
+30 Yn30_Izler       Salon      şekil B  (uygun: BCD)
+31 Sv20             Koridor    şekil A  (uygun: BCD)
+32 Sv32             Bahce      şekil D  (uygun: BCD)
+33 Sv33             CocukOdasi şekil B  (uygun: BCD)
+34 Sv38             Salon      şekil A  (uygun: ---)
+      yasak → B: Sv8DuvarSaati S-duvarı önünde (asılı); C: Bolme S-duvarı önünde (asılı); D: Sv8UykuCizelgesi S-duvarı önünde (asılı);
+35 Sv34             CocukOdasi şekil A  (uygun: ---)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); C: kör nokta (cep tabanının %0'i görünüyor); D: kör nokta (cep tabanının %0'i görünüyor);
+36 Yp36_Baba        Salon      şekil C  (uygun: -C-)
+      yasak → B: kör nokta (cep tabanının %0'i görünüyor); D: Bolme S-duvarı önünde (asılı);
+37 Yp37_Sut         Mutfak     şekil A  (uygun: ---)
+      yasak → B: IsikDugmesi S-duvarı önünde (asılı); C: IsikDugmesi S-duvarı önünde (asılı); D: IsikDugmesi S-duvarı önünde (asılı);
+38 Yp38_Gece        Banyo      şekil C  (uygun: -CD)
+      yasak → B: HavluAskisi A-duvarı önünde (asılı);
+39 Sv39             Koridor    şekil D  (uygun: --D)
+      yasak → B: B5_SigortaKutusu S-duvarı önünde (asılı); C: B5_SigortaKutusu S-duvarı önünde (asılı);
+40 Yp40_Final       CocukOdasi şekil A  (uygun: ---)
+      yasak → B: Sv8DuvarSaati A-duvarı önünde (asılı); C: Sv8DuvarSaati A-duvarı önünde (asılı); D: Sv8DuvarSaati A-duvarı önünde (asılı);
+
+## Oda tipi başına görülen şekiller
+Salon      ABCD
+Mutfak     ABCD
+CocukOdasi ABCD
+Koridor    ABCD
+Banyo      ABCD
+Bahce      ABCD

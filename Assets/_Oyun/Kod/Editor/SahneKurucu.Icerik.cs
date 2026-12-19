@@ -27,6 +27,7 @@ namespace Yaramaz.Editor
             EntegrasyonMobilyalari(); // küp prefabları yeniden üretildiyse gerçek modele çevrilir (2026-12-19)
             BolumleriKur();
             GrupC(); // Seviye 1-10 son düzenlemeleri (2026-12-15)
+            OdaSekilleriniUygula(); // oda şekilleri B/C/D + bölüm dağıtımı (Aşama 4, 2026-12-19)
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] İçerik kuruldu.");
         }

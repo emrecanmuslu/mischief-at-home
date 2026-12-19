@@ -24,6 +24,7 @@ namespace Yaramaz.Editor
             YeniPlanListesi();
             GrupC(); // Seviye 1-10 düzenlemeleri: BolumleriKur onları siler (Faz B-D kurulumunda kaybolmuştu, 2026-12-15)
             KullanilmayanBolumleriArsivle(); // listede olmayanlar Resources dışına (2026-12-16)
+            OdaSekilleriniUygula(); // oda şekilleri (Aşama 4, 2026-12-19)
             AssetDatabase.SaveAssets();
             Debug.Log("[Kurucu] Yeni plan: prefablar ve 40 bölüm kuruldu.");
         }

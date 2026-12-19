@@ -368,7 +368,7 @@ namespace Yaramaz
             {
                 x.GetComponents(bilesenTampon);
                 foreach (var c in bilesenTampon)
-                    if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Kutu3B || c is BoxCollider || c is MeshCollider)) return false;
+                    if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Kutu3B || c is BoxCollider || c is MeshCollider || c is ModelRengi)) return false;
                 if (x == kok) return true;
             }
             return false;
@@ -390,6 +390,12 @@ namespace Yaramaz
                 k.enabled = false; // yeniden etkinleşirse ağı baştan kurup birleşik ağı bozmasın
                 birlesecek.Add(k.gameObject);
             }
+            // oda şekli dekoru (Aşama 4, 2026-12-19): nişteki çarpışmasız statik modeller de aynı birleşik ağa
+            var dekor = oda.transform.Find("SekilDekor");
+            if (dekor != null)
+                foreach (var mf in dekor.GetComponentsInChildren<MeshFilter>())
+                    if (mf.sharedMesh != null && mf.sharedMesh.isReadable && mf.TryGetComponent<MeshRenderer>(out var dr) && dr.enabled
+                        && Duragan(mf.transform, oda.transform)) birlesecek.Add(mf.gameObject);
             if (birlesecek.Count < 2) return;
             StaticBatchingUtility.Combine(birlesecek.ToArray(), oda);
             foreach (var g in birlesecek)

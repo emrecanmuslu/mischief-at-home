@@ -58,3 +58,31 @@ Sonuç: eşyaları taşımak 35 bulmacayı yeniden tasarlamak demek (risk çok b
 - Her varyant prefab: kamera yerinden ekran görüntüsü (kör nokta yok, duvar kamerayı kesmiyor).
 - 40 bölüm: `SeviyeTest.Regresyon(1, 40)` (Aşama 2 + 4 sonrası **tek** regresyon) + her bölümün açılış kadrajı görüntüsü, onay sayfası.
 - Kullanıcıya sonda sorulacak: "Şekiller içe değil dışa açıldı (bölümler bozulmasın diye); Meta Ev'de de böyle mi kalsın?"
+
+## 7. Uygulama sonucu (2026-12-19)
+Kod: `Assets/_Oyun/Kod/Editor/SahneKurucu.OdaSekilleri.cs` — menü `Yaramaz/Entegrasyon/Oda şekillerini uygula`; `İçeriği Kur`, `Yeni Plan · 40 bölümü kur` ve `Bölümleri Kur` hatlarında bölümler kurulduktan sonra çalışır (idempotent: varyantlar her seferinde A'dan yeniden üretilir). Çıktı `Prefablar/Oda/<Oda>_B|C|D.prefab` (18 prefab) ve `Loglar/OdaSekilleri.txt`.
+
+**Varyantlar (hepsi dışa; odaSiniri, eşyalar, kamera aynı):**
+| Oda | B | C | D |
+|---|---|---|---|
+| Salon | L niş (sağ duvar arka parçası; bitki, puf, raf) | cumba (sağ duvar ön parçası; 3 pencere + sedir) | panoramik köşe pahı (büyük pencere + bitki) |
+| Mutfak | niş (sağ duvar; küçük kitaplık, baharatlık, çay takımı, saat) | kiler nişi (sağ duvar; iki raf, kavanozlar) | kahvaltı cumbası (pencere + sedir + çay takımı) |
+| Çocuk | L oyun köşesi (arka-sağ köşe; kilim, sandık, tren, puf, bayrak) | köşe cumbası (2 pencere + L sedir + gece lambası) | köşe pahı (panoramik pencere + denizlik) |
+| Koridor | antre nişi (ayaklı portmanto) | fuaye cumbası (pencere + sedir) | ahşap kemer (dış kapı önü, alan kesmez) |
+| Banyo | bank nişi (arka duvar; ahşap bank, bitki, raf) | pencereli köşe pahı (sağ duvar arka parçası) | havlu nişi (raf dolabı + bitki) |
+| Bahçe | pergola/çardak | taş teras + mini havuz | taş patika + 2 sebze tarhı |
+- Açılan duvar aralığına görünmez sınır çarpıştırıcısı (`SekilSinir`, Ignore Raycast) konur: eşyalar ve çocuk nişe giremez, NavMesh de görür. Cep duvarları aynı Kutu3B dili ve tema adıyla (`DuvarArka`/`DuvarSag`) kurulur, süpürgelik / karo + bordür cebe uzar, zemin cebin altına 3 mm alçak uzar (titreşme yok). Tavan uzatılmadı (A'nın tavanı alttan görünmüyor; uzantının yan yüzü duvar üstünde yüzer görünüyordu).
+- Dekor `SekilDekor` altında: çarpışmasız, Ignore Raycast, BatchingStatic, renk FBX malzemesinden (`ModelRengi`), yalnız ana gövde gölge verir; `BolumYoneticisi.OdaBirlestir` dekoru da odanın birleşik ağına katar (ek Update/ışık yok). FBX'ler `Modeller/OdaSekil/` (17 dosya, sade içe aktarım).
+
+**Plandan sapmalar ve gerekçe:**
+1. Uygunluk kuralı "orta" yapıldı: değiştirilen aralığın ≤0,35 m önünde **asılı** (y > 0,95 ya da Tablo/Saat/Çizelge/Askı/Ayna/Sigorta/Düğme/Raf/Pencere/Kapı/Portmanto adlı) ya da **1,2 m'den yüksek** eşya veya bölme varsa yasak (aralık ±0,1 m payla). Plandaki "y > 0,3 m" kuralı hemen her bölümde her şekli yasaklıyordu.
+2. Kör nokta denetimi eklendi: cep tabanının %85'i bölüm kamerasından (`kameraYeri`) açılan aralıktan ve **bölmelerin** (olcek'li kutular) arkasında kalmadan görünmeli. Bölmeli bölümlerde (ör. Yn12, Sv34, Yp36'nın B'si) şekil bu yüzden düştü.
+3. Şekiller arka değil çoğunlukla **sağ duvarda**: arka duvarların süssüz aralığı az (pencere, tezgâh, fayans, buzdolabı). Mutfak C kileri arka sol yerine sağ duvarda (arka solun önünde buzdolabı/raf). Banyo C (cam duşakabin) ve B (spa platformu) nişe ancak oyuncak boyunda sığdığı için yerine pencereli pah ve bank nişi; çamaşır nişi de bölüm 21'in kendi çamaşır makinesiyle çift makine olmasın diye havlu nişi oldu.
+4. Yapıların oyun alanı içine konmadı: Mutfak adası, kahvaltı barı, Koridor merdiveni, cam duşakabin ve spa platformu **Meta Ev'e** (Aşama 5) bırakıldı (1–40'ta boş zemin yok). Bahçe yapıları sağ çitin ardında.
+5. Çocuk B/C/D aralığı x 1,45'ten başlar (1,2'de tablo/uyku çizelgesi kenarı vardı); Koridor B/C aralığı z −2,30…−1,25 (portmantonun kenarı).
+
+**Dağıtım (sabit tablo, `Loglar/OdaSekilleri.txt`):** Salon 1A 4C 8A 15D 17A 20A 23C 30B 34A 36C · Çocuk 2C 12D 14A 28A 33B 35A 40A · Mutfak 3A 6B 11D 16C 19B 29D 37A · Banyo 5A 10A 21D 26B 38C · Koridor 7A 13D 18B 22C 24D 31A 39D · Bahçe 9A 25B 27C 32D. Her oda tipinde dört şekil de var; aynı oda tipinin ardışık iki bölümü aynı (A dışı) şekli almaz. 24/40 bölüm şekilli.
+
+**Doğrulama:** derleme temiz, konsolda bu işten hata yok. 18 varyant ve 40 bölüm play modda açılıp bölüm kamerasından görüntülendi; bulunup düzeltilenler: tek kenarlı pahta duvar ve pencere içe dönüyordu (yön oda merkezine göre), Çocuk köşesinde kesilmeyen duvar ucu pah önünde sütun gibi duruyordu (köşe de kesildi), Salon B/D penceresi köşe aralığında süs sayılıyordu (öbür duvarın süsü ayrıldı), tavan uzantısı yüzüyordu (kaldırıldı), pergola çite biniyordu ve FBX pivotları ortada değildi (dekor ayak izine göre ortalanır), Yn12'de cep bölmelerin arkasında kalıyordu (bölme örtmesi denetime eklendi). Onay sayfası: 40 küçük resim (bölüm adı + şekil).
+**Regresyon (tek, 2026-12-19):** `SeviyeTest.Regresyon(1, 40)` → **40/40 GEÇTİ**. Seviye 11 ve 33'te "hata=1" yalnız DOTween uyarısı (önceki bölümün `BaloncukBulutu`/`B4_Yagmur` gecikme tween'i bölüm değişirken öldürülüyor; şekille ilgisiz). Seviye 31 (Sv20) bu koşuda 30'dan sonra sorunsuz geçti; "saksı kırıldı" kazası yeniden çıkmadı, kök neden bulunamadı (açık kalıyor, ara sıra).
+**Kullanıcıya sorulacak:** "Şekiller içe değil dışa açıldı (bölümler bozulmasın diye); Meta Ev'de de böyle mi kalsın?" ve "Banyo B/C ile Mutfak ada/bar, Koridor merdiveni yalnız Meta Ev'de — uygun mu?"
