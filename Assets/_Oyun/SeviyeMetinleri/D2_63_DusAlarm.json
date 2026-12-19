@@ -1,0 +1,708 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D2_63_DusAlarm",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d2_63.gorev",
+            "turkce": "Şampuanları küvete boşaltıp köpük dağı yapacak!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d2_63.bitis",
+            "turkce": "Radyoda neşeli şarkı: çocuk şampuanı bırakıp dans ediyor!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Banyo.prefab",
+        "kameraYeri": {
+            "x": -1.3,
+            "y": 2.4,
+            "z": -1.3
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.banyo",
+            "turkce": "BANYO · KAM 5"
+        },
+        "kamera2Yeri": {
+            "x": 4.7,
+            "y": 2.4,
+            "z": -1.3
+        },
+        "kamera2Odak": {
+            "x": 6.0,
+            "y": 0.6,
+            "z": 0.4
+        },
+        "kamera2Adi": {
+            "anahtar": "kam.ebeveyn2",
+            "turkce": "EBEVEYN ODASI · KAM 2"
+        },
+        "odaSiniri": {
+            "x": -1.5,
+            "y": 1.5,
+            "z": -1.5,
+            "w": 1.5
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Lavabo.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -0.5,
+                    "y": 0.0,
+                    "z": 1.24
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Klozet.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": -1.47,
+                    "y": 0.0,
+                    "z": 0.3
+                },
+                "aci": 270.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_BuharliCam.prefab",
+                "kimlik": "buharliAyna",
+                "konum": {
+                    "x": -0.5,
+                    "y": 1.05,
+                    "z": 1.47
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "ipucu=kadran;ipucuAci=180",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Kuvet.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.05,
+                    "y": 0.0,
+                    "z": 0.55
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_Sampuan.prefab",
+                "kimlik": "sampuan",
+                "konum": {
+                    "x": 0.45,
+                    "y": 0.0,
+                    "z": 1.0
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/LastikOrdek.prefab",
+                "kimlik": "ordek",
+                "konum": {
+                    "x": -0.7,
+                    "y": 0.0,
+                    "z": -0.6
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_YanOda.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 6.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/KucukDolap.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 6.3,
+                    "y": 0.0,
+                    "z": 1.3
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_EskiRadyo.prefab",
+                "kimlik": "radyo",
+                "konum": {
+                    "x": 6.3,
+                    "y": 0.45,
+                    "z": 1.25
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "mod=Kadran;olayEsya=radyo;olayYer=caldi;hedefAci=180;onKosulEsya=buharliAyna;onKosulYer=buharSilindi",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/YatakYastigi.prefab",
+                "kimlik": "yastik",
+                "konum": {
+                    "x": 5.3,
+                    "y": 0.0,
+                    "z": 0.2
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.6,
+            "y": 0.0,
+            "z": -0.9
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 30.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.84,
+                "g": 0.8,
+                "b": 0.9,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.92,
+                "g": 0.9,
+                "b": 0.95,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.7,
+                "g": 0.54,
+                "b": 0.42,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.546,
+                "g": 0.421,
+                "b": 0.328,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.9,
+                "g": 0.74,
+                "b": 0.42,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.8,
+                "g": 0.78,
+                "b": 0.88,
+                "a": 1.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "ayna",
+        "durumlar": [
+            {
+                "kimlik": "ayna",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "sampuan",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "kopukDagi",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "buharliAyna",
+                        "yer": "buharSilindi",
+                        "sonuc": 0,
+                        "sonraki": "radyo",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "buharliAyna",
+                        "yer": "buharTamSilindi",
+                        "sonuc": 0,
+                        "sonraki": "radyo",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "radyo",
+                        "yer": "tasti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "alarm",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "buharliAyna",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_63.ipucu.ayna.1",
+                            "turkce": "Buharlı aynayı sil: altındaki müzik ayarını gör."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "muzik"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "radyo",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/muzik.png#muzik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "sampuan",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "kopukDagi",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "radyo",
+                        "yer": "caldi",
+                        "sonuc": 0,
+                        "sonraki": "dans",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "radyo",
+                        "yer": "tasti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "alarm",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "radyo",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_63.ipucu.radyo.1",
+                            "turkce": "KAM 2 ile yatak odasına geç, radyonun kadranını aynadaki ayara çevir."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_63.plan.radyo",
+                    "turkce": "Ayar göründü! Ama çocuk şampuan şişesini açıyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "dans",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/muzik.png#muzik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "ordek",
+                "yaklasma": 0.6,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_63.plan.dans",
+                    "turkce": "Müzik başladı! Dans zamanı!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Dans",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "kopukDagi",
+                "yazi": {
+                    "anahtar": "d2_63.kaza.kopukDagi",
+                    "turkce": "Bütün şampuanı küvete boşalttı: banyo köpük dağı!"
+                },
+                "kirilan": "",
+                "nereye": "sampuan",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Buhar"
+            },
+            {
+                "kimlik": "alarm",
+                "yazi": {
+                    "anahtar": "d2_63.kaza.alarm",
+                    "turkce": "Yanlış ayar: babanın iş alarmı öttü, çocuk şampuanı sıktı!"
+                },
+                "kirilan": "",
+                "nereye": "sampuan",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Kopuk"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}

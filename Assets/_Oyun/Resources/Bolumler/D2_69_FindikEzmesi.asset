@@ -1,0 +1,488 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_69_FindikEzmesi
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 2
+  ozel: 0
+  gorev:
+    anahtar: d2_69.gorev
+    turkce: "F\u0131nd\u0131k ezmesi kavanozuna g\xF6z dikti; \xF6nce muslu\u011Fu
+      a\xE7\u0131p \u015Felale yapacak!"
+  gorevSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+  bitisYazisi:
+    anahtar: d2_69.bitis
+    turkce: "Arad\u0131, tarad\u0131, bulamad\u0131: kavanoz sepette g\xFCvende!"
+  oda: {fileID: 1233854301553593573, guid: dd23b579f9a93ad4e840a96b58c8c641, type: 3}
+  kameraYeri: {x: -2.05, y: 2.5, z: -2.05}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.kiler
+    turkce: "K\u0130LER \xB7 KAM 3"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.25, y: 2.25, z: -2.25, w: 2.25}
+  yerlesimler:
+  - prefab: {fileID: 5999131658159356094, guid: 60d98eb1e2a7ddf4d9121b4a96a1d171, type: 3}
+    kimlik: 
+    konum: {x: -1.85, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 238149110916536478, guid: 4d0db994f0db8394a9c0ca746ac555e5, type: 3}
+    kimlik: 
+    konum: {x: -0.1, y: 0, z: 2.03}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8279780334384461150, guid: 92297e3dea174af418f72bfe9f138302, type: 3}
+    kimlik: vana
+    konum: {x: -0.85, y: 0.22, z: 2.22}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: -0.7, y: 0, z: -0.4}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5319155911202217266, guid: 3596c6310c4c967458e5517fd861f875, type: 3}
+    kimlik: ezme
+    konum: {x: -0.6, y: 0.73, z: -0.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8519025876054600652, guid: 8040a4661138afd4899190a01ccb115f, type: 3}
+    kimlik: koliBandi
+    konum: {x: 0.6, y: 0, z: -0.9}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=ezme;olayYer=bantlandi
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 128503329733839890, guid: e8846fe8dfa14bc4793b619edaf3d325, type: 3}
+    kimlik: 
+    konum: {x: 1.3, y: 0, z: -0.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6152107535536072638, guid: 74c91581e18f01f4cb1ca11af5242389, type: 3}
+    kimlik: elma
+    konum: {x: 0.9, y: 0, z: 0.6}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: 0.2, y: 0, z: 0.9}
+  sabitBaslangic: 0
+  cocukAci: 200
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.82, g: 0.88, b: 0.8, a: 1}
+    duvarB: {r: 0.92, g: 0.93, b: 0.88, a: 1}
+    zemin: {r: 0.86, g: 0.84, b: 0.78, a: 1}
+    supurgelik: {r: 0.671, g: 0.655, b: 0.608, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.84, g: 0.56, b: 0.4, a: 1}
+    fayans: {r: 0.76, g: 0.85, b: 0.78, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: vana
+  durumlar:
+  - kimlik: vana
+    niyetSimge: {fileID: 21300000, guid: c201654366468a94bbf7c1812ff6dafd, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: tezgah
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: selale
+    gecisler:
+    - olay: 2
+      esya: vana
+      yer: kapali
+      sonuc: 0
+      sonraki: bant
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: elma
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_69.bitis.elma
+        turkce: "Elmay\u0131 verdin: f\u0131nd\u0131k ezmesini unuttu, k\u0131t\u0131r
+          k\u0131t\u0131r!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: vana
+      yer: 
+      yazi:
+        anahtar: d2_69.ipucu.vana.1
+        turkce: "Duvardaki vanay\u0131 \xE7evirip kiler suyunu kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - yiyecek
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: bant
+    niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: ezme
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: cikolata
+    gecisler:
+    - olay: 2
+      esya: ezme
+      yer: bantlandi
+      sonuc: 0
+      sonraki: sakla
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: elma
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_69.bitis.elma
+        turkce: "Elmay\u0131 verdin: f\u0131nd\u0131k ezmesini unuttu, k\u0131t\u0131r
+          k\u0131t\u0131r!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: koliBandi
+      yer: 
+      yazi:
+        anahtar: d2_69.ipucu.bant.1
+        turkce: "Koli band\u0131yla kavanozun kapa\u011F\u0131n\u0131 bantla."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_69.plan.bant
+      turkce: "Su kesildi! \u015Eimdi f\u0131nd\u0131k ezmesine dalacak!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: sakla
+    niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: ezme
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 16
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: cikolata
+    gecisler:
+    - olay: 0
+      esya: ezme
+      yer: sepet
+      sonuc: 0
+      sonraki: ara
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: elma
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_69.bitis.elma
+        turkce: "Elmay\u0131 verdin: f\u0131nd\u0131k ezmesini unuttu, k\u0131t\u0131r
+          k\u0131t\u0131r!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: ezme
+      yer: sepet
+      yazi:
+        anahtar: d2_69.ipucu.sakla.1
+        turkce: "Kavanozu \xE7ama\u015F\u0131r sepetine sakla."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_69.plan.sakla
+      turkce: "Kapak bantl\u0131 ama kavanoz h\xE2l\xE2 ortada!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ara
+    niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: ezme
+      yer: sepet
+      yazi:
+        anahtar: d2_69.ipucu.ara.1
+        turkce: "Kavanoz sepette: \xE7ocuk aramay\u0131 bitirene kadar bekle."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_69.plan.ara
+      turkce: "Kavanoz kayboldu! Her yere bak\u0131yor\u2026"
+    istek:
+    - yiyecek
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: d2_69.bitis.ara
+      turkce: "Arad\u0131, tarad\u0131, bulamad\u0131: kavanoz sepette g\xFCvende!"
+    varincaTetik: 
+    varisHareketi: 
+    arama:
+    - yer: dolap
+      simge: {fileID: 21300000, guid: 16de96e1f2ea403409a97b2e1c8c5c8a, type: 3}
+      hareket: Ara
+      yaricap: 0.75
+      yaklasma: 0.6
+    - yer: masa
+      simge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
+      hareket: Ara
+      yaricap: 0.75
+      yaklasma: 0.6
+    - yer: tezgah
+      simge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
+      hareket: Ara
+      yaricap: 0.75
+      yaklasma: 0.6
+    aranan: ezme
+    saklanma:
+    - sepet
+    bulunca: buldu
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: selale
+    yazi:
+      anahtar: d2_69.kaza.selale
+      turkce: "Muslu\u011Fu sonuna kadar a\xE7t\u0131: kiler \u015Felaleye d\xF6nd\xFC!"
+    kirilan: 
+    nereye: tezgah
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  - kimlik: cikolata
+    yazi:
+      anahtar: d2_69.kaza.cikolata
+      turkce: "Kavanozu a\xE7t\u0131: her yer f\u0131nd\u0131k ezmesi, \xE7ocuk da!"
+    kirilan: 
+    nereye: ezme
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Krema
+  - kimlik: buldu
+    yazi:
+      anahtar: d2_69.kaza.buldu
+      turkce: "Buldu! Kavanozu sepetten \xE7\u0131kar\u0131p ka\u015F\u0131klad\u0131!"
+    kirilan: 
+    nereye: ezme
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Krema
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

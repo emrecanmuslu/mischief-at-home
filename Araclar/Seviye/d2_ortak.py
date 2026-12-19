@@ -135,7 +135,8 @@ class Seviye:
             'ipucuAdimlari': [{'esya': e, 'yer': y, 'yazi': self.T('ipucu.%s.%d' % (kimlik, i + 1), t)} for i, (e, y, t) in enumerate(ipucu)],
             'ipucuYazisi': M(), 'planYazisi': self.T('plan.' + kimlik, plan), 'istek': list(istek), 'varincaAl': varincaAl,
             'bedel': False, 'bedelEsya': '', 'bedelSimge': BOS, 'bitis': self.T('bitis.' + kimlik, bitis),
-            'varincaTetik': varincaTetik, 'varisHareketi': varisHareketi, 'arama': arama or [], 'aranan': aranan,
+            'varincaTetik': varincaTetik, 'varisHareketi': varisHareketi,
+            'arama': [{'yer': y, 'simge': S(sg), 'hareket': 'Ara', 'yaricap': 0.75, 'yaklasma': 0.6} for y, sg in (arama or [])], 'aranan': aranan,
             'saklanma': list(saklanma), 'bulunca': bulunca, 'buluncaYuksek': buluncaYuksek, 'anneKaza': anneKaza,
         }
         if not self.j['ilkDurum']: self.j['ilkDurum'] = kimlik

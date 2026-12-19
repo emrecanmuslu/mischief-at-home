@@ -60,7 +60,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 58 | ``D2_58_BisikletPompa`` | Balkon A · T10 | — | Pompa Remiksi | `PatlakSimit` *(yeni)* |
 | 59 | ``D2_59_HazineOku`` | Çocuk Odası B · T14 | — | **YENİ:** Tahta Ok Değiştirme (`TahtaCiz`) | `Cizim` |
 | 60 | ``D2_60_UtuFisi`` | Kiler (Mutfak C) · T11 | — | Kayıt Geri Sar + Kablo | `Kablo` *(yeni)* |
-### Paket 3 · Dünya 2 · Seviye 61–70
+### Paket 3 · Dünya 2 · Seviye 61–70 — ✅ 2026-12-19
+
+> Yapıldı: `Araclar/Seviye/d2_paket3.py`; denetim 0/0, regresyon 10/10. Sapmalar: 61 lavanta gizli değil ikinci adım (süpürge + koku); 62 pompa yolu şişme minderle (top şişmez); 63 akıllı saat yerine eski radyonun kadranı; 64 gizli limonata = bardağı sebilden doldurmak; 65 parfüm çantada, adım fermuarı kapatmak; 66 kilit kilitlemez açar: anahtar oyuncak sandığını açar, çocuk oyuncaklarına döner; 67 kamyon = kurmalı araba, delikliyken yıkamak kaza; 68 vida tornavidayla, priz ön koşullu; 69 sırası vana → bant → sepete sakla → arama; 70 uçak yerine babanın eski robotu, Tahta Çiz adımı yok.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|

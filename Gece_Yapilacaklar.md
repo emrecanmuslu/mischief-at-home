@@ -34,6 +34,7 @@
   - Kaza paylaşım başlıkları: `paylas.boyaKovasi`, `paylas.patlakSimit`, `paylas.kablo`, `paylas.bant`, `paylas.dondurma`, `paylas.yosunYengec`, `paylas.kumKovasi`, `paylas.fincan`.
   - Aşama 6 Paket 1 (Dünya 2, 41–50, 2026-12-19): 9 dil çevirisi bekliyor — `d2_41.*` … `d2_50.*` (84 anahtar: görev, bitiş, ipucu, plan, kaza) ve kamera adları `kam.ebeveyn`, `kam.balkon`, `kam.balkon2`, `kam.cati`, `kam.kiler`. Türkçe + İngilizce yazıldı.
   - Aşama 6 Paket 2 (Dünya 2, 51–60, 2026-12-19): 9 dil çevirisi bekliyor — `d2_51.*` … `d2_60.*` (92 anahtar) ve `kam.kiler2`. Türkçe + İngilizce yazıldı.
+  - Aşama 6 Paket 3 (Dünya 2, 61–70, 2026-12-19): 9 dil çevirisi bekliyor — `d2_61.*` … `d2_70.*` (103 anahtar) ve `kam.ebeveyn2`. Türkçe + İngilizce yazıldı.
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

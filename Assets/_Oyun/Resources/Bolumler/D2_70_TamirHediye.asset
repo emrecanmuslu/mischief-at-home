@@ -1,0 +1,473 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_70_TamirHediye
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 1
+  gorev:
+    anahtar: d2_70.gorev
+    turkce: "Ters g\xFCn! Baban\u0131n eski robotunu tamir edip hediye \xE7antas\u0131na
+      koymak istiyor."
+  gorevSimge: {fileID: 21300000, guid: 9a48e6f5941d7c24c98b64220ebd37b5, type: 3}
+  bitisYazisi:
+    anahtar: d2_70.bitis
+    turkce: "Robot tamir edildi, hediye \xE7antas\u0131 kapand\u0131: baba \xE7ok
+      sevinecek!"
+  oda: {fileID: 4329331899066393758, guid: 08abee5432de2bc49aff50816b3a674b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.55, z: -2.05}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.cati
+    turkce: "\xC7ATI KATI \xB7 KAM 6"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.25, w: 2.25}
+  yerlesimler:
+  - prefab: {fileID: 6567143419070664380, guid: 58fa10a4395e04e4695c00975b0075bf, type: 3}
+    kimlik: 
+    konum: {x: 0.6, y: 0, z: 1.8}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2041107015215925950, guid: 21072876d00717c4c996363d6f0f6bc9, type: 3}
+    kimlik: robot
+    konum: {x: 0.35, y: 0.94, z: 1.75}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=robotKapak;yon=1
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8519025876054600652, guid: 8040a4661138afd4899190a01ccb115f, type: 3}
+    kimlik: koliBandi
+    konum: {x: 1.1, y: 0.94, z: 1.8}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=robot;olayYer=bantlandi
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2093461010669487536, guid: 56f6df512d951f343a3b2720707403b6, type: 3}
+    kimlik: canta
+    konum: {x: -0.5, y: 0, z: 0.5}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: ac=0;olayEsya=canta
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6964755668576497071, guid: 2c3bfcff6ac0d0146a25ad41b9a708ed, type: 3}
+    kimlik: gozluk
+    konum: {x: 1.2, y: 0, z: -0.3}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8975238078100250994, guid: 9b787efb8d7264d449858360cee5f7f8, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: 0.4, y: 0, z: -1}
+  sabitBaslangic: 0
+  cocukAci: 350
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.86, g: 0.76, b: 0.62, a: 1}
+    duvarB: {r: 0.76, g: 0.65, b: 0.52, a: 1}
+    zemin: {r: 0.62, g: 0.45, b: 0.3, a: 1}
+    supurgelik: {r: 0.484, g: 0.351, b: 0.234, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.74, g: 0.4, b: 0.32, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: vida
+  durumlar:
+  - kimlik: vida
+    niyetSimge: {fileID: 21300000, guid: ac72581ffe92f9c43b538214812fb749, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: robot
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: dagildi
+    gecisler:
+    - olay: 2
+      esya: robotKapak
+      yer: vidaSikildi
+      sonuc: 0
+      sonraki: ver
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: robot
+      yer: bantlandi
+      sonuc: 2
+      sonraki: 
+      kaza: yamuk
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: gozluk
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_70.bitis.gozluk
+        turkce: "Pilot g\xF6zl\xFC\u011F\xFCn\xFC takt\u0131: \"Hediye u\xE7u\u015Fu
+          ba\u015Fl\u0131yor!\""
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: robot
+      yer: 
+      yazi:
+        anahtar: d2_70.ipucu.vida.1
+        turkce: "Robotun gev\u015Fek vidas\u0131n\u0131 tornavidayla sa\u011Fa \xE7evirip
+          s\u0131k."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - robot
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ver
+    niyetSimge: {fileID: 21300000, guid: 9a48e6f5941d7c24c98b64220ebd37b5, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: 
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 0
+      esya: robot
+      yer: cocuk
+      sonuc: 0
+      sonraki: canta
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: gozluk
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_70.bitis.gozluk
+        turkce: "Pilot g\xF6zl\xFC\u011F\xFCn\xFC takt\u0131: \"Hediye u\xE7u\u015Fu
+          ba\u015Fl\u0131yor!\""
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: robot
+      yer: cocuk
+      yazi:
+        anahtar: d2_70.ipucu.ver.1
+        turkce: "Tamir edilen robotu \xE7ocu\u011Fa ver."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_70.plan.ver
+      turkce: "Robot sapasa\u011Flam! \xC7ocuk onu \xE7antaya koymak i\xE7in bekliyor."
+    istek:
+    - robot
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: canta
+    niyetSimge: {fileID: 21300000, guid: ae037f65feddf6b4191e965f5ef04c8c, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: canta
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: ter
+    gecisler:
+    - olay: 2
+      esya: canta
+      yer: fermuarKapali
+      sonuc: 0
+      sonraki: son
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: gozluk
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_70.bitis.gozluk
+        turkce: "Pilot g\xF6zl\xFC\u011F\xFCn\xFC takt\u0131: \"Hediye u\xE7u\u015Fu
+          ba\u015Fl\u0131yor!\""
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: canta
+      yer: 
+      yazi:
+        anahtar: d2_70.ipucu.canta.1
+        turkce: "Hediye \xE7antas\u0131n\u0131n fermuar\u0131n\u0131 kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_70.plan.canta
+      turkce: "Robotu \xE7antaya koydu ama fermuar\u0131 kapatam\u0131yor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: son
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: canta
+    yaklasma: 0.6
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_70.plan.son
+      turkce: "Hediye haz\u0131r! Babas\u0131n\u0131 bekliyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Alkis
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: dagildi
+    yazi:
+      anahtar: d2_70.kaza.dagildi
+      turkce: "\xC7eki\xE7le tamir etmeye kalkt\u0131: robotun par\xE7alar\u0131
+        da\u011F\u0131ld\u0131, ter i\xE7inde kald\u0131!"
+    kirilan: 
+    nereye: robot
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  - kimlik: yamuk
+    yazi:
+      anahtar: d2_70.kaza.yamuk
+      turkce: "Robotu bantlad\u0131n: kolu yamuldu, \xE7ocuk a\u011Flamakl\u0131!"
+    kirilan: 
+    nereye: robot
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  - kimlik: ter
+    yazi:
+      anahtar: d2_70.kaza.ter
+      turkce: "Fermuarla bo\u011Fu\u015Ftu: ter i\xE7inde kald\u0131, robot \xE7antadan
+        d\xFC\u015Ft\xFC!"
+    kirilan: 
+    nereye: canta
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0
