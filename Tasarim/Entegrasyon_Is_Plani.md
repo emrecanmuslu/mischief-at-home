@@ -29,6 +29,13 @@
 > Araç: `Yaramaz/Entegrasyon/Küp mobilyaları modele çevir` (SahneKurucu.ModelDonustur.cs); oynanış parçalarına dokunmaz.
 > **Kurulum hattına bağlandı (2026-12-19):** dönüşümler `SahneKurucu.EntegrasyonMobilyalari()` (menü `Yaramaz/Entegrasyon/Tüm mobilya dönüşümlerini uygula`) içinde; `İçeriği Kur`, `Yeni Plan · 40 bölümü kur` ve `Bölümleri Kur` prefabları küpten yeniden üretse bile bölümler kurulmadan önce yeniden gerçek modele çevrilir (Yönerge §1.1). Kitaplık alt çarpıştırıcı düzeltmesi de bu hattadır. Deneme: Kitaplık, Bank ve Küvet küp hâline döndürülüp hat çalıştırıldı; çıkan prefablar commit'tekiyle içerik olarak aynı. 18 prefabta kimlik/hedefKimlik listeleri dönüşüm öncesiyle aynı.
 > **Kalan primitif (küp) prefablar — FBX'i yok, Blender'a işlenecekler listesi (Envanter kuralı):** KapakliDolap, KucukDolap, Raf, MtfDuvarRafi, BanyoRafi, HavluAskisi, CamasirSepeti, BahceCamasirIpi, BahceCamasirSepeti, B2_TemizlikDolabi, B3_OrtuluMasa, B5_OyuncakSepeti, Bolme, B4_BuyukSaksi, B1_Davul, B3_Interkom, B3_KapiZili, Sv8UykuCizelgesi, Sv8YemCizelgesi, Sv8Akvaryum (kısmen). Bilerek küp kalan parçalar: Buzdolabı mıknatısları, TV cihazı, Kilitli tezgâhın anahtar deliği, YnAgacTop/YnUyuyanBaba ek parçaları. GDD kuralı (primitif mobilya yok) bunlar modellenince tamamlanır.
+## Kalan sıra (kullanıcı kararı 2026-12-19: iş tekrarı olmasın)
+1. Aşama 2 kalan: ~20 primitif mobilya Blender'da yapılır (her model onaya), kurulum hattına bağlanır.
+2. Aşama 4: önce ayrıntılı plan belgesi (6 oda × 4 şekil, bölüm–şekil tablosu, kör nokta kuralı) kullanıcı onayına; sonra kod.
+3. Dünya 1 için **tek regresyon** (`SeviyeTest.Regresyon(1, 40)`); bu ana kadar ara regresyon yapılmaz. Açık bulgu: Seviye 31 (Sv20) 30'dan sonra koşulunca ara sıra "saksı kırıldı" kazası (tek başına geçiyor; 2026-12-19).
+4. Aşama 5 (Meta Ev), sonra Aşama 6 (Dünya 2/3).
+- Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
+
 ## Aşama 2 ayrıntısı (ilk plan)
 - Önce kimlik/collider/bileşen koruyan tek bir prefab ile "pilot" (örn. Kanepe), ss ile onay.
 - Sonra gruplar halinde: salon, mutfak, banyo, çocuk odası, bahçe; her grup sonunda ilgili bölümler oynanır.
