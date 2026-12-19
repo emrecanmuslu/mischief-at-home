@@ -59,7 +59,7 @@ ODA = {
     'CatiGaraj':    ((-2.3, 2.55, -2.05), (-2.5, 2.5, -2.25, 2.25), ('kam.cati', 'ÇATI KATI · KAM 6')),
     'Salon':        ((-2.3, 2.5, -2.3), (-2.5, 2.5, -2.5, 2.5), ('kam.salon', 'SALON · KAM 1')),
     'Mutfak':       ((-2.05, 2.5, -2.05), (-2.25, 2.25, -2.25, 2.25), ('kam.mutfak', 'MUTFAK · KAM 3')),
-    'Banyo':        ((-1.3, 2.4, -1.3), (-1.5, 1.5, -1.5, 1.5), ('kam.banyo', 'BANYO · KAM 5')),
+    'Banyo':        ((-1.3, 2.4, -1.3), (-1.5, 1.5, -1.5, 1.5), ('kam.banyo', 'BANYO · KAM 3')),
     'Koridor':      ((-1.0, 2.5, -2.6), (-1.2, 1.2, -2.8, 2.8), ('kam.koridor', 'KORİDOR · KAM 4')),
     'CocukOdasi':   ((-1.8, 2.45, -1.8), (-2.0, 2.0, -2.0, 2.0), ('kam.cocukOdasi', 'ÇOCUK ODASI · KAM 2')),
     'Bahce':        ((-2.3, 2.5, -2.3), (-2.5, 2.5, -2.5, 2.5), ('kam.bahce', 'BAHÇE · KAM 1')),

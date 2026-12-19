@@ -1,0 +1,886 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D2_72_HazineFinal",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 2,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d2_72.gorev",
+            "turkce": "Final! Hazine oku boya dolabını gösteriyor, pikap fişte, sandıktan atlayış sırada!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/harita.png#harita:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d2_72.bitis",
+            "turkce": "Ok sandıkta, fiş çekili, minder şişik: hazine avı güvenle bitti!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/CatiGaraj_B.prefab",
+        "kameraYeri": {
+            "x": -2.3,
+            "y": 2.55,
+            "z": -2.05
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.cati",
+            "turkce": "ÇATI KATI · KAM 6"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.5,
+            "y": 2.5,
+            "z": -2.25,
+            "w": 2.25
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_CalismaTezgahi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.6,
+                    "y": 0.0,
+                    "z": 1.8
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KaraTahta.prefab",
+                "kimlik": "tahta",
+                "konum": {
+                    "x": 0.55,
+                    "y": 1.35,
+                    "z": 2.15
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "hedefler=sandik,pencere,dolap;okEski=2;olayYer=okSandik",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_BoyaKutusu.prefab",
+                "kimlik": "boyaKutusu",
+                "konum": {
+                    "x": 1.3,
+                    "y": 0.94,
+                    "z": 1.8
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_UcluPriz.prefab",
+                "kimlik": "priz",
+                "konum": {
+                    "x": -0.2,
+                    "y": 0.0,
+                    "z": 1.95
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "dogru=2;simge=ampul,cark,muzik;tohum=72",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B5_OyuncakSandigi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 1.6,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "aci": 270.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SismeMinder.prefab",
+                "kimlik": "minder",
+                "konum": {
+                    "x": 0.6,
+                    "y": 0.0,
+                    "z": -0.6
+                },
+                "aci": 15.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_ElPompasi.prefab",
+                "kimlik": "pompa",
+                "konum": {
+                    "x": 0.2,
+                    "y": 0.0,
+                    "z": -0.1
+                },
+                "aci": 160.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "olayEsya=minder;etkiKimlik=minder;bant=0.66,0.82",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/BahceTopu.prefab",
+                "kimlik": "top",
+                "konum": {
+                    "x": -1.2,
+                    "y": 0.0,
+                    "z": 0.4
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": -0.6,
+            "y": 0.0,
+            "z": -1.4
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 30.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.86,
+                "g": 0.76,
+                "b": 0.62,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.76,
+                "g": 0.65,
+                "b": 0.52,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.62,
+                "g": 0.45,
+                "b": 0.3,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.484,
+                "g": 0.351,
+                "b": 0.234,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.74,
+                "g": 0.4,
+                "b": 0.32,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "ok",
+        "durumlar": [
+            {
+                "kimlik": "ok",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/harita.png#harita:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "boyaKutusu",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "boya",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "tahta",
+                        "yer": "okSandik",
+                        "sonuc": 0,
+                        "sonraki": "pikap",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "tahta",
+                        "yer": "okPencere",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "pencere",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "top",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_72.bitis.top",
+                            "turkce": "Topu verdin: hazine avı top avına döndü!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "tahta",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_72.ipucu.ok.1",
+                            "turkce": "Tahtadaki oku sil, oyuncak sandığına yeni ok çiz."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "top"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "pikap",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/muzik.png#muzik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "priz",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "disko",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "priz",
+                        "yer": "kabloCekildi",
+                        "sonuc": 0,
+                        "sonraki": "atla",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "priz",
+                        "yer": "yanlisFis",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "disko",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "top",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_72.bitis.top",
+                            "turkce": "Topu verdin: hazine avı top avına döndü!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "priz",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_72.ipucu.pikap.1",
+                            "turkce": "Pikaba giden kabloyu takip edip fişini çek."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_72.plan.pikap",
+                    "turkce": "Ok sandığı gösterdi ama yolda pikabın fişi var!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "atla",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Minder.png#d2Minder:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "minder",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 16.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "atladi",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "minder",
+                        "yer": "sisirildi",
+                        "sonuc": 0,
+                        "sonraki": "zipla",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "minder",
+                        "yer": "patladi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "patladi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "top",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_72.bitis.top",
+                            "turkce": "Topu verdin: hazine avı top avına döndü!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "pompa",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_72.ipucu.atla.1",
+                            "turkce": "Şişme minderi pompayla şişir: yumuşak iniş."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_72.plan.atla",
+                    "turkce": "Fiş çekildi! Şimdi sandığın üstünden atlayacak!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "zipla",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/sandik.png#sandik:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "minder",
+                "yaklasma": 0.45,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 1,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_72.plan.zipla",
+                    "turkce": "Minder hazır: hazine avcısı güvenle zıplıyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Heyecan",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "boya",
+                "yazi": {
+                    "anahtar": "d2_72.kaza.boya",
+                    "turkce": "Boya dolabını hazine sandı: çatı katı kıpkırmızı!"
+                },
+                "kirilan": "",
+                "nereye": "boyaKutusu",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "BoyaKovasi"
+            },
+            {
+                "kimlik": "pencere",
+                "yazi": {
+                    "anahtar": "d2_72.kaza.pencere",
+                    "turkce": "Ok pencereyi gösterdi: çocuk çatı penceresine tırmandı!"
+                },
+                "kirilan": "",
+                "nereye": "boyaKutusu",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Toz"
+            },
+            {
+                "kimlik": "disko",
+                "yazi": {
+                    "anahtar": "d2_72.kaza.disko",
+                    "turkce": "Pikap son ses: çatı katı diskoya döndü, kablolar dolandı!"
+                },
+                "kirilan": "",
+                "nereye": "priz",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Kablo"
+            },
+            {
+                "kimlik": "atladi",
+                "yazi": {
+                    "anahtar": "d2_72.kaza.atladi",
+                    "turkce": "Sönük mindere atladı: POF! Toz bulutu!"
+                },
+                "kirilan": "",
+                "nereye": "minder",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Toz"
+            },
+            {
+                "kimlik": "patladi",
+                "yazi": {
+                    "anahtar": "d2_72.kaza.patladi",
+                    "turkce": "GÜM! Minder patladı!"
+                },
+                "kirilan": "",
+                "nereye": "minder",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "PatlakSimit"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}

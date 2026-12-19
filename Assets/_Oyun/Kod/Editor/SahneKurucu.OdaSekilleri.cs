@@ -38,6 +38,7 @@ namespace Yaramaz.Editor
             ["D2_51_BuharliAyna"] = 'A', ["D2_52_DolasikKablo"] = 'A', ["D2_54_KilerRecel"] = 'A', ["D2_55_RecelPanik"] = 'A',
             ["D2_57_KapiBalon"] = 'A', ["D2_59_HazineOku"] = 'B', ["D2_60_UtuFisi"] = 'C',
             ["D2_63_DusAlarm"] = 'A', ["D2_67_GarajYikama"] = 'C', ["D2_68_VantilatorFis"] = 'B', ["D2_69_FindikEzmesi"] = 'D',
+            ["D2_71_CatiMerdiven"] = 'A', ["D2_75_TarcinSutu"] = 'B', ["D2_76_GeceMisir"] = 'A', ["D2_77_GeceCamasir"] = 'A', ["D2_78_GeceBuhar"] = 'D',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

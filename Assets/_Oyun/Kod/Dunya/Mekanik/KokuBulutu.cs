@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -10,7 +10,7 @@ namespace Yaramaz
     /// İyi koku (kurabiye, lavanta) "kokuCekti", kötü koku (soğan, sirke) yeşil bulut + hapşırık "kotuKoku" yayınlar.
     /// Ağır parçacık sistemi yok: ortak havuzlu topaklar (Parcacik.Ucur). Update yok.
     /// </summary>
-    public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum
+    public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum, IBaslangicDurumu
     {
         [Tooltip("Kaynağın konacağı yuva (ör. vantilatorOnu); boş: nesneye dokununca açılır")] public string kaynakYuva;
         public string[] iyiKaynaklar = { }, kotuKaynaklar = { };
@@ -22,6 +22,23 @@ namespace Yaramaz
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop(); }
+
+        /// Yerleşim durumu (Dünya 2 seviyeleri, 2026-12-19): "iyi=kupa,lavanta;kotu=sogan" (verilen liste eskisinin yerine geçer).
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("iyi", out var v)) iyiKaynaklar = DurumMetni.Liste(v);
+            if (d.TryGetValue("kotu", out v)) kotuKaynaklar = DurumMetni.Liste(v);
+            // kaynak yuvası yeni kaynakları da kabul etsin
+            foreach (var y in GetComponentsInChildren<Yuva>(true))
+            {
+                if (y.kimlik != kaynakYuva) continue;
+                var l = new List<string>(y.kabul ?? new string[0]);
+                foreach (var k in iyiKaynaklar) if (!l.Contains(k)) l.Add(k);
+                foreach (var k in kotuKaynaklar) if (!l.Contains(k)) l.Add(k);
+                y.kabul = l.ToArray();
+            }
+        }
 
         void Dinle(Olay o)
         {

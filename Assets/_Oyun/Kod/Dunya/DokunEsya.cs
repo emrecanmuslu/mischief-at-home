@@ -1,11 +1,11 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Yaramaz
 {
     /// <summary>Dokunulan eşya: aç/kapa, yak/söndür, çal. Her dokunuşta "Dokunuldu" yayınlanır (yer: "acik"/"kapali").</summary>
-    public class DokunEsya : Etkilesimli, IDokunulur
+    public class DokunEsya : Etkilesimli, IDokunulur, IBaslangicDurumu
     {
         public bool acik;
         [Tooltip("Açıkken görünen / kapalıyken görünen parçalar (isteğe bağlı)")]
@@ -30,6 +30,13 @@ namespace Yaramaz
             olcek = transform.localScale; ilkAcik = acik; Gorunum();
             kilit = GetComponent<Kilit>();
             if (kilit != null && !cevirerekAc) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
+        }
+
+        /// Yerleşim durumu (Dünya 2, 2026-12-19): "acik=1" açık başlar (ör. açık duran çatı kapağı/pencere; dokununca kapanır).
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("acik", out var v)) { acik = v == "1"; ilkAcik = acik; Gorunum(); }
         }
 
         public void Dokun()

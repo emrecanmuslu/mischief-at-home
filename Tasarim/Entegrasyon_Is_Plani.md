@@ -38,6 +38,7 @@
    - ✅ Paket 1 (41–50, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 2 (51–60, 2026-12-19): denetim 0/0, regresyon 10/10.
    - ✅ Paket 3 (61–70, 2026-12-19): denetim 0/0, regresyon 10/10.
+   - ✅ Paket 4 (71–80, 2026-12-19): denetim 0/0, regresyon 10/10.
 - Çamur/Buhar/Sigorta iz modelleri (yalnız görsel) araya serbestçe girer.
 
 ## Aşama 2 ayrıntısı (ilk plan)

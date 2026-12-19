@@ -1,0 +1,467 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D2_79_KaranlikCati
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 2
+  ozel: 0
+  gorev:
+    anahtar: d2_79.gorev
+    turkce: "Elektrik kesik! Karanl\u0131k \xE7at\u0131da parti \u0131\u015F\u0131\u011F\u0131n\u0131n
+      fi\u015Fine t\u0131rman\u0131yor!"
+  gorevSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
+  bitisYazisi:
+    anahtar: d2_79.bitis
+    turkce: "Fener yand\u0131, priz a\xE7\u0131ld\u0131, fi\u015F \xE7ekildi: parti
+      iptal, \xE7ocuk y\u0131ld\u0131z k\xFCresine dald\u0131!"
+  oda: {fileID: 4329331899066393758, guid: 08abee5432de2bc49aff50816b3a674b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.55, z: -2.05}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.cati
+    turkce: "\xC7ATI KATI \xB7 KAM 6"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.25, w: 2.25}
+  yerlesimler:
+  - prefab: {fileID: 5993901950859011630, guid: 89bd6b16e360c724eb1d98197cdd352b, type: 3}
+    kimlik: 
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2016655706396991907, guid: 7a06ce391dcc5de4e950ecd1687bfdca, type: 3}
+    kimlik: fener
+    konum: {x: -1.2, y: 0, z: 0.6}
+    aci: 250
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: pilli
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6567143419070664380, guid: 58fa10a4395e04e4695c00975b0075bf, type: 3}
+    kimlik: 
+    konum: {x: 0.6, y: 0, z: 1.8}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4142549447610741403, guid: d1e17e870c7905243a4f4fe2a0286fc4, type: 3}
+    kimlik: priz
+    konum: {x: -0.2, y: 0, z: 1.95}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: dogru=0;simge=muzik,ay,ampul;tohum=79;onKosulEsya=prizKapak;onKosulYer=vidaAcildi
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 612354761004547443, guid: 723afc6b31ac54c42b11d5719d229aa0, type: 3}
+    kimlik: tornavida
+    konum: {x: 1.2, y: 0, z: -0.3}
+    aci: 70
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=prizKapak
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1228311225157496455, guid: 9df5818caa4a4ea48a018eb2c0536454, type: 3}
+    kimlik: karKuresi
+    konum: {x: 0.3, y: 0, z: -0.8}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8975238078100250994, guid: 9b787efb8d7264d449858360cee5f7f8, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.6, y: 0, z: -1.4}
+  sabitBaslangic: 0
+  cocukAci: 30
+  cocukElinde: {fileID: 0}
+  gece: 1
+  tema:
+    kullan: 1
+    duvarA: {r: 0.62, g: 0.66, b: 0.78, a: 1}
+    duvarB: {r: 0.72, g: 0.74, b: 0.82, a: 1}
+    zemin: {r: 0.52, g: 0.42, b: 0.35, a: 1}
+    supurgelik: {r: 0.406, g: 0.328, b: 0.273, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.58, g: 0.46, b: 0.68, a: 1}
+    fayans: {r: 0.64, g: 0.72, b: 0.78, a: 1}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: fener
+  durumlar:
+  - kimlik: fener
+    niyetSimge: {fileID: 21300000, guid: d1fdb058f7bddbc46ace3367e38b823a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: priz
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: disko
+    gecisler:
+    - olay: 2
+      esya: fener
+      yer: calisti
+      sonuc: 0
+      sonraki: vida
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: karKuresi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_79.bitis.karKuresi
+        turkce: "Kar k\xFCresini verdin: karanl\u0131kta y\u0131ld\u0131zlar\u0131
+          sall\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: fener
+      yer: 
+      yazi:
+        anahtar: d2_79.ipucu.fener.1
+        turkce: "Fenere dokun: karanl\u0131k \xE7at\u0131 ayd\u0131nlans\u0131n."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - ay
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: vida
+    niyetSimge: {fileID: 21300000, guid: ac72581ffe92f9c43b538214812fb749, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: priz
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: disko
+    gecisler:
+    - olay: 2
+      esya: prizKapak
+      yer: vidaAcildi
+      sonuc: 0
+      sonraki: fis
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: karKuresi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_79.bitis.karKuresi
+        turkce: "Kar k\xFCresini verdin: karanl\u0131kta y\u0131ld\u0131zlar\u0131
+          sall\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: tornavida
+      yer: 
+      yazi:
+        anahtar: d2_79.ipucu.vida.1
+        turkce: "Tornavidaya dokun: priz kutusunun vidas\u0131n\u0131 s\xF6k."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_79.plan.vida
+      turkce: "I\u015F\u0131k var! Ama priz kutusu vidal\u0131, \xE7ocuk \xE7oktan
+        yolda!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: fis
+    niyetSimge: {fileID: 21300000, guid: 5007091921234a848949356c8d16be51, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: priz
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 16
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: disko
+    gecisler:
+    - olay: 2
+      esya: priz
+      yer: kabloCekildi
+      sonuc: 0
+      sonraki: son
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: priz
+      yer: yanlisFis
+      sonuc: 2
+      sonraki: 
+      kaza: karanlik
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: karKuresi
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_79.bitis.karKuresi
+        turkce: "Kar k\xFCresini verdin: karanl\u0131kta y\u0131ld\u0131zlar\u0131
+          sall\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: priz
+      yer: 
+      yazi:
+        anahtar: d2_79.ipucu.fis.1
+        turkce: "Parti \u0131\u015F\u0131\u011F\u0131na giden kabloyu takip edip
+          fi\u015Fini \xE7ek."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_79.plan.fis
+      turkce: "Kapak a\xE7\u0131ld\u0131: parti \u0131\u015F\u0131\u011F\u0131n\u0131n
+        fi\u015Fini \xE7ek!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: son
+    niyetSimge: {fileID: 21300000, guid: db0dbb31dd74b274ba95f42012cee1ae, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: karKuresi
+    yaklasma: 0.5
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d2_79.plan.son
+      turkce: "Parti bitti! Kar k\xFCresine bak\u0131yor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: EtrafaBak
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: disko
+    yazi:
+      anahtar: d2_79.kaza.disko
+      turkce: "Disko \u0131\u015F\u0131\u011F\u0131 yand\u0131: b\xFCt\xFCn ev uyand\u0131,
+        \xE7at\u0131 kat\u0131 dans pisti!"
+    kirilan: 
+    nereye: priz
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kablo
+  - kimlik: karanlik
+    yazi:
+      anahtar: d2_79.kaza.karanlik
+      turkce: "Gece lambas\u0131n\u0131 \xE7ektin: \xE7at\u0131 zifiri karanl\u0131k,
+        \xE7ocuk kablolara doland\u0131!"
+    kirilan: 
+    nereye: priz
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kablo
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

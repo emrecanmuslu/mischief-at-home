@@ -76,7 +76,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 68 | ``D2_68_VantilatorFis`` | Salon B · T14 | — | Vida + Dolaşık Kablo | `Kablo` *(yeni)* |
 | 69 | ``D2_69_FindikEzmesi`` | Kiler (Mutfak D) · T11 | — | Sakla-Ara + Bant + Vana | `Krema` |
 | 70 | ``D2_70_TamirHediye`` | Çatı/Garaj A · T12 | **TERS GÜN #2** | Yardım: Vida + Fermuar + TahtaCiz | `Ter` |
-### Paket 4 · Dünya 2 · Seviye 71–80
+### Paket 4 · Dünya 2 · Seviye 71–80 — ✅ 2026-12-19
+
+> Yapıldı: `Araclar/Seviye/d2_paket4.py`; denetim 0/0, regresyon 10/10. Sapmalar: 71 sürgü yerine açık çatı kapağı (B4_Pencere, `acik=1`; DokunEsya artık durumla açık başlayabilir), tren/peluş top yolu ve zilli süs yok (gizli = yumak); 72 pikap fişi üçlü prizde, teleskop yerine top gizlisi; 73 anahtarlık yerine yalnız ördek, gizli = müzik kutusu ninnisi, valiz sessiz fermuar; 74 gizli = fosforlu ay yastığı, ışıklı balon şeker sepeti; 75 gizli bant yok, elma; kupa vantilatöre (KokuBulutu artık `iyi=`/`kotu=` durumu alır); 76 TV/kumanda ve Koşul Birleştir yok: süpürge + battaniye (örtü kanepeye serilir, `hedef=kanepe`), sıra serbest; 77 önce makine kapağı + kadran, sonra KAM 2 fişi, sigorta bedeli yok; 78 baba yan odada (KAM 2) yatakta, diş macunu yerine tıraş köpüğü, yıldızlı fırça yerine sabun, projektör gizlisi yok; 79 gizli = kar küresi; 80 pelerin/kaçış/zıplama aşamaları valiz → (kayıt + buğulu cam + balkon kilidi) → pompa + lavanta, pil/projeksiyon saati gizlisi yok. Ortak: Banyo kamera adı D1 ile aynı (`BANYO · KAM 3`).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|

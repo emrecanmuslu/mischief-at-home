@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Yaramaz
@@ -13,8 +13,14 @@ namespace Yaramaz
     /// Örtü indiğinde "hedef"in üstünü kapatıyorsa bir kez "Konuldu ortu → hedef" yayınlanır.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public class Ortu : Etkilesimli, ISuruklenir, ITestCozum
+    public class Ortu : Etkilesimli, ISuruklenir, ITestCozum, IBaslangicDurumu
     {
+        /// Yerleşim durumu (Dünya 2, 2026-12-19): "hedef=kanepe" örtünün örttüğü sayılan nesne.
+        public void BaslangicDurumu(string durum)
+        {
+            if (DurumMetni.Ayir(durum).TryGetValue("hedef", out var v)) hedef = v;
+        }
+
         [Tooltip("Kenar uzunluğu (m) ve kenar başına nokta")] public float boy = 0.58f; public int n = 13;
         [Tooltip("Örttüğü sayılan nesnenin kimliği")] public string hedef = "sepet";
         public Color renk1 = new(0.86f, 0.36f, 0.32f), renk2 = new(0.98f, 0.95f, 0.88f);
