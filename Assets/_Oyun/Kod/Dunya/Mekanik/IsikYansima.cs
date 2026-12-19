@@ -90,9 +90,9 @@ namespace Yaramaz
             golgePerde.SetPropertyBlock(mpb);
             var t = golgePerde.transform;
             t.gameObject.SetActive(true); Tween.StopAll(t);
-            Sequence.Create()
-                .Chain(Tween.Scale(t, Vector3.zero, perdeOlcek, 0.6f, Ease.OutBack))
-                .Chain(Tween.LocalEulerAngles(t, t.localEulerAngles + new Vector3(0, 0, -3f), t.localEulerAngles + new Vector3(0, 0, 3f), 1.4f, Ease.InOutSine, -1, CycleMode.Yoyo));
+            Tween.Scale(t, Vector3.zero, perdeOlcek, 0.6f, Ease.OutBack);
+            // sonsuz salınım dizide olamaz (PrimeTween hatası): açılış bitince ayrı tween olarak başlar
+            Tween.LocalEulerAngles(t, t.localEulerAngles + new Vector3(0, 0, -3f), t.localEulerAngles + new Vector3(0, 0, 3f), 1.4f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 0.6f);
             if (iyi) { bitti = true; Ses.Cal3B(Ses.Tur.Isilti, t.position, 0.8f, 1f, 12f); Titresim.Cal(Titresim.Tur.Orta); }
             else { Ses.Cal3B(Ses.Tur.Sasir, t.position, 0.8f, 0.8f, 12f); Titresim.Cal(Titresim.Tur.Uyari); }
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, iyi ? "golgeAcik" : "kotuGolge");

@@ -1,0 +1,277 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_97_TavsanGolge
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_97.gorev
+    turkce: "\xD6\u011Fle uykusu yerine duvar saatini s\xF6kmek i\xE7in dolaba t\u0131rmanacak!"
+  gorevSimge: {fileID: 21300000, guid: 8ce69c9f65810b742af7af5a47e23f0e, type: 3}
+  bitisYazisi:
+    anahtar: d3_97.bitis
+    turkce: "Duvarda dev tav\u015Fan g\xF6lgesi: \xE7ocuk tav\u015Fanla konu\u015Fa
+      konu\u015Fa uyuyakald\u0131!"
+  oda: {fileID: 2467121641447973114, guid: 7442b34355fa9be408a38f2fcb742d1e, type: 3}
+  kameraYeri: {x: -1.8, y: 2.45, z: -1.8}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.misafir
+    turkce: "M\u0130SAF\u0130R ODASI \xB7 KAM 2"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2, y: 2, z: -2, w: 2}
+  yerlesimler:
+  - prefab: {fileID: 6673396969942866926, guid: e6ea9fa137c352e4baee5832502e6a4e, type: 3}
+    kimlik: 
+    konum: {x: -1.45, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1751646645204068402, guid: 3473d49640dee86478bd7ba87e52f757, type: 3}
+    kimlik: golgeLambasi
+    konum: {x: 0.55, y: 0, z: 0.68}
+    aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6248775048113875197, guid: df1d58854057710409ad96f112a6663a, type: 3}
+    kimlik: 
+    konum: {x: 1.4, y: 1.5, z: 1.97}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2850141032533176730, guid: 8c4a046b6c0e2f8449fab1415e3d1a3f, type: 3}
+    kimlik: 
+    konum: {x: 1.4, y: 0, z: 1.75}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2505446413109298014, guid: e3643c673111f9a4fab7f03c27eea2e3, type: 3}
+    kimlik: tavsan
+    konum: {x: -0.3, y: 0, z: -1.1}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1336365736895486893, guid: fce232b3a6ce76449b3959c4053f2d8f, type: 3}
+    kimlik: kaktus
+    konum: {x: 1.5, y: 0, z: -1.2}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3383710383572534430, guid: 4a0747ed711680242bbe517a5808c40f, type: 3}
+    kimlik: balina
+    konum: {x: -1.4, y: 0.55, z: 0.6}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: 0.2, y: 0, z: -1.4}
+  sabitBaslangic: 0
+  cocukAci: 20
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.82, g: 0.89, b: 0.94, a: 1}
+    duvarB: {r: 0.95, g: 0.9, b: 0.84, a: 1}
+    zemin: {r: 0.8, g: 0.66, b: 0.5, a: 1}
+    supurgelik: {r: 0.624, g: 0.515, b: 0.39, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.9, g: 0.56, b: 0.46, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: saat
+  durumlar:
+  - kimlik: saat
+    niyetSimge: {fileID: 21300000, guid: c0286260006817340bd2e69f244bbaed, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saat
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 24
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: saat
+    gecisler:
+    - olay: 2
+      esya: golgeLambasi
+      yer: golgeAcik
+      sonuc: 0
+      sonraki: uyku
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: golgeLambasi
+      yer: kotuGolge
+      sonuc: 2
+      sonraki: 
+      kaza: diken
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: tavsan
+      yer: lambaOnu
+      yazi:
+        anahtar: d3_97.ipucu.saat.1
+        turkce: "Pelu\u015F tav\u015Fan\u0131 lamban\u0131n \xF6n\xFCne koy: duvarda
+          dev tav\u015Fan g\xF6lgesi a\xE7\u0131ls\u0131n!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - oyuncakHayvan
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: uyku
+    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: tavsan
+    yaklasma: 0.6
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_97.plan.uyku
+      turkce: "Dev tav\u015Fan! G\xF6lgeye bakarak ranzaya k\u0131vr\u0131l\u0131yor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Dusun
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: saat
+    yazi:
+      anahtar: d3_97.kaza.saat
+      turkce: "Dolaba t\u0131rman\u0131p saati s\xF6kt\xFC: zemberekler, di\u015Fliler
+        her yerde!"
+    kirilan: 
+    nereye: saat
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  - kimlik: diken
+    yazi:
+      anahtar: d3_97.kaza.diken
+      turkce: "Kakt\xFCs\xFCn g\xF6lgesi dev bir canavar oldu: \xE7ocuk korkup yast\u0131k
+        sava\u015F\u0131 ba\u015Flatt\u0131!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 1

@@ -1,0 +1,380 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_99_SallananFanus
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_99.gorev
+    turkce: "Kedi cam fanusun kenar\u0131nda, \xE7ocuk ko\u015Fuyor: fanus tehlikeli
+      bi\xE7imde sallan\u0131yor!"
+  gorevSimge: {fileID: 21300000, guid: 63327fcb246c6a04082bccb83667304b, type: 3}
+  bitisYazisi:
+    anahtar: d3_99.bitis
+    turkce: "Kedi yumakta, fanus dengede: \xE7ocuk bal\u0131klara el sall\u0131yor!"
+  oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.yazlikSalon
+    turkce: "YAZLIK SALON \xB7 KAM 1"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -0.6, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
+    kimlik: 
+    konum: {x: -2.1, y: 0, z: 2.1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4423101264818188222, guid: 6a72dd209efd6854a89939b3764e4985, type: 3}
+    kimlik: 
+    konum: {x: 1.35, y: 0, z: 2.18}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.45, y: 0, z: 0.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6821169899162143636, guid: 745e4a80d76d38d4a9e8f70fc9b930a4, type: 3}
+    kimlik: camFanus
+    konum: {x: 0.45, y: 0.72, z: 0.35}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: sure=3.2;salinim=1.2;onKosulEsya=yumak;onKosulYer=kanepe
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
+    kimlik: kedi
+    konum: {x: 0.95, y: 0.01, z: 0.55}
+    aci: 220
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4228043770718174703, guid: 07b0b0d26764a4d41a432e96ea72da94, type: 3}
+    kimlik: yumak
+    konum: {x: -1.4, y: 0.08, z: -0.6}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3510463550097427951, guid: 904e02e3766107c48a9f15eb276058fc, type: 3}
+    kimlik: ordek
+    konum: {x: 1.6, y: 0, z: -1.3}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.6, y: 0, z: -1.5}
+  sabitBaslangic: 0
+  cocukAci: 30
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.94, g: 0.95, b: 0.92, a: 1}
+    duvarB: {r: 0.76, g: 0.86, b: 0.92, a: 1}
+    zemin: {r: 0.82, g: 0.69, b: 0.52, a: 1}
+    supurgelik: {r: 0.64, g: 0.538, b: 0.406, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.36, g: 0.62, b: 0.78, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kedi
+  durumlar:
+  - kimlik: kedi
+    niyetSimge: {fileID: 21300000, guid: 8ea69a25c1e814c4ab3f105eefa2ee6a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: camFanus
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: sicradi
+    gecisler:
+    - olay: 0
+      esya: yumak
+      yer: kanepe
+      sonuc: 0
+      sonraki: denge
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_99.bitis.ordek
+        turkce: "\xD6rde\u011Fi verdin: bal\u0131klara arkada\u015F getirdi, fanus
+          rahat!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: yumak
+      yer: kanepe
+      yazi:
+        anahtar: d3_99.ipucu.kedi.1
+        turkce: "\xD6nce yuma\u011F\u0131 kanepeye at: kedi fanustan insin."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - kedi
+    - su
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: denge
+    niyetSimge: {fileID: 21300000, guid: 63327fcb246c6a04082bccb83667304b, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: camFanus
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: kedi
+    hayvanHedef: yumak
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: sicradi
+    gecisler:
+    - olay: 2
+      esya: camFanus
+      yer: dengelendi
+      sonuc: 0
+      sonraki: izle
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: camFanus
+      yer: devrildi
+      sonuc: 2
+      sonraki: 
+      kaza: sicradi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: ordek
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_99.bitis.ordek
+        turkce: "\xD6rde\u011Fi verdin: bal\u0131klara arkada\u015F getirdi, fanus
+          rahat!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: camFanus
+      yer: 
+      yazi:
+        anahtar: d3_99.ipucu.denge.1
+        turkce: "Fanusa dokun, suyu d\xF6kmeden ye\u015Fil ortada dengede tut."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_99.plan.denge
+      turkce: "Kedi yuma\u011Fa ko\u015Ftu! Fanus h\xE2l\xE2 sallan\u0131yor, \xE7ocuk
+        da geliyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: izle
+    niyetSimge: {fileID: 21300000, guid: 95d07b23922c6f241bb17b20e2547e49, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: camFanus
+    yaklasma: 0.7
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_99.plan.izle
+      turkce: "Fanus sapasa\u011Flam! Bal\u0131klar\u0131 izliyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: EtrafaBak
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: sicradi
+    yazi:
+      anahtar: d3_99.kaza.sicradi
+      turkce: "Fanus salland\u0131: su hal\u0131ya, bal\u0131k yan kaba z\u0131plad\u0131!"
+    kirilan: 
+    nereye: camFanus
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

@@ -37,6 +37,7 @@
   - Aşama 6 Paket 3 (Dünya 2, 61–70, 2026-12-19): 9 dil çevirisi bekliyor — `d2_61.*` … `d2_70.*` (103 anahtar) ve `kam.ebeveyn2`. Türkçe + İngilizce yazıldı.
   - Aşama 6 Paket 4 (Dünya 2, 71–80, 2026-12-19): 9 dil çevirisi bekliyor — `d2_71.*` … `d2_80.*` (107 anahtar), `kam.banyo2`, `kam.cati2`, `kam.kiler1`. Türkçe + İngilizce yazıldı.
   - Aşama 6 Paket 5 (Dünya 3, 81–90, 2026-12-19): 9 dil çevirisi bekliyor — `d3_81.*` … `d3_90.*` (85 anahtar) ve kamera adları `kam.yazlikBanyo`, `kam.yazlikSalon`, `kam.buyukMutfak`, `kam.misafir`, `kam.veranda`, `kam.plajAvlu`. Türkçe + İngilizce yazıldı.
+  - Aşama 6 Paket 6 (Dünya 3, 91–100, 2026-12-19): 9 dil çevirisi bekliyor — `d3_91.*` … `d3_100.*` (98 anahtar), `kam.antre`, `kam.veranda2`, `kam.mutfak2`. Türkçe + İngilizce yazıldı.
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

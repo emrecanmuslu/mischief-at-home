@@ -1,0 +1,387 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_92_DortHediye
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_92.gorev
+    turkce: "B\xFCy\xFCkannenin d\xF6rt hediye kutusu: \xE7ocuk hepsini y\u0131rt\u0131p
+      a\xE7acak! Sand\u0131\u011F\u0131n anahtar\u0131 birinin i\xE7inde."
+  gorevSimge: {fileID: 21300000, guid: 3b53c23480f03c24e8c1b55214afd15c, type: 3}
+  bitisYazisi:
+    anahtar: d3_92.bitis
+    turkce: "Dedekt\xF6r bip etti, anahtar bulundu, sand\u0131k a\xE7\u0131ld\u0131:
+      hediyeler g\xFCvende!"
+  oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.yazlikSalon
+    turkce: "YAZLIK SALON \xB7 KAM 1"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 6239014461295970218, guid: 0a4e75e82c83a3746a619bce0b3a5367, type: 3}
+    kimlik: 
+    konum: {x: -0.6, y: 0, z: 1.9}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
+    kimlik: 
+    konum: {x: -2.1, y: 0, z: 2.1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 9219501903926862387, guid: c8a9f4badf5fcf64bae336f77a5960de, type: 3}
+    kimlik: 
+    konum: {x: -0.2, y: 0, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4423101264818188222, guid: 6a72dd209efd6854a89939b3764e4985, type: 3}
+    kimlik: 
+    konum: {x: 1.35, y: 0, z: 2.18}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4582594714255593715, guid: 0520c1c6f92942042baf316972ac09be, type: 3}
+    kimlik: kutu1
+    konum: {x: -1.2, y: 0, z: 0.6}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4582594714255593715, guid: 0520c1c6f92942042baf316972ac09be, type: 3}
+    kimlik: kutu2
+    konum: {x: 0.1, y: 0, z: 1}
+    aci: 340
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4582594714255593715, guid: 0520c1c6f92942042baf316972ac09be, type: 3}
+    kimlik: kutu3
+    konum: {x: 1.3, y: 0, z: 0.4}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: hedef=1;icindeki=anahtar
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4582594714255593715, guid: 0520c1c6f92942042baf316972ac09be, type: 3}
+    kimlik: kutu4
+    konum: {x: 0.6, y: 0, z: -0.9}
+    aci: 10
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1698713745357891719, guid: e7aa28e01b7046f4cacb29479e583e46, type: 3}
+    kimlik: anahtar
+    konum: {x: 1.3, y: 0.1, z: 0.4}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 288455960725962600, guid: 914b148b7fd8a2e448e92a6bb30971ce, type: 3}
+    kimlik: oyuncakKutusu
+    konum: {x: -1.7, y: 0, z: 1}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8353799935179275066, guid: db87c4729bed6044681445283d5ba06a, type: 3}
+    kimlik: dedektor
+    konum: {x: -1.3, y: 0, z: -0.7}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7924688125131391445, guid: 9170e87af4f17ab4783c2246c0661107, type: 3}
+    kimlik: muzikKutusu
+    konum: {x: -0.6, y: 0.35, z: 1.75}
+    aci: 200
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.4, y: 0, z: -1.5}
+  sabitBaslangic: 0
+  cocukAci: 40
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.94, g: 0.95, b: 0.92, a: 1}
+    duvarB: {r: 0.76, g: 0.86, b: 0.92, a: 1}
+    zemin: {r: 0.82, g: 0.69, b: 0.52, a: 1}
+    supurgelik: {r: 0.64, g: 0.538, b: 0.406, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.36, g: 0.62, b: 0.78, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kutular
+  durumlar:
+  - kimlik: kutular
+    niyetSimge: {fileID: 21300000, guid: db8967de968b4eb4e9a8bca2a4b65ad9, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kutu2
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: yirtti
+    gecisler:
+    - olay: 2
+      esya: kutu3
+      yer: bulundu
+      sonuc: 0
+      sonraki: sandik
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: muzikKutusu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_92.bitis.muzikKutusu
+        turkce: "M\xFCzik kutusunu verdin: hediyeleri unutup valse ba\u015Flad\u0131!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: dedektor
+      yer: 
+      yazi:
+        anahtar: d3_92.ipucu.kutular.1
+        turkce: "Dedekt\xF6r\xFC d\xF6rt kutunun \xFCst\xFCnde gezdir; en h\u0131zl\u0131
+          bip sesi gelen kutuya dokun!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - muzik
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: sandik
+    niyetSimge: {fileID: 21300000, guid: 16de96e1f2ea403409a97b2e1c8c5c8a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kutu2
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: yirtti
+    gecisler:
+    - olay: 2
+      esya: oyuncakKutusu
+      yer: acik
+      sonuc: 0
+      sonraki: hediye
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: muzikKutusu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_92.bitis.muzikKutusu
+        turkce: "M\xFCzik kutusunu verdin: hediyeleri unutup valse ba\u015Flad\u0131!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: anahtar
+      yer: sandikKilit
+      yazi:
+        anahtar: d3_92.ipucu.sandik.1
+        turkce: "Anahtar\u0131 oyuncak sand\u0131\u011F\u0131n\u0131n kilidine tak:
+          hediyeler sand\u0131ktan \xE7\u0131ks\u0131n."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_92.plan.sandik
+      turkce: "Anahtar bulundu ama \xE7ocuk h\xE2l\xE2 kutular\u0131 y\u0131rtmak
+        istiyor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: hediye
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: oyuncakKutusu
+    yaklasma: 0.6
+    kosar: 1
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_92.plan.hediye
+      turkce: "Sand\u0131k a\xE7\u0131ld\u0131! Hediyesine ko\u015Fuyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Heyecan
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: yirtti
+    yazi:
+      anahtar: d3_92.kaza.yirtti
+      turkce: "Kutular\u0131 y\u0131rtt\u0131: BO\u0130NG BO\u0130NG! Palya\xE7olar
+        f\u0131rlad\u0131, hediye k\xE2\u011F\u0131tlar\u0131 her yerde!"
+    kirilan: 
+    nereye: kutu2
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: YosunYengec
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

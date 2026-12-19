@@ -19,6 +19,7 @@ namespace Yaramaz
         readonly EvKamerasi.Bakis[] bakis = new EvKamerasi.Bakis[2]; readonly bool[] bakisVar = new bool[2];
         // dürtü (Dünya 2, M2-3, 2026-12-19): sıradaki ipucu adımı öbür kameranın bölgesindeyse düğme sarı halka ve okla nabız atar
         RectTransform halka; Sequence durtu; float sonDurtuBakis; bool durtuyor;
+        GameObject arayaGiren;
 
         public void Kur(BolumYoneticisi y, BolumVerisi v, Transform kok)
         {
@@ -27,6 +28,10 @@ namespace Yaramaz
             yer[0] = v.kameraYeri; yer[1] = v.kamera2Yeri;
             ad[0] = y.evKamerasi.kameraAdi;
             ad[1] = v.kamera2Adi != null && !string.IsNullOrEmpty(v.kamera2Adi.turkce) ? v.kamera2Adi.ToString() : ad[0];
+            // açık hava odasının (veranda, plaj avlu) yan manzara resmi iki kameranın arasındaysa yan odanın kamerasını kapatır:
+            // KAM 2'deyken gizlenir, KAM 1'e dönünce geri gelir (2026-12-19)
+            foreach (var t in kok.GetComponentsInChildren<Transform>(true))
+                if (t.name == "Manzara_Sag" && (t.position.x - yer[0].x) * (t.position.x - yer[1].x) < 0f) { arayaGiren = t.gameObject; break; }
         }
 
         IEnumerator Start()
@@ -144,6 +149,7 @@ namespace Yaramaz
             if (yon.kameraFiltresi != null) { yon.kameraFiltresi.Parazit(0.3f); yon.kameraFiltresi.AdAyarla(ad[etkin]); }
             ek.kameraAdi = ad[etkin];
             ek.transform.position = yer[etkin];
+            if (arayaGiren != null) arayaGiren.SetActive(etkin == 0);
             var c = yon.cocuk != null ? yon.cocuk.transform.position + Vector3.up * 0.6f : yer[etkin] + Vector3.forward;
             if (bakisVar[etkin]) ek.BakisYukle(bakis[etkin]); // daha önce bakıldıysa kaldığı yerden
             else if (etkin == 1) ek.Odakla(veri.kamera2Odak != Vector3.zero ? veri.kamera2Odak : c);

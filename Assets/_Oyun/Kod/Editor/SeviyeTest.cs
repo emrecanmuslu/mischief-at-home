@@ -284,7 +284,10 @@ namespace Yaramaz.Editor
             {
                 var oa = OA; var g = new GameObject("tmpOnayKam"); var k = g.AddComponent<Camera>(); k.CopyFrom(oa.dunyaKamera);
                 k.transform.position = v.kamera2Yeri; k.transform.LookAt(v.kamera2Odak);
+                var perde = GameObject.Find("Manzara_Sag"); // açık hava odasında yan manzara resmi yan odanın önüne düşer (oyunda KameraDegistirici gizler)
+                if (perde != null) perde.SetActive(false);
                 var rt = new RenderTexture(768, 576, 24) { antiAliasing = 4 }; k.targetTexture = rt; k.aspect = 768f / 576f; k.Render();
+                if (perde != null) perde.SetActive(true);
                 RenderTexture.active = rt; var tx = new Texture2D(768, 576, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 768, 576), 0, 0); tx.Apply(); RenderTexture.active = null;
                 k.targetTexture = null; rt.Release(); Object.DestroyImmediate(g);
                 System.IO.File.WriteAllBytes(Klasor + "onay_" + no + "_k2.png", tx.EncodeToPNG());

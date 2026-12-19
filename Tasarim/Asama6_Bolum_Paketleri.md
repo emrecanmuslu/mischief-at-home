@@ -108,7 +108,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 88F | ``D3_88_IlkGunFinal`` | Veranda B · T22 | F | **FİNAL:** Su Kaldırma + Dedektör + Frekans | `KumKovasi` *(yeni)* |
 | 89 | ``D3_89_DarBoruYildiz`` | Plaj Avlu A · T23 | — | Su Kaldırma + Bahçe Hortumu | `Su` |
 | 90 | ``D3_90_MeyveBonus`` | Veranda A · T22 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (`SepetYakala`) | `Kitap` |
-### Paket 6 · Dünya 3 · Seviye 91–100
+### Paket 6 · Dünya 3 · Seviye 91–100 — ✅ 2026-12-19
+
+> Yapıldı: `Araclar/Seviye/d3_paket6.py`; denetim 0/0, regresyon 10/10. Altyapı: `DedektorNokta` taşınamayan içindekini (ör. şeffaf kumbara) de saklayıp açınca gösterir; `IsikYansima` gölge salınımı ayrı sonsuz tween (dizide sonsuz döngü hatası giderildi); `KameraDegistirici` açık hava odasında (veranda, plaj avlu) KAM 2'ye geçince aradaki `Manzara_Sag` resmini gizler (onay görüntüsü de). Sapmalar: 92 hediye kutuları = yaylı palyaço kutuları, ödül oyuncak sandığından; 93 börek = sallanan tepsi (fincan kulesi modeli); 94 kale tepesi = kum havuzu, gizli = simit şişirmek; 96 gramofon yerine eski radyo; 97 gizli yok; 98 kayıttaki saklanan yer sarı çizme; 99 kedi önce yumağa (fanus ön koşulu); 100 çiçek saksıları hortum hedefi.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|

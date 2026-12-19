@@ -41,6 +41,10 @@ namespace Yaramaz.Editor
             ["D2_71_CatiMerdiven"] = 'A', ["D2_75_TarcinSutu"] = 'B', ["D2_76_GeceMisir"] = 'A', ["D2_77_GeceCamasir"] = 'A', ["D2_78_GeceBuhar"] = 'D',
             // Dünya 3 yazlık iç odaları (D1 oda tipleri + yazlık tema)
             ["D3_81_TipaAnahtar"] = 'A', ["D3_84_BuyukanneRadyo"] = 'A', ["D3_85_FincanKulesi"] = 'A', ["D3_86_RanzaYelkenli"] = 'A', ["D3_87_GunesAynasi"] = 'B',
+            ["D3_91_KumbaraLabirent"] = 'B', ["D3_92_DortHediye"] = 'A', ["D3_93_BorekVeranda"] = 'B', ["D3_95_HamurPanik"] = 'A', ["D3_96_CaySaatiFinal"] = 'B',
+            ["D3_97_TavsanGolge"] = 'A', ["D3_98_PlajCantasi"] = 'A', ["D3_99_SallananFanus"] = 'A',
+            ["D3_101_YuzenKilit"] = 'A', ["D3_103_YastikDedektor"] = 'B', ["D3_105_RecelDenge"] = 'B', ["D3_106_YazlikBonus"] = 'A', ["D3_108_KumsalKacagi"] = 'A', ["D3_110_BuyukannePasta"] = 'A',
+            ["D3_111_KuvetKablo"] = 'D', ["D3_113_GeceLabirent"] = 'A', ["D3_114_UyuyanBuyukanne"] = 'A', ["D3_117_GeceDondurma"] = 'A', ["D3_118_GeceSuKilit"] = 'A', ["D3_119_GeceDenizalti"] = 'D',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

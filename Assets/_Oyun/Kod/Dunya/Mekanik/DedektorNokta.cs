@@ -17,6 +17,7 @@ namespace Yaramaz
         [Tooltip("Açılınca kaybolan örtü (kum yığını üstü, yastık); boş: nesne basılır")] public Transform ortu;
         [System.NonSerialized] public bool acildi;
         SurukleEsya gizli; // gizlenince kayıttan çıkar (Bul bulamaz): başta tutulur
+        GameObject gizliSabit; // taşınamayan içindeki (ör. şeffaf kumbara): açılınca yerinde belirir
 
         protected override void OnEnable() { base.OnEnable(); Hepsi.Add(this); }
         protected override void OnDisable() { base.OnDisable(); Hepsi.Remove(this); }
@@ -24,8 +25,14 @@ namespace Yaramaz
         void Start()
         {
             if (tuzak == null) tuzak = GetComponentInChildren<TuzakFirlatici>(true);
-            if (hedef && !acildi && Bul(icindeki) is SurukleEsya s) { gizli = s; s.Sakla(null); s.gameObject.SetActive(false); }
+            if (hedef && !acildi && Bul(icindeki) is Etkilesimli e)
+            {
+                if (e is SurukleEsya s) { gizli = s; s.Sakla(null); s.gameObject.SetActive(false); }
+                else if (e != this) { gizliSabit = e.gameObject; StartCoroutine(SonraGizle()); } // önce kendi Start'ı çalışsın (ör. kumbara içindekini saklar)
+            }
         }
+
+        System.Collections.IEnumerator SonraGizle() { yield return null; if (!acildi && gizliSabit != null) gizliSabit.SetActive(false); }
 
         public void Dokun()
         {
@@ -48,6 +55,11 @@ namespace Yaramaz
                 {
                     s.gameObject.SetActive(true); s.transform.position = p;
                     s.Havada(p + Vector3.up * 0.35f, 0.5f);
+                }
+                else if (gizliSabit != null)
+                {
+                    var t = gizliSabit.transform; var ol = t.localScale;
+                    gizliSabit.SetActive(true); t.localScale = ol * 0.2f; Tween.Scale(t, ol, 0.4f, Ease.OutBack);
                 }
                 Ses.Cal3B(Ses.Tur.Isilti, p, 0.8f, 1.1f, 12f); Titresim.Cal(Titresim.Tur.Orta);
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "bulundu");
