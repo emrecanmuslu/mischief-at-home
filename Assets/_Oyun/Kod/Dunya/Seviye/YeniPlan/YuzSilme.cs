@@ -10,6 +10,9 @@ namespace Yaramaz
     /// </summary>
     public class YuzSilme : MonoBehaviour
     {
+        [Tooltip("Silinince yayınlanan olayın eşya kimliği (bölüm verisi bu kimliği bekler; denetim aracı da buradan okur)")]
+        public string olayEsya = "yuz";
+
         public string esya = "pecete";
         /// Pencere yalnız bu durumlardan birine girilince açılır: çocuk peçeteyi alınca (önce açılırsa "yuz silindi" boşa düşüyordu).
         public string durumOnEki = "sil";
@@ -42,7 +45,7 @@ namespace Yaramaz
                 bitti = true;
                 var c = FindFirstObjectByType<Cocuk>();
                 if (c != null) Parcacik.Sac(c.transform.position + Vector3.up * 1.05f, Color.white, 8, 0.4f);
-                Olaylar.Yayinla(OlayTuru.Dokunuldu, "yuz", "silindi");
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, olayEsya, "silindi");
             }
             else Tween.Delay(this, 1.2f, x => x.Ac()); // kapattı: çocuk peçeteyle bekliyor, pencere yeniden açılır
         }

@@ -62,7 +62,7 @@ namespace Yaramaz.Editor
                     foreach (var f in mb.GetType().GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
                     {
                         var ad = f.Name.ToLowerInvariant();
-                        if (!(ad.Contains("kimlik") || ad.Contains("dolu"))) continue;
+                        if (!(ad.Contains("kimlik") || ad.Contains("dolu") || ad.StartsWith("olayesya"))) continue; // olayEsya: bileşenin yayınladığı olayın eşyası (PopUpTetik, YuzSilme)
                         if (f.FieldType == typeof(string) && f.GetValue(mb) is string v && v.Length > 0) kimlik.Add(v);
                         else if (f.FieldType == typeof(string[]) && f.GetValue(mb) is string[] dz) foreach (var x in dz) if (!string.IsNullOrEmpty(x)) kimlik.Add(x);
                     }
@@ -108,6 +108,7 @@ namespace Yaramaz.Editor
                     if (g.sonuc == Sonuc.SonrakiDurum && !string.IsNullOrEmpty(g.sonraki) && durumlar.ContainsKey(g.sonraki) && ulasilan.Add(g.sonraki)) sira.Enqueue(g.sonraki);
                 }
             }
+            if (b.anneSure > 0f) basari = true; // anne sayacı biterse kaza yoksa başarı (sistem 8)
             if (!basari) H.Add("başarıya ulaşan yol yok");
             foreach (var d in b.durumlar)
             {
@@ -123,7 +124,7 @@ namespace Yaramaz.Editor
                 {
                     string gs = on + $"geçiş {g.olay} {g.esya}→{g.yer}: ";
                     foreach (var e in (g.esya ?? "").Split('|')) if (e.Length > 0 && !kimlik.Contains(e)) H.Add(gs + $"eşya '{e}' sahnede yok");
-                    if (!string.IsNullOrEmpty(g.yer) && g.olay == OlayTuru.Konuldu && !kimlik.Contains(g.yer)) H.Add(gs + $"yer '{g.yer}' sahnede yok");
+                    if (!string.IsNullOrEmpty(g.yer) && g.olay == OlayTuru.Konuldu && !kimlik.Contains(g.yer)) (g.sonuc == Sonuc.Kaza ? U : H).Add(gs + $"yer '{g.yer}' sahnede yok"); // kaza geçişinde yalnız ölü dal: uyarı
                     if (g.sonuc == Sonuc.Kaza && !g.erken && !kazalar.Contains(g.kaza ?? "")) H.Add(gs + $"kaza '{g.kaza}' yok");
                     if (g.sonuc == Sonuc.SonrakiDurum && !g.erken && !durumlar.ContainsKey(g.sonraki ?? "")) H.Add(gs + $"sonraki durum '{g.sonraki}' yok");
                 }

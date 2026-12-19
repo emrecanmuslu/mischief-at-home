@@ -16,7 +16,7 @@ namespace Yaramaz.Editor
         static void PanellerKur(Transform tuval, OyunAkisi akis)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
-            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil", "titresim", "muzik", "el" })
+            foreach (var ad in new[] { "ses", "sessiz", "oynat", "kalkan", "bilgi", "kapat", "dil", "titresim", "muzik", "el", "zil" })
             {
                 string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png";
                 if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol);
@@ -133,6 +133,7 @@ namespace Yaramaz.Editor
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
+            akis.ayarBildirimSimge = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Simgeler/zil.png");
             akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarReklamIzinDugmesi = reklamIzin;
             akis.ayarReklamsizDugmesi = reklamsiz; akis.ayarReklamsizYazi = reklamsizY; akis.ayarGeriYukleDugmesi = geriYukle;
             akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;

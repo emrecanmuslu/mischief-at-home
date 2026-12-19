@@ -102,6 +102,8 @@ namespace Yaramaz
         [Tooltip("Reklam izinleri (Google'ın izin formu; yalnız form gereken bölgede görünür). Gizlilik politikası ayrı satır.")]
         public KeceDugme ayarReklamIzinDugmesi;
         public KeceDugme ayarTitresimDugmesi;
+        [Tooltip("Ayarlar'daki Bildirimler satırının simgesi (zil); satır Titreşim satırından kopyalanır, simgesi bununla değişir")]
+        public Sprite ayarBildirimSimge;
         public TMP_Text ayarTitresimYazi;
         public TMP_Text ayarSesYazi, ayarEfektYazi, surumYazisi;
         [Tooltip("Satın alma satırları (2026-12-13): reklamları kaldır, satın alımları geri yükle")]

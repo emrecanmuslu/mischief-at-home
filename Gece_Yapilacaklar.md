@@ -15,7 +15,7 @@
 - `ayarlar.testSifirlaOnay`: "Emin misin? Tekrar dokun" (geçici)
 - `ayarlar.testSifirlandi`: "Sıfırlandı. Uygulama kapanıyor..." (geçici)
 - `paylas.abajur`: "Yeni şapkam nasıl olmuş?" (kaza paylaşım başlığı)
-- `paylas.rulo`: "Tuvalet kâğıdı mumyası yakalandı!"
+- `paylas.rulo`: "Tuvalet kâğıdı mumyası iş başında!"
 - `paylas.yem`: "Yem kutusu başıma devrildi!"
 - `paylas.krema`: "Krema yüzüme çok yakıştı!"
 

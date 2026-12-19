@@ -132,6 +132,7 @@ namespace Yaramaz
             g.name = "BildirimSatiri";
             ayarBildirimDugmesi = g.GetComponent<KeceDugme>();
             ayarBildirimYazi = g.transform.Find("Yazi")?.GetComponent<TMP_Text>();
+            if (ayarBildirimSimge != null && g.transform.Find("Simge")?.GetComponent<UnityEngine.UI.Image>() is UnityEngine.UI.Image sim) sim.sprite = ayarBildirimSimge; // titreşim simgesi kalmasın
             var dil = g.GetComponentsInChildren<DilYazi>(true); foreach (var d in dil) Destroy(d); // kopyanın sabit çevirisi yazımızı ezmesin
             if (ayarBildirimDugmesi != null) ayarBildirimDugmesi.tiklandi.AddListener(() => Bildirimler.Degistir(this, AyarYazilari));
         }
