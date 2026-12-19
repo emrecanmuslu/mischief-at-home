@@ -1,0 +1,694 @@
+{
+    "MonoBehaviour": {
+        "m_Enabled": true,
+        "m_EditorHideFlags": 0,
+        "m_Name": "D3_102_SismeKablo",
+        "m_EditorClassIdentifier": "Assembly-CSharp::Yaramaz.BolumVerisi",
+        "tur": 0,
+        "ozel": 0,
+        "gorev": {
+            "anahtar": "d3_102.gorev",
+            "turkce": "Elektrikli pompayla dev şişme havuzu patlayana kadar şişirecek!"
+        },
+        "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Pompa.png#d2Pompa:Sprite",
+        "bitisYazisi": {
+            "anahtar": "d3_102.bitis",
+            "turkce": "Pompa sustu, simit şişti: çocuk simidiyle kumda yüzme taklidi yapıyor!"
+        },
+        "oda": "@Assets/_Oyun/Prefablar/Oda/PlajAvlu.prefab",
+        "kameraYeri": {
+            "x": -2.3,
+            "y": 2.5,
+            "z": -2.3
+        },
+        "kameraOdak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kameraAdi": {
+            "anahtar": "kam.plajAvlu",
+            "turkce": "PLAJ AVLU · KAM 8"
+        },
+        "kamera2Yeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Odak": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "kamera2Adi": {
+            "anahtar": "",
+            "turkce": ""
+        },
+        "odaSiniri": {
+            "x": -2.5,
+            "y": 2.5,
+            "z": -2.5,
+            "w": 2.5
+        },
+        "yerlesimler": [
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_UcluPriz.prefab",
+                "kimlik": "priz",
+                "konum": {
+                    "x": 0.9,
+                    "y": 0.0,
+                    "z": 2.2
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "dogru=0;simge=cark,ampul,muzik;tohum=81",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SismeHavuz.prefab",
+                "kimlik": "sismeHavuz",
+                "konum": {
+                    "x": -1.4,
+                    "y": 0.0,
+                    "z": 0.3
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SismeMinder.prefab",
+                "kimlik": "minder",
+                "konum": {
+                    "x": 1.75,
+                    "y": 0.0,
+                    "z": 0.3
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_ElPompasi.prefab",
+                "kimlik": "pompa",
+                "konum": {
+                    "x": 1.2,
+                    "y": 0.0,
+                    "z": 0.8
+                },
+                "aci": 160.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "olayEsya=minder;etkiKimlik=minder",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_GunesGozlugu.prefab",
+                "kimlik": "gozluk",
+                "konum": {
+                    "x": -1.5,
+                    "y": 0.0,
+                    "z": -1.2
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "cocukYeri": {
+            "x": 0.2,
+            "y": 0.0,
+            "z": -1.4
+        },
+        "sabitBaslangic": false,
+        "cocukAci": 330.0,
+        "cocukElinde": {
+            "instanceID": 0
+        },
+        "gece": false,
+        "tema": {
+            "kullan": true,
+            "duvarA": {
+                "r": 0.96,
+                "g": 0.95,
+                "b": 0.9,
+                "a": 1.0
+            },
+            "duvarB": {
+                "r": 0.7,
+                "g": 0.86,
+                "b": 0.94,
+                "a": 1.0
+            },
+            "zemin": {
+                "r": 0.93,
+                "g": 0.83,
+                "b": 0.6,
+                "a": 1.0
+            },
+            "supurgelik": {
+                "r": 0.725,
+                "g": 0.647,
+                "b": 0.468,
+                "a": 1.0
+            },
+            "kapi": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "hali": {
+                "r": 0.34,
+                "g": 0.64,
+                "b": 0.8,
+                "a": 1.0
+            },
+            "fayans": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            }
+        },
+        "odaDurumu": "",
+        "caliBoyu": 1.0,
+        "anneSure": 0.0,
+        "anneYeri": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "ilkDurum": "kablo",
+        "durumlar": [
+            {
+                "kimlik": "kablo",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/priz.png#priz:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "sismeHavuz",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "patladi",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "priz",
+                        "yer": "kabloCekildi",
+                        "sonuc": 0,
+                        "sonraki": "simit",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "priz",
+                        "yer": "yanlisFis",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "dus",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "gozluk",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_102.bitis.gozluk",
+                            "turkce": "Güneş gözlüğünü taktı: pompayı unutup havalı havalı poz veriyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "priz",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_102.ipucu.kablo.1",
+                            "turkce": "Üçlü prizde elektrikli pompanın (çark simgeli) fişini çek."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "sapka"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "simit",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Pompa.png#d2Pompa:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "sismeHavuz",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "patladi",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "minder",
+                        "yer": "sisirildi",
+                        "sonuc": 0,
+                        "sonraki": "ver",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "minder",
+                        "yer": "patladi",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "simit",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "gozluk",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_102.bitis.gozluk",
+                            "turkce": "Güneş gözlüğünü taktı: pompayı unutup havalı havalı poz veriyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "pompa",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_102.ipucu.simit.1",
+                            "turkce": "El pompasına dokun, küçük simidi yeşil bölgeye kadar şişir: fazlası patlar!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_102.plan.simit",
+                    "turkce": "Elektrikli pompa sustu! Şimdi ağzıyla şişirmeye uğraşıyor."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "ver",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kalp.png#kalp:Sprite",
+                "niyetRenk": {
+                    "r": 0.85,
+                    "g": 0.44,
+                    "b": 0.31,
+                    "a": 1.0
+                },
+                "hedef": "minder",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 14.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "patladi",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "minder",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "gozluk",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_102.bitis.gozluk",
+                            "turkce": "Güneş gözlüğünü taktı: pompayı unutup havalı havalı poz veriyor!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "minder",
+                        "yer": "cocuk",
+                        "yazi": {
+                            "anahtar": "d3_102.ipucu.ver.1",
+                            "turkce": "Şişmiş simidi çocuğa ver."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_102.plan.ver",
+                    "turkce": "Simit hazır! Çocuğa ver."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            }
+        ],
+        "kazalar": [
+            {
+                "kimlik": "patladi",
+                "yazi": {
+                    "anahtar": "d3_102.kaza.patladi",
+                    "turkce": "PAAAT! Dev havuz patladı: şemsiye havalandı, kum yağmuru!"
+                },
+                "kirilan": "",
+                "nereye": "sismeHavuz",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "PatlakSimit"
+            },
+            {
+                "kimlik": "simit",
+                "yazi": {
+                    "anahtar": "d3_102.kaza.simit",
+                    "turkce": "Fazla şişirdin: simit PAT diye patladı, çocuk kumun içine oturdu!"
+                },
+                "kirilan": "",
+                "nereye": "minder",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "PatlakSimit"
+            },
+            {
+                "kimlik": "dus",
+                "yazi": {
+                    "anahtar": "d3_102.kaza.dus",
+                    "turkce": "Yanlış fiş: dış duş fışkırdı, çocuk sırılsıklam!"
+                },
+                "kirilan": "",
+                "nereye": "priz",
+                "yaklasma": 0.55,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "PatlakSimit"
+            }
+        ],
+        "hizHedef": 0.0,
+        "ogretEsya": "",
+        "ogretYer": "",
+        "yeniMekanik": false
+    }
+}

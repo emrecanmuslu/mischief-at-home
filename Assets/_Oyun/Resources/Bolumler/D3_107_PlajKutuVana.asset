@@ -1,0 +1,446 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_107_PlajKutuVana
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_107.gorev
+    turkce: "Veranda f\u0131skiyesi a\xE7\u0131k, \xE7ocuk kuruyan \xE7ar\u015Faflara
+      ko\u015Fuyor: vana dolab\u0131n\u0131n anahtar\u0131 \u015Feffaf kutuda!"
+  gorevSimge: {fileID: 21300000, guid: 947978c6d8dfab249a8097887e807012, type: 3}
+  bitisYazisi:
+    anahtar: d3_107.bitis
+    turkce: "Vana kapand\u0131, \xE7ar\u015Faflar kupkuru: \xE7ocuk verandada g\xFCne\u015Fleniyor!"
+  oda: {fileID: 2288159482184034607, guid: 3dfe1719ad3de94468240fd96be7c7cb, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.veranda
+    turkce: "VERANDA \xB7 KAM 7"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 6989635461295023907, guid: 6b0e05bf3a548394ca23af0b323d655e, type: 3}
+    kimlik: 
+    konum: {x: 0.35, y: 0.04, z: 0.75}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5647365345900338473, guid: 93c953634f8b2784a9e35ce28fc0fa04, type: 3}
+    kimlik: kumbara
+    konum: {x: 0.35, y: 0.76, z: 0.75}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: tohum=11;cikar=anahtar
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1698713745357891719, guid: e7aa28e01b7046f4cacb29479e583e46, type: 3}
+    kimlik: anahtar
+    konum: {x: 0.35, y: 0.8, z: 0.75}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8279780334384461150, guid: 92297e3dea174af418f72bfe9f138302, type: 3}
+    kimlik: vana
+    konum: {x: -0.6, y: 0.68, z: 2.47}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 6859749505836387928, guid: dd1776ffee2c587499111000fcc4b039, type: 3}
+    kimlik: vanaDolabi
+    konum: {x: 0.15, y: 0.04, z: 2.22}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4579202922951841335, guid: 9c9cefba74fcb864ea45d1033cc5e381, type: 3}
+    kimlik: carsaf
+    konum: {x: 1, y: 0.04, z: -0.4}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 128503329733839890, guid: e8846fe8dfa14bc4793b619edaf3d325, type: 3}
+    kimlik: 
+    konum: {x: -1.9, y: 0.04, z: 0.3}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4297683830576070761, guid: 4431d83812f74ea4aa8cc4048f42452f, type: 3}
+    kimlik: 
+    konum: {x: 2, y: 0, z: 1.27}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3317695619794822836, guid: fec26a7dc3b78be4cae0de0599e69826, type: 3}
+    kimlik: saksi
+    konum: {x: -2, y: 0.04, z: 2.1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.9, y: 0, z: -0.3}
+  sabitBaslangic: 0
+  cocukAci: 60
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.97, g: 0.96, b: 0.92, a: 1}
+    duvarB: {r: 0.86, g: 0.91, b: 0.94, a: 1}
+    zemin: {r: 0.76, g: 0.58, b: 0.4, a: 1}
+    supurgelik: {r: 0.593, g: 0.452, b: 0.312, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.84, g: 0.38, b: 0.52, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: kutu
+  durumlar:
+  - kimlik: kutu
+    niyetSimge: {fileID: 21300000, guid: 947978c6d8dfab249a8097887e807012, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: carsaf
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: islak
+    gecisler:
+    - olay: 2
+      esya: kumbara
+      yer: labirentBitti
+      sonuc: 0
+      sonraki: kilit
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: carsaf
+      yer: sepet
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_107.bitis.carsaf
+        turkce: "\xC7ar\u015Faf sepette: \xE7ocuk f\u0131skiyede g\xFCle oynaya \u0131slan\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: kumbara
+      yer: 
+      yazi:
+        anahtar: d3_107.ipucu.kutu.1
+        turkce: "Masadaki \u015Feffaf kutuya dokun, e\u011Ferek anahtar\u0131 labirentten
+          \xE7\u0131kar."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - su
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: kilit
+    niyetSimge: {fileID: 21300000, guid: 3b487f4a69a4df546aa085c1b3172e6b, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: carsaf
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: islak
+    gecisler:
+    - olay: 0
+      esya: anahtar
+      yer: kilit
+      sonuc: 0
+      sonraki: vana
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: carsaf
+      yer: sepet
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_107.bitis.carsaf
+        turkce: "\xC7ar\u015Faf sepette: \xE7ocuk f\u0131skiyede g\xFCle oynaya \u0131slan\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: anahtar
+      yer: kilit
+      yazi:
+        anahtar: d3_107.ipucu.kilit.1
+        turkce: "Anahtar\u0131 kap\u0131n\u0131n yan\u0131ndaki vana dolab\u0131n\u0131n
+          kilidine tak."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_107.plan.kilit
+      turkce: "Anahtar \xE7\u0131kt\u0131! \xC7ocuk \xE7ar\u015Faflara bir ad\u0131m
+        daha yakla\u015Ft\u0131."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: vana
+    niyetSimge: {fileID: 21300000, guid: 1f1b5967f9b27584bab3d67e9fca2957, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: carsaf
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 16
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: islak
+    gecisler:
+    - olay: 2
+      esya: vana
+      yer: kapali
+      sonuc: 0
+      sonraki: son
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: carsaf
+      yer: sepet
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_107.bitis.carsaf
+        turkce: "\xC7ar\u015Faf sepette: \xE7ocuk f\u0131skiyede g\xFCle oynaya \u0131slan\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: vana
+      yer: 
+      yazi:
+        anahtar: d3_107.ipucu.vana.1
+        turkce: "Kap\u0131n\u0131n yan\u0131ndaki vanaya dokun: suyu kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_107.plan.vana
+      turkce: "Dolap a\xE7\u0131ld\u0131! F\u0131skiye h\xE2l\xE2 f\u0131\u015Fk\u0131r\u0131yor,
+        vanay\u0131 kapat!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: son
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: saksi
+    yaklasma: 0.7
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_107.plan.son
+      turkce: "Su kesildi! \xC7i\xE7eklere bak\u0131yor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: EtrafaBak
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: islak
+    yazi:
+      anahtar: d3_107.kaza.islak
+      turkce: "\xC7ar\u015Faflar\u0131 f\u0131skiyeye tuttu: veranda \xE7ama\u015F\u0131rhaneye
+        d\xF6nd\xFC!"
+    kirilan: 
+    nereye: carsaf
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kirilma
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0

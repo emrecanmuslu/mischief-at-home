@@ -1,0 +1,454 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9140b47d18a9c3f43a8cf11a037a67ed, type: 3}
+  m_Name: D3_109_KusBanyosu
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.BolumVerisi
+  tur: 0
+  ozel: 0
+  gorev:
+    anahtar: d3_109.gorev
+    turkce: "Ku\u015F yemli\u011Fini devirip s\xFCs havuzuna kum d\xF6kecek!"
+  gorevSimge: {fileID: 21300000, guid: 41e4236d8fd2f8d4aa2339db4c2a7326, type: 3}
+  bitisYazisi:
+    anahtar: d3_109.bitis
+    turkce: "Ku\u015F banyosu dolu, \xE7itte g\xF6kku\u015Fa\u011F\u0131: \xE7ocuk
+      ku\u015Flarla birlikte \u0131\u015F\u0131\u011F\u0131 izliyor!"
+  oda: {fileID: 7510485791813190451, guid: e65541cf24fbcec49a0c662655a110a6, type: 3}
+  kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
+  kameraOdak: {x: 0, y: 0, z: 0}
+  kameraAdi:
+    anahtar: kam.plajAvlu
+    turkce: "PLAJ AVLU \xB7 KAM 8"
+  kamera2Yeri: {x: 0, y: 0, z: 0}
+  kamera2Odak: {x: 0, y: 0, z: 0}
+  kamera2Adi:
+    anahtar: 
+    turkce: 
+  odaSiniri: {x: -2.5, y: 2.5, z: -2.5, w: 2.5}
+  yerlesimler:
+  - prefab: {fileID: 4484014319797518153, guid: 62a70d1a70ebe1d438563fc5db1969a8, type: 3}
+    kimlik: kusYemligi
+    konum: {x: 1.4, y: 0, z: 1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 8767588726091621500, guid: 9e000fd538cdc1344a1923b87681cef5, type: 3}
+    kimlik: kusBanyosu
+    konum: {x: 0.6, y: 0, z: 1.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7939476889589651370, guid: a8ba6a45605c88a45ba55415f529d635, type: 3}
+    kimlik: 
+    konum: {x: 0.6, y: 0.15, z: 1.5}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=kusBanyosu;olayYer=doldu;hava=0;su=1;tuzak=0
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7939476889589651370, guid: a8ba6a45605c88a45ba55415f529d635, type: 3}
+    kimlik: 
+    konum: {x: 1.4, y: 0.25, z: 1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: olayEsya=yemlik;olayYer=sulandi;hava=0;su=1;tuzak=1
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 2033548629706729429, guid: 825ffcc0cbd4b8942b7429f5a74e498b, type: 3}
+    kimlik: hortum
+    konum: {x: -1.4, y: 0, z: 0.2}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3508471901679680168, guid: 267d2d414ec1a6449b80d18de7c34ecc, type: 3}
+    kimlik: ayna
+    konum: {x: -1.3, y: 0, z: -1}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: dogru=2;tuzak=-1
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 4120549018372180627, guid: 65acd8e09328a234cab93a587939bc0a, type: 3}
+    kimlik: yem
+    konum: {x: 0.3, y: 0, z: -1.6}
+    aci: 20
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  cocukYeri: {x: -0.3, y: 0, z: -0.6}
+  sabitBaslangic: 0
+  cocukAci: 30
+  cocukElinde: {fileID: 0}
+  gece: 0
+  tema:
+    kullan: 1
+    duvarA: {r: 0.96, g: 0.95, b: 0.9, a: 1}
+    duvarB: {r: 0.7, g: 0.86, b: 0.94, a: 1}
+    zemin: {r: 0.93, g: 0.83, b: 0.6, a: 1}
+    supurgelik: {r: 0.725, g: 0.647, b: 0.468, a: 1}
+    kapi: {r: 0, g: 0, b: 0, a: 0}
+    hali: {r: 0.34, g: 0.64, b: 0.8, a: 1}
+    fayans: {r: 0, g: 0, b: 0, a: 0}
+  odaDurumu: 
+  caliBoyu: 1
+  anneSure: 0
+  anneYeri: {x: 0, y: 0, z: 0}
+  ilkDurum: doldur
+  durumlar:
+  - kimlik: doldur
+    niyetSimge: {fileID: 21300000, guid: dab04bdd25205424a82bc1fdc7b058b1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kusYemligi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: devirdi
+    gecisler:
+    - olay: 2
+      esya: kusBanyosu
+      yer: doldu
+      sonuc: 0
+      sonraki: ayna
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: ayna
+      yer: yansidi
+      sonuc: 0
+      sonraki: doldur2
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: yemlik
+      yer: sulandi
+      sonuc: 2
+      sonraki: 
+      kaza: yemlik
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yem
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_109.bitis.yem
+        turkce: "Ku\u015F yemini verdin: avucundan ku\u015F besliyor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: hortum
+      yer: 
+      yazi:
+        anahtar: d3_109.ipucu.doldur.1
+        turkce: "Hortumu ku\u015F banyosuna tut, suyla doldur. Yemli\u011Fe tutma!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - su
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: ayna
+    niyetSimge: {fileID: 21300000, guid: 41e4236d8fd2f8d4aa2339db4c2a7326, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kusYemligi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 16
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: devirdi
+    gecisler:
+    - olay: 2
+      esya: ayna
+      yer: yansidi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yem
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_109.bitis.yem
+        turkce: "Ku\u015F yemini verdin: avucundan ku\u015F besliyor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: ayna
+      yer: 
+      yazi:
+        anahtar: d3_109.ipucu.ayna.1
+        turkce: "Aynay\u0131 \xE7evir: \u0131\u015F\u0131k suya d\xFC\u015Fs\xFCn,
+          \xE7itte g\xF6kku\u015Fa\u011F\u0131 belirsin!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_109.plan.ayna
+      turkce: "Ku\u015F banyosu doldu! Ama \xE7ocuk h\xE2l\xE2 yemli\u011Fe gidiyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: doldur2
+    niyetSimge: {fileID: 21300000, guid: dab04bdd25205424a82bc1fdc7b058b1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kusYemligi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 16
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: devirdi
+    gecisler:
+    - olay: 2
+      esya: kusBanyosu
+      yer: doldu
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: yemlik
+      yer: sulandi
+      sonuc: 2
+      sonraki: 
+      kaza: yemlik
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yem
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_109.bitis.yem
+        turkce: "Ku\u015F yemini verdin: avucundan ku\u015F besliyor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: hortum
+      yer: 
+      yazi:
+        anahtar: d3_109.ipucu.doldur2.1
+        turkce: "Hortumu ku\u015F banyosuna tut, suyla doldur."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_109.plan.doldur2
+      turkce: "I\u015F\u0131k haz\u0131r ama ku\u015F banyosu bo\u015F: g\xF6kku\u015Fa\u011F\u0131
+        i\xE7in su laz\u0131m!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  kazalar:
+  - kimlik: devirdi
+    yazi:
+      anahtar: d3_109.kaza.devirdi
+      turkce: "Yemli\u011Fi devirdi: ku\u015F yemi kumda, s\xFCs havuzu kum \xE7orbas\u0131!"
+    kirilan: 
+    nereye: kusYemligi
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  - kimlik: yemlik
+    yazi:
+      anahtar: d3_109.kaza.yemlik
+      turkce: "Hortumu yemli\u011Fe tuttun: yemler hamur oldu, ku\u015Flar k\xFCst\xFC!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Su
+  hizHedef: 0
+  ogretEsya: 
+  ogretYer: 
+  yeniMekanik: 0
