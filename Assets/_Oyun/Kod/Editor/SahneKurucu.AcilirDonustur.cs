@@ -17,9 +17,34 @@ namespace Yaramaz.Editor
         [MenuItem("Yaramaz/Entegrasyon/Tüm mobilya dönüşümlerini uygula")]
         public static string EntegrasyonMobilyalari()
         {
-            var r = KutuModelDonustur() + AcilirModelDonustur() + KitaplikAltDaralt();
+            var r = KutuModelDonustur() + AcilirModelDonustur() + KitaplikAltDaralt() + IkinciParca("Lavabo", "Kapak_Sol", "lavaboKapakSol") + IkinciParca("Televizyon", "Cekmece_Sol", "tvCekmeceSol");
             Debug.Log("[Kurucu] Entegrasyon mobilyaları:\n" + r);
             return r;
+        }
+
+        /// FBX'te iki kapak/çekmece var, eski prefabta tek Acilir vardı (Lavabo, TV sehpası): ikinci parça da açılır olur.
+        /// Aynı türde, aynı açılış ölçüsünde (yönü kendi menteşesine göre); kendi kimliği var, bölüm verisi ona bağlanmaz.
+        static string IkinciParca(string prefab, string parcaAdi, string kimlik)
+        {
+            string yol = $"{PrefabKok}/Mobilya/{prefab}.prefab"; var kok = PrefabUtility.LoadPrefabContents(yol); string sonuc;
+            try
+            {
+                var p = kok.transform.Find("Model/" + parcaAdi); var ilk = kok.GetComponentInChildren<Acilir>(true);
+                if (p == null || ilk == null) sonuc = "yok";
+                else if (p.GetComponent<Acilir>() is Acilir var_ && !(var_.tur == Acilir.Tur.Cekmece && p.parent.TransformVector(var_.acikKayma).z > 0f)) sonuc = "zaten açılır";
+                else if (p.GetComponent<Acilir>() is Acilir eski) { eski.acikKayma = p.parent.InverseTransformVector(ilk.parca.parent.TransformVector(ilk.acikKayma)); PrefabUtility.SaveAsPrefabAsset(kok, yol); sonuc = "kayma yönü düzeltildi " + eski.acikKayma; }
+                else
+                {
+                    var a = p.gameObject.AddComponent<Acilir>();
+                    a.kimlik = kimlik; a.tur = ilk.tur; a.parca = p; a.sure = ilk.sure;
+                    if (a.tur == Acilir.Tur.Kapak) { a.acikDonus = KapakDonus(p, ilk.acikDonus); a.icBoyut = Vector3.zero; } // iç hacim ilk kapakta: eşya iki kez sayılmasın
+                    else { a.acikKayma = p.parent.InverseTransformVector(ilk.parca.parent.TransformVector(ilk.acikKayma)); a.icMerkez = ilk.icMerkez; a.icBoyut = ilk.icBoyut; } // kayma ilk çekmeceyle aynı dünya yönünde (Model düğümü 180° dönük, ölçekli)
+                    if (p.GetComponent<Collider>() == null) { var mf = p.GetComponent<MeshFilter>(); var c = p.gameObject.AddComponent<BoxCollider>(); if (mf != null && mf.sharedMesh != null) { c.center = mf.sharedMesh.bounds.center; c.size = mf.sharedMesh.bounds.size; } }
+                    PrefabUtility.SaveAsPrefabAsset(kok, yol); sonuc = "açılır yapıldı " + a.acikDonus + a.acikKayma;
+                }
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
+            return $"{prefab}/{parcaAdi}: {sonuc}\n";
         }
 
         /// Kitaplık alt gövde çarpıştırıcısı yeni alt kapakların önüne taşıyor, dokunmayı yutuyordu: derinliği kapak kalınlığı kadar kısalır.

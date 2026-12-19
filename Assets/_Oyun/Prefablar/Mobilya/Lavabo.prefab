@@ -749,6 +749,8 @@ GameObject:
   - component: {fileID: 881755052282065791}
   - component: {fileID: 1047989166776762210}
   - component: {fileID: 1106127795686182485}
+  - component: {fileID: 2486341255409146955}
+  - component: {fileID: 5461565546517843748}
   m_Layer: 0
   m_Name: Kapak_Sol
   m_TagString: Untagged
@@ -842,6 +844,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.ModelRengi
   renk: {r: 0.5399999, g: 0.8399999, b: 0.8599999, a: 1}
+--- !u!114 &2486341255409146955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3241280399830707863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d44af6784da47954eae33b75ba911d2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.Acilir
+  kimlik: lavaboKapakSol
+  tur: 1
+  parca: {fileID: 6033141831394332249}
+  acikKayma: {x: 0, y: 0, z: 0.22}
+  acikDonus: {x: 0, y: 0, z: 110}
+  acik: 0
+  icMerkez: {x: 0, y: 0, z: 0}
+  icBoyut: {x: 0, y: 0, z: 0}
+  icYuva: {fileID: 0}
+  kapaliYer: 
+  sure: 0.35
+--- !u!65 &5461565546517843748
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3241280399830707863}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.43, y: 0.023999989, z: 0.6999999}
+  m_Center: {x: -0.215, y: 0, z: -0.000000014901161}
 --- !u!1 &3634576750108358804
 GameObject:
   m_ObjectHideFlags: 0
