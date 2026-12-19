@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using PrimeTween;
+using UnityEngine;
+
+namespace Yaramaz
+{
+    /// <summary>
+    /// Görünür koku bulutu (Dünya 2, M2-4, 2026-12-19): vantilatörün/kurutma makinesinin önündeki yuvaya bir koku kaynağı konunca
+    /// (ya da kaynak boşsa nesneye dokununca) kaynaktan çocuğun burnuna doğru kavisli, dalgalı koku topakları süzülür (~3 sn).
+    /// İyi koku (kurabiye, lavanta) "kokuCekti", kötü koku (soğan, sirke) yeşil bulut + hapşırık "kotuKoku" yayınlar.
+    /// Ağır parçacık sistemi yok: ortak havuzlu topaklar (Parcacik.Ucur). Update yok.
+    /// </summary>
+    public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum
+    {
+        [Tooltip("Kaynağın konacağı yuva (ör. vantilatorOnu); boş: nesneye dokununca açılır")] public string kaynakYuva;
+        public string[] iyiKaynaklar = { }, kotuKaynaklar = { };
+        public Color iyiRenk = new(0.98f, 0.86f, 0.60f, 0.8f), kotuRenk = new(0.58f, 0.80f, 0.36f, 0.85f);
+        [Tooltip("Yayınlanan olayın eşya adı")] public string olayEsya = "koku";
+        [Tooltip("Dokununca açılan kokunun türü (kaynakYuva boşsa)")] public bool dokununcaIyi = true;
+        [Tooltip("Pervane (döner; boş olabilir)")] public Transform pervane;
+        bool bitti; Sequence akis;
+
+        protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop(); }
+
+        void Dinle(Olay o)
+        {
+            if (bitti || o.tur != OlayTuru.Konuldu || string.IsNullOrEmpty(kaynakYuva) || o.yer != kaynakYuva) return;
+            if (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0) Yay(true, Bul(o.esya));
+            else if (System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0) Yay(false, Bul(o.esya));
+        }
+
+        public void Dokun()
+        {
+            if (!string.IsNullOrEmpty(kaynakYuva) || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
+            Yay(dokununcaIyi, null);
+        }
+
+        void Yay(bool iyi, Etkilesimli kaynak)
+        {
+            if (iyi) bitti = true;
+            var yn = BolumYoneticisi.Etkin; var cocuk = yn != null ? yn.cocuk : null;
+            var bas = (kaynak != null ? kaynak.transform.position : transform.position) + Vector3.up * 0.15f;
+            Transform burun = cocuk != null ? (cocuk.bas != null ? cocuk.bas : cocuk.transform) : null;
+            var renk = iyi ? iyiRenk : kotuRenk;
+            if (pervane != null) Tween.LocalEulerAngles(pervane, Vector3.zero, new Vector3(0, 0, 360f), 0.35f, Ease.Linear, 9);
+            // dalgalı koku şeridi: 3 sn boyunca sık topaklar, her biri kavisle süzülür; yan sapması dalga verir
+            int n = 0;
+            akis.Stop();
+            akis = Sequence.Create(cycles: 18).ChainDelay(0.16f).ChainCallback(() =>
+            {
+                n++;
+                var hedef = burun != null ? burun.position + Vector3.up * 0.02f : bas + Vector3.up * 1.2f;
+                var yan = Vector3.Cross(hedef - bas, Vector3.up).normalized * Mathf.Sin(n * 0.9f) * 0.18f;
+                Parcacik.Ucur(bas, Vector3.Lerp(bas, hedef, 0.94f) + yan, renk, 0.05f + (n % 3) * 0.012f, 1.1f, 0.35f + Mathf.Sin(n) * 0.1f);
+            });
+            Ses.Cal3B(Ses.Tur.Sur, transform.position, 0.5f, iyi ? 0.8f : 0.6f, 10f);
+            float gec = 1.3f;
+            Tween.Delay(this, gec, k =>
+            {
+                if (iyi) { Ses.Cal3B(Ses.Tur.Isilti, k.transform.position, 0.7f, 1f, 12f); Titresim.Cal(Titresim.Tur.Orta, 0.6f); }
+                else
+                {
+                    if (cocuk != null) cocuk.Saskin();
+                    Ses.Cal3B(Ses.Tur.Ret, burun != null ? burun.position : k.transform.position, 0.8f, 1.3f, 10f);
+                    Titresim.Cal(Titresim.Tur.Uyari);
+                }
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, k.olayEsya, iyi ? "kokuCekti" : "kotuKoku");
+            });
+        }
+
+        public void TestCoz() { bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, olayEsya, "kokuCekti"); }
+    }
+}

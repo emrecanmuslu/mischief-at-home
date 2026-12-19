@@ -21,16 +21,17 @@ namespace Yaramaz
         {
             halilar.Clear(); taslar.Clear(); parkeler.Clear();
             string odaAd = oda != null ? oda.name : "";
-            varsayilan = odaAd.StartsWith("Bahce") ? Tur.Cim
-                : odaAd.StartsWith("Mutfak") || odaAd.StartsWith("Banyo") ? Tur.Fayans
+            // Dünya 2/3 (2026-12-19): balkon karo, veranda/plaj avlu çim-kum (tahta ve taş yollar aşağıda ayrı bölge)
+            varsayilan = odaAd.StartsWith("Bahce") || odaAd.StartsWith("Veranda") || odaAd.StartsWith("PlajAvlu") ? Tur.Cim
+                : odaAd.StartsWith("Mutfak") || odaAd.StartsWith("Banyo") || odaAd.StartsWith("Balkon") ? Tur.Fayans
                 : Tur.Ahsap;
             if (kok == null) return;
             foreach (var t in kok.GetComponentsInChildren<Transform>(true))
             {
                 var ad = t.name;
                 List<Renderer> liste = ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk") ? halilar
-                    : ad.StartsWith("BasamakTasi") || ad == "Esik" || ad == "KapiOnu" ? taslar
-                    : ad == "IcZemin" ? parkeler
+                    : ad.StartsWith("BasamakTasi") || ad == "Esik" || ad == "KapiOnu" || ad.StartsWith("TasYol") ? taslar
+                    : ad == "IcZemin" || ad.StartsWith("VerandaTahta") || ad.StartsWith("IskeleTahta") ? parkeler
                     : null;
                 if (liste == null) continue;
                 foreach (var r in t.GetComponentsInChildren<Renderer>(true))

@@ -208,7 +208,11 @@ namespace Yaramaz
 
         /// Dokunmanın bıraktığı kalıcı durumlar (anlık tepkiler değil: "kilitli", "pilsiz", "ufuruldu" sayılmaz).
         static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu" || s == "doldu" || s == "yolKesti"
-            || s == "temizledi" || s == "bantlandi" || s == "kilitlendi" || s == "izlendi" || s == "hepsiTutuldu" || s == "kesildi" || s == "temizlendi"; // yeni plan mekanikleri (2026-12-15)
+            || s == "temizledi" || s == "bantlandi" || s == "kilitlendi" || s == "izlendi" || s == "hepsiTutuldu" || s == "kesildi" || s == "temizlendi" // yeni plan mekanikleri (2026-12-15)
+            // Dünya 2/3 mekanikleri (Aşama 6, 2026-12-19): tamamlanan adım sonraki durumda kaybolmasın
+            || s == "sisirildi" || s == "fermuarKapali" || s == "fermuarAcik" || s == "vidaAcildi" || s == "vidaSikildi" || s == "kabloCekildi"
+            || s == "buharSilindi" || s == "buharTamSilindi" || s == "okDegisti" || s == "okSandik" || s == "okPencere" || s == "okDolap" || s == "kokuCekti"
+            || s == "yuzdu" || s == "bulundu" || s == "dengelendi" || s == "labirentBitti" || s == "yansidi" || s == "golgeAcik" || s == "frekansTuttu" || s == "gizliFrekans";
 
         void Hatirla(Olay o)
         {

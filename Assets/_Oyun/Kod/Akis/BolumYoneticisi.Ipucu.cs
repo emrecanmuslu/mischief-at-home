@@ -59,6 +59,7 @@ namespace Yaramaz
                     // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
                     if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
                     if (ds == "acik" || ds == "calisti" || ds == "acildi" || ds == "izlendi" || ds == "temizledi") return true;
+                    if (ds != "kapali" && KaliciDurum(ds)) return true; // Dünya 2/3: sisirildi, yuzdu, frekansTuttu...
                 }
                 return false;
             }
@@ -71,6 +72,23 @@ namespace Yaramaz
                 if (yuva != null && yuva.dolu != null && yuva.dolu.kimlik == alt) return true;
             }
             return false;
+        }
+
+        /// Sıradaki (tamamlanmamış ilk) ipucu adımının dünyadaki yeri: önce eşya, yoksa gideceği yer (Dünya 2 KAM 1↔KAM 2 dürtüsü,
+        /// 2026-12-19). Seyrek çağrılır (saniyede bir).
+        public Vector3? SiradakiAdimHedefi()
+        {
+            if (!aktif || durum == null) return null;
+            var adimlar = Adimlar(durum);
+            for (int i = 0; i < adimlar.Length; i++)
+            {
+                if (AdimTamam(adimlar[i])) continue;
+                var e = IpucuEsyasi(adimlar[i].esya);
+                if (e is SurukleEsya se && se.Tutuluyor) e = null; // eşya zaten elde: gideceği yer önemli
+                if (e == null) e = Etkilesimli.Bul(adimlar[i].yer);
+                return e != null ? e.transform.position : (Vector3?)null;
+            }
+            return null;
         }
 
         /// İpucu eşyası: seçeneklerden henüz bir yere konmamış ilki; açılmış kutuysa içinden yerine konmamış ilki.

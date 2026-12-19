@@ -17,6 +17,8 @@ namespace Yaramaz
         readonly Vector3[] yer = new Vector3[2]; readonly string[] ad = new string[2];
         int etkin; RectTransform dugme; TMPro.TMP_Text yazi;
         readonly EvKamerasi.Bakis[] bakis = new EvKamerasi.Bakis[2]; readonly bool[] bakisVar = new bool[2];
+        // dürtü (Dünya 2, M2-3, 2026-12-19): sıradaki ipucu adımı öbür kameranın bölgesindeyse düğme sarı halka ve okla nabız atar
+        RectTransform halka; Sequence durtu; float sonDurtuBakis; bool durtuyor;
 
         public void Kur(BolumYoneticisi y, BolumVerisi v, Transform kok)
         {
@@ -36,11 +38,40 @@ namespace Yaramaz
                 if (goster && dugme == null) DugmeKur();
                 if (dugme != null && dugme.gameObject.activeSelf != goster) dugme.gameObject.SetActive(goster);
                 if (dugme != null && goster) dugme.anchoredPosition = SolAltYer(dugme.sizeDelta); // kadraj girişte kayarak gelir: yer izlenir
+                if (dugme != null && goster && Time.unscaledTime - sonDurtuBakis > 1f) { sonDurtuBakis = Time.unscaledTime; DurtuBak(); }
                 yield return w;
             }
         }
 
-        void OnDestroy() { if (dugme != null) Destroy(dugme.gameObject); }
+        void OnDestroy() { durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); }
+
+        /// Sıradaki adımın eşyası öbür kameraya daha yakınsa (o kameranın bölgesinde) düğme dürter; bu kameradaysa durur.
+        void DurtuBak()
+        {
+            var h = yon.SiradakiAdimHedefi();
+            bool ob = h.HasValue && (h.Value - yer[1 - etkin]).sqrMagnitude < (h.Value - yer[etkin]).sqrMagnitude;
+            if (ob == durtuyor) return;
+            durtuyor = ob;
+            if (halka == null)
+            {
+                halka = Mekanik.Kece("Durtu", dugme, new Vector2(262, 116), new Color(1f, 0.82f, 0.25f, 0.9f), 58, false, false);
+                halka.SetAsFirstSibling(); halka.anchoredPosition = Vector2.zero;
+                var ok = Mekanik.Yazi("Ok", halka, new Vector2(60, 60), new Vector2(150, 0), 44, new Color(1f, 0.82f, 0.25f), "<");
+                ok.raycastTarget = false;
+                foreach (var g in halka.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            }
+            durtu.Stop();
+            halka.gameObject.SetActive(ob);
+            if (ob)
+            {
+                durtu = Sequence.Create(cycles: -1, useUnscaledTime: true)
+                    .Chain(Tween.Scale(halka, Vector3.one * 0.95f, Vector3.one * 1.1f, 0.45f, Ease.OutQuad, useUnscaledTime: true))
+                    .Chain(Tween.Scale(halka, Vector3.one * 0.95f, 0.45f, Ease.InQuad, useUnscaledTime: true))
+                    .ChainDelay(0.6f);
+                Tween.PunchScale(dugme, Vector3.one * 0.12f, 0.4f, 5, useUnscaledTime: true);
+                Ses.Cal(Ses.Tur.Tik, 0.4f, 1.4f);
+            }
+        }
 
         void DugmeKur()
         {
@@ -121,6 +152,7 @@ namespace Yaramaz
             Ses.Cal(Ses.Tur.Tik, 0.8f); Titresim.Cal(Titresim.Tur.Secim);
             if (dugme != null) Tween.PunchScale(dugme, Vector3.one * 0.12f, 0.25f, 6, useUnscaledTime: true);
             Yaz();
+            durtuyor = false; sonDurtuBakis = 0f; durtu.Stop(); if (halka != null) halka.gameObject.SetActive(false);
         }
     }
 }
