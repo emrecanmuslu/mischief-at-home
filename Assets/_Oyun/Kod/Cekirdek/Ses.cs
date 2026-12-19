@@ -67,7 +67,13 @@ namespace Yaramaz
         {
             if (!Application.isPlaying) return;
             if (tur == Tur.Isilti && Time.unscaledTime < IsiltiSusana) return;
-            var k = Sec(tur); if (k == null) return;
+            Klip(Sec(tur), ses, perde);
+        }
+
+        /// Verilen klibi arayüz sesi olarak çalar (dünyaya özel paketlerden gelen klipler için; 2026-12-19 Dünya 2/3).
+        public static void Klip(AudioClip k, float ses = 1f, float perde = 1f)
+        {
+            if (!Application.isPlaying || k == null) return;
             if (arayuz == null)
             {
                 var g = new GameObject("ArayuzSesi"); Object.DontDestroyOnLoad(g);
@@ -81,7 +87,13 @@ namespace Yaramaz
         public static void Cal3B(Tur tur, Vector3 konum, float ses = 1f, float perde = 1f, float erisim = 14f)
         {
             if (!Application.isPlaying) return;
-            var k = Sec(tur); if (k == null) return;
+            Klip3B(Sec(tur), konum, ses, perde, erisim, tur);
+        }
+
+        /// Verilen klibi dünya sesi olarak (3B) çalar; tur yalnız ayak/çocuk sesi kuralları için.
+        public static void Klip3B(AudioClip k, Vector3 konum, float ses = 1f, float perde = 1f, float erisim = 14f, Tur tur = Tur.Tepki)
+        {
+            if (!Application.isPlaying || k == null) return;
             var s = havuz[siradaki];
             if (s == null)
             {
