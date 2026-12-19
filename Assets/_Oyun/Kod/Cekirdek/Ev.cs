@@ -46,14 +46,15 @@ namespace Yaramaz
         // ---------------- oda kaydı ----------------
         static readonly Dictionary<string, OdaKaydi> onbellek = new();
 
-        static OdaKaydi Oku(EvOdasi o)
+        static OdaKaydi Oku(EvOdasi o) => Oku(o.kimlik);
+        static OdaKaydi Oku(string oda)
         {
-            if (onbellek.TryGetValue(o.kimlik, out var k)) return k;
+            if (onbellek.TryGetValue(oda, out var k)) return k;
             k = null;
-            var s = Kayit.GetString(KOda + o.kimlik, "");
+            var s = Kayit.GetString(KOda + oda, "");
             if (s.Length > 0) try { k = JsonUtility.FromJson<OdaKaydi>(s); } catch { k = null; }
             k ??= new OdaKaydi(); k.esyalar ??= new List<Yer>();
-            onbellek[o.kimlik] = k; return k;
+            onbellek[oda] = k; return k;
         }
 
         static void Yaz(EvOdasi o)
@@ -63,10 +64,11 @@ namespace Yaramaz
         }
 
         /// Bulut kaydı yüklenince önbellek boşaltılır.
-        public static void Yenile() { onbellek.Clear(); Degisti?.Invoke(); }
+        public static void Yenile() { onbellek.Clear(); acilisOnbellek.Clear(); etkin = null; Degisti?.Invoke(); }
 
         public static IReadOnlyList<Yer> Esyalar(EvOdasi o) => Oku(o).esyalar;
-        public static Yer Bul(EvOdasi o, string e) { foreach (var y in Oku(o).esyalar) if (y.e == e) return y; return null; }
+        public static Yer Bul(EvOdasi o, string e) => Bul(o.kimlik, e);
+        static Yer Bul(string oda, string e) { foreach (var y in Oku(oda).esyalar) if (y.e == e) return y; return null; }
         public static bool Alindi(EvOdasi o, EvEsyasi e) => Bul(o, e.kimlik) != null;
 
         /// Çapa eşyası alınmadan öbürleri kilitli.
@@ -99,7 +101,7 @@ namespace Yaramaz
         public static void Koy(EvOdasi o, string e, int x, int y, int yon, EvYuzey yuzey, float h)
         {
             var k = Bul(o, e); if (k == null) return;
-            k.konuldu = true; k.x = x; k.y = y; k.yon = ((yon % 4) + 4) % 4; k.yuzey = (int)yuzey; k.h = h;
+            k.konuldu = true; k.x = x; k.y = y; k.yon = yuzey == EvYuzey.Duvar ? Mathf.Max(0, yon) : ((yon % 4) + 4) % 4; k.yuzey = (int)yuzey; k.h = h; // duvarda yon = duvar sırası
             Kayit.SetString(KSonOda, o.kimlik);
             Yaz(o);
         }
@@ -111,15 +113,44 @@ namespace Yaramaz
             k.konuldu = false; Yaz(o);
         }
 
-        // ---------------- oda akışı ----------------
-        /// Açık oda: sırayla ilk bitmemiş oda (hepsi bittiyse son oda). Odalar yüklenmeden kayıttan bilinir.
+        // ---------------- oda akışı (tur 9, 2026-12-17: oda Seviye N'de açılır; birden çok oda aynı anda açık olabilir) ----------------
+        /// Açılmış en ileri seviye (1'den; OyunAkisi kayıt yüklenince ve seviye açılınca yazar).
+        public static int AcikSeviye { get; set; } = 1;
+
+        public static bool OdaAcik(EvOdasi o) => o != null && AcikSeviye >= o.acilisSeviye;
+
+        /// Listedeki odanın açılış seviyesi (oda varlığı yüklenmeden: odalar seviyeye göre sıralıdır, ad → varlık önbelleği).
+        static readonly Dictionary<string, int> acilisOnbellek = new();
+        public static int AcilisSeviye(string ad)
+        {
+            if (acilisOnbellek.TryGetValue(ad, out int n)) return n;
+            var l = EvListesi.Ornek; int i = l != null ? System.Array.IndexOf(l.odalar, ad) : -1; var oz = l?.OzetAl(i);
+            if (oz != null) n = oz.acilis; else { var o = EvListesi.Oda(ad); n = o != null ? o.acilisSeviye : int.MaxValue; }
+            acilisOnbellek[ad] = n; return n;
+        }
+
+        /// Açık odalardan sonuncusunun sırası (hiç yoksa 0: ilk oda her zaman açık sayılır).
+        public static int SonAcikOdaNo
+        {
+            get
+            {
+                var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return -1;
+                int son = 0;
+                for (int i = 0; i < l.Sayi; i++) if (AcikSeviye >= AcilisSeviye(l.odalar[i])) son = i;
+                return son;
+            }
+        }
+
+        /// Etkin oda (Evim kartındaki N/12): son düzenlenen açık oda bitmediyse o; değilse ilk bitmemiş açık oda; hepsi bittiyse son açık oda.
         public static int EtkinOdaNo
         {
             get
             {
                 var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return -1;
-                for (int i = 0; i < l.Sayi; i++) if (Kayit.GetInt(KTamam + l.odalar[i], 0) == 0) return i;
-                return l.Sayi - 1;
+                int son = SonAcikOdaNo; string sonOda = Kayit.GetString(KSonOda, "");
+                for (int i = 0; i <= son; i++) if (l.odalar[i] == sonOda && Kayit.GetInt(KTamam + sonOda, 0) == 0) return i;
+                for (int i = 0; i <= son; i++) if (Kayit.GetInt(KTamam + l.odalar[i], 0) == 0) return i;
+                return son;
             }
         }
         static EvOdasi etkin;
@@ -134,16 +165,65 @@ namespace Yaramaz
             }
         }
 
-        /// Menüde gösterilecek oda: son düzenlenen (açık odalardan), yoksa etkin oda.
+        /// Evim açılınca ortadaki oda: son düzenlenen açık oda, yoksa etkin oda.
         public static EvOdasi MenuOdasi
         {
             get
             {
                 var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return null;
-                string son = Kayit.GetString(KSonOda, ""); int acikSon = EtkinOdaNo;
-                for (int i = 0; i <= acikSon && i < l.Sayi; i++) if (l.odalar[i] == son) return i == acikSon ? EtkinOda : EvListesi.Oda(son);
+                string son = Kayit.GetString(KSonOda, ""); int acikSon = SonAcikOdaNo;
+                for (int i = 0; i <= acikSon && i < l.Sayi; i++) if (l.odalar[i] == son) return EvListesi.Oda(son);
                 return EtkinOda;
             }
+        }
+
+        // ---------------- yeni oda bildirimi ----------------
+        const string KAcildi = "ev.acildi.", KYeni = "ev.yeniOda";
+        /// Seviye ilerleyince yeni açılan odanın (çevrilmiş) adı; yalnız bir kez döner. İlk oda başta açık olduğundan bildirilmez.
+        /// Oda varlığı yüklenmez (hafif özet).
+        public static string YeniAcilanOda()
+        {
+            var l = EvListesi.Ornek; if (l == null) return null;
+            string yeni = null;
+            for (int i = 0; i < l.Sayi; i++)
+            {
+                var ad = l.odalar[i];
+                if (AcikSeviye < AcilisSeviye(ad) || Kayit.GetInt(KAcildi + ad, 0) == 1) continue;
+                Kayit.SetInt(KAcildi + ad, 1); Kayit.Save();
+                if (i == 0) continue;
+                var oz = l.OzetAl(i);
+                yeni = oz != null ? Dil.T(oz.adAnahtar, oz.adTr) : ad;
+                Kayit.SetString(KYeni, ad); Kayit.Save();
+                Analiz.Olay("room_unlock", ("oda", ad), ("seviye", AcikSeviye));
+            }
+            return yeni;
+        }
+        /// Evim'e henüz bakılmamış yeni oda var mı (kartta "Yeni!" rozeti).
+        public static bool YeniOdaVar => Kayit.GetString(KYeni, "").Length > 0;
+        public static void YeniOdaGoruldu() { if (YeniOdaVar) { Kayit.DeleteKey(KYeni); Kayit.Save(); Degisti?.Invoke(); } }
+
+        // ---------------- oda şekilleri (Tip A ücretsiz, B 10, C 15, D 20 yıldız) ----------------
+        const string KSekil = "ev.sekil.", KSekilAl = "ev.sekilAl.";
+        public static int SekilOku(string oda) => Kayit.GetInt(KSekil + oda, 0);
+        public static bool SekilAlindi(EvOdasi o, int i) => i == 0 || Kayit.GetInt(KSekilAl + o.kimlik + "." + i, 0) == 1;
+
+        public static bool SekilAl(EvOdasi o, int i)
+        {
+            if (o == null || i <= 0 || i >= o.SekilSayi || SekilAlindi(o, i)) return false;
+            int f = o.sekiller[i].fiyat; if (Harcanabilir < f) return false;
+            Kayit.SetInt(KHarcanan, Harcanan + f);
+            Kayit.SetInt(KSekilAl + o.kimlik + "." + i, 1);
+            Analiz.Olay("star_spend", ("adet", f), ("sekil", o.kimlik + "." + (char)('A' + i)));
+            Analiz.Olay("shape_buy", ("oda", o.kimlik), ("sekil", ((char)('A' + i)).ToString()), ("fiyat", f));
+            Kayit.Save(); Degisti?.Invoke();
+            return true;
+        }
+
+        /// Şekli seç (alınmış olmalı). Yeni şekle sığmayan eşyalar odayı kuran (EvOda.Dogrula) tarafından envantere alınır.
+        public static void SekilSec(EvOdasi o, int i)
+        {
+            if (o == null || !SekilAlindi(o, i)) return;
+            o.SekilNo = i; Kayit.SetInt(KSekil + o.kimlik, i); Kayit.SetString(KSonOda, o.kimlik); Kayit.Save(); Degisti?.Invoke();
         }
 
         /// Oda bitti ama kutlaması (ödül + kartpostal) henüz verilmedi mi?
@@ -157,13 +237,28 @@ namespace Yaramaz
             Analiz.Olay("room_complete", ("oda", o.kimlik));
         }
 
-        /// Alınabilir (bakiye yeten, açık, alınmamış) eşya var mı: menü düğmesinde nabız + rozet.
+        /// Alınabilir (bakiye yeten, çapası alınmış ya da kendisi çapa, alınmamış) eşya sayısı, bütün açık odalarda: Evim kartında
+        /// rozet, bildirim. Hafif özetten okunur (oda varlıkları ve modelleri ana menüde yüklenmez).
         public static int AlinabilirSayi()
         {
-            var o = EtkinOda; if (o == null || o.esyalar == null) return 0;
-            int n = 0, b = Harcanabilir;
-            foreach (var e in o.esyalar) if (e != null && !Alindi(o, e) && Acik(o, e) && e.fiyat <= b) n++;
+            var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return 0;
+            int n = 0, b = Harcanabilir, son = SonAcikOdaNo;
+            for (int i = 0; i <= son; i++)
+            {
+                var oz = l.OzetAl(i); if (oz?.esya == null) continue;
+                bool capaVar = true;
+                for (int j = 0; j < oz.esya.Length; j++) if (oz.capa[j] && Bul(oz.ad, oz.esya[j]) == null) capaVar = false;
+                for (int j = 0; j < oz.esya.Length; j++)
+                    if (Bul(oz.ad, oz.esya[j]) == null && (capaVar || oz.capa[j]) && oz.fiyat[j] <= b) n++;
+            }
             return n;
+        }
+
+        /// Özetten odanın alınan / toplam eşya sayısı (Evim kartı N/12).
+        public static void OzetIlerleme(int odaNo, out int alinan, out int toplam)
+        {
+            alinan = toplam = 0; var oz = EvListesi.Ornek?.OzetAl(odaNo); if (oz?.esya == null) return;
+            toplam = oz.esya.Length; foreach (var e in oz.esya) if (Bul(oz.ad, e) != null) alinan++;
         }
     }
 }

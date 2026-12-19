@@ -62,6 +62,9 @@ namespace Yaramaz
             Ekle(GunSaat(1), "takvim", 4, Dil.T("bildirim.takvimBaslik", "Hediyen hazır!"), BildirimTakvim);
             // sandık açılabilir
             if (SandikHazir) Ekle(GunSaat(1), "sandik", 3, Dil.T("bildirim.sandikBaslik", "Yıldız sandığı dolu!"), BildirimSandik);
+            // ev: yeni oda açıldı (Evim'e bakılmadı) — alınabilir eşyadan önce
+            if (EvListesi.Ornek != null && Ev.YeniOdaVar)
+                Ekle(GunSaat(1), "ev", 3, Dil.T("bildirim.evOdaBaslik", "Yeni oda açıldı!"), BildirimEvOda);
             // ev: alınabilir eşya
             if (EvListesi.Ornek != null && Ev.AlinabilirSayi() > 0)
                 Ekle(GunSaat(2), "ev", 2, Dil.T("bildirim.evBaslik", "Evine yeni eşya!"), BildirimEv);
@@ -88,6 +91,9 @@ namespace Yaramaz
         static string[] BildirimSandik => new[] {
             Dil.T("bildirim.sandik1", "Yıldız sandığın doldu, açılmayı bekliyor!"),
             Dil.T("bildirim.sandik2", "Sandıkta ipucu ve yıldız var. Hadi aç!") };
+        static string[] BildirimEvOda => new[] {
+            Dil.T("bildirim.evOda1", "Evinde yeni bir oda açıldı. Hadi döşeyelim!"),
+            Dil.T("bildirim.evOda2", "Boş bir oda seni bekliyor. İlk eşyayı sen seç!") };
         static string[] BildirimEv => new[] {
             Dil.T("bildirim.ev1", "Yıldızların yetiyor: evine yeni bir eşya al!"),
             Dil.T("bildirim.ev2", "Oda biraz boş duruyor. Süsleyelim mi?") };

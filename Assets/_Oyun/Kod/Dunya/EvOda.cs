@@ -4,146 +4,277 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Meta ev odasının 3B görünümü (Tasarim/Meta_Ev_Plani.md): odanın şekline (maske) göre zemin ve duvarlar (Kutu3B, seviye
-    /// odalarıyla aynı keçe), yerleştirilmiş eşyalar (seviyelerdeki prefablar; oyun bileşenleri sökülür, yalnız görüntü kalır).
-    /// Ev, dünyada seviye odasından uzakta (Kok) kurulur; menü ve Düzenle ekranı aynı sınıfı kullanır. Izgara hücresi 0,25 m; zemin hücresi (x, y) = (sağa, içeri), duvar hücresi (x, y) = (yatay, yukarı).
+    /// Meta ev odasının 3B görünümü (Tasarim/Meta_Ev_Plani.md, Aşama 5): seçili şeklin çokgen konturuna göre keçe zemin ve
+    /// duvarlar (Kutu3B, seviye odalarıyla aynı dil), şekle özel yapılar (ada, bar, merdiven, duşakabin, platform, kemer) ve
+    /// yerleştirilmiş eşyalar (modellerin yalnız görüntüsü). Açık oda Sims kesiti: kameraya bakan duvarlar alçak. Kilitli oda
+    /// dört yanı kapalı, keçe çatılı (Ev_Kilitli_Cati), üstünde asma kilit (Ev_Asma_Kilit).
+    /// Izgara hücresi 0,25 m; zemin hücresi (x, y) = (sağa, içeri). Duvar eşyası: yon = duvar sırası (Duvarlar), x = duvar
+    /// boyunca hücre, y = yükseklik hücresi.
     /// </summary>
     public class EvOda : MonoBehaviour
     {
         public const float H = 0.25f;
         public static readonly Vector3 Kok = new(300f, 0f, 300f);
+        /// Ev kamerası odaya bu yönden bakar (yaw −45°): bu yöne bakan duvarlar alçak çizilir.
+        static readonly Vector2 KameraYonu = new(0.7071f, -0.7071f);
 
         public EvOdasi Oda { get; private set; }
-        public float En => Oda.boyut.x * H;
-        public float Derin => Oda.boyut.y * H;
+        public bool AcikOda { get; private set; }
+        /// Seçili şeklin sınırı (oda yerelinde, m).
+        public Rect Sinir2 { get; private set; }
+        public float En => Sinir2.width;
+        public float Derin => Sinir2.height;
         public float Yuksek => Oda.duvarYukseklik * H;
+        public Vector3 Merkez => transform.TransformPoint(new Vector3(Sinir2.center.x, 0f, Sinir2.center.y));
+        /// Kilitli odanın asma kilidi (Evim ekranı sallar).
+        public Transform KilitT { get; private set; }
+
+        /// Eşya asılabilen duvarlar (tam yükseklik): a → b oda yerelinde (m), n içeri bakan normal.
+        public struct Duvar { public Vector2 a, b, n; public float uzun; public int hucre; }
+        public readonly List<Duvar> Duvarlar = new();
 
         /// Kurulan eşyalar (kimlik → nesne).
         public readonly Dictionary<string, GameObject> nesneler = new();
         readonly Dictionary<string, Bounds> sinirlar = new(); // eşyanın kendi (dönmemiş) sınırı, taban-orta noktasına göre
+        readonly List<GameObject> isiklar = new();
 
-        /// Açık oda: Sims kesiti (arka ve sol duvar tam, ön ve sağ duvar alçak), eşyalarıyla. Kilitli oda: dört yanı kapalı,
-        /// çatılı, üstünde kilit; içi kurulmaz.
-        public bool AcikOda { get; private set; }
-        public Vector3 Merkez => transform.position + new Vector3(En * 0.5f, 0f, Derin * 0.5f);
-
-        public static EvOda Kur(EvOdasi oda, Transform ust, bool acik)
+        public static EvOda Kur(EvOdasi oda, Transform ust, bool acik, bool kalici = true)
         {
             var g = new GameObject("Oda_" + oda.kimlik); g.transform.SetParent(ust, false);
             g.transform.localPosition = new Vector3(oda.konum.x * H, 0f, oda.konum.y * H);
             var e = g.AddComponent<EvOda>(); e.Oda = oda; e.AcikOda = acik;
+            oda.MaskeSifirla();
             e.Yapi();
-            if (acik) foreach (var y in Ev.Esyalar(oda)) if (y.konuldu) e.EsyaKur(y);
+            if (acik) e.Dogrula(kalici);
             return e;
         }
 
-        void Yapi()
+        /// Kayıttaki eşyaları kurar; bu şekle sığmayan (ya da eski kayıttan geçersiz kalan) eşya envantere döner (bedava).
+        /// kalici = false (şekil önizlemesi): sığmayan yalnız gösterilmez, kayıt değişmez. Dönüş: sığmayan eşya sayısı.
+        public int Dogrula(bool kalici = true)
         {
-            int nx = Oda.boyut.x, ny = Oda.boyut.y;
-            // zemin: satırlardaki dolu aralıklar, alt alta aynı olanlar birleşir (az parça)
-            var acikAralik = new Dictionary<(int, int), int>(); // (x0,x1) -> başladığı y
-            void Kapat(int x0, int x1, int y0, int y1)
+            int donen = 0;
+            var liste = new List<Ev.Yer>(); foreach (var y in Ev.Esyalar(Oda)) if (y.konuldu) liste.Add(y);
+            // önce zemin, sonra duvar, en son üst yüzey (ev sahibi önce kurulsun)
+            liste.Sort((p, q) => Sira(p.yuzey).CompareTo(Sira(q.yuzey)));
+            foreach (var y in liste)
             {
-                Kutu("Zemin", new Vector3((x0 + x1) * 0.5f * H, -0.1f, (y0 + y1) * 0.5f * H), new Vector3((x1 - x0) * H + 0.02f, 0.2f, (y1 - y0) * H + 0.02f), Oda.zemin);
-                if (!AcikOda) Cati(x0, x1, y0, y1);
+                var e = Esya(y.e); if (e == null) continue;
+                var g = Gorsel(e); nesneler[y.e] = g; g.SetActive(false);
+                if (Uygun(e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, out float h, y.e))
+                {
+                    Yerlestir(g.transform, e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, (EvYuzey)y.yuzey == EvYuzey.Ust ? h : 0f);
+                    g.SetActive(true);
+                }
+                else { EsyaSil(y.e); if (kalici) Ev.Kaldir(Oda, y.e); donen++; }
             }
-            for (int y = 0; y <= ny; y++)
-            {
-                var bu = new List<(int, int)>();
-                if (y < ny) for (int x = 0; x < nx;) { if (!Oda.Hucre(x, y)) { x++; continue; } int x0 = x; while (x < nx && Oda.Hucre(x, y)) x++; bu.Add((x0, x)); }
-                foreach (var k in new List<(int, int)>(acikAralik.Keys)) if (!bu.Contains(k)) { Kapat(k.Item1, k.Item2, acikAralik[k], y); acikAralik.Remove(k); }
-                foreach (var k in bu) if (!acikAralik.ContainsKey(k)) acikAralik[k] = y;
-            }
-            // duvarlar: şeklin sınır kenarları, aynı yöndeki ardışık kenarlar tek parça
-            float alcak = 0.3f, t = 0.12f;
-            Color ic = Oda.duvar, icSol = Oda.duvar * 0.94f, dis = new(0.90f, 0.84f, 0.74f);
-            ic.a = icSol.a = 1f;
-            for (int y = 0; y <= ny; y++) // yatay kenarlar (z = y)
-                for (int yon = 0; yon < 2; yon++)
-                    for (int x = 0; x < nx;)
-                    {
-                        bool Kenar(int i) => yon == 0 ? Oda.Hucre(i, y - 1) && !Oda.Hucre(i, y) : !Oda.Hucre(i, y - 1) && Oda.Hucre(i, y);
-                        if (!Kenar(x)) { x++; continue; }
-                        int x0 = x; while (x < nx && Kenar(x)) x++;
-                        bool arka = yon == 0; // içeriden bakınca arka duvar (kameradan uzak)
-                        float h = AcikOda && !arka ? alcak : Yuksek;
-                        float z = y * H + (arka ? t * 0.5f : -t * 0.5f);
-                        Kutu(arka ? "DuvarArka" : "DuvarOn", new Vector3((x0 + x) * 0.5f * H, h * 0.5f, z), new Vector3((x - x0) * H + t * 2f, h, t), AcikOda ? (arka ? ic : ic) : dis);
-                    }
-            for (int x = 0; x <= nx; x++) // dikey kenarlar (x = x)
-                for (int yon = 0; yon < 2; yon++)
-                    for (int y = 0; y < ny;)
-                    {
-                        bool Kenar(int j) => yon == 0 ? !Oda.Hucre(x - 1, j) && Oda.Hucre(x, j) : Oda.Hucre(x - 1, j) && !Oda.Hucre(x, j);
-                        if (!Kenar(y)) { y++; continue; }
-                        int y0 = y; while (y < ny && Kenar(y)) y++;
-                        bool sol = yon == 0;
-                        float h = AcikOda && !sol ? alcak : Yuksek;
-                        float xx = x * H + (sol ? -t * 0.5f : t * 0.5f);
-                        Kutu(sol ? "DuvarSol" : "DuvarSag", new Vector3(xx, h * 0.5f, (y0 + y) * 0.5f * H), new Vector3(t, h, (y - y0) * H + t * 2f), AcikOda ? icSol : dis * 0.93f);
-                    }
-            if (!AcikOda) Kilit();
+            return donen;
+            static int Sira(int yz) => yz == (int)EvYuzey.Zemin ? 0 : yz == (int)EvYuzey.Duvar ? 1 : 2;
         }
 
-        /// Kilitli odanın çatısı: zemin parçası başına basamaklı (üç kat) keçe çatı, saçaklı.
-        void Cati(int x0, int x1, int y0, int y1)
+        // ================= yapı =================
+        void Yapi()
         {
-            float w = (x1 - x0) * H, d = (y1 - y0) * H, cx = (x0 + x1) * 0.5f * H, cz = (y0 + y1) * 0.5f * H;
+            var k = Oda.Kontur; int n = k.Length;
+            var mn = k[0]; var mx = k[0]; foreach (var v in k) { mn = Vector2.Min(mn, v); mx = Vector2.Max(mx, v); }
+            Sinir2 = Rect.MinMaxRect(mn.x * H, mn.y * H, mx.x * H, mx.y * H);
+            // saat yönünün tersi mi (alan > 0)
+            float alan = 0f; for (int i = 0; i < n; i++) { var a = k[i]; var b = k[(i + 1) % n]; alan += a.x * b.y - b.x * a.y; }
+            bool ters = alan < 0f;
+            // zemin: konturun kabartması (önbellekli ağ)
+            var cevre = new List<Vector2>(n); for (int i = 0; i < n; i++) cevre.Add(k[ters ? n - 1 - i : i] * H);
+            var ay = ArayuzAyarlari.Ornek;
+            var zm = MeshUretici.KabartOnbellekli("evzemin_" + Oda.kimlik + "_" + Oda.SekilNo, cevre, 0.2f, 0.03f);
+            if (ay != null) Parca.Mesh(transform, "Zemin", zm, ay.duzRenk, Oda.zemin, new Vector3(0f, -0.1f, 0f), new Vector3(90f, 0f, 0f));
+            // duvarlar: kenar başına bir parça; kameraya bakan kenarlar alçak (Sims kesiti)
+            float alcak = 0.3f, t = 0.12f;
+            Color ic = Oda.duvar, icSol = Oda.duvar * 0.94f, dis = new(0.90f, 0.84f, 0.74f); ic.a = icSol.a = 1f;
+            Duvarlar.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 a = cevre[i], b = cevre[(i + 1) % n], d = b - a; float uz = d.magnitude; if (uz < 0.01f) continue;
+                var yon = d / uz; var disN = new Vector2(yon.y, -yon.x); // saat yönünün tersinde dış normal sağda
+                bool kameraya = Vector2.Dot(disN, KameraYonu) > 0.25f;
+                float h = AcikOda && kameraya ? alcak : Yuksek;
+                var orta = (a + b) * 0.5f + disN * (t * 0.5f);
+                float aci = Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg;
+                Color renk = AcikOda ? (Mathf.Abs(disN.x) > Mathf.Abs(disN.y) ? icSol : ic) : dis * (Mathf.Abs(disN.x) > Mathf.Abs(disN.y) ? 0.93f : 1f); renk.a = 1f;
+                Kutu(kameraya ? "DuvarOn" : "DuvarArka", new Vector3(orta.x, h * 0.5f, orta.y), new Vector3(uz + t * 2f, h, t), renk, null, 0.02f, -aci);
+                if (AcikOda && !kameraya) Duvarlar.Add(new Duvar { a = a, b = b, n = -disN, uzun = uz, hucre = Mathf.FloorToInt(uz / H + 0.01f) });
+            }
+            var sk = Oda.Sekil;
+            if (sk?.yapilar != null) foreach (var y in sk.yapilar) if (y != null) YapiKur(y);
+            if (!AcikOda) { Cati(); Kilit(); }
+        }
+
+        /// Kilitli odanın çatısı: Ev_Kilitli_Cati modeli şeklin sınırına ölçeklenir; model yoksa basamaklı keçe çatı.
+        void Cati()
+        {
+            var m = Resources.Load<GameObject>("Ev/Modeller/Ev_Kilitli_Cati");
+            if (m != null)
+            {
+                var c = Instantiate(m, transform); c.name = "Cati";
+                c.transform.localPosition = new Vector3(Sinir2.center.x, Yuksek, Sinir2.center.y);
+                c.transform.localScale = new Vector3((En + 0.35f) / 4.4f, 1f, (Derin + 0.35f) / 3.8f);
+                return;
+            }
+            float w = En, d = Derin;
             for (int k = 0; k < 3; k++)
             {
                 float ic = k * Mathf.Min(w, d) * 0.16f, sac = k == 0 ? 0.18f : 0f;
                 var c = Oda.cati * (1f - k * 0.06f); c.a = 1f;
-                Kutu("Cati", new Vector3(cx, Yuksek + 0.09f + k * 0.17f, cz), new Vector3(Mathf.Max(0.2f, w - ic * 2f + sac * 2f), 0.18f, Mathf.Max(0.2f, d - ic * 2f + sac * 2f)), c);
+                Kutu("Cati", new Vector3(Sinir2.center.x, Yuksek + 0.09f + k * 0.17f, Sinir2.center.y), new Vector3(Mathf.Max(0.2f, w - ic * 2f + sac * 2f), 0.18f, Mathf.Max(0.2f, d - ic * 2f + sac * 2f)), c);
             }
         }
 
-        /// Çatının üstünde keçe asma kilit (gövde + kulp).
+        /// Çatının üstünde keçe asma kilit (kameraya dönük; Evim ekranı hafifçe sallar).
         void Kilit()
         {
-            var y = Yuksek + 1.3f; var m = new Vector3(En * 0.5f, y, Derin * 0.5f);
-            var sari = new Color(0.95f, 0.75f, 0.30f); var koyu = new Color(0.55f, 0.42f, 0.30f);
-            var tut = new GameObject("Kilit").transform; tut.SetParent(transform, false); tut.localPosition = m; tut.localRotation = Quaternion.Euler(0f, -45f, 0f); tut.localScale = Vector3.one * 2.2f; // menü kamerasına dönük, uzaktan okunur
-            Kutu("Govde", Vector3.zero, new Vector3(0.55f, 0.45f, 0.2f), sari, tut, 0.25f);
-            Kutu("Delik", new Vector3(0f, -0.03f, -0.105f), new Vector3(0.08f, 0.14f, 0.02f), koyu, tut, 0.4f);
-            Kutu("KulpSol", new Vector3(-0.17f, 0.32f, 0f), new Vector3(0.08f, 0.3f, 0.08f), koyu, tut, 0.4f);
-            Kutu("KulpSag", new Vector3(0.17f, 0.32f, 0f), new Vector3(0.08f, 0.3f, 0.08f), koyu, tut, 0.4f);
-            Kutu("KulpUst", new Vector3(0f, 0.47f, 0f), new Vector3(0.42f, 0.08f, 0.08f), koyu, tut, 0.4f);
+            var tut = new GameObject("Kilit").transform; tut.SetParent(transform, false);
+            // çatının kameraya bakan saçağının önünde asılı (çatının arkasında kalmasın); kamera (+x, -z) yönünde
+            var one = new Vector3(0.707f, 0f, -0.707f) * (Mathf.Min(En, Derin) * 0.5f + 0.25f);
+            tut.localPosition = new Vector3(Sinir2.center.x, Yuksek + 1.55f, Sinir2.center.y) + one; tut.localRotation = Quaternion.Euler(0f, -45f, 0f);
+            var m = Resources.Load<GameObject>("Ev/Modeller/Ev_Asma_Kilit");
+            if (m != null)
+            {
+                var k = Instantiate(m, tut); k.transform.localPosition = new Vector3(0f, -0.65f * 2f, 0f); k.transform.localScale = Vector3.one * 2f; // asılma noktası üstte
+            }
+            else
+            {
+                var sari = new Color(0.95f, 0.75f, 0.30f); var koyu = new Color(0.55f, 0.42f, 0.30f);
+                tut.localScale = Vector3.one * 2.2f;
+                Kutu("Govde", new Vector3(0f, -0.6f, 0f), new Vector3(0.55f, 0.45f, 0.2f), sari, tut, 0.25f);
+                Kutu("KulpUst", new Vector3(0f, -0.13f, 0f), new Vector3(0.42f, 0.08f, 0.08f), koyu, tut, 0.4f);
+            }
+            KilitT = tut;
         }
 
-        void Kutu(string ad, Vector3 yer, Vector3 boy, Color renk, Transform ust = null, float kose = 0.02f)
+        // ---------------- şekil yapıları ----------------
+        void YapiKur(EvYapi y)
         {
+            var iz = y.yon % 2 == 0 ? y.iz : new Vector2Int(y.iz.y, y.iz.x);
+            var m = new Vector3((y.hucre.x + iz.x * 0.5f) * H, 0f, (y.hucre.y + iz.y * 0.5f) * H);
+            var kok = new GameObject("Yapi_" + y.tur).transform; kok.SetParent(transform, false); kok.localPosition = m;
+            kok.localRotation = Quaternion.Euler(0f, 180f + y.yon * 90f, 0f);
+            float w = y.iz.x * H, d = y.iz.y * H; // dönmemiş (yapının kendi) en/derin
+            Color ahsap = new(0.72f, 0.52f, 0.36f), beyaz = new(0.95f, 0.94f, 0.92f), metal = new(0.62f, 0.63f, 0.66f);
+            if (y.model != null)
+            {
+                var g = GorselKopya(y.model, kok, Vector3.zero, 1f, out _);
+                g.name = "Model";
+                return;
+            }
+            switch (y.tur)
+            {
+                case "merdiven": // kameradan uzağa (yapının arkasına, -z yerelde ön) doğru çıkan ahşap merdiven + korkuluk
+                    {
+                        int adim = 7; float yuk = 0.21f;
+                        for (int i = 0; i < adim; i++)
+                        {
+                            float z = d * 0.5f - (i + 0.5f) * d / adim, h = (i + 1) * yuk;
+                            Kutu("Basamak", new Vector3(0f, h * 0.5f, z), new Vector3(w, h, d / adim + 0.005f), ahsap * (i % 2 == 0 ? 1f : 0.94f), kok, 0.06f);
+                        }
+                        float yx = w * 0.5f - 0.04f;
+                        for (int i = 0; i <= adim; i += 2)
+                        {
+                            float z = d * 0.5f - i * d / adim, h = i * yuk + 0.75f;
+                            Kutu("Dikme", new Vector3(yx, h * 0.5f, z), new Vector3(0.06f, h, 0.06f), ahsap * 0.8f, kok, 0.3f);
+                        }
+                        float tepe = adim * yuk;
+                        var kup = Kutu("Tirabzan", new Vector3(yx, tepe * 0.5f + 0.78f, 0f), new Vector3(0.07f, 0.07f, Mathf.Sqrt(d * d + tepe * tepe)), ahsap * 0.75f, kok, 0.4f);
+                        kup.localRotation = Quaternion.Euler(Mathf.Atan2(tepe, d) * Mathf.Rad2Deg, 0f, 0f);
+                        break;
+                    }
+                case "dus": // cam duşakabin: beyaz tekne, iki cam yüz, duş başlığı
+                    {
+                        Kutu("Tekne", new Vector3(0f, 0.04f, 0f), new Vector3(w, 0.08f, d), beyaz, kok, 0.25f);
+                        var cam = new Color(0.78f, 0.90f, 0.95f, 0.30f);
+                        Cam("CamOn", new Vector3(0f, 1.0f, d * 0.5f - 0.02f), new Vector3(w, 1.85f, 0.03f), cam, kok);
+                        Cam("CamYan", new Vector3(-w * 0.5f + 0.02f, 1.0f, 0f), new Vector3(0.03f, 1.85f, d), cam, kok);
+                        Kutu("Cerceve", new Vector3(-w * 0.5f + 0.02f, 1.93f, d * 0.5f - 0.02f), new Vector3(0.05f, 0.05f, 0.05f), metal, kok, 0.3f);
+                        Kutu("Boru", new Vector3(w * 0.25f, 1.45f, -d * 0.5f + 0.05f), new Vector3(0.04f, 0.9f, 0.04f), metal, kok, 0.4f);
+                        Kutu("Baslik", new Vector3(w * 0.25f, 1.88f, -d * 0.5f + 0.14f), new Vector3(0.16f, 0.04f, 0.16f), metal, kok, 0.4f);
+                        break;
+                    }
+                case "platform": // spa platformu: tahta döşemeli yükselti + önde basamak
+                    {
+                        Kutu("Doseme", new Vector3(0f, 0.09f, -0.06f), new Vector3(w, 0.18f, d - 0.12f), ahsap, kok, 0.08f);
+                        for (int i = 1; i < 6; i++) Kutu("Cita", new Vector3(-w * 0.5f + i * w / 6f, 0.182f, -0.06f), new Vector3(0.015f, 0.01f, d - 0.16f), ahsap * 0.8f, kok, 0.2f);
+                        Kutu("Basamak", new Vector3(0f, 0.045f, d * 0.5f - 0.07f), new Vector3(w * 0.6f, 0.09f, 0.16f), ahsap * 0.9f, kok, 0.1f);
+                        break;
+                    }
+                case "kemer": // ahşap kemer: duvara yaslı iki dikme ve kavisli üst (alan kesmez)
+                    {
+                        float kw = Mathf.Max(w, 1f);
+                        Kutu("DikmeSol", new Vector3(-kw * 0.5f, 1.0f, 0.1f), new Vector3(0.14f, 2.0f, 0.16f), ahsap, kok, 0.15f);
+                        Kutu("DikmeSag", new Vector3(kw * 0.5f, 1.0f, 0.1f), new Vector3(0.14f, 2.0f, 0.16f), ahsap, kok, 0.15f);
+                        for (int i = 0; i < 5; i++)
+                        {
+                            float a0 = Mathf.PI * (i + 0.5f) / 5f;
+                            var p = new Vector3(-Mathf.Cos(a0) * kw * 0.5f, 2.0f + Mathf.Sin(a0) * 0.32f, 0.1f);
+                            var parca = Kutu("Yay", p, new Vector3(kw * 0.5f * Mathf.PI / 5f + 0.05f, 0.14f, 0.16f), ahsap * 0.95f, kok, 0.15f);
+                            parca.localRotation = Quaternion.Euler(0f, 0f, (a0 - Mathf.PI * 0.5f) * Mathf.Rad2Deg);
+                        }
+                        break;
+                    }
+            }
+        }
+
+        void Cam(string ad, Vector3 yer, Vector3 boy, Color renk, Transform ust)
+        {
+            var ay = ArayuzAyarlari.Ornek;
             var g = new GameObject(ad, typeof(MeshFilter), typeof(MeshRenderer)); g.SetActive(false);
-            g.transform.SetParent(ust != null ? ust : transform, false); g.transform.localPosition = yer;
-            var k = g.AddComponent<Kutu3B>(); k.boyut = boy; k.kose = kose; k.malzeme = Kutu3B.Malzeme.Duz; k.renk = renk;
+            g.transform.SetParent(ust, false); g.transform.localPosition = yer;
+            var k = g.AddComponent<Kutu3B>(); k.boyut = boy; k.kose = 0.02f; k.malzeme = ay != null && ay.plastikSaydam != null ? Kutu3B.Malzeme.Ozel : Kutu3B.Malzeme.Duz;
+            k.ozelMalzeme = ay != null ? ay.plastikSaydam : null; k.renk = renk;
             g.SetActive(true);
         }
 
-        /// Eşyanın yalnız görüntüsü: prefab pasif bir tutucuda kopyalanır, görüntü dışı bileşenler (oyun, fizik, çarpışma) sökülür,
-        /// sonra açılır (Kutu3B ağını kurar). Taban-orta noktası sarmalayıcının merkezine oturur.
+        Transform Kutu(string ad, Vector3 yer, Vector3 boy, Color renk, Transform ust = null, float kose = 0.02f, float yaw = 0f)
+        {
+            var g = new GameObject(ad, typeof(MeshFilter), typeof(MeshRenderer)); g.SetActive(false);
+            g.transform.SetParent(ust != null ? ust : transform, false); g.transform.localPosition = yer; g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            var k = g.AddComponent<Kutu3B>(); k.boyut = boy; k.kose = kose; k.malzeme = Kutu3B.Malzeme.Duz; k.renk = renk;
+            g.SetActive(true);
+            return g.transform;
+        }
+
+        // ================= eşya görüntüsü =================
+        /// Eşyanın yalnız görüntüsü: model pasif bir tutucuda kopyalanır, görüntü dışı bileşenler (oyun, fizik, çarpışma) sökülür,
+        /// sonra açılır. Taban-orta noktası sarmalayıcının merkezine oturur.
         public GameObject Gorsel(EvEsyasi e)
         {
-            var sar = new GameObject(e.kimlik); sar.SetActive(false);
-            sar.transform.SetParent(transform, false);
-            var m = Instantiate(e.model, sar.transform); m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.Euler(e.donus);
-            m.transform.localScale = e.model.transform.localScale * (e.olcek > 0f ? e.olcek : 1f);
+            var g = GorselKopya(e.model, transform, e.donus, e.olcek, out var b);
+            g.name = e.kimlik;
+            sinirlar[e.kimlik] = b;
+            return g;
+        }
+
+        static GameObject GorselKopya(GameObject model, Transform ust, Vector3 donus, float olcek, out Bounds sinir)
+        {
+            var sar = new GameObject("Gorsel"); sar.SetActive(false);
+            sar.transform.SetParent(ust, false);
+            var m = Instantiate(model, sar.transform); m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.Euler(donus);
+            m.transform.localScale = model.transform.localScale * (olcek > 0f ? olcek : 1f);
             var silinecek = new List<Component>();
             foreach (var c in m.GetComponentsInChildren<Component>(true))
             {
                 if (c is Transform || c is MeshFilter || c is Renderer || c is Kutu3B || c is ModelRengi) continue;
                 silinecek.Add(c);
             }
-            // önce bağımlı olanlar (oyun bileşenleri), sonra fizik
             foreach (var c in silinecek) if (c is MonoBehaviour) DestroyImmediate(c);
             foreach (var c in silinecek) if (c != null && !(c is Rigidbody)) DestroyImmediate(c);
             foreach (var c in silinecek) if (c != null) DestroyImmediate(c);
             foreach (var r in m.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+            var once = sar.transform.rotation; sar.transform.rotation = Quaternion.identity; // sınır dönmemişken
             sar.SetActive(true);
-            // sınır: sarmalayıcı dönmemişken
             var b = new Bounds(sar.transform.position, Vector3.zero); bool ilk = true;
-            foreach (var r in m.GetComponentsInChildren<Renderer>()) { if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
+            foreach (var r in m.GetComponentsInChildren<Renderer>()) { if (!r.enabled || r is ParticleSystemRenderer) continue; if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
             var alt = new Vector3(b.center.x, b.min.y, b.center.z) - sar.transform.position;
             m.transform.position -= alt;
-            sinirlar[e.kimlik] = new Bounds(new Vector3(0f, b.size.y * 0.5f, 0f), b.size);
+            sar.transform.rotation = once;
+            var ls = sar.transform.lossyScale; var boy = new Vector3(b.size.x / Mathf.Max(1e-4f, ls.x), b.size.y / Mathf.Max(1e-4f, ls.y), b.size.z / Mathf.Max(1e-4f, ls.z));
+            sinir = new Bounds(new Vector3(0f, boy.y * 0.5f, 0f), boy);
             return sar;
         }
 
@@ -160,19 +291,30 @@ namespace Yaramaz
         {
             var e = Esya(y.e); if (e == null) return null;
             if (!nesneler.TryGetValue(y.e, out var g) || g == null) { g = Gorsel(e); nesneler[y.e] = g; }
+            g.SetActive(true);
             Yerlestir(g.transform, e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, y.h);
             return g;
         }
 
-        /// Zemin doluluğu (zemine konmuş eşyaların izleri).
-        public bool[,] ZeminDolu(string haric = null)
+        public void EsyaSil(string kimlik)
+        {
+            if (nesneler.TryGetValue(kimlik, out var g) && g != null) Destroy(g);
+            nesneler.Remove(kimlik);
+        }
+
+        // ================= ızgara =================
+        /// Zemin doluluğu (şeklin dışı, yapılar ve zemine konmuş eşyaların izleri). haric: taşınan eşya.
+        /// Zemin doluluğu. Halılar (kategori Zemin) ayrı katmandır: mobilya halının üstüne konur, halı mobilyanın altına girer;
+        /// hali=true yalnız halıları, false yalnız öbür zemin eşyalarını sayar.
+        public bool[,] ZeminDolu(string haric = null, bool hali = false)
         {
             var d = new bool[Oda.boyut.x, Oda.boyut.y];
-            for (int i = 0; i < Oda.boyut.x; i++) for (int j = 0; j < Oda.boyut.y; j++) d[i, j] = !Oda.Hucre(i, j); // şeklin dışı dolu sayılır
+            for (int i = 0; i < Oda.boyut.x; i++) for (int j = 0; j < Oda.boyut.y; j++) d[i, j] = !Oda.Hucre(i, j);
             foreach (var y in Ev.Esyalar(Oda))
             {
                 if (!y.konuldu || y.e == haric || y.yuzey != (int)EvYuzey.Zemin) continue;
-                var e = Esya(y.e); if (e == null) continue; var iz = Iz(e, y.yon, EvYuzey.Zemin);
+                if (!nesneler.ContainsKey(y.e)) continue; // henüz kurulmamış (doğrulama sırasında)
+                var e = Esya(y.e); if (e == null || (e.kategori == EvKategori.Zemin) != hali) continue; var iz = Iz(e, y.yon, EvYuzey.Zemin);
                 for (int i = y.x; i < y.x + iz.x; i++) for (int j = y.y; j < y.y + iz.y; j++) if (i >= 0 && j >= 0 && i < Oda.boyut.x && j < Oda.boyut.y) d[i, j] = true;
             }
             return d;
@@ -193,28 +335,119 @@ namespace Yaramaz
             return en;
         }
 
-        public void EsyaSil(string kimlik)
-        {
-            if (nesneler.TryGetValue(kimlik, out var g) && g != null) Destroy(g);
-            nesneler.Remove(kimlik);
-        }
-
         /// Izgara izi (yöne göre en/derin yer değiştirir).
         public static Vector2Int Iz(EvEsyasi e, int yon, EvYuzey yuzey) => yuzey == EvYuzey.Duvar || yon % 2 == 0 ? e.iz : new Vector2Int(e.iz.y, e.iz.x);
 
-        /// Yerel konum ve dönüş (oda kökünde). Duvar eşyası: yon 0 arka duvar, 1 sol duvar.
+        /// Yerel konum ve dönüş (oda kökünde). Duvar eşyası: yon = duvar sırası.
         public void Yerlestir(Transform t, EvEsyasi e, int x, int y, int yon, EvYuzey yuzey, float h)
         {
             var iz = Iz(e, yon, yuzey); var b = Sinir(e.kimlik);
             if (yuzey == EvYuzey.Duvar)
             {
-                float d = b.size.z * 0.5f;
-                if (yon % 2 == 0) { t.localPosition = new Vector3((x + iz.x * 0.5f) * H, y * H, Derin - d); t.localRotation = Quaternion.identity; }
-                else { t.localPosition = new Vector3(d, y * H, Derin - (x + iz.x * 0.5f) * H); t.localRotation = Quaternion.Euler(0f, -90f, 0f); }
+                if (yon < 0 || yon >= Duvarlar.Count) { t.localPosition = Vector3.zero; return; }
+                var w = Duvarlar[yon]; var dir = (w.b - w.a) / w.uzun;
+                var p = w.a + dir * ((x + iz.x * 0.5f) * H) + w.n * (b.size.z * 0.5f);
+                t.localPosition = new Vector3(p.x, y * H, p.y);
+                t.localRotation = Quaternion.LookRotation(new Vector3(-w.n.x, 0f, -w.n.y));
                 return;
             }
             t.localPosition = new Vector3((x + iz.x * 0.5f) * H, h, (y + iz.y * 0.5f) * H);
             t.localRotation = Quaternion.Euler(0f, 180f + yon * 90f, 0f); // varsayılan: ön yüz kameraya (odanın önüne) bakar
+        }
+
+        // ================= geçerlilik (iç içe geçme yok) =================
+        /// Aday yer uygun mu (h: Ust yüzeyinde ev sahibinin tepe yüksekliği). haric: taşınan eşyanın kendisi.
+        public bool Uygun(EvEsyasi e, int x, int y, int yon, EvYuzey yz, out float h, string haric)
+        {
+            h = 0f;
+            if ((e.yuzey & yz) == 0) return false;
+            var o = Oda;
+            if (yz == EvYuzey.Zemin)
+            {
+                var iz = Iz(e, yon, yz); var d = ZeminDolu(haric, e.kategori == EvKategori.Zemin);
+                for (int i = x; i < x + iz.x; i++) for (int j = y; j < y + iz.y; j++)
+                    if (i < 0 || j < 0 || i >= o.boyut.x || j >= o.boyut.y || d[i, j]) return false;
+            }
+            else if (yz == EvYuzey.Duvar)
+            {
+                if (yon < 0 || yon >= Duvarlar.Count) return false;
+                if (x < 0 || y < 1 || x + e.iz.x > Duvarlar[yon].hucre || y + e.iz.y > o.duvarYukseklik) return false;
+            }
+            else // Ust: iz tamamen bir ev sahibi eşyanın tepesinde
+            {
+                var iz = Iz(e, yon, EvYuzey.Zemin);
+                var aday = new Rect(x * H, y * H, iz.x * H, iz.y * H);
+                bool oldu = false;
+                foreach (var k in Ev.Esyalar(o))
+                {
+                    if (!k.konuldu || k.e == haric || k.e == e.kimlik) continue; var ev = Esya(k.e); if (ev == null || !ev.ustuneKonur) continue;
+                    var b = KutuYerel(k.e); if (b.size == Vector3.zero) continue;
+                    if (aday.xMin >= b.min.x - 0.02f && aday.xMax <= b.max.x + 0.02f && aday.yMin >= b.min.z - 0.02f && aday.yMax <= b.max.z + 0.02f)
+                    { h = b.max.y; oldu = true; break; }
+                }
+                if (!oldu) return false;
+            }
+            // kutu çakışması: adayın kutusu başka hiçbir eşyanınkine girmez
+            var ak = AdayKutu(e, x, y, yon, yz, h);
+            foreach (var k in Ev.Esyalar(o))
+            {
+                if (!k.konuldu || k.e == haric || k.e == e.kimlik) continue;
+                var ke = Esya(k.e); if (ke != null && (ke.kategori == EvKategori.Zemin) != (e.kategori == EvKategori.Zemin)) continue; // halı katmanı ayrı
+                var b = KutuYerel(k.e); if (b.size == Vector3.zero) continue;
+                b.Expand(-0.03f);
+                if (b.Intersects(ak)) return false;
+            }
+            return true;
+        }
+
+        /// Konulmuş eşyanın kutusu (oda yerelinde). Kurulmamışsa boş.
+        public Bounds KutuYerel(string kimlik)
+        {
+            if (!nesneler.TryGetValue(kimlik, out var g) || g == null || !g.activeSelf) return new Bounds();
+            var b = Sinir(kimlik); var t = g.transform;
+            var boy = t.localRotation * b.size; boy = new Vector3(Mathf.Abs(boy.x), Mathf.Abs(boy.y), Mathf.Abs(boy.z));
+            return new Bounds(t.localPosition + t.localRotation * b.center, boy);
+        }
+
+        Transform gecici;
+        public Bounds AdayKutu(EvEsyasi e, int x, int y, int yon, EvYuzey yz, float h)
+        {
+            var b = Sinir(e.kimlik);
+            if (gecici == null) { gecici = new GameObject("Aday").transform; gecici.SetParent(transform, false); }
+            Yerlestir(gecici, e, x, y, yon, yz, yz == EvYuzey.Ust ? h : 0f);
+            var rot = gecici.localRotation;
+            var boy = rot * b.size; boy = new Vector3(Mathf.Abs(boy.x), Mathf.Abs(boy.y), Mathf.Abs(boy.z));
+            var sonuc = new Bounds(gecici.localPosition + rot * b.center, boy);
+            sonuc.Expand(-0.03f); return sonuc;
+        }
+
+        // ================= akşam/gece parıltısı =================
+        static Sprite parilti;
+        /// Işıklı eşyaların (lamba, TV, gece lambası) üstünde sıcak keçe parıltısı: gerçek ışık değil, kameraya dönük yarı saydam leke.
+        public void Isiklar(bool ac, Quaternion kamera)
+        {
+            foreach (var g in isiklar) if (g != null) Destroy(g);
+            isiklar.Clear();
+            if (!ac || !AcikOda) return;
+            if (parilti == null)
+            {
+                const int N = 64; var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "EvParilti" };
+                for (int i = 0; i < N; i++) for (int j = 0; j < N; j++)
+                {
+                    float r = new Vector2(i - N * 0.5f + 0.5f, j - N * 0.5f + 0.5f).magnitude / (N * 0.5f);
+                    t.SetPixel(i, j, new Color(1f, 1f, 1f, Mathf.Pow(Mathf.Clamp01(1f - r), 2f)));
+                }
+                t.Apply(false, true);
+                parilti = Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N);
+            }
+            foreach (var kv in nesneler)
+            {
+                var e = Esya(kv.Key); if (e == null || !e.isik || kv.Value == null || !kv.Value.activeSelf) continue;
+                var g = new GameObject("Parilti"); g.transform.SetParent(kv.Value.transform, false);
+                g.transform.localPosition = new Vector3(0f, e.isikYukseklik, 0f); g.transform.rotation = kamera; g.transform.localScale = Vector3.one * 1.6f;
+                var sr = g.AddComponent<SpriteRenderer>(); sr.sprite = parilti; sr.color = new Color(1f, 0.78f, 0.45f, 0.55f);
+                isiklar.Add(g);
+            }
         }
     }
 }

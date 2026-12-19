@@ -14,34 +14,82 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.EvOdasi
   adAnahtar: ev.oda.mutfak
   adTr: Mutfak
-  boyut: {x: 16, y: 12}
+  acilisSeviye: 1
+  boyut: {x: 20, y: 15}
   duvarYukseklik: 10
   duvar: {r: 0.93, g: 0.86, b: 0.74, a: 1}
   zemin: {r: 0.78, g: 0.6, b: 0.44, a: 1}
-  sekil: '################
-
-    ################
-
-    ################
-
-    ################
-
-    ################
-
-    ################
-
-    ################
-
-    ################
-
-    ##########......
-
-    ##########......
-
-    ##########......
-
-    ##########......'
-  konum: {x: 0, y: 0}
+  sekil: 
+  sekiller:
+  - adAnahtar: ev.sekil.klasik
+    adTr: Klasik
+    fiyat: 0
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 16, y: 0}
+    - {x: 16, y: 12}
+    - {x: 0, y: 12}
+    yapilar: []
+  - adAnahtar: ev.sekil.ada
+    adTr: "Ada tezg\xE2hl\u0131"
+    fiyat: 10
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 16, y: 0}
+    - {x: 16, y: 12}
+    - {x: 0, y: 12}
+    yapilar:
+    - tur: model
+      hucre: {x: 5, y: 5}
+      iz: {x: 5, y: 3}
+      yon: 0
+      model: {fileID: 8414132333229436384, guid: 1a2cb31013489da419db5b9b52b9277a, type: 3}
+    - tur: model
+      hucre: {x: 6, y: 2}
+      iz: {x: 2, y: 2}
+      yon: 0
+      model: {fileID: 8671061180040594658, guid: f9c1b3982532cad4cb5e4c713d31b7b8, type: 3}
+    - tur: model
+      hucre: {x: 9, y: 2}
+      iz: {x: 2, y: 2}
+      yon: 0
+      model: {fileID: 8671061180040594658, guid: f9c1b3982532cad4cb5e4c713d31b7b8, type: 3}
+  - adAnahtar: ev.sekil.kiler
+    adTr: "Kiler ni\u015Fli"
+    fiyat: 15
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 16, y: 0}
+    - {x: 16, y: 15}
+    - {x: 11, y: 15}
+    - {x: 11, y: 12}
+    - {x: 0, y: 12}
+    yapilar: []
+  - adAnahtar: ev.sekil.galeri
+    adTr: Uzun galeri + bar
+    fiyat: 20
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 20, y: 0}
+    - {x: 20, y: 10}
+    - {x: 0, y: 10}
+    yapilar:
+    - tur: model
+      hucre: {x: 14, y: 2}
+      iz: {x: 5, y: 3}
+      yon: 1
+      model: {fileID: 8414132333229436384, guid: 1a2cb31013489da419db5b9b52b9277a, type: 3}
+    - tur: model
+      hucre: {x: 11, y: 2}
+      iz: {x: 2, y: 2}
+      yon: 0
+      model: {fileID: 8671061180040594658, guid: f9c1b3982532cad4cb5e4c713d31b7b8, type: 3}
+    - tur: model
+      hucre: {x: 11, y: 5}
+      iz: {x: 2, y: 2}
+      yon: 0
+      model: {fileID: 8671061180040594658, guid: f9c1b3982532cad4cb5e4c713d31b7b8, type: 3}
+  konum: {x: -10, y: -8}
   cati: {r: 0.72, g: 0.34, b: 0.25, a: 1}
   esyalar:
   - {fileID: 11400000, guid: a702b85d241035742b2810944273503f, type: 2}
@@ -55,5 +103,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 600c8dfc2ad9aaf40a36f4f8e8e97cea, type: 2}
   - {fileID: 11400000, guid: 2b2738aa50e84ea40968aeca0ba8bece, type: 2}
   - {fileID: 11400000, guid: 15b11d6d452779d448c20aad126a2051, type: 2}
+  - {fileID: 11400000, guid: 52fb095d25caef24aaa644c26ee23af9, type: 2}
   - {fileID: 11400000, guid: fcaf78536151d04468fb79afc956eeae, type: 2}
   ipucuOdulu: 2

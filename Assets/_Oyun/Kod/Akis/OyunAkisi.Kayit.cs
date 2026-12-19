@@ -42,6 +42,7 @@ namespace Yaramaz
             int enIleri = -1;
             for (int i = 0; i < n; i++) if (YildizOku(i) > 0) enIleri = i;
             acik = Mathf.Clamp(Mathf.Max(acik, enIleri + 1), 0, Mathf.Max(0, n - 1));
+            Ev.AcikSeviye = acik + 1; // meta ev: oda Seviye N'de açılır
             ipucu = Mathf.Clamp(Kayit.GetInt(KayitIpucu, IlkIpucu), 0, 9999); // satın alınan/hediye ipucu üst sınırı aşar; sınır yalnız bedava kazançta
             YildizTopla();
         }
@@ -81,6 +82,7 @@ namespace Yaramaz
             int yeni = Mathf.Clamp(bolumNo + 1, 0, n - 1);
             if (yeni <= acik) return;
             acik = yeni; Kayit.SetInt(KayitAcik, acik); Kayit.Save();
+            Ev.AcikSeviye = acik + 1;
         }
 
         void IpucuKaydet() { Kayit.SetInt(KayitIpucu, ipucu); Kayit.Save(); AnaIpucuYaz(); }

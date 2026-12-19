@@ -14,34 +14,69 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.EvOdasi
   adAnahtar: ev.oda.yatak
   adTr: "Yatak odas\u0131"
-  boyut: {x: 18, y: 12}
+  acilisSeviye: 100
+  boyut: {x: 18, y: 16}
   duvarYukseklik: 10
   duvar: {r: 0.92, g: 0.84, b: 0.82, a: 1}
   zemin: {r: 0.7, g: 0.52, b: 0.4, a: 1}
-  sekil: '...############...
-
-    ...############...
-
-    ...############...
-
-    ...############...
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################'
-  konum: {x: 60, y: 60}
+  sekil: 
+  sekiller:
+  - adAnahtar: ev.sekil.klasik
+    adTr: Klasik
+    fiyat: 0
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 13}
+    - {x: 0, y: 13}
+    yapilar: []
+  - adAnahtar: ev.sekil.l
+    adTr: L tipi
+    fiyat: 10
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 11, y: 0}
+    - {x: 11, y: 5}
+    - {x: 18, y: 5}
+    - {x: 18, y: 13}
+    - {x: 0, y: 13}
+    yapilar: []
+  - adAnahtar: ev.sekil.cumba
+    adTr: "Cumbal\u0131"
+    fiyat: 15
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 13}
+    - {x: 13, y: 13}
+    - {x: 10, y: 16}
+    - {x: 8, y: 16}
+    - {x: 5, y: 13}
+    - {x: 0, y: 13}
+    yapilar: []
+  - adAnahtar: ev.sekil.kesik
+    adTr: "K\xF6\u015Fesi kesik"
+    fiyat: 20
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 8}
+    - {x: 13, y: 13}
+    - {x: 0, y: 13}
+    yapilar: []
+  konum: {x: 98, y: 95}
   cati: {r: 0.5, g: 0.4, b: 0.34, a: 1}
-  esyalar: []
+  esyalar:
+  - {fileID: 11400000, guid: 97bba36c99a42ad4795afeae93107f1e, type: 2}
+  - {fileID: 11400000, guid: e92a22253a727d14196c736cc94536b8, type: 2}
+  - {fileID: 11400000, guid: 45d8bc15ee798a342b06e19dd225e89b, type: 2}
+  - {fileID: 11400000, guid: 55e847fa4f0087c4e8d095e4ad15faad, type: 2}
+  - {fileID: 11400000, guid: 974c5bb3ddf2ef74fa80cfcd34aa8636, type: 2}
+  - {fileID: 11400000, guid: 7f190f819d7192048bed3e66e0880e06, type: 2}
+  - {fileID: 11400000, guid: d5fdb2a5e91729848b8e399aa7b26307, type: 2}
+  - {fileID: 11400000, guid: 42f669149e5f2db4fb8f12780b04d302, type: 2}
+  - {fileID: 11400000, guid: fdcaaf1f86f504e4dbc3ce00a0d24b6f, type: 2}
+  - {fileID: 11400000, guid: 7bb25eb90a5356949a9554a3effae42b, type: 2}
+  - {fileID: 11400000, guid: 9706a5b5902e431418ce804e60c62ee7, type: 2}
+  - {fileID: 11400000, guid: 908bfa2e2a9a0d84f8eca332adab31ff, type: 2}
   ipucuOdulu: 2

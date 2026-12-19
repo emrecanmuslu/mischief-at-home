@@ -14,38 +14,57 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.EvOdasi
   adAnahtar: ev.oda.salon
   adTr: Salon
-  boyut: {x: 18, y: 14}
+  acilisSeviye: 20
+  boyut: {x: 18, y: 17}
   duvarYukseklik: 10
   duvar: {r: 0.8, g: 0.86, b: 0.8, a: 1}
   zemin: {r: 0.72, g: 0.55, b: 0.4, a: 1}
-  sekil: '.....#############
-
-    .....#############
-
-    .....#############
-
-    .....#############
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################
-
-    ##################'
-  konum: {x: 15, y: 15}
+  sekil: 
+  sekiller:
+  - adAnahtar: ev.sekil.klasik
+    adTr: Klasik
+    fiyat: 0
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 14}
+    - {x: 0, y: 14}
+    yapilar: []
+  - adAnahtar: ev.sekil.l
+    adTr: L tipi
+    fiyat: 10
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 11, y: 0}
+    - {x: 11, y: 5}
+    - {x: 18, y: 5}
+    - {x: 18, y: 14}
+    - {x: 0, y: 14}
+    yapilar: []
+  - adAnahtar: ev.sekil.cumba
+    adTr: "Cumbal\u0131"
+    fiyat: 15
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 14}
+    - {x: 13, y: 14}
+    - {x: 10, y: 17}
+    - {x: 8, y: 17}
+    - {x: 5, y: 14}
+    - {x: 0, y: 14}
+    yapilar: []
+  - adAnahtar: ev.sekil.kesik
+    adTr: "K\xF6\u015Fesi kesik"
+    fiyat: 20
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 18, y: 0}
+    - {x: 18, y: 9}
+    - {x: 13, y: 14}
+    - {x: 0, y: 14}
+    yapilar: []
+  konum: {x: 16, y: 12}
   cati: {r: 0.55, g: 0.36, b: 0.3, a: 1}
   esyalar:
   - {fileID: 11400000, guid: 235c8826e4d4ca942a603fd93289b73e, type: 2}
@@ -60,4 +79,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e877490b7755def4d9d6a5eeca8c880b, type: 2}
   - {fileID: 11400000, guid: 7a069007afed234448c51fcbf01907ec, type: 2}
   - {fileID: 11400000, guid: 3eed7f6ef8c06f74bb8fd79c657594f4, type: 2}
+  - {fileID: 11400000, guid: edf1e007a7460ee4cba4e8fd8e6d8fc2, type: 2}
   ipucuOdulu: 2

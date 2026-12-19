@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4025e9987bc00044e9649a1caa5af4dc, type: 3}
+  m_Name: Koridor
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.EvOdasi
+  adAnahtar: ev.oda.koridor
+  adTr: Koridor
+  acilisSeviye: 60
+  boyut: {x: 20, y: 9}
+  duvarYukseklik: 10
+  duvar: {r: 0.92, g: 0.88, b: 0.78, a: 1}
+  zemin: {r: 0.66, g: 0.5, b: 0.38, a: 1}
+  sekil: 
+  sekiller:
+  - adAnahtar: ev.sekil.darUzun
+    adTr: Dar uzun
+    fiyat: 0
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 20, y: 0}
+    - {x: 20, y: 9}
+    - {x: 0, y: 9}
+    yapilar: []
+  - adAnahtar: ev.sekil.merdiven
+    adTr: "Merdiven sahanl\u0131kl\u0131"
+    fiyat: 10
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 20, y: 0}
+    - {x: 20, y: 9}
+    - {x: 0, y: 9}
+    yapilar:
+    - tur: merdiven
+      hucre: {x: 0, y: 3}
+      iz: {x: 4, y: 6}
+      yon: 0
+      model: {fileID: 0}
+  - adAnahtar: ev.sekil.sekizgen
+    adTr: Sekizgen
+    fiyat: 15
+    kontur:
+    - {x: 2, y: 0}
+    - {x: 18, y: 0}
+    - {x: 20, y: 2}
+    - {x: 20, y: 7}
+    - {x: 18, y: 9}
+    - {x: 2, y: 9}
+    - {x: 0, y: 7}
+    - {x: 0, y: 2}
+    yapilar: []
+  - adAnahtar: ev.sekil.kemer
+    adTr: "Ah\u015Fap kemerli"
+    fiyat: 20
+    kontur:
+    - {x: 0, y: 0}
+    - {x: 20, y: 0}
+    - {x: 20, y: 9}
+    - {x: 0, y: 9}
+    yapilar:
+    - tur: kemer
+      hucre: {x: 8, y: 9}
+      iz: {x: 5, y: 0}
+      yon: 0
+      model: {fileID: 0}
+  konum: {x: 58, y: 59}
+  cati: {r: 0.62, g: 0.38, b: 0.28, a: 1}
+  esyalar:
+  - {fileID: 11400000, guid: b59633bd3368aea4eaddd2334467c247, type: 2}
+  - {fileID: 11400000, guid: e1259bfe82e241346a375a19e088b2c0, type: 2}
+  - {fileID: 11400000, guid: 5d95c1a9ced9bf34f84f83cd196b45ca, type: 2}
+  - {fileID: 11400000, guid: 849d4f01d27e89e4bb4b7fd397a3f4e0, type: 2}
+  - {fileID: 11400000, guid: 3342d6275fa7ee644942b6da7c376280, type: 2}
+  - {fileID: 11400000, guid: 4eeacf9c9f0c4244cbfda0cc464d801f, type: 2}
+  - {fileID: 11400000, guid: 8e83d32f27b34454ba9a9f25f5fe4365, type: 2}
+  - {fileID: 11400000, guid: 6b951db8dc0729d459c8a34963404ea5, type: 2}
+  - {fileID: 11400000, guid: 4b53758031b059040ad4871400560762, type: 2}
+  - {fileID: 11400000, guid: 27480a59b73509b428ab34feede921af, type: 2}
+  - {fileID: 11400000, guid: ac766c9a60fc0b44cac028831239a59d, type: 2}
+  - {fileID: 11400000, guid: d8dadc4d5879d83458a81f9da5e1d6ec, type: 2}
+  ipucuOdulu: 2

@@ -146,8 +146,8 @@ namespace Yaramaz
         void Start()
         {
             BildirimBaslat();
-            EvDugmeKur(); // meta ev (görünüm sonra yeniden tasarlanacak; test için açık)
             KayitYukle();
+            EvDugmeKur(); // meta ev: OYNA yanında Evim kartı (Aşama 5, tur 9 · B)
             // bulut kaydı (2026-12-16): buluttaki ilerleme daha ileriyse yalnız ana menüdeyken uygulanır, ekranlar yenilenir
             BulutKayit.Uygulanabilir = () => anaEkran != null && anaEkran.gameObject.activeSelf && (yonetici == null || !yonetici.Aktif);
             BulutKayit.Yuklendi += BulutYuklendi;
@@ -459,6 +459,7 @@ namespace Yaramaz
             SiralamaZaman(); EvMenuGuncelle();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+            if (EvGeri()) return; // Evim açıkken: kartpostal → oturum → Düzenle → kapat
             if (GunlukGeri()) return;
             if (Acik(emekEkrani)) { EmekKapat(); return; }
             if (Acik(ayarlarEkrani)) { AyarlariKapat(); return; }

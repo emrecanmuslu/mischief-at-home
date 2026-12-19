@@ -6,6 +6,9 @@ namespace Yaramaz
     /// Meta ev eşyasının oturabileceği yüzeyler (birden çok olabilir).
     [Flags] public enum EvYuzey { Zemin = 1, Duvar = 2, Ust = 4 }
 
+    /// Düzenle çekmecesinin sekmeleri (tur 9 · A): Mobilya, Süs, Duvar, Zemin (halı/kilim).
+    public enum EvKategori { Mobilya, Sus, Duvar, Zemin }
+
     /// Meta ev (Tasarim/Meta_Ev_Plani.md): satın alınıp odaya yerleştirilen bir eşya. Eşyalar odalarının içinde durur; oda
     /// varlığı Resources/Ev/Odalar'dan yalnız gerektiğinde yüklenir (menü yalnız gösterdiği odayı taşır).
     [CreateAssetMenu(menuName = "Yaramaz/Ev Eşyası")]
@@ -22,6 +25,9 @@ namespace Yaramaz
         [Tooltip("Model (seviyelerdeki prefab olabilir; oyun bileşenleri menüde sökülür).")] public GameObject model;
         [Tooltip("Modelin dönüş/ölçek düzeltmesi.")] public Vector3 donus; public float olcek = 1f;
         [Tooltip("Katalog kartındaki küçük resim (editör aracı üretir).")] public Sprite resim;
+        [Tooltip("Çekmece sekmesi.")] public EvKategori kategori;
+        [Tooltip("Akşam/gece sıcak ışık yayar (lamba, TV, gece lambası); gerçek ışık değil, keçe parıltı.")] public bool isik;
+        [Tooltip("Işığın tabandan yüksekliği (m).")] public float isikYukseklik = 1f;
 
         public string Ad => Dil.T(adAnahtar, adTr);
     }

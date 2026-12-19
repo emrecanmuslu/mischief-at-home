@@ -54,8 +54,24 @@ namespace Yaramaz
 #endif
         }
 
+        /// Meta ev oda kartpostalı (Aşama 5): bitmiş odanın fotoğrafı + "{oda} hazır!" başlığı + "YENİ ODA!" mühürü.
+        public static void OdaPaylas(Texture foto, string odaAd, string kimlik, TMP_FontAsset font)
+        {
+            string baslik = Dil.F("paylas.oda", "{0} hazır, gel de gör!", odaAd);
+            string yol = Uret(foto, baslik, font, Dil.T("paylas.odaMuhur", "YENİ ODA!"), "mischief_oda.jpg");
+            if (yol == null) return;
+            string link = Application.platform == RuntimePlatform.Android ? "https://play.google.com/store/apps/details?id=" + Application.identifier : "";
+            string metin = Dil.F("paylas.metin", "{0} {1}'da sen de dene!", baslik, OyunAdi) + (link.Length > 0 ? " " + link : "");
+            Analiz.Olay("room_share", ("oda", kimlik));
+#if UNITY_EDITOR
+            Debug.Log("Oda kartpostalı: " + yol);
+#else
+            new NativeShare().AddFile(yol).SetText(metin).Share();
+#endif
+        }
+
         /// Kartı çizip JPG olarak geçici klasöre yazar; yolunu verir.
-        public static string Uret(Texture foto, string baslik, TMP_FontAsset font)
+        public static string Uret(Texture foto, string baslik, TMP_FontAsset font, string muhur = null, string dosya = "mischief_kaza.jpg")
         {
             var kok = new GameObject("PaylasimKarti");
             kok.transform.position = new Vector3(0f, -5000f, 0f);
@@ -90,7 +106,7 @@ namespace Yaramaz
                 b.textWrappingMode = TextWrappingModes.Normal; b.fontStyle = FontStyles.Bold;
 
                 // mühür: kırmızı, eğik, fotoğrafın sağ üst köşesinde
-                var m = Yazi("Muhur", kart, Dil.T("paylas.yakalandi", "YAKALANDI!"), font, 84f, new Color(0.80f, 0.16f, 0.14f), new Vector2(460f, 110f), new Vector2(170f, 525f - 40f - 105f));
+                var m = Yazi("Muhur", kart, muhur ?? Dil.T("paylas.yakalandi", "YAKALANDI!"), font, 84f, new Color(0.80f, 0.16f, 0.14f), new Vector2(460f, 110f), new Vector2(170f, 525f - 40f - 105f));
                 m.rectTransform.localEulerAngles = new Vector3(0, 0, 10f);
                 m.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
                 m.outlineWidth = 0.22f; m.outlineColor = new Color32(255, 250, 240, 255);
@@ -107,7 +123,7 @@ namespace Yaramaz
                 var once = RenderTexture.active; RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
                 RenderTexture.active = once;
-                string yol = Path.Combine(Application.temporaryCachePath, "mischief_kaza.jpg");
+                string yol = Path.Combine(Application.temporaryCachePath, dosya);
                 File.WriteAllBytes(yol, tex.EncodeToJPG(90));
                 Object.Destroy(tex);
                 return yol;

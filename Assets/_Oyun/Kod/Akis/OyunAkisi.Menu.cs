@@ -80,6 +80,7 @@ namespace Yaramaz
             yildizSayisi.text = yildiz.ToString(); AnaIpucuYaz();
             KalpleriGoster();
             GunlukMenuYenile();
+            EvYeniOdaKontrol(); // seviye ilerleyince açılan oda: bir kez bildirim, kartta rozet
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
             KilidiAc(0.4f);
