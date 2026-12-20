@@ -1,0 +1,181 @@
+using PrimeTween;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Yaramaz
+{
+    /// OyunAkisi parçası (Revize 4b, kullanıcı kararları 2026-12-20): bölüm başlangıç akışı. Menü, harita, bitişten "Devam"
+    /// (sonraki bölüm, haritaya uğramadan) ve "Tekrar" aynı yoldan girer:
+    ///   0,00 yükleme ekranı gelir (0,22 sn), varlıklar yüklenmeye başlar
+    ///   0,24 örtü tam: menü/harita kapanır, bölüm arkada kurulur (gece bölümünde gece görüşü burada, anında)
+    ///   ≥0,70 yükleme ekranı kalkar (yükleme uzarsa bitince); tek parazit + kamera geniş açıdan 0,5 sn içeri süzülür
+    ///   +0,15 bölüm arayüzü gelir, +0,35 köşede "● Seviye N · Bölüm adı" etiketi (~1,5 sn), +0,30 plan anı başlar:
+    ///   çocuk kameraya dönüp kıkırdar, hedefe uzanır (hedef yumuşak parlar, plan kartı o an açılır), +0,6 sn sonra oyun
+    ///   başlar ("Hadi!": kart hafif zıplar + yumuşak ses). Daha önce yıldızla bitirilmiş bölümde plan anı kısa (yalnız uzanma).
+    ///   Plan anı sürerken ekrana dokunmak onu geçer. Mola → Baştan yükleme ekranısız aynı yoldan; kazadan sonra Yeniden dene
+    ///   ayrı ve hızlı (YenidenDene).
+    public partial class OyunAkisi
+    {
+        const float EnAzYukleme = 0.7f;
+        int girisNo; bool planSuruyor; Tween planTw, planKartTw;
+
+        /// Bölüme giriş (bolumNo seçili). yukleme: tam yükleme ekranı (aynı bölümü molada baştan alırken yok).
+        void BolumeGir(bool yeniDeneme, bool yukleme = true)
+        {
+            var v = Veri; if (v == null) return;
+            int no = ++girisNo;
+            BildirimKapat();
+            Dokunma.Kilitli = true;
+            PlanBitir();
+            if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();
+            if (!yukleme)
+            {
+                BolumVarliklari.Hazirla(v, () =>
+                {
+                    if (no != girisNo || Veri != v) return;
+                    yonetici.Kur(v);
+                    BolumHazirla(v, yeniDeneme);
+                    GirisBaslat(yeniDeneme, false);
+                });
+                return;
+            }
+            float t0 = Time.unscaledTime;
+            bool ortuldu = false, hazir = false;
+            void Dene()
+            {
+                if (!ortuldu || !hazir || no != girisNo || Veri != v) return;
+                // örtünün arkası: menü/harita/eski bölüm kapanır, yeni bölüm kurulur (kurulum hiç görünmez, madde 4)
+                if (anaEkran.gameObject.activeSelf) anaEkran.gameObject.SetActive(false);
+                if (harita != null && harita.gameObject.activeSelf) harita.gameObject.SetActive(false);
+                if (bolumEkrani.gameObject.activeSelf) bolumEkrani.gameObject.SetActive(false);
+                if (kazaEkrani.gameObject.activeSelf) kazaEkrani.gameObject.SetActive(false);
+                if (bitisEkrani.gameObject.activeSelf) bitisEkrani.gameObject.SetActive(false);
+                MenuGoster(false);
+                yonetici.Kur(v);
+                BolumHazirla(v, yeniDeneme);
+                float kalan = Mathf.Max(0.05f, EnAzYukleme - (Time.unscaledTime - t0));
+                Tween.Delay(this, kalan, t => { if (no == t.girisNo) t.GirisBaslat(yeniDeneme, true); }, useUnscaledTime: true);
+            }
+            var g = Grup(bolumNo);
+            YuklemeEkrani.Ac(menuArkaPlan, bolumNo + 1, g != null && g.ad != null ? g.ad.ToString() : null, g != null ? g.renk : Color.clear, v.gorevSimge,
+                () => { ortuldu = true; Dene(); });
+            BolumVarliklari.Hazirla(v, () => { hazir = true; Dene(); }); // önyüklendiyse hemen
+        }
+
+        /// Seviyenin ait olduğu bölüm grubu (haritadaki bölüm; adı yükleme ekranında ve köşe etiketinde).
+        static BolumGrubu Grup(int seviye)
+        {
+            var l = BolumListesi.Ornek; if (l == null || l.gruplar == null) return null;
+            int bas = 0;
+            foreach (var g in l.gruplar) { if (g == null) continue; if (seviye < bas + g.adet) return g; bas += g.adet; }
+            return null;
+        }
+
+        /// Kurulumdan hemen sonra (örtü altında): sayaçlar, yazılar, kamera bölüm kipine.
+        void BolumHazirla(BolumVerisi v, bool yeniDeneme)
+        {
+            if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; }
+            if (yeniDeneme) { yonetici.kazaSayisi = 0; seviyeKaza = 0; bedavaIpucuVerildi = false; }
+            YakinSifirla();
+            pencereVeri = null;
+            IpucuSeriBaslat();
+            bolumSure = 0f; // haftalık sıralamanın hız payı için
+            Analiz.SeviyeBasladi(bolumNo + 1); Analiz.Iz($"sv{bolumNo + 1:00} basladi");
+            bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
+            gorevYazisi.text = v.gorev.ToString();
+            if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
+            ipucuSayisi.text = ipucu.ToString();
+            KalpleriGoster();
+        }
+
+        /// Örtü kalkarken: tek parazit, kamera içeri süzülür, arayüz ve köşe etiketi gelir, plan anı başlar.
+        void GirisBaslat(bool yeniDeneme, bool yukleme)
+        {
+            int no = girisNo;
+            if (yukleme) YuklemeEkrani.Kapat();
+            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
+            if (evKamerasi != null) evKamerasi.IceriSuzul(0.5f);
+            Tween.Delay(this, yukleme ? 0.15f : 0f, t =>
+            {
+                if (no != t.girisNo) return;
+                t.bolumEkrani.gameObject.SetActive(true);
+                Getir(t.bolumEkrani, 0f);
+                // plan kartı plan anında çocuk hedefe uzanınca açılır (madde 5): o zamana dek görünmez
+                if (t.gorevKarti != null) { Tween.StopAll(t.gorevKarti.transform); t.gorevKarti.transform.localScale = Vector3.zero; }
+            }, useUnscaledTime: true);
+            if (yukleme && kameraFiltresi != null)
+            {
+                var g = Grup(bolumNo); string ad = g != null && g.ad != null ? g.ad.ToString() : null;
+                string metin = string.IsNullOrEmpty(ad) ? Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1)
+                    : Dil.F("kamera.bolumEtiketi", "Seviye {0} · {1}", bolumNo + 1, ad);
+                Tween.Delay(this, 0.35f, t => { if (no == t.girisNo) t.kameraFiltresi.BolumEtiketi(metin); }, useUnscaledTime: true);
+            }
+            Tween.Delay(this, 0.3f, t => { if (no == t.girisNo) t.PlanBaslat(yeniDeneme); }, useUnscaledTime: true);
+        }
+
+        // ---------------- plan anı ----------------
+        void PlanBaslat(bool yeniDeneme)
+        {
+            if (!yeniDeneme) { PlanKartiAc(false); OyunuBaslat(false); return; }
+            bool kisa = YildizOku(bolumNo) > 0; // daha önce bitirildi: kısa sürüm (madde 2)
+            float toplam = yonetici.PlanAni(kisa, out float uzanma);
+            planSuruyor = true;
+            planKartTw = Tween.Delay(this, uzanma, t => t.PlanKartiAc(true), useUnscaledTime: true);
+            planTw = Tween.Delay(this, toplam, t => t.OyunuBaslat(false), useUnscaledTime: true);
+        }
+
+        /// Plan anı sürerken ekrana dokunulursa geçilir (madde 2): çocuğun hareketi kesilir, kart açılır, oyun başlar.
+        /// Dokunma kilitliyken çalışır; geçen dokunuş oyuna (eşya tutma) karışmasın diye kilit bir an sonra açılır.
+        void PlanDokunus()
+        {
+            if (!planSuruyor || duraklatildi) return;
+            var p = Pointer.current;
+            if (p != null && p.press.wasPressedThisFrame) PlanAtla();
+        }
+
+        void PlanAtla()
+        {
+            if (!planSuruyor) return;
+            planTw.Stop(); planKartTw.Stop();
+            yonetici.PlanKes();
+            if (gorevKarti != null && gorevKarti.transform.localScale.x < 0.99f) PlanKartiAc(false);
+            OyunuBaslat(true);
+        }
+
+        void PlanBitir() { planSuruyor = false; planTw.Stop(); planKartTw.Stop(); }
+
+        /// Plan kartı açılır: çocuk hedefe uzandığı an (ani: küçükten büyüyerek gelir).
+        void PlanKartiAc(bool ani)
+        {
+            GorevAc(5f, true);
+            if (gorevKarti == null) return;
+            var k = gorevKarti.transform; Tween.StopAll(k);
+            if (!ani) { k.localScale = Vector3.one; return; }
+            k.localScale = Vector3.zero;
+            Tween.Scale(k, Vector3.one, 0.4f, Ease.OutBack, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Tik, 0.45f, 1.1f);
+        }
+
+        void OyunuBaslat(bool atlandi)
+        {
+            planSuruyor = false;
+            if (gorevKarti != null && gorevKarti.transform.localScale.x < 0.01f) PlanKartiAc(false);
+            yonetici.Baslat();
+            if (atlandi) Tween.Delay(this, 0.12f, t => { if (!t.planSuruyor && t.yonetici.Aktif) Dokunma.Kilitli = false; }, useUnscaledTime: true);
+            else Dokunma.Kilitli = false;
+            HadiAni();
+            YakinIpucuPlanla();
+            OgretimBaslat();
+        }
+
+        /// "Hadi!" anı (madde 9): dokunma açılınca plan kartı hafifçe zıplar, yumuşak bir ses.
+        void HadiAni()
+        {
+            if (gorevKarti == null) return;
+            var k = gorevKarti.transform;
+            if (k.localScale.x > 0.99f) { Tween.StopAll(k); k.localScale = Vector3.one; }
+            Tween.PunchScale(k, Vector3.one * (Ayarlar.EfektAzalt ? 0.04f : 0.09f), 0.38f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Zipla, 0.3f, 1.2f);
+        }
+    }
+}

@@ -303,12 +303,9 @@ namespace Yaramaz
         {
             bolumNo++;
             KayitBolumYaz();
-            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
-            // Revize 4: sonraki bölümün varlıkları bitiş panosu açılırken önden yüklenmeye başlamıştı (BolumBitti); hazır değilse
-            // yüklenene dek dokunma kilitli kalır, eski oda ekranda durur (parazitli geçiş), sonra kurulur
-            var v = Veri;
-            Dokunma.Kilitli = true;
-            BolumVarliklari.Hazirla(v, () => { if (Veri != v) return; yonetici.Kur(v); BolumeGec(true); });
+            // Revize 4b (madde 10): haritaya uğramadan, menüden girişle aynı yükleme ekranıyla; sonraki bölümün varlıkları bitiş
+            // panosu açılırken önden yüklenmeye başlamıştı (BolumBitti), hazırsa ekran yalnız en kısa süre (~0,7 sn) görünür
+            BolumeGir(true);
         }
     }
 }

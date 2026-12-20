@@ -12,12 +12,16 @@ namespace Yaramaz
     public partial class BolumYoneticisi
     {
         // ---------------- kurulum ----------------
-        public void Kur(BolumVerisi v)
+        /// onizleme: ana menü penceresinin canlı odası (gece görüşü açılmaz, renkli kalır).
+        public void Kur(BolumVerisi v, bool onizleme = false)
         {
             Durdur();
             Temizle();
             IsigiAc();
-            GeceGorusu.Kapat(true); // gece görüşü bölüm başlayınca (Baslat) açılır; harita önizlemesi renkli kalır
+            // gece görüşü (Revize 4b, madde 1): kurulumun sonunda, yükleme örtüsü altında anında açılır (plan anından önce);
+            // gece bölümünden gece bölümüne (kaza sonrası Yeniden dene) kapanıp açılmaz, renkli kare görünmez
+            bool gece = v.gece && !onizleme;
+            if (!gece) GeceGorusu.Kapat(true);
             Veri = v;
             if (v.gece) GeceYap();
             if (evKamerasi != null)
@@ -92,7 +96,11 @@ namespace Yaramaz
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
             BolumVarliklari.YalnizBunuTut(v); // önceki bölümün odası/eşyaları bırakılır (ortaklar yeni pakette kalır)
+            if (gece) GeceGorusu.Ac(KaranlikBolum, hemen: true);
         }
+
+        /// Gece bölümünde IR menzili kısa mı (karanlık oda / elektrik kesik).
+        bool KaranlikBolum => bolumKok.GetComponentInChildren<KaranlikOda>() != null || bolumKok.GetComponentInChildren<B5_Karanlik>() != null;
 
         static bool HaliAdi(string ad) => ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk");
 
@@ -422,19 +430,89 @@ namespace Yaramaz
         }
 
         /// Plan anı (2026-12-15): seviye başında çocuk kameraya bakar, sinsi sinsi kıkırdar, sonra yaramazlığının hedefini gösterir
-        /// (uzanır). Süresini döndürür; plan kartı ve oyun bundan sonra başlar.
-        public float PlanAni()
+        /// (uzanır). Toplam süresini döndürür; uzanma: çocuğun hedefe uzandığı an (plan kartı o an açılır, Revize 4b madde 5).
+        /// kisa (Revize 4b, madde 2): daha önce yıldızla bitirilmiş bölümde kameraya dönüş ve kıkırdama yok, hemen hedefe uzanır.
+        /// Hedef uzanırken ~1 sn yumuşak parlar (madde 6). Oyuncu dokununca PlanKes ile kesilir.
+        public float PlanAni(bool kisa, out float uzanma)
         {
+            uzanma = 0f;
             if (Veri == null || cocuk == null) return 0f;
             var ilk = Veri.DurumBul(Veri.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
+            if (kisa)
+            {
+                if (h == null) return 0.3f;
+                PlanUzan(h);
+                uzanma = 0.15f; return 0.95f;
+            }
             var kam = Camera.main;
             // önce kameraya adımlarıyla döner (2026-12-16), dönüş bitince kıkırdar (Oynat erteler), sonra hedefe uzanır
             float don = kam != null ? cocuk.BakDon(new Vector3(kam.transform.position.x, cocuk.transform.position.y, kam.transform.position.z)) : 0f;
             cocuk.Kikir();
-            if (h == null) return 1.1f + don;
-            var hp = h.transform.position;
-            Tween.Delay(this, 1.05f + don, t => { if (!t.aktif) { t.cocuk.Uzan(hp); Ses.Cal3B(Ses.Tur.Tepki, t.cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f); } });
-            return 1.85f + don;
+            if (h == null) { uzanma = 1.1f + don; return 1.1f + don; }
+            uzanma = 1.05f + don;
+            Tween.Delay(this, uzanma, t => { if (!t.aktif) t.PlanUzan(h); });
+            return uzanma + 0.6f; // eskiden uzanmadan sonra 0,8 sn beklenirdi
+        }
+
+        void PlanUzan(Etkilesimli h)
+        {
+            if (h == null || cocuk == null) return;
+            cocuk.Uzan(h.transform.position);
+            Ses.Cal3B(Ses.Tur.Tepki, cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f);
+            PlanParlama(h);
+        }
+
+        /// Oyuncu plan anını dokunarak geçti: çocuğun dönüşü / kıkırdaması / uzanması kesilir (oyun hemen başlar).
+        public void PlanKes() { if (cocuk != null && !aktif) cocuk.Dur(); }
+
+        // ---- hedefin plan parlaması (madde 6): eşyanın önünde kameraya dönük yumuşak sıcak hale + ince halka, ~1 sn'de büyüyüp
+        // söner; birkaç ışıltı tanesi ve hafif 3B ışıltı sesi. Doku bir kez kodla üretilir; nesne bölüm kökünde (bölümle gider).
+        static Sprite haleSprite;
+        static Sprite HaleSprite()
+        {
+            if (haleSprite != null) return haleSprite;
+            const int n = 128; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "PlanHale", wrapMode = TextureWrapMode.Clamp };
+            var p = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Exp(-r * r * 5f) * 0.55f + Mathf.Exp(-Mathf.Pow((r - 0.74f) / 0.07f, 2f)) * 0.7f;
+                    a *= Mathf.Clamp01((1f - r) * 8f);
+                    p[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
+                }
+            t.SetPixels32(p); t.Apply(false, true);
+            return haleSprite = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+        }
+
+        void PlanParlama(Etkilesimli h)
+        {
+            Bounds b = default; bool bulundu = false;
+            foreach (var r in h.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || r is ParticleSystemRenderer) continue;
+                if (!bulundu) { b = r.bounds; bulundu = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!bulundu) b = new Bounds(h.transform.position, Vector3.one * 0.3f);
+            var kam = Camera.main;
+            float yari = Mathf.Clamp(b.extents.magnitude, 0.12f, 0.8f);
+            var g = new GameObject("PlanParlama", typeof(SpriteRenderer));
+            g.transform.SetParent(bolumKok, true);
+            var yon = kam != null ? (kam.transform.position - b.center).normalized : Vector3.up;
+            g.transform.position = b.center + yon * Mathf.Min(yari, 0.45f); // eşyanın önünde: kendi gövdesi örtmesin
+            if (kam != null) g.transform.rotation = kam.transform.rotation;
+            var sr = g.GetComponent<SpriteRenderer>(); sr.sprite = HaleSprite(); sr.sortingOrder = 5;
+            sr.shadowCastingMode = ShadowCastingMode.Off; sr.receiveShadows = false;
+            var renk = new Color(1f, 0.87f, 0.55f);
+            float boy = yari * 2.6f;
+            sr.color = new Color(renk.r, renk.g, renk.b, 0f); g.transform.localScale = Vector3.one * boy * 0.7f;
+            Tween.Custom(sr, 0f, 1f, 1.1f, (s, k) =>
+            {
+                s.color = new Color(renk.r, renk.g, renk.b, Mathf.Sin(k * Mathf.PI) * 0.8f);
+                s.transform.localScale = Vector3.one * boy * (0.7f + 0.45f * k);
+            }, Ease.OutSine).OnComplete(g, o => Destroy(o));
+            Parcacik.Tutam(b.center + Vector3.up * b.extents.y, new Color(1f, 0.9f, 0.62f), 5, 0.3f, Mathf.Clamp(yari, 0.15f, 0.4f), 0.03f, 1.0f);
+            Ses.Cal3B(Ses.Tur.Isilti, b.center, 0.3f, 1.3f, 8f);
         }
 
         /// Halı/kilim/paspas (serme) bölümün durum, ipucu ya da kazalarında adıyla geçmiyorsa taşınamaz (gerekmedikçe yerinde).
@@ -458,8 +536,9 @@ namespace Yaramaz
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
             DurumaGir(Veri.ilkDurum, giris: true);
-            // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; karanlık odada IR menzili kısa
-            if (Veri.gece) GeceGorusu.Ac(bolumKok.GetComponentInChildren<KaranlikOda>() != null || bolumKok.GetComponentInChildren<B5_Karanlik>() != null);
+            // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; Revize 4b'den beri kurulumda açılır (Kur),
+            // burada yalnız yedek (çift açılmaz)
+            if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);
             // anne geliyor sayacı (sistem 8)
             anneAktif = Veri.anneSure > 0f; anneKalan = Veri.anneSure; anneSon = -1;
             ekSureSoruldu = ekSureBekliyor = false;

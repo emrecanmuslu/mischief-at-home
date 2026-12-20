@@ -235,6 +235,62 @@ namespace Yaramaz
             anneRozet.anchoredPosition = new Vector2(0f, alt - ust.rect.center.y + 34f);
         }
 
+        // ---- bölüm etiketi (Revize 4b, madde 8): yükleme ekranı kapanınca sol üstteki "● KAYIT 14:32" rozeti bir an
+        // "● Seviye N · Bölüm adı" etiketine döner (kamera kaydının köşe yazısı gibi), sonra geri gelir. Yazıya göre genişler.
+        RectTransform etiket; TMP_Text etiketYazi; Graphic etiketNokta; CanvasGroup etiketGrup, kayitGrup; Sequence etiketTw;
+
+        public void BolumEtiketi(string metin, float kal = 1.5f)
+        {
+            if (kayitNoktasi == null || !(kayitNoktasi.transform.parent is RectTransform kr) || string.IsNullOrEmpty(metin)) return;
+            if (etiket == null)
+            {
+                etiket = new GameObject("BolumEtiketi", typeof(RectTransform)).GetComponent<RectTransform>();
+                etiket.SetParent(kr.parent, false); etiket.gameObject.layer = kr.gameObject.layer;
+                etiket.anchorMin = etiket.anchorMax = kr.anchorMin; etiket.pivot = new Vector2(0f, 0.5f);
+                etiket.anchoredPosition = kr.anchoredPosition - new Vector2(kr.sizeDelta.x * kr.pivot.x, 0f);
+                etiket.sizeDelta = kr.sizeDelta;
+                var k = etiket.gameObject.AddComponent<Kece>(); k.renk = kr.TryGetComponent<Kece>(out var kk) ? kk.renk : new Color(0.157f, 0.11f, 0.078f, 0.55f);
+                k.dikis = false; k.golge = false; k.yaricap = kr.sizeDelta.y / 2f; k.Kur();
+                if (k.Govde != null) k.Govde.raycastTarget = false;
+                var n = Instantiate(kayitNoktasi.gameObject, etiket, false); n.name = "Nokta";
+                var c = n.GetComponent<Canvas>(); if (c != null) Destroy(c); // asıl noktanın kendi tuvali (yanıp sönme) kopyada gerekmez
+                etiketNokta = n.GetComponent<Graphic>();
+                var nr = (RectTransform)n.transform; nr.anchorMin = nr.anchorMax = new Vector2(0f, 0.5f); nr.anchoredPosition = new Vector2(38f, 0f);
+                var font = kameraAdi != null ? kameraAdi.font : null;
+                etiketYazi = Yazi(etiket, "Yazi", font, 34f, Color.white, TextAlignmentOptions.Left, new Vector2(64f, 2f), new Vector2(200f, 50f));
+                etiketYazi.enableAutoSizing = true; etiketYazi.fontSizeMin = 22f; etiketYazi.fontSizeMax = 34f;
+                etiketGrup = etiket.gameObject.AddComponent<CanvasGroup>(); etiketGrup.blocksRaycasts = false;
+                if (!kr.TryGetComponent(out kayitGrup)) kayitGrup = kr.gameObject.AddComponent<CanvasGroup>();
+            }
+            // genişlik: yazının boyu + nokta + kenar payları; sağdaki kamera adı rozetine değmez (11 dilde uzun adlar küçülür, sonra kısalır)
+            float enCok = 600f, yaziEn = Mathf.Min(etiketYazi.GetPreferredValues(metin, 9999f, 50f).x, enCok - 90f);
+            float genis = Mathf.Max(kr.sizeDelta.x, yaziEn + 90f);
+            etiketYazi.text = metin;
+            etiketYazi.rectTransform.sizeDelta = new Vector2(genis - 90f, 50f);
+            etiketTw.Stop(); Tween.StopAll(etiketGrup); Tween.StopAll(kayitGrup); Tween.StopAll(etiket);
+            if (etiketNokta != null) { Tween.StopAll(etiketNokta); Tween.Alpha(etiketNokta, 1f, 0.15f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true); }
+            etiket.gameObject.SetActive(true);
+            etiketGrup.alpha = 0f; etiket.sizeDelta = kr.sizeDelta;
+            etiketTw = Sequence.Create(useUnscaledTime: true)
+                .Group(Tween.Alpha(kayitGrup, 0f, 0.18f))
+                .Group(Tween.Alpha(etiketGrup, 1f, 0.18f))
+                .Group(Tween.Custom(etiket, kr.sizeDelta.x, genis, 0.32f, (e, w) => e.sizeDelta = new Vector2(w, e.sizeDelta.y), Ease.OutCubic))
+                .ChainDelay(kal)
+                .Chain(Tween.Custom(etiket, genis, kr.sizeDelta.x, 0.28f, (e, w) => e.sizeDelta = new Vector2(w, e.sizeDelta.y), Ease.InCubic))
+                .Group(Tween.Alpha(etiketGrup, 0f, 0.28f))
+                .Group(Tween.Alpha(kayitGrup, 1f, 0.28f))
+                .ChainCallback(this, f => { if (f.etiketNokta != null) Tween.StopAll(f.etiketNokta); f.etiket.gameObject.SetActive(false); });
+        }
+
+        /// Etiket hemen kalkar (bölümden çıkış).
+        public void BolumEtiketiKapat()
+        {
+            if (etiket == null) return;
+            etiketTw.Stop(); if (etiketNokta != null) Tween.StopAll(etiketNokta);
+            etiket.gameObject.SetActive(false);
+            if (kayitGrup != null) { Tween.StopAll(kayitGrup); kayitGrup.alpha = 1f; }
+        }
+
         /// Kısa sinyal paraziti (kamera değişimi, bölüm geçişi).
         public void Parazit(float sure = 0.35f)
         {

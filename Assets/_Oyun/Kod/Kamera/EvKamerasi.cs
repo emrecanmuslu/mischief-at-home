@@ -168,6 +168,20 @@ namespace Yaramaz
             Uygula();
         }
 
+        /// Bölüm girişi (Revize 4b, madde 7): kamera merkeze anında oturur, ama görüntü biraz daha geniş görüş açısından ve
+        /// hafif yukarı/yandan bakarak ~0,5 sn'de içeri süzülür (yükleme ekranı açılırken, parazitle birlikte). Oyuncunun
+        /// yakınlaştırması (Zoom) değişmez; yalnız açı ve görüş açısının kendiliğinden geri dönen payı. Efekt azaltılmışsa daha az.
+        public void IceriSuzul(float sure = 0.5f)
+        {
+            MerkezeDon(true);
+            fov = kontrol ? bolumFov : anaFov; // görüş açısı hedefine hemen (yavaş geçiş yerine süzülme taşır)
+            bool az = Ayarlar.EfektAzalt;
+            suzulYaw = az ? 1.5f : 4f; suzulPitch = az ? -1.5f : -5f; suzulFov = az ? 4f : 12f;
+            suzulTw.Stop(); suzul = 1f; Uygula();
+            suzulTw = Tween.Custom(this, 1f, 0f, az ? sure * 0.7f : sure, (k, v) => k.suzul = v, Ease.OutCubic, useUnscaledTime: true);
+        }
+        float suzul, suzulYaw, suzulPitch, suzulFov; Tween suzulTw;
+
         /// Yakın görünüm (2026-12-13, keşif katmanı): kamerayı bir noktaya çevirip yakınlaştırır (sigorta kutusu, not, tuş takımı).
         /// Oyuncu elle çevirmiş sayılır: çocuk takibi bir süre karışmaz.
         /// ekBekleme: çocuk takibi normal elle beklemesinin üstüne bu kadar daha karışmaz (çekmeceden çıkan eşyaya bakılırken).
@@ -264,10 +278,10 @@ namespace Yaramaz
         void Uygula()
         {
             if (cm == null) return;
-            cm.transform.rotation = Quaternion.Euler(gPitch, gYaw, gYatma);
+            cm.transform.rotation = Quaternion.Euler(gPitch + suzulPitch * suzul, gYaw + suzulYaw * suzul, gYatma);
             // yakınlaştırma: görüş açısının tanjantı zoom'a bölünür (2x = yarı genişlik)
-            float z = Mathf.Max(1f, zoomG) * anlik;
-            var l = cm.Lens; l.FieldOfView = 2f * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg; cm.Lens = l;
+            float z = Mathf.Max(1f, zoomG) * anlik, f = fov + suzulFov * suzul;
+            var l = cm.Lens; l.FieldOfView = 2f * Mathf.Atan(Mathf.Tan(f * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg; cm.Lens = l;
         }
     }
 }

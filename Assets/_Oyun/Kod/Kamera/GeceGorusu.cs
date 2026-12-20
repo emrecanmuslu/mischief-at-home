@@ -69,8 +69,9 @@ namespace Yaramaz
             hacim.enabled = false;
         }
 
-        /// Bölüm başlarken (gece): kısa geçişle açılır. karanlik: IR menzili kısa (karanlık oda / elektrik kesik).
-        public static void Ac(bool karanlik)
+        /// Bölüm kurulurken (gece, Revize 4b): karanlik: IR menzili kısa (karanlık oda / elektrik kesik). hemen: yükleme örtüsü
+        /// (ya da kaza sonrası parazit) altında anında tam açılır, tık sesi yok; değilse kısa geçişle.
+        public static void Ac(bool karanlik, bool hemen = false)
         {
             Kur();
             // 2026-12-15 kullanıcı: "bebek kamerası (parlak IR) gibi, dairesel karartı; karıncalanma olmasın": aydınlık, yumuşak
@@ -86,10 +87,11 @@ namespace Yaramaz
             Acik = true;
             hacim.enabled = true;
             tw.Stop();
-            if (!zatenAcik) Ses.Cal(Ses.Tur.Tik, 0.5f, 0.8f); // kameranın IR kipine geçiş tıkı
+            if (!zatenAcik && !hemen) Ses.Cal(Ses.Tur.Tik, 0.5f, 0.8f); // kameranın IR kipine geçiş tıkı
             BalonuAyir(true);
-            tw = Tween.Custom(hacim.weight, 1f, 0.4f, w => { if (hacim != null) hacim.weight = w; }, useUnscaledTime: true);
-            if (BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.kameraFiltresi != null) BolumYoneticisi.Etkin.kameraFiltresi.GeceModu(true);
+            if (hemen) hacim.weight = 1f;
+            else tw = Tween.Custom(hacim.weight, 1f, 0.4f, w => { if (hacim != null) hacim.weight = w; }, useUnscaledTime: true);
+            if (!zatenAcik && BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.kameraFiltresi != null) BolumYoneticisi.Etkin.kameraFiltresi.GeceModu(true);
         }
 
         /// Bölümden çıkış / yeni kurulum: kapanır (menü ve harita gri kalmaz).

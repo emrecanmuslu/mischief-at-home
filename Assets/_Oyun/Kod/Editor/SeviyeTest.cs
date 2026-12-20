@@ -29,7 +29,8 @@ namespace Yaramaz.Editor
             if (liste != null && no - 1 < liste.bolumler.Length) BolumVarliklari.HazirlaBekle(liste.bolumler[no - 1]);
             typeof(OyunAkisi).GetMethod("SeviyeSec", F).Invoke(oa, new object[] { no - 1 });
             EditorApplication.QueuePlayerLoopUpdate();
-            return "açıldı " + no + " " + Y.Veri.name;
+            // Revize 4b: bölüm yükleme ekranının arkasında (~0,25 sn sonra) kurulur; ad listeden
+            return "açıldı " + no + " " + (liste != null && no - 1 < liste.bolumler.Length ? liste.bolumler[no - 1].name : "?");
         }
 
         /// Seviyeler arası akış panoları (sandık açılışı, takvim, teklif, puan, dükkân, sıralama) test akışını kesmesin (2026-12-15):
@@ -438,6 +439,8 @@ namespace Yaramaz.Editor
             var kayit = Object.FindFirstObjectByType<KayitGeriSar>();
             if (kayit != null && kayit.Oynuyor) { kayit.TestCoz(); rRapor.AppendLine($"   {rNo:00} [kayit] canlıya dönüldü"); return; }
             bool aktif = (bool)typeof(BolumYoneticisi).GetField("aktif", F).GetValue(y);
+            // plan anı (Revize 4b): oyuncu gibi dokunarak geçilir (atlama yolu da sınanır, süre kısalır)
+            if (!aktif && (bool)typeof(OyunAkisi).GetField("planSuruyor", F).GetValue(oa)) { typeof(OyunAkisi).GetMethod("PlanAtla", F).Invoke(oa, null); return; }
             if (!aktif) return;
             rAcildi = true;
             var d = typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) as Durum;

@@ -33,7 +33,7 @@ namespace Yaramaz
             if (pencereVeri != v || yonetici.Veri != v)
             {
                 pencereVeri = v;
-                BolumVarliklari.Hazirla(v, () => { if (pencereAcik && pencereVeri == v && !yonetici.Oynaniyor) yonetici.Kur(v); });
+                BolumVarliklari.Hazirla(v, () => { if (pencereAcik && pencereVeri == v && !yonetici.Oynaniyor) yonetici.Kur(v, onizleme: true); });
             }
             var rr = pencereResim.rectTransform.rect;
             int w = Performans.Dusuk ? 480 : 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), w / 2, w * 2);
@@ -90,7 +90,7 @@ namespace Yaramaz
             anaEkran.gameObject.SetActive(true);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
             KilidiAc(0.4f);
-            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true);
+            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf && !YuklemeEkrani.Acik && !Dokunma.Kilitli) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true); // bölüme geçiliyorsa (yükleme ekranı) pano açılmaz
         }
 
         /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.
@@ -179,19 +179,8 @@ namespace Yaramaz
             KayitBolumYaz();
             if (harita != null && harita.gameObject.activeSelf) Gotur((RectTransform)harita.transform, () => harita.gameObject.SetActive(false));
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            // Revize 4: bölümün odası ve eşyaları Addressables'tan yüklenir; menü çıkış animasyonu (0,25 sn) sürerken yüklenir,
-            // ikisi de bitince oyuna geçilir (yükleme uzarsa menü/harita kadrajı ekranda kalır, siyah kare yok)
-            var v = Veri; bool sureBitti = false, kuruldu = false;
-            void Devam()
-            {
-                if (!sureBitti || !kuruldu) return;
-                MenuGoster(false);
-                if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
-                if (evKamerasi != null) evKamerasi.MerkezeDon(true);
-                BolumeGec(true);
-            }
-            BolumVarliklari.Hazirla(v, () => { if (Veri != v) return; yonetici.Kur(v); kuruldu = true; Devam(); });
-            Tween.Delay(this, 0.25f, () => { sureBitti = true; Devam(); }, useUnscaledTime: true);
+            // Revize 4b: yükleme ekranı menünün üstüne gelir, varlıklar o sürede yüklenir, bölüm örtünün arkasında kurulur
+            BolumeGir(true);
         }
 
         void KalpleriGoster()

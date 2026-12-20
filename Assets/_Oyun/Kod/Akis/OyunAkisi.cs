@@ -175,7 +175,7 @@ namespace Yaramaz
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
             devamDugmesi.tiklandi.AddListener(Devam);
             evDugmesi.tiklandi.AddListener(BitistenEve);
-            tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); yonetici.Kur(Veri); BolumeGec(true); });
+            tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); BolumeGir(true); }); // Revize 4b: yükleme ekranıyla, kurulum örtü altında
             kazaTekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); YenidenDene(); });
             kazaEvDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); });
             if (kazaIpucuDugmesi != null) kazaIpucuDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; bedavaIpucuVerildi = true; KazaKapat(); YenidenDene(bedavaIpucu: true); });
@@ -211,44 +211,7 @@ namespace Yaramaz
             Time.timeScale = 1f;
         }
 
-        /// Ana ekrandan ya da "Tekrar"dan bölüme giriş (yeni deneme: kaza sayısı sıfırlanır).
-        void BolumeGec(bool yeniDeneme)
-        {
-            var v = Veri; if (v == null) return;
-            BildirimKapat();
-            Dokunma.Kilitli = true;
-            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            // ana ekranda gezinen kamera bölümün odağına (çocuk + hedef) yumuşakça döner
-            MenuGoster(false);
-            if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; evKamerasi.MerkezeDon(); }
-            if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
-            if (yeniDeneme) { yonetici.kazaSayisi = 0; seviyeKaza = 0; bedavaIpucuVerildi = false; }
-            YakinSifirla();
-            pencereVeri = null;
-            IpucuSeriBaslat();
-            bolumSure = 0f; // haftalık sıralamanın hız payı için
-            Analiz.SeviyeBasladi(bolumNo + 1); Analiz.Iz($"sv{bolumNo + 1:00} basladi");
-            bolumYazisi.text = Dil.F("oyun.seviye", "Seviye {0}", bolumNo + 1);
-            gorevYazisi.text = v.gorev.ToString();
-            if (gorevSimge != null) { gorevSimge.sprite = v.gorevSimge; gorevSimge.enabled = v.gorevSimge != null; }
-            ipucuSayisi.text = ipucu.ToString();
-            KalpleriGoster();
-            Tween.Delay(this, 0.85f, t =>
-            {
-                t.bolumEkrani.gameObject.SetActive(true);
-                Getir(t.bolumEkrani, 0f);
-                // plan anı (2026-12-15): çocuk kameraya bakıp kıkırdar, hedefini gösterir; sonra plan kartı ve oyun
-                float plan = yeniDeneme ? t.yonetici.PlanAni() : 0f;
-                Tween.Delay(t, plan, u =>
-                {
-                    u.GorevAc(5f, true);
-                    u.yonetici.Baslat();
-                    Dokunma.Kilitli = false;
-                    u.YakinIpucuPlanla();
-                    u.OgretimBaslat();
-                }, useUnscaledTime: true);
-            }, useUnscaledTime: true); // dokunma kilitliyken zaman durursa (arka plan) akış takılmasın
-        }
+        // bölüme giriş (menü, harita, Sonraki, Tekrar, Baştan): OyunAkisi.Giris.cs (Revize 4b)
 
         /// Kazadan sonra aynı bölüm baştan (kaza sayısı korunur: yıldızı etkiler).
         /// Seviye 1–10 öğretim bölgesi (ilk oturum, 2026-12-15): takılma yardımı ve kazadan sonra Temiz ev yıldızının geri gelmesi.
@@ -275,6 +238,7 @@ namespace Yaramaz
             Tween.Delay(this, 0.45f, t =>
             {
                 t.yonetici.Baslat(); Dokunma.Kilitli = false;
+                t.HadiAni();
                 t.OgretimBaslat();
                 if (bedavaIpucu) t.Tween_BedavaIpucu();
                 else if (yazili) t.Tween_YaziliIpucu();
@@ -328,6 +292,7 @@ namespace Yaramaz
         void BolumuKapat()
         {
             BildirimKapat();
+            PlanBitir(); if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();
             if (surukleOgretici != null) surukleOgretici.Gizle();
             GeceGorusu.Kapat(); // menü / harita / bitiş panosu gri kalmaz
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
@@ -465,6 +430,7 @@ namespace Yaramaz
         void Update()
         {
             SiralamaZaman(); EvMenuGuncelle();
+            PlanDokunus();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
             if (EvGeri()) return; // Evim açıkken: kartpostal → oturum → Düzenle → kapat

@@ -16,7 +16,7 @@ namespace Yaramaz
             if (duraklatEkrani != null)
             {
                 devamEtDugmesi.tiklandi.AddListener(DevamEt);
-                bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Kur(Veri); BolumeGec(true); });
+                bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; BolumeGir(true, yukleme: false); }); // aynı bölüm baştan: yükleme ekranı yok (Revize 4b)
                 haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
                 if (durAnaMenuDugmesi != null)
                     durAnaMenuDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); if (kameraFiltresi != null) kameraFiltresi.Parazit(); AnaEkranaDon(); });
