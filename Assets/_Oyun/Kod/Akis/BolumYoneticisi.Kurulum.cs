@@ -323,7 +323,10 @@ namespace Yaramaz
             // açılışta kamera çocukla hedefin ortasına döner: ikisi arasındaki açı dikey telefonun yatay görüşüne (~33°) payla sığmalı
             // (telefon testi 2026-12-15, Seviye 10: verideki yer kadraj denetimine girmeden kabul ediliyordu, ikisi de ekran dışındaydı)
             bool Kadrajda(Vector3 q) { var y = q - kamYer; y.y = 0f; return Vector3.Angle(y, hedefYon) <= KadrajAcisi; }
-            float enIyi = Kadrajda(p0) && NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
+            // kedi/köpeğin üstünde başlamasın (Revize 5 kuşbakışı denetimi, Seviye 60 ve 108: çocuk kedinin içinde doğuyordu)
+            var hayvanlar = bolumKok.GetComponentsInChildren<Hayvan>();
+            bool HayvanYakin(Vector3 q) { foreach (var hv in hayvanlar) { var f = hv.transform.position - q; f.y = 0f; if (f.sqrMagnitude < 0.6f * 0.6f) return true; } return false; }
+            float enIyi = Kadrajda(p0) && !HayvanYakin(p0) && NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
             if (enIyi >= d.agirCekimMesafe + 1.2f) return p0; // zaten yeterince uzak ve kadrajda: tasarımcının yeri kalır
             Vector3 sec = p0; bool bulundu = false;
             // 15 cm ızgara (30 cm'de dar banyolarda uygun noktalar düğümlerin arasına düşüyordu); seviye başına bir kez
@@ -335,6 +338,7 @@ namespace Yaramaz
                     var kus = q - hp;
                     if (kus.magnitude < EnAzKus) continue; // hedefin dibinde başlamasın (telefon testi 2026-12-15, Seviye 5: dolambaçlı yol "uzun" sayılıyordu)
                     if (!Kadrajda(q)) continue;                                                   // açılışta hedefle aynı kadrajda kalsın
+                    if (HayvanYakin(q)) continue;
                     if (!NavMesh.SamplePosition(q, out var qh, 0.12f, filtre) || Mathf.Abs(qh.position.y) > 0.06f) continue; // yalnız döşeme
                     if (Physics.Linecast(kam, qh.position + Vector3.up * 0.7f, out var eng, ~0, QueryTriggerInteraction.Ignore)
                         && !eng.transform.IsChildOf(cocuk.transform)) continue;                    // mobilya ardında
