@@ -9,6 +9,7 @@ namespace Yaramaz
     ///  - Yol: köşeler yay çizerek dönülür (köşe yuvarlama; yay yürünebilir alanda kalır), yola yandan çıkarken kısa bir yayla döner.
     ///  - Hız: kalkışta yumuşak hızlanma, varışta fren (toplam süre değişmez: planın zamanlaması ve kaza anı aynı kalır).
     ///  - Gövde yol yönüne hıza bağlı bir dönüş hızıyla döner (yavaşken çevik, koşarken geniş).
+    ///  - Yürürken/koşarken dönüş: karışım ağacı 2B (Hiz × DonusAcisi): Mixamo yürüyüş/koşu dönüş klipleri adım açısını ve yatmayı verir.
     ///  - Eğilme: dönüşe doğru yatma, koşu/hızlanmada öne, frende geriye; durunca yay gibi hafif aşıp oturur (omurga kemikleri, LateUpdate).
     ///  - Bakış: baş dönüşü önceden görür (yolun ilerisine bakar), gövde sonra döner.
     ///  - Ayak: adım hızı gerçek hıza eşlenir (Hiz parametresi karışım ağacında boşta/yürü/koş arasında geçirir); kayma azalır.
@@ -35,6 +36,8 @@ namespace Yaramaz
         [Header("Eğilme")]
         [Tooltip("Dönüşe yatma: fiziksel yatma açısının bu payı")] [Range(0f, 1f)] public float yatmaOrani = 0.55f;
         [Tooltip("En çok yana yatma (derece)")] public float yatmaEnCok = 10f;
+        [Tooltip("Koşu dönüş klibi (Running Turn, ~11° içe yatar) tam ağırlıktayken kod yatmasından düşülen pay (çift yatma olmasın)")] [Range(0f, 1f)] public float klipYatmaPayi = 0.8f;
+        [Tooltip("Yürürken/koşarken dönüş klibinin tam ağırlık aldığı dönüş hızı (derece/sn; karışım ağacındaki değerle aynı: SahneKurucu.KlipDonusHizi)")] public float klipDonusHizi = 100f;
         [Tooltip("Tam koşuda öne eğilme (derece)")] public float kosuEgilme = 7f;
         [Tooltip("Tam yürüyüşte öne eğilme (derece)")] public float yuruEgilme = 2f;
         [Tooltip("Hızlanma/frende eğilme: fiziksel açının bu payı")] [Range(0f, 1f)] public float ivmeOrani = 0.4f;
@@ -280,6 +283,13 @@ namespace Yaramaz
                 // dönüşe yatma: merkezcil ivmenin açısı (sağa dönüşte sağa); hızla birlikte artar
                 float yanal = egHiz * egYaw * Mathf.Deg2Rad;
                 hedefRoll = Mathf.Clamp(-Mathf.Atan2(yanal, g) * Mathf.Rad2Deg * profil.yatmaOrani, -profil.yatmaEnCok, profil.yatmaEnCok);
+                // koşu dönüş klibi kendi yatmasını veriyor: ağırlığı oranında kod yatması azalır (karışım ağacı: Hiz 0,69→1,23 ve |DonusAcisi|)
+                if (yuruKos && !yuruSinsi)
+                {
+                    float kosW = Mathf.Clamp01((Mathf.Min(egHiz, profil.kosuDogalHiz) - profil.yuruDogalHiz) / Mathf.Max(0.01f, profil.kosuDogalHiz - profil.yuruDogalHiz));
+                    float donW = Mathf.Clamp01(Mathf.Abs(egYaw) / Mathf.Max(1f, profil.klipDonusHizi));
+                    hedefRoll *= 1f - kosW * donW * profil.klipYatmaPayi;
+                }
                 float hizPay = yuruKos ? Mathf.Clamp01(egHiz / Mathf.Max(0.1f, kosu)) * profil.kosuEgilme : Mathf.Clamp01(egHiz / Mathf.Max(0.1f, hiz)) * profil.yuruEgilme;
                 float ivmePay = Mathf.Atan2(egIvme, g) * Mathf.Rad2Deg * profil.ivmeOrani;
                 hedefPitch = Mathf.Clamp(hizPay + ivmePay, -profil.egilmeEnCok, profil.egilmeEnCok);

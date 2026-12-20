@@ -19,13 +19,13 @@ namespace Yaramaz.Editor
             "Sinsi", "EtrafaBak", "Dusun", "Sevinc", "Heyecan", "Alkis", "KafaSalla", "Somurt", "Agla", "Egil", "Basamak" };
         /// İçe aktarılan ama denetleyicide durumu olmayan hareketler: Tirman (merdivene tırmanma) yüksek bir tırmanış eklenince kullanılacak.
         static readonly string[] CocukYedekHareketler = { "Tirman" };
-        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi";
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi" or "YuruDonus" or "KosDonus";
         /// Kök hareketi poza gömülmez (yer değiştiren klipler): uygulanmadığı için atılır, yeri kod (tween) sürer; beden kökte kalır.
         static bool KokSerbest(string d) => d is "Basamak" or "Tirman";
         /// Yerinde dönüş klipleri (2026-12-16): dönüş kökte kalır (poza gömülmez), kök hareketi uygulanmadığı için atılır;
         /// gövdeyi kod döndürür (Cocuk.BakDon), klip yalnız adımları ve beden eğilmesini verir (çift dönme yok).
         static readonly string[] CocukDonusleri = { "DonSol", "DonSag", "Don180" };
-        static bool DonusKlibi(string d) => d is "DonSol" or "DonSag" or "Don180";
+        static bool DonusKlibi(string d) => d is "DonSol" or "DonSag" or "Don180" or "YuruDonus" or "KosDonus";
 
         // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
         const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
@@ -421,7 +421,7 @@ namespace Yaramaz.Editor
                 c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
                 // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
                 // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
-                c.heightOffset = d == "Kos" ? -0.06f : d == "Yuru" ? -0.03f : 0f;
+                c.heightOffset = d is "Kos" or "KosDonus" ? -0.06f : d is "Yuru" or "YuruDonus" ? -0.03f : 0f;
             }
             imp.clipAnimations = kl;
             imp.SaveAndReimport();
@@ -470,8 +470,13 @@ namespace Yaramaz.Editor
         // Yuru ve Kos durumlarının hareketi 1B karışım ağacıdır (parametre Hiz, m/sn): Yuru = Bosta(0) → Yuru(0,69);
         // Kos = Bosta(0) → Yuru(0,69) → Kos(1,23). Eşikler kliplerin doğal hızı (ayak tabanının yere göre hızı ölçüldü; Yuru klibi
         // 1,15 hızla oynar). Kalkış/frende Hiz düşük: çocuk boşta duruşundan adım adım yürüyüşe/koşuya geçer, ayak kayması azalır.
-        // DonusAcisi (derece/sn) kod tarafından yazılır; yatma şimdilik omurgada kodla (eğilme klibi yok).
+        // Yürürken/koşarken dönüş (2026-12-20): ağaçlar 2B (Hiz × DonusAcisi, derece/sn; artı = sağa). Mixamo "Walking Left Turn"
+        // (YuruDonus, sola ~36°/döngü) ve "Running Right Turn" (KosDonus, sağa, ~11° içe yatma) In Place; öbür yön aynadır.
+        // Dönüşü kök hareketi değil kod verir (kök dönüşü atılır); klip yalnız adım açısını ve beden yatmasını verir.
+        // Koşu dönüşünün yatması kod yatmasını azaltır (HareketProfili.klipYatmaPayi). Ayak evreleri ölçüldü: düz kliplerle aynı.
         public const float YuruDogalHiz = 0.69f, KosuDogalHiz = 1.23f;
+        /// Dönüş klibinin tam ağırlık aldığı dönüş hızı (derece/sn); Cocuk.Hareket aynı değeri kullanır (HareketProfili.klipDonusHizi).
+        public const float KlipDonusHizi = 100f;
 
         static AnimationClip CocukKlibi(string d)
         {
@@ -482,7 +487,9 @@ namespace Yaramaz.Editor
 
         static void HareketKarisimi(AnimatorController ac)
         {
+            CocukHareketAyari("YuruDonus"); CocukHareketAyari("KosDonus");
             var bostaK = CocukKlibi("Bosta"); var yuruK = CocukKlibi("Yuru"); var kosK = CocukKlibi("Kos");
+            var yuruDK = CocukKlibi("YuruDonus"); var kosDK = CocukKlibi("KosDonus");
             if (bostaK == null || yuruK == null || kosK == null) { Debug.LogWarning("[Kurucu] hız karışımı: klip eksik"); return; }
             var ps = ac.parameters;
             if (!System.Array.Exists(ps, x => x.name == "Hiz")) ac.AddParameter(new AnimatorControllerParameter { name = "Hiz", type = AnimatorControllerParameterType.Float, defaultFloat = YuruDogalHiz });
@@ -493,11 +500,25 @@ namespace Yaramaz.Editor
                 if (o is BlendTree b && (b.name == "YuruKarisim" || b.name == "KosKarisim")) AssetDatabase.RemoveObjectFromAsset(b);
             BlendTree Agac(string ad, bool kos)
             {
-                var t = new BlendTree { name = ad, blendType = BlendTreeType.Simple1D, blendParameter = "Hiz", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+                bool iki = yuruDK != null && kosDK != null; // dönüş klipleri yoksa eski 1B ağaç
+                var t = new BlendTree { name = ad, blendType = iki ? BlendTreeType.FreeformCartesian2D : BlendTreeType.Simple1D, blendParameter = "Hiz",
+                    blendParameterY = "DonusAcisi", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
                 AssetDatabase.AddObjectToAsset(t, ac);
-                t.AddChild(bostaK, 0f); t.AddChild(yuruK, YuruDogalHiz);
-                if (kos) t.AddChild(kosK, KosuDogalHiz);
-                var c = t.children; c[1].timeScale = 1.15f; t.children = c;
+                var c = new System.Collections.Generic.List<ChildMotion>();
+                // timeScale: döngü süreleri eşit (Yuru 1,1 sn × 1/1,15; YuruDonus 1,2 sn; Kos 0,8; KosDonus 0,767), ayak evresi kaymaz
+                ChildMotion Ek(Motion m, float x, float y, float ts, bool ayna) => new ChildMotion { motion = m, position = new Vector2(x, y), threshold = x, timeScale = ts, mirror = ayna };
+                c.Add(Ek(bostaK, 0f, 0f, 1f, false));
+                // boşta sütunu da dönüş hızlarında var: ızgara dikdörtgen kalır, eksen ölçekleri farklı (m/sn ↔ derece/sn) olsa da
+                // dönerken yürüyüşe boşta pozu karışmaz (ayak kayması artmaz)
+                if (iki) { c.Add(Ek(bostaK, 0f, -KlipDonusHizi, 1f, false)); c.Add(Ek(bostaK, 0f, KlipDonusHizi, 1f, false)); }
+                c.Add(Ek(yuruK, YuruDogalHiz, 0f, 1.15f, false));
+                if (iki) { c.Add(Ek(yuruDK, YuruDogalHiz, -KlipDonusHizi, 1.15f * 1.2f / 1.1f, false)); c.Add(Ek(yuruDK, YuruDogalHiz, KlipDonusHizi, 1.15f * 1.2f / 1.1f, true)); }
+                if (kos)
+                {
+                    c.Add(Ek(kosK, KosuDogalHiz, 0f, 1f, false));
+                    if (iki) { c.Add(Ek(kosDK, KosuDogalHiz, KlipDonusHizi, 0.767f / 0.8f, false)); c.Add(Ek(kosDK, KosuDogalHiz, -KlipDonusHizi, 0.767f / 0.8f, true)); }
+                }
+                t.children = c.ToArray();
                 return t;
             }
             foreach (var cs in sm.states)

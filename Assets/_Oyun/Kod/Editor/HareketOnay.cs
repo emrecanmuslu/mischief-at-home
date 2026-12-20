@@ -161,6 +161,14 @@ namespace Yaramaz.Editor
                     basla = k => k.Yuru(b, 0f),
                     kareler = new[] { 0.3f, 0.8f, 1.3f, 1.8f, 2.4f, 3.3f }
                 });
+                // aynı köşeli yol koşarak (koşarken dönüş klibi; 2026-12-20)
+                l.Add(new Senaryo
+                {
+                    ad = "6b_kosKose", odak = (a + b) * 0.5f, fov = 30f,
+                    kur = k => k.Yerles(a, A(ilk)),
+                    basla = k => k.Yuru(b, 0f, true),
+                    kareler = new[] { 0.25f, 0.55f, 0.85f, 1.15f, 1.5f, 2.0f }
+                });
                 rapor.AppendLine($"kose a={a} b={b} kose={nk.Count} uzunluk={u:0.00}");
                 break;
             }
@@ -205,7 +213,7 @@ namespace Yaramaz.Editor
                         var tf = typeof(Cocuk); const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
                         object Al(string ad) { var f = tf.GetField(ad, bf); return f != null ? f.GetValue(c) : "-"; }
                         float hz = c.animator != null && System.Array.Exists(c.animator.parameters, x => x.name == "Hiz") ? c.animator.GetFloat("Hiz") : -1f;
-                        rapor.AppendLine($"{s.ad} kare{kare} t={Time.time - t0:0.00} p={c.transform.position} y={c.transform.eulerAngles.y:0} v={Al("egHiz")} egil={Al("egPitch")} yat={Al("egRoll")} anim={(c.animator != null ? c.animator.speed : 0f):0.00} Hiz={hz:0.00}");
+                        rapor.AppendLine($"{s.ad} kare{kare} t={Time.time - t0:0.00} p={c.transform.position} y={c.transform.eulerAngles.y:0} v={Al("egHiz")} egil={Al("egPitch")} yat={Al("egRoll")} anim={(c.animator != null ? c.animator.speed : 0f):0.00} Hiz={hz:0.00} Don={(hz >= 0f ? c.animator.GetFloat("DonusAcisi") : 0f):0}");
                         kare++;
                         return;
                 }
