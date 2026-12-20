@@ -293,7 +293,12 @@ namespace Yaramaz.Editor
             foreach (var g0 in gecici) Object.DestroyImmediate(g0);
             Physics.SyncTransforms();
             var ilkD = v.DurumBul(v.ilkDurum); var ilkH = ilkD != null ? Bul(ilkD.hedef) : null;
-            if (ilkH != null && !ilkH.ilkKare) U.Add($"ilk hedef {ilkH.kimlik} ilk karede değil");
+            string Aci(Vector3 p) { var l = Quaternion.Inverse(mRot) * (p - kamPos); return $"{Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg:F0}°/{Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg:F0}°"; }
+            // ilk adımın aracı (dış inceleme 2026-12-21): ilk karede değilse bilgi satırı (uyarı sayılmaz; kadraja sığmayan bölümler raporu)
+            var ilkArac = BolumYoneticisi.IlkArac(ilkD, ilkH != null ? ilkH.e : null);
+            string aracBilgi = null;
+            if (ilkArac != null) { var ab = Sinir(ilkArac.transform); if (!IlkKarede(ab.center)) aracBilgi = $"ilk adım aracı {ilkArac.kimlik} ilk karede değil ({Aci(ab.center)}; yarı görüş {hfov * 0.5f:F0}°)"; }
+            if (ilkH != null && !ilkH.ilkKare) U.Add($"ilk hedef {ilkH.kimlik} ilk karede değil (hedef {Aci(ilkH.b.center)}, çocuk {Aci(cocukT.position + Vector3.up * 0.6f)}; yarı görüş {hfov * 0.5f:F0}°/{vfov * 0.5f:F0}°)");
 
             // --- NavMesh: erişim ve rota ---
             var filtre = new NavMeshQueryFilter { agentTypeID = Cocuk.AjanTuru, areaMask = NavMesh.AllAreas };
@@ -542,6 +547,7 @@ namespace Yaramaz.Editor
             log.AppendLine($"#{no} {v.name} ({v.gorev?.turkce}): {H.Count} hata, {U.Count} uyarı · rota {rotaUzun:F1} m");
             foreach (var h in H) log.AppendLine("   HATA  " + h);
             foreach (var u in U) log.AppendLine("   uyarı " + u);
+            if (aracBilgi != null) log.AppendLine("   bilgi " + aracBilgi);
         }
 
         /// "Çocuğun önüne/yoluna koy" denetimi (Revize 6, kullanıcı bulgusu 2026-12-20): durumun çözümü eşyayı bir YERE koymaksa

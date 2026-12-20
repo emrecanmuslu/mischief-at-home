@@ -144,32 +144,124 @@ namespace Yaramaz
         public void Odakla(params Vector3[] noktalar)
         {
             if (noktalar == null || noktalar.Length == 0) return;
-            Vector3 k = transform.position; float sx = 0, sz = 0, sp = 0;
-            foreach (var n in noktalar)
+            Vector3 k = transform.position;
+            // Ertelenen iş 1 (kullanıcı kararı 2026-12-21): açılış açısı çocuk + ilk hedefi BİRLİKTE ortalar: yatayda ve dikeyde
+            // noktaların açı aralığının tam ortası (önceki birim vektör ortalaması + çocuğu kenardan %20 içeri itme hedefi kenara
+            // atıyordu). Başlangıç yeri seçimi (BolumYoneticisi.BaslangicSec) çocukla hedefi dikey telefonun yatay görüşüne sığacak
+            // açıda tutar; yine de sığmazsa (sabit başlangıç, uygun yer yok) çocuk kadrajda kalır, hedef kenara kayar.
+            OdakAcisi(k, noktalar, out merkezYaw, out merkezPitch);
+            // ilk nokta (çocuk) her durumda açılış kadrajının içinde kalır: en dar yaygın ekrana (9:19,5) göre kenardan pay bırakılarak.
+            // Ölçü kamera uzayında (eğik bakışta dünya yaw farkı ekranda daha geniş görünür; eski dünya açısı ölçüsü Seviye 26'da
+            // gereksiz itip hedefi dışarı atıyordu)
             {
-                var d = n - k; float yatay = new Vector2(d.x, d.z).magnitude;
-                var y = new Vector2(d.x, d.z).normalized; sx += y.x; sz += y.y;
-                sp += Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg;
-            }
-            merkezYaw = Mathf.Atan2(sx, sz) * Mathf.Rad2Deg;
-            merkezPitch = Mathf.Clamp(sp / noktalar.Length, pitchAralik.x + 4f, pitchAralik.y - 6f);
-            // Revize 6 (kullanıcı kararı 2026-12-20): ilk nokta (çocuk) açılış kadrajının içinde kalır. Dikey telefonda yatay görüş
-            // dar (~33°): çocukla hedef arası açı fazlaysa ortalama çocuğu kenardan dışarı atıyordu (31, 64). En dar yaygın
-            // ekrana (9:19,5) göre çocuk yatayda ve dikeyde kenardan pay bırakılarak içeri alınır; hedef kenara kayabilir.
-            {
-                var d0 = noktalar[0] - k; float yatay0 = new Vector2(d0.x, d0.z).magnitude;
-                float cYaw = Mathf.Atan2(d0.x, d0.z) * Mathf.Rad2Deg, cPitch = Mathf.Atan2(-d0.y, Mathf.Max(0.1f, yatay0)) * Mathf.Rad2Deg;
                 float oran = Mathf.Min(Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5f, 9f / 19.5f);
                 float yariV = bolumFov * 0.5f, yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * oran) * Mathf.Rad2Deg;
-                float payH = yariH * 0.8f, payV = yariV * 0.8f; // çocuk kenardan %20 içeride; hedefe yer kalsın
-                float dy = Mathf.DeltaAngle(merkezYaw, cYaw);
-                if (Mathf.Abs(dy) > payH) merkezYaw += dy - Mathf.Sign(dy) * payH;
-                float dp = cPitch - merkezPitch;
-                if (Mathf.Abs(dp) > payV) merkezPitch = Mathf.Clamp(merkezPitch + dp - Mathf.Sign(dp) * payV, pitchAralik.x + 4f, pitchAralik.y - 6f);
+                float payH = yariH * 0.8f, payV = yariV * 0.8f;
+                for (int it = 0; it < 4; it++)
+                {
+                    var l = Quaternion.Inverse(Quaternion.Euler(merkezPitch, merkezYaw, 0f)) * (noktalar[0] - k); if (l.z <= 0.05f) break;
+                    float ax = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, ay = Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg;
+                    float tx = Mathf.Abs(ax) > payH ? ax - Mathf.Sign(ax) * payH : 0f, ty = Mathf.Abs(ay) > payV ? ay - Mathf.Sign(ay) * payV : 0f;
+                    if (Mathf.Abs(tx) < 0.1f && Mathf.Abs(ty) < 0.1f) break;
+                    merkezYaw += tx / Mathf.Max(0.3f, Mathf.Cos(merkezPitch * Mathf.Deg2Rad));
+                    merkezPitch = Mathf.Clamp(merkezPitch - ty, pitchAralik.x + 4f, pitchAralik.y - 6f);
+                }
             }
             yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0;
             ZoomAyarla(1f); zoomG = 1f;
             Uygula();
+        }
+
+        /// Noktaların açı aralığının ortası (yatay: en soldaki ile en sağdakinin ortası; dikey: en üst ile en altın ortası).
+        void OdakAcisi(Vector3 k, Vector3[] noktalar, out float oYaw, out float oPitch)
+        {
+            float y0 = 0f, yMin = 0f, yMax = 0f, pMin = 0f, pMax = 0f;
+            for (int i = 0; i < noktalar.Length; i++)
+            {
+                var d = noktalar[i] - k; float yatay = new Vector2(d.x, d.z).magnitude;
+                float yw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pt = Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg;
+                if (i == 0) { y0 = yw; pMin = pMax = pt; continue; }
+                float dy = Mathf.DeltaAngle(y0, yw);
+                yMin = Mathf.Min(yMin, dy); yMax = Mathf.Max(yMax, dy); pMin = Mathf.Min(pMin, pt); pMax = Mathf.Max(pMax, pt);
+            }
+            oYaw = y0 + (yMin + yMax) * 0.5f;
+            oPitch = Mathf.Clamp((pMin + pMax) * 0.5f, pitchAralik.x + 4f, pitchAralik.y - 6f);
+            // dik bakışta dünya açılarının ortası ekranın ortası değil (Seviye 26: 50° eğik bakışta kedi bir kenara kayıyordu):
+            // kamera uzayındaki yatay/dikey açıların ortası sıfıra gelene dek birkaç adımda düzeltilir
+            for (int it = 0; it < 4; it++)
+            {
+                var ters = Quaternion.Inverse(Quaternion.Euler(oPitch, oYaw, 0f));
+                float xMin = 999f, xMax = -999f, zMin = 999f, zMax = -999f;
+                foreach (var n in noktalar)
+                {
+                    var l = ters * (n - k); if (l.z <= 0.05f) return;
+                    float ax = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, ay = Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg;
+                    xMin = Mathf.Min(xMin, ax); xMax = Mathf.Max(xMax, ax); zMin = Mathf.Min(zMin, ay); zMax = Mathf.Max(zMax, ay);
+                }
+                float ox = (xMin + xMax) * 0.5f, oy = (zMin + zMax) * 0.5f;
+                if (Mathf.Abs(ox) < 0.2f && Mathf.Abs(oy) < 0.2f) break;
+                oYaw += ox / Mathf.Max(0.3f, Mathf.Cos(oPitch * Mathf.Deg2Rad));
+                oPitch = Mathf.Clamp(oPitch - oy, pitchAralik.x + 4f, pitchAralik.y - 6f);
+            }
+        }
+
+        /// Noktanın verilen bakışta kadraj kenarına uzaklığı (derece; yatay ve dikeyin küçüğü). Eksi: kadraj dışında.
+        float Marj(Vector3 k, float yw, float pt, Vector3 p)
+        {
+            var l = Quaternion.Inverse(Quaternion.Euler(pt, yw, 0f)) * (p - k); if (l.z <= 0.05f) return -99f;
+            float yariV = bolumFov * 0.5f, yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (9f / 19.5f)) * Mathf.Rad2Deg;
+            return Mathf.Min(yariH - Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg), yariV - Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg));
+        }
+
+        /// Kamera uzayında nokta, verilen bakışta dikey telefon kadrajının (9:19,5, zoom 1) içinde, kenardan 'pay' derece içeride mi.
+        bool KaredeMi(Vector3 k, float yw, float pt, Vector3 p, float pay)
+        {
+            var l = Quaternion.Inverse(Quaternion.Euler(pt, yw, 0f)) * (p - k); if (l.z <= 0.05f) return false;
+            float yariV = bolumFov * 0.5f, yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (9f / 19.5f)) * Mathf.Rad2Deg;
+            return Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg) <= yariH - pay && Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg) <= yariV - pay;
+        }
+
+        /// Bölüm başı (Ertelenen iş 1 eki, dış level design incelemesi 2026-12-21): çocuk + ilk hedef birlikte ortalanır; ilk adımın
+        /// aracı (oyuncunun ilk sürükleyeceği eşya) da sığıyorsa üçü birlikte ortalanır. Sığmıyorsa bakış, çocuk (ve kadrajdaysa hedef)
+        /// kadrajdan çıkmadan araca doğru olabildiğince kaydırılır (araç kenara yaklaşır). Zoom değişmez. Dönüş: araç ilk karede mi.
+        public bool OdaklaArac(Vector3 cocuk, Vector3 hedef, Vector3 arac)
+        {
+            var k = transform.position;
+            OdakAcisi(k, new[] { cocuk, hedef, arac }, out float y3, out float p3);
+            if (KaredeMi(k, y3, p3, cocuk, 2f) && KaredeMi(k, y3, p3, hedef, 2f) && KaredeMi(k, y3, p3, arac, 2f)) { Odakla(cocuk, hedef, arac); return true; }
+            Odakla(cocuk, hedef);
+            // kaydırırken çocuk ve hedef kenardan 5° içeride (zaten daha kenardaysa bulunduğu kadar) kalır; dışarıdaki hedef daha da uzaklaşmaz
+            float mC = Mathf.Min(5f, Marj(k, merkezYaw, merkezPitch, cocuk)), mH = Mathf.Min(5f, Marj(k, merkezYaw, merkezPitch, hedef));
+            var d = arac - k; float yatay = new Vector2(d.x, d.z).magnitude;
+            float aYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, aPitch = Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg;
+            float bYaw = merkezYaw, bPitch = merkezPitch;
+            for (int i = 10; i >= 1; i--)
+            {
+                float f = i / 10f;
+                float yw = bYaw + Mathf.DeltaAngle(bYaw, aYaw) * f, pt = Mathf.Clamp(bPitch + (aPitch - bPitch) * f, pitchAralik.x + 4f, pitchAralik.y - 6f);
+                if (Marj(k, yw, pt, cocuk) < mC - 0.01f || Marj(k, yw, pt, hedef) < mH - 0.01f) continue;
+                merkezYaw = yw; merkezPitch = pt;
+                yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; Uygula();
+                break;
+            }
+            return KaredeMi(k, merkezYaw, merkezPitch, arac, 0f);
+        }
+
+        /// Bölüm başı yer seçimi için (Ertelenen iş 1, 2026-12-21): kamera bu konumdayken Odakla(a, b) yapılsa ikisi de en dar
+        /// yaygın dikey telefonda (9:19,5, zoom 1) kadrajın içinde, kenardan 'pay' derece içeride kalır mı? Kuşbakışı denetiminin
+        /// "ilk karede" ölçüsüyle aynı (kamera uzayında yatay/dikey açı).
+        public bool AcilistaSigar(Vector3 a, Vector3 b, float pay = 3f)
+        {
+            var k = transform.position; var n = new[] { a, b };
+            OdakAcisi(k, n, out float yw, out float pt);
+            var r = Quaternion.Inverse(Quaternion.Euler(pt, yw, 0f));
+            float yariV = bolumFov * 0.5f, yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (9f / 19.5f)) * Mathf.Rad2Deg;
+            foreach (var p in n)
+            {
+                var l = r * (p - k); if (l.z <= 0.05f) return false;
+                if (Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg) > yariH - pay || Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg) > yariV - pay) return false;
+            }
+            return true;
         }
 
         /// Odak açısına (merkez) döner: ani ise hemen, değilse motor gecikmesiyle yumuşakça çevrilir.
