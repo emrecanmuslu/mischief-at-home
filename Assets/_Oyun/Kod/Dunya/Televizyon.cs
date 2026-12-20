@@ -7,7 +7,7 @@ namespace Yaramaz
     /// Televizyon: kumandayla açılır; ekranda çizgi film renkleri döner (renk tween'i, Update yok).
     /// Çocuk çizgi filme koşar (bölüm verisi: hedef "tv"). Bölüm yeniden kurulunca kapalı başlar.
     /// </summary>
-    public class Televizyon : Etkilesimli
+    public class Televizyon : Etkilesimli, IBaslangicDurumu
     {
         public Kutu3B ekran;
         [Tooltip("Hazır modelin ekran/cam parçası (Kutu3B yerine; ör. fener camı)")]
@@ -21,6 +21,22 @@ namespace Yaramaz
         protected override void OnDisable() { base.OnDisable(); dongu.Stop(); }
 
         void Boya(Color r) { if (ekran != null) ekran.RenkCanli(r); else if (ekranR != null) Parca.CanliBoya(ekranR, r); }
+
+        /// Başlangıç durumu "tvAcik" (Seviye 76, 2026-12-20): gece çizgi film açık başlar; kumandayla kapatılır.
+        public void BaslangicDurumu(string durum) { if (durum == "tvAcik") Ac(); } // çekmeceler "acik" ile açılmasın diye ayrı ad
+
+        /// Kumandayla kapatma (2026-12-20): renk döngüsü durur, ekran kısa bir beyaz çizgiyle söner (eski tüp gibi).
+        public void Kapat()
+        {
+            if (!acik) return;
+            acik = false;
+            dongu.Stop();
+            var yer = ekran != null ? ekran.transform.position : ekranR != null ? ekranR.transform.position : transform.position + Vector3.up * 0.5f;
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.7f, 10f);
+            Boya(Color.white);
+            Tween.Custom(this, 0f, 1f, 0.35f, (t, x) => t.Boya(Color.Lerp(Color.white, t.kapaliRenk, x)), Ease.OutQuad);
+            Parcacik.Sac(yer, new Color(0.85f, 0.9f, 1f), 3, 0.15f);
+        }
 
         public void Ac()
         {

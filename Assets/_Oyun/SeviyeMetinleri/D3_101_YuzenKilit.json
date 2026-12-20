@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_101.gorev",
-            "turkce": "Lavanta banyo tuzlarını dökmek için dolaba tırmanacak: dolabın anahtarı kovanın dibinde, tıpa buğulu aynanın arkasında!"
+            "turkce": "Lavanta banyo tuzlarını dökmek için dolaba tırmanacak: dolabın anahtarı küvetin dibinde, tıpa buğulu aynanın arkasında!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Tipa.png#d3Tipa:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_101.bitis",
-            "turkce": "Ayna parladı, anahtar yüzdü, dolap kilitlendi: çocuk ördeklerini yüzdürüyor!"
+            "turkce": "Ayna parladı, anahtar yüzdü, dolap kilitlendi: çocuk ördeklerini küvette yüzdürüyor!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Banyo.prefab",
         "kameraYeri": {
@@ -121,12 +121,12 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_SuKovasiDerin.prefab",
-                "kimlik": "suKovasi",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_Kuvet.prefab",
+                "kimlik": "kuvet",
                 "konum": {
-                    "x": -0.15,
+                    "x": 1.1,
                     "y": 0.0,
-                    "z": 1.2
+                    "z": 0.68
                 },
                 "aci": 0.0,
                 "renk": {
@@ -147,8 +147,8 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_SuVanasi.prefab",
                 "kimlik": "musluk",
                 "konum": {
-                    "x": -0.15,
-                    "y": 0.68,
+                    "x": 1.1,
+                    "y": 0.72,
                     "z": 1.47
                 },
                 "aci": 0.0,
@@ -170,9 +170,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/Anahtar.prefab",
                 "kimlik": "anahtar",
                 "konum": {
-                    "x": -0.15,
-                    "y": 0.06,
-                    "z": 1.2
+                    "x": 1.1,
+                    "y": 0.12,
+                    "z": 0.45
                 },
                 "aci": 30.0,
                 "renk": {
@@ -193,7 +193,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/CekmeceliDolap.prefab",
                 "kimlik": "banyoDolabi",
                 "konum": {
-                    "x": 1.0,
+                    "x": 0.0,
                     "y": 0.0,
                     "z": 1.22
                 },
@@ -216,9 +216,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/LastikOrdek.prefab",
                 "kimlik": "ordek",
                 "konum": {
-                    "x": 0.6,
+                    "x": 0.3,
                     "y": 0.0,
-                    "z": -0.7
+                    "z": -0.8
                 },
                 "aci": 40.0,
                 "renk": {
@@ -239,7 +239,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/BanyoPaspasi.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": 0.2,
+                    "x": -0.1,
                     "y": 0.0,
                     "z": 0.1
                 },
@@ -387,7 +387,7 @@
                         "erken": false,
                         "bitis": {
                             "anahtar": "d3_101.bitis.ordek",
-                            "turkce": "Ördeği verdin: tuzlar unutuldu, kovada ördek yarışı!"
+                            "turkce": "Ördeği verdin: tuzlar unutuldu, küvette ördek yarışı!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -467,7 +467,7 @@
                 "gecisler": [
                     {
                         "olay": 2,
-                        "esya": "suKovasi",
+                        "esya": "kuvet",
                         "yer": "yuzdu",
                         "sonuc": 0,
                         "sonraki": "kilit",
@@ -502,7 +502,7 @@
                         "erken": false,
                         "bitis": {
                             "anahtar": "d3_101.bitis.ordek",
-                            "turkce": "Ördeği verdin: tuzlar unutuldu, kovada ördek yarışı!"
+                            "turkce": "Ördeği verdin: tuzlar unutuldu, küvette ördek yarışı!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -520,7 +520,7 @@
                         "yer": "gider",
                         "yazi": {
                             "anahtar": "d3_101.ipucu.kova.1",
-                            "turkce": "Tıpayı derin kovanın dibindeki gidere tak."
+                            "turkce": "Tıpayı küvetin dibindeki gidere tak."
                         }
                     },
                     {
@@ -622,7 +622,7 @@
                         "erken": false,
                         "bitis": {
                             "anahtar": "d3_101.bitis.ordek",
-                            "turkce": "Ördeği verdin: tuzlar unutuldu, kovada ördek yarışı!"
+                            "turkce": "Ördeği verdin: tuzlar unutuldu, küvette ördek yarışı!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -681,7 +681,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "suKovasi",
+                "hedef": "kuvet",
                 "yaklasma": 0.55,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -706,7 +706,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_101.plan.oyna",
-                    "turkce": "Dolap kilitli! Kovadaki suya dönüyor."
+                    "turkce": "Dolap kilitli! Küvetteki suya dönüyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -734,7 +734,7 @@
                 "kimlik": "tuz",
                 "yazi": {
                     "anahtar": "d3_101.kaza.tuz",
-                    "turkce": "Dolaba tırmandı: lavanta tuzları kovaya, banyo mor köpük denizi!"
+                    "turkce": "Dolaba tırmandı: lavanta tuzları küvete, banyo mor köpük denizi!"
                 },
                 "kirilan": "",
                 "nereye": "kilit",

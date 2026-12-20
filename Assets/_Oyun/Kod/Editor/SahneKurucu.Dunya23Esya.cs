@@ -42,6 +42,11 @@ namespace Yaramaz.Editor
                 ("D3_Telsiz", D3Telsiz), ("D3_FincanKulesi", D3FincanKulesi), ("D3_CamFanus", D3CamFanus), ("D3_Kumbara", D3Kumbara),
                 ("D3_ElAynasi", D3ElAynasi), ("D3_GolgeLambasi", D3GolgeLambasi), ("D3_PelusTavsan", D3PelusTavsan), ("D3_PelusBalina", D3PelusBalina),
                 ("D3_PlastikTekne", D3PlastikTekne), ("D3_PlajCantasi", D3PlajCantasi), ("D3_DenizKabugu", D3DenizKabugu), ("D3_GunesSapkasi", D3GunesSapkasi),
+                ("D3_Kuvet", D3Kuvet), // bölüm sapması (2026-12-20): 101/111 derin kova yerine gerçek küvet
+                // ---- bölüm sapmaları (2026-12-20): ikame modellerin gerçekleri ve eklenen gizliler
+                ("D3_Gramofon", D3Gramofon), ("D3_Tirmik", D3Tirmik), ("D3_Pusula", D3Pusula), ("D3_DenizYildizi", D3DenizYildizi),
+                ("D3_AileAlbumu", D3AileAlbumu), ("D3_OyuncakDinozor", D3OyuncakDinozor), ("D2_Yumurta", D2Yumurta),
+                ("D2_DisMacunu", D2DisMacunu), ("D2_DisFircasi", D2DisFircasi), ("D2_ProjeksiyonSaati", D2ProjeksiyonSaati),
                 // ---- Dünya 3 mobilya
                 ("D3_UyuyanBuyukanne", D3UyuyanBuyukanne), ("D3_Sezlong", D3Sezlong), ("D3_Ranza", D3Ranza), ("D3_Hamak", D3Hamak),
                 ("D3_PlajSemsiyesi", () => D23Dekor("D3_PlajSemsiyesi", "Direk")), ("D3_CanSimidiDiregi", () => D23Dekor("D3_CanSimidiDiregi", "IskeleDiregi")),
@@ -73,7 +78,13 @@ namespace Yaramaz.Editor
             "D3_GolgeLambasi/Govde", "D3_EskiRadyo/Govde", "D3_CamFanus/Taban", "D3_UyuyanBuyukanne/Koltuk", "D3_SuKovasiDerin/Tutamak",
         };
 
-        static string D23Klasor(string fbx) => fbx.StartsWith("D3_") ? "dunya3" : "dunya2";
+        static string D23Klasor(string fbx) => SapmaModelleri.Contains(fbx) ? "sapma_modeller" : fbx.StartsWith("D3_") ? "dunya3" : "dunya2";
+        /// Bölüm sapmalarını kapatan modeller (2026-12-20, Araclar/Blender/sapma_modeller/uret_sapma.py)
+        static readonly HashSet<string> SapmaModelleri = new()
+        {
+            "D3_Gramofon", "D3_Tirmik", "D3_Pusula", "D3_DenizYildizi", "D3_AileAlbumu", "D3_OyuncakDinozor",
+            "D2_Yumurta", "D2_DisMacunu", "D2_DisFircasi", "D2_ProjeksiyonSaati",
+        };
 
         /// FBX'i (yoksa) Araclar/Blender'dan kopyalar, parça renklerini FBX malzemesinden okuyup ModelEkle ile kurar.
         static Transform D23Model(Transform ust, string fbx, Vector3 yer = default, float aci = 0f)
@@ -456,6 +467,50 @@ namespace Yaramaz.Editor
             s.suYuzeyi = D23SuYuzeyi(k, g.size.x * 0.62f, s.altY);
             var y = D23Yuva(k, "Gider", "gider", new Vector3(g.center.x, 0.035f, g.center.z), 0.12f, "tipa"); y.kalici = true;
             D23Kaydet(k, "Esya/D3_SuKovasiDerin");
+        }
+
+        // ---- bölüm sapmaları (2026-12-20)
+        static void D3Gramofon() { var (k, _, _) = D23PopUpEsya("D3_Gramofon", "radyo", PopUpModu.Frekans); D23Kaydet(k, "Esya/D3_Gramofon"); }
+        static void D3Tirmik() => D23Kaydet(D23BasitTasinir("D3_Tirmik", "tirmik", 0.5f, D23Metal, "Sap"), "Esya/D3_Tirmik");
+        static void D3Pusula() => D23Kaydet(D23BasitTasinir("D3_Pusula", "pusula", 0.08f, D23Metal, "Govde", 1.5f), "Esya/D3_Pusula");
+        static void D3DenizYildizi() => D23Kaydet(D23BasitTasinir("D3_DenizYildizi", "denizYildizi", 0.08f, D23Lastik, "Govde"), "Esya/D3_DenizYildizi");
+        static void D3AileAlbumu() => D23Kaydet(D23BasitTasinir("D3_AileAlbumu", "album", 0.4f, D23Kumas, "Kapak"), "Esya/D3_AileAlbumu");
+        static void D3OyuncakDinozor() => D23Kaydet(D23BasitTasinir("D3_OyuncakDinozor", "dinozor", 0.12f, D23Kumas, "Govde"), "Oyuncak/D3_OyuncakDinozor");
+        static void D2Yumurta() => D23Kaydet(D23BasitTasinir("D2_Yumurta", "yumurta", 0.08f, D23Seramik, "Kap", 0f, true), "Esya/D2_Yumurta");
+        static void D2DisMacunu() => D23Kaydet(D23BasitTasinir("D2_DisMacunu", "macun", 0.06f, D23Plastik, "Tup"), "Esya/D2_DisMacunu");
+        static void D2DisFircasi() => D23Kaydet(D23BasitTasinir("D2_DisFircasi", "firca", 0.03f, D23Plastik, "Sap", 1.2f), "Esya/D2_DisFircasi");
+
+        /// Projeksiyonlu çalar saat (80 gizlisi): komodinde sabit; arkasında pil yuvası "saatPil" (yalnız pil). Pil takılınca tavana
+        /// dönen yıldızlar (ProjeksiyonSaati) yansır; bölüm gizlisi "Konuldu pil saatPil".
+        static void D2ProjeksiyonSaati()
+        {
+            var k = YpKok("D2_ProjeksiyonSaati"); var m = D23Model(k, "D2_ProjeksiyonSaati");
+            var b = D23SabitCarpisma(k, m);
+            var y = D23Yuva(k, "PilYeri", "saatPil", new Vector3(0f, b.max.y + 0.005f, b.center.z), 0.12f, "pil"); y.kalici = true; y.verBalonu = true;
+            var ps = k.gameObject.AddComponent<ProjeksiyonSaati>(); ps.pilYuva = "saatPil"; ps.mercek = m.Find("Mercek");
+            D23Kaydet(k, "Esya/D2_ProjeksiyonSaati");
+        }
+
+        /// Su dolan küvet (2026-12-20, 101/111 sapması: "küvet = derin kova" kaldırıldı): banyonun küveti (Mobilya/Kuvet, 75 x 160 cm)
+        /// + SuKaldirma (kimlik "kuvet"). Kendi musluk parçaları ve serbest "kuvet" yuvası çıkarılır: su duvardaki vanadan ("musluk") gelir,
+        /// tıpa yuvası "gider" vana ucundaki dipte. Dipteki eşya (anahtar/tekne) suyla yüzer.
+        static void D3Kuvet()
+        {
+            var kaynak = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabKok}/Mobilya/Kuvet.prefab");
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(kaynak);
+            PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            g.name = "D3_Kuvet"; var k = g.transform;
+            for (int i = k.childCount - 1; i >= 0; i--)
+            {
+                var c = k.GetChild(i);
+                if (c.name.StartsWith("Musluk") || c.name == "IcYeri") Object.DestroyImmediate(c.gameObject);
+            }
+            const float w = 0.75f, l = 1.6f, t = 0.08f;
+            var s = k.gameObject.AddComponent<SuKaldirma>(); s.kimlik = "kuvet";
+            s.altY = 0.12f; s.ustY = 0.46f;
+            s.suYuzeyi = BhcSaydam(k, "SuYuzeyi", new Vector3(w - 2 * t - 0.03f, 0.025f, l - 2 * t - 0.03f), new Color(0.45f, 0.72f, 0.92f, 0.55f), new Vector3(0, s.altY, 0)).transform;
+            var y = D23Yuva(k, "Gider", "gider", new Vector3(0f, 0.11f, l / 2 - 0.25f), 0.14f, "tipa"); y.kalici = true;
+            D23Kaydet(k, "Esya/D3_Kuvet");
         }
 
         /// Dar boru (72 cm): içi boş; hortum suyu ("Dokunuldu darBoru su") yüzeyi yükseltir, eşya ağızdan öne fırlar.

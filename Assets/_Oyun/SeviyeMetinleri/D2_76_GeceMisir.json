@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d2_76.gorev",
-            "turkce": "Delilleri karart! Gece yarısı mısır dökülmüş, çocuk uyanık: anne 22 saniyede salonda!"
+            "turkce": "Delilleri karart! Gece yarısı çizgi film açık, mısır dökülmüş, çocuk uyanık: anne 22 saniyede salonda!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
         "bitisYazisi": {
             "anahtar": "d2_76.bitis",
-            "turkce": "Mısırlar süpürüldü, minder battaniyeli: çocuk kıvrılıp uyudu, anne melek gibi bir çocuk buldu!"
+            "turkce": "TV kapandı, mısırlar süpürüldü, minder battaniyeli: çocuk kıvrılıp uyudu, anne melek gibi bir çocuk buldu!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Salon.prefab",
         "kameraYeri": {
@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "tvAcik",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -137,6 +137,29 @@
                 },
                 "kilitli": false,
                 "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Kumanda.prefab",
+                "kimlik": "kumanda",
+                "konum": {
+                    "x": -1.4,
+                    "y": 0.0,
+                    "z": 0.85
+                },
+                "aci": 40.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "pilli",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -305,6 +328,29 @@
                 }
             },
             {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_Kosul.prefab",
+                "kimlik": "kosul",
+                "konum": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "kosullar=Dokunuldu kumanda tvKapatti|Dokunuldu supurge temizledi|Konuldu ortu yastik",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
                 "prefab": "@Assets/_Oyun/Prefablar/Karakter/Kedi.prefab",
                 "kimlik": "kedi",
                 "konum": {
@@ -421,33 +467,10 @@
                 "gecisler": [
                     {
                         "olay": 2,
-                        "esya": "supurge",
-                        "yer": "temizledi",
-                        "sonuc": 0,
-                        "sonraki": "ortu",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 0,
-                        "esya": "ortu",
-                        "yer": "yastik",
-                        "sonuc": 0,
-                        "sonraki": "supur",
+                        "esya": "kosul",
+                        "yer": "tamam",
+                        "sonuc": 1,
+                        "sonraki": "",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -516,10 +539,18 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "supurge",
+                        "esya": "kumanda",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d2_76.ipucu.panik.1",
+                            "turkce": "Kumandaya dokun: gece yarısı çizgi filmini kapat."
+                        }
+                    },
+                    {
+                        "esya": "supurge",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d2_76.ipucu.panik.2",
                             "turkce": "Robot süpürgeye dokun, yerdeki mısırları süpür."
                         }
                     },
@@ -527,7 +558,7 @@
                         "esya": "ortu",
                         "yer": "",
                         "yazi": {
-                            "anahtar": "d2_76.ipucu.panik.2",
+                            "anahtar": "d2_76.ipucu.panik.3",
                             "turkce": "Battaniyeyi kanepenin önündeki minderin üstüne ser: uyku köşesi hazır olsun."
                         }
                     }
@@ -539,280 +570,6 @@
                 "planYazisi": {
                     "anahtar": "",
                     "turkce": ""
-                },
-                "istek": [
-                    "uyku"
-                ],
-                "varincaAl": "",
-                "bedel": false,
-                "bedelEsya": "",
-                "bedelSimge": {
-                    "instanceID": 0
-                },
-                "bitis": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "varincaTetik": "",
-                "varisHareketi": "",
-                "arama": [],
-                "aranan": "",
-                "saklanma": [],
-                "bulunca": "",
-                "buluncaYuksek": "",
-                "anneKaza": "anneGordu"
-            },
-            {
-                "kimlik": "ortu",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/ay.png#ay:Sprite",
-                "niyetRenk": {
-                    "r": 0.85,
-                    "g": 0.44,
-                    "b": 0.31,
-                    "a": 1.0
-                },
-                "hedef": "",
-                "yaklasma": 0.75,
-                "kosar": false,
-                "hizCarpani": 1.0,
-                "varinca": 0,
-                "agirCekim": 0.0,
-                "agirCekimMesafe": 2.5,
-                "hayvan": "",
-                "hayvanHedef": "",
-                "hayvanKovalar": false,
-                "sanilan": {
-                    "instanceID": 0
-                },
-                "sure": 0.0,
-                "sureDolunca": "",
-                "gecisler": [
-                    {
-                        "olay": 0,
-                        "esya": "ortu",
-                        "yer": "yastik",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "carpti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "carpti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "kaptanKedi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d2_76.bitis.kedi",
-                            "turkce": "Kaptan Kedi süpürgede: çocuk kıkırdarken mısırlar yok oldu!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    }
-                ],
-                "ipucuEsya": "",
-                "ipucuYer": "",
-                "ipucuAdimlari": [
-                    {
-                        "esya": "ortu",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d2_76.ipucu.ortu.1",
-                            "turkce": "Battaniyeyi kanepenin önündeki minderin üstüne ser: uyku köşesi hazır olsun."
-                        }
-                    }
-                ],
-                "ipucuYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "planYazisi": {
-                    "anahtar": "d2_76.plan.ortu",
-                    "turkce": "Mısırlar gitti! Şimdi battaniye lazım."
-                },
-                "istek": [
-                    "uyku"
-                ],
-                "varincaAl": "",
-                "bedel": false,
-                "bedelEsya": "",
-                "bedelSimge": {
-                    "instanceID": 0
-                },
-                "bitis": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "varincaTetik": "",
-                "varisHareketi": "",
-                "arama": [],
-                "aranan": "",
-                "saklanma": [],
-                "bulunca": "",
-                "buluncaYuksek": "",
-                "anneKaza": "anneGordu"
-            },
-            {
-                "kimlik": "supur",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/ay.png#ay:Sprite",
-                "niyetRenk": {
-                    "r": 0.85,
-                    "g": 0.44,
-                    "b": 0.31,
-                    "a": 1.0
-                },
-                "hedef": "",
-                "yaklasma": 0.75,
-                "kosar": false,
-                "hizCarpani": 1.0,
-                "varinca": 0,
-                "agirCekim": 0.0,
-                "agirCekimMesafe": 2.5,
-                "hayvan": "",
-                "hayvanHedef": "",
-                "hayvanKovalar": false,
-                "sanilan": {
-                    "instanceID": 0
-                },
-                "sure": 0.0,
-                "sureDolunca": "",
-                "gecisler": [
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "temizledi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "carpti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "carpti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "kaptanKedi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d2_76.bitis.kedi",
-                            "turkce": "Kaptan Kedi süpürgede: çocuk kıkırdarken mısırlar yok oldu!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    }
-                ],
-                "ipucuEsya": "",
-                "ipucuYer": "",
-                "ipucuAdimlari": [
-                    {
-                        "esya": "supurge",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d2_76.ipucu.supur.1",
-                            "turkce": "Robot süpürgeye dokun, yerdeki mısırları süpür."
-                        }
-                    }
-                ],
-                "ipucuYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "planYazisi": {
-                    "anahtar": "d2_76.plan.supur",
-                    "turkce": "Uyku minderi hazır! Mısırlar hâlâ yerde."
                 },
                 "istek": [
                     "uyku"
@@ -842,7 +599,7 @@
                 "kimlik": "anneGordu",
                 "yazi": {
                     "anahtar": "d2_76.kaza.anneGordu",
-                    "turkce": "Anne salonda: mısırlar yerde, çocuk uyanık… yakalandık!"
+                    "turkce": "Anne salonda: TV açık, mısırlar yerde, çocuk uyanık… yakalandık!"
                 },
                 "kirilan": "",
                 "nereye": "",

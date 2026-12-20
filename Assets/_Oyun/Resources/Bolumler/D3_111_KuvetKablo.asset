@@ -16,7 +16,7 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d3_111.gorev
-    turkce: "I\u015F\u0131kl\u0131 gemisini dolu kovaya atacak: sa\xE7 kurutman\u0131n
+    turkce: "I\u015F\u0131kl\u0131 gemisini dolu k\xFCvete atacak: sa\xE7 kurutman\u0131n
       kablosu h\xE2l\xE2 prizde, suyun dibinde de oyuncak tekne var!"
   gorevSimge: {fileID: 21300000, guid: e05260814429e0940baace33203910e6, type: 3}
   bitisYazisi:
@@ -38,7 +38,7 @@ MonoBehaviour:
   yerlesimler:
   - prefab: {fileID: 1138179535085075949, guid: 3239e25562932374fa53d4a2a723f9c7, type: 3}
     kimlik: 
-    konum: {x: -0.5, y: 0, z: 1.24}
+    konum: {x: -0.6, y: 0, z: 1.24}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -46,23 +46,31 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 4142549447610741403, guid: d1e17e870c7905243a4f4fe2a0286fc4, type: 3}
     kimlik: priz
-    konum: {x: 1.05, y: 0, z: 1.25}
+    konum: {x: 0.3, y: 0, z: 1.25}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: dogru=1;simge=ampul,isin,muzik;tohum=111
     olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 7225901644540459377, guid: d03b1a3428cb6f7458fe7266847ce949, type: 3}
+    kimlik: 
+    konum: {x: 0.3, y: 1.2, z: 1.44}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 3092164513752715067, guid: 65fa2e661c688d04ea3cbdf6b72a38a0, type: 3}
     kimlik: sacKurutma
-    konum: {x: 1.05, y: 0, z: 0.6}
+    konum: {x: 0.35, y: 0, z: 0.75}
     aci: 150
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 1171830164950091949, guid: 39bf72fdf2f349c42b2b6bbe0206018c, type: 3}
-    kimlik: suKovasi
-    konum: {x: 0.35, y: 0, z: 1.2}
+  - prefab: {fileID: 2070630065423148709, guid: c3369bca82dc5684bb1ad294288e3238, type: 3}
+    kimlik: kuvet
+    konum: {x: 1.1, y: 0, z: 0.68}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -70,7 +78,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 8279780334384461150, guid: 92297e3dea174af418f72bfe9f138302, type: 3}
     kimlik: musluk
-    konum: {x: 0.35, y: 0.68, z: 1.47}
+    konum: {x: 1.1, y: 0.72, z: 1.47}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -78,7 +86,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 70074911610991455, guid: 5a0b336b2f3cf6344b7627d8e27ad256, type: 3}
     kimlik: tekne
-    konum: {x: 0.35, y: 0.06, z: 1.2}
+    konum: {x: 1.1, y: 0.12, z: 0.45}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -94,7 +102,7 @@ MonoBehaviour:
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 3510463550097427951, guid: 904e02e3766107c48a9f15eb276058fc, type: 3}
     kimlik: ordek
-    konum: {x: 0.8, y: 0, z: -0.6}
+    konum: {x: 0.4, y: 0, z: -0.7}
     aci: 40
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -123,7 +131,7 @@ MonoBehaviour:
   - kimlik: fis
     niyetSimge: {fileID: 21300000, guid: cda453e1d3734ab4cb03b245d72ba02c, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: suKovasi
+    hedef: kuvet
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -172,6 +180,24 @@ MonoBehaviour:
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: salter
+      yer: kapali
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 1
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_111.bitis.salter
+        turkce: "Sigortay\u0131 indirdin: kurutma sustu ama banyo zifiri karanl\u0131k!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 21300000, guid: 63a4a5357a1a8f74186424d1d7b68a5a, type: 3}
       bekler: 0
     - olay: 0
       esya: ordek
@@ -227,7 +253,7 @@ MonoBehaviour:
   - kimlik: kova
     niyetSimge: {fileID: 21300000, guid: dab04bdd25205424a82bc1fdc7b058b1, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: suKovasi
+    hedef: kuvet
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -242,7 +268,7 @@ MonoBehaviour:
     sureDolunca: gemi
     gecisler:
     - olay: 2
-      esya: suKovasi
+      esya: kuvet
       yer: yuzdu
       sonuc: 0
       sonraki: ver
@@ -285,7 +311,7 @@ MonoBehaviour:
       yer: gider
       yazi:
         anahtar: d3_111.ipucu.kova.1
-        turkce: "T\u0131pay\u0131 derin kovan\u0131n dibindeki gidere tak."
+        turkce: "T\u0131pay\u0131 k\xFCvetin dibindeki gidere tak."
     - esya: musluk
       yer: 
       yazi:
@@ -297,7 +323,7 @@ MonoBehaviour:
     planYazisi:
       anahtar: d3_111.plan.kova
       turkce: "Fi\u015F \xE7ekildi! Ama \xE7ocuk \u0131\u015F\u0131kl\u0131 gemiyle
-        kovaya y\xFCr\xFCyor."
+        k\xFCvete y\xFCr\xFCyor."
     istek: []
     varincaAl: 
     bedel: 0
@@ -317,7 +343,7 @@ MonoBehaviour:
   - kimlik: ver
     niyetSimge: {fileID: 21300000, guid: e05260814429e0940baace33203910e6, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: suKovasi
+    hedef: kuvet
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -405,7 +431,7 @@ MonoBehaviour:
       turkce: "Sa\xE7 kurutma kablosu suya yakla\u015Ft\u0131: sigorta PIT! diye
         att\u0131, banyo karanl\u0131k!"
     kirilan: 
-    nereye: suKovasi
+    nereye: kuvet
     yaklasma: 0.55
     efekt: 0
     tasi: 
@@ -418,10 +444,10 @@ MonoBehaviour:
   - kimlik: gemi
     yazi:
       anahtar: d3_111.kaza.gemi
-      turkce: "I\u015F\u0131kl\u0131 gemiyi kovaya att\u0131: \u0131\u015F\u0131klar
+      turkce: "I\u015F\u0131kl\u0131 gemiyi k\xFCvete att\u0131: \u0131\u015F\u0131klar
         s\xF6nd\xFC, su ta\u015Ft\u0131!"
     kirilan: 
-    nereye: suKovasi
+    nereye: kuvet
     yaklasma: 0.55
     efekt: 0
     tasi: 
@@ -435,7 +461,7 @@ MonoBehaviour:
     yazi:
       anahtar: d3_111.kaza.karanlik
       turkce: "Yanl\u0131\u015F fi\u015F: banyo lambas\u0131 s\xF6nd\xFC, \xE7ocuk
-        karanl\u0131kta kovaya bast\u0131!"
+        karanl\u0131kta k\xFCvete bast\u0131!"
     kirilan: 
     nereye: priz
     yaklasma: 0.55

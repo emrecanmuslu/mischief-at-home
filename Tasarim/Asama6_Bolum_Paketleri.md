@@ -31,6 +31,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 1 · Dünya 2 · Seviye 41–50 — ✅ 2026-12-19
 
 > Yapıldı: üretici `Araclar/Seviye/d2_paket1.py` (+ `d2_ortak.py`, `d2_uret.py`); denetim 0/0, regresyon 10/10. Sapmalar: 47 hedefi yumurta yerine masadaki porselen vazo (yumurta modeli yok); 44 rüzgâr çanı ütü masasında (rafın tepesi kameradan kör), vana arka duvarda; 50 atıcı yatak divan (`Yatak`).
+> **Sapmalar tamamlandı (2026-12-20):** 47 hedef artık yumurtalıkta gerçek yumurta (`D2_Yumurta`, kırılgan; kimlik `yumurta`). 44 ve 50 tasarım gereği kaldı.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -47,6 +48,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 2 · Dünya 2 · Seviye 51–60 — ✅ 2026-12-19
 
 > Yapıldı: `Araclar/Seviye/d2_paket2.py`; denetim 0/0, regresyon 10/10. Sapmalar: 51 kadran çamaşır makinesinin çocuk kilidi (kilitli dolap modeli yok); 52 müzik kulesi yerine radyo, sigorta bedeli yok; 53 dolum sulama kabı yerine bardak + su sebili (musluk yuvası yalnız bardak alır); 54 kiler KAM 2 yan odada (mutfak KAM 1); 56 ikinci plan yalnız Buhar Sil (kadranlı dolap yok); 57 fermuar spor çantası yerine annenin çantası, makas konsolda; 58 üç tekerli bisiklet yerine şişme minder, dar yeşil bant; 60 kayıtta kedi ütü etiketi yerine kurmalı arabayı saklar.
+> **Sapmalar tamamlandı (2026-12-20):** 52 bedelli ana şalter eklendi (`SigortaKutusu`, `Dokunuldu salter kapali` → karartır, Temiz ev yıldızı gider). Kalanlar (51 kadran, 52 radyo, 53 bardak, 54, 56, 57, 58, 60) mevcut modellerle oynanışı bozmadığı için bilinçli bırakıldı.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -79,6 +81,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 4 · Dünya 2 · Seviye 71–80 — ✅ 2026-12-19
 
 > Yapıldı: `Araclar/Seviye/d2_paket4.py`; denetim 0/0, regresyon 10/10. Sapmalar: 71 sürgü yerine açık çatı kapağı (B4_Pencere, `acik=1`; DokunEsya artık durumla açık başlayabilir), tren/peluş top yolu ve zilli süs yok (gizli = yumak); 72 pikap fişi üçlü prizde, teleskop yerine top gizlisi; 73 anahtarlık yerine yalnız ördek, gizli = müzik kutusu ninnisi, valiz sessiz fermuar; 74 gizli = fosforlu ay yastığı, ışıklı balon şeker sepeti; 75 gizli bant yok, elma; kupa vantilatöre (KokuBulutu artık `iyi=`/`kotu=` durumu alır); 76 TV/kumanda ve Koşul Birleştir yok: süpürge + battaniye (örtü kanepeye serilir, `hedef=kanepe`), sıra serbest; 77 önce makine kapağı + kadran, sonra KAM 2 fişi, sigorta bedeli yok; 78 baba yan odada (KAM 2) yatakta, diş macunu yerine tıraş köpüğü, yıldızlı fırça yerine sabun, projektör gizlisi yok; 79 gizli = kar küresi; 80 pelerin/kaçış/zıplama aşamaları valiz → (kayıt + buğulu cam + balkon kilidi) → pompa + lavanta, pil/projeksiyon saati gizlisi yok. Ortak: Banyo kamera adı D1 ile aynı (`BANYO · KAM 3`).
+> **Sapmalar tamamlandı (2026-12-20):** 76 açık TV (`tvAcik`) + pilli kumanda (TV açıkken dokunuş kapatır: `Dokunuldu kumanda tvKapatti`) ve Koşul Birleştir (TV + süpürge + battaniye, sıra serbest); 77 bedelli ana şalter (KAM 2, karartır); 78 tıraş köpüğü/sabun yerine diş macunu (`D2_DisMacunu`, kimlik `macun`) + yıldızlı diş fırçası (`D2_DisFircasi`, `firca`); 80 gizli = pili projeksiyon saatine tak (`D2_ProjeksiyonSaati`, yuva `saatPil`, tavana yıldız yansır), 3. aşamada. 71 açık çatı kapağıyla kaldı (sürgü/tren gerekmedi).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -95,6 +98,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 5 · Dünya 3 · Seviye 81–90 — ✅ 2026-12-19
 
 > Yapıldı: üretici `Araclar/Seviye/d3_paket5.py` (+ `d3_ortak.py`: yazlık temaları T17–T24, yazlık oda/kamera adları, yan oda dekoru; `d3_uret.py`); denetim 0/0, regresyon 10/10. Altyapı: `DedektorNokta` durumu `icindeki=`, `SuKaldirma` durumu `yuzen=/tipa=/musluk=`, `PopUpTetik` durumu `cikar=` (başarıda içinden eşya çıkar), `SepetYakala` yok olurken gecikmelerini durdurur; yan oda kabuğuna duvar dekoru (raf, kavanoz, kitap, deniz resmi, askıda hasır şapka + havlu; Dünya 2 yan odalarına da geçer). Sapmalar: 81 dolap yerine banyo kapısı kilidi, kavanoz yok; 82 şemsiyeli pipet yerine hasır şapka gizlisi, sıra serbest; 83 madalyon yerine hazine anahtarı, tarh yerine saksı; 84 hamur topu yerine un paketi; 85 gizli = dantel minderi; 86 su leğeni = kova, denizci şapkası yerine hasır şapka; 87 ayna tuzak açısı yok (öğretici), gizli = top; 88 soğutucu yerine veranda kapısı kilidi, kepçe yerine kürek, buz çubuğu yerine hasır şapka; 89 deniz yıldızı = deniz kabuğu modeli, kolye yerine kova; 90 karpuz/şeftali/kavun yerine elma, reçel kavanozu, deniz kabuğu, bardak, kurabiye.
+> **Sapmalar tamamlandı (2026-12-20):** 89 deniz kabuğu yerine gerçek deniz yıldızı (`D3_DenizYildizi`). Öbürleri (81–90) mevcut modellerle bırakıldı.
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -111,6 +115,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 6 · Dünya 3 · Seviye 91–100 — ✅ 2026-12-19
 
 > Yapıldı: `Araclar/Seviye/d3_paket6.py`; denetim 0/0, regresyon 10/10. Altyapı: `DedektorNokta` taşınamayan içindekini (ör. şeffaf kumbara) de saklayıp açınca gösterir; `IsikYansima` gölge salınımı ayrı sonsuz tween (dizide sonsuz döngü hatası giderildi); `KameraDegistirici` açık hava odasında (veranda, plaj avlu) KAM 2'ye geçince aradaki `Manzara_Sag` resmini gizler (onay görüntüsü de). Sapmalar: 92 hediye kutuları = yaylı palyaço kutuları, ödül oyuncak sandığından; 93 börek = sallanan tepsi (fincan kulesi modeli); 94 kale tepesi = kum havuzu, gizli = simit şişirmek; 96 gramofon yerine eski radyo; 97 gizli yok; 98 kayıttaki saklanan yer sarı çizme; 99 kedi önce yumağa (fanus ön koşulu); 100 çiçek saksıları hortum hedefi.
+> **Sapmalar tamamlandı (2026-12-20):** 96 radyo yerine gramofon (`D3_Gramofon`, Frekans penceresi = plak seçimi; kimlik `radyo` korunur); 97 gizli = şapkalı oyuncak dinozoru lambanın önüne koy (`D3_OyuncakDinozor`, gölge `Golge_Dinozor`).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -127,6 +132,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 7 · Dünya 3 · Seviye 101–110 — ✅ 2026-12-20
 
 > Yapıldı: `Araclar/Seviye/d3_paket7.py`; denetim 0/0, regresyon 10/10. Sapmalar: 101 küvet = derin kova, kilitli dolap = çekmeceli dolap, tıpa buğulu aynanın arkasından düşer, gizli = tek ördek; 102 dev yatak = şişme havuz, ana şalter (bedel) yok, gizli = güneş gözlüğü; 103 dört kutu = yaylı palyaço kutuları (biri kumbarayı saklar), iniş pisti yerine maket gemi gizlisi; 104 güneş kremi çantası yerine kilitli oyuncak sandığı, kovaya su hortumla; 105 turta = tepsi modeli, bant bariyeri yok; 106 üç yoldan biri yeter (gölge, radyo, fırıldak); 107 vana kolu yerine vana dolabı kilidi (anahtar labirentten), sonra vana kapatılır, gizli = çarşafı sepete atmak; 108 saksılar = veranda yan odasında kum tepecikleri; 109 kuş banyosu = kova, sıra serbest (önce ayna da olur), rüzgâr çanı yok; 110 krema kabı = sebil + bardak, keçe mum yerine kurabiye gizlisi.
+> **Sapmalar tamamlandı (2026-12-20):** 101 derin kova yerine gerçek küvet (`D3_Kuvet`: banyo küveti + SuKaldirma, kimlik `kuvet`, gider vana ucunda; dolap arka duvarın ortasına); 102 bedelli ana şalter (karartır).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|
@@ -143,6 +149,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 ### Paket 8 · Dünya 3 · Seviye 111–120 — ✅ 2026-12-20
 
 > Yapıldı: `Araclar/Seviye/d3_paket8.py`; denetim 0/0, regresyon 10/10; 81–120 toplu regresyon ve yan oda dekoru nedeniyle 41–80 bir kez daha koşuldu. Sapmalar: 111 küvet = derin kova, ışıklı gemi kazası, sigorta bedeli yok; 112 süs feneri = ışıklı balon sepeti, pikap yerine müzik kutusu; 113 gece lambası = pilsiz fener; 114 davul/çan yerine gıcırtılı ördek, havlu gürültü minderi, gizli = ay yastığı; 115 tırmık = kürek modeli (tırmık gölgesi), ateşböceği yerine ay yastığı; 116 pusula = kurmalı yengeç (ikinci hedef); 117 büyükanne 22 sn; 118 sıcak süt kupası, radyo ninnisi gizli; 119 dolap kadranı = çamaşır makinesi kadranı modeli, kâğıt gemi yerine havlu gizlisi; 120 KAM 1 veranda, KAM 2 yazlık salon, aile albümü (kayıt) gizlisi yok.
+> **Sapmalar tamamlandı (2026-12-20):** 111 küvet (`D3_Kuvet`) + bedelli banyo sigortası; 115 kürek yerine gerçek tırmık (`D3_Tirmik`, tırmık gölgesi); 116 kurmalı yengeç yerine pusula (`D3_Pusula`, kimlik `pusula`); 120 gizli = aile albümü (`D3_AileAlbumu`, KAM 2 salonda; 3. aşamada çocuğa ver; kayıt-geri-sar yerine açıkta, final akışı uzamasın diye).
 
 | # | Dosya (`SeviyeMetinleri/`) | Oda · Şekil · Tema | Özel | Mekanik / eşyalar | Kaza izi (`KazaHissi.Tur`) |
 |---|---|---|---|---|---|

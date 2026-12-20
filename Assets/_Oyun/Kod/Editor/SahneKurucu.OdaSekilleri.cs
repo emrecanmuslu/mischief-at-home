@@ -46,7 +46,7 @@ namespace Yaramaz.Editor
             ["D3_91_KumbaraLabirent"] = 'B', ["D3_92_DortHediye"] = 'A', ["D3_93_BorekVeranda"] = 'B', ["D3_95_HamurPanik"] = 'A', ["D3_96_CaySaatiFinal"] = 'B',
             ["D3_97_TavsanGolge"] = 'A', ["D3_98_PlajCantasi"] = 'A', ["D3_99_SallananFanus"] = 'A',
             ["D3_101_YuzenKilit"] = 'A', ["D3_103_YastikDedektor"] = 'B', ["D3_105_RecelDenge"] = 'B', ["D3_106_YazlikBonus"] = 'A', ["D3_108_KumsalKacagi"] = 'A', ["D3_110_BuyukannePasta"] = 'A',
-            ["D3_111_KuvetKablo"] = 'C', ["D3_113_GeceLabirent"] = 'A', ["D3_114_UyuyanBuyukanne"] = 'A', ["D3_117_GeceDondurma"] = 'A', ["D3_118_GeceSuKilit"] = 'A', ["D3_119_GeceDenizalti"] = 'D',
+            ["D3_111_KuvetKablo"] = 'A', ["D3_113_GeceLabirent"] = 'A', ["D3_114_UyuyanBuyukanne"] = 'A', ["D3_117_GeceDondurma"] = 'A', ["D3_118_GeceSuKilit"] = 'A', ["D3_119_GeceDenizalti"] = 'D',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).

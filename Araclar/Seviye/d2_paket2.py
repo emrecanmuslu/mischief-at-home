@@ -44,11 +44,14 @@ def s52():
           Y('KucukDolap', 1.6, 0, 0.75, 90), Y('B2_Radyo', 1.62, 0.45, 0.75, 270, 'radyo'),
           Y('D2_UcluPriz', 0.55, 0, 2.2, 0, 'priz', 'dogru=0;simge=muzik,tv,ampul;tohum=52'),
           Y('Masa', 0.1, 0, -0.9), Y('Kumanda', -0.1, 0.73, -0.82, 70, 'kumanda'),
-          Y('KucukTop', 0.75, 0.06, 0.1, 20, 'top'))
+          Y('KucukTop', 0.75, 0.06, 0.1, 20, 'top'),
+          Y('SigortaKutusu', 2.44, 1.45, -0.4, 90))  # sapma tamamlandı (2026-12-20): bedelli ana şalter
     s.cocuk(-0.8, -1.6, 30)
     s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='sagir', agir=22, istek=('cizgifilm',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'mac'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'mac', hemen=True),
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                     bitis='Şalteri indirdin: radyo sustu ama maç da ışıklar da gitti!', bitisAnahtar='salter'),
                    GIZLI('kumanda', 'Kumandayı verdin: maç yerine çizgi film açtı, sus pus izliyor!')],
             ipucu=[('priz', '', 'Üçlü prize dokun, radyoya giden kabloyu takip edip fişini çek!')])
     s.durum('mac', 'cizgifilm', hedef='kanepe', varinca=1, yaklasma=0.8, varisHareketi='Alkis',

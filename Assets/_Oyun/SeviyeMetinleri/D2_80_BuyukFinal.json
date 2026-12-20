@@ -147,11 +147,57 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_LavantaKesesi.prefab",
                 "kimlik": "lavanta",
                 "konum": {
-                    "x": 0.1,
+                    "x": 0.24,
                     "y": 0.46,
                     "z": 2.2
                 },
                 "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_ProjeksiyonSaati.prefab",
+                "kimlik": "saat",
+                "konum": {
+                    "x": -0.05,
+                    "y": 0.46,
+                    "z": 2.22
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Pil.prefab",
+                "kimlik": "pil",
+                "konum": {
+                    "x": -0.5,
+                    "y": 0.0,
+                    "z": 0.45
+                },
+                "aci": 60.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -846,6 +892,29 @@
                         "bekler": false
                     },
                     {
+                        "olay": 0,
+                        "esya": "pil",
+                        "yer": "saatPil",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_80.bitis.galaksi",
+                            "turkce": "Pili saate taktın: tavanda galaksi döndü, baba da çocuk da gülümseyerek uyudu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
                         "olay": 2,
                         "esya": "baba",
                         "yer": "uyandi",
@@ -949,6 +1018,29 @@
                         "bitis": {
                             "anahtar": "",
                             "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "pil",
+                        "yer": "saatPil",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_80.bitis.galaksi",
+                            "turkce": "Pili saate taktın: tavanda galaksi döndü, baba da çocuk da gülümseyerek uyudu!"
                         },
                         "bedel": false,
                         "bedelEsya": "",

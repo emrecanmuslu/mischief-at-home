@@ -1,4 +1,4 @@
-Oda şekilleri (Aşama 4) — 2026-12-20 09:08
+Oda şekilleri (Aşama 4) — 2026-12-20 12:04
 Kural (revize 2026-12-20): L ve köşesi kesik şekiller İÇE açılır (oda köşesi içeri girer), kesiğe düşen eşyalar en yakın boş yere kaydırılır (üstündekiler ve çocuk birlikte, asılılar duvar boyunca ya da basamağın yeni yüzüne); bölme kesikteyse ya da yer yoksa şekil yasak. Ada/bar/merdiven/spa/duşakabin bölüme yapı olarak konur (0,6 m yürüme payı, kapı önü/kamera dibi/örtme yok). Cumba, kiler, niş, kemer ve bahçe yapıları dışa (eski kural: asılı/yüksek eşya önünde değil, cep %85 görünür).
 
 ## Varyant prefabları
@@ -175,14 +175,14 @@ EbeveynOdasi_D: KURULMADI — tanım yok
  95 D3_95_HamurPanik       Mutfak       şekil A  (uygun: -CD)
       yasak → B: yapı: Masa için yer yok;
  96 D3_96_CaySaatiFinal    Salon        şekil B  (uygun: BCD) · kaydırılan: KucukDolap+1→(0,00,-0,40)
- 97 D3_97_TavsanGolge      CocukOdasi   şekil A  (uygun: B--)
-      yasak → C: Sv8DuvarSaati A-duvarı önünde (asılı); D: D3_GolgeLambasi kesikten taşınacak yer yok;
+ 97 D3_97_TavsanGolge      CocukOdasi   şekil A  (uygun: ---)
+      yasak → B: D3_GolgeLambasi kesikten taşınacak yer yok; C: Sv8DuvarSaati A-duvarı önünde (asılı); D: D3_GolgeLambasi kesikten taşınacak yer yok;
  98 D3_98_PlajCantasi      Koridor      şekil A  (uygun: BCD)
  99 D3_99_SallananFanus    Salon        şekil A  (uygun: -C-)
       yasak → B: D3_PorselenVitrin kesikten taşınacak yer yok; D: D3_PorselenVitrin kesikten taşınacak yer yok;
 100 D3_100_TelsizYuz: oda tipi tanınmadı (Veranda)
 101 D3_101_YuzenKilit      Banyo        şekil A  (uygun: --D)
-      yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: CekmeceliDolap büyük, kaymaz;
+      yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: D3_Kuvet büyük, kaymaz;
 102 D3_102_SismeKablo: oda tipi tanınmadı (PlajAvlu)
 103 D3_103_YastikDedektor  CocukOdasi   şekil B  (uygun: BCD) · kaydırılan: KucukDolap+1→(-0,60,-1,21)
 104 D3_104_AvluFinal: oda tipi tanınmadı (PlajAvlu_B)
@@ -192,8 +192,8 @@ EbeveynOdasi_D: KURULMADI — tanım yok
 108 D3_108_KumsalKacagi    Koridor      şekil A  (uygun: BCD)
 109 D3_109_KusBanyosu: oda tipi tanınmadı (PlajAvlu)
 110 D3_110_BuyukannePasta  Mutfak       şekil A  (uygun: BCD)
-111 D3_111_KuvetKablo      Banyo        şekil A  (uygun: ---)  · C yasak: yapı: Lavabo büyük, kaymaz → A
-      yasak → C: yapı: Lavabo büyük, kaymaz; B: yapı: Lavabo büyük, kaymaz; D: D2_UcluPriz S-duvarı önünde (asılı);
+111 D3_111_KuvetKablo      Banyo        şekil A  (uygun: --D)
+      yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: D3_Kuvet büyük, kaymaz;
 112 D3_112_PanayirFinal: oda tipi tanınmadı (Veranda_B)
 113 D3_113_GeceLabirent    CocukOdasi   şekil A  (uygun: BCD)
 114 D3_114_UyuyanBuyukanne Salon        şekil A  (uygun: BCD)

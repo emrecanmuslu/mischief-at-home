@@ -16,13 +16,14 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d2_76.gorev
-    turkce: "Delilleri karart! Gece yar\u0131s\u0131 m\u0131s\u0131r d\xF6k\xFClm\xFC\u015F,
-      \xE7ocuk uyan\u0131k: anne 22 saniyede salonda!"
+    turkce: "Delilleri karart! Gece yar\u0131s\u0131 \xE7izgi film a\xE7\u0131k,
+      m\u0131s\u0131r d\xF6k\xFClm\xFC\u015F, \xE7ocuk uyan\u0131k: anne 22 saniyede
+      salonda!"
   gorevSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
   bitisYazisi:
     anahtar: d2_76.bitis
-    turkce: "M\u0131s\u0131rlar s\xFCp\xFCr\xFCld\xFC, minder battaniyeli: \xE7ocuk
-      k\u0131vr\u0131l\u0131p uyudu, anne melek gibi bir \xE7ocuk buldu!"
+    turkce: "TV kapand\u0131, m\u0131s\u0131rlar s\xFCp\xFCr\xFCld\xFC, minder battaniyeli:
+      \xE7ocuk k\u0131vr\u0131l\u0131p uyudu, anne melek gibi bir \xE7ocuk buldu!"
   oda: {fileID: 5447732394055254655, guid: fb6f25c849556b34b81a804d4e6dda1b, type: 3}
   kameraYeri: {x: -2.3, y: 2.5, z: -2.3}
   kameraOdak: {x: 0, y: 0, z: 0}
@@ -50,7 +51,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tvAcik
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 2690362563869459134, guid: 5ac8570a2cd884e4a8c39e1a85810d71, type: 3}
     kimlik: 
@@ -67,6 +68,14 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 5841437858935550434, guid: ae2b476b86466074bbedbf155b4fa0b5, type: 3}
+    kimlik: kumanda
+    konum: {x: -1.4, y: 0, z: 0.85}
+    aci: 40
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: pilli
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1084252152775341229, guid: aaaa56ae871cbf547976d79bc9e5de72, type: 3}
     kimlik: misir1
@@ -124,6 +133,15 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 1373290697040994940, guid: 18b538d6e1850324f98ad36c7462864b, type: 3}
+    kimlik: kosul
+    konum: {x: 0, y: 0, z: 0}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: kosullar=Dokunuldu kumanda tvKapatti|Dokunuldu supurge temizledi|Konuldu
+      ortu yastik
+    olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 5139044567134130133, guid: dc7e94a5ea86b8349bf520e76f95141e, type: 3}
     kimlik: kedi
     konum: {x: -1.6, y: 0.01, z: -0.5}
@@ -170,28 +188,10 @@ MonoBehaviour:
     sureDolunca: 
     gecisler:
     - olay: 2
-      esya: supurge
-      yer: temizledi
-      sonuc: 0
-      sonraki: ortu
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 0
-      esya: ortu
-      yer: yastik
-      sonuc: 0
-      sonraki: supur
+      esya: kosul
+      yer: tamam
+      sonuc: 1
+      sonraki: 
       kaza: 
       gizli: 0
       hemen: 0
@@ -245,230 +245,28 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: supurge
+    - esya: kumanda
       yer: 
       yazi:
         anahtar: d2_76.ipucu.panik.1
-        turkce: "Robot s\xFCp\xFCrgeye dokun, yerdeki m\u0131s\u0131rlar\u0131 s\xFCp\xFCr."
-    - esya: ortu
-      yer: 
-      yazi:
-        anahtar: d2_76.ipucu.panik.2
-        turkce: "Battaniyeyi kanepenin \xF6n\xFCndeki minderin \xFCst\xFCne ser:
-          uyku k\xF6\u015Fesi haz\u0131r olsun."
-    ipucuYazisi:
-      anahtar: 
-      turkce: 
-    planYazisi:
-      anahtar: 
-      turkce: 
-    istek:
-    - uyku
-    varincaAl: 
-    bedel: 0
-    bedelEsya: 
-    bedelSimge: {fileID: 0}
-    bitis:
-      anahtar: 
-      turkce: 
-    varincaTetik: 
-    varisHareketi: 
-    arama: []
-    aranan: 
-    saklanma: []
-    bulunca: 
-    buluncaYuksek: 
-    anneKaza: anneGordu
-  - kimlik: ortu
-    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
-    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: 
-    yaklasma: 0.75
-    kosar: 0
-    hizCarpani: 1
-    varinca: 0
-    agirCekim: 0
-    agirCekimMesafe: 2.5
-    hayvan: 
-    hayvanHedef: 
-    hayvanKovalar: 0
-    sanilan: {fileID: 0}
-    sure: 0
-    sureDolunca: 
-    gecisler:
-    - olay: 0
-      esya: ortu
-      yer: yastik
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: carpti
-      sonuc: 2
-      sonraki: 
-      kaza: carpti
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: kaptanKedi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: d2_76.bitis.kedi
-        turkce: "Kaptan Kedi s\xFCp\xFCrgede: \xE7ocuk k\u0131k\u0131rdarken m\u0131s\u0131rlar
-          yok oldu!"
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    ipucuEsya: 
-    ipucuYer: 
-    ipucuAdimlari:
-    - esya: ortu
-      yer: 
-      yazi:
-        anahtar: d2_76.ipucu.ortu.1
-        turkce: "Battaniyeyi kanepenin \xF6n\xFCndeki minderin \xFCst\xFCne ser:
-          uyku k\xF6\u015Fesi haz\u0131r olsun."
-    ipucuYazisi:
-      anahtar: 
-      turkce: 
-    planYazisi:
-      anahtar: d2_76.plan.ortu
-      turkce: "M\u0131s\u0131rlar gitti! \u015Eimdi battaniye laz\u0131m."
-    istek:
-    - uyku
-    varincaAl: 
-    bedel: 0
-    bedelEsya: 
-    bedelSimge: {fileID: 0}
-    bitis:
-      anahtar: 
-      turkce: 
-    varincaTetik: 
-    varisHareketi: 
-    arama: []
-    aranan: 
-    saklanma: []
-    bulunca: 
-    buluncaYuksek: 
-    anneKaza: anneGordu
-  - kimlik: supur
-    niyetSimge: {fileID: 21300000, guid: 74a5c36106ff47745a54569117a31962, type: 3}
-    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: 
-    yaklasma: 0.75
-    kosar: 0
-    hizCarpani: 1
-    varinca: 0
-    agirCekim: 0
-    agirCekimMesafe: 2.5
-    hayvan: 
-    hayvanHedef: 
-    hayvanKovalar: 0
-    sanilan: {fileID: 0}
-    sure: 0
-    sureDolunca: 
-    gecisler:
-    - olay: 2
-      esya: supurge
-      yer: temizledi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 0
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: carpti
-      sonuc: 2
-      sonraki: 
-      kaza: carpti
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: kaptanKedi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: d2_76.bitis.kedi
-        turkce: "Kaptan Kedi s\xFCp\xFCrgede: \xE7ocuk k\u0131k\u0131rdarken m\u0131s\u0131rlar
-          yok oldu!"
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    ipucuEsya: 
-    ipucuYer: 
-    ipucuAdimlari:
+        turkce: "Kumandaya dokun: gece yar\u0131s\u0131 \xE7izgi filmini kapat."
     - esya: supurge
       yer: 
       yazi:
-        anahtar: d2_76.ipucu.supur.1
+        anahtar: d2_76.ipucu.panik.2
         turkce: "Robot s\xFCp\xFCrgeye dokun, yerdeki m\u0131s\u0131rlar\u0131 s\xFCp\xFCr."
+    - esya: ortu
+      yer: 
+      yazi:
+        anahtar: d2_76.ipucu.panik.3
+        turkce: "Battaniyeyi kanepenin \xF6n\xFCndeki minderin \xFCst\xFCne ser:
+          uyku k\xF6\u015Fesi haz\u0131r olsun."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: d2_76.plan.supur
-      turkce: "Uyku minderi haz\u0131r! M\u0131s\u0131rlar h\xE2l\xE2 yerde."
+      anahtar: 
+      turkce: 
     istek:
     - uyku
     varincaAl: 
@@ -490,8 +288,8 @@ MonoBehaviour:
   - kimlik: anneGordu
     yazi:
       anahtar: d2_76.kaza.anneGordu
-      turkce: "Anne salonda: m\u0131s\u0131rlar yerde, \xE7ocuk uyan\u0131k\u2026
-        yakaland\u0131k!"
+      turkce: "Anne salonda: TV a\xE7\u0131k, m\u0131s\u0131rlar yerde, \xE7ocuk
+        uyan\u0131k\u2026 yakaland\u0131k!"
     kirilan: 
     nereye: 
     yaklasma: 0.55

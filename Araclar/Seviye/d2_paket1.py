@@ -164,7 +164,7 @@ def s46():
 
 def s47():
     s = Seviye(47, 'D2_47_KurabiyeKoku', 'Mutfak', 'B', 'T14',
-               'Masadaki porselen vazoya koşuyor: içine un doldurup pasta yapacak!',
+               'Masadaki yumurtaya koşuyor: una kırıp pasta yapacak!',
                'Kurabiye kokusu yayıldı: çocuk burnunu kaldırıp masaya oturdu!', 'kurabiye')
     s.ozellik(yeniMekanik=True)
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
@@ -172,21 +172,21 @@ def s47():
           Y('D2_KurabiyeTepsi', -1.1, 0.98, 1.85, 0, 'kurabiyeTepsi'),
           Y('D2_MasaVantilator', 1.6, 0, -0.9, 200, 'vantilator'),
           Y('Masa', -0.5, 0, -0.2), Y('Sandalye', -0.5, 0, -0.8, 180),
-          Y('Vazo', -0.5, 0.72, -0.1, 0, 'vazo'),
+          Y('D2_Yumurta', -0.5, 0.72, -0.1, 0, 'yumurta'),  # sapma tamamlandı (2026-12-20): vazo yerine yumurtalıkta yumurta
           Y('D2_SoganSepeti', 1.85, 0.9, 1.15, 0, 'sogan'),
           Y('MtfElma', 1.85, 0.93, 0.25, 0, 'elma'))
     s.cocuk(0.8, -1.5, 330)
-    s.durum('yumurta', 'kek', hedef='vazo', varinca=2, sureDolunca='pasta', agir=22, istek=('yiyecek', 'koku'),
+    s.durum('yumurta', 'kek', hedef='yumurta', varinca=2, sureDolunca='pasta', agir=22, istek=('yiyecek', 'koku'),
             gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'kokuyaGit'),
                    G('Dokunuldu', 'koku', 'kotuKoku', 'Kaza', 'hapsu', hemen=True),
-                   G('Kirildi', 'vazo', '', 'Kaza', 'kirildi', hemen=True),
+                   G('Kirildi', 'yumurta', '', 'Kaza', 'kirildi', hemen=True),
                    GIZLI('elma', 'Kıpkırmızı elmayı kemiriyor: pasta unutuldu!')],
             ipucu=[('kurabiyeTepsi', 'vantilatorOnu', 'Ocaktaki sıcak kurabiye tepsisini vantilatörün önüne koy.')])
     s.durum('kokuyaGit', 'kurabiye', hedef='vantilator', varinca=1, kosar=True, yaklasma=0.7, varisHareketi='Sevinc',
             plan='Mmm, kurabiye kokusu! Burnunu izleyip geliyor!')
-    s.kaza('pasta', 'Pasta zamanı! Vazoya un doldurdu, mutfak bembeyaz!', nereye='vazo', iz='Un')
-    s.kaza('hapsu', 'Soğan bulutu! HAPŞUUU: vazo masadan zıpladı!', nereye='vazo', iz='Un')
-    s.kaza('kirildi', 'Vazo masadan düştü: çat!', kirilan='vazo', iz='Kirilma')
+    s.kaza('pasta', 'Pasta zamanı! Yumurtayı una kırdı, mutfak bembeyaz!', nereye='yumurta', iz='Un')
+    s.kaza('hapsu', 'Soğan bulutu! HAPŞUUU: yumurta masadan zıpladı!', nereye='yumurta', iz='Un')
+    s.kaza('kirildi', 'Yumurta masadan düştü: şap!', kirilan='yumurta', iz='Kirilma')
     return s
 
 

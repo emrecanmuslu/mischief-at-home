@@ -153,32 +153,29 @@ def s75():
 
 def s76():
     s = Seviye(76, 'D2_76_GeceMisir', 'Salon', 'A', 'T16',
-               'Delilleri karart! Gece yarısı mısır dökülmüş, çocuk uyanık: anne 22 saniyede salonda!',
-               'Mısırlar süpürüldü, minder battaniyeli: çocuk kıvrılıp uyudu, anne melek gibi bir çocuk buldu!', 'kurabiye', gece=True)
+               'Delilleri karart! Gece yarısı çizgi film açık, mısır dökülmüş, çocuk uyanık: anne 22 saniyede salonda!',
+               'TV kapandı, mısırlar süpürüldü, minder battaniyeli: çocuk kıvrılıp uyudu, anne melek gibi bir çocuk buldu!', 'kurabiye', gece=True)
     s.anne(22, 2.15, -1.72)
-    s.yer(Y('Kanepe', -0.55, 0, 1.9), Y('Televizyon', 1.6, 0, 2.2), Y('Lamba', -2.1, 0, 2.1),
+    # sapma tamamlandı (2026-12-20): açık TV + pilli kumanda ve Koşul Birleştir (üç iş, sıra serbest)
+    s.yer(Y('Kanepe', -0.55, 0, 1.9), Y('Televizyon', 1.6, 0, 2.2, 0, '', 'tvAcik'), Y('Lamba', -2.1, 0, 2.1),
           Y('OvalHali', -0.2, 0, 0.3),
+          Y('Kumanda', -1.4, 0, 0.85, 40, 'kumanda', 'pilli'),
           Y('YnKirinti', 0.3, 0, 0.6, 0, 'misir1'), Y('YnKirinti', -0.5, 0, 0.1, 60, 'misir2'),
           Y('YnKirinti', 0.8, 0, -0.3, 120, 'misir3'), Y('YnKirinti', -0.1, 0, -0.8, 170, 'misir4'),
           Y('YnRobotSupurge', 1.3, 0, -0.55, 315, 'supurge'),
           Y('YnOrtu', 1.2, 0, 0.9, 20, 'ortu', 'hedef=yastik'),
           Y('KoltukMinderi', -0.55, 0, 1.15, 0, 'yastik'),
+          Y('D2_Kosul', 0, 0, 0, 0, 'kosul', 'kosullar=Dokunuldu kumanda tvKapatti|Dokunuldu supurge temizledi|Konuldu ortu yastik'),
           Y('Kedi', -1.6, 0.01, -0.5, 60, 'kedi'))
     s.cocuk(-1.25, 0.55, 150)
-    kz = [G('Dokunuldu', 'supurge', 'carpti', 'Kaza', 'carpti', hemen=True),
+    kz = [G('Dokunuldu', 'kosul', 'tamam', 'Basari'),
+          G('Dokunuldu', 'supurge', 'carpti', 'Kaza', 'carpti', hemen=True),
           G('Dokunuldu', 'supurge', 'kaptanKedi', 'Basari', gizli=True, bitis='Kaptan Kedi süpürgede: çocuk kıkırdarken mısırlar yok oldu!', bitisAnahtar='kedi')]
-    s.durum('panik', 'kurabiye', istek=('uyku',), anneKaza='anneGordu',
-            gecis=[G('Dokunuldu', 'supurge', 'temizledi', 'Sonraki', 'ortu'),
-                   G('Konuldu', 'ortu', 'yastik', 'Sonraki', 'supur')] + kz,
-            ipucu=[('supurge', '', 'Robot süpürgeye dokun, yerdeki mısırları süpür.'),
+    s.durum('panik', 'kurabiye', istek=('uyku',), anneKaza='anneGordu', gecis=kz,
+            ipucu=[('kumanda', '', 'Kumandaya dokun: gece yarısı çizgi filmini kapat.'),
+                   ('supurge', '', 'Robot süpürgeye dokun, yerdeki mısırları süpür.'),
                    ('ortu', '', 'Battaniyeyi kanepenin önündeki minderin üstüne ser: uyku köşesi hazır olsun.')])
-    s.durum('ortu', 'ay', istek=('uyku',), anneKaza='anneGordu', plan='Mısırlar gitti! Şimdi battaniye lazım.',
-            gecis=[G('Konuldu', 'ortu', 'yastik', 'Basari')] + kz,
-            ipucu=[('ortu', '', 'Battaniyeyi kanepenin önündeki minderin üstüne ser: uyku köşesi hazır olsun.')])
-    s.durum('supur', 'ay', istek=('uyku',), anneKaza='anneGordu', plan='Uyku minderi hazır! Mısırlar hâlâ yerde.',
-            gecis=[G('Dokunuldu', 'supurge', 'temizledi', 'Basari')] + kz,
-            ipucu=[('supurge', '', 'Robot süpürgeye dokun, yerdeki mısırları süpür.')])
-    s.kaza('anneGordu', 'Anne salonda: mısırlar yerde, çocuk uyanık… yakalandık!', iz='Toz')
+    s.kaza('anneGordu', 'Anne salonda: TV açık, mısırlar yerde, çocuk uyanık… yakalandık!', iz='Toz')
     s.kaza('carpti', 'Bam! Süpürge çocuğa çarptı: mısırlar havaya saçıldı!', nereye='supurge', iz='Toz')
     return s
 
@@ -194,7 +191,8 @@ def s77():
           Y('KrdTerlik', 0.2, 0, -0.6, 30, 'terlik'),
           Y('D2_YanOda', 6.0, 0, 0),
           Y('D2_UcluPriz', 6.2, 0, 1.4, 0, 'priz', 'dogru=1;simge=ay,cark,ampul;tohum=77'),
-          Y('D2_KurutmaAski', 6.9, 0, 0.3, 90))
+          Y('D2_KurutmaAski', 6.9, 0, 0.3, 90),
+          Y('SigortaKutusu', 5.7, 1.3, 1.54, 0))  # sapma tamamlandı (2026-12-20): bedelli ana şalter (KAM 2)
     s.cocuk(-0.6, -1.0, 30)
     s.durum('makine', 'cark', hedef='camasirMakinesi', varinca=2, sureDolunca='gumgum', agir=20, istek=('uyku',),
             gecis=[G('Dokunuldu', 'makineKilit', 'kilitlendi', 'Sonraki', 'fis'),
@@ -206,6 +204,8 @@ def s77():
             plan='Makine kilitli! Ama yan banyodaki kurutucuyu çalıştıracak!',
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'uyu'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'karanlik', hemen=True),
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                     bitis='Şalteri indirdin: kurutucu sustu ama bütün ev karanlıkta kaldı!', bitisAnahtar='salter'),
                    GIZLI('terlik', 'Terliğini giydirdin: makine yerine yatağa paytak paytak!')],
             ipucu=[('priz', '', 'KAM 2 ile banyoya geç, kurutucunun fişini çek.')])
     s.durum('uyu', 'ay', hedef='terlik', varinca=1, yaklasma=0.6, varisHareketi='Dusun',
@@ -218,29 +218,29 @@ def s77():
 
 def s78():
     s = Seviye(78, 'D2_78_GeceBuhar', 'Banyo', 'D', 'T16',
-               'Gece! Tıraş köpüğüyle buharlı aynaya köpük canavarı çizecek; baba yan odada uyuyor!',
-               'Ayna silindi, sabun elinde: çocuk sessizce köpük yapıp yatmaya gitti!', 'kopuk', gece=True)
+               'Gece! Diş macunuyla buharlı aynaya macun canavarı çizecek; baba yan odada uyuyor!',
+               'Ayna silindi, fırça elinde: çocuk sessizce dişlerini fırçalayıp yatmaya gitti!', 'kopuk', gece=True)
     s.kamera2(*KAM2, 'kam.ebeveyn2', 'EBEVEYN ODASI · KAM 2')
     s.yer(Y('Lavabo', -0.5, 0, 1.24),
           Y('D2_BuharliCam', -0.5, 1.05, 1.47, 0, 'buharliAyna'),
-          Y('TirasKopugu', -0.3, 0.83, 1.25, 20, 'kopuk'),
+          Y('D2_DisMacunu', -0.3, 0.83, 1.25, 20, 'macun'),  # sapma tamamlandı (2026-12-20): tıraş köpüğü/sabun yerine diş macunu + yıldızlı fırça
           Y('YnBardak', 0.4, 0, 0.9, 0, 'bardak'),
           Y('BahceHavlu', 0.9, 0, -0.4, 30, 'havlu'),
-          Y('Sabun', -1.0, 0, -0.4, 40, 'sabun'),
+          Y('D2_DisFircasi', -1.0, 0, -0.4, 40, 'firca'),
           Y('D2_YanOda', 6.0, 0, 0),
-          Y('Yatak', 6.0, 0, 0.6), Y('YnUyuyanBaba', 6.0, 0.45, 0.6, 90, 'baba', 'gurultululer=bardak,kopuk;minder=havlu'))
+          Y('Yatak', 6.0, 0, 0.6), Y('YnUyuyanBaba', 6.0, 0.45, 0.6, 90, 'baba', 'gurultululer=bardak,macun;minder=havlu'))
     s.cocuk(0.3, -0.9, 340)
     uyan = [G('Dokunuldu', 'baba', 'uyandi', 'Kaza', 'babaUyandi', hemen=True)]
-    s.durum('ayna', 'kopuk', hedef='kopuk', varinca=2, sureDolunca='canavar', agir=22, istek=('kopuk',),
+    s.durum('ayna', 'kopuk', hedef='macun', varinca=2, sureDolunca='canavar', agir=22, istek=('kopuk',),
             gecis=[G('Dokunuldu', 'buharliAyna', 'buharSilindi', 'Sonraki', 'sabun'),
                    G('Dokunuldu', 'buharliAyna', 'buharTamSilindi', 'Sonraki', 'sabun')] + uyan,
             ipucu=[('buharliAyna', '', 'Buharlı aynayı sessizce sil: çizecek yer kalmasın.')])
-    s.durum('sabun', 'kopuk', hedef='kopuk', varinca=2, sureDolunca='canavar', agir=18, istek=('kopuk',),
-            plan='Ayna temiz ama köpük kutusuna uzanıyor!',
-            gecis=[G('Konuldu', 'sabun', 'cocuk', 'Basari', alir=True)] + uyan,
-            ipucu=[('sabun', 'cocuk', 'Yıldızlı sabunu çocuğa ver: köpüğü kendi yapsın.')])
-    s.kaza('canavar', 'Tıraş köpüğünü sıktı: aynada köpük canavarı, lavabo bembeyaz!', nereye='kopuk', iz='Buhar')
-    s.kaza('babaUyandi', 'Bardak tangır tungur: baba uyandı, "Kim var orada?"', nereye='kopuk', iz='Buhar')
+    s.durum('sabun', 'kopuk', hedef='macun', varinca=2, sureDolunca='canavar', agir=18, istek=('kopuk',),
+            plan='Ayna temiz ama diş macununa uzanıyor!',
+            gecis=[G('Konuldu', 'firca', 'cocuk', 'Basari', alir=True)] + uyan,
+            ipucu=[('firca', 'cocuk', 'Yıldızlı diş fırçasını çocuğa ver: dişlerini kendi fırçalasın.')])
+    s.kaza('canavar', 'Diş macununu sıktı: aynada macun canavarı, lavabo naneli!', nereye='macun', iz='Buhar')
+    s.kaza('babaUyandi', 'Bardak tangır tungur: baba uyandı, "Kim var orada?"', nereye='macun', iz='Buhar')
     return s
 
 
@@ -283,7 +283,8 @@ def s80():
     s.kamera2(*KAM2, 'kam.balkon2', 'BALKON · KAM 2')
     s.yer(Y('FinalKutlama', 0, 0, 0),
           Y('D2_CiftYatak', -1.2, 0, 1.35), Y('YnUyuyanBaba', -1.2, 0.58, 1.25, 90, 'baba', 'gurultululer=anahtar'),
-          Y('KucukDolap', 0.1, 0, 2.2), Y('D2_LavantaKesesi', 0.1, 0.46, 2.2, 20, 'lavanta'),
+          Y('KucukDolap', 0.1, 0, 2.2), Y('D2_LavantaKesesi', 0.24, 0.46, 2.2, 20, 'lavanta'),
+          Y('D2_ProjeksiyonSaati', -0.05, 0.46, 2.22, 0, 'saat'), Y('Pil', -0.5, 0, 0.45, 60, 'pil'),  # sapma tamamlandı (2026-12-20): pil + projeksiyon saati gizlisi
           Y('D2_TatilValizi', 1.5, 0, 0.9, 250, 'valiz', 'ac=0;sessiz=1;olayEsya=valiz'),
           Y('D2_MasaVantilator', 1.0, 0, -0.2, 200, 'vantilator'),
           Y('D2_SismeMinder', -0.2, 0, -0.4, 10, 'minder'),
@@ -299,6 +300,8 @@ def s80():
           Y('BahceSaksi1', 7.1, 0, -0.6, 0, 'saksi1'))
     s.cocuk(0.4, -1.5, 330)
     uyan = [G('Dokunuldu', 'baba', 'uyandi', 'Kaza', 'babaUyandi', hemen=True)]
+    galaksi = G('Konuldu', 'pil', 'saatPil', 'Basari', gizli=True, bitisAnahtar='galaksi',
+                bitis='Pili saate taktın: tavanda galaksi döndü, baba da çocuk da gülümseyerek uyudu!')
     s.durum('valiz', 'd2Valiz', hedef='valiz', varinca=2, sureDolunca='pelerin', agir=18, istek=('uyku',),
             gecis=[G('Dokunuldu', 'valiz', 'fermuarKapali', 'Sonraki', 'balkon')] + uyan,
             ipucu=[('valiz', '', 'Valizi sessizce fermuarla kapat.')])
@@ -311,11 +314,11 @@ def s80():
     s.durum('yatak', 'd2Minder', hedef='minder', varinca=2, sureDolunca='yatakZipla', agir=16,
             plan='Balkon kilitli! Son plan: yatağa zıplayacak!',
             gecis=[G('Dokunuldu', 'minder', 'sisirildi', 'Sonraki', 'lavanta'),
-                   G('Dokunuldu', 'minder', 'patladi', 'Kaza', 'patladi', hemen=True)] + uyan,
+                   G('Dokunuldu', 'minder', 'patladi', 'Kaza', 'patladi', hemen=True), galaksi] + uyan,
             ipucu=[('pompa', '', 'Pompayla şişme minderi şişir.')])
     s.durum('lavanta', 'ay', hedef='minder', varinca=2, sureDolunca='yatakZipla', agir=14,
             plan='Minder yumuşacık! Ama çocuk hâlâ zıplamak istiyor.',
-            gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'son')] + uyan,
+            gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'son'), galaksi] + uyan,
             ipucu=[('lavanta', 'vantilatorOnu', 'Lavanta kesesini vantilatörün önüne koy.')])
     s.durum('son', 'yildiz', hedef='minder', varinca=1, yaklasma=0.45, varisHareketi='Dusun',
             plan='Lavanta kokusu… Minderde uykuya dalıyor.')

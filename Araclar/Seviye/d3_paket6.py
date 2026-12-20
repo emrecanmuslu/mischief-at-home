@@ -165,12 +165,12 @@ def s95():
 def s96():
     s = Seviye(96, 'D3_96_CaySaatiFinal', 'YazlikSalon', 'B', 'T18',
                'Final! Çay saati: kurabiye kulesi sallanıyor, yün sepeti açık, çocuk gramofona tırmanacak!',
-               'Kule dengede, kedi ışıkta, radyoda ninni: büyükannenin çay saati kusursuz!', 'd3FincanKulesi', tur=2)
+               'Kule dengede, kedi ışıkta, gramofonda ninni: büyükannenin çay saati kusursuz!', 'd3FincanKulesi', tur=2)
     s.yer(Y('Kanepe', -0.6, 0, 1.9), Y('Lamba', -2.1, 0, 2.1), Y('OvalHali', -0.2, 0, 0.0),
           Y('Masa', -0.5, 0, -0.3), Y('D3_FincanKulesi', -0.5, 0.72, -0.3, 0, 'fincanKulesi', 'sure=3.5;salinim=1.2'),
           Y('D3_ElAynasi', 0.35, 0, 1.25, 0, 'ayna', 'dogru=2;tuzak=-1'),
           Y('CamasirSepeti', 1.9, 0, -0.6), Y('Yumak', 1.85, 0.3, -0.6, 0, 'yumak', kilitli=True),
-          Y('KucukDolap', 1.9, 0, 1.0), Y('D3_EskiRadyo', 1.9, 0.46, 1.0, 90, 'radyo', 'hedef=0.3;gizli=0.85;tuzak=0.6'),
+          Y('KucukDolap', 1.9, 0, 1.0), Y('D3_Gramofon', 1.9, 0.46, 1.0, 90, 'radyo', 'hedef=0.3;gizli=0.85;tuzak=0.6'),
           Y('Kedi', -1.4, 0.01, 0.8, 60, 'kedi'),
           Y('KucukTop', -1.6, 0.06, -1.2, 0, 'top'))
     s.cocuk(0.2, -1.5, 20)
@@ -188,15 +188,15 @@ def s96():
             plan='Kediyle ışık kovaladı, şimdi gramofona tırmanacak!',
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Sonraki', 'son'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),
-                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', gizli=True, bitis='Vals kanalı! Büyükanneyle çocuk salonda vals yapıyor!', bitisAnahtar='vals')],
-            ipucu=[('radyo', '', 'Radyoda ninni kanalını yakala: dalgaları üst üste oturt.')])
+                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', gizli=True, bitis='Vals plağı! Büyükanneyle çocuk salonda vals yapıyor!', bitisAnahtar='vals')],
+            ipucu=[('radyo', '', 'Gramofonda ninni plağını yakala: dalgaları üst üste oturt.')])
     s.durum('son', 'ay', hedef='kanepe', varinca=1, yaklasma=0.6, varisHareketi='Dusun',
             plan='Ninni çalıyor… Kanepede esniyor.')
     s.kaza('devrildi', 'Kurabiye kulesi devrildi: fincanlar halıda, kurabiyeler kedide!', nereye='fincanKulesi', iz='Fincan')
     s.kaza('yun', 'Yün sepetini boşalttı: salon rengârenk yumak denizi!', nereye='yumak', iz='Fincan')
     s.kaza('kamasti', 'Işık gözüne geldi: çocuk sendeledi, çay tepsisi devrildi!', nereye='ayna', iz='Fincan')
-    s.kaza('gramofon', 'Radyonun üstüne tırmandı: dolap sallandı, fincanlar tangır tungur!', nereye='radyo', iz='Fincan')
-    s.kaza('cizirti', 'Rock kanalı son ses: fincanlar tıngırdadı, biri yere!', nereye='radyo', iz='Fincan')
+    s.kaza('gramofon', 'Gramofonun üstüne tırmandı: dolap sallandı, fincanlar tangır tungur!', nereye='radyo', iz='Fincan')
+    s.kaza('cizirti', 'Rock plağı son ses: fincanlar tıngırdadı, biri yere!', nereye='radyo', iz='Fincan')
     return s
 
 
@@ -211,10 +211,13 @@ def s97():
           Y('KucukDolap', 1.4, 0, 1.75),
           Y('D3_PelusTavsan', -0.3, 0, -1.1, 30, 'tavsan'),
           Y('BahceSaksi2', 1.5, 0, -1.2, 0, 'kaktus'),
-          Y('D3_PelusBalina', -1.4, 0.55, 0.6, 60, 'balina'))
+          Y('D3_PelusBalina', -1.4, 0.55, 0.6, 60, 'balina'),
+          Y('D3_OyuncakDinozor', 1.0, 0, -0.3, 210, 'dinozor'))  # sapma tamamlandı (2026-12-20): şapkalı dinozor gizlisi
     s.cocuk(0.2, -1.4, 20)
     s.durum('saat', 'b5Saat', hedef='saat', varinca=2, sureDolunca='saat', agir=24, istek=('oyuncakHayvan',),
-            gecis=[G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Sonraki', 'uyku'),
+            gecis=[G('Konuldu', 'dinozor', 'lambaOnu', 'Basari', gizli=True, bitisAnahtar='dinozor',
+                     bitis='Şapkalı dev dinozor duvarda selam verdi: çocuk kahkahalarla ranzaya kıvrıldı!'),
+                   G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Sonraki', 'uyku'),
                    G('Dokunuldu', 'golgeLambasi', 'kotuGolge', 'Kaza', 'diken', hemen=True)],
             ipucu=[('tavsan', 'lambaOnu', 'Peluş tavşanı lambanın önüne koy: duvarda dev tavşan gölgesi açılsın!')])
     s.durum('uyku', 'ay', hedef='tavsan', varinca=1, yaklasma=0.6, varisHareketi='Dusun',

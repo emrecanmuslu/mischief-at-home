@@ -5,7 +5,7 @@ namespace Yaramaz
 {
     /// <summary>
     /// Pilli alet (birleştirme kalıbı, 2026-12-13): pil eşyası aletin pil yuvasına bırakılınca içine girer.
-    /// Alete kısa dokununca: pilliyse çalışır (TV açılır, "Dokunuldu alet → calisti"), pilsizse boş tık ("pilsiz").
+    /// Alete kısa dokununca: pilliyse çalışır (TV açılır, "Dokunuldu alet → calisti"; TV açıksa kapanır, "tvKapatti"), pilsizse boş tık ("pilsiz").
     /// Alet aynı zamanda sürüklenebilir eşyadır (taşınır). Update yok; olayla çalışır.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
@@ -82,7 +82,9 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "pilsiz");
                 return;
             }
-            if (Etkilesimli.Bul(televizyon) is Televizyon tv) tv.Ac();
+            // açık televizyonu kapatır (Seviye 76, 2026-12-20: gece çizgi filmi "delil"), kapalıysa açar
+            if (Etkilesimli.Bul(televizyon) is Televizyon tv && tv.acik) { tv.Kapat(); Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "tvKapatti"); return; }
+            if (Etkilesimli.Bul(televizyon) is Televizyon tv2) tv2.Ac();
             Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "calisti");
         }
     }

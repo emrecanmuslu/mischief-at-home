@@ -7,34 +7,38 @@ D = 0.04  # veranda güvertesi
 
 def s111():
     s = Seviye(111, 'D3_111_KuvetKablo', 'YazlikBanyo', 'D', 'T17',
-               'Işıklı gemisini dolu kovaya atacak: saç kurutmanın kablosu hâlâ prizde, suyun dibinde de oyuncak tekne var!',
+               'Işıklı gemisini dolu küvete atacak: saç kurutmanın kablosu hâlâ prizde, suyun dibinde de oyuncak tekne var!',
                'Fiş çekildi, tekne yüzdü: çocuk güvenli teknesiyle kaptan!', 'd3Tekne')
-    s.yer(Y('Lavabo', -0.5, 0, 1.24),
-          Y('D2_UcluPriz', 1.05, 0, 1.25, 0, 'priz', 'dogru=1;simge=ampul,isin,muzik;tohum=111'),
-          Y('YnSacKurutma', 1.05, 0, 0.6, 150, 'sacKurutma'),
-          Y('D3_SuKovasiDerin', 0.35, 0, 1.2, 0, 'suKovasi', 'yuzen=tekne'),
-          Y('B2_SuVanasi', 0.35, 0.68, 1.47, 0, 'musluk', 'acik=0'),
-          Y('D3_PlastikTekne', 0.35, 0.06, 1.2, 0, 'tekne', kilitli=True),
+    # sapma tamamlandı (2026-12-20): derin kova yerine küvet (D3_Kuvet), bedelli sigorta (ana şalter: banyo kararır, Temiz ev yıldızı gider)
+    s.yer(Y('Lavabo', -0.6, 0, 1.24),
+          Y('D2_UcluPriz', 0.3, 0, 1.25, 0, 'priz', 'dogru=1;simge=ampul,isin,muzik;tohum=111'),
+          Y('SigortaKutusu', 0.3, 1.2, 1.44, 0),
+          Y('YnSacKurutma', 0.35, 0, 0.75, 150, 'sacKurutma'),
+          Y('D3_Kuvet', 1.1, 0, 0.68, 0, 'kuvet', 'yuzen=tekne'),
+          Y('B2_SuVanasi', 1.1, 0.72, 1.47, 0, 'musluk', 'acik=0'),
+          Y('D3_PlastikTekne', 1.1, 0.12, 0.45, 0, 'tekne', kilitli=True),
           Y('D3_LastikTipa', -0.9, 0, -0.4, 30, 'tipa'),
-          Y('LastikOrdek', 0.8, 0, -0.6, 40, 'ordek'))
+          Y('LastikOrdek', 0.4, 0, -0.7, 40, 'ordek'))
     s.cocuk(-0.4, -1.0, 20)
     giz = GIZLI('ordek', 'Ördeği verdin: ışıklı gemi unutuldu, ördek yarışı!')
-    s.durum('fis', 'priz', hedef='suKovasi', varinca=2, sureDolunca='sigorta', agir=22, istek=('oyuncak',),
+    bedel = G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+              bitis='Sigortayı indirdin: kurutma sustu ama banyo zifiri karanlık!', bitisAnahtar='salter')
+    s.durum('fis', 'priz', hedef='kuvet', varinca=2, sureDolunca='sigorta', agir=22, istek=('oyuncak',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'kova'),
-                   G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'karanlik', hemen=True), giz],
+                   G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'karanlik', hemen=True), bedel, giz],
             ipucu=[('priz', '', 'Üçlü prizde saç kurutmanın (sıcak dalga simgeli) fişini çek.')])
-    s.durum('kova', 'd3Kova', hedef='suKovasi', varinca=2, sureDolunca='gemi', agir=18,
-            plan='Fiş çekildi! Ama çocuk ışıklı gemiyle kovaya yürüyor.',
-            gecis=[G('Dokunuldu', 'suKovasi', 'yuzdu', 'Sonraki', 'ver'), giz],
-            ipucu=[('tipa', 'gider', 'Tıpayı derin kovanın dibindeki gidere tak.'),
+    s.durum('kova', 'd3Kova', hedef='kuvet', varinca=2, sureDolunca='gemi', agir=18,
+            plan='Fiş çekildi! Ama çocuk ışıklı gemiyle küvete yürüyor.',
+            gecis=[G('Dokunuldu', 'kuvet', 'yuzdu', 'Sonraki', 'ver'), giz],
+            ipucu=[('tipa', 'gider', 'Tıpayı küvetin dibindeki gidere tak.'),
                    ('musluk', '', 'Musluğu aç: oyuncak tekne yüzeye çıksın.')])
-    s.durum('ver', 'd3Tekne', hedef='suKovasi', varinca=2, sureDolunca='gemi', agir=14,
+    s.durum('ver', 'd3Tekne', hedef='kuvet', varinca=2, sureDolunca='gemi', agir=14,
             plan='Tekne yüzdü! Çocuğa ver.',
             gecis=[G('Konuldu', 'tekne', 'cocuk', 'Basari', alir=True), giz],
             ipucu=[('tekne', 'cocuk', 'Plastik tekneyi çocuğa ver.')])
-    s.kaza('sigorta', 'Saç kurutma kablosu suya yaklaştı: sigorta PIT! diye attı, banyo karanlık!', nereye='suKovasi', iz='Kablo')
-    s.kaza('gemi', 'Işıklı gemiyi kovaya attı: ışıklar söndü, su taştı!', nereye='suKovasi', iz='Kablo')
-    s.kaza('karanlik', 'Yanlış fiş: banyo lambası söndü, çocuk karanlıkta kovaya bastı!', nereye='priz', iz='Kablo')
+    s.kaza('sigorta', 'Saç kurutma kablosu suya yaklaştı: sigorta PIT! diye attı, banyo karanlık!', nereye='kuvet', iz='Kablo')
+    s.kaza('gemi', 'Işıklı gemiyi küvete attı: ışıklar söndü, su taştı!', nereye='kuvet', iz='Kablo')
+    s.kaza('karanlik', 'Yanlış fiş: banyo lambası söndü, çocuk karanlıkta küvete bastı!', nereye='priz', iz='Kablo')
     return s
 
 
@@ -143,7 +147,7 @@ def s115():
           Y('B5_Fener', -1.6, D, 0.2, 250, 'fener', 'pilli'),
           Y('Masa', 0.35, D, 0.75), Y('D3_GolgeLambasi', 0.35, D + 0.72, 0.75, 180, 'golgeLambasi'),
           Y('D3_PelusBalina', 1.0, D, -0.5, 30, 'balina'),
-          Y('BahceKurek', -0.9, D, 1.7, 60, 'tirmik'),
+          Y('D3_Tirmik', -0.9, D, 1.7, 60, 'tirmik'),  # sapma tamamlandı (2026-12-20): kürek yerine gerçek tırmık
           Y('D3_Hamak', 2.0, 0, 1.27, 90),
           Y('BahceSaksi1', 1.9, 0, -1.6, 0, 'saksi'),
           Y('B5_AyYastigi', -2.0, D, -0.5, 30, 'ayYastigi'))
@@ -169,15 +173,15 @@ def s116():
     s.yer(Y('KaranlikOda', 0, 0, 0),
           Y('B5_Fener', 0.6, 0, -1.3, 250, 'fener', 'pilli'),
           Y('D3_KumTepecigi', -1.5, 0, -0.6, 0, 'tepe1'),
-          Y('D3_KumTepecigi', -0.55, 0, -1.7, 40, 'tepe2', 'hedef=1;icindeki=oyuncakYengec'),
+          Y('D3_KumTepecigi', -0.55, 0, -1.7, 40, 'tepe2', 'hedef=1;icindeki=pusula'),
           Y('D3_KumTepecigi', 1.25, 0, 0.9, 80, 'tepe3', 'hedef=1;icindeki=robot'),
           Y('D3_KumTepecigi', 0.35, 0, 1.95, 120, 'tepe4'),
           Y('D2_MekanikRobot', 1.25, 0.05, 0.9, 30, 'robot'),
-          Y('D3_OyuncakYengec', -0.55, 0.05, -1.7, 30, 'oyuncakYengec'),
+          Y('D3_Pusula', -0.55, 0.05, -1.7, 30, 'pusula'),  # sapma tamamlandı (2026-12-20): kurmalı yengeç yerine pusula
           Y('D3_Dedektor', -1.6, 0, 0.6, 30, 'dedektor'),
           Y('BahceSaksi1', 1.5, 0, 2.1, 0, 'saksi'))
     s.cocuk(-0.2, -0.6, 30)
-    giz = GIZLI('oyuncakYengec', 'Kurmalı yengeci de buldun: korsan pusulası gibi yolu gösteriyor!')
+    giz = GIZLI('pusula', 'Korsan pusulasını buldun: çocuk yıldızlara bakıp yolu gösteriyor!')
     s.durum('fener', 'b5Fener', hedef='saksi', varinca=2, sureDolunca='fener', agir=22, istek=('oyuncak',),
             gecis=[G('Dokunuldu', 'fener', 'calisti', 'Sonraki', 'kaz'), giz],
             ipucu=[('fener', '', 'Fenere dokun: karanlık kumsal aydınlansın.')])
@@ -325,9 +329,11 @@ def s120():
     s.yer(Y('D3_UyuyanBuyukanne', 6.9, 0, 0.7, 240, 'buyukanne', 'gurultululer=anahtar'),
           Y('D3_GolgeLambasi', 5.6, 0, 0.9, 180, 'golgeLambasi'),
           Y('D3_PelusBalina', 5.5, 0, -0.6, 30, 'balina'),
-          Y('KucukDolap', 6.2, 0, 1.3), Y('D3_EskiRadyo', 6.2, 0.46, 1.3, 0, 'radyo', 'hedef=0.45;tuzak=0.85'))
+          Y('KucukDolap', 6.2, 0, 1.3), Y('D3_EskiRadyo', 6.2, 0.46, 1.3, 0, 'radyo', 'hedef=0.45;tuzak=0.85'),
+          Y('D3_AileAlbumu', 6.45, 0, -1.0, 25, 'album'))  # sapma tamamlandı (2026-12-20): aile albümü gizlisi
     s.cocuk(-0.7, 0.6, 200)
     uyan = [G('Dokunuldu', 'buyukanne', 'uyandi', 'Kaza', 'uyandi', hemen=True)]
+    album = GIZLI('album', 'Aile albümünü verdin: çocuk albüme sarılıp büyükanneye gülümsedi, ikisi de mışıl mışıl!')
     s.durum('kavanoz', 'd3FincanKulesi', hedef='kavanoz', varinca=2, sureDolunca='kavanoz', agir=18, istek=('oyuncakHayvan',),
             gecis=[G('Dokunuldu', 'kavanoz', 'dengelendi', 'Sonraki', 'kapi'),
                    G('Dokunuldu', 'kavanoz', 'devrildi', 'Kaza', 'kavanoz', hemen=True)] + uyan,
@@ -344,12 +350,12 @@ def s120():
             ipucu=[('anahtar', 'kapiKilidi', 'Anahtarı veranda kapısının kilidine tak.')])
     s.durum('golge', 'd3Balina', hedef='buyukanne', varinca=2, sureDolunca='firar', agir=14,
             plan='Kapı kilitli! Çocuk salona süzülüyor: büyükanneyi uyandıracak!',
-            gecis=[G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Sonraki', 'ninni')] + uyan,
+            gecis=[G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Sonraki', 'ninni'), album] + uyan,
             ipucu=[('balina', 'lambaOnu', 'KAM 2 ile salona geç, peluş balinayı gölge lambasının önüne koy.')])
     s.durum('ninni', 'muzik', hedef='buyukanne', varinca=2, sureDolunca='firar', agir=12,
             plan='Duvarda dev balina! Son adım: ninni.',
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari'),
-                   G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True)] + uyan,
+                   G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True), album] + uyan,
             ipucu=[('radyo', '', 'Radyoda ninni kanalını yakala: dalgaları üst üste oturt.')])
     s.kaza('kavanoz', 'Hatıra kavanozları devrildi: deniz kabukları ve kum güvertede!', nereye='kavanoz', iz='KumKovasi')
     s.kaza('kumsal', 'Kumsal kapısından kaçtı: gece denizinde kum kovasıyla dalga kovalıyor!', nereye='tepe3', iz='KumKovasi')

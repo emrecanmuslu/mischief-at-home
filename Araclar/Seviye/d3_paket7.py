@@ -7,34 +7,35 @@ D = 0.04  # veranda güvertesi
 
 def s101():
     s = Seviye(101, 'D3_101_YuzenKilit', 'YazlikBanyo', 'A', 'T17',
-               'Lavanta banyo tuzlarını dökmek için dolaba tırmanacak: dolabın anahtarı kovanın dibinde, tıpa buğulu aynanın arkasında!',
-               'Ayna parladı, anahtar yüzdü, dolap kilitlendi: çocuk ördeklerini yüzdürüyor!', 'd3Tipa')
+               'Lavanta banyo tuzlarını dökmek için dolaba tırmanacak: dolabın anahtarı küvetin dibinde, tıpa buğulu aynanın arkasında!',
+               'Ayna parladı, anahtar yüzdü, dolap kilitlendi: çocuk ördeklerini küvette yüzdürüyor!', 'd3Tipa')
+    # sapma tamamlandı (2026-12-20): derin kova yerine gerçek küvet (D3_Kuvet, sağ duvar boyunca), dolap arka duvarın ortasında
     s.yer(Y('Lavabo', -1.0, 0, 1.24),
           Y('D2_BuharliCam', -1.0, 1.05, 1.47, 0, 'buharliAyna', 'cikar=tipa'),
           Y('D3_LastikTipa', -1.0, 0.9, 1.3, 30, 'tipa'),
-          Y('D3_SuKovasiDerin', -0.15, 0, 1.2, 0, 'suKovasi'),
-          Y('B2_SuVanasi', -0.15, 0.68, 1.47, 0, 'musluk', 'acik=0'),
-          Y('Anahtar', -0.15, 0.06, 1.2, 30, 'anahtar', kilitli=True),
-          Y('CekmeceliDolap', 1.0, 0, 1.22, 0, 'banyoDolabi'),
-          Y('LastikOrdek', 0.6, 0, -0.7, 40, 'ordek'),
-          Y('BanyoPaspasi', 0.2, 0, 0.1, 0))
+          Y('D3_Kuvet', 1.1, 0, 0.68, 0, 'kuvet'),
+          Y('B2_SuVanasi', 1.1, 0.72, 1.47, 0, 'musluk', 'acik=0'),
+          Y('Anahtar', 1.1, 0.12, 0.45, 30, 'anahtar', kilitli=True),
+          Y('CekmeceliDolap', 0.0, 0, 1.22, 0, 'banyoDolabi'),
+          Y('LastikOrdek', 0.3, 0, -0.8, 40, 'ordek'),
+          Y('BanyoPaspasi', -0.1, 0, 0.1, 0))
     s.cocuk(-0.6, -1.0, 40)
-    giz = GIZLI('ordek', 'Ördeği verdin: tuzlar unutuldu, kovada ördek yarışı!')
+    giz = GIZLI('ordek', 'Ördeği verdin: tuzlar unutuldu, küvette ördek yarışı!')
     s.durum('ayna', 'd2Firilak', hedef='kilit', varinca=2, sureDolunca='tuz', agir=24, istek=('su', 'oyuncak'),
             gecis=[G('Dokunuldu', 'buharliAyna', 'buharSilindi', 'Sonraki', 'kova'), giz],
             ipucu=[('buharliAyna', '', 'Lavabonun üstündeki buğulu aynayı parmağınla sil: arkasındaki raftan tıpa düşecek.')])
     s.durum('kova', 'd3Kova', hedef='kilit', varinca=2, sureDolunca='tuz', agir=20,
             plan='Tıpa düştü! Ama çocuk hâlâ dolaba tırmanacak.',
-            gecis=[G('Dokunuldu', 'suKovasi', 'yuzdu', 'Sonraki', 'kilit'), giz],
-            ipucu=[('tipa', 'gider', 'Tıpayı derin kovanın dibindeki gidere tak.'),
+            gecis=[G('Dokunuldu', 'kuvet', 'yuzdu', 'Sonraki', 'kilit'), giz],
+            ipucu=[('tipa', 'gider', 'Tıpayı küvetin dibindeki gidere tak.'),
                    ('musluk', '', 'Musluğu aç: anahtar suyla yüzeye çıksın.')])
     s.durum('kilit', 'kilit', hedef='kilit', varinca=2, sureDolunca='tuz', agir=16,
             plan='Anahtar yüzdü! Çocuk dolabın kapağına uzanıyor!',
             gecis=[G('Konuldu', 'anahtar', 'kilit', 'Sonraki', 'oyna'), giz],
             ipucu=[('anahtar', 'kilit', 'Yüzen anahtarı al, banyo dolabının kilidine tak.')])
-    s.durum('oyna', 'd3Kova', hedef='suKovasi', varinca=1, yaklasma=0.55, varisHareketi='Heyecan',
-            plan='Dolap kilitli! Kovadaki suya dönüyor.')
-    s.kaza('tuz', 'Dolaba tırmandı: lavanta tuzları kovaya, banyo mor köpük denizi!', nereye='kilit', iz='Buhar')
+    s.durum('oyna', 'd3Kova', hedef='kuvet', varinca=1, yaklasma=0.55, varisHareketi='Heyecan',
+            plan='Dolap kilitli! Küvetteki suya dönüyor.')
+    s.kaza('tuz', 'Dolaba tırmandı: lavanta tuzları küvete, banyo mor köpük denizi!', nereye='kilit', iz='Buhar')
     return s
 
 
@@ -46,12 +47,15 @@ def s102():
           Y('D2_SismeHavuz', -1.4, 0, 0.3, 0, 'sismeHavuz'),
           Y('D2_SismeMinder', 1.75, 0, 0.3, 30, 'minder'),
           Y('D2_ElPompasi', 1.2, 0, 0.8, 160, 'pompa', 'olayEsya=minder;etkiKimlik=minder'),
-          Y('D2_GunesGozlugu', -1.5, 0, -1.2, 20, 'gozluk'))
+          Y('D2_GunesGozlugu', -1.5, 0, -1.2, 20, 'gozluk'),
+          Y('SigortaKutusu', 1.7, 1.45, 2.44, 0))  # sapma tamamlandı (2026-12-20): bedelli ana şalter
     s.cocuk(0.2, -1.4, 330)
     giz = GIZLI('gozluk', 'Güneş gözlüğünü taktı: pompayı unutup havalı havalı poz veriyor!')
     s.durum('kablo', 'priz', hedef='sismeHavuz', varinca=2, sureDolunca='patladi', agir=22, istek=('sapka',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'simit'),
-                   G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'dus', hemen=True), giz],
+                   G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'dus', hemen=True),
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                     bitis='Şalteri indirdin: pompa sustu ama yazlığın ışıkları da söndü!', bitisAnahtar='salter'), giz],
             ipucu=[('priz', '', 'Üçlü prizde elektrikli pompanın (çark simgeli) fişini çek.')])
     s.durum('simit', 'd2Pompa', hedef='sismeHavuz', varinca=2, sureDolunca='patladi', agir=18,
             plan='Elektrikli pompa sustu! Şimdi ağzıyla şişirmeye uğraşıyor.',

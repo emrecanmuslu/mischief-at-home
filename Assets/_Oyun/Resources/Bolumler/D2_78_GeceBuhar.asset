@@ -16,13 +16,13 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d2_78.gorev
-    turkce: "Gece! T\u0131ra\u015F k\xF6p\xFC\u011F\xFCyle buharl\u0131 aynaya k\xF6p\xFCk
-      canavar\u0131 \xE7izecek; baba yan odada uyuyor!"
+    turkce: "Gece! Di\u015F macunuyla buharl\u0131 aynaya macun canavar\u0131 \xE7izecek;
+      baba yan odada uyuyor!"
   gorevSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
   bitisYazisi:
     anahtar: d2_78.bitis
-    turkce: "Ayna silindi, sabun elinde: \xE7ocuk sessizce k\xF6p\xFCk yap\u0131p
-      yatmaya gitti!"
+    turkce: "Ayna silindi, f\u0131r\xE7a elinde: \xE7ocuk sessizce di\u015Flerini
+      f\u0131r\xE7alay\u0131p yatmaya gitti!"
   oda: {fileID: 81060204389987752, guid: fd23dec5d202c744f931a6783a46d961, type: 3}
   kameraYeri: {x: -1.3, y: 2.4, z: -1.3}
   kameraOdak: {x: 0, y: 0, z: 0}
@@ -52,8 +52,8 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 2397898169688760593, guid: 96f4bdb87cf0ab741be2a938ad632569, type: 3}
-    kimlik: kopuk
+  - prefab: {fileID: 1297951441015804841, guid: 61fa10f14437c7d41bb8bbfbdd76aab6, type: 3}
+    kimlik: macun
     konum: {x: -0.3, y: 0.83, z: 1.25}
     aci: 20
     renk: {r: 1, g: 1, b: 1, a: 0}
@@ -76,8 +76,8 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
-  - prefab: {fileID: 6377542119268827150, guid: f7adff412874c68458550b3552a11bbd, type: 3}
-    kimlik: sabun
+  - prefab: {fileID: 5990505123499413329, guid: f18de50253091c84c93789bc0be0e69e, type: 3}
+    kimlik: firca
     konum: {x: -1, y: 0, z: -0.4}
     aci: 40
     renk: {r: 1, g: 1, b: 1, a: 0}
@@ -106,7 +106,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: gurultululer=bardak,kopuk;minder=havlu
+    durum: gurultululer=bardak,macun;minder=havlu
     olcek: {x: 0, y: 0, z: 0}
   - prefab: {fileID: 1105089416991289352, guid: 59dbe5e78e326fb4bb95ff0cb344d8a5, type: 3}
     kimlik: sekilYapi
@@ -139,7 +139,7 @@ MonoBehaviour:
   - kimlik: ayna
     niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: kopuk
+    hedef: macun
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -241,7 +241,7 @@ MonoBehaviour:
   - kimlik: sabun
     niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: kopuk
+    hedef: macun
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -256,7 +256,7 @@ MonoBehaviour:
     sureDolunca: canavar
     gecisler:
     - olay: 0
-      esya: sabun
+      esya: firca
       yer: cocuk
       sonuc: 1
       sonraki: 
@@ -294,18 +294,18 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: sabun
+    - esya: firca
       yer: cocuk
       yazi:
         anahtar: d2_78.ipucu.sabun.1
-        turkce: "Y\u0131ld\u0131zl\u0131 sabunu \xE7ocu\u011Fa ver: k\xF6p\xFC\u011F\xFC
-          kendi yaps\u0131n."
+        turkce: "Y\u0131ld\u0131zl\u0131 di\u015F f\u0131r\xE7as\u0131n\u0131 \xE7ocu\u011Fa
+          ver: di\u015Flerini kendi f\u0131r\xE7alas\u0131n."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: d2_78.plan.sabun
-      turkce: "Ayna temiz ama k\xF6p\xFCk kutusuna uzan\u0131yor!"
+      turkce: "Ayna temiz ama di\u015F macununa uzan\u0131yor!"
     istek:
     - kopuk
     varincaAl: 
@@ -327,10 +327,10 @@ MonoBehaviour:
   - kimlik: canavar
     yazi:
       anahtar: d2_78.kaza.canavar
-      turkce: "T\u0131ra\u015F k\xF6p\xFC\u011F\xFCn\xFC s\u0131kt\u0131: aynada
-        k\xF6p\xFCk canavar\u0131, lavabo bembeyaz!"
+      turkce: "Di\u015F macununu s\u0131kt\u0131: aynada macun canavar\u0131, lavabo
+        naneli!"
     kirilan: 
-    nereye: kopuk
+    nereye: macun
     yaklasma: 0.55
     efekt: 0
     tasi: 
@@ -345,7 +345,7 @@ MonoBehaviour:
       anahtar: d2_78.kaza.babaUyandi
       turkce: "Bardak tang\u0131r tungur: baba uyand\u0131, \"Kim var orada?\""
     kirilan: 
-    nereye: kopuk
+    nereye: macun
     yaklasma: 0.55
     efekt: 0
     tasi: 

@@ -245,7 +245,7 @@ def s89():
                'Deniz yıldızı dar borunun dibine düştü: çocuk almak için çite tırmanacak!',
                'Su doldu, deniz yıldızı fışkırdı: çocuk onu kumda yürütüyor!', 'yildiz')
     s.yer(Y('D3_DarBoru', 1.0, 0, 1.6, 0, 'darBoru', 'yuzen=yildiz'),
-          Y('D3_DenizKabugu', 1.0, 0.08, 1.6, 0, 'yildiz', kilitli=True),
+          Y('D3_DenizYildizi', 1.0, 0.08, 1.6, 0, 'yildiz', kilitli=True),  # sapma tamamlandı (2026-12-20): gerçek deniz yıldızı
           Y('D3_LastikTipa', -1.4, 0, -0.5, 30, 'tipa'),
           Y('YnHortum', -1.6, 0, 1.0, 110, 'hortum'),
           Y('YnKapiHedefi', 0.2, 0.4, 2.2, 0, '', 'olayEsya=cit;olayYer=islandi;hava=0;su=1;tuzak=1'),

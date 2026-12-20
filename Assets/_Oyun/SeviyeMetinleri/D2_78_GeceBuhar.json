@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d2_78.gorev",
-            "turkce": "Gece! Tıraş köpüğüyle buharlı aynaya köpük canavarı çizecek; baba yan odada uyuyor!"
+            "turkce": "Gece! Diş macunuyla buharlı aynaya macun canavarı çizecek; baba yan odada uyuyor!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
         "bitisYazisi": {
             "anahtar": "d2_78.bitis",
-            "turkce": "Ayna silindi, sabun elinde: çocuk sessizce köpük yapıp yatmaya gitti!"
+            "turkce": "Ayna silindi, fırça elinde: çocuk sessizce dişlerini fırçalayıp yatmaya gitti!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Banyo_D.prefab",
         "kameraYeri": {
@@ -98,8 +98,8 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/TirasKopugu.prefab",
-                "kimlik": "kopuk",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_DisMacunu.prefab",
+                "kimlik": "macun",
                 "konum": {
                     "x": -0.3,
                     "y": 0.83,
@@ -167,8 +167,8 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/Sabun.prefab",
-                "kimlik": "sabun",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_DisFircasi.prefab",
+                "kimlik": "firca",
                 "konum": {
                     "x": -1.0,
                     "y": 0.0,
@@ -251,7 +251,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "gurultululer=bardak,kopuk;minder=havlu",
+                "durum": "gurultululer=bardak,macun;minder=havlu",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -334,7 +334,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "kopuk",
+                "hedef": "macun",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -471,7 +471,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "kopuk",
+                "hedef": "macun",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -489,7 +489,7 @@
                 "gecisler": [
                     {
                         "olay": 0,
-                        "esya": "sabun",
+                        "esya": "firca",
                         "yer": "cocuk",
                         "sonuc": 1,
                         "sonraki": "",
@@ -538,11 +538,11 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "sabun",
+                        "esya": "firca",
                         "yer": "cocuk",
                         "yazi": {
                             "anahtar": "d2_78.ipucu.sabun.1",
-                            "turkce": "Yıldızlı sabunu çocuğa ver: köpüğü kendi yapsın."
+                            "turkce": "Yıldızlı diş fırçasını çocuğa ver: dişlerini kendi fırçalasın."
                         }
                     }
                 ],
@@ -552,7 +552,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_78.plan.sabun",
-                    "turkce": "Ayna temiz ama köpük kutusuna uzanıyor!"
+                    "turkce": "Ayna temiz ama diş macununa uzanıyor!"
                 },
                 "istek": [
                     "kopuk"
@@ -582,10 +582,10 @@
                 "kimlik": "canavar",
                 "yazi": {
                     "anahtar": "d2_78.kaza.canavar",
-                    "turkce": "Tıraş köpüğünü sıktı: aynada köpük canavarı, lavabo bembeyaz!"
+                    "turkce": "Diş macununu sıktı: aynada macun canavarı, lavabo naneli!"
                 },
                 "kirilan": "",
-                "nereye": "kopuk",
+                "nereye": "macun",
                 "yaklasma": 0.55,
                 "efekt": 0,
                 "tasi": "",
@@ -607,7 +607,7 @@
                     "turkce": "Bardak tangır tungur: baba uyandı, \"Kim var orada?\""
                 },
                 "kirilan": "",
-                "nereye": "kopuk",
+                "nereye": "macun",
                 "yaklasma": 0.55,
                 "efekt": 0,
                 "tasi": "",

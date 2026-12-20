@@ -8,7 +8,7 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_111.gorev",
-            "turkce": "Işıklı gemisini dolu kovaya atacak: saç kurutmanın kablosu hâlâ prizde, suyun dibinde de oyuncak tekne var!"
+            "turkce": "Işıklı gemisini dolu küvete atacak: saç kurutmanın kablosu hâlâ prizde, suyun dibinde de oyuncak tekne var!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Tekne.png#d3Tekne:Sprite",
         "bitisYazisi": {
@@ -55,7 +55,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Lavabo.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": -0.5,
+                    "x": -0.6,
                     "y": 0.0,
                     "z": 1.24
                 },
@@ -78,7 +78,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_UcluPriz.prefab",
                 "kimlik": "priz",
                 "konum": {
-                    "x": 1.05,
+                    "x": 0.3,
                     "y": 0.0,
                     "z": 1.25
                 },
@@ -98,12 +98,35 @@
                 }
             },
             {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/SigortaKutusu.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.3,
+                    "y": 1.2,
+                    "z": 1.44
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/YnSacKurutma.prefab",
                 "kimlik": "sacKurutma",
                 "konum": {
-                    "x": 1.05,
+                    "x": 0.35,
                     "y": 0.0,
-                    "z": 0.6
+                    "z": 0.75
                 },
                 "aci": 150.0,
                 "renk": {
@@ -121,12 +144,12 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_SuKovasiDerin.prefab",
-                "kimlik": "suKovasi",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_Kuvet.prefab",
+                "kimlik": "kuvet",
                 "konum": {
-                    "x": 0.35,
+                    "x": 1.1,
                     "y": 0.0,
-                    "z": 1.2
+                    "z": 0.68
                 },
                 "aci": 0.0,
                 "renk": {
@@ -147,8 +170,8 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_SuVanasi.prefab",
                 "kimlik": "musluk",
                 "konum": {
-                    "x": 0.35,
-                    "y": 0.68,
+                    "x": 1.1,
+                    "y": 0.72,
                     "z": 1.47
                 },
                 "aci": 0.0,
@@ -170,9 +193,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/D3_PlastikTekne.prefab",
                 "kimlik": "tekne",
                 "konum": {
-                    "x": 0.35,
-                    "y": 0.06,
-                    "z": 1.2
+                    "x": 1.1,
+                    "y": 0.12,
+                    "z": 0.45
                 },
                 "aci": 0.0,
                 "renk": {
@@ -216,9 +239,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/LastikOrdek.prefab",
                 "kimlik": "ordek",
                 "konum": {
-                    "x": 0.8,
+                    "x": 0.4,
                     "y": 0.0,
-                    "z": -0.6
+                    "z": -0.7
                 },
                 "aci": 40.0,
                 "renk": {
@@ -311,7 +334,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "suKovasi",
+                "hedef": "kuvet",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -371,6 +394,27 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "salter",
+                        "yer": "kapali",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": true,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_111.bitis.salter",
+                            "turkce": "Sigortayı indirdin: kurutma sustu ama banyo zifiri karanlık!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/ampul.png#ampul:Sprite",
                         "bekler": false
                     },
                     {
@@ -448,7 +492,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "suKovasi",
+                "hedef": "kuvet",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -466,7 +510,7 @@
                 "gecisler": [
                     {
                         "olay": 2,
-                        "esya": "suKovasi",
+                        "esya": "kuvet",
                         "yer": "yuzdu",
                         "sonuc": 0,
                         "sonraki": "ver",
@@ -519,7 +563,7 @@
                         "yer": "gider",
                         "yazi": {
                             "anahtar": "d3_111.ipucu.kova.1",
-                            "turkce": "Tıpayı derin kovanın dibindeki gidere tak."
+                            "turkce": "Tıpayı küvetin dibindeki gidere tak."
                         }
                     },
                     {
@@ -537,7 +581,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_111.plan.kova",
-                    "turkce": "Fiş çekildi! Ama çocuk ışıklı gemiyle kovaya yürüyor."
+                    "turkce": "Fiş çekildi! Ama çocuk ışıklı gemiyle küvete yürüyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -568,7 +612,7 @@
                     "b": 0.31,
                     "a": 1.0
                 },
-                "hedef": "suKovasi",
+                "hedef": "kuvet",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -680,7 +724,7 @@
                     "turkce": "Saç kurutma kablosu suya yaklaştı: sigorta PIT! diye attı, banyo karanlık!"
                 },
                 "kirilan": "",
-                "nereye": "suKovasi",
+                "nereye": "kuvet",
                 "yaklasma": 0.55,
                 "efekt": 0,
                 "tasi": "",
@@ -699,10 +743,10 @@
                 "kimlik": "gemi",
                 "yazi": {
                     "anahtar": "d3_111.kaza.gemi",
-                    "turkce": "Işıklı gemiyi kovaya attı: ışıklar söndü, su taştı!"
+                    "turkce": "Işıklı gemiyi küvete attı: ışıklar söndü, su taştı!"
                 },
                 "kirilan": "",
-                "nereye": "suKovasi",
+                "nereye": "kuvet",
                 "yaklasma": 0.55,
                 "efekt": 0,
                 "tasi": "",
@@ -721,7 +765,7 @@
                 "kimlik": "karanlik",
                 "yazi": {
                     "anahtar": "d3_111.kaza.karanlik",
-                    "turkce": "Yanlış fiş: banyo lambası söndü, çocuk karanlıkta kovaya bastı!"
+                    "turkce": "Yanlış fiş: banyo lambası söndü, çocuk karanlıkta küvete bastı!"
                 },
                 "kirilan": "",
                 "nereye": "priz",
