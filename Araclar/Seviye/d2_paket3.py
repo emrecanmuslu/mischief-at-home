@@ -97,7 +97,8 @@ def s64():
     s = Seviye(64, 'D2_64_FirtinaFinal', 'Balkon', 'B', 'T15',
                'Final! Fırtına öncesi balkon: çarşaf yelken, saksı kulesi ve kamp çadırı!',
                'Çarşaf indi, minder şişti, çadır kapandı: fırtınaya hazırız!', 'd2Cadir', tur=2)
-    s.yer(Y('B4_Carsaf', -1.2, 0, 0.9, 80, 'carsaf'),
+    # Revize 6 (2026-12-20): çarşaf balkondaki çamaşır ipinde asılı (ip x boyunca, arka duvar önünde)
+    s.yer(Y('BahceCamasirIpi', -1.1, 0, 1.15, 90), Y('B4_Carsaf', -1.35, 1.38, 1.01, 90, 'carsaf'),
           Y('Masa', 0.3, 0, 0.6), Y('YnMakas', 0.2, 0.72, 0.5, 30, 'makas', 'mod=Kes;olayEsya=ip;olayYer=kesildi'),
           Y('YnSebil', 0.5, 0.72, 0.7, 180), Y('YnBardak', 0.0, 0.72, 0.75, 0, 'bardak'),
           Y('BahceSaksi1', 1.6, 0, 0.9, 0, 'saksi1'), Y('BahceSaksi2', 1.9, 0, 0.3, 0, 'saksi2'),

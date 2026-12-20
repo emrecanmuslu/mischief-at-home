@@ -164,7 +164,9 @@ namespace Yaramaz.Editor
                 foreach (var g in d.gecisler ?? new Gecis[0]) { foreach (var e1 in (g.esya ?? "").Split('|')) anilan.Add(e1); anilan.Add(g.yer ?? ""); }
                 foreach (var a in Adimlar(d)) { foreach (var e1 in (a.esya ?? "").Split('|')) anilan.Add(e1); anilan.Add(a.yer ?? ""); }
             }
-            foreach (var kv in kimlikSay) if (kv.Value > 1) (anilan.Contains(kv.Key) ? H : U).Add($"aynı kimlik {kv.Value} kez: {kv.Key}{(anilan.Contains(kv.Key) ? " (bölümde kullanılıyor)" : " (bölümde kullanılmıyor)")}");
+            // aynı kimlik: hepsi yüzey yuvasıysa (odanın tezgâhı + bölümün tezgâhı) aynı anlamdadır, ipucu hepsini parlatır (Revize 6) → uyarı
+            bool HepsiYuva(string k) { foreach (var e in kok.GetComponentsInChildren<Etkilesimli>()) if (e.kimlik == k && !(e is Yuva)) return false; return true; }
+            foreach (var kv in kimlikSay) if (kv.Value > 1) (anilan.Contains(kv.Key) && !HepsiYuva(kv.Key) ? H : U).Add($"aynı kimlik {kv.Value} kez: {kv.Key}{(anilan.Contains(kv.Key) ? (HepsiYuva(kv.Key) ? " (yüzey yuvaları, ipucu hepsini gösterir)" : " (bölümde kullanılıyor)") : " (bölümde kullanılmıyor)")}");
             Esya Bul(string k) { foreach (var x in esyalar) if (x.kimlik == k) return x; return null; }
 
             // --- ana yol: durum sırası ve adım numaraları ---
@@ -319,15 +321,19 @@ namespace Yaramaz.Editor
             }
             // rota: başlangıç → sıradaki durum hedefleri
             var rota = new List<Vector3> { cN }; var simdi = cN; float rotaUzun = 0f, kusUzun = 0f;
+            var onune = new List<string>(); var onuneJ = new List<float[]>();
+            var kamIleri = new Vector3(Mathf.Sin(mYaw * Mathf.Deg2Rad), 0f, Mathf.Cos(mYaw * Mathf.Deg2Rad));
             foreach (var d in sira)
             {
                 var h = Bul(d.hedef); if (h == null || Genel.Contains(d.hedef)) continue;
                 var a = h.e.Yaklasma(simdi, d.yaklasma); a.y = 0f;
                 if (!NavMesh.SamplePosition(a, out var ah, 1.2f, filtre)) continue;
                 if (!NavMesh.CalculatePath(simdi, ah.position, filtre, yol) || yol.status == NavMeshPathStatus.PathInvalid || yol.corners.Length == 0) continue;
+                OnuneKoyDenetle(d, yol.corners, kamPos, kamIleri, onune, onuneJ, Bul);
                 for (int i = 1; i < yol.corners.Length; i++) rota.Add(yol.corners[i]);
                 rotaUzun += Uzun(yol.corners); kusUzun += Vector3.Distance(simdi, yol.corners[yol.corners.Length - 1]); simdi = yol.corners[yol.corners.Length - 1];
             }
+            foreach (var o in onune) U.Add(o);
             // NavMesh üçgenleri + ulaşılamayan döşeme
             var tri = NavMesh.CalculateTriangulation();
             var s = v.odaSiniri; float kopuk = 0f; Vector3 kopukMerkez = Vector3.zero;
@@ -494,7 +500,7 @@ namespace Yaramaz.Editor
             j.DiziKapa();
             // rota, NavMesh
             var rp = new List<float[]>(); foreach (var r in rota) rp.Add(new float[] { px(r.x), pz(r.z) });
-            j.Dizi("rotaPx", rp); j.S("rotaUzun", rotaUzun); j.S("kusUzun", kusUzun); j.S("kopukAlan", kopuk);
+            j.Dizi("rotaPx", rp); j.S("onuneKoy", onuneJ.ToArray()); j.S("rotaUzun", rotaUzun); j.S("kusUzun", kusUzun); j.S("kopukAlan", kopuk);
             var nm = new List<float[]>();
             for (int i = 0; i + 2 < tri.indices.Length; i += 3)
             {
@@ -536,6 +542,37 @@ namespace Yaramaz.Editor
             log.AppendLine($"#{no} {v.name} ({v.gorev?.turkce}): {H.Count} hata, {U.Count} uyarı · rota {rotaUzun:F1} m");
             foreach (var h in H) log.AppendLine("   HATA  " + h);
             foreach (var u in U) log.AppendLine("   uyarı " + u);
+        }
+
+        /// "Çocuğun önüne/yoluna koy" denetimi (Revize 6, kullanıcı bulgusu 2026-12-20): durumun çözümü eşyayı bir YERE koymaksa
+        /// (yer, alçak yüzey ya da çocuğun yolundaki bir yuva; çocuğa vermek değil) ve çocuk o duruma koşarken yolu kameradan
+        /// uzağa gidiyorsa (rota yönü ile kamera bakışı arası açı < 50°) çocuk konacak yeri kameradan örter; oyuncu "önüne"
+        /// koymaya çalışırken parmak çocuğun gövdesine gelir. Rotanın en uzun parçası ölçülür; örtülme: rota ortasının 0,6 m
+        /// önündeki nokta kameradan bakınca çocuğun gövde genişliği (~0,25 m) içinde mi.
+        static void OnuneKoyDenetle(Durum d, Vector3[] yolK, Vector3 kamPos, Vector3 kamIleri, List<string> U, List<float[]> J, System.Func<string, Esya> bul)
+        {
+            if (yolK.Length < 2) return;
+            // kural oyundakiyle aynı (BolumYoneticisi.OnuneKoy): bas → hedef düz yolu üstünde alçak yuva ya da yer/alçak yüzey
+            var hb = bul(d.hedef); if (hb == null) return;
+            var hp = hb.b.center; hp.y = 0f;
+            if (!BolumYoneticisi.OnuneKoy(d, yolK[0], hp)) return;
+            bool ver = false;
+            foreach (var g in d.gecisler ?? new Gecis[0]) if (g.olay == OlayTuru.Konuldu && g.sonuc != Sonuc.Kaza && g.yer == "cocuk") ver = true;
+            var yon = hp - yolK[0]; yon.y = 0; float enUz = yon.magnitude; if (enUz < 0.8f) return; yon /= enUz;
+            int en = yolK.Length - 1;
+            float aci = Vector3.Angle(yon, kamIleri);
+            var orta = (yolK[en] + yolK[en - 1]) * 0.5f; var on = orta + yon * 0.6f;
+            var kc = orta + Vector3.up * 0.6f - kamPos; var ko = on + Vector3.up * 0.1f - kamPos;
+            float gArasi = Vector3.Cross(kc.normalized, ko.normalized).magnitude * kc.magnitude; // önündeki noktanın çocuk ekseninden kamera görüşünde uzaklığı
+            bool ortulu = aci < 40f && ko.magnitude > kc.magnitude && gArasi < 0.25f;
+            J.Add(new float[] { aci, ortulu ? 1 : 0, ver ? 1 : 0, enUz });
+            if (aci < 40f) U.Add($"önüne koy: durum {d.kimlik} rotası kameradan uzağa ({aci:F0}°, {enUz:F1} m){(ortulu ? ", konacak yer çocuğun arkasında" : "")}{(ver ? " (vermek de geçerli)" : "")}");
+        }
+
+        static float UzaklikDogru(Vector3 p, Vector3 a, Vector3 b)
+        {
+            p.y = a.y = b.y = 0; var ab = b - a; float t = ab.sqrMagnitude < 1e-5f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector3.Distance(p, a + ab * t);
         }
 
         // ---------------- yardımcılar ----------------

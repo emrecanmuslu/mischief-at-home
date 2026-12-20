@@ -683,7 +683,7 @@ namespace Yaramaz.Editor
                     planYazisi = new Metin("plan.kavanozOcak", "Şimdi ocağın düğmesine gidiyor!"), kimlik = "ocak", niyetSimge = kurabiye, niyetRenk = renk3, hedef = "ocakDugmesi", yaklasma = 0.42f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "ocak",
                     gecisler = g3.ToArray(), ipucuEsya = "miknatis", ipucuYer = "miknatisKilit", istek = new[] { "oyuncakAraba" },
-                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("ipucu.anahtar2", "Buzdolabının üstündeki anahtarı tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("miknatis", "miknatisKilit", new Metin("yn16.ipucu.anahtar", "Buzdolabının üstündeki anahtarı, kilitli çekmeceli tezgâhın üst çekmecesindeki kilide götür.")), new IpucuAdim("dugmeKapagi", "ocakDugmesi", new Metin("ipucu.dugmeKapagi", "Çekmecedeki düğme kapağını ocak düğmelerine tak.")) },
                 },
                 new Durum
                 {

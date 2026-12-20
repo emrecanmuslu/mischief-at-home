@@ -330,7 +330,7 @@ def s120():
           Y('D3_GolgeLambasi', 5.6, 0, 0.9, 180, 'golgeLambasi'),
           Y('D3_PelusBalina', 5.5, 0, -0.6, 30, 'balina'),
           Y('KucukDolap', 6.2, 0, 1.3), Y('D3_EskiRadyo', 6.2, 0.46, 1.3, 0, 'radyo', 'hedef=0.45;tuzak=0.85'),
-          Y('D3_AileAlbumu', 6.45, 0, -1.0, 25, 'album'))  # sapma tamamlandı (2026-12-20): aile albümü gizlisi
+          Y('D3_AileAlbumu', 6.15, 0, -1.0, 25, 'album'))  # sapma tamamlandı (2026-12-20): aile albümü gizlisi; Revize 6: koltuğun içinden çıktı (zemine 9 cm gömülüyordu)
     s.cocuk(-0.7, 0.6, 200)
     uyan = [G('Dokunuldu', 'buyukanne', 'uyandi', 'Kaza', 'uyandi', hemen=True)]
     album = GIZLI('album', 'Aile albümünü verdin: çocuk albüme sarılıp büyükanneye gülümsedi, ikisi de mışıl mışıl!')

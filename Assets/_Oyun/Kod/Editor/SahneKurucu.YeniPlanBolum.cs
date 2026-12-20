@@ -443,6 +443,10 @@ namespace Yaramaz.Editor
             l.RemoveAll(e => e.prefab.Kaynak == Prefab("Esya/KanepeMinderiSol") || e.prefab.Kaynak == Prefab("Esya/KanepeMinderiSag"));
             l.Add(YpY("Mobilya/YnUyuyanBaba", new Vector3(-1.2f, 0.42f, 1.9f)));
             l.Add(YpY("Esya/KoltukMinderi", new Vector3(1.6f, 0, -0.3f), 20, "minder"));
+            // Revize 6 (kullanıcı kararı 2026-12-20): kanepe (uyuyan baba, 3. adım) bölmenin arkasında kalıp açılışta görünmüyordu:
+            // tam boy bölme yerine alçak ara duvar (0,75 m, kitaplık yüksekliği); iki oda hissi kalır, baba ve kanepe kameradan görünür
+            foreach (var y in l)
+                if (y.prefab != null && y.prefab.name == "Bolme") { y.olcek = new Vector3(y.olcek.x, 0.75f, y.olcek.z); y.konum = new Vector3(y.konum.x, 0.375f, y.konum.z); }
             b.yerlesimler = l.ToArray();
             var uyandi = YpDokun("baba", "uyandi", Sonuc.Kaza, kaza: "babaUyandi", hemen: true);
             foreach (var d in b.durumlar) GecisOne(d, uyandi);

@@ -95,7 +95,8 @@ namespace Yaramaz.Editor
             Kutu(kapak, "KapakUst", new Vector3(w + 0.012f, 0.012f, d + 0.012f), 0.1f, KM.Duz, karton * 1.02f, new Vector3(0, 0.006f, -d / 2));
             Kutu(kapak, "KapakKenar", new Vector3(w + 0.012f, 0.03f, 0.008f), 0.1f, KM.Duz, karton * 0.97f, new Vector3(0, -0.012f, -d - 0.002f));
             Kutu(kapak, "KapakSerit", new Vector3(w + 0.014f, 0.004f, 0.022f), 0.3f, KM.Duz, serit, new Vector3(0, 0.013f, -d / 2));
-            kapak.localEulerAngles = new Vector3(-115f, 0, 0);
+            // Revize 6: kapak yukarı-arkaya açık durur (eskiden -115°: kutunun arkasından aşağı sarkıp zemine 7 cm giriyordu)
+            kapak.localEulerAngles = new Vector3(108f, 0, 0);
             // kurdele (başta gizli): kapağın üstünde çapraz + düğüm
             var kur = Bos("Kurdele", k, new Vector3(0, h + 0.012f, 0), 0);
             Kutu(kur, "X", new Vector3(w + 0.02f, 0.01f, 0.03f), 0.3f, KM.Duz, kurdeleR, Vector3.zero);
