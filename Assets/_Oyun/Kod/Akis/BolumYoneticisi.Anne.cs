@@ -83,6 +83,10 @@ namespace Yaramaz
             AgirBitir(hemen: true);
             aktif = false; durum = null;
             anneAktif = false; if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(-1);
+            // "+10 sn" teklifi açıkken bölüm kapanıyorsa (mola → Baştan/Harita, yeni bölüm kurulumu) kart da kalkar; karar
+            // "hayır" döner ama bölüm artık etkin değil: kaza olmaz, durmuş zaman geri gelir (Revize 4b düzeltmesi)
+            if (ekSureBekliyor) TeklifKarti.Kapat(); // yalnız bu bölümün ek süre kartı (menüdeki sandık/bildirim kartlarına dokunulmaz)
+            ekSureBekliyor = false;
             Olaylar.Oldu -= OlayGeldi;
             Kilitle();
             IpucuKapat();

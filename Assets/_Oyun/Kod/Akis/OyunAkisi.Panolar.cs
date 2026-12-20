@@ -157,7 +157,8 @@ namespace Yaramaz
             // geçiş sürerken (dokunma kilitli) ya da bitiş/kaza panosu gelmek üzereyken mola açılmaz (denetim 2026-12-14, iOS):
             // açılsaydı kilitli dokunma yüzünden "Devam"a basılamaz, zaman 0'da kalırdı
             if (duraklatildi || duraklatEkrani == null || !bolumEkrani.gameObject.activeSelf || Acik(kazaEkrani) || Acik(bitisEkrani)
-                || (Dokunma.Kilitli && !KayitGeriSar.Acik) || bitisBekliyor) return; // kayıt izlerken de mola verilebilir (2026-12-16)
+                || (Dokunma.Kilitli && !KayitGeriSar.Acik) || bitisBekliyor
+                || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor) return; // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
             duraklatildi = true;
             KayitGeriSar.MolaVerildi();
             Time.timeScale = 0f;

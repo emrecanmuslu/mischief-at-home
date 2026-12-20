@@ -28,6 +28,8 @@ namespace Yaramaz
             Dokunma.Kilitli = true;
             PlanBitir();
             if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();
+            // geçiş boyunca eski bölüm durur: sayaç (ağır çekim, anne), teklif kartı, ipucu çalışmaz; yeni bölümünkiler Baslat'ta
+            yonetici.Durdur();
             if (!yukleme)
             {
                 BolumVarliklari.Hazirla(v, () =>

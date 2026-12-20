@@ -15,6 +15,15 @@ namespace Yaramaz
     {
         Action<bool> karar; float sure, kalan; RectTransform kart, cubuk; CanvasGroup grup; bool bitti;
         public static bool Acik { get; private set; }
+        static TeklifKarti acikKart;
+
+        /// Açık kart hemen kalkar, karar "hayır" döner (Revize 4b düzeltmesi: bölüm sökülürken / yeni bölüme geçerken teklif
+        /// ekranda asılı kalmasın, kendi süresi dolunca eski bölümün zamanını sürdürmesin). Çağıran önce bölümü durdurur.
+        public static void Kapat()
+        {
+            var k = acikKart; if (k == null || k.bitti) return;
+            k.Bitir(false); Tween.StopAll(k.grup); Destroy(k.gameObject);
+        }
 
         /// Kartı açar. sure: otomatik "hayır" süresi (sn).
         public static void Ac(string baslik, string dugme, float sure, Action<bool> karar)
@@ -27,7 +36,7 @@ namespace Yaramaz
 
         void Kur(string baslik, string dugme)
         {
-            Acik = true;
+            Acik = true; acikKart = this;
             var r = (RectTransform)transform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
             grup = gameObject.AddComponent<CanvasGroup>(); grup.alpha = 0f;
             gameObject.AddComponent<Image>().color = new Color(0.10f, 0.07f, 0.05f, 0.55f); // dokunuşları tutar
@@ -68,13 +77,13 @@ namespace Yaramaz
         void Bitir(bool evet)
         {
             if (bitti) return;
-            bitti = true; Acik = false;
+            bitti = true; Acik = false; if (acikKart == this) acikKart = null;
             if (evet) Ses.Cal(Ses.Tur.Bas, 0.6f);
             var k = karar; karar = null;
             Tween.Alpha(grup, 0f, 0.18f, useUnscaledTime: true).OnComplete(this, t => Destroy(t.gameObject));
             k?.Invoke(evet);
         }
 
-        void OnDestroy() { if (!bitti) { Acik = false; var k = karar; karar = null; k?.Invoke(false); } }
+        void OnDestroy() { if (acikKart == this) acikKart = null; if (!bitti) { Acik = false; var k = karar; karar = null; k?.Invoke(false); } }
     }
 }
