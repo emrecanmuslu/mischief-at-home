@@ -29,7 +29,8 @@ namespace Yaramaz
         Animator an; Bounds sinir; Transform tutamak;
         bool ayakKayitli; Vector3 solAyak, sagAyak; Quaternion solAyakA, sagAyakA;
 
-        void Awake() { an = GetComponent<Animator>(); }
+        Cocuk cocuk;
+        void Awake() { an = GetComponent<Animator>(); cocuk = GetComponentInParent<Cocuk>(); }
 
         public bool Etkin => esya != null && (agirlik > 0.001f || cokme > 0.001f || bakis > 0.001f);
 
@@ -41,17 +42,91 @@ namespace Yaramaz
             sinir = YerelSinir(e);
         }
 
-        public void Birak() { esya = null; agirlik = 0; cokme = 0; bakis = 0; ayakKayitli = false; tasima = 0; }
+        public void Birak() { esya = null; agirlik = 0; cokme = 0; bakis = 0; ayakKayitli = false; tasima = 0; uzanAgirlik = 0; }
+
+        // ---- uzanma (revize 3, 2026-12-20): Uzan durumunda el eşyaya doğru uzanır; yetişmezse kol o yönde uzanık kalır.
+        // Eşyaya yakın taraftaki el kullanılır. Ağırlığı Cocuk tweenler (Uzan açar, her yeni hareket bırakır).
+        [Range(0, 1)] public float uzanAgirlik;
+        Vector3 uzanNokta;
+        public void Uzan(Vector3 p) { uzanNokta = p; }
+
+        void UzanIK()
+        {
+            if (uzanAgirlik <= 0.001f) return;
+            var ileri = transform.forward; var sagY = Vector3.Cross(Vector3.up, ileri);
+            var gogusK = an.GetBoneTransform(HumanBodyBones.Chest);
+            bool sag = gogusK == null || Vector3.Dot(uzanNokta - gogusK.position, sagY) >= -0.05f;
+            var omuz = an.GetBoneTransform(sag ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+            var dirsek = an.GetBoneTransform(sag ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+            var el = an.GetBoneTransform(sag ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            if (omuz == null || dirsek == null || el == null) return;
+            float kol = (Vector3.Distance(omuz.position, dirsek.position) + Vector3.Distance(dirsek.position, el.position)) * 0.95f;
+            var d = uzanNokta - omuz.position; float m = d.magnitude;
+            var hedef = omuz.position + d / Mathf.Max(m, 0.0001f) * Mathf.Min(m - avucBoyu, kol);
+            var g = sag ? AvatarIKGoal.RightHand : AvatarIKGoal.LeftHand;
+            an.SetIKPositionWeight(g, uzanAgirlik); an.SetIKPosition(g, hedef);
+            an.SetIKHintPositionWeight(sag ? AvatarIKHint.RightElbow : AvatarIKHint.LeftElbow, uzanAgirlik * 0.6f);
+            an.SetIKHintPosition(sag ? AvatarIKHint.RightElbow : AvatarIKHint.LeftElbow, omuz.position + (sag ? sagY : -sagY) * 0.15f + Vector3.down * 0.2f);
+        }
+
+        // ---- ayak zemini (revize 3): ayak altındaki yüzey (basamak, eşik, tabure kenarı) kökün yüksekliğinden farklıysa ayak oraya oturur,
+        // kalça inen ayak kadar iner. Işın seyrek (3 karede bir, ayak başına 1); düz zeminde fark 1 cm altı: IK hiç çalışmaz.
+        int zeminSayac; float solFark, sagFark, solW, sagW;
+        static readonly RaycastHit[] isinlar = new RaycastHit[4];
+
+        void AyakZemin()
+        {
+            if (cocuk == null || !cocuk.profil.ayakZemin) return;
+            float kokY = transform.position.y;
+            if (++zeminSayac >= 3)
+            {
+                zeminSayac = 0;
+                solFark = Fark(an.GetIKPosition(AvatarIKGoal.LeftFoot), kokY);
+                sagFark = Fark(an.GetIKPosition(AvatarIKGoal.RightFoot), kokY);
+            }
+            float k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
+            solW = Mathf.Lerp(solW, Mathf.Abs(solFark) > 0.01f ? 1f : 0f, k);
+            sagW = Mathf.Lerp(sagW, Mathf.Abs(sagFark) > 0.01f ? 1f : 0f, k);
+            if (solW < 0.01f && sagW < 0.01f) return;
+            float inis = Mathf.Min(0f, Mathf.Min(solFark * solW, sagFark * sagW)); // aşağıdaki ayağa kalça iner
+            an.bodyPosition += Vector3.up * inis;
+            ZeminAyak(AvatarIKGoal.LeftFoot, solFark * solW - inis, solW);
+            ZeminAyak(AvatarIKGoal.RightFoot, sagFark * sagW - inis, sagW);
+        }
+
+        void ZeminAyak(AvatarIKGoal g, float yukari, float w)
+        {
+            if (w < 0.01f) return;
+            an.SetIKPositionWeight(g, w); an.SetIKPosition(g, an.GetIKPosition(g) + Vector3.up * yukari);
+            an.SetIKRotationWeight(g, w); an.SetIKRotation(g, an.GetIKRotation(g));
+        }
+
+        /// Ayağın altındaki yüzeyin kök yüksekliğine göre farkı (kendi gövdesi, tetikler ve serbest eşyalar sayılmaz). ±12 cm sınırlı.
+        float Fark(Vector3 ayak, float kokY)
+        {
+            var bas = new Vector3(ayak.x, kokY + 0.3f, ayak.z);
+            int n = Physics.RaycastNonAlloc(bas, Vector3.down, isinlar, 0.45f, ~0, QueryTriggerInteraction.Ignore);
+            float en = float.NegativeInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                var c = isinlar[i].collider;
+                if (c.attachedRigidbody != null && (!c.attachedRigidbody.isKinematic || c.transform.IsChildOf(cocuk.transform))) continue;
+                if (isinlar[i].point.y > en) en = isinlar[i].point.y;
+            }
+            if (float.IsNegativeInfinity(en)) return 0f;
+            return Mathf.Clamp(en - kokY, -0.12f, 0.12f);
+        }
 
         // ---- ilgi bakışı (2026-12-14, canlılık): baş, Cocuk'un seyrek döngüsünün seçtiği noktaya yumuşakça döner (yalnız baş; gövde
         // ağırlığı 0: el ölçümünü bozmasın). Eşya alırken/kucakta 'bakis' (eşyaya) önceliklidir.
-        Vector3 ilgiHedefP, ilgiP; float ilgiHedefW, ilgiW; bool ilgiVar;
+        Vector3 ilgiHedefP, ilgiP; float ilgiHedefW, ilgiW, ilgiHedefG, ilgiG; bool ilgiVar;
 
         /// Bakılacak nokta ve ağırlık (0: bakmaz; ağırlık yumuşakça iner).
-        public void Ilgi(Vector3 p, float w)
+        /// govde: gövdenin payı (revize 3: önce baş döner, gövde azıcık izler; 0: yalnız baş).
+        public void Ilgi(Vector3 p, float w, float govde = 0f)
         {
             if (w > 0.001f) { ilgiHedefP = p; if (!ilgiVar) { ilgiP = p; ilgiVar = true; } }
-            ilgiHedefW = w;
+            ilgiHedefW = w; ilgiHedefG = govde;
         }
 
         void IlgiBak()
@@ -59,7 +134,8 @@ namespace Yaramaz
             float k = 1f - Mathf.Exp(-Time.deltaTime * 3.5f);
             ilgiW = Mathf.Lerp(ilgiW, ilgiHedefW, k);
             ilgiP = Vector3.Lerp(ilgiP, ilgiHedefP, k);
-            if (ilgiW > 0.01f) { an.SetLookAtWeight(ilgiW, 0f, 0.75f, 0f, 0.55f); an.SetLookAtPosition(ilgiP); }
+            ilgiG = Mathf.Lerp(ilgiG, ilgiHedefG, 1f - Mathf.Exp(-Time.deltaTime * 2f)); // gövde başın ardından, daha yavaş
+            if (ilgiW > 0.01f) { an.SetLookAtWeight(ilgiW, ilgiG, 0.75f, 0f, 0.55f); an.SetLookAtPosition(ilgiP); }
             else an.SetLookAtWeight(0f);
         }
 
@@ -123,6 +199,13 @@ namespace Yaramaz
                 // IK kapalı: kemikler saf animasyon pozunda → el eksenleri burada ölçülür (bir kez)
                 if (!elOlcul[0]) ElOlc(0, AvatarIKGoal.LeftHand, HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, false);
                 if (!elOlcul[1]) ElOlc(1, AvatarIKGoal.RightHand, HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, true);
+                an.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f); an.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+                an.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f); an.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0f);
+                an.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f); an.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f);
+                an.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0f); an.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0f);
+                an.SetIKHintPositionWeight(AvatarIKHint.LeftKnee, 0f); an.SetIKHintPositionWeight(AvatarIKHint.RightKnee, 0f);
+                UzanIK();
+                AyakZemin();
                 IlgiBak();
                 return;
             }

@@ -466,6 +466,59 @@ namespace Yaramaz.Editor
             Debug.Log("[Kurucu] Çocuk dönüş hareketleri eklendi");
         }
 
+        // ---------------- hız karışımı (revize 3, 2026-12-20: gerçekçi hareket) ----------------
+        // Yuru ve Kos durumlarının hareketi 1B karışım ağacıdır (parametre Hiz, m/sn): Yuru = Bosta(0) → Yuru(0,69);
+        // Kos = Bosta(0) → Yuru(0,69) → Kos(1,23). Eşikler kliplerin doğal hızı (ayak tabanının yere göre hızı ölçüldü; Yuru klibi
+        // 1,15 hızla oynar). Kalkış/frende Hiz düşük: çocuk boşta duruşundan adım adım yürüyüşe/koşuya geçer, ayak kayması azalır.
+        // DonusAcisi (derece/sn) kod tarafından yazılır; yatma şimdilik omurgada kodla (eğilme klibi yok).
+        public const float YuruDogalHiz = 0.69f, KosuDogalHiz = 1.23f;
+
+        static AnimationClip CocukKlibi(string d)
+        {
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx"))
+                if (o is AnimationClip k && !k.name.StartsWith("__preview")) return k;
+            return null;
+        }
+
+        static void HareketKarisimi(AnimatorController ac)
+        {
+            var bostaK = CocukKlibi("Bosta"); var yuruK = CocukKlibi("Yuru"); var kosK = CocukKlibi("Kos");
+            if (bostaK == null || yuruK == null || kosK == null) { Debug.LogWarning("[Kurucu] hız karışımı: klip eksik"); return; }
+            var ps = ac.parameters;
+            if (!System.Array.Exists(ps, x => x.name == "Hiz")) ac.AddParameter(new AnimatorControllerParameter { name = "Hiz", type = AnimatorControllerParameterType.Float, defaultFloat = YuruDogalHiz });
+            if (!System.Array.Exists(ps, x => x.name == "DonusAcisi")) ac.AddParameter("DonusAcisi", AnimatorControllerParameterType.Float);
+            var sm = ac.layers[0].stateMachine;
+            // eski karışım ağaçları silinir (yeniden kurulumda alt varlık birikmesin)
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(ac)))
+                if (o is BlendTree b && (b.name == "YuruKarisim" || b.name == "KosKarisim")) AssetDatabase.RemoveObjectFromAsset(b);
+            BlendTree Agac(string ad, bool kos)
+            {
+                var t = new BlendTree { name = ad, blendType = BlendTreeType.Simple1D, blendParameter = "Hiz", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+                AssetDatabase.AddObjectToAsset(t, ac);
+                t.AddChild(bostaK, 0f); t.AddChild(yuruK, YuruDogalHiz);
+                if (kos) t.AddChild(kosK, KosuDogalHiz);
+                var c = t.children; c[1].timeScale = 1.15f; t.children = c;
+                return t;
+            }
+            foreach (var cs in sm.states)
+            {
+                if (cs.state.name == "Yuru") { cs.state.motion = Agac("YuruKarisim", false); cs.state.speed = 1f; }
+                else if (cs.state.name == "Kos") { cs.state.motion = Agac("KosKarisim", true); cs.state.speed = 1f; }
+            }
+            EditorUtility.SetDirty(ac);
+        }
+
+        /// Kurulu çocuğun denetleyicisine hız karışımını ekler (tam yeniden kurulum gerekmeden; denetleyicinin kimliği değişmez).
+        [MenuItem("Yaramaz/Çocuk hız karışımını kur")]
+        public static void CocukHareketKarisimiEkle()
+        {
+            var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(CocukKlasor + "/Cocuk.controller");
+            if (ac == null) { Debug.LogWarning("[Kurucu] Cocuk.controller yok"); return; }
+            HareketKarisimi(ac);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Kurucu] Çocuk hız karışımı kuruldu");
+        }
+
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
         static AnimatorController CocukDenetleyici()
         {
@@ -499,6 +552,7 @@ namespace Yaramaz.Editor
                 t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
             }
             DonusDurumlari(ac, sm, bosta);
+            HareketKarisimi(ac);
             KolKatmanlari(ac);
             // taban katmanında IK geçişi: eşya alma/sarılma (CocukElleri.OnAnimatorIK)
             var ls = ac.layers; ls[0].iKPass = true; ac.layers = ls;

@@ -13,7 +13,7 @@ namespace Yaramaz
     /// eşyalar içinden geçemez; yürürken çarptığı küçük eşyayı tekmeler. Update yok; her hareket bir tween.
     /// Ağır çekimde balon geri sayımı gösterir. Elinde bir şey tutabilir (çatal); başarıda yere bırakır.
     /// </summary>
-    public class Cocuk : MonoBehaviour
+    public partial class Cocuk : MonoBehaviour
     {
         public Canlilik beden;
         [Tooltip("Gerçek model: hareket durumları (Bosta, Yuru, Kos, Uzan, Zipla, Kikir, Saskin)")]
@@ -60,6 +60,7 @@ namespace Yaramaz
                 ayakSag = animator.GetBoneTransform(HumanBodyBones.RightFoot);
             }
             ayakVar = ayakSol != null && ayakSag != null;
+            HareketKemikleri();
             CanlilikBaslat();
             balon.gameObject.SetActive(false);
             BalonIcerik(simge: false, unlemVar: false, soruVar: false, sayacVar: false);
@@ -87,6 +88,8 @@ namespace Yaramaz
         {
             // adımlı dönüş sürerken kesilmez (2026-12-16): ardından gelen hareket dönüş bitince oynar (Oynat erteler)
             hareket.Stop(); uzanma.Stop(); if (!DonuyorKlip) donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
+            if (yolda) YolBitti();
+            UzanmaBirak();
             if (beden != null) beden.Sifirla();
             animHiz = 1f; if (animator != null) animator.speed = DonuyorKlip ? donHiz : 1f;
             Oynat("Bosta");
@@ -182,7 +185,8 @@ namespace Yaramaz
                 else if (ilgiHedef != null && ilgiHedef.gameObject.activeInHierarchy) { nokta = ilgiHedef.position + Vector3.up * 0.15f; w = h == H_Bosta ? 0.6f : 0.4f; }
             }
             if (kameraBakis > 0f) kameraBakis -= CanlilikAdim;
-            eller.Ilgi(nokta, w);
+            bostaDurum = h == H_Bosta && !gecis;
+            if (yolBakis <= 0f && !donBakis) eller.Ilgi(nokta, w); // yürürken yol bakışı / dönüşte hedef bakışı öncelikli
             // boşta çeşitleri
             bool bosta = h == H_Bosta && !gecis && !hareket.isAlive && !alma.isAlive && !kucakta && Time.timeScale > 0.5f;
             if (!bosta) { bostaSure = 0f; return; }
@@ -380,7 +384,8 @@ namespace Yaramaz
             alma = Sequence.Create();
             if (adim > 0.03f)
             {
-                alma.ChainCallback(this, c => c.Oynat("Yuru", 0.1f));
+                // yavaşlayıp hizalanır: kısa, yumuşak bir adım (karışım ağacında yarı yürüyüş; süre eskisi gibi)
+                alma.ChainCallback(this, c => { c.HizParam(c.profil.yuruDogalHiz * 0.7f); c.Oynat("Yuru", 0.1f); });
                 alma.Chain(Tween.Position(transform, durak, Mathf.Clamp(adim / hiz, 0.15f, 0.8f), Ease.InOutSine));
             }
 
@@ -691,6 +696,7 @@ namespace Yaramaz
             }
             float sure = DonKlibiBaslat(a, 1f, 0.12f);
             var st = animator.GetCurrentAnimatorStateInfo(0); donOnce = st.shortNameHash;
+            DonBak(nokta);
             donus = Tween.Custom(this, 0f, 1f, sure, (c, t) => c.DonAdim(t), Ease.InOutSine).OnComplete(this, c => c.DonBitti());
             return sure;
         }
@@ -717,7 +723,7 @@ namespace Yaramaz
         /// Dönüş bitti: ertelenen hareket (yoksa önceki duruş ya da boşta) yumuşakça başlar. Bu arada başka biri durumu değiştirdiyse dokunmaz.
         void DonBitti()
         {
-            int h = donHash; donHash = 0;
+            int h = donHash; donHash = 0; donBakis = false;
             if (animator == null || h == 0) return;
             var su = animator.GetCurrentAnimatorStateInfo(0);
             bool hala = su.shortNameHash == h || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == h);
@@ -729,7 +735,7 @@ namespace Yaramaz
         }
 
         /// Süren dönüşü keser (ışınlama, tırmanma, eşya alma, yürüyüş kendi dönüşünü kurar).
-        void DonusKes() { donus.Stop(); donHash = 0; donSonra = 0; }
+        void DonusKes() { donus.Stop(); donHash = 0; donSonra = 0; donBakis = false; }
 
         // baş dönüşe önden gider (küçük dönüş): LateUpdate'te animatörün üstüne eklenir, yalnız o kısa anda iş yapar
         float basOnculuk, basOnculukAci;
@@ -748,38 +754,36 @@ namespace Yaramaz
             if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
             bool kos = uzunluk / sure > kosmaHizi;
             sinsi &= !kos;
-            // ilk yön arkada/yandaysa (2026-12-16): önce yerinde adımlı dönüş, sonra yürüyüşe yumuşak geçiş. Süre verilmişse (planın
-            // zamanlaması) dönüş o sürenin içinden düşülür: toplam süre ve kaza anı değişmez; sığmazsa eski hızlı dönüş.
+            // ilk yön arkadaysa (2026-12-16; revize 3: yalnız pivot eşiğinin üstünde): önce yerinde adımlı dönüş, sonra yürüyüşe yumuşak
+            // geçiş. Daha küçük sapmada yerinde dönmez: yola yay çizerek çıkar (YolKur). Süre verilmişse (planın zamanlaması) dönüş o
+            // sürenin içinden düşülür: toplam süre ve kaza anı değişmez; sığmazsa yay.
             float donSure = 0f;
             if (!kos && klipOlur)
             {
                 var ilk = Vector3.zero;
                 foreach (var n in noktalar) { var d0 = n - bas; d0.y = 0f; if (d0.sqrMagnitude >= 0.0001f) { ilk = d0; break; } }
                 float a = ilk == Vector3.zero ? 0f : Vector3.SignedAngle(transform.forward, -ilk, Vector3.up);
-                if (Mathf.Abs(a) >= DonEsik)
+                if (Mathf.Abs(a) >= Mathf.Max(DonEsik, profil.pivotEsigi))
                 {
                     float tahmin = Mathf.Clamp(Mathf.Abs(a) / 90f * 0.45f, 0.38f, 0.75f);
                     if (!sureVerildi || sure - tahmin >= sure * 0.6f)
                     {
                         donSure = DonKlibiBaslat(a, 1.8f, 0.12f);
                         donHash = 0; // yürüyüş dizisinin parçası: Oynat ertelemesi yok, dönüş adımlarını dizi sürer
+                        DonBak(transform.position + ilk);
                         hareket.Chain(Tween.Custom(this, 0f, 1f, donSure, (c, t) => c.DonAdim(t), Ease.InOutSine));
                     }
                 }
             }
             float yurume = sureVerildi ? Mathf.Max(0.2f, sure - donSure) : sure;
-            var onceki = bas;
-            bool ilkParca = true;
-            foreach (var n in noktalar)
-            {
-                var d = n - onceki; d.y = 0; float m = d.magnitude;
-                if (m < 0.01f) continue;
-                hareket.Chain(Tween.Position(transform, n, yurume * m / uzunluk, Ease.Linear));
-                if (!(ilkParca && donSure > 0f)) hareket.Group(Tween.Rotation(transform, Quaternion.LookRotation(-d), 0.22f, Ease.OutQuad));
-                ilkParca = false;
-                onceki = n;
-            }
             yuruKos = kos; yuruSinsi = sinsi; yuruSinsiHiz = Mathf.Clamp(uzunluk / yurume / hiz, 0.5f, 1.4f); yuruCarpan = hizCarpani;
+            // köşeleri yay yapılmış yol + yumuşak kalkış/fren; gövde yönü, adım hızı ve eğilme her karede (YolAdim). Pivotta yay yok:
+            // yüz zaten yolda olacak (dönüş açısı kadar çevrilmiş bakış verilir)
+            var yuzYon = donSure > 0f ? -(Quaternion.Euler(0f, donA, 0f) * transform.forward) : -transform.forward;
+            yolBoy = YolKur(bas, noktalar, yuzYon, kos ? profil.kosuYayYaricapi : profil.yayYaricapi);
+            ProfilKur(yurume, yolBoy);
+            hareket.ChainCallback(this, c => c.YolBasla());
+            hareket.Chain(Tween.Custom(this, 0f, yurume, yurume, (c, t) => c.YolAdim(t), Ease.Linear));
             if (donSure > 0f) hareket.InsertCallback(donSure, this, c => c.YuruBasla(0.18f));
             else YuruBasla(0.18f);
             // ayak sesleri (2026-12-16): gerçek modelde ayağın yere bastığı anda (LateUpdate, AyakIzle), yer tutucu bedende sabit arayla;
@@ -788,7 +792,7 @@ namespace Yaramaz
             adimSes = kos ? 0.8f : sinsi ? 0.3f : Mathf.Lerp(0.5f, 0.65f, Mathf.Clamp01(hizCarpani));
             float toplam = yurume + donSure;
             hareket.Insert(0f, Tween.Custom(this, 0f, toplam, toplam, (c, v) => c.AdimSay(v)));
-            hareket.ChainCallback(this, c => { c.animHiz = 1f; if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta"); });
+            hareket.ChainCallback(this, c => { c.YolBitti(); c.animHiz = 1f; if (c.animator != null) c.animator.speed = 1f; c.Oynat("Bosta", 0.25f); });
             return hareket;
         }
 
@@ -797,11 +801,8 @@ namespace Yaramaz
         /// Yürüyüş/koşu klibine geçer ve adımı gerçek hıza eşitler (yürüyüş başında ya da yerinde dönüşün ardından).
         void YuruBasla(float gecis)
         {
+            HizAnimasyonu(0f); // durarak başlar: karışım ağacı boşta pozundan yürüyüşe/koşuya hızla birlikte geçer (YolAdim)
             Oynat(yuruKos ? "Kos" : yuruSinsi ? "Sinsi" : "Yuru", gecis);
-            animHiz = 1f;
-            // sokulurken ağır adım; sinsi yürüyüşte adım gerçek hıza eşit (ayak kaymasın: klip 1,1 m/sn'de birebir)
-            if (animator != null && !yuruKos) animator.speed = animHiz = yuruSinsi ? yuruSinsiHiz : Mathf.Clamp(yuruCarpan, 0.6f, 1.3f);
-            if (animator != null) animator.speed = animHiz * hizOlcek;
         }
 
         /// Kalan yol (metre, düz çizgi değil köşelerle).
@@ -896,9 +897,24 @@ namespace Yaramaz
         {
             uzanma.Stop();
             BakDon(nokta);
-            if (animator != null) { Oynat("Uzan", 0.25f); return; }
+            if (animator != null)
+            {
+                Oynat("Uzan", 0.25f);
+                // eli eşyaya uzanır (IK; klibin öne eğilmesiyle birlikte, yetişemezse kolu o yöne uzanık)
+                if (eller != null) { eller.Uzan(nokta); uzanTw.Stop(); uzanTw = Tween.Custom(this, eller.uzanAgirlik, profil.uzanmaAgirlik, 0.55f, (c, x) => c.eller.uzanAgirlik = x, Ease.InOutSine); }
+                return;
+            }
             beden.enabled = false;
             uzanma = Tween.LocalEulerAngles(beden.transform, Vector3.zero, new Vector3(-16f, 0, 0), 0.45f, Ease.InOutSine, -1, CycleMode.Yoyo);
+        }
+
+        Tween uzanTw;
+        /// Uzanma IK'sı yumuşakça bırakılır (her yeni hareket).
+        void UzanmaBirak()
+        {
+            if (eller == null || eller.uzanAgirlik <= 0.001f) return;
+            uzanTw.Stop();
+            uzanTw = Tween.Custom(this, eller.uzanAgirlik, 0f, 0.25f, (c, x) => c.eller.uzanAgirlik = x, Ease.OutQuad);
         }
 
         /// Kaza sonu anne yakalayınca (2026-12-16): balonsuz irkilme (fotoğraf karesi temiz kalsın).
@@ -983,6 +999,7 @@ namespace Yaramaz
         void LateUpdate()
         {
             if (ayakVar) AyakIzle();
+            EgilmeUygula();
             if (basOnculuk > 0f && bas != null)
             {
                 basOnculuk -= Time.deltaTime;

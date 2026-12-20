@@ -38,6 +38,14 @@ namespace Yaramaz
             return new Vector3(vur.position.x, hedef.y, vur.position.z);
         }
 
+        /// a'dan b'ye düz çizgi yürünebilir alanda mı (revize 3, köşe yayı denetimi). Yol haritası yoksa serbest sayılır.
+        public static bool AcikMi(Vector3 a, Vector3 b)
+        {
+            var s = Suzgec;
+            if (!NavMesh.SamplePosition(a, out var h, 0.35f, s)) return true;
+            return !NavMesh.Raycast(h.position, new Vector3(b.x, h.position.y, b.z), out _, s);
+        }
+
         /// Merkezin çevresinde (tercih edilen yönden başlayıp iki yana dönerek) yürünebilir, mobilyasız bir nokta; ör. çocuğa verilen
         /// eşyanın indiği yer. Bulamazsa merkezin kendisi.
         public static Vector3 BosYer(Vector3 merkez, Vector3 yon, float mesafe)
