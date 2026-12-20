@@ -319,6 +319,9 @@ namespace Yaramaz
         {
             var o = oda.Oda; x = y = yon = 0; h = 0f; yz = EvYuzey.Zemin;
             var s = o.SekilSiniri;
+            // duvara yaslama (kullanıcı kararı 2026-12-20): dolap/raf/yatak/koltuk gibi zemin eşyası en yakın boş duvara arkası
+            // dönük oturur; halı, masa, sandalye, puf gibi orta eşyalar ve küçük süsler eskisi gibi odanın ortasına. Yer yoksa eski yol.
+            if ((e.yuzey & EvYuzey.Zemin) != 0 && Yaslanir(e) && DuvaraYasla(e, s.center, out x, out y, out yon)) { yz = EvYuzey.Zemin; return true; }
             if ((e.yuzey & EvYuzey.Zemin) != 0)
             {
                 x = Mathf.RoundToInt(s.center.x - e.iz.x * 0.5f); y = Mathf.RoundToInt(s.center.y - e.iz.y * 0.5f);
@@ -341,6 +344,52 @@ namespace Yaramaz
                     for (int yy = 0; yy < o.boyut.y; yy++)
                         if (oda.Uygun(e, xx, yy, 0, EvYuzey.Ust, out h, e.kimlik)) { x = xx; y = yy; yz = EvYuzey.Ust; return true; }
             return false;
+        }
+
+        /// Orta eşyası (masa, sandalye, tabure, puf) ya da halı/paspas: duvara yaslanmaz. Küçük süs (2x2'den küçük) de yaslanmaz.
+        static bool Yaslanir(EvEsyasi e)
+        {
+            if (e.kategori == EvKategori.Zemin || e.kategori == EvKategori.Duvar) return false;
+            if (e.kategori == EvKategori.Sus && e.iz.x * e.iz.y < 6) return false;
+            var k = e.kimlik ?? "";
+            foreach (var son in OrtaEsyalar) if (k.EndsWith(son)) return false;
+            return true;
+        }
+        static readonly string[] OrtaEsyalar = { ".masa", ".sandalye", ".tabure", ".puf", ".sehpa" };
+
+        /// En yakın boş duvar: her duvar için eşyanın önü odaya (duvarın iç normaline) bakan yön seçilir; izin arka kenarı duvara
+        /// değen (yarım hücre pay) ve iç içe geçmeyen hücreler arasından oda ortasına en yakını. merkez: hücre biriminde.
+        bool DuvaraYasla(EvEsyasi e, Vector2 merkez, out int x, out int y, out int yon)
+        {
+            x = y = yon = 0; float en = float.MaxValue; bool oldu = false;
+            var o = oda.Oda; var m = merkez * EvOda.H;
+            foreach (var w in oda.Duvarlar)
+            {
+                var dir = (w.b - w.a) / w.uzun;
+                // önü duvarın iç normaline en çok bakan yön (Yerlestir: yon 0 → ön yüz -Z)
+                int sy = -1; float iyi = 0.9f;
+                for (int r = 0; r < 4; r++)
+                {
+                    var on3 = Quaternion.Euler(0f, 180f + r * 90f, 0f) * Vector3.forward; float d = on3.x * w.n.x + on3.z * w.n.y;
+                    if (d > iyi) { iyi = d; sy = r; }
+                }
+                if (sy < 0) continue;
+                var on3s = Quaternion.Euler(0f, 180f + sy * 90f, 0f) * Vector3.forward; var on = new Vector2(on3s.x, on3s.z);
+                var iz = EvOda.Iz(e, sy, EvYuzey.Zemin);
+                float derin = (Mathf.Abs(on.y) > 0.5f ? iz.y : iz.x) * EvOda.H, gen = (Mathf.Abs(on.y) > 0.5f ? iz.x : iz.y) * EvOda.H;
+                for (int i = 0; i <= o.boyut.x - iz.x; i++)
+                    for (int j = 0; j <= o.boyut.y - iz.y; j++)
+                    {
+                        var c = new Vector2((i + iz.x * 0.5f) * EvOda.H, (j + iz.y * 0.5f) * EvOda.H);
+                        var arka = c - on * (derin * 0.5f);
+                        float uzak = Vector2.Dot(arka - w.a, w.n); if (uzak < -0.02f || uzak > EvOda.H * 0.6f) continue;
+                        float t = Vector2.Dot(arka - w.a, dir); if (t - gen * 0.5f < -0.02f || t + gen * 0.5f > w.uzun + 0.02f) continue;
+                        float puan = (c - m).sqrMagnitude + uzak * 4f; if (puan >= en) continue;
+                        if (!oda.Uygun(e, i, j, sy, EvYuzey.Zemin, out _, e.kimlik)) continue;
+                        en = puan; x = i; y = j; yon = sy; oldu = true;
+                    }
+            }
+            return oldu;
         }
 
         /// Zeminde (x, y)'ye en yakın uygun hücre.
