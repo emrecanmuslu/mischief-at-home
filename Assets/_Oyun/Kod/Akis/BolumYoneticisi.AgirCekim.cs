@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using Unity.AI.Navigation;
@@ -358,8 +358,7 @@ namespace Yaramaz
             if (!aktif || durum == null) return null;
             var adimlar = Adimlar(durum);
             if (adimlar.Length == 0) return null;
-            int n = adimlar.Length - 1;
-            for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
+            int n = SiradakiAdim(adimlar);
             var yz = adimlar[n].yazi;
             return yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
         }

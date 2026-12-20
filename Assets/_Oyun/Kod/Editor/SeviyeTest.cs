@@ -309,11 +309,52 @@ namespace Yaramaz.Editor
         /// Yalnız verilen seviyeler (ör. kalanları yeniden denemek için).
         public static string Regresyon(params int[] liste)
         {
-            rListe = liste; rSira = 0;
+            rListe = liste; rSira = 0; rErken = false;
             return Regresyon(liste[0], liste[0], true);
         }
 
-        public static string Regresyon(int bas, int son) { rListe = null; return Regresyon(bas, son, true); }
+        public static string Regresyon(int bas, int son) { rListe = null; rErken = false; return Regresyon(bas, son, true); }
+
+        /// Erken adım senaryosu (kullanıcı kararı 1, 2026-12-20): seviye açılınca ileriki durumların ipucu adımlarından ilk durumla
+        /// ilgisiz olanlar (ilk durumun hiçbir geçişinde/hedefinde geçmeyen eşya ve yer) sırası gelmeden yapılır; sonra normal çözüm
+        /// sürer. Beklenen: sırası gelen adım yapılmış sayılır, akış takılmaz, kaza olmaz (GEÇTİ). Raporda "[erken]" satırları.
+        public static string RegresyonErken(params int[] liste) { var r = Regresyon(liste); rErken = true; return r; }
+        static bool rErken, rErkenYapildi;
+
+        static void ErkenAdimlar()
+        {
+            var y = Y; var v = y != null ? y.Veri : null; if (v == null) return;
+            var ilk = v.DurumBul(v.ilkDurum); if (ilk == null) return;
+            var ilgili = new System.Collections.Generic.HashSet<string> { "cocuk" };
+            if (!string.IsNullOrEmpty(ilk.hedef)) ilgili.Add(ilk.hedef);
+            foreach (var g in ilk.gecisler) { if (!string.IsNullOrEmpty(g.esya)) ilgili.Add(g.esya); if (!string.IsNullOrEmpty(g.yer)) ilgili.Add(g.yer); }
+            foreach (var ia in Adimlar(ilk)) { foreach (var e in (ia.esya ?? "").Split('|')) if (e != "") ilgili.Add(e); if (!string.IsNullOrEmpty(ia.yer)) ilgili.Add(ia.yer); }
+            int n = 0;
+            foreach (var d in v.durumlar)
+            {
+                if (d == ilk) continue;
+                foreach (var a in Adimlar(d))
+                {
+                    string esya = (a.esya ?? "").Split('|')[0];
+                    if (esya == "" || ilgili.Contains(esya) || (!string.IsNullOrEmpty(a.yer) && ilgili.Contains(a.yer))) continue;
+                    if (y.AdimTamam(a)) continue;
+                    string sonuc;
+                    try
+                    {
+                        if (string.IsNullOrEmpty(a.yer)) sonuc = Dokun(esya);
+                        else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
+                        else continue;
+                    }
+                    catch (System.Exception e) { sonuc = "istisna " + e.Message; }
+                    rRapor.AppendLine($"   {rNo:00} [erken {d.kimlik}] {esya}→{a.yer}: {sonuc} tamam={y.AdimTamam(a)}");
+                    n++;
+                }
+            }
+            if (n == 0) rRapor.AppendLine($"   {rNo:00} [erken] uygun adım yok");
+        }
+
+        static IpucuAdim[] Adimlar(Durum d) => d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
+            : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : new IpucuAdim[0]);
 
         static string Regresyon(int bas, int son, bool _)
         {
@@ -343,7 +384,7 @@ namespace Yaramaz.Editor
 
         static void SeviyeyiBaslat()
         {
-            rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rAcildi = false;
+            rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rAcildi = false; rErkenYapildi = false;
             rBas = EditorApplication.timeSinceStartup; rAdimZamani = rBas + 1.0;
             try { Ac(rNo); } catch (System.Exception e) { rRapor.AppendLine($"{rNo:00} AÇILMADI {e.Message}"); Sonraki(); }
         }
@@ -399,6 +440,7 @@ namespace Yaramaz.Editor
             rAcildi = true;
             var d = typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) as Durum;
             if (d == null) return;
+            if (rErken && !rErkenYapildi) { rErkenYapildi = true; ErkenAdimlar(); return; }
             if (d.kimlik != rDurum) { rDurum = d.kimlik; rAdim = 0; rDeneme = 0; rDurumZamani = t; }
             var adimlar = d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
                 : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : null);

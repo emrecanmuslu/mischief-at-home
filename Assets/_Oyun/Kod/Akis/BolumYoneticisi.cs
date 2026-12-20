@@ -67,6 +67,7 @@ namespace Yaramaz
         /// Dünya hafızası (2026-12-13): her eşyanın son konduğu yer ve her dokunulan nesnenin son durumu.
         /// Önceden yapılmış hamle sonraki durumda da sayılır; durum geçişindeki kısa boşlukta gelen hamle de kaybolmaz.
         readonly Dictionary<string, string> sonYer = new(), sonDurum = new();
+        readonly Dictionary<string, float> sonDurumZaman = new();
         readonly List<SurukleEsya> esyalar = new();
         readonly List<Etkilesimli> vurgulu = new();
         readonly Transform[] yolNoktalari = new Transform[8];
@@ -188,32 +189,46 @@ namespace Yaramaz
         }
 
         /// Durumun zaten sağlanmış (kaza dışı) geçişi: yuvası dolu, eşya hafızaya göre o yerde (yüksek/alçak, kapalı dolap dahil)
-        /// ya da dokunulan nesne kalıcı durumda (vana kapalı, kilit açık...).
+        /// ya da dokunulan nesne kalıcı durumda (vana kapalı, kilit açık, TV açık...).
+        /// Erken adım (kullanıcı kararı 1, 2026-12-20): ileriki bir adımın eylemi sırası gelmeden yapıldıysa sırası gelince
+        /// yapılmış sayılır. Genel kural: dokunmanın bıraktığı her durum kalıcıdır (aynı nesneye son dokunuş geçerli; TV kapatılınca
+        /// "tvKapatti" "calisti"nın yerini alır, yani geri alınan eylem sayılmaz); yalnız anlık tepkiler (baloncuk, kurmalı araba,
+        /// müzik kutusu...) kalıcı değildir, onlar da geçiş boşluğunda (son AnlikPay sn) yapıldıysa kaybolmaz.
+        /// Önce normal yol, sonra gizli/bedelli yol denenir. Gizli yol yalnız oyuncunun kendi hamlesiyle (hafıza) sayılır: başlangıç
+        /// yerleşiminde dolu yuva gizli bitişi kendiliğinden açmaz; çocuğa verme ("cocuk") anlık bir hamledir, hafızadan gizli yol açmaz.
         Gecis HazirGecis(Durum d)
         {
-            foreach (var g in d.gecisler)
-            {
-                if (g.sonuc == Sonuc.Kaza || g.erken) continue;
-                if (g.olay == OlayTuru.Konuldu)
+            for (int tur = 0; tur < 2; tur++)
+                foreach (var g in d.gecisler)
                 {
-                    if (g.gizli) continue;
-                    if (Etkilesimli.Bul(g.yer) is Yuva y && !y.serbest && y.dolu != null && Uyar(g.esya, y.dolu.kimlik)) return g;
-                    foreach (var kv in sonYer) if (kv.Value == g.yer && Uyar(g.esya, kv.Key)) return g;
+                    if (g.sonuc == Sonuc.Kaza || g.erken || g.gizli != (tur == 1)) continue;
+                    if (g.olay == OlayTuru.Konuldu)
+                    {
+                        if (g.gizli && g.yer == "cocuk") continue;
+                        if (!g.gizli && Etkilesimli.Bul(g.yer) is Yuva y && !y.serbest && y.dolu != null && Uyar(g.esya, y.dolu.kimlik)) return g;
+                        foreach (var kv in sonYer) if ((string.IsNullOrEmpty(g.yer) || kv.Value == g.yer) && Uyar(g.esya, kv.Key)) return g;
+                    }
+                    else if (g.olay == OlayTuru.Dokunuldu && !string.IsNullOrEmpty(g.esya)
+                             && sonDurum.TryGetValue(g.esya, out var st) && st == g.yer
+                             && (KaliciDurum(g.yer) || (sonDurumZaman.TryGetValue(g.esya, out var z) && Time.time - z <= AnlikPay))) return g;
                 }
-                else if (g.olay == OlayTuru.Dokunuldu && KaliciDurum(g.yer) && !string.IsNullOrEmpty(g.esya)
-                         && sonDurum.TryGetValue(g.esya, out var st) && st == g.yer) return g;
-            }
             return null;
         }
 
-        /// Dokunmanın bıraktığı kalıcı durumlar (anlık tepkiler değil: "kilitli", "pilsiz", "ufuruldu" sayılmaz).
-        static bool KaliciDurum(string s) => s == "acik" || s == "kapali" || s == "acildi" || s == "doydu" || s == "doldu" || s == "yolKesti"
-            || s == "temizledi" || s == "bantlandi" || s == "kilitlendi" || s == "izlendi" || s == "hepsiTutuldu" || s == "kesildi" || s == "temizlendi" // yeni plan mekanikleri (2026-12-15)
-            // Dünya 2/3 mekanikleri (Aşama 6, 2026-12-19): tamamlanan adım sonraki durumda kaybolmasın
-            || s == "sisirildi" || s == "fermuarKapali" || s == "fermuarAcik" || s == "vidaAcildi" || s == "vidaSikildi" || s == "kabloCekildi"
-            || s == "buharSilindi" || s == "buharTamSilindi" || s == "okDegisti" || s == "okSandik" || s == "okPencere" || s == "okDolap" || s == "kokuCekti"
-            || s == "yuzdu" || s == "bulundu" || s == "dengelendi" || s == "labirentBitti" || s == "yansidi" || s == "golgeAcik" || s == "frekansTuttu" || s == "gizliFrekans"
-            || s == "caldi" || s == "tamam" || s == "silindi" || s == "tvKapatti"; // Dünya 2 bölümleri (2026-12-19): çan, koşul birleştirici, yüz
+        /// Anlık dokunuşun (kalıcı olmayan) durum geçişindeki boşlukta kaybolmaması için süre (sn).
+        const float AnlikPay = 3f;
+
+        /// Dokunmanın bıraktığı durum kalıcı mı. Varsayılan: evet (yeni mekanikler ayrıca yazılmadan erken adım sayılır).
+        /// Anlık tepkiler sayılmaz: bir anlık gösteri (baloncuk, kurmalı araba, fıskiye, müzik kutusu, süpürge kovalaması, fırıldak)
+        /// ya da işe yaramayan dokunuş (kilitli, pilsiz, boş akar...).
+        static bool KaliciDurum(string s) => !string.IsNullOrEmpty(s) && !AnlikDurumlar.Contains(s);
+
+        static readonly HashSet<string> AnlikDurumlar = new()
+        {
+            "ufuruldu", "gitti", "oynadi", "kuruldu", "kaptanKedi", "dondu", "hazir",
+            "kilitli", "pilsiz", "gicirdadi", "cubuksuz", "carpti", "dagildi", "bosAkar", "uyandi", "yanlisAci", "kotuGolge", "kotuKoku",
+            "fazlaYem", "ocaga", "kosulsuz"
+        };
 
         void Hatirla(Olay o)
         {
@@ -222,7 +237,7 @@ namespace Yaramaz
             {
                 case OlayTuru.Konuldu: sonYer[o.esya] = o.yer; break;
                 case OlayTuru.Alindi: case OlayTuru.Kirildi: sonYer.Remove(o.esya); break;
-                case OlayTuru.Dokunuldu: sonDurum[o.esya] = o.yer; break;
+                case OlayTuru.Dokunuldu: sonDurum[o.esya] = o.yer; sonDurumZaman[o.esya] = Time.time; break;
             }
         }
 

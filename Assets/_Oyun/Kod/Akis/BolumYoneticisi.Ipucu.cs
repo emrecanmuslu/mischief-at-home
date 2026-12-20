@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using Unity.AI.Navigation;
@@ -18,8 +18,7 @@ namespace Yaramaz
             if (!aktif || durum == null) return false;
             // adım listesi (2026-12-13): tamamlanmamış ilk adım; adım değişince kademe baştan
             var adimlar = Adimlar(durum);
-            int n = adimlar.Length - 1;
-            for (int i = 0; i < adimlar.Length; i++) if (!AdimTamam(adimlar[i])) { n = i; break; }
+            int n = SiradakiAdim(adimlar);
             if (n != ipucuAdim) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = n; }
             var yz = adimlar[n].yazi;
             IpucuYazisi = yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
@@ -39,6 +38,27 @@ namespace Yaramaz
             return true;
         }
 
+        /// Gösterilecek adım (erken adım, karar 1, 2026-12-20): yapılmış en ileri adımdan sonraki ilk yapılmamış adım; ilerisi
+        /// yapılmışsa geri alınan önceki adım (ör. kapanan kapak) yeniden gösterilmez. Hepsi yapılmışsa ilk yapılmamış, o da yoksa son adım.
+        int SiradakiAdim(IpucuAdim[] adimlar)
+        {
+            int son = -1;
+            var tamam = new bool[adimlar.Length];
+            for (int i = 0; i < adimlar.Length; i++) if (tamam[i] = AdimTamam(adimlar[i])) son = i;
+            for (int i = son + 1; i < adimlar.Length; i++) if (!tamam[i]) return i;
+            for (int i = 0; i < adimlar.Length; i++) if (!tamam[i]) return i;
+            return adimlar.Length - 1;
+        }
+
+        /// Bu durumda nesneye dokunmanın beklenen sonucu (kaza dışı geçişin durumu); yoksa null.
+        string BeklenenDurum(string esya)
+        {
+            if (durum == null) return null;
+            foreach (var g in durum.gecisler)
+                if (g.olay == OlayTuru.Dokunuldu && g.sonuc != Sonuc.Kaza && g.esya == esya && !string.IsNullOrEmpty(g.yer)) return g.yer;
+            return null;
+        }
+
         static IpucuAdim[] Adimlar(Durum d) =>
             d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer, d.ipucuYazisi) };
 
@@ -56,6 +76,9 @@ namespace Yaramaz
                 foreach (var alt in a.esya.Split('|'))
                 {
                     if (!sonDurum.TryGetValue(alt, out var ds)) continue;
+                    // bu durumun geçişi bu nesnenin belli bir durumunu bekliyorsa ona bakılır (TV açıldıysa tamam, kapatıldıysa değil)
+                    var bek = BeklenenDurum(alt);
+                    if (bek != null) { if (ds == bek) return true; continue; }
                     // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
                     if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
                     if (ds == "acik" || ds == "calisti" || ds == "acildi" || ds == "izlendi" || ds == "temizledi") return true;
@@ -80,15 +103,13 @@ namespace Yaramaz
         {
             if (!aktif || durum == null) return null;
             var adimlar = Adimlar(durum);
-            for (int i = 0; i < adimlar.Length; i++)
-            {
-                if (AdimTamam(adimlar[i])) continue;
-                var e = IpucuEsyasi(adimlar[i].esya);
-                if (e is SurukleEsya se && se.Tutuluyor) e = null; // eşya zaten elde: gideceği yer önemli
-                if (e == null) e = Etkilesimli.Bul(adimlar[i].yer);
-                return e != null ? e.transform.position : (Vector3?)null;
-            }
-            return null;
+            if (adimlar.Length == 0) return null;
+            int i = SiradakiAdim(adimlar);
+            if (AdimTamam(adimlar[i])) return null;
+            var e = IpucuEsyasi(adimlar[i].esya);
+            if (e is SurukleEsya se && se.Tutuluyor) e = null; // eşya zaten elde: gideceği yer önemli
+            if (e == null) e = Etkilesimli.Bul(adimlar[i].yer);
+            return e != null ? e.transform.position : (Vector3?)null;
         }
 
         /// İpucu eşyası: seçeneklerden henüz bir yere konmamış ilki; açılmış kutuysa içinden yerine konmamış ilki.

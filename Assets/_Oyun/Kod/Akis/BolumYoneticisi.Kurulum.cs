@@ -86,7 +86,7 @@ namespace Yaramaz
             ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
-            sonYer.Clear(); sonDurum.Clear(); ipucuAdim = -1;
+            sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
         }
 
         static bool HaliAdi(string ad) => ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk");
