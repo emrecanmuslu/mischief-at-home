@@ -164,6 +164,122 @@ def add_kubbe_on(bm, c, hx, hz, cr, bulge, nr=4, n=3, derin=0.004):
     ca = bm.verts.new(C + Vector((0, derin, 0)))
     for k in range(m): bm.faces.new((arka[(k+1) % m], arka[k], ca))
 
+# ---------------------------------------------------------------- ucgen butcesi (mobil: model basina < 2500)
+# GIZLI_SIL: bu modellerde, baska bir KAPALI adanin (ayni ya da baska parca) TAMAMEN icinde kalan yuzler silinir.
+#   Bu yuzler hicbir acidan gorunmez; gorunus ve olcu degismez, yalniz ucgen azalir.
+# SEG: model basina segment/halka sayilari (eski degerler yorumda). Silueti belirleyen yuvarlaklar korunur,
+#   kucuk/gomulu parcalar dusurulur.
+GIZLI_SIL = {"D3_Gramofon", "D3_AileAlbumu", "D3_DenizYildizi", "D2_Yumurta", "D3_OyuncakDinozor"}
+GIZLI_EPS = 2e-4
+SEG = {
+    # D3_Gramofon
+    "gr_ayak": (8, 5),      # 12,7  ayaklar (yarisi pervaz altinda)
+    "gr_tabla": 20,         # 28    plagin altinda kalan tabla
+    "gr_plak": 20,          # 24
+    "gr_etiket": 16,        # 20
+    "gr_mil": 6,            # 8
+    "gr_kol_taban": 12,     # 16
+    "gr_kol_boru": 8,       # 10
+    "gr_kafa": 12,          # 18
+    "gr_boru_N": 9,         # 13 halka; halkalar agiza dogru sikilasir (borazan agzi ayni yumuslukta)
+    "gr_boru": 24,          # 24 (8 dilim deseni icin 8'in kati kalmali)
+    "gr_kurma": 8,          # 10
+    "gr_kurma_top": (8, 6), # 10,6
+    "gr_cita_kose": 1,      # 2   cita ve kurma kolu kutularinda pah dilimi (4 mm pah, fark gorunmez)
+    # D3_OyuncakDinozor
+    "od_govde": (12, 9),    # 14,9  alt govde / bas
+    "od_gogus": (12, 7),    # 14,9  gogus / burun (cogu govdeye gomulu)
+    "od_but": (12, 7),      # 12,7  (yan genisligi belirler, ayni kaldi)
+    "od_ayak": (8, 6),      # 10,6
+    "od_kol": (8, 6),       # 10,6
+    "od_kuyruk": 14,        # 14  (silueti/olcuyu belirler, ayni kaldi)
+    "od_karin": (10, 9),    # 14,9
+    "od_diken": 6,          # 8
+    "od_diken_uc": (6, 2),  # 6,4   2 mm'lik diken ucu
+    "od_goz": (8, 6),       # 10,6
+    "od_burun": (6, 3),     # 6,4   burun delikleri
+    "od_sapka_kenar": 20,   # 24
+    "od_sapka": 12,         # 18
+    "od_ponpon": (8, 6),    # 10,6
+}
+_ERTELE = None
+
+def parca(ad, bm, m, yumusak=True):
+    """uret_d2_parti1.parca ile ayni; GIZLI_SIL modelinde parcalar toplanir, ayiklamadan sonra olusturulur."""
+    if _ERTELE is not None:
+        _ERTELE.append((ad, bm, m, yumusak)); return None
+    return u.parca(ad, bm, m, yumusak)
+
+def gizli_yuzleri_sil(bms, eps=GIZLI_EPS):
+    """bms icindeki her adanin, baska bir kapali adanin tamamen icinde kalan yuzlerini siler."""
+    from mathutils.bvhtree import BVHTree
+    adalar = []
+    for bm in bms:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.verts.index_update()
+        gor = set()
+        for f0 in bm.faces:
+            if f0 in gor: continue
+            isl = {f0}; gor.add(f0); st = [f0]
+            while st:
+                f = st.pop()
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in gor: gor.add(g); isl.add(g); st.append(g)
+            kapali = all(len(e.link_faces) == 2 for f in isl for e in f.edges)
+            bvh = None
+            if kapali:
+                vs = list({v for f in isl for v in f.verts}); ix = {v: i for i, v in enumerate(vs)}
+                bvh = BVHTree.FromPolygons([v.co.copy() for v in vs], [[ix[v] for v in f.verts] for f in isl])
+            adalar.append((bm, isl, bvh))
+    yon = Vector((0.3127, 0.5371, 0.7834)).normalized()
+    def icinde(p, bvh):
+        loc, n, _, d = bvh.find_nearest(p)
+        if loc is None or d < eps or (p - loc).dot(n) >= 0: return False
+        say = 0; o = p.copy()
+        for _ in range(64):
+            h = bvh.ray_cast(o, yon)
+            if h[0] is None: break
+            say += 1; o = h[0] + yon*1e-6
+        return say % 2 == 1
+    sil = {id(bm): [] for bm in bms}
+    for ai, (bm, isl, _) in enumerate(adalar):
+        vs = {v for f in isl for v in f.verts}
+        for bi, (_, _, bvh) in enumerate(adalar):
+            if bi == ai or bvh is None: continue
+            ic = {v for v in vs if icinde(v.co, bvh)}
+            if not ic: continue
+            for f in isl:
+                if all(v in ic for v in f.verts): sil[id(bm)].append(f)
+    for bm in bms:
+        fs = list(set(sil[id(bm)]))
+        if fs: bmesh.ops.delete(bm, geom=fs, context='FACES')
+
+def butceli(ad, fn):
+    def calis():
+        global _ERTELE
+        if ad not in GIZLI_SIL: return fn()
+        _ERTELE = []
+        try: fn()
+        finally: liste, _ERTELE = _ERTELE, None
+        gizli_yuzleri_sil([b for _, b, _, _ in liste])
+        for a, b, m, y in liste: u.parca(a, b, m, y)
+    return calis
+
+def add_box_pah(bm, c, s, rot=(0,0,0), bevel=0.0, n=2):
+    """uret_d2_parti1.add_box ile ayni bicim; kose yuvarlaginin dilim sayisi n ayarlanabilir."""
+    R = R3(rot); sx, sy, sz = s[0]*0.5, s[1]*0.5, s[2]*0.5
+    r = min(bevel, sx*0.42, sy*0.42, sz*0.42); cr_in = max(r*0.35, 1e-4)
+    layers = [(-sz, rrect2(sx - r*0.75, sy - r*0.75, cr_in, n)), (-sz + r*0.65, rrect2(sx, sy, r, n)),
+              (sz - r*0.65, rrect2(sx, sy, r, n)), (sz, rrect2(sx - r*0.75, sy - r*0.75, cr_in, n))]
+    rings = [[bm.verts.new(Vector(c) + R @ Vector((x, y, z))) for x, y in pts] for z, pts in layers]
+    m = len(rings[0])
+    for i in range(len(rings) - 1):
+        for k in range(m):
+            kn = (k + 1) % m
+            bm.faces.new((rings[i][k], rings[i][kn], rings[i+1][kn], rings[i+1][k]))
+    bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[-1])
+
 def bez(P, t):
     a, b, c, d = [Vector(q) for q in P]; s = 1-t
     return a*s*s*s + b*3*s*s*t + c*3*s*t*t + d*t*t*t
@@ -176,42 +292,44 @@ def m_gramofon():
     add_box(bm, (0, 0, 0.030), (0.315, 0.315, 0.024), bevel=0.008)          # alt pervaz
     add_box(bm, (0, 0, 0.171), (0.305, 0.305, 0.014), bevel=0.005)          # ust pervaz
     for sx in (-1, 1):
-        for sy in (-1, 1): add_sph(bm, (sx*0.125, sy*0.125, 0.0135), 0.019, (1, 1, 0.72), 12, 7)
-    add_box(bm, (0, -0.146, 0.098), (0.21, 0.010, 0.085), bevel=0.004)      # on panel cita
-    add_box(bm, (0, 0.146, 0.098), (0.21, 0.010, 0.085), bevel=0.004)
-    for sx in (-1, 1): add_box(bm, (sx*0.146, 0, 0.098), (0.010, 0.21, 0.085), bevel=0.004)
+        for sy in (-1, 1): add_sph(bm, (sx*0.125, sy*0.125, 0.0135), 0.019, (1, 1, 0.72), *SEG["gr_ayak"])
+    kn = SEG["gr_cita_kose"]
+    add_box_pah(bm, (0, -0.146, 0.098), (0.21, 0.010, 0.085), bevel=0.004, n=kn)      # on panel cita
+    add_box_pah(bm, (0, 0.146, 0.098), (0.21, 0.010, 0.085), bevel=0.004, n=kn)
+    for sx in (-1, 1): add_box_pah(bm, (sx*0.146, 0, 0.098), (0.010, 0.21, 0.085), bevel=0.004, n=kn)
     parca("Govde", bm, ahsap)
     bm = bmesh.new()
-    add_lathe(bm, (-0.015, -0.010, 0), [(0, 0.178), (0.122, 0.178), (0.125, 0.181), (0.122, 0.185), (0, 0.185)], 28)
+    add_lathe(bm, (-0.015, -0.010, 0), [(0, 0.178), (0.122, 0.178), (0.125, 0.181), (0.122, 0.185), (0, 0.185)], SEG["gr_tabla"])
     parca("Tabla", bm, mat("Gr_Kece", (0.18, 0.28, 0.20), 0.95))
     bm = bmesh.new()
     prof = [(0, 0.1850), (0.118, 0.1850), (0.120, 0.1862), (0.118, 0.1874), (0.105, 0.1870), (0.092, 0.1875),
             (0.079, 0.1870), (0.066, 0.1875), (0.053, 0.1870), (0.041, 0.1872), (0, 0.1872)]
-    add_lathe(bm, (-0.015, -0.010, 0), prof, 24)
+    add_lathe(bm, (-0.015, -0.010, 0), prof, SEG["gr_plak"])
     parca("Plak", bm, mat("Gr_Plak", (0.09, 0.08, 0.09), 0.28))
     bm = bmesh.new()
-    add_lathe(bm, (-0.015, -0.010, 0), [(0, 0.1870), (0.038, 0.1870), (0.038, 0.1885), (0, 0.1888)], 20)
+    add_lathe(bm, (-0.015, -0.010, 0), [(0, 0.1870), (0.038, 0.1870), (0.038, 0.1885), (0, 0.1888)], SEG["gr_etiket"])
     parca("Etiket", bm, mat("Gr_Etiket", (0.50, 0.15, 0.14), 0.7))
     nikel = mat("Gr_Nikel", (0.66, 0.64, 0.60), 0.28, 0.9)
     bm = bmesh.new()
-    add_cyl(bm, (-0.015, -0.010, 0.195), 0.0035, 0.0030, 0.020, 8)          # mil
-    add_lathe(bm, (0.105, 0.105, 0.178), [(0, 0), (0.022, 0), (0.022, 0.006), (0.015, 0.010), (0.013, 0.030), (0, 0.030)], 16)
+    add_cyl(bm, (-0.015, -0.010, 0.195), 0.0035, 0.0030, 0.020, SEG["gr_mil"])          # mil
+    add_lathe(bm, (0.105, 0.105, 0.178), [(0, 0), (0.022, 0), (0.022, 0.006), (0.015, 0.010), (0.013, 0.030), (0, 0.030)], SEG["gr_kol_taban"])
     add_tube(bm, [Vector((0.105, 0.105, 0.203)), Vector((0.090, 0.060, 0.206)), Vector((0.060, 0.000, 0.207)),
-                  Vector((0.030, -0.040, 0.205))], [0.0075, 0.0068, 0.0060, 0.0055], 10)
-    add_lathe(bm, (0.026, -0.046, 0.205), [(0, -0.007), (0.020, -0.007), (0.022, -0.004), (0.022, 0.004), (0.020, 0.007), (0, 0.007)], 18, (90, 0, 35))
+                  Vector((0.030, -0.040, 0.205))], [0.0075, 0.0068, 0.0060, 0.0055], SEG["gr_kol_boru"])
+    add_lathe(bm, (0.026, -0.046, 0.205), [(0, -0.007), (0.020, -0.007), (0.022, -0.004), (0.022, 0.004), (0.020, 0.007), (0, 0.007)], SEG["gr_kafa"], (90, 0, 35))
     add_cyl(bm, (0.026, -0.046, 0.192), 0.0012, 0.0006, 0.012, 6)           # igne
     parca("Kol", bm, nikel)
     bm = bmesh.new()
     P = [(0.105, 0.105, 0.205), (0.112, 0.112, 0.31), (0.06, 0.075, 0.345), (0.010, -0.015, 0.365)]
-    N = 13; pts = [bez(P, i/(N-1)) for i in range(N)]
-    radii = [0.0125 + 0.13*((i/(N-1))**3.0) for i in range(N)]
-    add_horn(bm, pts, radii, 0.0028, 24, rmod=lambda a, i: 1.0 + 0.035*math.cos(8*a)*((i/(N-1))**2))
+    N = SEG["gr_boru_N"]; ts = [1.0 - (1.0 - i/(N-1))**1.6 for i in range(N)]   # agiza dogru sik
+    pts = [bez(P, t) for t in ts]
+    radii = [0.0125 + 0.13*(t**3.0) for t in ts]
+    add_horn(bm, pts, radii, 0.0028, SEG["gr_boru"], rmod=lambda a, i: 1.0 + 0.035*math.cos(8*a)*(ts[i]**2))
     parca("Boru", bm, mat("Gr_Pirinc", (0.72, 0.53, 0.24), 0.30, 0.88))
     bm = bmesh.new()
-    add_cyl(bm, (0.157, 0.02, 0.105), 0.006, 0.006, 0.022, 10, (0, 90, 0))
-    add_box(bm, (0.170, 0.02, 0.083), (0.006, 0.014, 0.052), bevel=0.003)
-    add_cyl(bm, (0.181, 0.02, 0.062), 0.0045, 0.0045, 0.020, 10, (0, 90, 0))
-    add_sph(bm, (0.192, 0.02, 0.062), 0.0075, (1.1, 1, 1), 10, 6)
+    add_cyl(bm, (0.157, 0.02, 0.105), 0.006, 0.006, 0.022, SEG["gr_kurma"], (0, 90, 0))
+    add_box_pah(bm, (0.170, 0.02, 0.083), (0.006, 0.014, 0.052), bevel=0.003, n=SEG["gr_cita_kose"])
+    add_cyl(bm, (0.181, 0.02, 0.062), 0.0045, 0.0045, 0.020, SEG["gr_kurma"], (0, 90, 0))
+    add_sph(bm, (0.192, 0.02, 0.062), 0.0075, (1.1, 1, 1), *SEG["gr_kurma_top"])
     parca("Kurma", bm, nikel)
 
 # ---------------------------------------------------------------- 2. D3_Tirmik
@@ -477,21 +595,21 @@ def m_yumurta():
 # ---------------------------------------------------------------- 10. D3_OyuncakDinozor
 def m_oyuncak_dinozor():
     bm = bmesh.new()
-    add_sph(bm, (0, 0.010, 0.068), 0.068, (1.0, 0.86, 1.0), 14, 9)                 # alt govde
-    add_sph(bm, (0, -0.002, 0.118), 0.050, (1.0, 0.92, 1.0), 14, 9)                 # gogus
-    add_sph(bm, (0, -0.018, 0.172), 0.054, (1.0, 1.0, 0.86), 14, 9)                # bas
-    add_sph(bm, (0, -0.062, 0.160), 0.040, (1.0, 1.05, 0.74), 14, 9)                # burun
+    add_sph(bm, (0, 0.010, 0.068), 0.068, (1.0, 0.86, 1.0), *SEG["od_govde"])                 # alt govde
+    add_sph(bm, (0, -0.002, 0.118), 0.050, (1.0, 0.92, 1.0), *SEG["od_gogus"])                 # gogus
+    add_sph(bm, (0, -0.018, 0.172), 0.054, (1.0, 1.0, 0.86), *SEG["od_govde"])                # bas
+    add_sph(bm, (0, -0.062, 0.160), 0.040, (1.0, 1.05, 0.74), *SEG["od_gogus"])                # burun
     for sx in (-1, 1):
-        add_sph(bm, (sx*0.050, -0.030, 0.034), 0.036, (0.95, 1.25, 0.85), 12, 7)     # but
-        add_sph(bm, (sx*0.054, -0.078, 0.019), 0.026, (0.95, 1.30, 0.72), 10, 6)     # ayak
-        add_sph(bm, (sx*0.044, -0.048, 0.106), 0.013, (0.9, 1.9, 0.9), 10, 6, (25, 0, sx*-12))  # kucuk kol
+        add_sph(bm, (sx*0.050, -0.030, 0.034), 0.036, (0.95, 1.25, 0.85), *SEG["od_but"])     # but
+        add_sph(bm, (sx*0.054, -0.078, 0.019), 0.026, (0.95, 1.30, 0.72), *SEG["od_ayak"])     # ayak
+        add_sph(bm, (sx*0.044, -0.048, 0.106), 0.013, (0.9, 1.9, 0.9), *SEG["od_kol"], (25, 0, sx*-12))  # kucuk kol
     tp = [Vector((0, 0.050, 0.050)), Vector((0.012, 0.078, 0.034)), Vector((0.045, 0.092, 0.024)),
           Vector((0.085, 0.080, 0.018)), Vector((0.112, 0.050, 0.014)), Vector((0.126, 0.018, 0.012))]
-    add_loft(bm, tp, [0.034, 0.028, 0.022, 0.016, 0.010, 0.004], [0.032, 0.026, 0.019, 0.014, 0.009, 0.004], 2.0, 14,
+    add_loft(bm, tp, [0.034, 0.028, 0.022, 0.016, 0.010, 0.004], [0.032, 0.026, 0.019, 0.014, 0.009, 0.004], 2.0, SEG["od_kuyruk"],
              side=Vector((0, 0, 1)))
     parca("Govde", bm, mat("Od_Zeytin", (0.45, 0.50, 0.30), 0.92))
     bm = bmesh.new()
-    add_sph(bm, (0, -0.040, 0.082), 0.046, (1.0, 0.45, 1.18), 14, 9)               # karin
+    add_sph(bm, (0, -0.040, 0.082), 0.046, (1.0, 0.45, 1.18), *SEG["od_karin"])               # karin
     for sx in (-1, 1):
         for dx in (-0.012, 0, 0.012):
             add_sph(bm, (sx*0.054 + dx, -0.101, 0.012), 0.0055, (1, 1, 0.8), 8, 5)    # parmak uclari
@@ -508,24 +626,24 @@ def m_oyuncak_dinozor():
     for i, z in enumerate((0.200, 0.172, 0.144, 0.116, 0.088)):
         y = sirt_y(z) - 0.004; s = 0.0125 - i*0.0005
         d = Vector((0, 1, 0.35 - i*0.12)).normalized(); b = Vector((0, y, z))
-        add_cyl(bm, b + d*s*0.5, s*0.62, s*0.18, s, 8, yon_rot(d)); add_sph(bm, b + d*s, s*0.2, segs=6, rings=4)
+        add_cyl(bm, b + d*s*0.5, s*0.62, s*0.18, s, SEG["od_diken"], yon_rot(d)); add_sph(bm, b + d*s, s*0.2, segs=SEG["od_diken_uc"][0], rings=SEG["od_diken_uc"][1])
     for i in (1, 2, 3, 4):
         t = (tp[i+1] - tp[i-1]).normalized(); up = Vector((0, 0, 1)); up = (up - t*up.dot(t)).normalized()
         Bz = [0.032, 0.026, 0.019, 0.014, 0.009, 0.004][i]; s = 0.010 - i*0.0012
         b = tp[i] + up*(Bz - 0.002); d = (up + t*0.25).normalized()
-        add_cyl(bm, b + d*s*0.5, s*0.62, s*0.18, s, 8, yon_rot(d)); add_sph(bm, b + d*s, s*0.2, segs=6, rings=4)
+        add_cyl(bm, b + d*s*0.5, s*0.62, s*0.18, s, SEG["od_diken"], yon_rot(d)); add_sph(bm, b + d*s, s*0.2, segs=SEG["od_diken_uc"][0], rings=SEG["od_diken_uc"][1])
     parca("Diken", bm, mat("Od_Koyu", (0.33, 0.38, 0.22), 0.92))
     bm = bmesh.new()
-    for sx in (-1, 1): add_sph(bm, (sx*0.030, -0.058, 0.188), 0.0085, (1, 0.8, 1), 10, 6)
-    for sx in (-1, 1): add_sph(bm, (sx*0.011, -0.100, 0.168), 0.0030, (1, 0.6, 1), 6, 4)
+    for sx in (-1, 1): add_sph(bm, (sx*0.030, -0.058, 0.188), 0.0085, (1, 0.8, 1), *SEG["od_goz"])
+    for sx in (-1, 1): add_sph(bm, (sx*0.011, -0.100, 0.168), 0.0030, (1, 0.6, 1), *SEG["od_burun"])
     parca("Goz", bm, mat("Od_Goz", (0.10, 0.09, 0.08), 0.2))
     # sapka (dik kurulup egilir)
     bm = bmesh.new()
-    add_lathe(bm, (0, 0, 0), [(0, -0.002), (0.020, -0.003), (0.048, -0.0055), (0.050, -0.0035), (0.047, -0.0005), (0.020, 0.002), (0, 0.003)], 24)
+    add_lathe(bm, (0, 0, 0), [(0, -0.002), (0.020, -0.003), (0.048, -0.0055), (0.050, -0.0035), (0.047, -0.0005), (0.020, 0.002), (0, 0.003)], SEG["od_sapka_kenar"])
     yol = [Vector((0, 0, 0)), Vector((0, 0, 0.018)), Vector((0.002, 0, 0.036)), Vector((0.008, 0, 0.052)),
            Vector((0.020, 0, 0.064)), Vector((0.034, 0, 0.068))]
     rr = [0.031, 0.024, 0.017, 0.011, 0.006, 0.002]
-    add_loft(bm, yol, rr, rr, 2.0, 18)
+    add_loft(bm, yol, rr, rr, 2.0, SEG["od_sapka"])
     yildiz_yer = []
     for (i, ang) in ((1, -60), (2, 70), (1, 160), (3, -150), (2, -15)):
         a = math.radians(ang); p = yol[i]; r = rr[i]
@@ -538,7 +656,7 @@ def m_oyuncak_dinozor():
     for p, n, s in yildiz_yer:
         P = M @ p; N3 = (M.to_3x3() @ n).normalized()
         add_prism(bm, yildiz2(s, s*0.42), -0.0006, 0.0012, P, yon_rot(N3), 0.75)
-    add_sph(bm, M @ Vector((0.036, 0, 0.068)), 0.0050, segs=10, rings=6)       # uc ponponu
+    add_sph(bm, M @ Vector((0.036, 0, 0.068)), 0.0050, segs=SEG["od_ponpon"][0], rings=SEG["od_ponpon"][1])       # uc ponponu
     parca("SapkaYildiz", bm, mat("Od_Hardal", (0.82, 0.65, 0.26), 0.6))
 
 # ---------------------------------------------------------------- calisma
@@ -548,6 +666,7 @@ MODELLER = [
     ("D2_DisMacunu", m_dis_macunu), ("D2_DisFircasi", m_dis_fircasi), ("D3_DenizYildizi", m_deniz_yildizi),
     ("D2_Yumurta", m_yumurta), ("D3_OyuncakDinozor", m_oyuncak_dinozor),
 ]
+MODELLER = [(ad, butceli(ad, fn)) for ad, fn in MODELLER]
 
 def mesler(objs=None):
     return objs if objs is not None else [o for o in bpy.context.scene.objects if o.type == 'MESH']
