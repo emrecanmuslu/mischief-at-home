@@ -111,7 +111,7 @@ namespace Yaramaz
             var tur = Bildirimler.AcanTur(); if (string.IsNullOrEmpty(tur)) return;
             Tween.Delay(this, 1.2f, a =>
             {
-                if (a.anaEkran == null || !a.anaEkran.gameObject.activeSelf || a.PanoAcikMi || Dokunma.Kilitli) return;
+                if (!a.MenuSakin) return; // bildirimle açılsa da yalnız sakin ana menüde (geçiş, kart, pano yokken)
                 if (tur == "takvim") a.TakvimAc();
                 else if (tur == "sandik") a.SandikAc();
                 else if (tur == "ev") a.EvimAc();

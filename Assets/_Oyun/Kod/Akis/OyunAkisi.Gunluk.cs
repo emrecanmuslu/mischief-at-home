@@ -197,14 +197,32 @@ namespace Yaramaz
             Tween.StopAll(gunlukNokta); gunlukNokta.localScale = Vector3.one; gunlukNokta.localEulerAngles = Vector3.zero;
         }
 
+        /// Ertelenen iş 4 (kullanıcı kararı 2026-12-21): kendiliğinden açılan pano (takvim, puan, teklif) yalnız SAKİN ana menüde açılır:
+        /// ana menü ekranda ve hiçbir geçişte değil (bölüme giriş/yükleme ekranı, Evim, harita, bölüm ekranı, plan anı), başka pano,
+        /// kart (teklif/bildirim izni kartı, kartpostal, yaş kapısı) ya da duraklatma açık değil, dokunma kilidi (geçiş sürüyor) yok.
+        /// Kök neden: menüye dönüşte 0,8 sn sonra çalışan gecikmeli çağrı yalnız "ana menü etkin mi" diye bakıyordu; Evim kapanırken
+        /// menüye dönülüp hemen ardından haritaya geçiliyor (EvimKapat → AnaEkranaDon + 0,2 sn sonra HaritaAc), ana menü giderken
+        /// çıkış canlandırması sürdüğü için hâlâ etkin sayılıyor ve takvim haritanın üstünde açılıyordu; açılışta da (ilk) hediye
+        /// alınmadıkça her oyun açılışında açılıyordu (günde bir değil).
+        bool MenuSakin =>
+            anaEkran != null && anaEkran.gameObject.activeSelf
+            && (harita == null || !harita.gameObject.activeSelf)
+            && evEkran == null
+            && (bolumEkrani == null || !bolumEkrani.gameObject.activeSelf)
+            && (duraklatEkrani == null || !duraklatEkrani.gameObject.activeSelf)
+            && !planSuruyor && !YuklemeEkrani.Acik && !Dokunma.Kilitli && !PanoAcikMi
+            && !TeklifKarti.Acik && !Kartpostal.Acik && FindAnyObjectByType<YasKapisi>() == null;
+
         void MenuOtomatikPano(bool ilk = false)
         {
-            if (PanoAcikMi || acik < 1) return; // ilk seviye bitmeden hiçbir şey açılmaz
-            // oyun açılışında alınmamış hediye varsa her seferinde takvim açılır (2026-12-15); kapatılırsa menüde düğme vurgulanır
-            if (ilk && TakvimAlinabilir) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
+            if (acik < 1 || !MenuSakin) return; // ilk seviye bitmeden hiçbir şey açılmaz
+            // takvim günde bir kez kendiliğinden açılır (alınabilir hediye varken); kapatılırsa menüde düğme vurgulanır.
+            // Oyun açılışında (ilk) takvim puan/teklif sorusundan önce gelir.
+            bool takvim = TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun;
+            if (ilk && takvim) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
             if (puanBekliyor) { PuanSor(); return; }
             // dönüş günlerinde önce takvim, teklif sonraki menü açılışında (2026-12-15)
-            if (TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
+            if (takvim) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
             if (TeklifEtkin && Kayit.GetInt(KTeklifGoster, 0) == 0) { Kayit.SetInt(KTeklifGoster, 1); Kayit.Save(); TeklifAc(); }
         }
 
@@ -241,8 +259,8 @@ namespace Yaramaz
             if (s != null) Tween.Delay(this, 0.3f, _ => s(), useUnscaledTime: true);
         }
 
-        /// Seviye arası (bitişten sonra, sonraki seviyeden önce): bugünkü hediye bekliyorsa (günde bir) ya da Seviye 10 ilk kez
-        /// bittiyse ("yarın" kancası) takvim açılır, kapanınca 'sonra'. Açılmadıysa false.
+        /// Seviye arası (bitişten sonra, sonraki seviyeden önce). 2026-12-21'den beri pano burada hiç açılmaz (kendiliğinden yalnız
+        /// sakin ana menüde, bkz. MenuSakin); yalnız Seviye 10 "yarın" kancası işlenir (bugünkü hediye alınmışsa kısa not). Hep false.
         bool AkisTakvimi(Action sonra)
         {
             if (takvimPano?.ekran == null || acik < 1 || PanoAcikMi) return false;
@@ -256,13 +274,9 @@ namespace Yaramaz
                 Bildir(Dil.T("takvim.yarin", "Yarın gel: takvimde yeni hediye seni bekliyor!"));
                 return false;
             }
-            if (bekliyor) Kayit.SetInt(KGunGoster, Bugun);
-            if (kanca) Kayit.SetInt(KKanca, 1);
-            Kayit.Save();
-            takvimSonra = sonra;
-            TakvimAc();
-            KilidiAc(0.45f); // geçiş düğmesinin kilidi: takvim düğmeleri dokunulabilsin
-            return true;
+            // Ertelenen iş 4 (2026-12-21): bölüm geçişinde takvim kendiliğinden açılmaz; hediye ana menüye dönünce (günde bir) açılır
+            if (kanca) { Kayit.SetInt(KKanca, 1); Kayit.Save(); }
+            return false;
         }
 
         void TakvimCiz()
