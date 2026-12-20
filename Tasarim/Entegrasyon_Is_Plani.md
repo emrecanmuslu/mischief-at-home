@@ -121,3 +121,10 @@
 10. **Kum zemin ayak sesi** eklenecek.
 11. **Eski 13 kaza izi** `BindTak` yöntemine taşınacak.
 12. **14 mobilya ve 13 iz modeli:** kullanıcı henüz bakmadı, onay bekliyor.
+
+## Revize sırası (kullanıcı kararı 2026-12-20)
+1. ✅ Küçük kararlar (400fc92…8a44fbb).
+2. ⏳ **Oda şekilleri içe + büyük yapılar bölümlere + bölüm sapmaları** (kararlar 3, 4, 9).
+3. **Gerçekçi çocuk hareketi** (GTA/Sims gibi, robotik değil): hızlanma/yavaşlama, kalkış-duruş, yumuşak yay dönüşler, dönüşe ve koşuya beden eğimi, yerinde ayakla dönme, hız + dönüş açısına göre karışım, hedefe önce baş sonra beden dönmesi, yaklaşırken yavaşlayıp hizalanma ve el uzatma, ayak IK, boşta canlılık; önce/sonra kare dizisi, zamanlama ölçümü (paket/Mixamo yalnız onayla).
+4. **Erken adım sayımı + oda prefabları Addressables'a + tek 1–120 regresyonu.**
+5. **Yukarıdan bölüm denetimi:** 120 bölümün hepsi için ortografik tepe görüntüsü (etkileşimli eşyalar adım sırasıyla numaralı, çocuk başlangıcı + yönü, kişiler, kamera görüş alanı, yan oda) ve her bölümün bölüm tasarımı incelemesi (eşyalar ulaşılır/görünür/gömülü mü, çocuk başlangıcı mantıklı mı, yürüme yolu, zorluk eğrisi, oda dolu/boş); düzeltmeler + etkilenen bölümlerin regresyonu.

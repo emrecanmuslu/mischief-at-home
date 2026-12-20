@@ -267,7 +267,8 @@ namespace Yaramaz.Editor
             return oda;
         }
 
-        /// Ebeveyn B: L biçimi — sağ duvarın arka parçası dışa açılır (okuma köşesi: saksı, puf, yuvarlak kilim). Aşama 4 yardımcılarıyla A'dan türetilir.
+        /// Ebeveyn B: Meta Ev "L tipi" — arka-sağ köşe 1,6 m içeri girer (2026-12-20 revizesi: şekiller içe). Kurulum SekilKur'da
+        /// (OdaSekilleri); bölümlerdeki eşya kaydırması oda şekilleri bağlanırken yapılır.
         static string EbeveynOdasiBKur()
         {
             string aYol = $"{PrefabKok}/Oda/EbeveynOdasi.prefab", hedef = $"{PrefabKok}/Oda/EbeveynOdasi_B.prefab";
@@ -276,19 +277,13 @@ namespace Yaramaz.Editor
             try
             {
                 var o = SekilBaslat(kok, "EbeveynOdasi", 'B');
-                KornisKirp(o);
-                if (!DuvarAc(o, 'S', 0.95f, 2.8f))
+                if (!SekilKur(o))
                 {
                     if (File.Exists(hedef)) AssetDatabase.DeleteAsset(hedef);
                     return "EbeveynOdasi_B: KURULMADI — " + o.hata;
                 }
-                DuvarUzat(o, 'A', 3.4f);
-                Cep(o, false, true, new V2(2.5f, 0.95f), new V2(3.4f, 1.61f), new V2(3.4f, 2.5f));
-                SekilDekor(o, "Dekor_YuvarlakHali", new V2(2.95f, 1.95f), 0f, 0.6f);
-                SekilDekor(o, "Dekor_SaksiMonstera", new V2(3.1f, 2.22f), 90f);
-                SekilDekor(o, "Dekor_Puf", new V2(2.88f, 1.6f), 90f, 0.85f);
                 PrefabUtility.SaveAsPrefabAsset(kok, hedef);
-                return hedef + ": kuruldu (L niş, sağ duvar arka parçası +0,9 m)";
+                return hedef + ": kuruldu (" + o.aciklama + ")";
             }
             finally { PrefabUtility.UnloadPrefabContents(kok); }
         }

@@ -20,38 +20,43 @@ namespace Yaramaz.Editor
     public static partial class SahneKurucu
     {
         const string OdaSekilModelYolu = Kok + "/Modeller/OdaSekil/";
-        static readonly string[] OdaSekilOdalari = { "Salon", "Mutfak", "CocukOdasi", "Koridor", "Banyo", "Bahce" };
+        static readonly string[] OdaSekilOdalari = { "Salon", "Mutfak", "CocukOdasi", "Koridor", "Banyo", "Bahce", "EbeveynOdasi" };
 
         /// Bölüm (asset adı) → şekil. "Rastgele" görünür ama sabittir (oynanış tutarlı). Uygunluk yasaklarsa yedek seçilir.
         static readonly Dictionary<string, char> OdaSekilTablosu = new()
         {
             ["Bolum01"] = 'A', ["Bolum03"] = 'C', ["Yp03_Sepet"] = 'A', ["Sv02"] = 'C', ["Sv10"] = 'A',
-            ["Yp06_Supurge"] = 'B', ["Bolum04"] = 'A', ["Bolum02"] = 'A', ["Bolum07"] = 'A', ["Yp10_Kurutma"] = 'A',
-            ["Yn10_Araba"] = 'D', ["Yp12_SepetBonus"] = 'D', ["Yn13_Kapi"] = 'D', ["Yn12_Hediye"] = 'A', ["Yp15_Deliller"] = 'D',
-            ["Yp16_Bant"] = 'C', ["Sv18"] = 'A', ["Yp18_Anahtar"] = 'B', ["Sv12"] = 'B', ["Bolum08"] = 'A',
-            ["Yp21_Camasir"] = 'D', ["Sv21"] = 'C', ["Sv23"] = 'C', ["Sv24"] = 'D', ["Sv26"] = 'B',
-            ["Yp26_Kopuk"] = 'B', ["Yp27_Hortum"] = 'C', ["Yn28_Ucurtma"] = 'A', ["Yp29_Sebil"] = 'D', ["Yn30_Izler"] = 'B',
-            ["Sv20"] = 'A', ["Sv32"] = 'D', ["Sv33"] = 'B', ["Sv38"] = 'A', ["Sv34"] = 'A',
-            ["Yp36_Baba"] = 'C', ["Yp37_Sut"] = 'A', ["Yp38_Gece"] = 'C', ["Sv39"] = 'D', ["Yp40_Final"] = 'A',
+            ["Yp06_Supurge"] = 'B', ["Bolum04"] = 'A', ["Bolum02"] = 'A', ["Bolum07"] = 'A', ["Yp10_Kurutma"] = 'B',
+            ["Yn10_Araba"] = 'D', ["Yp12_SepetBonus"] = 'A', ["Yn13_Kapi"] = 'D', ["Yn12_Hediye"] = 'A', ["Yp15_Deliller"] = 'A',
+            ["Yp16_Bant"] = 'C', ["Sv18"] = 'A', ["Yp18_Anahtar"] = 'A', ["Sv12"] = 'B', ["Bolum08"] = 'A',
+            ["Yp21_Camasir"] = 'C', ["Sv21"] = 'C', ["Sv23"] = 'D', ["Sv24"] = 'D', ["Sv26"] = 'B',
+            ["Yp26_Kopuk"] = 'B', ["Yp27_Hortum"] = 'C', ["Yn28_Ucurtma"] = 'B', ["Yp29_Sebil"] = 'D', ["Yn30_Izler"] = 'C',
+            ["Sv20"] = 'B', ["Sv32"] = 'D', ["Sv33"] = 'C', ["Sv38"] = 'A', ["Sv34"] = 'A',
+            ["Yp36_Baba"] = 'B', ["Yp37_Sut"] = 'A', ["Yp38_Gece"] = 'C', ["Sv39"] = 'D', ["Yp40_Final"] = 'A',
+            // Dünya 2 ebeveyn odası (Meta Ev yatak odası şekilleri; 2026-12-20 içe L)
+            ["D2_43_TatilValizi"] = 'B', ["D2_61_SimSupurge"] = 'B',
             // Dünya 2'de D1 oda tiplerini kullananlar (Aşama 6, 2026-12-19): tabloda yoksa A'ya dönerdi
             ["D2_44_KilerRuzgar"] = 'A', ["D2_45_BalkonZili"] = 'A', ["D2_47_KurabiyeKoku"] = 'B',
             ["D2_51_BuharliAyna"] = 'A', ["D2_52_DolasikKablo"] = 'A', ["D2_54_KilerRecel"] = 'A', ["D2_55_RecelPanik"] = 'A',
-            ["D2_57_KapiBalon"] = 'A', ["D2_59_HazineOku"] = 'B', ["D2_60_UtuFisi"] = 'C',
-            ["D2_63_DusAlarm"] = 'A', ["D2_67_GarajYikama"] = 'C', ["D2_68_VantilatorFis"] = 'B', ["D2_69_FindikEzmesi"] = 'D',
-            ["D2_71_CatiMerdiven"] = 'A', ["D2_75_TarcinSutu"] = 'B', ["D2_76_GeceMisir"] = 'A', ["D2_77_GeceCamasir"] = 'A', ["D2_78_GeceBuhar"] = 'D',
+            ["D2_57_KapiBalon"] = 'A', ["D2_59_HazineOku"] = 'A', ["D2_60_UtuFisi"] = 'C',
+            ["D2_63_DusAlarm"] = 'C', ["D2_67_GarajYikama"] = 'C', ["D2_68_VantilatorFis"] = 'D', ["D2_69_FindikEzmesi"] = 'D',
+            ["D2_71_CatiMerdiven"] = 'B', ["D2_75_TarcinSutu"] = 'B', ["D2_76_GeceMisir"] = 'A', ["D2_77_GeceCamasir"] = 'C', ["D2_78_GeceBuhar"] = 'D',
             // Dünya 3 yazlık iç odaları (D1 oda tipleri + yazlık tema)
-            ["D3_81_TipaAnahtar"] = 'A', ["D3_84_BuyukanneRadyo"] = 'A', ["D3_85_FincanKulesi"] = 'A', ["D3_86_RanzaYelkenli"] = 'A', ["D3_87_GunesAynasi"] = 'B',
+            ["D3_81_TipaAnahtar"] = 'C', ["D3_84_BuyukanneRadyo"] = 'A', ["D3_85_FincanKulesi"] = 'A', ["D3_86_RanzaYelkenli"] = 'D', ["D3_87_GunesAynasi"] = 'B',
             ["D3_91_KumbaraLabirent"] = 'B', ["D3_92_DortHediye"] = 'A', ["D3_93_BorekVeranda"] = 'B', ["D3_95_HamurPanik"] = 'A', ["D3_96_CaySaatiFinal"] = 'B',
             ["D3_97_TavsanGolge"] = 'A', ["D3_98_PlajCantasi"] = 'A', ["D3_99_SallananFanus"] = 'A',
             ["D3_101_YuzenKilit"] = 'A', ["D3_103_YastikDedektor"] = 'B', ["D3_105_RecelDenge"] = 'B', ["D3_106_YazlikBonus"] = 'A', ["D3_108_KumsalKacagi"] = 'A', ["D3_110_BuyukannePasta"] = 'A',
-            ["D3_111_KuvetKablo"] = 'D', ["D3_113_GeceLabirent"] = 'A', ["D3_114_UyuyanBuyukanne"] = 'A', ["D3_117_GeceDondurma"] = 'A', ["D3_118_GeceSuKilit"] = 'A', ["D3_119_GeceDenizalti"] = 'D',
+            ["D3_111_KuvetKablo"] = 'C', ["D3_113_GeceLabirent"] = 'A', ["D3_114_UyuyanBuyukanne"] = 'A', ["D3_117_GeceDondurma"] = 'A', ["D3_118_GeceSuKilit"] = 'A', ["D3_119_GeceDenizalti"] = 'D',
         };
 
         /// Varyant kurulurken toplanan bilgi: değiştirilen duvar aralıkları (uygunluk) ve cep tabanları (kör nokta denetimi).
         class OdaSekilKur
         {
             public Transform kok; public string oda; public char sekil;
-            public float rx = 2.5f, rz = 2.5f, h = 2.7f;
+            public float rx = 2.5f, rz = 2.5f, rxL = 2.5f, rzO = 2.5f, h = 2.7f;
+            public char tur = 'D';                              // D: dışa (cep/cumba/niş), I: içe kesik, Y: bölüme konan yapı
+            public readonly List<Kesik> kesikler = new();
+            public bool kartonpiyer; public Color kartonpiyerRenk;
             public Color renkA = new(0.96f, 0.86f, 0.72f), renkS = new(0.90f, 0.78f, 0.66f), zeminRenk = new(0.86f, 0.62f, 0.42f);
             public Color tavanRenk = new(0.97f, 0.94f, 0.88f), supRenk = new(0.52f, 0.32f, 0.20f), karoRenk, bordurRenk;
             public bool supVar, karo, ccw;
@@ -67,7 +72,7 @@ namespace Yaramaz.Editor
         {
             var sb = new StringBuilder();
             sb.AppendLine("Oda şekilleri (Aşama 4) — " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-            sb.AppendLine("Kural: şekil dışa açılır, odaSiniri/eşya/kamera aynı; değiştirilen duvar aralığının ≤0,35 m önünde asılı (y>0,95 ya da duvar eşyası) ya da 1,2 m'den yüksek eşya/bölme varsa o şekil yasak; cep tabanının %85'i bölüm kamerasından görünmüyorsa (kör nokta) yasak.");
+            sb.AppendLine("Kural (revize 2026-12-20): L ve köşesi kesik şekiller İÇE açılır (oda köşesi içeri girer), kesiğe düşen eşyalar en yakın boş yere kaydırılır (üstündekiler ve çocuk birlikte, asılılar duvar boyunca ya da basamağın yeni yüzüne); bölme kesikteyse ya da yer yoksa şekil yasak. Ada/bar/merdiven/spa/duşakabin bölüme yapı olarak konur (0,6 m yürüme payı, kapı önü/kamera dibi/örtme yok). Cumba, kiler, niş, kemer ve bahçe yapıları dışa (eski kural: asılı/yüksek eşya önünde değil, cep %85 görünür).");
             sb.AppendLine();
             OdaVaryantlariniKur(sb);
             sb.AppendLine();
@@ -84,6 +89,7 @@ namespace Yaramaz.Editor
         static void OdaVaryantlariniKur(StringBuilder sb)
         {
             OdaSekilModelleriHazirla();
+            YapiPrefablariKur(sb);
             sekilBilgi.Clear();
             sb.AppendLine("## Varyant prefabları");
             foreach (var oda in OdaSekilOdalari)
@@ -138,6 +144,9 @@ namespace Yaramaz.Editor
             { o.rx = ds.localPosition.x - ks.boyut.x / 2f; o.h = ks.boyut.y; o.renkS = ks.renk; }
             if (t.Find("DuvarArka") is Transform da && da.TryGetComponent<Kutu3B>(out var ka))
             { o.rz = da.localPosition.z - ka.boyut.z / 2f; o.renkA = ka.renk; }
+            if (t.Find("DuvarSol") is Transform dl && dl.TryGetComponent<Kutu3B>(out var kl)) o.rxL = -(dl.localPosition.x + kl.boyut.x / 2f);
+            if (t.Find("DuvarOn") is Transform dn && dn.TryGetComponent<Kutu3B>(out var kn)) o.rzO = -(dn.localPosition.z + kn.boyut.z / 2f);
+            if (t.Find("BordurKartonpiyerArka") is Transform kpa && kpa.TryGetComponent<Kutu3B>(out var kkp)) { o.kartonpiyer = true; o.kartonpiyerRenk = kkp.renk; }
             if (t.Find("Zemin") is Transform z && z.TryGetComponent<Kutu3B>(out var kz)) o.zeminRenk = kz.renk;
             if (t.Find("Tavan") is Transform tv && tv.TryGetComponent<Kutu3B>(out var kt)) o.tavanRenk = kt.renk;
             foreach (Transform c in t)
@@ -157,16 +166,9 @@ namespace Yaramaz.Editor
             switch (o.oda + o.sekil)
             {
                 // ---------------- Salon (5x5, iç yüz 2,5) ----------------
-                case "SalonB": // arka-sağ köşede L niş (sağ duvarın arka parçası dışa), içinde bitki + puf + duvar rafı
-                    o.aciklama = "L niş (sağ duvar arka parçası +0,9 m)";
-                    KornisKirp(o);
-                    if (!DuvarAc(o, 'S', 0.95f, 2.8f)) return false;
-                    DuvarUzat(o, 'A', 3.4f);
-                    Cep(o, false, true, P(2.5f, 0.95f), P(3.4f, 1.61f), P(3.4f, 2.5f));
-                    SekilDekor(o, "Dekor_SaksiMonstera", P(3.05f, 2.15f), 90f);
-                    SekilDekor(o, "Dekor_Puf", P(2.86f, 1.66f), 90f, 0.85f);
-                    SekilDekor(o, "Dekor_DuvarRafi", P(3.28f, 2.05f), 90f, 1f, 1.45f);
-                    return true;
+                case "SalonB": // Meta Ev "L tipi": arka-sağ köşe basamak gibi içeri girer; pencere basamağın yeni yüzüne taşınır
+                    o.aciklama = "L tipi (arka-sağ köşe 1,6 × 1,6 m içeri; pencere basamakta)";
+                    return IceL(o, 1.6f, 1.6f);
                 case "SalonC": // sağ duvarın ön parçasında trapez cumba: üç pencere + sedir
                     o.aciklama = "cumba (sağ duvar ön parçası, 3 pencere + sedir)";
                     if (!DuvarAc(o, 'S', -2.4f, -0.95f)) return false;
@@ -178,27 +180,14 @@ namespace Yaramaz.Editor
                     Sedir(o, sc[1], sc[2]);
                     SekilDekor(o, "Dekor_SaksiKaktus", P(2.88f, -1.67f), 90f, 1f, 0.5f);
                     return true;
-                case "SalonD": // arka-sağ köşe 45°'ye yakın pah: köşegen duvar boydan panoramik pencere
-                    o.aciklama = "panoramik köşe pahı (sağ duvar arka parçası)";
-                    KornisKirp(o);
-                    if (!DuvarAc(o, 'S', 0.65f, 2.8f)) return false;
-                    DuvarUzat(o, 'A', 3.3f);
-                    Cep(o, false, true, P(2.5f, 0.65f), P(3.3f, 2.5f));
-                    CepPencere(o, P(2.5f, 0.65f), P(3.3f, 2.5f), 1.5f, 1.75f, 1.25f, "Pencere_Salon", kayit: true);
-                    SekilDekor(o, "Dekor_SaksiMonstera", P(2.82f, 2.16f), 90f, 0.9f);
-                    return true;
+                case "SalonD": // Meta Ev "Köşesi kesik": arka-sağ köşe 45° içeri; pah boydan panoramik pencere
+                    o.aciklama = "köşesi kesik (arka-sağ köşe 1,8 m pah, panoramik pencere)";
+                    return IcePah(o, 1, 1, 1.8f, true, "Pencere_Salon");
 
                 // ---------------- Çocuk odası (4x4, iç yüz 2,0) ----------------
-                case "CocukOdasiB": // arka-sağ köşede L oyun köşesi (çadır köşesi): yuvarlak halı, sandık, tren, bayrak
-                    o.aciklama = "L oyun köşesi (arka-sağ köşe dışa)";
-                    if (!DuvarAc(o, 'A', 1.45f, 2.3f) || !DuvarAc(o, 'S', 1.15f, 2.3f)) return false;
-                    Cep(o, false, false, P(1.45f, 2.0f), P(2.15f, 2.8f), P(2.8f, 2.8f), P(2.8f, 1.81f), P(2.0f, 1.15f));
-                    SekilDekor(o, "Dekor_YuvarlakHali", P(2.3f, 2.3f), 45f, 0.62f);
-                    SekilDekor(o, "Dekor_OyuncakSandigi", P(2.35f, 2.58f), 0f, 0.9f);
-                    SekilDekor(o, "Dekor_OyuncakTren", P(2.2f, 2.1f), 225f, 1f, 0.02f);
-                    SekilDekor(o, "Dekor_Puf", P(2.55f, 2.02f), 90f, 0.75f);
-                    SekilDekor(o, "Dekor_DuvarBayrak", P(2.33f, 2.79f), 0f, 1f, 2.0f);
-                    return true;
+                case "CocukOdasiB": // Meta Ev "L tipi" (çocuk odası)
+                    o.aciklama = "L tipi (arka-sağ köşe 1,2 × 1,2 m içeri)";
+                    return IceL(o, 1.2f, 1.2f);
                 case "CocukOdasiC": // köşede sığ cumba: iki pencere + köşe sediri (okuma köşesi)
                     o.aciklama = "köşe cumbası (2 pencere + L sedir)";
                     if (!DuvarAc(o, 'A', 1.45f, 2.3f) || !DuvarAc(o, 'S', 1.15f, 2.3f)) return false;
@@ -209,27 +198,18 @@ namespace Yaramaz.Editor
                     Sedir(o, cc[1], cc[2]); Sedir(o, cc[2], cc[3]);
                     SekilDekor(o, "Dekor_GeceLambasiYildiz", P(2.2f, 2.2f), 225f, 1f, 0.5f);
                     return true;
-                case "CocukOdasiD": // arka-sağ köşe pahı: panoramik pencere + denizlikte bitkiler
-                    o.aciklama = "panoramik köşe pahı";
-                    if (!DuvarAc(o, 'A', 1.45f, 2.3f) || !DuvarAc(o, 'S', 1.15f, 2.3f)) return false;
-                    var cd = new[] { P(1.45f, 2.0f), P(1.9f, 2.5f), P(2.5f, 1.56f), P(2.0f, 1.15f) };
-                    Cep(o, false, false, cd);
-                    CepPencere(o, cd[1], cd[2], 0.85f, 1.55f, 1.35f, "Pencere_Cocuk", kayit: true);
-                    var dn = Denizlik(o, cd[1], cd[2], 0.55f);
-                    SekilDekor(o, "Dekor_SaksiKaktus", Ic(o, cd[1], cd[2], 0.3f, 0.11f), 225f, 1f, dn);
-                    SekilDekor(o, "Dekor_GeceLambasiYildiz", Ic(o, cd[1], cd[2], 0.7f, 0.11f), 225f, 1f, dn);
-                    return true;
+                case "CocukOdasiD": // Meta Ev "Köşesi kesik" (çocuk odası)
+                    o.aciklama = "köşesi kesik (arka-sağ köşe 1,4 m pah, panoramik pencere)";
+                    return IcePah(o, 1, 1, 1.4f, true, "Pencere_Cocuk");
+
+                // ---------------- Ebeveyn odası (Dünya 2; Meta Ev yatak odası şekilleri) ----------------
+                case "EbeveynOdasiB":
+                    o.aciklama = "L tipi (arka-sağ köşe 1,6 × 1,6 m içeri; pencere basamakta)";
+                    return IceL(o, 1.6f, 1.6f);
 
                 // ---------------- Mutfak (4,5x4,5, iç yüz 2,25) ----------------
-                case "MutfakB": // sağ duvarda derin niş: küçük kitaplık (yemek kitapları) + baharatlık + saat
-                    o.aciklama = "niş (sağ duvar, kahvaltı rafı)";
-                    if (!DuvarAc(o, 'S', -1.15f, 0.2f)) return false;
-                    var mb = new[] { P(2.25f, -1.15f), P(3.05f, -0.93f), P(3.05f, 0.2f), P(2.25f, 0.2f) };
-                    Cep(o, false, false, mb);
-                    SekilDekor(o, "Dekor_KitaplikMini", P(2.87f, -0.36f), 90f);
-                    SekilDekor(o, "Dekor_MutfakBaharatlik", P(2.87f, -0.6f), 90f, 1f, 0.82f);
-                    SekilDekor(o, "Dekor_CayTakimi", P(2.87f, -0.15f), 90f, 1f, 0.82f);
-                    SekilDekor(o, "Dekor_DuvarSaati", P(3.04f, -0.36f), 90f, 1f, 1.5f);
+                case "MutfakB": // Meta Ev "Ada tezgâhlı": oda aynı, ada bölüme yerleşim olarak konur (YapiTanimlari)
+                    o.aciklama = "ada tezgâhlı (Yapi_MutfakAdasi bölümde boş yere)"; o.tur = 'Y';
                     return true;
                 case "MutfakC": // sağ duvarda kiler nişi: iki raf, kavanozlar, baharatlık (arka duvarın solu buzdolabı/raflarla dolu)
                     o.aciklama = "kiler nişi (sağ duvar, raflar + kavanozlar)";
@@ -245,36 +225,21 @@ namespace Yaramaz.Editor
                     SekilDekor(o, "Dekor_MutfakBaharatlik", P(2.72f, -0.1f), 90f, 1f, 1.465f);
                     SekilDekor(o, "Dekor_CayTakimi", P(2.7f, -0.15f), 90f, 0.9f, 0.965f);
                     return true;
-                case "MutfakD": // sağ duvarda cumba: pencere + sedir + çay takımı (kahvaltı köşesi)
-                    o.aciklama = "kahvaltı cumbası (pencere + sedir)";
-                    if (!DuvarAc(o, 'S', -1.15f, 0.2f)) return false;
-                    var md = new[] { P(2.25f, -1.15f), P(2.8f, -0.9f), P(2.8f, -0.05f), P(2.25f, 0.2f) };
-                    Cep(o, false, false, md);
-                    CepPencere(o, md[1], md[2], 0.62f, 0.9f, 1.6f, "Pencere_Salon");
-                    Sedir(o, md[1], md[2]);
-                    SekilDekor(o, "Dekor_CayTakimi", Ic(o, md[1], md[2], 0.5f, 0.21f), 90f, 1f, 0.5f);
+                case "MutfakD": // Meta Ev "Uzun galeri + bar": kahvaltı barı duvara yaslı, tabureler odaya dönük
+                    o.aciklama = "kahvaltı barlı (Yapi_KahvaltiBari duvara yaslı)"; o.tur = 'Y';
                     return true;
 
                 // ---------------- Banyo (3x3, iç yüz 1,5) ----------------
-                case "BanyoB": // arka duvarda ahşap bank nişi: bank + bitki + raf (küvet nişe sığmıyor: Meta Ev'e)
-                    o.aciklama = "bank nişi (arka duvar, ahşap bank + bitki + raf)";
-                    if (!DuvarAc(o, 'A', -1.45f, 0.25f)) return false;
-                    Cep(o, false, false, P(-1.45f, 1.5f), P(-1.45f, 2.5f), P(0.25f, 2.5f), P(0.25f, 1.5f));
-                    Kutu(o.kok, "NisBanki", new Vector3(0.9f, 0.38f, 0.42f), 0.06f, KM.Ahsap, SkAhsap, new Vector3(-0.4f, 0.19f, 2.27f), true);
-                    SekilDekor(o, "Dekor_SaksiMonstera", P(-1.15f, 2.2f), 0f, 0.85f);
-                    SekilDekor(o, "Dekor_DuvarRafi", P(-0.4f, 2.49f), 0f, 1f, 1.35f);
-                    SekilDekor(o, "Dekor_SaksiKaktus", P(-0.15f, 2.3f), 0f, 1f, 0.38f);
+                case "BanyoB": // Meta Ev "Spa platformlu": küvetli ahşap platform duvara yaslı
+                    o.aciklama = "spa platformlu (Yapi_SpaKuvetPlatform duvara yaslı)"; o.tur = 'Y';
                     return true;
-                case "BanyoC": // sağ duvarın arka parçasında pencereli köşe pahı (buzlu cam) + bitki
-                    o.aciklama = "pencereli köşe pahı (sağ duvar arka parçası)";
-                    if (!DuvarAc(o, 'S', 0.45f, 1.8f)) return false;
-                    DuvarUzat(o, 'A', 2.1f);
-                    Cep(o, false, true, P(1.5f, 0.45f), P(2.1f, 1.5f));
-                    CepPencere(o, P(1.5f, 0.45f), P(2.1f, 1.5f), 0.7f, 0.8f, 1.75f, "Pencere_Salon");
-                    SekilDekor(o, "Dekor_SaksiKaktus", P(1.86f, 1.3f), 225f);
+                case "BanyoC": // Meta Ev "Cam duşakabinli": köşede cam kabin
+                    o.aciklama = "cam duşakabinli (Yapi_CamDusKabin köşede; pencere arka duvarın ortasına alındı)"; o.tur = 'Y';
+                    // kabin arka-sağ köşeye girebilsin: yüksek pencere arka duvarın ortasına kayar (lavabo aynasının sağında kalır)
+                    foreach (Transform c in o.kok) if (c.name.StartsWith("Pencere")) c.localPosition += new Vector3(-0.8f, 0f, 0f);
                     return true;
                 case "BanyoD": // sağ duvarın arka parçasında havlu nişi (çamaşır makinesi bölüm eşyası olabiliyor: ikinci makine konmaz)
-                    o.aciklama = "havlu nişi (sağ duvar arka parçası, raf dolabı + bitki)";
+                    o.aciklama = "çamaşır/havlu nişi (sağ duvar arka parçası dışa, raf dolabı + bitki)";
                     if (!DuvarAc(o, 'S', 0.45f, 1.8f)) return false;
                     DuvarUzat(o, 'A', 2.25f);
                     Cep(o, false, true, P(1.5f, 0.45f), P(2.25f, 1.15f), P(2.25f, 1.5f));
@@ -284,20 +249,19 @@ namespace Yaramaz.Editor
                     return true;
 
                 // ---------------- Koridor (2,4x5,6; kamera ön-sol, koridor boyunca bakar) ----------------
-                case "KoridorB": // sağ duvarın ön parçasında antre nişi: ayaklı portmanto + bitki
-                    o.aciklama = "antre nişi (sağ duvar ön parçası)";
-                    if (!DuvarAc(o, 'S', -2.3f, -1.25f)) return false;
-                    Cep(o, false, false, P(1.2f, -2.3f), P(2.0f, -2.14f), P(2.0f, -1.25f), P(1.2f, -1.25f));
-                    SekilDekor(o, "Yapi_Portmanto", P(1.72f, -1.75f), 90f, 0.8f);
+                case "KoridorB": // Meta Ev "Merdiven sahanlıklı": ahşap merdiven bir duvara yaslı (bölümde boş yere)
+                    o.aciklama = "merdivenli (Yapi_AhsapMerdiven duvara yaslı)"; o.tur = 'Y';
                     return true;
-                case "KoridorC": // sağ duvarda sekizgen fuaye cumbası: pencere + sedir
-                    o.aciklama = "fuaye cumbası (sağ duvar ön parçası, pencere + sedir)";
-                    if (!DuvarAc(o, 'S', -2.3f, -1.25f)) return false;
-                    var kc = new[] { P(1.2f, -2.3f), P(1.7f, -2.05f), P(1.7f, -1.5f), P(1.2f, -1.25f) };
-                    Cep(o, false, false, kc);
-                    CepPencere(o, kc[1], kc[2], 0.4f, 1.0f, 1.55f, "Pencere_Salon");
-                    Sedir(o, kc[1], kc[2]);
-                    return true;
+                case "KoridorC": // Meta Ev "Sekizgen": köşeler 45° içeri (kameranın ardındaki sol-ön köşe hariç); interkom sağ duvara geçer
+                    o.aciklama = "sekizgen (sağ iki köşe 0,45 m pah; sol-arka köşe bölümlerin asılı tablosu için düz)";
+                    foreach (Transform c in new List<Transform>(o.kok.GetComponentsInChildren<Transform>()))
+                    {
+                        if (c.parent != o.kok || !c.name.StartsWith("Interkom")) continue;
+                        var p = c.localPosition; float derin = o.rz - p.z;
+                        c.localPosition = new Vector3(o.rx - derin, p.y, 2.2f - (p.x - 0.955f));
+                        c.localRotation = Quaternion.Euler(0f, 90f, 0f) * c.localRotation;
+                    }
+                    return IcePah(o, 1, 1, 0.45f, false, null) && IcePah(o, 1, -1, 0.45f, false, null);
                 case "KoridorD": // dış kapının önünde açık ahşap kemer (alan kesmez; ayaklar duvara yaslı)
                     o.aciklama = "ahşap kemer (arka kapı önü)";
                     return KoridorKemer(o, 2.3f);
@@ -626,11 +590,23 @@ namespace Yaramaz.Editor
                 if (b == null || b.oda == null) continue;
                 string oda = OdaTipi(b.oda.name);
                 if (System.Array.IndexOf(OdaSekilOdalari, oda) < 0) { sb.AppendLine($"{no,2} {b.name}: oda tipi tanınmadı ({b.oda.name})"); continue; }
+                YapiSil(b); // önceki bağlamanın yapısı eşya sayılmasın
                 var gerekce = new Dictionary<char, string>();
+                var icPlan = new Dictionary<char, IcPlan>(); var yapiYer = new Dictionary<char, YapiYer>();
                 bool Uygun(char s)
                 {
                     if (s == 'A') return true;
                     if (!sekilBilgi.TryGetValue(oda + s, out var bi)) { gerekce[s] = "varyant yok"; return false; }
+                    if (bi.tur == 'I')
+                    {
+                        if (!icPlan.ContainsKey(s)) { var p = IcPlanla(b, bi, sinirOnbellek, out var h); if (p == null) { gerekce[s] = h; return false; } icPlan[s] = p; }
+                        return true;
+                    }
+                    if (bi.tur == 'Y')
+                    {
+                        if (!yapiYer.ContainsKey(s)) { var y = YapiYeriBul(b, bi, YapiTanimlari[oda + s], sinirOnbellek, out var h); if (y == null) { gerekce[s] = "yapı: " + h; return false; } yapiYer[s] = y; }
+                        return true;
+                    }
                     var g = SekilUygunluk(b, bi, sinirOnbellek); if (g != null) { gerekce[s] = g; return false; }
                     return true;
                 }
@@ -652,13 +628,20 @@ namespace Yaramaz.Editor
                 }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(secim == 'A' ? $"{PrefabKok}/Oda/{oda}.prefab" : $"{PrefabKok}/Oda/{oda}_{secim}.prefab");
                 if (prefab != null && b.oda != prefab) { b.oda = prefab; EditorUtility.SetDirty(b); }
+                string uyg = "";
+                if (icPlan.TryGetValue(secim, out var ip) && ip.tasinan > 0) { IcPlanUygula(b, ip); uyg = " · kaydırılan:" + ip.ozet; }
+                if (yapiYer.TryGetValue(secim, out var yy))
+                {
+                    if (yy.plan != null) IcPlanUygula(b, yy.plan);
+                    YapiUygula(b, YapiTanimlari[oda + secim], yy); uyg = $" · yapı ({yy.konum.x:F2},{yy.konum.z:F2}) {yy.aci:F0}°{(yy.plan != null ? " · kaydırılan:" + yy.plan.ozet : "")}";
+                }
                 son[oda] = secim;
                 if (!sayac.TryGetValue(oda, out var hs)) sayac[oda] = hs = new HashSet<char>();
                 hs.Add(secim);
                 // bilgi: bu bölümde hangi şekiller uygundu
                 var uygunlar = new StringBuilder();
                 foreach (var s in new[] { 'B', 'C', 'D' }) uygunlar.Append(Uygun(s) ? s.ToString() : "-");
-                sb.AppendLine($"{no,2} {b.name,-16} {oda,-10} şekil {secim}  (uygun: {uygunlar}){(not.Length > 0 ? "  · " + not : "")}");
+                sb.AppendLine($"{no,3} {b.name,-22} {oda,-12} şekil {secim}  (uygun: {uygunlar}){(not.Length > 0 ? "  · " + not : "")}{uyg}");
                 if (gerekce.Count > 0)
                 {
                     var g = new StringBuilder();
