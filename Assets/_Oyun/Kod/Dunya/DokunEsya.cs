@@ -24,6 +24,8 @@ namespace Yaramaz
         [Tooltip("Çevirerek açılınca dünyada dönen parça (boş: kilidin anahtarı, ör. takılan musluk kolu)")]
         public Transform donenParca;
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
+        /// Bölüm kurulumunda yerleşim ölçeği verildi: vurgu sonrası dönülen ölçek budur.
+        public void OlcekYenile() => olcek = transform.localScale;
 
         void Awake()
         {

@@ -51,6 +51,7 @@ namespace Yaramaz
                     if (g.TryGetComponent<BoxCollider>(out var bc)) { bc.center = Vector3.zero; bc.size = y.olcek; }
                     bolmeler.Add(kb);
                 }
+                else if (y.olcek != Vector3.zero) Buyut(g, y.olcek); // küçük eşyanın görsel ölçeği (dış inceleme 2026-12-21: pil, elma, interkom…)
                 if (!string.IsNullOrEmpty(y.kimlik) && g.TryGetComponent<Etkilesimli>(out var e)) e.KimlikAyarla(y.kimlik);
                 if (y.renk.a > 0f && g.TryGetComponent<Kutu3B>(out var k)) k.RenkAyarla(new Color(y.renk.r, y.renk.g, y.renk.b, 1f));
                 else if (y.renk.a > 0f) Boya(g, y.renk); // dokulu model (kanepe): ana rengi tonlanır (2026-12-15, Seviye 8 salonu 1'den ayrı)
@@ -101,6 +102,15 @@ namespace Yaramaz
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
             BolumVarliklari.YalnizBunuTut(v); // önceki bölümün odası/eşyaları bırakılır (ortaklar yeni pakette kalır)
             if (gece) GeceGorusu.Ac(KaranlikBolum, hemen: true);
+        }
+
+        /// Yerleşim ölçeği (Kutu3B olmayan eşya): model, çarpıştırıcı ve dokunma alanı birlikte büyür; eşyaların "ilk ölçek"
+        /// belleği (vurgu/bırakma sonrası geri dönüş) yeni ölçeğe çekilir.
+        static void Buyut(GameObject g, Vector3 c)
+        {
+            g.transform.localScale = Vector3.Scale(g.transform.localScale, c);
+            foreach (var s in g.GetComponentsInChildren<SurukleEsya>(true)) s.OlcekYenile();
+            foreach (var d in g.GetComponentsInChildren<DokunEsya>(true)) d.OlcekYenile();
         }
 
         /// Gece bölümünde IR menzili kısa mı (karanlık oda / elektrik kesik).

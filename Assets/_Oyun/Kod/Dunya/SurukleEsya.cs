@@ -74,6 +74,8 @@ namespace Yaramaz
         float tutmaBaslangic, durgunSure, birakmaGecikme, korumaSure; Vector2 basEkran; float enUzak;
         bool cocukUstunde, kollariBizActi; Vector3 verNokta; Cocuk cocukRef;
         Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek; float takilma; Vector3 oncekiKonum;
+        /// Bölüm kurulumunda yerleşim ölçeği verildi: geri dönülen ilk ölçek budur.
+        public void OlcekYenile() => basOlcek = transform.localScale;
         System.Action kirilinca;
 
         // ---- görsel kalkış (2026-12-15): tutulurken çarpıştırıcı yüzeye yakın kalır, yalnız görüntü (çarpıştırıcısız ağ çocukları) kalkar

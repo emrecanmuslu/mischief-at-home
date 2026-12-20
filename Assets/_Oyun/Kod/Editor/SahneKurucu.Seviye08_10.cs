@@ -91,8 +91,8 @@ namespace Yaramaz.Editor
             ModelEkle(isikKapali, "AkvaryumIsik", Vector3.zero, 0f, 1f, MP("Yuva", new Color(0.2f, 0.2f, 0.22f)), MP("Isik", new Color(0.45f, 0.45f, 0.47f)));
             // ışık düğmesi (kapağın önünde, sağda): ayrı küçük tetikleyici; kapağa yanlışlıkla dokunmak ışığı kapatmaz
             var dugme = Bos("IsikDugmesi", k, new Vector3(tx + 0.27f, 1.22f, -0.179f), 0);
-            Kutu(dugme, "Dugme", new Vector3(0.05f, 0.03f, 0.014f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.85f, 0.45f), Vector3.zero);
-            var dc = dugme.gameObject.AddComponent<SphereCollider>(); dc.isTrigger = true; dc.radius = 0.06f;
+            Kutu(dugme, "Dugme", new Vector3(0.10f, 0.06f, 0.02f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.85f, 0.45f), Vector3.zero);
+            var dc = dugme.gameObject.AddComponent<SphereCollider>(); dc.isTrigger = true; dc.radius = 0.08f;
             var de = dugme.gameObject.AddComponent<DokunEsya>(); de.kimlik = "akvaryumIsigi"; de.acik = true;
             de.acikGorunum = isikAcik.gameObject; de.kapaliGorunum = isikKapali.gameObject;
 
