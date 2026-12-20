@@ -252,6 +252,12 @@ namespace Yaramaz
                     if (taban.y < yp.y - 0.3f || taban.y > yp.y + 0.45f) continue; // başka kat (raf altı/üstü) sayılmaz
                     uz = new Vector2(taban.x - yp.x, taban.z - yp.z).magnitude;
                 }
+                // küçük takma yeri (priz, kilit, gider; Revize 6): ekranda eşyanın tabanı yuvaya ~36 px (1920 boy) yakınsa da aday
+                if (uz >= y.yaricap + BirakmaPayi && uz < 0.9f && kamera != null)
+                {
+                    var a = kamera.WorldToScreenPoint(y.duvar ? orta : taban); var b = kamera.WorldToScreenPoint(yp);
+                    if (a.z > 0f && b.z > 0f && ((Vector2)a - (Vector2)b).magnitude < 36f * Screen.height / 1920f) uz = y.yaricap + BirakmaPayi - 0.01f;
+                }
                 if (uz >= y.yaricap + BirakmaPayi || uz >= enUz) continue;
                 if (!Gorunur(y)) continue; // kapalı kapak ardındaki yuva olmaz
                 enUz = uz; en = y;
@@ -309,6 +315,11 @@ namespace Yaramaz
         {
             var ver = Etkilesimli.Bul("cocuk"); // sözlük araması, ucuz
             if (ver == null || !ver.isActiveAndEnabled) return false;
+            // bırakma önceliği (Revize 6, kullanıcı bulgusu 2026-12-20): bu adımda eşya bir YERE konmalı ve çocuğa verilmesi
+            // anlamsızsa "Ver!" hiç açılmaz; çocuk kameraya sırtı dönük koşarken önüne (kameradan bakınca arkasına) konacak eşya
+            // gövdesinin üstünden geçse de parmağın gösterdiği yere iner. Vermek de bekleniyorsa eski davranış.
+            var by = BolumYoneticisi.Etkin; if (by != null && by.YereKonmaliVerilmemeli(kimlik)) return false;
+            if (by != null && by.BeklenenYuvaIsinda(kimlik, r, 0.3f)) return false; // vermek de geçerli ama parmak hedef yuvada
             var ayak = ver.transform.position;
             // ışının çocuğun dik ekseninde (ayak 0,05 → baş 1,1 m) en yakın geçtiği nokta
             float enIyi = float.MaxValue, enT = 0f;

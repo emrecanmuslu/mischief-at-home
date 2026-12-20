@@ -153,6 +153,20 @@ namespace Yaramaz
             }
             merkezYaw = Mathf.Atan2(sx, sz) * Mathf.Rad2Deg;
             merkezPitch = Mathf.Clamp(sp / noktalar.Length, pitchAralik.x + 4f, pitchAralik.y - 6f);
+            // Revize 6 (kullanıcı kararı 2026-12-20): ilk nokta (çocuk) açılış kadrajının içinde kalır. Dikey telefonda yatay görüş
+            // dar (~33°): çocukla hedef arası açı fazlaysa ortalama çocuğu kenardan dışarı atıyordu (31, 64). En dar yaygın
+            // ekrana (9:19,5) göre çocuk yatayda ve dikeyde kenardan pay bırakılarak içeri alınır; hedef kenara kayabilir.
+            {
+                var d0 = noktalar[0] - k; float yatay0 = new Vector2(d0.x, d0.z).magnitude;
+                float cYaw = Mathf.Atan2(d0.x, d0.z) * Mathf.Rad2Deg, cPitch = Mathf.Atan2(-d0.y, Mathf.Max(0.1f, yatay0)) * Mathf.Rad2Deg;
+                float oran = Mathf.Min(Screen.height > 0 ? Screen.width / (float)Screen.height : 0.5f, 9f / 19.5f);
+                float yariV = bolumFov * 0.5f, yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * oran) * Mathf.Rad2Deg;
+                float payH = yariH * 0.8f, payV = yariV * 0.8f; // çocuk kenardan %20 içeride; hedefe yer kalsın
+                float dy = Mathf.DeltaAngle(merkezYaw, cYaw);
+                if (Mathf.Abs(dy) > payH) merkezYaw += dy - Mathf.Sign(dy) * payH;
+                float dp = cPitch - merkezPitch;
+                if (Mathf.Abs(dp) > payV) merkezPitch = Mathf.Clamp(merkezPitch + dp - Mathf.Sign(dp) * payV, pitchAralik.x + 4f, pitchAralik.y - 6f);
+            }
             yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0;
             ZoomAyarla(1f); zoomG = 1f;
             Uygula();
@@ -208,14 +222,38 @@ namespace Yaramaz
         /// Çocuk kadrajın kenarına yaklaştıysa (ya da sonuç anıysa) istenen açıyı ona doğru kaydırır.
         /// Kullanıcı kararı 2026-12-15: kamera çocuğa KENDİLİĞİNDEN dönmez (çocuk kadraj dışındaysa ekranın üstünde sayaç ve yön
         /// oku çıkar, bkz. KadrajDisi). Yalnız sonuç anında (başarı/kaza) çocuğa, oyuncunun sürdüğü şeyde (robot süpürge) ona döner.
+        /// Bölüm başı takibi (Revize 6, kullanıcı bulgusu 2026-12-20: "her bölüm başladığında çocuk hareket ediyor, kamera çocuğu
+        /// takip edemeden kadrajdan çıkıyor"). Oyun başlayınca (plan anı bittikten sonra) çocuk ilk hedefine giderken kamera onu
+        /// birkaç saniye sıkı tutar: çocuk durunca ya da süre dolunca, oyuncu kamerayı elle çevirince ya da eşya tutunca biter.
+        /// Yalnız döner; yakınlaştırma (Zoom) değişmez (otomatik kamera zoom değiştirmez kuralı).
+        public void BaslangicTakip(float sure = 10f)
+        {
+            basTakipBitis = Time.unscaledTime + sure; basTakipBas = Time.unscaledTime; basDurgun = 0f; basYurudu = false;
+        }
+        public void BaslangicTakipKapat() => basTakipBitis = -1f;
+        float basTakipBitis = -1f, basTakipBas, basDurgun; bool basYurudu;
+        bool BaslangicTakipte(float dt)
+        {
+            if (basTakipBitis < 0f) return false;
+            float t = Time.unscaledTime;
+            // oyuncu elle çevirdi / eşya tuttu: kamera onun; bölüm başı takibi biter
+            if (t > basTakipBitis || tutuluyor || esyaTutuluyor || sonElle > basTakipBas || takip == null || !kontrol) { basTakipBitis = -1f; return false; }
+            // çocuk yürüdükten sonra durdu (ilk hedefine vardı): kısa bir süre sonra biter. Yola çıkmadan önceki duraksama
+            // (düşünme balonu) sayılmaz; hiç yürümezse süre dolunca biter.
+            if (takip.Yuruyor) { basYurudu = true; basDurgun = 0f; } else basDurgun += dt;
+            if (basYurudu && basDurgun > 0.6f) { basTakipBitis = -1f; return false; }
+            return suzul < 0.05f; // giriş süzülmesi (Revize 4b) sürerken karışmaz
+        }
+
         void Takip(float dt)
         {
-            Transform hedefT = surulen != null ? surulen : sonucOdak && takip != null ? takip.transform : null;
+            bool basTakip = surulen == null && !sonucOdak && BaslangicTakipte(dt);
+            Transform hedefT = surulen != null ? surulen : (sonucOdak || basTakip) && takip != null ? takip.transform : null;
             if (hedefT == null || !kontrol || tutuluyor) return;
             // sürülen eşya (robot süpürge) joystick'le sürülürken parmak ekranda: bu "eşya tutma" sayılmaz, takip beklemez
             // (kullanıcı 2026-12-15: "kamera takipte geç kalıyor" — sürüş boyunca takip hiç başlamıyordu)
             if (surulen == null && esyaTutuluyor && !sonucOdak) { sonElle = Time.unscaledTime; return; } // bırakınca da elle beklemesi kadar karışmaz
-            if (surulen == null && !sonucOdak && Time.unscaledTime - sonElle < elleBekleme) return;
+            if (surulen == null && !sonucOdak && !basTakip && Time.unscaledTime - sonElle < elleBekleme) return;
             var p = hedefT.position + Vector3.up * (surulen != null ? 0.15f : 0.7f);
             if (sonucOdak && surulen == null && sonucIkinci != null) p = sonucIkinci.position + Vector3.up * 1.15f; // o an olayın sahibi o (dar dikey kadrajda ikisi sığmaz)
             var d = p - transform.position;
@@ -226,11 +264,13 @@ namespace Yaramaz
             // görüşün yarı açıları (yakınlaştırma dahil)
             float z = Mathf.Max(1f, zoomG);
             float yariV = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg;
-            float yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * (Screen.width / (float)Mathf.Max(1, Screen.height))) * Mathf.Rad2Deg;
+            // dikey telefon oranından geniş sayılmaz (editörün yatay Oyun penceresi takibi gevşetmesin; Odakla ile aynı)
+            float yariH = Mathf.Atan(Mathf.Tan(yariV * Mathf.Deg2Rad) * Mathf.Min(Screen.width / (float)Mathf.Max(1, Screen.height), 9f / 19.5f)) * Mathf.Rad2Deg;
             // sürülen eşya (robot süpürge) kadrajın ortasına yakın tutulur: kenara varmadan, merkezden %25 sapınca takip başlar (kullanıcı 2026-12-15)
-            float pay = sonucOdak ? 0f : surulen != null ? surulenPayi : takipPayi;
+            // bölüm başı takibinde çocuk kadrajın orta bölgesinde tutulur (koşan çocuk kenara varmadan kamera döner)
+            float pay = sonucOdak ? 0f : surulen != null ? surulenPayi : basTakip ? 0.35f : takipPayi;
             float payH = yariH * pay, payV = yariV * pay;
-            float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : surulen != null ? 7f : 4f) * dt);
+            float k = 1f - Mathf.Exp(-(sonucOdak ? 2.5f : surulen != null || basTakip ? 7f : 4f) * dt);
             if (Mathf.Abs(dYaw) > payH) yaw += (dYaw - Mathf.Sign(dYaw) * payH) * k;
             if (Mathf.Abs(dPitch) > payV) pitch += (dPitch - Mathf.Sign(dPitch) * payV) * k;
             pitch = Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y);
@@ -260,7 +300,9 @@ namespace Yaramaz
                 // kayma + sınıra yaylanma
                 yaw += hizYaw * dt; pitch += hizPitch * dt;
                 float sur = Mathf.Exp(-5f * dt); hizYaw *= sur; hizPitch *= sur;
-                float yMin = merkezYaw - yawAralik, yMax = merkezYaw + yawAralik;
+                // bölüm başı takibinde sınır 10° esner: hedefi köşede olan çocuk (Seviye 13 dış kapı) kadrajın kenarından taşmasın
+                float esnek = basTakipBitis > 0f ? 10f : 0f;
+                float yMin = merkezYaw - yawAralik - esnek, yMax = merkezYaw + yawAralik + esnek;
                 if (yaw < yMin || yaw > yMax) { yaw = Mathf.Lerp(yaw, Mathf.Clamp(yaw, yMin, yMax), 1f - Mathf.Exp(-10f * dt)); hizYaw *= 0.5f; }
                 if (pitch < pitchAralik.x || pitch > pitchAralik.y) { pitch = Mathf.Lerp(pitch, Mathf.Clamp(pitch, pitchAralik.x, pitchAralik.y), 1f - Mathf.Exp(-10f * dt)); hizPitch *= 0.5f; }
             }
@@ -268,7 +310,7 @@ namespace Yaramaz
             fov = Mathf.Lerp(fov, kontrol ? bolumFov : anaFov, 1f - Mathf.Exp(-3f * dt));
             zoomG = Mathf.Lerp(zoomG, kontrol ? Zoom : 1f, 1f - Mathf.Exp(-10f * dt));
             // motor gecikmesi: istenen açıya yumuşak yetişme (başlarken ivmelenir, varırken yavaşlar)
-            float gc = gecikme * (surulen != null ? 0.5f : esyaTutuluyor ? esyaGecikmeCarpani : tutuluyor ? parmakGecikmeCarpani : 1f); // sürülen eşyada motor çabuk yetişir
+            float gc = gecikme * (surulen != null || basTakipBitis > 0f ? 0.5f : esyaTutuluyor ? esyaGecikmeCarpani : tutuluyor ? parmakGecikmeCarpani : 1f); // sürülen eşyada motor çabuk yetişir
             gYaw = Mathf.SmoothDampAngle(gYaw, yaw, ref gHizYaw, gc, Mathf.Infinity, dt);
             gPitch = Mathf.SmoothDampAngle(gPitch, pitch, ref gHizPitch, gc, Mathf.Infinity, dt);
             gYatma = Mathf.Lerp(gYatma, Mathf.Clamp(-gHizYaw * yatma, -2.5f, 2.5f), 1f - Mathf.Exp(-6f * dt));

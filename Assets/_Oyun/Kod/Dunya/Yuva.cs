@@ -133,6 +133,8 @@ namespace Yaramaz
             if (isaret == null) return;
             vurguTw.Stop(); isaret.localScale = isaretOlcek;
             isaret.gameObject.SetActive(acik);
+            // Revize 6: işaret çocuğun/mobilyanın arkasında kalsa da örtülen kısmı yarı saydam görünür (bir kez eklenir)
+            if (acik) UstteCizim.Ekle(isaret, new Color(1f, 0.84f, 0.42f, 0.55f));
             if (acik) vurguTw = Tween.Scale(isaret, isaretOlcek * 1.25f, 0.5f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
     }

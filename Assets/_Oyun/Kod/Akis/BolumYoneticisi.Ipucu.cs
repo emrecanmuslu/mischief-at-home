@@ -33,8 +33,13 @@ namespace Yaramaz
             ipucuKademe = 3; ipucuKullanildi = true;
             cocuk.BalonSalla();
             if (esya != null) Parlat(esya);
-            if (yer != null) Parlat(yer);
-            if (esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yer.transform.position + Vector3.up * 0.15f);
+            // genel yer (yer/alçak yüzey) bütün odayı kaplar: ipucu yolu odanın ortasına değil, çocuğun önüne (gideceği yöne) akar
+            // ve çocuk koştukça onu izler (Revize 6, "çocuğun önüne/yoluna koy" adımları)
+            yolCocukOnu = yer is Yuva gy && gy.serbest && (adimlar[n].yer == "yer" || adimlar[n].yer == "alcak") && cocuk != null && !string.IsNullOrEmpty(durum.hedef);
+            if (yer != null && !yolCocukOnu) Parlat(yer);
+            // aynı kimlikli yüzeyler (odanın tezgâhı + bölümün çekmeceli tezgâhı, Revize 6): ipucu hepsini gösterir, biri seçilmez
+            if (yer is Yuva yy && !yolCocukOnu) foreach (var o in Yuva.Hepsi) if (o != yy && o != null && o.isActiveAndEnabled && o.kimlik == yy.kimlik) Parlat(o);
+            if (esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yolCocukOnu ? CocukOnu() : yer.transform.position + Vector3.up * 0.15f);
             return true;
         }
 
@@ -48,6 +53,22 @@ namespace Yaramaz
             for (int i = son + 1; i < adimlar.Length; i++) if (!tamam[i]) return i;
             for (int i = 0; i < adimlar.Length; i++) if (!tamam[i]) return i;
             return adimlar.Length - 1;
+        }
+
+        /// Bu eşya şu anki durumun beklenen eşyası mı (ipucu adımlarında ya da kaza dışı bir geçişte adı geçiyor). Küçük hedefe
+        /// dokunma önceliği için (Revize 6); yalnız basış anında çağrılır.
+        public bool BeklenenEsya(string kimlik)
+        {
+            if (!aktif || durum == null || string.IsNullOrEmpty(kimlik)) return false;
+            foreach (var a in Adimlar(durum)) if (Iceriyor(a.esya, kimlik)) return true;
+            foreach (var g in durum.gecisler) if (g.sonuc != Sonuc.Kaza && Iceriyor(g.esya, kimlik)) return true;
+            return false;
+        }
+        static bool Iceriyor(string liste, string k)
+        {
+            if (string.IsNullOrEmpty(liste)) return false;
+            foreach (var x in liste.Split('|')) if (x == k) return true;
+            return false;
         }
 
         /// Bu durumda nesneye dokunmanın beklenen sonucu (kaza dışı geçişin durumu); yoksa null.
@@ -161,7 +182,7 @@ namespace Yaramaz
         {
             foreach (var e in vurgulu) if (e != null) e.Vurgu(false);
             vurgulu.Clear();
-            yolTw.Stop();
+            yolTw.Stop(); yolCocukOnu = false;
             foreach (var n in yolNoktalari) if (n != null) n.gameObject.SetActive(false);
         }
 
@@ -176,6 +197,7 @@ namespace Yaramaz
                     g.transform.SetParent(transform, false);
                     var k = g.AddComponent<Kutu3B>(); k.boyut = Vector3.one * 0.13f; k.kose = 0.5f; k.malzeme = Kutu3B.Malzeme.Plastik;
                     k.renk = new Color(1f, 0.84f, 0.42f); k.Kur();
+                    UstteCizim.Ekle(g.transform, new Color(1f, 0.84f, 0.42f, 0.6f)); // çocuğun/mobilyanın arkasında da görünür (Revize 6)
                     yolNoktalari[i] = g.transform;
                 }
                 yolNoktalari[i].gameObject.SetActive(true);
@@ -184,8 +206,20 @@ namespace Yaramaz
             yolTw = Tween.Custom(this, 0f, 1f, 1.3f, (t, v) => t.YolGuncelle(v), Ease.Linear, -1);
         }
 
+        bool yolCocukOnu;
+        /// Çocuğun ~0,8 m önü, hedefine giden yönde (yerde): "önüne koy" ipucunun bittiği yer.
+        Vector3 CocukOnu()
+        {
+            var c = cocuk.transform.position; var h = Etkilesimli.Bul(durum != null ? durum.hedef : null);
+            var yon = h != null ? h.transform.position - c : cocuk.transform.forward; yon.y = 0f;
+            if (yon.sqrMagnitude < 0.01f) yon = cocuk.transform.forward;
+            float uz = h != null ? Mathf.Min(0.8f, new Vector2(h.transform.position.x - c.x, h.transform.position.z - c.z).magnitude * 0.6f) : 0.8f;
+            return c + yon.normalized * Mathf.Max(0.35f, uz) + Vector3.up * 0.05f;
+        }
+
         void YolGuncelle(float faz)
         {
+            if (yolCocukOnu && cocuk != null && durum != null) yolB = CocukOnu();
             var tepe = (yolA + yolB) * 0.5f + Vector3.up * (0.8f + Vector3.Distance(yolA, yolB) * 0.25f);
             int n = yolNoktalari.Length;
             for (int i = 0; i < n; i++)

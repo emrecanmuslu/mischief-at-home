@@ -244,6 +244,54 @@ namespace Yaramaz
             return IlgiEtiketleri.Uyar(esya, durum.istek) ? 2 : -1;
         }
 
+        /// Bırakma önceliği (Revize 6, kullanıcı bulgusu 2026-12-20): bu durumda eşyanın bir YERE (yer, alçak yüzey, belli bir yuva)
+        /// konması bekleniyor ve çocuğa verilmesi beklenmiyorsa true. Böyle eşya çocuğun gövdesinin üstünden/arkasından
+        /// geçerken "Ver!" olmaz; parmağın gösterdiği yere iner (çocuk kameraya sırtı dönük koşarken "önüne koy").
+        public bool YereKonmaliVerilmemeli(string esya)
+        {
+            if (!aktif || durum == null || string.IsNullOrEmpty(esya)) return false;
+            bool yer = false;
+            foreach (var g in durum.gecisler)
+            {
+                if (g.olay != OlayTuru.Konuldu || g.sonuc == Sonuc.Kaza || string.IsNullOrEmpty(g.yer) || !EsyaUyar(g.esya, esya)) continue;
+                if (g.yer == "cocuk") return false; // vermek de anlamlı: eski davranış
+                yer = true;
+            }
+            // ipucu adımı da sayılır (gölge lambasının önüne konan tavşan: geçiş lambanın kendisinde, eşya adımda geçer)
+            foreach (var a in Adimlar(durum))
+            {
+                if (string.IsNullOrEmpty(a.yer) || !EsyaUyar(a.esya, esya)) continue;
+                if (a.yer == "cocuk") return false;
+                yer = true;
+            }
+            return yer;
+        }
+
+        /// Vermek de geçerliyken (Revize 6): parmak bu eşyanın beklenen belli bir yuvasının (kapı önü, lamba önü) üstündeyse
+        /// true; o zaman "Ver!" açılmaz, eşya yuvaya iner. Çocuk yuvanın önünden geçse de hedef kazanır.
+        public bool BeklenenYuvaIsinda(string esya, Ray r, float pay)
+        {
+            if (!aktif || durum == null || string.IsNullOrEmpty(esya)) return false;
+            bool Isinda(string yer)
+            {
+                if (string.IsNullOrEmpty(yer) || yer == "cocuk" || yer == "yer" || yer == "alcak" || yer == "yuksek") return false;
+                var y = Etkilesimli.Bul(yer); if (y == null || !y.isActiveAndEnabled) return false;
+                var q = y.transform.position - r.origin; if (Vector3.Dot(q, r.direction) <= 0f) return false;
+                return Vector3.Cross(r.direction, q).magnitude < pay;
+            }
+            foreach (var g in durum.gecisler)
+                if (g.olay == OlayTuru.Konuldu && g.sonuc != Sonuc.Kaza && EsyaUyar(g.esya, esya) && Isinda(g.yer)) return true;
+            foreach (var a in Adimlar(durum)) if (EsyaUyar(a.esya, esya) && Isinda(a.yer)) return true;
+            return false;
+        }
+
+        static bool EsyaUyar(string beklenen, string gelen)
+        {
+            if (string.IsNullOrEmpty(beklenen)) return false; // "herhangi eşya" geçişi bırakma önceliğini değiştirmez
+            foreach (var b in beklenen.Split('|')) if (b == gelen) return true;
+            return false;
+        }
+
         static bool Uyar(string beklenen, string gelen) => string.IsNullOrEmpty(beklenen) || beklenen == gelen;
 
         void Uygula(Gecis g)

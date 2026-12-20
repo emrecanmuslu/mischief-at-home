@@ -87,7 +87,7 @@ namespace Yaramaz
                 else if (v.kameraOdak != Vector3.zero) evKamerasi.Odakla(bas, v.kameraOdak);
                 else evKamerasi.Odakla(bas);
                 cocuk.ilgiHedef = h != null ? h.transform : null; // bölüm başında gözü yaramazlığının hedefinde
-                evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false);
+                evKamerasi.takip = cocuk; evKamerasi.SonucOdak(false); evKamerasi.BaslangicTakipKapat();
                 // ikinci kamera (2026-12-15): KAM düğmesiyle iki kamera arasında geçilir
                 if (v.kamera2Yeri != Vector3.zero) new GameObject("KameraDegistirici").AddComponent<KameraDegistirici>().Kur(this, v, bolumKok);
             }
@@ -294,6 +294,28 @@ namespace Yaramaz
         /// dibi ve kameradan görünmeyen (mobilya ardı) yerler sayılmaz. Hikâye gereği sabit başlangıçlı seviyede ya da daha iyi yer
         /// yoksa bölüm verisindeki yer kullanılır. Çocuk hedefine dönük başlar.
         NavMeshPath basYol;
+        /// "Çocuğun önüne/yoluna koy" durumu mu (Revize 6, kullanıcı bulgusu 2026-12-20): durumun asıl (gizli olmayan, kaza
+        /// olmayan) çözümü ya da ipucu adımı bir eşyayı yere/alçak yüzeye ya da çocuğun bas→hedef yolunun üstündeki alçak bir yuvaya
+        /// (yolun ortasında, 0,5 m yanında) koymaksa true. Kuşbakışı denetimi de aynı kuralı kullanır.
+        public static bool OnuneKoy(Durum d, Vector3 bas, Vector3 hedef)
+        {
+            if (d == null) return false;
+            var ab = hedef - bas; ab.y = 0f; float L2 = ab.sqrMagnitude; if (L2 < 0.25f) return false;
+            bool Yer(string esya, string yer)
+            {
+                if (string.IsNullOrEmpty(esya) || string.IsNullOrEmpty(yer) || yer == "cocuk" || yer == "yuksek") return false;
+                if (yer == "yer" || yer == "alcak") return true;
+                var y = Etkilesimli.Bul(yer); if (y == null) return false;
+                var p = y.transform.position; if (p.y > 0.45f) return false;
+                var ap = p - bas; ap.y = 0f; float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / L2);
+                return t > 0.3f && t < 0.92f && (ap - ab * t).magnitude < 0.5f;
+            }
+            foreach (var g in d.gecisler ?? new Gecis[0])
+                if (g.olay == OlayTuru.Konuldu && g.sonuc != Sonuc.Kaza && !g.gizli && Yer(g.esya, g.yer)) return true;
+            foreach (var a in Adimlar(d)) if (Yer(a.esya, a.yer)) return true;
+            return false;
+        }
+
         Vector3 BaslangicSec(BolumVerisi v, out float aci)
         {
             aci = v.cocukAci; var p0 = v.cocukYeri;
@@ -322,13 +344,20 @@ namespace Yaramaz
             var hedefYon = hp - kamYer; hedefYon.y = 0f;
             // açılışta kamera çocukla hedefin ortasına döner: ikisi arasındaki açı dikey telefonun yatay görüşüne (~33°) payla sığmalı
             // (telefon testi 2026-12-15, Seviye 10: verideki yer kadraj denetimine girmeden kabul ediliyordu, ikisi de ekran dışındaydı)
-            bool Kadrajda(Vector3 q) { var y = q - kamYer; y.y = 0f; return Vector3.Angle(y, hedefYon) <= KadrajAcisi; }
+            // "önüne koy" durumu (Revize 6): çocuk kameradan dümdüz uzağa koşarsa konacak yer gövdesinin arkasında kalır, parmak
+            // çocuğa değer. Böyle durumda başlangıç, hedefe yandan ya da kameraya doğru yaklaşacak yerden seçilir (hedefe yaklaşma
+            // yönü ile kamera bakışı arası en az 40°); açılış payı 30°'ye genişler (başlangıç takibi çocuğu kadrajda tutar).
+            // Uygun yer yoksa eski seçim.
+            bool onune = OnuneKoy(d, p0, hp) || OnuneKoy(d, kamYer, hp); // kamera→hedef hattı en kötü durum (kum kalesi, Seviye 94)
+            float kadrajAci = onune ? 30f : KadrajAcisi;
+            bool Kadrajda(Vector3 q) { var y = q - kamYer; y.y = 0f; return Vector3.Angle(y, hedefYon) <= kadrajAci; }
             // kedi/köpeğin üstünde başlamasın (Revize 5 kuşbakışı denetimi, Seviye 60 ve 108: çocuk kedinin içinde doğuyordu)
             var hayvanlar = bolumKok.GetComponentsInChildren<Hayvan>();
             bool HayvanYakin(Vector3 q) { foreach (var hv in hayvanlar) { var f = hv.transform.position - q; f.y = 0f; if (f.sqrMagnitude < 0.6f * 0.6f) return true; } return false; }
-            float enIyi = Kadrajda(p0) && !HayvanYakin(p0) && NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
+            bool Yandan(Vector3 q) { var y = hp - q; y.y = 0f; return !onune || Vector3.Angle(y, hedefYon) >= 40f; }
+            float enIyi = Kadrajda(p0) && Yandan(p0) && !HayvanYakin(p0) && NavMesh.SamplePosition(p0, out var ph, 0.3f, filtre) ? Mathf.Min(Uzunluk(ph.position), EnCok) : -1f;
             if (enIyi >= d.agirCekimMesafe + 1.2f) return p0; // zaten yeterince uzak ve kadrajda: tasarımcının yeri kalır
-            Vector3 sec = p0; bool bulundu = false;
+            Vector3 sec = p0, yedek = p0; bool bulundu = false; float yedekUz = -1f;
             // 15 cm ızgara (30 cm'de dar banyolarda uygun noktalar düğümlerin arasına düşüyordu); seviye başına bir kez
             for (float x = s.x + 0.3f; x <= s.y - 0.3f; x += 0.15f)
                 for (float z = s.z + 0.3f; z <= s.w - 0.3f; z += 0.15f)
@@ -343,8 +372,10 @@ namespace Yaramaz
                     if (Physics.Linecast(kam, qh.position + Vector3.up * 0.7f, out var eng, ~0, QueryTriggerInteraction.Ignore)
                         && !eng.transform.IsChildOf(cocuk.transform)) continue;                    // mobilya ardında
                     float l = Mathf.Min(Uzunluk(qh.position), EnCok);
-                    if (l > enIyi + 0.05f) { enIyi = l; sec = qh.position; bulundu = true; }
+                    if (Yandan(qh.position)) { if (l > enIyi + 0.05f) { enIyi = l; sec = qh.position; bulundu = true; } }
+                    else if (!bulundu && l > yedekUz + 0.05f) { yedekUz = l; yedek = qh.position; }
                 }
+            if (!bulundu && yedekUz > 0f) { sec = yedek; bulundu = true; } // önüne koyda yandan yer bulunamadı: eski kural
             if (!bulundu) return p0;
             var yon = tn - sec; yon.y = 0f;
             if (yon.sqrMagnitude > 0.01f) aci = Quaternion.LookRotation(yon).eulerAngles.y;
@@ -540,6 +571,8 @@ namespace Yaramaz
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
             DurumaGir(Veri.ilkDurum, giris: true);
+            // Revize 6 (kullanıcı bulgusu 2026-12-20): çocuk ilk hedefine koşarken kamera onu birkaç saniye kadrajda tutar
+            if (evKamerasi != null) evKamerasi.BaslangicTakip();
             // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; Revize 4b'den beri kurulumda açılır (Kur),
             // burada yalnız yedek (çift açılmaz)
             if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);
