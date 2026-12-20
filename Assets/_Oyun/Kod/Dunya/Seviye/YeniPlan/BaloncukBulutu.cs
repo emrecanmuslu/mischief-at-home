@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -31,6 +31,9 @@ namespace Yaramaz
             int n = Mathf.RoundToInt(sure / 0.14f);
             Tween.Delay(this, 0f, b => b.Puf(n));
         }
+
+        // bölüm kapanınca gecikmeli döngü yok edilen nesnede kalmasın (PrimeTween "OnComplete callback was ignored", regresyon 2026-12-20)
+        void OnDisable() => Tween.StopAll(this);
 
         void Puf(int kalan)
         {

@@ -641,7 +641,9 @@ namespace Yaramaz
             float hiz = c.relativeVelocity.magnitude;
             if (kirilinca != null && hiz > 1f) { Kir(); return; }
             // kırılma yalnız düşüş/fırlatma çarpmasıyla: elde tutulan eşyanın ya da çocuğun (kinematik) itmesi kırmaz, yalnız iter
-            bool itildi = c.rigidbody != null && (c.rigidbody.isKinematic || (c.rigidbody.TryGetComponent<SurukleEsya>(out var diger) && diger.tutuluyor));
+            // çocuğun tekmelediği eşya da (oyuncu son 3 sn'de bırakmadıysa) kırmaz: Seviye 31'de yerdeki saksıya terlik sekmesi (2026-12-20)
+            bool itildi = c.rigidbody != null && (c.rigidbody.isKinematic || (c.rigidbody.TryGetComponent<SurukleEsya>(out var diger)
+                && (diger.tutuluyor || Time.unscaledTime - diger.sonBirakma > 3f)));
             if (itildi) hiz = Mathf.Min(hiz, 1f);
             if (kirilgan && hiz > kirilmaHizi) { Kir(); return; }
             if (hiz > 1.2f) Tween.PunchScale(transform, basOlcek * Mathf.Min(0.15f, hiz * 0.03f), 0.2f, 6);
