@@ -19,7 +19,9 @@ namespace Yaramaz
             // annenin sesi (2026-12-15, anne geliyor): girerken mırıltı, tepkide kızgın ya da memnun mırıltı (Freesound Sadiquecat "Mom" paketi, CC0)
             AnneMirilti, AnneKizgin, AnneMutlu,
             // etkileşim sesleri (2026-12-15, kural: her etkileşimin sesi olur): su sıçraması, çamur şapırtısı, televizyon açılışı
-            SuSicrama, Camur, TvAcilis }
+            SuSicrama, Camur, TvAcilis,
+            // kum ayak sesi (2026-12-20): sona eklendi (kayıtlı sıra numaraları kaymasın)
+            AdimKum }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
@@ -34,12 +36,13 @@ namespace Yaramaz
             Tur.AdimAhsap => "Sesler/Adim/Ahsap",
             Tur.AdimFayans => "Sesler/Adim/Fayans",
             Tur.AdimCim => "Sesler/Adim/Cim",
+            Tur.AdimKum => "Sesler/Adim/Kum", // 2026-12-20: sentez (Araclar/Ses/kum_adim_uret.py), yalnız kuma basınca yüklenir
             _ => "Sesler/" + tur,
         };
 
         public static bool CocukSesiMi(Tur tur) => tur == Tur.Kikir || tur == Tur.CocukRet || tur == Tur.Sasir;
 
-        public static bool AdimMi(Tur tur) => tur == Tur.Adim || tur == Tur.AdimAhsap || tur == Tur.AdimFayans || tur == Tur.AdimCim;
+        public static bool AdimMi(Tur tur) => tur == Tur.Adim || tur == Tur.AdimAhsap || tur == Tur.AdimFayans || tur == Tur.AdimCim || tur == Tur.AdimKum;
 
         /// Son çalınan dünya sesinin klibi (geliştirici günlüğü için; ayak sesi doğrulaması).
         public static AudioClip SonKlip { get; private set; }

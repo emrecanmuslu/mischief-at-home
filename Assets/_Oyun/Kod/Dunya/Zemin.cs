@@ -4,25 +4,26 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Ayak sesi zemini (2026-12-16): çocuğun bastığı yerin cinsi (halı, ahşap, fayans, çim). Seviye kurulurken bir kez taranır:
+    /// Ayak sesi zemini (2026-12-16): çocuğun bastığı yerin cinsi (halı, ahşap, fayans, çim; 2026-12-20 kum: plaj avlu, kum havuzu). Seviye kurulurken bir kez taranır:
     /// odanın türü varsayılan zemini verir (bahçe çim, mutfak/banyo fayans, öbürleri ahşap parke); halı/paspas/yolluk, bahçedeki
     /// basamak taşları ve eşik, bahçeden görünen evin iç zemini ayrı bölge olarak saklanır. Sorgu adım başına birkaç sınır kutusu
     /// karşılaştırmasıdır (ışın yok, çöp yok); taşınabilir halı yer değiştirirse güncel sınırı kullanılır.
     /// </summary>
     public static class Zemin
     {
-        public enum Tur { Hali, Ahsap, Fayans, Cim }
+        public enum Tur { Hali, Ahsap, Fayans, Cim, Kum }
 
         static Tur varsayilan = Tur.Ahsap;
-        static readonly List<Renderer> halilar = new(), taslar = new(), parkeler = new();
+        static readonly List<Renderer> halilar = new(), taslar = new(), parkeler = new(), kumlar = new();
 
         /// Seviye kuruldu: oda ve yerleşimler taranır (bölüm kökünün altındaki her şey).
         public static void Kur(Transform kok, GameObject oda)
         {
-            halilar.Clear(); taslar.Clear(); parkeler.Clear();
+            halilar.Clear(); taslar.Clear(); parkeler.Clear(); kumlar.Clear();
             string odaAd = oda != null ? oda.name : "";
-            // Dünya 2/3 (2026-12-19): balkon karo, veranda/plaj avlu çim-kum (tahta ve taş yollar aşağıda ayrı bölge)
-            varsayilan = odaAd.StartsWith("Bahce") || odaAd.StartsWith("Veranda") || odaAd.StartsWith("PlajAvlu") ? Tur.Cim
+            // Dünya 2/3 (2026-12-19): balkon karo, veranda çim, plaj avlu kum (2026-12-20; tahta ve taş yollar aşağıda ayrı bölge)
+            varsayilan = odaAd.StartsWith("PlajAvlu") ? Tur.Kum
+                : odaAd.StartsWith("Bahce") || odaAd.StartsWith("Veranda") ? Tur.Cim
                 : odaAd.StartsWith("Mutfak") || odaAd.StartsWith("Banyo") || odaAd.StartsWith("Balkon") ? Tur.Fayans
                 : Tur.Ahsap;
             if (kok == null) return;
@@ -32,6 +33,7 @@ namespace Yaramaz
                 List<Renderer> liste = ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk") ? halilar
                     : ad.StartsWith("BasamakTasi") || ad == "Esik" || ad == "KapiOnu" || ad.StartsWith("TasYol") ? taslar
                     : ad == "IcZemin" || ad.StartsWith("VerandaTahta") || ad.StartsWith("IskeleTahta") ? parkeler
+                    : ad.StartsWith("KumDalga") || (ad == "Kum" && t.parent != null && t.parent.name.Contains("KumHavuzu")) ? kumlar // bahçe kum havuzu
                     : null;
                 if (liste == null) continue;
                 foreach (var r in t.GetComponentsInChildren<Renderer>(true))
@@ -45,6 +47,7 @@ namespace Yaramaz
             if (Icinde(halilar, p)) return Tur.Hali;
             if (Icinde(taslar, p)) return Tur.Fayans;
             if (Icinde(parkeler, p)) return Tur.Ahsap;
+            if (Icinde(kumlar, p)) return Tur.Kum;
             return varsayilan;
         }
 
@@ -66,6 +69,7 @@ namespace Yaramaz
             Tur.Ahsap => Ses.Tur.AdimAhsap,
             Tur.Fayans => Ses.Tur.AdimFayans,
             Tur.Cim => Ses.Tur.AdimCim,
+            Tur.Kum => Ses.Tur.AdimKum,
             _ => Ses.Tur.Adim,
         };
 

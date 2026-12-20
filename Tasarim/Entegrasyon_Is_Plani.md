@@ -91,7 +91,7 @@
 - **Odalar:** `SahneKurucu.Dunya23Oda.cs` (Ebeveyn, Balkon, Çatı/garaj, Veranda, Plaj avlu; her birinin _B şekli + D2_YanOda). **Eşyalar:** `SahneKurucu.Dunya23Esya.cs`. İkisi de `İçeriği Kur` hattında.
 - **Dünya altyapısı:** `BolumListesi.dunyalar` (ad, ilk grup, grup sayısı, renk); harita üstte dünya sekmeleri (kilitli dünyada sallanma + uyarı balonu); 15 grup (D2 b6–b10, D3 b11–b15). Menü `Yaramaz/Entegrasyon/Haritayı yeniden kur (dünyalar)`.
 - **Bölüm paketleri:** `Tasarim/Asama6_Bolum_Paketleri.md` (80 bölüm, 8 paket × 10; ekleme yolu, kaza izi önerileri, riskler).
-- **Sapmalar:** Denge pencereleri ayrı `DengePopUp.cs` yerine KecePopUp içinde (tek pencere kodu); KokuBulutu şerit yerine `Parcacik.Ucur` topakları; kum tepeciği `DokunEsya` yerine `DedektorNokta`; dünya adları geçiciydi ("Bizim Ev", "Koca Ev", "Yazlık") → 2026-12-20 "Ev Macerası", "Büyük Kaçış", "Kumsal Firarı"; sekmeler altta menü çubuğuyla çakıştığı için üstte. Kum ayak sesi (`sfx_adim_kum`) bağlı değil: `Zemin`'de Kum türü yok.
+- **Sapmalar:** Denge pencereleri ayrı `DengePopUp.cs` yerine KecePopUp içinde (tek pencere kodu); KokuBulutu şerit yerine `Parcacik.Ucur` topakları; kum tepeciği `DokunEsya` yerine `DedektorNokta`; dünya adları geçiciydi ("Bizim Ev", "Koca Ev", "Yazlık") → 2026-12-20 "Ev Macerası", "Büyük Kaçış", "Kumsal Firarı"; sekmeler altta menü çubuğuyla çakıştığı için üstte. ~~Kum ayak sesi bağlı değil~~ → 2026-12-20: `Zemin.Tur.Kum` (plaj avlu varsayılanı, kum havuzu, kum dalgacıkları) + `Ses.Tur.AdimKum` (`Resources/Sesler/Adim/Kum`, 4 sentez klip).
 - **Gerileme:** paylaşılan kod değiştiği için Seviye 16, 29, 40 `SeviyeTest.Regresyon` ile → 3/3 geçti.
 
 ## Her aşamada
