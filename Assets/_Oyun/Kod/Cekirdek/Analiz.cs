@@ -118,6 +118,9 @@ namespace Yaramaz
         public static void DukkanAcildi(string kaynak) => Olay("shop_opened", ("kaynak", kaynak));
         public static void SatinAlmaDenendi(string urun) => Olay("iap_click", ("urun", urun));
         public static void SatinAlmaBitti(string urun, bool tamam) => Olay(tamam ? "iap_success" : "iap_fail", ("urun", urun));
+        /// Tamamlanan alım (2026-12-20): ürün, tür (ipucu / yildiz), verilen adet ve mağazanın fiyat yazısı (yoksa boş).
+        public static void SatinAlindi(string urun, string tur, int adet, string fiyat) =>
+            Olay("iap_purchase", ("urun", urun), ("tur", tur), ("adet", adet), ("fiyat", string.IsNullOrEmpty(fiyat) ? "-" : fiyat));
         /// Seviye bitmeden çıkıldı (haritaya/eve dönüş).
         public static void SeviyeTerk(int seviye, int sure, int kaza) => Olay("level_quit", ("level_name", Sv(seviye)), ("sure_sn", sure), ("kaza", kaza));
         public static void SandikAcildi(int no, int odul) => Olay("chest_open", ("no", no), ("odul", odul));

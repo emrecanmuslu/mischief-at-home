@@ -147,8 +147,9 @@ namespace Yaramaz
                 var a = dukkanAmpul.rectTransform; Tween.StopAll(a); a.localEulerAngles = Vector3.zero; a.localScale = Vector3.one;
                 float gen = Mathf.Min(dukkanSayi.GetPreferredValues(dukkanSayi.text).x, dukkanSayi.rectTransform.sizeDelta.x);
                 a.anchoredPosition = new Vector2(dukkanSayi.rectTransform.anchoredPosition.x - gen / 2f - 48f, dukkanSayi.rectTransform.anchoredPosition.y);
-                var c = dukkanAmpul.color; c.a = ipucu <= 0 ? 0.55f : 1f; dukkanAmpul.color = c;
-                if (ipucu <= 0)
+                bool bos = dukkanYildiz ? Ev.Harcanabilir <= 0 : ipucu <= 0;
+                var c = dukkanAmpul.color; c.a = bos ? 0.55f : 1f; dukkanAmpul.color = c;
+                if (bos)
                 {
                     Tween.Custom(a, 0f, 1f, 1.6f, (r, t) => r.localEulerAngles = new Vector3(0, 0, t < 0.25f ? Mathf.Sin(t / 0.25f * Mathf.PI * 6f) * 10f : 0f), Ease.Linear, -1, startDelay: 0.5f, useUnscaledTime: true);
                     Tween.Delay(this, 0.5f, _ => Ses.Cal(Ses.Tur.Tik, 0.25f, 0.7f), useUnscaledTime: true);

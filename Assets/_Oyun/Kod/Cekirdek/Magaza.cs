@@ -20,6 +20,9 @@ namespace Yaramaz
     /// yeniden verilmez; yeni cihazda/yeniden kurulumda tüketilen ipuçları geri gelmez, mağazaların tüketilir ürün kuralı).
     /// Başlangıç paketi tüketilmez (tek sefer): ipucusu cihaz başına bir kez. (2) Reklamsız, çevrimiçi gelen müşteri bilgisinde
     /// yetki de reklamsız/başlangıç alımı da yoksa geri alınır (iade); bilgi alınamadıysa (çevrimdışı) dokunulmaz.
+    /// 2026-12-20 (kullanıcı kararı): Meta Ev yıldız paketleri `yildiz_10`, `yildiz_30`, `yildiz_80` (tüketilir). Yıldızı bu sınıf
+    /// verir (<see cref="Ev.YildizEkle"/>, kaynak "iap"); alım ekranı kapansa da yıldız kaybolmaz. Eksik kalan alım müşteri bilgisinden
+    /// aynı sayaçla bulunur ve <see cref="YildizGeldi"/> ile bildirilir. Editörde mağaza yok: alım sahte başarıyla döner (deneme için).
     /// </summary>
     public static class Magaza
     {
@@ -29,9 +32,16 @@ namespace Yaramaz
         const string Yetki = "reklamsiz";
         const string KReklamsiz = "magaza.reklamsiz";
 
-        public enum Urun { Ipucu5, Ipucu15, Ipucu40, Baslangic }
-        public static int IpucuAdedi(Urun u) => u switch { Urun.Ipucu5 => 5, Urun.Ipucu15 => 15, Urun.Ipucu40 => 40, _ => 10 };
-        static string UrunAdi(Urun u) => u switch { Urun.Ipucu5 => "ipucu5", Urun.Ipucu15 => "ipucu15", Urun.Ipucu40 => "ipucu40", _ => "baslangic" };
+        public enum Urun { Ipucu5, Ipucu15, Ipucu40, Baslangic, Yildiz10, Yildiz30, Yildiz80 }
+        public static int IpucuAdedi(Urun u) => u switch { Urun.Ipucu5 => 5, Urun.Ipucu15 => 15, Urun.Ipucu40 => 40, Urun.Baslangic => 10, _ => 0 };
+        /// Meta Ev yıldız paketi mi (ipucu değil, harcanabilir yıldız verir).
+        public static bool YildizUrunu(Urun u) => u == Urun.Yildiz10 || u == Urun.Yildiz30 || u == Urun.Yildiz80;
+        public static int YildizAdedi(Urun u) => u switch { Urun.Yildiz10 => 10, Urun.Yildiz30 => 30, Urun.Yildiz80 => 80, _ => 0 };
+        static string UrunAdi(Urun u) => u switch
+        {
+            Urun.Ipucu5 => "ipucu5", Urun.Ipucu15 => "ipucu15", Urun.Ipucu40 => "ipucu40",
+            Urun.Yildiz10 => "yildiz_10", Urun.Yildiz30 => "yildiz_30", Urun.Yildiz80 => "yildiz_80", _ => "baslangic"
+        };
         const string KayitBaslangic = "magaza.baslangic";
         /// Başlangıç paketi alındı (bir daha gösterilmez).
         public static bool BaslangicAlindi => Kayit.GetInt(KayitBaslangic, 0) == 1;
@@ -39,6 +49,8 @@ namespace Yaramaz
         const string KayitTaban = "magaza.taban", KayitVerilen = "magaza.verilen.";
         /// Müşteri bilgisinden çıkan, daha önce verilmemiş ipucu alımı (açılışta ya da geri yüklemede): oyun ipucuyu ekler.
         public static event Action<Urun, int> IpucuGeldi;
+        /// Müşteri bilgisinden çıkan, daha önce verilmemiş yıldız alımı: yıldız zaten eklendi, oyun yalnız bildirir.
+        public static event Action<Urun, int> YildizGeldi;
 
         static Purchases rc;
         static Purchases.Package paket;
@@ -52,7 +64,7 @@ namespace Yaramaz
         public static event Action Degisti;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; IpucuGeldi = null; urunler.Clear(); }
+        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; IpucuGeldi = null; YildizGeldi = null; urunler.Clear(); }
 
         static string Anahtar =>
 #if UNITY_IOS
@@ -138,7 +150,9 @@ namespace Yaramaz
                 int magazada = sayi.TryGetValue(u, out int m) ? m : 0, verilen = Verilen(u);
                 if (magazada <= verilen) continue;
                 VerilenYaz(u, magazada);
-                if (!taban) IpucuGeldi?.Invoke(u, (magazada - verilen) * IpucuAdedi(u)); // önce kaydedilir: iki kez verilmez
+                if (taban) continue;
+                if (YildizUrunu(u)) { int y = (magazada - verilen) * YildizAdedi(u); Ev.YildizEkle(y, "iap"); YildizGeldi?.Invoke(u, y); }
+                else IpucuGeldi?.Invoke(u, (magazada - verilen) * IpucuAdedi(u)); // önce kaydedilir: iki kez verilmez
             }
             if (taban) Kayit.SetInt(KayitTaban, 1);
             Kayit.Save();
@@ -161,12 +175,23 @@ namespace Yaramaz
 
         /// Ürünün yerel fiyatı (ör. "₺29,99"); mağaza hazır değilse boş.
         public static string UrunFiyati(Urun u) => urunler.TryGetValue(u, out var p) ? p.StoreProduct?.PriceString ?? "" : "";
-        public static bool UrunHazir(Urun u) => rc != null && urunler.ContainsKey(u);
+        public static bool UrunHazir(Urun u) => (rc != null && urunler.ContainsKey(u)) || Application.isEditor;
 
-        /// İpucu paketi ya da başlangıç paketi satın alımı; sonuç: alındı mı (ipucuyu çağıran ekler).
+        /// İpucu paketi, başlangıç paketi ya da yıldız paketi satın alımı; sonuç: alındı mı. İpucuyu çağıran ekler;
+        /// yıldızı bu sınıf ekler (alım ekranı kapansa da kaybolmasın).
         public static void UrunAl(Urun u, Action<bool> sonuc)
         {
             if (!UrunHazir(u)) { sonuc?.Invoke(false); return; }
+            if (rc == null && Application.isEditor) // editörde mağaza yok: sahte başarı (yalnız deneme)
+            {
+                Analiz.SatinAlmaDenendi(UrunAdi(u));
+                Analiz.SatinAlmaBitti(UrunAdi(u), true);
+                Analiz.SatinAlindi(UrunAdi(u), YildizUrunu(u) ? "yildiz" : "ipucu", YildizUrunu(u) ? YildizAdedi(u) : IpucuAdedi(u), "editor");
+                if (YildizUrunu(u)) Ev.YildizEkle(YildizAdedi(u), "iap");
+                Degisti?.Invoke();
+                sonuc?.Invoke(true);
+                return;
+            }
             Analiz.SatinAlmaDenendi(UrunAdi(u));
             rc.PurchasePackage(urunler[u], s =>
             {
@@ -175,6 +200,8 @@ namespace Yaramaz
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
                 if (tamam)
                 {
+                    Analiz.SatinAlindi(UrunAdi(u), YildizUrunu(u) ? "yildiz" : "ipucu", YildizUrunu(u) ? YildizAdedi(u) : IpucuAdedi(u), UrunFiyati(u));
+                    if (YildizUrunu(u)) Ev.YildizEkle(YildizAdedi(u), "iap"); // sayaçla birlikte: müşteri bilgisi ikinci kez vermez
                     // bu alımın ipucusunu çağıran verir (kutu açılışıyla): sayaç önce ilerler, müşteri bilgisi ikinci kez vermez
                     VerilenYaz(u, Verilen(u) + 1);
                     if (u == Urun.Baslangic)

@@ -207,7 +207,7 @@ namespace Yaramaz
             yonetici.Basarildi -= BolumBitti; yonetici.EkSureTeklifi -= EkSureTeklif; yonetici.KazaOldu -= KazaGoster; yonetici.HasarOldu -= HasarGoster; yonetici.PlanDegisti -= PlanGoster;
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
-            Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu; Reklam.OdulluYuklendi -= OdulluReklamGeldi;
+            Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu; Magaza.YildizGeldi -= MagazaYildiz; Reklam.OdulluYuklendi -= OdulluReklamGeldi;
             Time.timeScale = 1f;
         }
 

@@ -26,7 +26,7 @@ namespace Yaramaz
         int evOdak; Vector3 evHedef; float evYaricap, evPy = 0.6f; bool evIlk;
         float evSurukBas = -1f, evSurukX, evSurukY; // kaydırma
         RectTransform evEkran, evUst, evPano; TMP_Text evBaslikYazi;
-        TMP_Text evYildizYazi; RectTransform evReklam; Image[] evReklamNokta;
+        TMP_Text evYildizYazi; RectTransform evReklam, evYildizArti; Image[] evReklamNokta;
         // pano (genel görünüm) öğeleri
         RectTransform evEtiket, evEtiketDolgu, evMuhur, evBuyukDugme, evSolOk, evSagOk, evRozet; TMP_Text evEtiketAd, evEtiketAlt, evBuyukYazi, evRozetYazi;
         readonly List<Kece> evNoktalar = new();
@@ -330,6 +330,12 @@ namespace Yaramaz
             var yb = EvKece("Yildiz", evUst, new Vector2(210, 110), Mekanik.KeceKrem, new Vector2(1f, 1f), new Vector2(-36f, -115f), 50f);
             if (EvS != null && EvS.yildiz != null) EvSimgeKoy(yb, EvS.yildiz, 64f, new Vector2(-55f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);
             evYildizYazi = Mekanik.Yazi("Sayi", yb, new Vector2(120, 80), new Vector2(34f, 0f), 54, ay != null ? ay.yaziKahve : Mekanik.KeceKahve, "");
+            // yıldız paketi (2026-12-20): sayaca dokununca dükkân yıldız kipinde açılır; köşedeki "+" düğme olduğunu söyler
+            var ybk = yb.GetComponent<Kece>(); if (ybk != null && ybk.Govde != null) ybk.Govde.raycastTarget = true;
+            yb.gameObject.AddComponent<Button>().onClick.AddListener(() => { Ses.Cal(Ses.Tur.Tik, 0.5f, 1.1f); Tween.PunchScale(yb, Vector3.one * 0.08f, 0.25f, 6, useUnscaledTime: true); YildizDukkanAc(); });
+            evYildizArti = Mekanik.Kece("Arti", yb, new Vector2(54, 54), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, 27, false);
+            evYildizArti.anchorMin = evYildizArti.anchorMax = new Vector2(0f, 0f); evYildizArti.anchoredPosition = new Vector2(4f, 6f);
+            Mekanik.Yazi("Yazi", evYildizArti, new Vector2(50, 50), new Vector2(0f, 2f), 42, Color.white, "+");
             evReklam = EvDugme("ReklamYildiz", evUst, new Vector2(230, 78), ay != null ? ay.camgobegi : Mekanik.KeceYesil, new Vector2(1f, 1f), new Vector2(-36f, -240f), 39f, ReklamYildizAl);
             Mekanik.Yazi("Arti", evReklam, new Vector2(70, 60), new Vector2(-75f, 2f), 34, Color.white, Dil.F("ev.reklamArti", "+{0}", ReklamYildiz));
             if (EvS != null && EvS.yildiz != null) EvSimgeKoy(evReklam, EvS.yildiz, 36f, new Vector2(-34f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);

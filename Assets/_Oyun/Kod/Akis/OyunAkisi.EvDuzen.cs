@@ -97,7 +97,7 @@ namespace Yaramaz
             return true;
         }
 
-        void YildizSalla() { if (evYildizYazi != null) Salla(evYildizYazi.transform.parent); if (evReklam != null && ReklamYildizKalan > 0) Tween.PunchScale(evReklam, Vector3.one * 0.15f, 0.4f, 6, useUnscaledTime: true); }
+        void YildizSalla() { if (evYildizYazi != null) Salla(evYildizYazi.transform.parent); if (evYildizArti != null) Tween.PunchScale(evYildizArti, Vector3.one * 0.35f, 0.45f, 6, useUnscaledTime: true); if (evReklam != null && ReklamYildizKalan > 0) Tween.PunchScale(evReklam, Vector3.one * 0.15f, 0.4f, 6, useUnscaledTime: true); }
 
         static string CapaAd(EvOdasi o) { if (o.esyalar != null) foreach (var c in o.esyalar) if (c != null && c.capa) return c.Ad; return ""; }
 
