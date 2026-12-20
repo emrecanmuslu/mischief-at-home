@@ -184,9 +184,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | 0.02 | 1.90 | 0.51 | görünür (%100) | hayır | 134 |
 |  | `yastik3` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 1.35 | 0.47 | çoğu örtülü (%33) | evet | 118 |
 
-- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış sağ (+x) (70°); ilk hedefe açı 0°; elinde `PapatyaDemeti`
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 54° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.8 m (kuş uçuşu 1.8 m)
+- **Çocuk başlangıcı:** x 0.80, z 2.15; bakış ön (−z) (178°); ilk hedefe açı 0°; elinde `PapatyaDemeti`
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 48° yatay / 22° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.1 m (kuş uçuşu 2.1 m)
 
 
 ---
@@ -199,7 +199,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil C (köşe cumbası (2 pencere + L sedir)) · `CocukOdasi_C` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kedinin kuyruğu kurtuldu! / *The cat's tail is safe!*
 
 ![Seviye 2 kuşbakışı ve oyun kamerası](gorsel/Sv02.jpg)
@@ -230,7 +230,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,2 | `kedi` | Hayvan | çocuğun hedefi | -0.25 | 0.85 | 0.16 | görünür (%100) | evet | 198 |
+| 1,2 | `kedi` | Hayvan | çocuğun hedefi | -0.25 | 0.85 | 0.16 | görünür (%100) | evet | 195 |
 | 1a | `yumak` | SurukleEsya | oyuncu adımı | 1.67 | -0.69 | 0.53 | görünür (%100) | hayır | 104 |
 | G | `fare` | SurukleEsya | gizli çözüm | -1.53 | 1.59 | 0.08 | örtülü | hayır | 80 |
 | →1a | `kule` | Yuva | adımın yeri | 0.30 | 1.70 | 1.50 | görünür (%100) | hayır | 109 |
@@ -242,10 +242,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `oyuncakKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -1.55 | 1.55 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `yatakYastigi` | SurukleEsya | dikkat dağıtıcı / serbest | 1.38 | 1.37 | 0.47 | görünür (%100) | evet | 240 |
 
-- **Çocuk başlangıcı:** x -1.20, z -0.60; bakış arka-sağ (33°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 28° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.65, z -1.40; bakış arka (+z) (10°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 47° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.2, z 0.8)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.4 m (kuş uçuşu 1.4 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.9 m (kuş uçuşu 1.9 m)
 
 
 ---
@@ -302,11 +302,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `tencere` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | 2.12 | 1.64 | görünür (%100) | hayır | 103 |
-|  | `un` | SurukleEsya | dikkat dağıtıcı / serbest | 0.12 | 2.11 | 1.70 | görünür (%100) | evet | 94 |
+|  | `un` | SurukleEsya | dikkat dağıtıcı / serbest | 0.12 | 2.11 | 1.70 | görünür (%100) | hayır | 94 |
 
-- **Çocuk başlangıcı:** x 1.30, z 1.30; bakış ön-sol (230°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 42° yatay / 31° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.2 m (kuş uçuşu 2.2 m)
+- **Çocuk başlangıcı:** x 1.93, z -0.60; bakış sol (−x) (274°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 55° yatay / 23° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
 
 
 ---
@@ -319,7 +319,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil C (cumba (sağ duvar ön parçası, 3 pencere + sedir)) · `Salon_C` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çizgi film kazandı, lamba kurtuldu! / *Cartoon wins, lamp survives!*
 
 ![Seviye 4 kuşbakışı ve oyun kamerası](gorsel/Sv04.jpg)
@@ -363,9 +363,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | -1.93 | -0.29 | 0.50 | görünür (%56) | hayır | 241 |
 |  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.93 | 0.97 | 0.47 | görünür (%89) | hayır | 180 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (46°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 61° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.3 m (kuş uçuşu 4.8 m)
+- **Çocuk başlangıcı:** x -1.00, z -2.20; bakış arka-sağ (41°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 65° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.5 m (kuş uçuşu 4.9 m)
 
 
 ---
@@ -378,7 +378,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Pist kupkuru, dans kralı sahnede! / *Floor bone-dry, dance king on stage!*
 
 ![Seviye 5 kuşbakışı ve oyun kamerası](gorsel/Sv05.jpg)
@@ -421,11 +421,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `aynaDolabi` | Acilir | dikkat dağıtıcı / serbest | 1.37 | 0.05 | 1.55 | kamera çeviremez | hayır | 0 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | 1.22 | 0.05 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | 0.99 | 0.21 | 0.40 | kamera çeviremez | hayır | 0 |
-|  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | 1.08 | 0.18 | örtülü | hayır | 77 |
-|  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.50 | 0.42 | 0.02 | görünür (%100) | hayır | 350 |
+|  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | 1.08 | 0.18 | örtülü | evet | 77 |
+|  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.50 | 0.42 | 0.02 | görünür (%100) | evet | 350 |
 
 - **Çocuk başlangıcı:** x 0.00, z -1.05; bakış arka-sağ (57°); ilk hedefe açı 0°
-- **Kamera:** x -0.62, y 2.40, z -1.35; bakış 62° yatay / 52° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Kamera:** x -0.62, y 2.40, z -1.35; bakış 46° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.0 m (kuş uçuşu 3.0 m)
 
 
@@ -466,7 +466,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `un2` | Etkilesimli | çocuğun hedefi | -0.46 | -0.77 | 0.06 | görünür (%100) | evet | 150 |
-| 1a,G | `supurge` | RobotSupurge | gizli çözüm | 1.75 | -1.75 | 0.06 | görünür (%100) | hayır | 160 |
+| 1a,G | `supurge` | RobotSupurge | gizli çözüm | 1.75 | -1.75 | 0.06 | görünür (%100) | evet | 160 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -479,7 +479,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | -1.50 | 0.16 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | -1.49 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.51 | -0.35 | 0.69 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
@@ -489,7 +489,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `un` | SurukleEsya | dikkat dağıtıcı / serbest | -0.30 | 0.85 | 0.15 | görünür (%100) | hayır | 109 |
 
 - **Çocuk başlangıcı:** x 1.95, z -0.20; bakış sol (−x) (257°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 58° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 70° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.6, z -1.5)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.1 m)
 
@@ -536,21 +536,21 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,→1a,2,3 | `cizimYeri` | Yuva | çocuğun hedefi | 1.19 | 0.75 | 0.62 | görünür (%100) | evet | 170 |
-| 1a | `defter` | SurukleEsya | oyuncu adımı | 0.94 | 1.86 | 0.82 | görünür (%100) | evet | 155 |
+| 1a | `defter` | SurukleEsya | oyuncu adımı | 0.94 | 1.86 | 0.82 | görünür (%100) | hayır | 155 |
 | 2a | `boyaKalemi` | SurukleEsya | oyuncu adımı | 0.78 | -0.35 | 0.02 | görünür (%100) | evet | 104 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | 1.00 | -1.75 | 0.62 | kamera çeviremez | hayır | 0 |
 |  | `babaTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.71 | 1.90 | 0.06 | görünür (%100) | hayır | 113 |
-|  | `elCantasi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.93 | 1.42 | 0.95 | görünür (%100) | evet | 111 |
+|  | `elCantasi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.93 | 1.42 | 0.95 | görünür (%100) | hayır | 111 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | 1.08 | -0.75 | 1.32 | kamera çeviremez | hayır | 0 |
 |  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | 1.00 | 0.05 | görünür (%100) | hayır | 100 |
-|  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.18 | 1.12 | 0.05 | görünür (%100) | evet | 96 |
+|  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.18 | 1.12 | 0.05 | görünür (%100) | hayır | 96 |
 |  | `topuklu` | SurukleEsya | dikkat dağıtıcı / serbest | 1.00 | -1.76 | 0.62 | görünür (%44) | hayır | 157 |
 
-- **Çocuk başlangıcı:** x -0.35, z -1.20; bakış arka-sağ (38°); ilk hedefe açı 0°; elinde `KrdRuj`
-- **Kamera:** x -0.75, y 2.40, z -2.15; bakış 28° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.5 m (kuş uçuşu 1.5 m)
+- **Çocuk başlangıcı:** x 0.45, z -1.75; bakış arka (+z) (17°); ilk hedefe açı 0°; elinde `KrdRuj`
+- **Kamera:** x -0.75, y 2.40, z -2.15; bakış 49° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.6 m (kuş uçuşu 1.6 m)
 
 
 ---
@@ -563,7 +563,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Prizler güvende! / *The sockets are safe!*
 
 ![Seviye 8 kuşbakışı ve oyun kamerası](gorsel/Sv08.jpg)
@@ -594,10 +594,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,→1b | `prizA` | Yuva | çocuğun hedefi | 2.49 | 0.30 | 0.30 | görünür (%100) | evet | 21 |
-| 1a | `anahtar` | SurukleEsya | oyuncu adımı | 0.80 | 1.90 | 0.36 | örtülü | hayır | 44 |
+| 1a | `anahtar` | SurukleEsya | oyuncu adımı | 0.80 | 1.90 | 0.36 | örtülü | evet | 44 |
 | 1b,2a | `kapak1` | SurukleEsya | oyuncu adımı | -1.10 | 2.25 | 0.60 | dolap/çekmece içinde | hayır | 25 |
 | 1b,2a | `kapak2` | SurukleEsya | oyuncu adımı | -0.90 | 2.25 | 0.60 | dolap/çekmece içinde | hayır | 25 |
-| 2,→2a | `prizB` | Yuva | çocuğun hedefi | 0.23 | 1.75 | 0.30 | görünür (%100) | hayır | 23 |
+| 2,→2a | `prizB` | Yuva | çocuğun hedefi | 0.23 | 1.75 | 0.30 | görünür (%100) | evet | 23 |
 | G | `tencere` | SurukleEsya | gizli çözüm | 2.15 | 1.00 | 0.10 | çoğu örtülü (%22) | evet | 79 |
 | →1a | `kilit` | Yuva | adımın yeri | -1.00 | 2.05 | 0.59 | dolap/çekmece içinde | hayır | 60 |
 |  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 2.22 | 0.62 | kamera çeviremez | hayır | 0 |
@@ -605,12 +605,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 2.22 | 0.21 | kamera çeviremez | hayır | 0 |
 |  | `salter` | DokunEsya | dikkat dağıtıcı / serbest | 2.43 | 1.55 | 1.78 | kamera çeviremez | hayır | 0 |
 |  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 2.43 | 1.55 | 1.85 | kamera çeviremez | hayır | 0 |
-|  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.81 | 1.95 | 0.53 | çoğu örtülü (%22) | hayır | 123 |
+|  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.81 | 1.95 | 0.53 | çoğu örtülü (%22) | evet | 123 |
 |  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | 2.07 | 1.95 | 0.47 | görünür (%100) | evet | 109 |
 |  | `yastik3` | SurukleEsya | dikkat dağıtıcı / serbest | -1.95 | -0.35 | 0.47 | görünür (%89) | hayır | 246 |
 
 - **Çocuk başlangıcı:** x -1.45, z -1.50; bakış arka-sağ (66°); ilk hedefe açı 0°; elinde `Catal`
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 54° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 49° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.9 m (kuş uçuşu 5.7 m)
 
 
@@ -624,7 +624,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Bahce · şekil A (dikdörtgen temel oda) · `Bahce` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~21 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~22 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Halı tertemiz kaldı! / *The rug stayed spotless!*
 
 ![Seviye 9 kuşbakışı ve oyun kamerası](gorsel/Sv09.jpg)
@@ -659,22 +659,22 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `camurBirikintisi` | CamurBirikintisi | çocuğun hedefi | -1.25 | -1.22 | 0.01 | görünür (%100) | evet | 768 |
-| 1a | `muslukKolu` | SurukleEsya | oyuncu adımı | 1.58 | -0.46 | 0.06 | örtülü | hayır | 44 |
-| 1b | `musluk` | DokunEsya | oyuncu adımı | 0.15 | 2.43 | 0.53 | görünür (%100) | evet | 48 |
+| 1a | `muslukKolu` | SurukleEsya | oyuncu adımı | 1.58 | -0.46 | 0.06 | örtülü | evet | 44 |
+| 1b | `musluk` | DokunEsya | oyuncu adımı | 0.15 | 2.43 | 0.53 | görünür (%100) | hayır | 48 |
 | 2 | `fiskiye` | Etkilesimli | çocuğun hedefi | 0.55 | 0.35 | 0.09 | görünür (%100) | evet | 104 |
 | 2a,3a,4 | `paspas` | SurukleEsya | çocuğun hedefi | 1.60 | 1.05 | 0.01 | görünür (%100) | evet | 156 |
 | 3 | `kapi` | DokunEsya | çocuğun hedefi | -1.36 | 3.25 | 1.02 | görünür (%100) | hayır | 516 |
-| G | `havlu` | SurukleEsya | gizli çözüm | 1.60 | -0.46 | 0.34 | görünür (%100) | hayır | 114 |
-| →1a | `muslukYeri` | Yuva | adımın yeri | 0.15 | 2.38 | 0.66 | görünür (%100) | evet | 58 |
+| G | `havlu` | SurukleEsya | gizli çözüm | 1.60 | -0.46 | 0.34 | görünür (%100) | evet | 114 |
+| →1a | `muslukYeri` | Yuva | adımın yeri | 0.15 | 2.38 | 0.66 | görünür (%100) | hayır | 58 |
 | →2a,→3a | `kapiOnu` | Yuva | adımın yeri | -0.90 | 2.12 | 0.00 | görünür (%100) | hayır | 126 |
-|  | `kova` | SurukleEsya | dikkat dağıtıcı / serbest | 0.48 | -1.55 | 0.25 | görünür (%89) | hayır | 112 |
+|  | `kova` | SurukleEsya | dikkat dağıtıcı / serbest | 0.48 | -1.55 | 0.25 | görünür (%89) | evet | 112 |
 |  | `kurek` | SurukleEsya | dikkat dağıtıcı / serbest | 0.96 | -1.82 | 0.12 | görünür (%44) | hayır | 134 |
-|  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.08 | 2.37 | 1.52 | görünür (%100) | evet | 83 |
+|  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.08 | 2.37 | 1.52 | görünür (%100) | hayır | 83 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.62 | 2.37 | 1.52 | görünür (%100) | evet | 78 |
-|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | -0.80 | 0.62 | 0.13 | görünür (%100) | evet | 120 |
+|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | -0.80 | 0.62 | 0.13 | görünür (%100) | hayır | 120 |
 
-- **Çocuk başlangıcı:** x 1.65, z 1.70; bakış ön-sol (225°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 43° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.65, z 1.70; bakış ön-sol (226°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 54° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 10.2 m (kuş uçuşu 10.2 m)
 
 
@@ -727,22 +727,22 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `kopuk` | SurukleEsya | çocuğun hedefi | -0.14 | 1.16 | 0.93 | görünür (%100) | evet | 109 |
-| 1a | `sacKurutma` | SurukleEsya | oyuncu adımı | -0.78 | 0.76 | 0.14 | görünür (%100) | hayır | 176 |
+| 1a | `sacKurutma` | SurukleEsya | oyuncu adımı | -0.78 | 0.76 | 0.14 | görünür (%100) | evet | 176 |
 | →1a,2 | `baloncukHalkasi` | SurukleEsya | çocuğun hedefi | -0.55 | -0.35 | 0.26 | görünür (%100) | evet | 317 |
 |  | `aynaDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.35 | 1.37 | 1.55 | kamera çeviremez | hayır | 0 |
 |  | `cubuk` | SurukleEsya | dikkat dağıtıcı / serbest | 0.50 | 0.25 | 0.01 | görünür (%100) | evet | 97 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.35 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.52 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
-|  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | 0.06 | 0.18 | örtülü | evet | 82 |
+|  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | 0.06 | 0.18 | örtülü | hayır | 82 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | 0.60 | 0.02 | görünür (%100) | evet | 348 |
 |  | `rulo` | SurukleEsya | dikkat dağıtıcı / serbest | -1.12 | 1.37 | 0.85 | görünür (%100) | hayır | 59 |
-|  | `rulo2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.50 | 1.21 | 0.11 | dolap/çekmece içinde | hayır | 52 |
+|  | `rulo2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.50 | 1.21 | 0.11 | dolap/çekmece içinde | evet | 52 |
 |  | `rulo3` | SurukleEsya | dikkat dağıtıcı / serbest | -0.30 | 1.24 | 0.11 | dolap/çekmece içinde | evet | 66 |
 |  | `sabun` | SurukleEsya | dikkat dağıtıcı / serbest | -0.13 | 1.36 | 0.85 | görünür (%78) | evet | 55 |
-|  | `sise` | SurukleEsya | dikkat dağıtıcı / serbest | 0.76 | 0.20 | 0.64 | görünür (%100) | evet | 84 |
+|  | `sise` | SurukleEsya | dikkat dağıtıcı / serbest | 0.76 | 0.20 | 0.64 | görünür (%100) | hayır | 84 |
 
-- **Çocuk başlangıcı:** x -0.30, z -0.60; bakış arka (+z) (4°); ilk hedefe açı 1°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 42° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.30, z -0.60; bakış arka (+z) (5°); ilk hedefe açı 0°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 33° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.8 m (kuş uçuşu 1.8 m)
 
 
@@ -756,7 +756,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil D (kahvaltı barlı (Yapi_KahvaltiBari duvara yaslı)) · `Mutfak_D` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Araba kovalamacası: ocak unutuldu! / *Car chase: the stove is forgotten!*
 
 ![Seviye 11 kuşbakışı ve oyun kamerası](gorsel/Sv11.jpg)
@@ -810,9 +810,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tahtaKasik` | SurukleEsya | dikkat dağıtıcı / serbest | 1.95 | 1.09 | 0.35 | dolap/çekmece içinde | hayır | 75 |
 |  | `tencere` | SurukleEsya | dikkat dağıtıcı / serbest | -1.10 | 1.93 | 0.98 | görünür (%100) | evet | 109 |
 
-- **Çocuk başlangıcı:** x -1.30, z -1.10; bakış arka (+z) (4°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 26° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
+- **Çocuk başlangıcı:** x -1.20, z -1.20; bakış arka (+z) (2°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 25° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.4 m (kuş uçuşu 2.4 m)
 
 
 ---
@@ -854,11 +854,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `araba` | SurukleEsya | dikkat dağıtıcı / serbest | 1.35 | 1.34 | 0.41 | görünür (%100) | evet | 68 |
 |  | `ayi` | SurukleEsya | dikkat dağıtıcı / serbest | 1.01 | 1.53 | 0.57 | görünür (%100) | evet | 131 |
 |  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.40 | 0.60 | 0.44 | görünür (%100) | evet | 75 |
-|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | 0.98 | 1.83 | görünür (%100) | evet | 77 |
+|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | 0.57 | 0.35 | 1.85 | görünür (%100) | evet | 85 |
 |  | `vazo` | SurukleEsya | dikkat dağıtıcı / serbest | 1.05 | 1.15 | 0.58 | görünür (%100) | evet | 140 |
 
-- **Çocuk başlangıcı:** x 1.05, z 0.75; bakış arka (+z) (351°); ilk hedefe açı -1°
-- **Kamera:** x -1.95, y 2.60, z -1.95; bakış 42° yatay / 27° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.05, z 0.75; bakış ön-sol (219°); ilk hedefe açı -1°
+- **Kamera:** x -1.95, y 2.60, z -1.95; bakış 40° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
 
@@ -903,16 +903,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `disKapi` | Etkilesimli | çocuğun hedefi | 0.10 | 2.70 | 1.00 | görünür (%100) | evet | 0 |
 | 1a | `mama` | SurukleEsya | oyuncu adımı | 1.00 | 0.85 | 0.67 | görünür (%100) | evet | 78 |
 | 1b | `kediKabi` | SurukleEsya | oyuncu adımı | -0.85 | 1.30 | 0.03 | görünür (%100) | hayır | 61 |
-| 2 | `kedi` | Hayvan | çocuğun hedefi | -0.88 | 0.77 | 0.20 | görünür (%100) | hayır | 198 |
+| 2 | `kedi` | Hayvan | çocuğun hedefi | -0.87 | 0.77 | 0.20 | görünür (%100) | hayır | 200 |
 | G | `kargo` | SurukleEsya | gizli çözüm | 0.69 | 2.38 | 0.13 | görünür (%100) | evet | 99 |
 | →1a | `kediKabiYeri` | Yuva | adımın yeri | -0.85 | 1.30 | 0.06 | görünür (%100) | hayır | 96 |
 | →1b | `kapiOnu` | Yuva | adımın yeri | 0.10 | 1.70 | 0.00 | görünür (%100) | evet | 174 |
 |  | `anahtar` | SurukleEsya | dikkat dağıtıcı / serbest | 0.99 | 1.19 | 0.56 | görünür (%100) | evet | 53 |
 
-- **Çocuk başlangıcı:** x -0.30, z -1.60; bakış arka (+z) (5°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 23° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.15, z -1.75; bakış arka (+z) (3°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 24° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.8, z 0.8)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.1 m (kuş uçuşu 5.1 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.3 m (kuş uçuşu 5.3 m)
 
 
 ---
@@ -925,7 +925,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil A (dikdörtgen temel oda) · `CocukOdasi` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~21 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~23 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Hediye saklandı: sürpriz doğum gününe kaldı! / *Present hidden: the surprise waits for the birthday!*
 
 ![Seviye 14 kuşbakışı ve oyun kamerası](gorsel/Sv14.jpg)
@@ -956,16 +956,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2a | `hediye` | SurukleEsya | çocuğun hedefi | 0.05 | 1.55 | 0.86 | görünür (%100) | evet | 112 |
 | →1a,→2a | `sepet` | Yuva | adımın yeri | 0.55 | 1.50 | 0.47 | görünür (%100) | evet | 66 |
-|  | `bosKutu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.74 | -0.74 | 0.17 | görünür (%100) | evet | 205 |
+|  | `bosKutu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.74 | -0.74 | 0.17 | görünür (%100) | evet | 204 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | 1.75 | -0.62 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.12 | -0.05 | 0.13 | görünür (%67) | hayır | 98 |
-|  | `kup2` | SurukleEsya | dikkat dağıtıcı / serbest | 0.65 | -0.76 | 0.11 | görünür (%100) | hayır | 109 |
-|  | `lamba` | SurukleEsya | dikkat dağıtıcı / serbest | -0.33 | 1.75 | 0.91 | görünür (%100) | evet | 139 |
+|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.12 | -0.05 | 0.13 | görünür (%67) | evet | 98 |
+|  | `kup2` | SurukleEsya | dikkat dağıtıcı / serbest | 0.65 | -0.76 | 0.11 | görünür (%100) | evet | 109 |
+|  | `lamba` | SurukleEsya | dikkat dağıtıcı / serbest | -0.33 | 1.75 | 0.91 | görünür (%100) | hayır | 139 |
 |  | `tabure` | SurukleEsya | dikkat dağıtıcı / serbest | -1.45 | -1.25 | 0.15 | görünür (%100) | hayır | 292 |
 
-- **Çocuk başlangıcı:** x -1.54, z -0.59; bakış arka-sağ (37°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 20° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.4 m (kuş uçuşu 2.0 m)
+- **Çocuk başlangıcı:** x 0.77, z -0.40; bakış arka (+z) (340°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 46° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 1.4 m)
 
 
 ---
@@ -1013,7 +1013,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kavanoz` | SurukleEsya | dikkat dağıtıcı / serbest | -1.00 | 0.05 | 0.17 | görünür (%100) | evet | 127 |
 
 - **Çocuk başlangıcı:** x -1.10, z 0.75; bakış arka-sol (330°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 21° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
 
@@ -1067,7 +1067,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `kavanoz` | SurukleEsya | çocuğun hedefi | 0.62 | -0.60 | 0.87 | görünür (%100) | evet | 131 |
 | 1a | `koliBandi` | SurukleEsya | oyuncu adımı | 1.85 | 0.15 | 0.94 | görünür (%100) | evet | 54 |
-| 2,2a | `tabure` | SurukleEsya | çocuğun hedefi | 0.30 | 1.55 | 0.15 | görünür (%100) | hayır | 134 |
+| 2,2a | `tabure` | SurukleEsya | çocuğun hedefi | 0.30 | 1.55 | 0.15 | görünür (%100) | evet | 134 |
 | 3,→3b | `ocakDugmesi` | Yuva | çocuğun hedefi | -0.35 | 1.59 | 0.82 | görünür (%100) | hayır | 75 |
 | 3a | `miknatis` | SurukleEsya | oyuncu adımı | -1.72 | 1.69 | 1.76 | görünür (%100) | hayır | 66 |
 | 3b | `dugmeKapagi` | SurukleEsya | oyuncu adımı | 1.97 | 1.06 | 0.66 | dolap/çekmece içinde | evet | 137 |
@@ -1095,9 +1095,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tahtaKasik` | SurukleEsya | dikkat dağıtıcı / serbest | 1.95 | 1.09 | 0.35 | dolap/çekmece içinde | evet | 75 |
 |  | `tencere` | SurukleEsya | dikkat dağıtıcı / serbest | 1.95 | 1.95 | 0.98 | görünür (%100) | evet | 81 |
 
-- **Çocuk başlangıcı:** x 1.20, z 1.30; bakış ön (−z) (197°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 53° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.7 m (kuş uçuşu 2.7 m)
+- **Çocuk başlangıcı:** x -1.50, z -0.90; bakış sağ (+x) (82°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 47° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.7 m (kuş uçuşu 3.7 m)
 
 
 ---
@@ -1151,7 +1151,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `dolapKapagi` | Acilir | çocuğun hedefi | 2.25 | -1.30 | 0.47 | görünür (%100) | evet | 277 |
 | 1a | `sapka` | SurukleEsya | oyuncu adımı | 2.25 | -1.30 | 0.15 | dolap/çekmece içinde | evet | 89 |
 | 2,3,4 | `ortu` | Yuva | çocuğun hedefi | 0.20 | 0.10 | 0.76 | görünür (%100) | hayır | 198 |
-| 2a,3a | `vazo` | SurukleEsya | oyuncu adımı | 0.52 | 0.20 | 0.98 | görünür (%100) | hayır | 164 |
+| 2a,3a | `vazo` | SurukleEsya | oyuncu adımı | 0.52 | 0.20 | 0.98 | görünür (%100) | evet | 164 |
 | 2b | `tepsi` | SurukleEsya | oyuncu adımı | -0.02 | 0.08 | 0.80 | görünür (%100) | hayır | 191 |
 | G | `kup1` | SurukleEsya | gizli çözüm | -0.40 | 0.75 | 0.12 | görünür (%100) | hayır | 83 |
 | →2a,→3a | `raf` | Yuva | adımın yeri | 2.35 | 0.33 | 1.46 | görünür (%100) | evet | 65 |
@@ -1161,9 +1161,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.38 | 1.90 | 0.47 | görünür (%100) | hayır | 138 |
 |  | `yastik3` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 1.35 | 0.47 | çoğu örtülü (%33) | hayır | 118 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış sağ (+x) (81°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 74° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.2 m)
+- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış sağ (+x) (88°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 65° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.4 m)
 
 
 ---
@@ -1176,7 +1176,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Koridor · şekil A (dikdörtgen temel oda) · `Koridor` · sınır x[-1.20, 1.20] z[-2.80, 2.80] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~7 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kapı kilitli, anahtar askıda: kaçak evde kaldı! / *Door locked, key on the hook: the escape artist stayed home!*
 
 ![Seviye 18 kuşbakışı ve oyun kamerası](gorsel/Sv18.jpg)
@@ -1210,9 +1210,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `cizme` | DokunEsya | oyuncu adımı | 0.56 | 1.03 | 0.14 | görünür (%100) | evet | 100 |
 | 1b,2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | 0.95 | 1.93 | 0.82 | görünür (%100) | evet | 50 |
 | →1b | `kapiKilidi` | Yuva | adımın yeri | 0.47 | 2.71 | 0.86 | görünür (%100) | evet | 51 |
-| →2a | `anahtarAskisi` | Yuva | adımın yeri | 1.17 | 0.20 | 1.50 | görünür (%78) | hayır | 88 |
+| →2a | `anahtarAskisi` | Yuva | adımın yeri | 1.17 | 0.20 | 1.50 | görünür (%78) | evet | 88 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -0.95 | 0.30 | 0.07 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.67 | -0.76 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.68 | -0.76 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.70 | -2.35 | 0.11 | görünür (%100) | hayır | 121 |
@@ -1221,10 +1221,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.30 | 1.15 | 0.05 | görünür (%100) | evet | 87 |
 |  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.12 | 1.27 | 0.05 | görünür (%100) | evet | 84 |
 
-- **Çocuk başlangıcı:** x -0.45, z -1.45; bakış arka (+z) (8°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 19° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.15, z -1.75; bakış arka (+z) (3°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 24° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.7, z -0.8)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.2 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.4 m)
 
 
 ---
@@ -1237,7 +1237,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil D (kahvaltı barlı (Yapi_KahvaltiBari duvara yaslı)) · `Mutfak_D` · sınır x[-0.17, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~8 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Gerçek elma suyu elinde, temizlik dolabı kilitli: iksir dükkânı kapandı! / *Real apple juice in hand, cleaning cupboard shut: the potion shop is closed!*
 
 ![Seviye 19 kuşbakışı ve oyun kamerası](gorsel/Sv19.jpg)
@@ -1268,7 +1268,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `deterjan` | SurukleEsya | çocuğun hedefi | 0.85 | 1.98 | 1.03 | görünür (%100) | evet | 87 |
-| 1a | `meyveSuyu` | SurukleEsya | oyuncu adımı | 0.14 | 1.90 | 1.88 | görünür (%100) | evet | 97 |
+| 1a | `meyveSuyu` | SurukleEsya | oyuncu adımı | 0.14 | 1.90 | 1.88 | görünür (%100) | hayır | 97 |
 | 2,2a | `temizlikDolabi` | Acilir | çocuğun hedefi | 0.36 | -0.09 | 0.47 | görünür (%100) | evet | 552 |
 | G | `tencere` | SurukleEsya | gizli çözüm | 0.04 | -0.05 | 1.03 | görünür (%100) | evet | 190 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | 0.48 | 1.75 | 1.51 | kamera çeviremez | hayır | 0 |
@@ -1280,15 +1280,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | -0.90 | 0.09 | görünür (%100) | hayır | 134 |
+|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | -0.90 | 0.09 | görünür (%100) | evet | 134 |
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `tozDeterjan` | SurukleEsya | dikkat dağıtıcı / serbest | 0.05 | -0.32 | 0.18 | görünür (%100) | evet | 121 |
 
-- **Çocuk başlangıcı:** x 0.15, z -0.90; bakış arka (+z) (13°); ilk hedefe açı 1°
-- **Kamera:** x -0.05, y 2.45, z -2.10; bakış 11° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.6 m (kuş uçuşu 3.3 m)
+- **Çocuk başlangıcı:** x 0.50, z -1.60; bakış arka (+z) (6°); ilk hedefe açı 0°
+- **Kamera:** x -0.05, y 2.45, z -2.10; bakış 22° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 3.9 m)
 
 
 ---
@@ -1334,27 +1334,27 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `yem` | SurukleEsya | çocuğun hedefi | -1.42 | 0.67 | 0.80 | görünür (%100) | hayır | 77 |
-| 1a,2a | `yemlik` | SurukleEsya | oyuncu adımı | 2.28 | -1.30 | 0.07 | dolap/çekmece içinde | evet | 142 |
-| 1b,2b | `bolmeYesil` | DokunEsya | oyuncu adımı | 2.27 | -1.40 | 0.12 | dolap/çekmece içinde | evet | 28 |
-| 2 | `saksi` | Etkilesimli | çocuğun hedefi | -0.55 | 1.38 | 0.53 | görünür (%78) | hayır | 345 |
+| 1 | `yem` | SurukleEsya | çocuğun hedefi | -1.42 | 0.67 | 0.80 | görünür (%100) | evet | 77 |
+| 1a,2a | `yemlik` | SurukleEsya | oyuncu adımı | 2.28 | -1.30 | 0.07 | dolap/çekmece içinde | hayır | 142 |
+| 1b,2b | `bolmeYesil` | DokunEsya | oyuncu adımı | 2.27 | -1.40 | 0.12 | dolap/çekmece içinde | hayır | 28 |
+| 2 | `saksi` | Etkilesimli | çocuğun hedefi | -0.55 | 1.38 | 0.53 | görünür (%78) | evet | 345 |
 | 3 | `akvaryum` | Akvaryum | çocuğun hedefi | -1.75 | 0.68 | 0.63 | görünür (%100) | hayır | 523 |
-| G | `akvaryumIsigi` | DokunEsya | gizli çözüm | -1.58 | 0.51 | 1.22 | görünür (%100) | hayır | 23 |
+| G | `akvaryumIsigi` | DokunEsya | gizli çözüm | -1.58 | 0.51 | 1.22 | görünür (%100) | evet | 23 |
 | →1a,→2a | `yemlikYeri` | Yuva | adımın yeri | -1.85 | 0.71 | 1.25 | görünür (%100) | hayır | 108 |
-|  | `ayi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.26 | 1.56 | 0.57 | görünür (%100) | hayır | 131 |
+|  | `ayi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.26 | 1.56 | 0.57 | görünür (%100) | evet | 131 |
 |  | `bolmeKirmizi` | DokunEsya | dikkat dağıtıcı / serbest | 2.29 | -1.20 | 0.07 | kamera çeviremez | hayır | 0 |
 |  | `bolmeMavi` | DokunEsya | dikkat dağıtıcı / serbest | 2.27 | -1.10 | 0.12 | kamera çeviremez | hayır | 0 |
 |  | `bolmeMor` | DokunEsya | dikkat dağıtıcı / serbest | 2.27 | -1.30 | 0.12 | kamera çeviremez | hayır | 0 |
 |  | `bolmeSari` | DokunEsya | dikkat dağıtıcı / serbest | 2.29 | -1.50 | 0.07 | kamera çeviremez | hayır | 0 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | 2.25 | -1.30 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | -0.55 | 0.84 | görünür (%100) | evet | 93 |
+|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | -0.55 | 0.84 | görünür (%100) | hayır | 93 |
 |  | `kup2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.40 | -0.10 | 0.12 | görünür (%100) | evet | 101 |
-|  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.11 | 1.90 | 0.50 | görünür (%56) | hayır | 132 |
-|  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.37 | 1.90 | 0.47 | görünür (%100) | hayır | 117 |
+|  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.11 | 1.90 | 0.50 | görünür (%56) | evet | 132 |
+|  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.37 | 1.90 | 0.47 | görünür (%100) | evet | 117 |
 
-- **Çocuk başlangıcı:** x 0.20, z -1.60; bakış arka-sol (325°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 61° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.3 m (kuş uçuşu 3.3 m)
+- **Çocuk başlangıcı:** x 1.25, z 1.03; bakış sol (−x) (262°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 33° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.7 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -1394,16 +1394,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1b | `camasirMakinesi` | Etkilesimli | çocuğun hedefi | 0.40 | 0.96 | 0.41 | görünür (%100) | evet | 407 |
 | 1a | `makineKapagi` | DokunEsya | oyuncu adımı | 0.17 | 0.68 | 0.38 | görünür (%100) | evet | 177 |
-| B | `suVanasi` | DokunEsya | bedelli çözüm | -0.61 | 1.43 | 0.24 | dolap/çekmece içinde | evet | 119 |
+| B | `suVanasi` | DokunEsya | bedelli çözüm | -0.61 | 1.43 | 0.24 | dolap/çekmece içinde | hayır | 119 |
 | G | `kartonKutu` | SurukleEsya | gizli çözüm | -0.79 | -0.86 | 0.16 | görünür (%100) | evet | 243 |
 |  | `aynaDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.37 | 1.55 | kamera çeviremez | hayır | 0 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.30 | 0.30 | 0.02 | görünür (%100) | evet | 338 |
 
-- **Çocuk başlangıcı:** x -0.90, z -0.20; bakış arka-sağ (43°); ilk hedefe açı 5°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 27° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.2 m (kuş uçuşu 1.2 m)
+- **Çocuk başlangıcı:** x -0.15, z -0.90; bakış arka (+z) (14°); ilk hedefe açı 2°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 51° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.5 m (kuş uçuşu 1.4 m)
 
 
 ---
@@ -1446,15 +1446,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `disKapi` | Etkilesimli | çocuğun hedefi | 0.10 | 2.70 | 1.00 | görünür (%100) | evet | 0 |
 | 1a | `kediTerlik` | SurukleEsya | oyuncu adımı | 0.95 | 1.75 | 0.84 | görünür (%100) | evet | 49 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | 1.00 | -1.75 | 0.62 | kamera çeviremez | hayır | 0 |
-|  | `babaTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.71 | 2.40 | 0.06 | görünür (%100) | evet | 87 |
+|  | `babaTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.71 | 2.40 | 0.06 | görünür (%100) | hayır | 87 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `ordekTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.56 | 1.20 | 0.04 | görünür (%100) | evet | 68 |
 |  | `topuklu` | SurukleEsya | dikkat dağıtıcı / serbest | 1.00 | -1.76 | 0.62 | görünür (%44) | hayır | 138 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.45; bakış arka (+z) (10°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 15° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.8 m (kuş uçuşu 3.8 m)
+- **Çocuk başlangıcı:** x -0.15, z -1.75; bakış arka (+z) (3°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 24° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
 
 
 ---
@@ -1506,11 +1506,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.50 | -1.55 | 0.11 | görünür (%89) | hayır | 110 |
 |  | `kurabiye` | SurukleEsya | dikkat dağıtıcı / serbest | -2.27 | 0.98 | 0.96 | örtülü | hayır | 79 |
 |  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.86 | 0.08 | 0.50 | çoğu örtülü (%22) | evet | 201 |
-|  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | -2.12 | 0.08 | 0.51 | çoğu örtülü (%22) | hayır | 224 |
+|  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | -2.12 | 0.08 | 0.51 | çoğu örtülü (%22) | evet | 224 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (42°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 28° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.5 m (kuş uçuşu 3.0 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (46°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 24° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.1 m (kuş uçuşu 3.2 m)
 
 
 ---
@@ -1559,16 +1559,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `kediTerlik` | SurukleEsya | oyuncu adımı | 0.95 | 1.75 | 0.84 | görünür (%100) | evet | 49 |
 | 2,→2a | `cizimYeri` | Yuva | çocuğun hedefi | 1.19 | 0.75 | 0.62 | görünür (%100) | evet | 150 |
 | 2a | `defter` | SurukleEsya | oyuncu adımı | 0.95 | 1.75 | 0.43 | görünür (%67) | evet | 138 |
-| 3a,4 | `interkom` | DokunEsya | çocuğun hedefi | 0.98 | 2.76 | 1.53 | görünür (%100) | evet | 4 |
+| 3a,4 | `interkom` | DokunEsya | çocuğun hedefi | 0.98 | 2.76 | 1.53 | görünür (%100) | hayır | 4 |
 |  | `babaTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.29 | 2.45 | 0.08 | görünür (%100) | evet | 86 |
 |  | `elCantasi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.93 | 1.47 | 0.95 | görünür (%100) | evet | 98 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `ordekTerlik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.56 | 0.90 | 0.04 | görünür (%100) | evet | 72 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.45; bakış arka (+z) (10°); ilk hedefe açı 0°; elinde `KrdRuj`
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 15° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.6 m (kuş uçuşu 5.6 m)
+- **Çocuk başlangıcı:** x -0.35, z -2.10; bakış arka (+z) (5°); ilk hedefe açı 0°; elinde `KrdRuj`
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 23° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.2 m (kuş uçuşu 6.2 m)
 
 
 ---
@@ -1581,7 +1581,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Bahce · şekil B (pergola/çardak (sağ çitin ardında)) · `Bahce_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kum kalesi yükseldi, papatyalar yerinde! / *The sand castle rose, daisies still in place!*
 
 ![Seviye 25 kuşbakışı ve oyun kamerası](gorsel/Sv25.jpg)
@@ -1614,13 +1614,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `tarh` | Yuva | çocuğun hedefi | 1.40 | 2.25 | 0.13 | görünür (%78) | evet | 192 |
 | 1a | `ortu` | DokunEsya | oyuncu adımı | 0.04 | -0.31 | 0.25 | görünür (%100) | evet | 462 |
 | 2,→2a,3 | `kum` | Yuva | çocuğun hedefi | 0.05 | -0.30 | 0.11 | örtülü | evet | 170 |
-| 2a | `kova` | SurukleEsya | oyuncu adımı | -1.30 | 1.55 | 0.14 | görünür (%100) | evet | 90 |
+| 2a | `kova` | SurukleEsya | oyuncu adımı | -1.30 | 1.55 | 0.14 | görünür (%100) | hayır | 90 |
 | G | `top` | SurukleEsya | gizli çözüm | -2.20 | 0.95 | 0.13 | görünür (%100) | hayır | 120 |
 |  | `kapi` | DokunEsya | dikkat dağıtıcı / serbest | -1.36 | 3.25 | 1.02 | kamera çeviremez | hayır | 0 |
 |  | `musluk` | DokunEsya | dikkat dağıtıcı / serbest | 0.15 | 2.43 | 0.53 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -1.55, z -0.90; bakış arka-sağ (43°); ilk hedefe açı 0°; elinde `B4_ElKuregi`
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 40° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.2 m (kuş uçuşu 5.1 m)
 
 
@@ -1634,7 +1634,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kedi kupkuru, banyo da öyle! / *Cat bone dry, and so is the bath!*
 
 ![Seviye 26 kuşbakışı ve oyun kamerası](gorsel/Sv26.jpg)
@@ -1672,15 +1672,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | 1.22 | 0.20 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | 0.99 | 0.36 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.35 | 0.75 | 1.64 | görünür (%100) | hayır | 88 |
-|  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | 0.50 | 0.02 | görünür (%100) | hayır | 313 |
-|  | `sabun` | SurukleEsya | dikkat dağıtıcı / serbest | 1.36 | 0.42 | 0.83 | görünür (%78) | evet | 53 |
-|  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | -1.08 | -0.18 | 0.14 | görünür (%100) | hayır | 181 |
+|  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | 0.50 | 0.02 | görünür (%100) | evet | 313 |
+|  | `sabun` | SurukleEsya | dikkat dağıtıcı / serbest | 1.36 | 0.42 | 0.83 | görünür (%78) | hayır | 53 |
+|  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | -1.27 | -0.42 | 0.09 | görünür (%100) | evet | 237 |
 |  | `yumak` | SurukleEsya | dikkat dağıtıcı / serbest | 0.22 | -0.68 | 0.07 | çoğu örtülü (%11) | evet | 147 |
 
-- **Çocuk başlangıcı:** x 1.00, z -1.20; bakış arka-sol (335°); ilk hedefe açı 2°
-- **Kamera:** x -1.35, y 2.45, z -1.35; bakış 73° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.05, z -0.15; bakış sağ (+x) (90°); ilk hedefe açı 0°
+- **Kamera:** x -1.35, y 2.45, z -1.35; bakış 38° yatay / 53° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 0.5, z -0.1)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0.7 m (kuş uçuşu 0.7 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.1 m (kuş uçuşu 1.1 m)
 
 
 ---
@@ -1729,9 +1729,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.00 | 0.25 | 0.48 | görünür (%89) | evet | 125 |
 |  | `saksi3` | SurukleEsya | dikkat dağıtıcı / serbest | 1.00 | 0.25 | 0.78 | görünür (%100) | evet | 130 |
 
-- **Çocuk başlangıcı:** x -0.56, z -1.31; bakış arka-sağ (45°); ilk hedefe açı 0°
-- **Kamera:** x -0.90, y 2.50, z -2.45; bakış 26° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.2 m)
+- **Çocuk başlangıcı:** x -0.85, z -1.15; bakış arka-sağ (53°); ilk hedefe açı 0°
+- **Kamera:** x -0.90, y 2.50, z -2.45; bakış 22° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.8 m (kuş uçuşu 2.3 m)
 
 
 ---
@@ -1744,7 +1744,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil B (L tipi (arka-sağ köşe 1,2 × 1,2 m içeri)) · `CocukOdasi_B` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~18 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Top yuvarlandı, kitaplar devrildi, uçurtma süzüldü: çocuk yerden aldı! / *The ball rolled, the books toppled, the kite glided down: the kid picked it up!*
 
 ![Seviye 28 kuşbakışı ve oyun kamerası](gorsel/Sv28.jpg)
@@ -1771,7 +1771,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `kitaplik` | Etkilesimli | çocuğun hedefi | 0.55 | 0.27 | 0.65 | görünür (%100) | hayır | 512 |
+| 1 | `kitaplik` | Etkilesimli | çocuğun hedefi | 0.55 | 0.27 | 0.65 | görünür (%100) | evet | 512 |
 | 1a | `top` | SurukleEsya | oyuncu adımı | -0.38 | -0.55 | 0.10 | görünür (%56) | evet | 60 |
 | 2 | `ucurtma` | SurukleEsya | çocuğun hedefi | 1.56 | 0.30 | 1.26 | görünür (%100) | evet | 276 |
 | →1a | `rampa` | Yuva | adımın yeri | 0.22 | 0.44 | 1.51 | görünür (%100) | hayır | 140 |
@@ -1782,8 +1782,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.12 | -0.52 | 0.13 | görünür (%100) | evet | 114 |
 |  | `tabure` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | 1.00 | 0.15 | görünür (%100) | hayır | 174 |
 
-- **Çocuk başlangıcı:** x -0.50, z -1.60; bakış arka-sağ (29°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 68° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.50, z -1.70; bakış arka-sağ (27°); ilk hedefe açı 1°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 64° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.2 m)
 
 
@@ -1844,10 +1844,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.34, z 0.15; bakış sol (−x) (259°); ilk hedefe açı 1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 47° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.35, z 0.00; bakış sol (−x) (263°); ilk hedefe açı 1°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 49° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.8, z -1.8)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.4 m (kuş uçuşu 4.0 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.5 m (kuş uçuşu 4.0 m)
 
 
 ---
@@ -1890,7 +1890,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3 | `kanepe` | Yuva | çocuğun hedefi | -0.55 | 1.75 | 0.35 | görünür (%100) | evet | 211 |
-| 1a | `havlu` | SurukleEsya | oyuncu adımı | 1.55 | 2.12 | 0.99 | görünür (%100) | hayır | 78 |
+| 1a | `havlu` | SurukleEsya | oyuncu adımı | 1.55 | 2.12 | 0.99 | görünür (%100) | evet | 78 |
 | 2a | `kilim` | SurukleEsya | oyuncu adımı | -1.65 | 0.35 | 0.01 | görünür (%100) | evet | 402 |
 | →2a | `izYeri` | Yuva | adımın yeri | 0.23 | 0.17 | 0.03 | görünür (%100) | hayır | 317 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | 1.55 | 2.13 | 0.47 | kamera çeviremez | hayır | 0 |
@@ -1900,7 +1900,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik3` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 0.80 | 0.47 | çoğu örtülü (%33) | hayır | 125 |
 
 - **Çocuk başlangıcı:** x -2.20, z -0.85; bakış arka-sağ (32°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 14° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 25° yatay / 35° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 2.1 m)
 
 
@@ -1914,7 +1914,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Koridor · şekil C (sekizgen (sağ iki köşe 0,45 m pah; sol-arka köşe bölümlerin asılı tablosu için düz)) · `Koridor_C` · sınır x[-1.20, 1.20] z[-2.80, 2.80] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~8 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çiçek suyunu içti, ayakkabılar kupkuru! / *The flower drank the water, shoes bone dry!*
 
 ![Seviye 31 kuşbakışı ve oyun kamerası](gorsel/Sv31.jpg)
@@ -1945,18 +1945,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `ayakkabilar` | Etkilesimli | çocuğun hedefi | 0.95 | -1.75 | 0.30 | örtülü | hayır | 0 |
+| 1 | `ayakkabilar` | Etkilesimli | çocuğun hedefi | 0.95 | -1.75 | 0.30 | örtülü | evet | 0 |
 | 1a,2,2a | `saksi` | SurukleEsya | çocuğun hedefi | 1.06 | 0.28 | 1.62 | görünür (%100) | evet | 133 |
-| G | `suKabi` | SurukleEsya | gizli çözüm | 0.94 | 2.12 | 0.83 | görünür (%100) | evet | 43 |
+| G | `suKabi` | SurukleEsya | gizli çözüm | 0.94 | 2.12 | 0.83 | görünür (%100) | hayır | 43 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
-|  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.45 | 0.60 | 0.04 | görünür (%100) | evet | 97 |
-|  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.27 | 0.72 | 0.05 | görünür (%100) | evet | 93 |
-|  | `vazo` | SurukleEsya | dikkat dağıtıcı / serbest | 0.94 | 1.50 | 1.03 | görünür (%100) | evet | 140 |
+|  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.45 | 0.60 | 0.04 | görünür (%100) | hayır | 97 |
+|  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.27 | 0.72 | 0.05 | görünür (%100) | hayır | 93 |
+|  | `vazo` | SurukleEsya | dikkat dağıtıcı / serbest | 0.94 | 1.50 | 1.03 | görünür (%100) | hayır | 140 |
 
-- **Çocuk başlangıcı:** x -0.50, z 1.90; bakış ön (−z) (158°); ilk hedefe açı 0°; elinde `B3_SulamaKabi`
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 20° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.2 m)
+- **Çocuk başlangıcı:** x 0.90, z 0.35; bakış ön (−z) (179°); ilk hedefe açı 0°; elinde `B3_SulamaKabi`
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 48° yatay / 31° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.2 m)
 
 
 ---
@@ -2008,7 +2008,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1,1a | `carsaf` | SurukleEsya | çocuğun hedefi | 2.03 | -0.30 | 1.41 | görünür (%100) | evet | 252 |
 | 2 | `kapi` | DokunEsya | çocuğun hedefi | -1.36 | 3.25 | 1.02 | görünür (%100) | hayır | 516 |
 | 2a,3,3a | `paspas` | SurukleEsya | çocuğun hedefi | 1.60 | 0.95 | 0.01 | görünür (%56) | evet | 157 |
-| 4,5 | `kedi` | Hayvan | çocuğun hedefi | -1.78 | 0.77 | 0.20 | görünür (%100) | hayır | 209 |
+| 4,5 | `kedi` | Hayvan | çocuğun hedefi | -1.74 | 0.75 | 0.16 | görünür (%100) | hayır | 196 |
 | 4a | `yumak` | SurukleEsya | oyuncu adımı | 2.19 | 1.45 | 0.52 | görünür (%100) | evet | 70 |
 | →1a | `sepet` | Yuva | adımın yeri | 1.20 | 0.35 | 0.30 | görünür (%100) | evet | 66 |
 | →2a | `kapiOnu` | Yuva | adımın yeri | -0.90 | 2.12 | 0.00 | görünür (%100) | hayır | 126 |
@@ -2070,9 +2070,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | -0.50 | 0.19 | kamera çeviremez | hayır | 0 |
 |  | `yatakYastigi` | SurukleEsya | dikkat dağıtıcı / serbest | 1.38 | 1.37 | 0.44 | görünür (%100) | evet | 240 |
 
-- **Çocuk başlangıcı:** x -0.65, z 1.00; bakış sağ (+x) (93°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 36° yatay / 31° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.2 m (kuş uçuşu 1.2 m)
+- **Çocuk başlangıcı:** x -0.80, z 1.00; bakış sağ (+x) (93°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 35° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.4 m (kuş uçuşu 1.4 m)
 
 
 ---
@@ -2124,9 +2124,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik1` | SurukleEsya | dikkat dağıtıcı / serbest | -1.92 | -0.49 | 0.50 | görünür (%56) | hayır | 253 |
 |  | `yastik2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.92 | 0.77 | 0.47 | görünür (%89) | hayır | 188 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka-sağ (55°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 43° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.9 m (kuş uçuşu 6.8 m)
+- **Çocuk başlangıcı:** x -1.90, z -1.25; bakış arka-sağ (56°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 41° yatay / 35° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 7.1 m (kuş uçuşu 7.0 m)
 
 
 ---
@@ -2174,9 +2174,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `lamba` | SurukleEsya | dikkat dağıtıcı / serbest | 1.78 | -0.33 | 0.64 | görünür (%100) | evet | 134 |
 |  | `yatakYastigi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.35 | 1.37 | 0.51 | görünür (%100) | hayır | 275 |
 
-- **Çocuk başlangıcı:** x -0.65, z -1.40; bakış sağ (+x) (92°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 78° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.9 m (kuş uçuşu 1.9 m)
+- **Çocuk başlangıcı:** x -0.95, z -0.95; bakış sağ (+x) (102°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 68° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.2 m (kuş uçuşu 2.2 m)
 
 
 ---
@@ -2226,18 +2226,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `ordek` | SurukleEsya | çocuğun hedefi | 0.15 | 1.01 | 0.08 | görünür (%100) | evet | 68 |
 | 1b,2b | `sandik` | Acilir | oyuncu adımı | -2.25 | -0.60 | 0.42 | görünür (%100) | hayır | 461 |
-| 2,2a | `tavuk` | SurukleEsya | çocuğun hedefi | 0.56 | -0.96 | 0.87 | görünür (%100) | hayır | 123 |
-| 3 | `kanepe` | Yuva | çocuğun hedefi | -1.20 | 1.75 | 0.35 | görünür (%78) | evet | 219 |
+| 2,2a | `tavuk` | SurukleEsya | çocuğun hedefi | 0.56 | -0.96 | 0.87 | görünür (%100) | evet | 123 |
+| 3 | `kanepe` | Yuva | çocuğun hedefi | -1.20 | 1.75 | 0.35 | görünür (%78) | hayır | 219 |
 | G | `muzikKutusu` | SurukleEsya | gizli çözüm | 2.27 | -1.59 | 1.02 | dolap/çekmece içinde | hayır | 74 |
-| →1a,→2a | `sandikIci` | Yuva | adımın yeri | -2.20 | -0.60 | 0.06 | görünür (%100) | evet | 144 |
+| →1a,→2a | `sandikIci` | Yuva | adımın yeri | -2.20 | -0.60 | 0.06 | görünür (%100) | hayır | 144 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | 2.25 | -1.60 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 0.49 | 1.32 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `minder` | SurukleEsya | dikkat dağıtıcı / serbest | 1.60 | -0.30 | 0.14 | çoğu örtülü (%22) | hayır | 172 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 0.49 | 1.32 | 0.10 | kamera çeviremez | hayır | 0 |
+|  | `minder` | SurukleEsya | dikkat dağıtıcı / serbest | 1.60 | -0.30 | 0.14 | çoğu örtülü (%22) | evet | 172 |
 
-- **Çocuk başlangıcı:** x -1.82, z -1.23; bakış arka-sağ (41°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (25°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 50° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 0.6, z 1.4)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.8 m (kuş uçuşu 5.5 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.8 m (kuş uçuşu 5.6 m)
 
 
 ---
@@ -2297,7 +2297,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.41 | -1.11 | 0.10 | görünür (%100) | hayır | 129 |
+|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.40 | -1.12 | 0.09 | görünür (%100) | hayır | 117 |
 |  | `kupa` | SurukleEsya | dikkat dağıtıcı / serbest | 0.45 | -0.40 | 0.99 | görünür (%100) | hayır | 75 |
 |  | `kurabiye` | SurukleEsya | dikkat dağıtıcı / serbest | 1.95 | 0.46 | 0.92 | görünür (%100) | hayır | 53 |
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
@@ -2307,9 +2307,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.51 | -0.35 | 0.16 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.65, z -0.90; bakış arka (+z) (355°); ilk hedefe açı 0°; elinde `Catal`
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 11° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.6 m (kuş uçuşu 6.5 m)
+- **Çocuk başlangıcı:** x -1.35, z -1.05; bakış arka (+z) (350°); ilk hedefe açı 0°; elinde `Catal`
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 15° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.8 m (kuş uçuşu 6.7 m)
 
 
 ---
@@ -2365,13 +2365,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | 0.99 | 0.17 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | -0.55 | 0.45 | 0.02 | görünür (%100) | evet | 364 |
 |  | `rulo` | SurukleEsya | dikkat dağıtıcı / serbest | 1.23 | 1.23 | 0.85 | görünür (%100) | evet | 61 |
-|  | `rulo2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.21 | 0.17 | 0.11 | dolap/çekmece içinde | hayır | 49 |
+|  | `rulo2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.21 | 0.17 | 0.11 | dolap/çekmece içinde | evet | 49 |
 |  | `sabun` | SurukleEsya | dikkat dağıtıcı / serbest | 1.36 | -0.22 | 0.85 | görünür (%100) | hayır | 56 |
-|  | `tabure` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | -1.10 | 0.11 | görünür (%100) | hayır | 261 |
+|  | `tabure` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | -1.10 | 0.11 | görünür (%100) | evet | 261 |
 
-- **Çocuk başlangıcı:** x -0.75, z -0.15; bakış arka-sağ (56°); ilk hedefe açı 0°; elinde `B2_OrdekGorsel`
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 35° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
+- **Çocuk başlangıcı:** x -0.90, z -0.20; bakış arka-sağ (57°); ilk hedefe açı 0°; elinde `B2_OrdekGorsel`
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 41° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.5 m (kuş uçuşu 2.4 m)
 
 
 ---
@@ -2425,9 +2425,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.35 | 0.90 | 0.05 | görünür (%100) | evet | 92 |
 |  | `terlik2` | SurukleEsya | dikkat dağıtıcı / serbest | -0.18 | 1.02 | 0.05 | görünür (%100) | evet | 88 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.45; bakış arka (+z) (10°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 15° yatay / 36° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 8.7 m (kuş uçuşu 8.6 m)
+- **Çocuk başlangıcı:** x -0.15, z -1.75; bakış arka (+z) (3°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 24° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 8.9 m (kuş uçuşu 8.8 m)
 
 
 ---
@@ -2440,7 +2440,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil A (dikdörtgen temel oda) · `CocukOdasi` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 43 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** İyi geceler! Bütün planlar suya düştü. / *Good night! Every plan foiled.*
 
 ![Seviye 40 kuşbakışı ve oyun kamerası](gorsel/Sv40.jpg)
@@ -2474,29 +2474,29 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,1a | `kurabiye` | SurukleEsya | çocuğun hedefi | -1.20 | 1.76 | 1.01 | dolap/çekmece içinde | hayır | 99 |
-| 2 | `pencere` | Etkilesimli | çocuğun hedefi | -1.05 | 1.60 | 0.95 | görünür (%100) | hayır | 0 |
+| 1,1a | `kurabiye` | SurukleEsya | çocuğun hedefi | -1.20 | 1.76 | 1.01 | dolap/çekmece içinde | evet | 99 |
+| 2 | `pencere` | Etkilesimli | çocuğun hedefi | -1.05 | 1.60 | 0.95 | görünür (%100) | evet | 0 |
 | 2a | `cizme` | DokunEsya | oyuncu adımı | -1.62 | -1.22 | 0.14 | görünür (%100) | hayır | 206 |
-| 2b | `anahtar` | SurukleEsya | oyuncu adımı | -0.11 | 1.67 | 1.52 | görünür (%100) | hayır | 55 |
-| 3 | `geceLambasi` | Etkilesimli | çocuğun hedefi | 0.55 | 1.97 | 0.30 | görünür (%100) | hayır | 32 |
-| 3a | `pil` | SurukleEsya | oyuncu adımı | -0.92 | 1.72 | 0.09 | dolap/çekmece içinde | hayır | 37 |
+| 2b | `anahtar` | SurukleEsya | oyuncu adımı | -0.11 | 1.67 | 1.52 | görünür (%100) | evet | 55 |
+| 3 | `geceLambasi` | Etkilesimli | çocuğun hedefi | 0.55 | 1.97 | 0.30 | görünür (%100) | evet | 32 |
+| 3a | `pil` | SurukleEsya | oyuncu adımı | -0.92 | 1.72 | 0.09 | dolap/çekmece içinde | evet | 37 |
 | 3b | `fener` | SurukleEsya | oyuncu adımı | 1.39 | 1.35 | 0.39 | dolap/çekmece içinde | hayır | 79 |
 | G | `saat` | DuvarSaati | gizli çözüm | 1.68 | 1.96 | 1.59 | görünür (%100) | hayır | 104 |
-| →1a | `kule` | Yuva | adımın yeri | -0.12 | 1.70 | 1.50 | görünür (%100) | hayır | 115 |
-| →2b | `pencereKilidi` | Yuva | adımın yeri | -0.70 | 1.88 | 1.48 | görünür (%100) | hayır | 75 |
+| →1a | `kule` | Yuva | adımın yeri | -0.12 | 1.70 | 1.50 | görünür (%100) | evet | 115 |
+| →2b | `pencereKilidi` | Yuva | adımın yeri | -0.70 | 1.88 | 1.48 | görünür (%100) | evet | 75 |
 | →3a | `fenerPil` | Yuva | adımın yeri | 1.32 | 1.32 | 0.41 | dolap/çekmece içinde | hayır | 61 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -1.05 | 1.76 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.21 | -0.15 | 0.17 | kamera çeviremez | hayır | 0 |
-|  | `koliBandi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.30 | -0.60 | 0.04 | görünür (%100) | evet | 101 |
-|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.10 | -0.22 | 0.11 | görünür (%100) | evet | 115 |
-|  | `lamba` | SurukleEsya | dikkat dağıtıcı / serbest | -0.86 | 1.79 | 1.14 | dolap/çekmece içinde | hayır | 146 |
+|  | `koliBandi` | SurukleEsya | dikkat dağıtıcı / serbest | 0.30 | -0.60 | 0.04 | görünür (%100) | hayır | 101 |
+|  | `kup1` | SurukleEsya | dikkat dağıtıcı / serbest | 0.10 | -0.22 | 0.11 | görünür (%100) | hayır | 116 |
+|  | `lamba` | SurukleEsya | dikkat dağıtıcı / serbest | -0.86 | 1.79 | 1.14 | dolap/çekmece içinde | evet | 146 |
 |  | `yatakYastigi` | SurukleEsya | dikkat dağıtıcı / serbest | 1.38 | 1.37 | 0.51 | görünür (%100) | hayır | 241 |
-|  | `yumak` | SurukleEsya | dikkat dağıtıcı / serbest | -0.78 | -0.83 | 0.07 | görünür (%100) | evet | 156 |
+|  | `yumak` | SurukleEsya | dikkat dağıtıcı / serbest | -0.74 | -0.76 | 0.07 | görünür (%100) | evet | 165 |
 
-- **Çocuk başlangıcı:** x 0.90, z -1.20; bakış arka-sol (323°); ilk hedefe açı 1°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 64° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.95, z -0.95; bakış arka (+z) (354°); ilk hedefe açı 1°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 23° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.2, z -0.2)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.5 m (kuş uçuşu 4.4 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 3.8 m)
 
 
 ---
@@ -2549,9 +2549,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `makyajCekmece` | Acilir | dikkat dağıtıcı / serbest | 1.96 | 1.55 | 0.63 | kamera çeviremez | hayır | 0 |
 |  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | 1.40 | 0.20 | 0.06 | görünür (%100) | evet | 35 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka-sağ (52°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 42° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.1 m (kuş uçuşu 5.1 m)
+- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (55°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 38° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.3 m (kuş uçuşu 5.3 m)
 
 
 ---
@@ -2589,15 +2589,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `sepet` | Etkilesimli | çocuğun hedefi | 0.36 | 0.55 | 0.91 | görünür (%56) | evet | 772 |
-| 1a | `makas` | SurukleEsya | oyuncu adımı | 2.06 | 0.10 | 1.31 | görünür (%100) | hayır | 96 |
+| 1 | `sepet` | Etkilesimli | çocuğun hedefi | 0.36 | 0.55 | 0.91 | görünür (%56) | evet | 771 |
+| 1a | `makas` | SurukleEsya | oyuncu adımı | 2.06 | 0.10 | 1.31 | görünür (%100) | evet | 96 |
 | G | `firilak` | SurukleEsya | gizli çözüm | -1.51 | 1.14 | 0.14 | görünür (%100) | hayır | 122 |
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 1.30 | 0.16 | görünür (%100) | evet | 92 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.90 | -1.20 | 0.16 | görünür (%100) | hayır | 210 |
 |  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | -0.60 | -0.90 | 0.06 | görünür (%100) | evet | 63 |
 
 - **Çocuk başlangıcı:** x -1.40, z -1.00; bakış arka-sağ (48°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 53° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 61° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.5 m (kuş uçuşu 1.5 m)
 
 
@@ -2639,18 +2639,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2 | `valiz` | Etkilesimli | çocuğun hedefi | 0.55 | 0.34 | 0.24 | görünür (%100) | evet | 201 |
-| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 0.09 | 2.14 | 0.46 | görünür (%100) | evet | 46 |
-| G | `gozluk` | SurukleEsya | gizli çözüm | 1.30 | -1.35 | 0.05 | görünür (%100) | hayır | 95 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 0.09 | 2.14 | 0.46 | görünür (%100) | hayır | 46 |
+| G | `gozluk` | SurukleEsya | gizli çözüm | 1.30 | -1.35 | 0.05 | görünür (%100) | evet | 95 |
 | →2a | `valizKilit` | Yuva | adımın yeri | 0.76 | 0.26 | 0.29 | görünür (%100) | evet | 65 |
 |  | `kapak_Gardirop_0` | Acilir | dikkat dağıtıcı / serbest | 2.46 | -2.11 | 0.77 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Gardirop_1` | Acilir | dikkat dağıtıcı / serbest | 2.46 | -1.69 | 0.77 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.19 | kamera çeviremez | hayır | 0 |
-|  | `yastik` | SurukleEsya | dikkat dağıtıcı / serbest | -1.20 | -0.50 | 0.09 | görünür (%100) | evet | 428 |
+|  | `yastik` | SurukleEsya | dikkat dağıtıcı / serbest | -1.20 | -0.50 | 0.09 | görünür (%100) | hayır | 428 |
 
-- **Çocuk başlangıcı:** x -1.75, z -1.15; bakış arka-sağ (57°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 36° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
+- **Çocuk başlangıcı:** x -1.00, z -2.20; bakış arka-sağ (32°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 63° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.2 m (kuş uçuşu 2.2 m)
 
 
 ---
@@ -2663,7 +2663,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Su kesildi, rüzgâr çanı çaldı: çocuk çanın sesine bayıldı! / *Water off, the wind chime rang: the kid loves the sound!*
 
 ![Seviye 44 kuşbakışı ve oyun kamerası](gorsel/Sv44.jpg)
@@ -2692,14 +2692,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `legen` | SurukleEsya | çocuğun hedefi | 0.90 | 0.35 | 0.14 | görünür (%100) | evet | 115 |
-| 1a | `vana` | DokunEsya | oyuncu adımı | -0.11 | 1.43 | 0.24 | görünür (%78) | hayır | 114 |
-| 2a | `sacKurutma` | SurukleEsya | oyuncu adımı | -0.86 | -0.73 | 0.14 | görünür (%100) | evet | 224 |
+| 1a | `vana` | DokunEsya | oyuncu adımı | -0.11 | 1.43 | 0.24 | görünür (%78) | evet | 114 |
+| 2a | `sacKurutma` | SurukleEsya | oyuncu adımı | -0.87 | -0.73 | 0.14 | görünür (%100) | evet | 224 |
 | 3 | `ruzgarCani` | Etkilesimli | çocuğun hedefi | 0.60 | 1.25 | 1.22 | görünür (%100) | hayır | 196 |
-| G | `mandal` | SurukleEsya | gizli çözüm | 0.20 | -1.10 | 0.06 | görünür (%100) | evet | 105 |
+| G | `mandal` | SurukleEsya | gizli çözüm | 0.20 | -1.10 | 0.06 | görünür (%100) | hayır | 105 |
 |  | `sampuan` | SurukleEsya | dikkat dağıtıcı / serbest | -0.75 | 1.22 | 0.82 | görünür (%100) | hayır | 111 |
 
 - **Çocuk başlangıcı:** x -1.00, z -1.10; bakış arka-sağ (53°); ilk hedefe açı 0°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 55° yatay / 56° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 38° yatay / 56° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.4 m (kuş uçuşu 2.4 m)
 
 
@@ -2743,13 +2743,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `gemi` | SurukleEsya | çocuğun hedefi | 0.55 | 0.35 | 0.92 | görünür (%100) | evet | 142 |
 | 1a | `yem` | SurukleEsya | oyuncu adımı | 5.60 | 0.10 | 0.09 | görünür (%100) | hayır | 32 |
 | 2 | `kanepe` | Yuva | çocuğun hedefi | -0.60 | 1.75 | 0.35 | görünür (%100) | evet | 212 |
-| G | `ayi` | SurukleEsya | gizli çözüm | 1.68 | 0.87 | 0.57 | görünür (%89) | evet | 120 |
+| G | `ayi` | SurukleEsya | gizli çözüm | 1.68 | 0.87 | 0.57 | görünür (%89) | hayır | 120 |
 | →1a | `yemlik` | Yuva | adımın yeri | 6.70 | 1.00 | 0.36 | görünür (%100) | hayır | 30 |
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 7.10 | -0.60 | 0.16 | görünür (%100) | hayır | 49 |
 
-- **Çocuk başlangıcı:** x -1.75, z -1.15; bakış arka-sağ (57°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 36° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.1 m (kuş uçuşu 3.1 m)
+- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (62°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 33° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 3.2 m)
 
 
 ---
@@ -2762,7 +2762,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CatiGaraj · şekil A (dikdörtgen temel oda) · `CatiGaraj` · sınır x[-2.50, 2.50] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Robot pilini aldı, yürümeye başladı: çocuk peşine takıldı! / *The robot got its battery and started walking: the kid is following it!*
 
 ![Seviye 46 kuşbakışı ve oyun kamerası](gorsel/Sv46.jpg)
@@ -2800,7 +2800,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x 2.15, z 1.95; bakış sol (−x) (248°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 38° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 39° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.0 m (kuş uçuşu 2.8 m)
 
 
@@ -2814,7 +2814,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil B (ada tezgâhlı (Yapi_MutfakAdasi bölümde boş yere)) · `Mutfak_B` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kurabiye kokusu yayıldı: çocuk burnunu kaldırıp masaya oturdu! / *The cookie smell spread: the kid sniffed the air and sat down at the table!*
 
 ![Seviye 47 kuşbakışı ve oyun kamerası](gorsel/Sv47.jpg)
@@ -2843,7 +2843,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `yumurta` | SurukleEsya | çocuğun hedefi | -1.35 | -0.10 | 0.81 | görünür (%100) | evet | 81 |
-| 1a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | -1.10 | 1.85 | 0.92 | görünür (%100) | evet | 114 |
+| 1a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | -1.10 | 1.85 | 0.92 | görünür (%100) | hayır | 114 |
 | 2 | `vantilator` | KokuBulutu | çocuğun hedefi | 1.60 | -0.91 | 0.17 | görünür (%100) | hayır | 114 |
 | G | `elma` | SurukleEsya | gizli çözüm | 1.85 | 0.25 | 0.96 | görünür (%100) | hayır | 32 |
 | →1a | `vantilatorOnu` | Yuva | adımın yeri | 1.70 | -0.63 | 0.01 | görünür (%100) | hayır | 69 |
@@ -2860,11 +2860,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `sogan` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 1.15 | 0.98 | görünür (%100) | hayır | 66 |
+|  | `sogan` | SurukleEsya | dikkat dağıtıcı / serbest | 1.85 | 1.15 | 0.98 | görünür (%100) | evet | 66 |
 
-- **Çocuk başlangıcı:** x 0.90, z 1.30; bakış ön-sol (238°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 31° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.3 m (kuş uçuşu 3.9 m)
+- **Çocuk başlangıcı:** x 1.00, z 0.30; bakış sol (−x) (260°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 38° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.8 m (kuş uçuşu 3.7 m)
 
 
 ---
@@ -2923,9 +2923,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `makyajCekmece` | Acilir | dikkat dağıtıcı / serbest | 1.96 | 1.55 | 0.63 | kamera çeviremez | hayır | 0 |
 |  | `minder` | SurukleEsya | dikkat dağıtıcı / serbest | -0.59 | -0.50 | 0.03 | görünür (%100) | evet | 281 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka-sağ (52°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 42° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 9.8 m (kuş uçuşu 9.6 m)
+- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (55°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 38° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 10.1 m (kuş uçuşu 9.8 m)
 
 
 ---
@@ -2976,9 +2976,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.90 | -1.25 | 0.16 | görünür (%100) | hayır | 106 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.90 | 1.30 | 0.16 | görünür (%100) | hayır | 135 |
 
-- **Çocuk başlangıcı:** x -1.25, z -0.10; bakış arka-sağ (63°); ilk hedefe açı 5°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 41° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.5 m (kuş uçuşu 2.5 m)
+- **Çocuk başlangıcı:** x -1.60, z -0.30; bakış arka-sağ (63°); ilk hedefe açı 4°
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 40° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.8 m (kuş uçuşu 2.9 m)
 
 
 ---
@@ -3021,11 +3021,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `muzikKutusu` | SurukleEsya | dikkat dağıtıcı / serbest | 1.35 | 1.77 | 0.42 | görünür (%100) | evet | 67 |
 |  | `ordek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.41 | 1.02 | 0.43 | görünür (%100) | evet | 57 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | -1.48 | 1.83 | 0.76 | kamera çeviremez | hayır | 0 |
-|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | 0.35 | 0.99 | 1.69 | görünür (%100) | evet | 70 |
+|  | `top` | SurukleEsya | dikkat dağıtıcı / serbest | 0.42 | 0.83 | 1.71 | görünür (%100) | evet | 70 |
 |  | `vazo` | SurukleEsya | dikkat dağıtıcı / serbest | 1.05 | 1.57 | 0.58 | görünür (%100) | evet | 126 |
 
-- **Çocuk başlangıcı:** x 1.05, z 1.17; bakış sol (−x) (258°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 46° yatay / 19° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.05, z 1.17; bakış sol (−x) (252°); ilk hedefe açı -1°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 43° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
 
@@ -3039,7 +3039,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Makine kilitlendi: çocuk köpük bombasını unutup ördeğiyle oynuyor! / *Machine locked: the kid forgot the bath bomb and is playing with the duck!*
 
 ![Seviye 51 kuşbakışı ve oyun kamerası](gorsel/Sv51.jpg)
@@ -3068,16 +3068,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,2a | `camasirMakinesi` | Etkilesimli | çocuğun hedefi | 0.65 | 0.96 | 0.41 | görünür (%100) | evet | 393 |
-| 1a,G | `buharliAyna` | Etkilesimli | gizli çözüm | -0.50 | 1.47 | 1.32 | görünür (%100) | evet | 317 |
+| 1a,G | `buharliAyna` | Etkilesimli | gizli çözüm | -0.50 | 1.47 | 1.32 | görünür (%100) | hayır | 317 |
 | 3 | `ordek` | SurukleEsya | çocuğun hedefi | -0.90 | -0.55 | 0.08 | görünür (%100) | evet | 121 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `makineKapagi` | DokunEsya | dikkat dağıtıcı / serbest | 0.42 | 0.68 | 0.38 | kamera çeviremez | hayır | 0 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.20 | 0.15 | 0.02 | görünür (%100) | evet | 350 |
 
-- **Çocuk başlangıcı:** x -0.90, z -0.20; bakış arka-sağ (49°); ilk hedefe açı 4°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 29° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.4 m (kuş uçuşu 2.4 m)
+- **Çocuk başlangıcı:** x -0.40, z -1.00; bakış arka-sağ (26°); ilk hedefe açı 2°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 48° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.7 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -3129,9 +3129,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tvCekmece` | Acilir | dikkat dağıtıcı / serbest | -0.15 | 2.22 | 0.28 | kamera çeviremez | hayır | 0 |
 |  | `tvCekmeceSol` | Acilir | dikkat dağıtıcı / serbest | -0.75 | 2.22 | 0.28 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (46°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 61° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.5 m (kuş uçuşu 5.1 m)
+- **Çocuk başlangıcı:** x -1.00, z -2.20; bakış arka-sağ (42°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 65° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.8 m (kuş uçuşu 5.3 m)
 
 
 ---
@@ -3144,7 +3144,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Balkon · şekil B (-) · `Balkon_B` · sınır x[-2.25, 2.25] z[-1.60, 1.60] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kurdele kesildi, çiçek sulandı: anne çocuğa sımsıkı sarıldı! / *Ribbon cut, flower watered: Mum gave the kid a big hug!*
 
 ![Seviye 53 kuşbakışı ve oyun kamerası](gorsel/Sv53.jpg)
@@ -3181,9 +3181,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | →2a | `muslukYuvasi` | Yuva | adımın yeri | 0.30 | 0.85 | 0.80 | görünür (%100) | evet | 80 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.90 | 1.30 | 0.16 | görünür (%100) | hayır | 135 |
 
-- **Çocuk başlangıcı:** x -1.05, z -0.70; bakış sağ (+x) (75°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 60° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.8 m (kuş uçuşu 3.6 m)
+- **Çocuk başlangıcı:** x -1.35, z -0.40; bakış sağ (+x) (83°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 54° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 3.8 m)
 
 
 ---
@@ -3196,7 +3196,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil A (dikdörtgen temel oda) · `Mutfak` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Poğaça kokusu mutfağı sardı: çocuk reçeli unutup sofraya oturdu! / *The smell of pastries filled the kitchen: the kid forgot the jam and sat down at the table!*
 
 ![Seviye 54 kuşbakışı ve oyun kamerası](gorsel/Sv54.jpg)
@@ -3226,7 +3226,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1 | `tabure` | SurukleEsya | çocuğun hedefi | 0.10 | 1.30 | 0.15 | görünür (%100) | evet | 147 |
 | 1a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | 5.40 | -0.20 | 0.01 | görünür (%100) | hayır | 61 |
 | 2 | `masa` | Etkilesimli | çocuğun hedefi | -0.70 | -0.40 | 0.38 | görünür (%100) | evet | 354 |
-| G | `recel` | SurukleEsya | gizli çözüm | -0.35 | 1.92 | 1.35 | görünür (%100) | evet | 101 |
+| G | `recel` | SurukleEsya | gizli çözüm | -0.35 | 1.92 | 1.35 | görünür (%100) | hayır | 101 |
 | →1a | `vantilatorOnu` | Yuva | adımın yeri | 6.60 | 1.17 | 0.01 | görünür (%100) | hayır | 34 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -3238,9 +3238,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `sogan` | SurukleEsya | dikkat dağıtıcı / serbest | 6.90 | -0.50 | 0.09 | görünür (%100) | hayır | 37 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 6.50 | 0.89 | 0.17 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.30, z -1.20; bakış arka-sağ (29°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 37° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.5 m)
+- **Çocuk başlangıcı:** x -0.90, z -1.50; bakış arka (+z) (20°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 45° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -3283,7 +3283,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1a,3a,G | `supurge` | RobotSupurge | gizli çözüm | 1.75 | -1.60 | 0.06 | görünür (%100) | hayır | 159 |
 | 1b,3b | `firinCami` | Etkilesimli | oyuncu adımı | -0.10 | 2.22 | 1.40 | görünür (%100) | evet | 202 |
-| 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.60 | -0.35 | 0.80 | görünür (%100) | hayır | 121 |
+| 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.60 | -0.35 | 0.80 | görünür (%100) | evet | 121 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -3300,7 +3300,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -1.20, z 0.60; bakış arka-sol (300°); ilk hedefe açı -1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 18° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 31° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.6, z -0.6)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
@@ -3315,7 +3315,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CatiGaraj · şekil B (-) · `CatiGaraj_B` · sınır x[-2.50, 2.50] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fiş çekildi, cam silindi, minder şişti: çocuk güvenle zıplıyor! / *Unplugged, glass wiped, cushion pumped: the kid is bouncing safely!*
 
 ![Seviye 56 kuşbakışı ve oyun kamerası](gorsel/Sv56.jpg)
@@ -3356,9 +3356,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kilim` | SurukleEsya | dikkat dağıtıcı / serbest | -0.20 | 0.30 | 0.01 | görünür (%100) | evet | 367 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.85, z 1.95; bakış sol (−x) (272°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 35° yatay / 24° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 7.3 m (kuş uçuşu 5.8 m)
+- **Çocuk başlangıcı:** x 2.15, z 1.95; bakış sol (−x) (272°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 37° yatay / 24° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 7.4 m (kuş uçuşu 6.1 m)
 
 
 ---
@@ -3371,7 +3371,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Koridor · şekil A (dikdörtgen temel oda) · `Koridor` · sınır x[-1.20, 1.20] z[-2.80, 2.80] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Balonlar tavanda, annenin çantası kapalı: çocuk balonlara el sallıyor! / *Balloons on the ceiling, Mum's bag zipped: the kid waves at the balloons!*
 
 ![Seviye 57 kuşbakışı ve oyun kamerası](gorsel/Sv57.jpg)
@@ -3407,9 +3407,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `terlik1` | SurukleEsya | dikkat dağıtıcı / serbest | -0.30 | 1.15 | 0.05 | görünür (%100) | evet | 87 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.45; bakış arka (+z) (0°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 12° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.2 m)
+- **Çocuk başlangıcı:** x -0.30, z -1.60; bakış arka (+z) (355°); ilk hedefe açı 1°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 16° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.3 m)
 
 
 ---
@@ -3422,7 +3422,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Balkon · şekil A (dikdörtgen temel oda) · `Balkon` · sınır x[-2.25, 2.25] z[-1.60, 1.60] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~8 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Minder tam kıvamında şişti: çocuk zıplaya zıplaya kuşlara el sallıyor! / *The cushion is pumped just right: the kid is bouncing and waving at the birds!*
 
 ![Seviye 58 kuşbakışı ve oyun kamerası](gorsel/Sv58.jpg)
@@ -3454,11 +3454,11 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2 | `minder` | SurukleEsya | çocuğun hedefi | -0.59 | 0.40 | 0.00 | görünür (%100) | evet | 290 |
 | G | `top` | SurukleEsya | gizli çözüm | 1.25 | -0.25 | 0.13 | görünür (%100) | hayır | 115 |
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.30 | 1.30 | 0.16 | görünür (%100) | evet | 99 |
-|  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 2.00 | 0.50 | 0.16 | görünür (%100) | evet | 96 |
+|  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 2.00 | 0.50 | 0.16 | görünür (%100) | hayır | 96 |
 
-- **Çocuk başlangıcı:** x -1.20, z -0.55; bakış arka-sağ (61°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 50° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.1 m (kuş uçuşu 4.1 m)
+- **Çocuk başlangıcı:** x -1.65, z -0.25; bakış sağ (+x) (68°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 42° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.4 m)
 
 
 ---
@@ -3498,16 +3498,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `kurabiye` | SurukleEsya | çocuğun hedefi | -1.60 | 1.00 | 1.01 | dolap/çekmece içinde | hayır | 122 |
+| 1 | `kurabiye` | SurukleEsya | çocuğun hedefi | -1.60 | 1.00 | 1.01 | dolap/çekmece içinde | evet | 122 |
 | 1a | `tahta` | Etkilesimli | oyuncu adımı | 0.30 | 1.95 | 1.27 | görünür (%100) | evet | 234 |
 | 2 | `oyuncakKutusu` | DokunEsya | çocuğun hedefi | 0.75 | -0.95 | 0.17 | görünür (%100) | hayır | 260 |
 | G | `sapka` | SurukleEsya | gizli çözüm | 1.40 | 0.39 | 0.44 | görünür (%100) | hayır | 128 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -1.62 | 1.00 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `tabure` | SurukleEsya | dikkat dağıtıcı / serbest | -0.92 | 0.40 | 0.17 | görünür (%100) | evet | 210 |
 
-- **Çocuk başlangıcı:** x 0.60, z 0.60; bakış sol (−x) (280°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 32° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.3 m (kuş uçuşu 3.3 m)
+- **Çocuk başlangıcı:** x 0.40, z 1.45; bakış sol (−x) (258°); ilk hedefe açı 1°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 19° yatay / 22° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 3.4 m)
 
 
 ---
@@ -3520,7 +3520,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil C (kiler nişi (sağ duvar, raflar + kavanozlar)) · `Mutfak_C` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fiş çekildi, arabası bulundu: çocuk ütüyü unutup araba yarışında! / *Unplugged and the car found: the kid forgot the iron and is racing the car!*
 
 ![Seviye 60 kuşbakışı ve oyun kamerası](gorsel/Sv60.jpg)
@@ -3558,14 +3558,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.42 | -1.01 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.44 | -1.04 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `makineKapagi` | DokunEsya | dikkat dağıtıcı / serbest | -1.28 | 1.43 | 0.38 | kamera çeviremez | hayır | 0 |
 |  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | 0.20 | -1.59 | 0.28 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -0.90, z -1.65; bakış arka-sağ (45°); ilk hedefe açı 1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 62° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Kişiler / hayvanlar:** hayvan:Kedi (x -1.4, z -1.0)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
+- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (38°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 66° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kişiler / hayvanlar:** hayvan:Kedi (x -1.4, z -1.1)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.1 m (kuş uçuşu 2.1 m)
 
 
 ---
@@ -3578,7 +3578,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** EbeveynOdasi · şekil B (L tipi (arka-sağ köşe 1,6 × 1,6 m içeri; pencere basamakta)) · `EbeveynOdasi_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Simler süpürüldü, lavanta kokusu yayıldı: çocuk ayıcığına sarılıp uyukluyor! / *Glitter swept up, lavender in the air: the kid is dozing off hugging the teddy!*
 
 ![Seviye 61 kuşbakışı ve oyun kamerası](gorsel/Sv61.jpg)
@@ -3618,8 +3618,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.19 | kamera çeviremez | hayır | 0 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 0.60 | 1.39 | 0.17 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 2.15, z 0.60; bakış sol (−x) (257°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 49° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 2.15, z 0.50; bakış sol (−x) (259°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 1.5, z 0.7)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.6 m)
 
@@ -3662,12 +3662,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `saksi` | SurukleEsya | çocuğun hedefi | 1.85 | 1.25 | 0.16 | görünür (%100) | evet | 92 |
-| 1a | `pompa` | SurukleEsya | oyuncu adımı | -0.20 | -1.22 | 0.17 | görünür (%100) | hayır | 174 |
-|  | `minder` | SurukleEsya | dikkat dağıtıcı / serbest | 0.61 | -1.00 | 0.00 | görünür (%100) | hayır | 271 |
+| 1a | `pompa` | SurukleEsya | oyuncu adımı | -0.20 | -1.22 | 0.17 | görünür (%100) | evet | 174 |
+|  | `minder` | SurukleEsya | dikkat dağıtıcı / serbest | 0.61 | -1.00 | 0.00 | görünür (%100) | evet | 271 |
 |  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | -0.98 | 0.91 | 0.14 | görünür (%100) | hayır | 158 |
 
 - **Çocuk başlangıcı:** x -1.50, z -0.90; bakış arka-sağ (57°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 50° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 66° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.1 m (kuş uçuşu 2.1 m)
 
 
@@ -3681,7 +3681,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Radyoda neşeli şarkı: çocuk şampuanı bırakıp dans ediyor! / *A cheerful song on the radio: the kid dropped the shampoo and is dancing!*
 
 ![Seviye 63 kuşbakışı ve oyun kamerası](gorsel/Sv63.jpg)
@@ -3710,7 +3710,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `sampuan` | SurukleEsya | çocuğun hedefi | 0.45 | 1.00 | 0.12 | görünür (%100) | evet | 91 |
-| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | hayır | 317 |
+| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | evet | 317 |
 | 2a | `radyo` | Etkilesimli | oyuncu adımı | 6.30 | 1.24 | 0.64 | görünür (%100) | hayır | 67 |
 | 3 | `ordek` | SurukleEsya | çocuğun hedefi | -0.70 | -0.59 | 0.08 | görünür (%100) | evet | 119 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.34 | kamera çeviremez | hayır | 0 |
@@ -3720,7 +3720,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik` | SurukleEsya | dikkat dağıtıcı / serbest | 5.30 | 0.20 | 0.09 | görünür (%100) | hayır | 191 |
 
 - **Çocuk başlangıcı:** x -0.60, z -0.90; bakış arka-sağ (28°); ilk hedefe açı 1°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 49° yatay / 53° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 29° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
 
 
@@ -3765,17 +3765,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `carsaf` | SurukleEsya | çocuğun hedefi | -1.35 | 1.04 | 1.40 | görünür (%100) | hayır | 440 |
+| 1 | `carsaf` | SurukleEsya | çocuğun hedefi | -1.35 | 1.04 | 1.40 | görünür (%100) | hayır | 441 |
 | 1a | `makas` | SurukleEsya | oyuncu adımı | 0.49 | 0.52 | 0.73 | görünür (%100) | evet | 124 |
 | 2 | `saksi1` | SurukleEsya | çocuğun hedefi | 2.00 | 0.95 | 0.16 | görünür (%56) | evet | 93 |
 | 2a | `pompa` | SurukleEsya | oyuncu adımı | -0.00 | -0.87 | 0.17 | görünür (%100) | evet | 164 |
-| 3,3a | `kampCadir` | Etkilesimli | çocuğun hedefi | -1.20 | -0.30 | 0.54 | görünür (%100) | hayır | 903 |
+| 3,3a | `kampCadir` | Etkilesimli | çocuğun hedefi | -1.20 | -0.30 | 0.54 | görünür (%100) | evet | 903 |
 | 4 | `minder` | SurukleEsya | çocuğun hedefi | 0.91 | -0.50 | 0.00 | görünür (%100) | evet | 249 |
 | G | `bardak` | SurukleEsya | gizli çözüm | 0.30 | 0.75 | 0.81 | görünür (%100) | evet | 70 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 1.90 | 0.30 | 0.16 | görünür (%100) | evet | 99 |
 
 - **Çocuk başlangıcı:** x -0.30, z -1.10; bakış arka-sol (334°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 65° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 59° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 8.9 m (kuş uçuşu 6.7 m)
 
 
@@ -3789,7 +3789,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** EbeveynOdasi · şekil A (dikdörtgen temel oda) · `EbeveynOdasi` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Lavanta kokusu yayıldı, çanta kapandı: parfüm güvende! / *Lavender in the air, bag zipped: the perfume is safe!*
 
 ![Seviye 65 kuşbakışı ve oyun kamerası](gorsel/Sv65.jpg)
@@ -3829,8 +3829,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.19 | kamera çeviremez | hayır | 0 |
 |  | `makyajCekmece` | Acilir | dikkat dağıtıcı / serbest | 1.96 | 1.55 | 0.63 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.68, z -1.27; bakış arka (+z) (8°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 62° yatay / 20° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.68, z -1.27; bakış arka (+z) (8°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 62° yatay / 21° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.8 m (kuş uçuşu 2.8 m)
 
 
@@ -3879,14 +3879,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | G | `yumak` | SurukleEsya | gizli çözüm | 0.37 | -0.23 | 0.07 | görünür (%100) | evet | 106 |
 | →2b | `sandikKilit` | Yuva | adımın yeri | -0.96 | 0.74 | 0.24 | görünür (%100) | hayır | 77 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -0.20 | -0.80 | 0.07 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.10 | -0.48 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.09 | -0.47 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | 1.91 | 0.70 | 0.28 | kamera çeviremez | hayır | 0 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.30, z -1.35; bakış arka-sağ (37°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 48° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.15, z -1.65; bakış arka-sağ (32°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 47° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.1, z -0.5)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.2 m)
 
 
 ---
@@ -3935,9 +3935,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kova` | SurukleEsya | dikkat dağıtıcı / serbest | 1.20 | -0.40 | 0.14 | görünür (%100) | hayır | 89 |
 |  | `musluk` | DokunEsya | dikkat dağıtıcı / serbest | 0.15 | 2.43 | 0.53 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.75, z -1.15; bakış arka-sağ (53°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 35° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.5 m (kuş uçuşu 2.5 m)
+- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (58°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 31° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.6 m)
 
 
 ---
@@ -3979,14 +3979,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `vantilator` | KokuBulutu | çocuğun hedefi | 0.79 | 0.79 | 0.20 | görünür (%100) | evet | 103 |
-| 1a | `tornavida` | SurukleEsya | oyuncu adımı | -0.41 | 1.10 | 0.03 | görünür (%100) | hayır | 101 |
+| 1a | `tornavida` | SurukleEsya | oyuncu adımı | -0.41 | 1.10 | 0.03 | görünür (%100) | evet | 101 |
 | 2a | `priz` | Etkilesimli | oyuncu adımı | 1.15 | 1.86 | 0.05 | görünür (%100) | evet | 70 |
 | 3 | `defter` | SurukleEsya | çocuğun hedefi | -0.20 | -0.50 | 0.75 | görünür (%100) | evet | 260 |
-| G | `boyaKalemi` | SurukleEsya | gizli çözüm | -1.20 | -0.20 | 0.02 | görünür (%100) | hayır | 100 |
+| G | `boyaKalemi` | SurukleEsya | gizli çözüm | -1.20 | -0.20 | 0.02 | görünür (%100) | evet | 100 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.75; bakış arka-sağ (38°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 55° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.1 m (kuş uçuşu 2.5 m)
+- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (37°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 47° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.3 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -4043,9 +4043,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -0.15, z -1.05; bakış arka-sağ (28°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 52° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.6 m (kuş uçuşu 4.2 m)
+- **Çocuk başlangıcı:** x -0.30, z -1.50; bakış arka-sağ (28°); ilk hedefe açı 1°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 55° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.6 m (kuş uçuşu 4.7 m)
 
 
 ---
@@ -4058,7 +4058,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CatiGaraj · şekil A (dikdörtgen temel oda) · `CatiGaraj` · sınır x[-2.50, 2.50] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Robot tamir edildi, hediye çantası kapandı: baba çok sevinecek! / *Robot fixed, gift bag zipped: Dad will be thrilled!*
 
 ![Seviye 70 kuşbakışı ve oyun kamerası](gorsel/Sv70.jpg)
@@ -4095,8 +4095,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `koliBandi` | SurukleEsya | dikkat dağıtıcı / serbest | 1.10 | 1.80 | 0.94 | görünür (%100) | evet | 64 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.45, z -1.20; bakış arka-sağ (31°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 40° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.45, z -1.20; bakış arka-sağ (31°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 39° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 2.9 m)
 
 
@@ -4110,7 +4110,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Koridor · şekil B (merdivenli (Yapi_AhsapMerdiven duvara yaslı)) · `Koridor_B` · sınır x[-1.20, 1.20] z[-2.80, 2.80] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çatı kapağı sürgülendi: çocuk merdiveni bırakıp kediyle oynuyor! / *Attic hatch bolted: the kid left the ladder and is playing with the cat!*
 
 ![Seviye 71 kuşbakışı ve oyun kamerası](gorsel/Sv71.jpg)
@@ -4144,10 +4144,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `kova` | SurukleEsya | dikkat dağıtıcı / serbest | 6.90 | 0.90 | 0.14 | görünür (%100) | hayır | 46 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.45; bakış arka (+z) (0°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 12° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuk başlangıcı:** x -0.60, z -2.00; bakış arka (+z) (1°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 14° yatay / 50° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 0.5, z -0.3)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.3 m (kuş uçuşu 3.3 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.9 m (kuş uçuşu 3.9 m)
 
 
 ---
@@ -4192,7 +4192,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1a | `tahta` | Etkilesimli | oyuncu adımı | 0.55 | 2.13 | 1.62 | görünür (%100) | evet | 203 |
+| 1a | `tahta` | Etkilesimli | oyuncu adımı | 0.55 | 2.13 | 1.62 | görünür (%100) | hayır | 203 |
 | 2,2a | `priz` | Etkilesimli | çocuğun hedefi | -0.20 | 1.96 | 0.05 | görünür (%100) | hayır | 80 |
 | 3,4 | `minder` | SurukleEsya | çocuğun hedefi | 0.61 | -0.60 | 0.00 | görünür (%100) | evet | 251 |
 | 3a | `pompa` | SurukleEsya | oyuncu adımı | 0.19 | -0.10 | 0.17 | görünür (%100) | evet | 129 |
@@ -4200,9 +4200,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `sandik` | Acilir | dikkat dağıtıcı / serbest | 1.55 | 0.00 | 0.42 | kamera çeviremez | hayır | 0 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.30, z -1.35; bakış arka-sağ (40°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 49° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.4 m)
+- **Çocuk başlangıcı:** x -1.00, z -1.80; bakış arka-sağ (33°); ilk hedefe açı -1°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 57° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.7 m (kuş uçuşu 4.7 m)
 
 
 ---
@@ -4245,16 +4245,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `ordek` | SurukleEsya | çocuğun hedefi | 0.40 | 0.11 | 0.11 | görünür (%100) | evet | 75 |
-| 1b | `sandik` | Acilir | oyuncu adımı | 1.85 | 0.90 | 0.42 | görünür (%100) | evet | 220 |
+| 1b | `sandik` | Acilir | oyuncu adımı | 1.85 | 0.90 | 0.42 | görünür (%100) | hayır | 220 |
 | 2,2a | `valiz` | Etkilesimli | çocuğun hedefi | 1.40 | -1.31 | 0.21 | görünür (%100) | hayır | 205 |
-| 3 | `yastik` | SurukleEsya | çocuğun hedefi | 0.90 | -0.60 | 0.14 | görünür (%100) | evet | 198 |
-| 3a,G | `muzikKutusu` | SurukleEsya | gizli çözüm | 0.10 | 2.20 | 0.52 | görünür (%100) | hayır | 70 |
-| →1a | `sandikIci` | Yuva | adımın yeri | 1.90 | 0.90 | 0.06 | görünür (%100) | evet | 74 |
+| 3 | `yastik` | SurukleEsya | çocuğun hedefi | 0.90 | -0.60 | 0.14 | görünür (%100) | hayır | 198 |
+| 3a,G | `muzikKutusu` | SurukleEsya | gizli çözüm | 0.10 | 2.20 | 0.52 | görünür (%100) | evet | 70 |
+| →1a | `sandikIci` | Yuva | adımın yeri | 1.90 | 0.90 | 0.06 | görünür (%100) | hayır | 74 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.19 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 2.15, z 2.15; bakış ön-sol (221°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 47° yatay / 25° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (65°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 33° yatay / 46° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.5 m (kuş uçuşu 3.5 m)
 
 
@@ -4268,7 +4268,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Balkon · şekil A (dikdörtgen temel oda) · `Balkon` · sınır x[-2.25, 2.25] z[-1.60, 1.60] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Balon yükseldi, balkon ışıl ışıl: çocuk yıldızları sayıyor! / *The balloon rose and the balcony is glowing: the kid is counting stars!*
 
 ![Seviye 74 kuşbakışı ve oyun kamerası](gorsel/Sv74.jpg)
@@ -4303,7 +4303,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 1.90 | -0.60 | 0.16 | görünür (%100) | hayır | 104 |
 
 - **Çocuk başlangıcı:** x -1.50, z -0.90; bakış sağ (+x) (68°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 54° yatay / 51° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.45, z -1.45; bakış 53° yatay / 49° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.9 m)
 
 
@@ -4317,7 +4317,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil C (kiler nişi (sağ duvar, raflar + kavanozlar)) · `Mutfak_C` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~17 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~18 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Tarçınlı süt kokusu: çocuk kupasını alıp esneye esneye yatağa! / *The smell of cinnamon milk: the kid takes the mug and yawns off to bed!*
 
 ![Seviye 75 kuşbakışı ve oyun kamerası](gorsel/Sv75.jpg)
@@ -4360,9 +4360,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 1.30 | -1.01 | 0.17 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.65, z -0.90; bakış arka (+z) (356°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 11° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.6 m (kuş uçuşu 4.6 m)
+- **Çocuk başlangıcı:** x -1.35, z -1.05; bakış arka (+z) (350°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 15° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.8 m (kuş uçuşu 4.7 m)
 
 
 ---
@@ -4410,7 +4410,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `yastik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.55 | 1.15 | 0.14 | görünür (%100) | evet | 154 |
 
 - **Çocuk başlangıcı:** x -1.25, z 0.55; bakış arka-sol (330°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 20° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 18° yatay / 35° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.6, z -0.5)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
@@ -4425,7 +4425,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Makine kilitli, kurutucu fişten çekili: ev sessiz, çocuk uykuya! / *Machine locked, dryer unplugged: the house is quiet and the kid is off to sleep!*
 
 ![Seviye 77 kuşbakışı ve oyun kamerası](gorsel/Sv77.jpg)
@@ -4462,7 +4462,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 5.70 | 1.53 | 1.30 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -0.60, z -1.00; bakış arka-sağ (29°); ilk hedefe açı 2°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 53° yatay / 52° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 49° yatay / 51° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.2 m (kuş uçuşu 2.2 m)
 
 
@@ -4476,7 +4476,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil B (spa platformlu (Yapi_SpaKuvetPlatform duvara yaslı)) · `Banyo_B` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Ayna silindi, fırça elinde: çocuk sessizce dişlerini fırçalayıp yatmaya gitti! / *The mirror is wiped, toothbrush in hand: the kid quietly brushed their teeth and went to bed!*
 
 ![Seviye 78 kuşbakışı ve oyun kamerası](gorsel/Sv78.jpg)
@@ -4503,17 +4503,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,2 | `macun` | SurukleEsya | çocuğun hedefi | -0.29 | 1.25 | 0.84 | görünür (%78) | hayır | 102 |
-| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | hayır | 317 |
-| 2a | `firca` | SurukleEsya | oyuncu adımı | -1.00 | -0.40 | 0.02 | görünür (%100) | hayır | 108 |
-|  | `bardak` | SurukleEsya | dikkat dağıtıcı / serbest | 0.40 | 0.90 | 0.09 | görünür (%100) | hayır | 70 |
-|  | `havlu` | SurukleEsya | dikkat dağıtıcı / serbest | 0.90 | -0.41 | 0.04 | görünür (%100) | evet | 177 |
+| 1,2 | `macun` | SurukleEsya | çocuğun hedefi | -0.29 | 1.25 | 0.84 | görünür (%78) | evet | 102 |
+| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | evet | 317 |
+| 2a | `firca` | SurukleEsya | oyuncu adımı | -1.00 | -0.40 | 0.02 | görünür (%100) | evet | 108 |
+|  | `bardak` | SurukleEsya | dikkat dağıtıcı / serbest | 0.40 | 0.90 | 0.09 | görünür (%100) | evet | 70 |
+|  | `havlu` | SurukleEsya | dikkat dağıtıcı / serbest | 0.90 | -0.41 | 0.04 | görünür (%100) | hayır | 177 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 0.30, z -0.90; bakış arka (+z) (345°); ilk hedefe açı 0°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 63° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.5 m (kuş uçuşu 1.5 m)
+- **Çocuk başlangıcı:** x -0.30, z -0.60; bakış arka (+z) (0°); ilk hedefe açı 0°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 32° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.1 m (kuş uçuşu 1.1 m)
 
 
 ---
@@ -4526,7 +4526,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CatiGaraj · şekil A (dikdörtgen temel oda) · `CatiGaraj` · sınır x[-2.50, 2.50] z[-2.25, 2.25] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fener yandı, priz açıldı, fiş çekildi: parti iptal, çocuk yıldız küresine daldı! / *Flashlight on, outlet opened, plug pulled: party cancelled, the kid is lost in the snow globe!*
 
 ![Seviye 79 kuşbakışı ve oyun kamerası](gorsel/Sv79.jpg)
@@ -4562,9 +4562,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kilim` | SurukleEsya | dikkat dağıtıcı / serbest | -0.20 | 0.30 | 0.01 | görünür (%100) | evet | 367 |
 |  | `tezgahCekmece` | Acilir | dikkat dağıtıcı / serbest | 0.32 | 1.78 | 0.76 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.45, z -1.20; bakış arka (+z) (21°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 36° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.3 m)
+- **Çocuk başlangıcı:** x -1.15, z -1.50; bakış arka (+z) (15°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.55, z -2.05; bakış 40° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.5 m (kuş uçuşu 4.5 m)
 
 
 ---
@@ -4577,7 +4577,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** EbeveynOdasi · şekil A (dikdörtgen temel oda) · `EbeveynOdasi` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 50 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~19 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~21 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Valiz kapalı, balkon kilitli, minder yumuşacık: çocuk lavanta kokusunda uyudu! / *Suitcase zipped, balcony locked, cushion soft: the kid fell asleep to the smell of lavender!*
 
 ![Seviye 80 kuşbakışı ve oyun kamerası](gorsel/Sv80.jpg)
@@ -4611,26 +4611,26 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2 | `valiz` | Etkilesimli | çocuğun hedefi | 1.51 | 0.91 | 0.21 | görünür (%100) | evet | 167 |
-| 2a | `cizme` | DokunEsya | oyuncu adımı | 1.61 | -1.37 | 0.14 | görünür (%100) | evet | 98 |
+| 2a | `cizme` | DokunEsya | oyuncu adımı | 1.61 | -1.37 | 0.14 | görünür (%100) | hayır | 98 |
 | 2b | `buharliAyna` | Etkilesimli | oyuncu adımı | 6.60 | 1.47 | 1.27 | görünür (%100) | hayır | 100 |
-| 2c | `anahtar` | SurukleEsya | oyuncu adımı | 0.09 | 2.04 | 0.47 | görünür (%100) | hayır | 47 |
+| 2c | `anahtar` | SurukleEsya | oyuncu adımı | 0.09 | 2.04 | 0.47 | görünür (%100) | evet | 47 |
 | 3,4,5 | `minder` | SurukleEsya | çocuğun hedefi | -0.19 | -0.40 | 0.03 | görünür (%100) | evet | 262 |
-| 3a | `pompa` | SurukleEsya | oyuncu adımı | 0.70 | -1.22 | 0.17 | görünür (%100) | evet | 130 |
-| 4a | `lavanta` | SurukleEsya | oyuncu adımı | 0.24 | 2.20 | 0.54 | görünür (%100) | hayır | 50 |
-| G | `pil` | SurukleEsya | gizli çözüm | -0.50 | 0.47 | -0.01 | örtülü | hayır | 38 |
-| →2c | `kapiKilidi` | Yuva | adımın yeri | 5.80 | 1.55 | 0.86 | görünür (%100) | evet | 32 |
+| 3a | `pompa` | SurukleEsya | oyuncu adımı | 0.70 | -1.22 | 0.17 | görünür (%100) | hayır | 130 |
+| 4a | `lavanta` | SurukleEsya | oyuncu adımı | 0.24 | 2.20 | 0.54 | görünür (%100) | evet | 50 |
+| G | `pil` | SurukleEsya | gizli çözüm | -0.48 | 0.43 | 0.04 | örtülü | evet | 37 |
+| →2c | `kapiKilidi` | Yuva | adımın yeri | 5.80 | 1.55 | 0.86 | görünür (%100) | hayır | 32 |
 | →4a | `vantilatorOnu` | Yuva | adımın yeri | 1.10 | 0.07 | 0.03 | görünür (%100) | evet | 67 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -1.60 | -0.60 | 0.10 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.77 | -0.87 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.77 | -0.86 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.10 | 2.15 | 0.19 | kamera çeviremez | hayır | 0 |
 |  | `saksi1` | SurukleEsya | dikkat dağıtıcı / serbest | 7.10 | -0.60 | 0.16 | görünür (%100) | hayır | 49 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 1.00 | -0.21 | 0.20 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (43°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 60° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuk başlangıcı:** x -1.93, z -1.02; bakış arka-sağ (61°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 37° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.8, z -0.9)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.1 m (kuş uçuşu 4.1 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.1 m)
 
 
 ---
@@ -4673,19 +4673,19 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,3 | `suKovasi` | SuKaldirma | çocuğun hedefi | -0.15 | 1.20 | 0.29 | görünür (%100) | hayır | 244 |
-| 1a | `tipa` | SurukleEsya | oyuncu adımı | 0.76 | -0.55 | 0.06 | görünür (%100) | evet | 88 |
-| 1b | `musluk` | DokunEsya | oyuncu adımı | -0.24 | 1.43 | 0.68 | görünür (%100) | hayır | 142 |
-| 2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | -0.16 | 1.19 | 0.04 | örtülü | hayır | 69 |
+| 1,3 | `suKovasi` | SuKaldirma | çocuğun hedefi | -0.15 | 1.20 | 0.29 | görünür (%100) | evet | 244 |
+| 1a | `tipa` | SurukleEsya | oyuncu adımı | 0.76 | -0.55 | 0.06 | görünür (%100) | hayır | 88 |
+| 1b | `musluk` | DokunEsya | oyuncu adımı | -0.24 | 1.43 | 0.68 | görünür (%100) | evet | 142 |
+| 2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | -0.16 | 1.19 | 0.04 | örtülü | evet | 69 |
 | G | `tekne` | SurukleEsya | gizli çözüm | -0.96 | -0.35 | 0.08 | görünür (%100) | evet | 150 |
-| →1a | `gider` | Yuva | adımın yeri | -0.15 | 1.20 | 0.04 | görünür (%100) | hayır | 81 |
+| →1a | `gider` | Yuva | adımın yeri | -0.15 | 1.20 | 0.04 | görünür (%100) | evet | 81 |
 | →2a | `kapiKilidi` | Yuva | adımın yeri | 0.95 | 1.44 | 0.90 | görünür (%100) | evet | 77 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.30 | 0.20 | 0.01 | görünür (%100) | evet | 342 |
 
 - **Çocuk başlangıcı:** x -0.70, z -1.00; bakış arka (+z) (14°); ilk hedefe açı 0°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 50° yatay / 55° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 36° yatay / 55° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.7 m (kuş uçuşu 1.7 m)
 
 
@@ -4736,9 +4736,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | →2a | `muslukYuvasi` | Yuva | adımın yeri | 0.35 | 1.05 | 0.83 | görünür (%100) | evet | 64 |
 |  | `saksi` | SurukleEsya | dikkat dağıtıcı / serbest | -2.00 | 2.10 | 0.20 | görünür (%100) | hayır | 97 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (47°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 3.2 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (54°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 26° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 3.4 m)
 
 
 ---
@@ -4751,7 +4751,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Dedektör bip bip etti, hazine anahtarı bulundu: çocuk korsan oldu! / *The detector beeped and the treasure key was found: the kid is a pirate now!*
 
 ![Seviye 83 kuşbakışı ve oyun kamerası](gorsel/Sv83.jpg)
@@ -4787,9 +4787,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.24 | 0.89 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka-sağ (53°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 42° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.5 m (kuş uçuşu 4.3 m)
+- **Çocuk başlangıcı:** x -1.93, z -1.02; bakış arka-sağ (58°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 37° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.9 m (kuş uçuşu 4.5 m)
 
 
 ---
@@ -4830,7 +4830,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `un` | SurukleEsya | çocuğun hedefi | 0.45 | -0.25 | 0.87 | görünür (%100) | evet | 129 |
-| 1a,2,G | `radyo` | Etkilesimli | gizli çözüm | -0.10 | 1.99 | 1.14 | görünür (%100) | hayır | 117 |
+| 1a,2,G | `radyo` | Etkilesimli | gizli çözüm | -0.10 | 1.99 | 1.14 | görünür (%100) | evet | 117 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -4845,12 +4845,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
 |  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `tahtaKasik` | SurukleEsya | dikkat dağıtıcı / serbest | 0.69 | -0.44 | 0.73 | görünür (%100) | evet | 113 |
+|  | `tahtaKasik` | SurukleEsya | dikkat dağıtıcı / serbest | 0.69 | -0.44 | 0.73 | görünür (%100) | hayır | 113 |
 
-- **Çocuk başlangıcı:** x -1.20, z -1.20; bakış arka-sağ (60°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 50° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.65, z -0.90; bakış sağ (+x) (73°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 39° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 1.4, z -1.3)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.1 m (kuş uçuşu 3.1 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 3.2 m)
 
 
 ---
@@ -4893,9 +4893,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2 | `kanepe` | Yuva | çocuğun hedefi | -0.60 | 1.75 | 0.35 | görünür (%100) | evet | 212 |
 | G | `yastik` | SurukleEsya | gizli çözüm | 1.85 | -0.40 | 0.50 | örtülü | hayır | 158 |
 
-- **Çocuk başlangıcı:** x -1.75, z -1.15; bakış arka-sağ (56°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 36° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.0 m (kuş uçuşu 3.0 m)
+- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (62°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 33° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.1 m (kuş uçuşu 3.1 m)
 
 
 ---
@@ -4908,7 +4908,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil D (köşesi kesik (arka-sağ köşe 1,4 m pah, panoramik pencere)) · `CocukOdasi_D` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Leğendeki tekne rüzgârla yüzdü: çocuk maketi unutup kaptanlığa başladı! / *The boat in the basin sailed with the wind: the kid forgot the model and became a captain!*
 
 ![Seviye 86 kuşbakışı ve oyun kamerası](gorsel/Sv86.jpg)
@@ -4936,15 +4936,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,2 | `maket` | SurukleEsya | çocuğun hedefi | -1.35 | 1.20 | 1.64 | görünür (%100) | hayır | 179 |
+| 1,2 | `maket` | SurukleEsya | çocuğun hedefi | -1.35 | 1.20 | 1.64 | görünür (%100) | evet | 179 |
 | 1a | `plajCantasi` | Etkilesimli | oyuncu adımı | 0.91 | 1.21 | 0.19 | görünür (%100) | hayır | 124 |
-| 3 | `legen` | SurukleEsya | çocuğun hedefi | 0.55 | -0.55 | 0.14 | görünür (%100) | evet | 117 |
-| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.50 | -1.30 | 0.07 | görünür (%100) | evet | 171 |
-|  | `tekne` | SurukleEsya | dikkat dağıtıcı / serbest | 0.72 | -0.59 | 0.08 | görünür (%100) | evet | 93 |
+| 3 | `legen` | SurukleEsya | çocuğun hedefi | 0.55 | -0.55 | 0.14 | görünür (%100) | hayır | 117 |
+| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.50 | -1.30 | 0.07 | görünür (%100) | hayır | 171 |
+|  | `tekne` | SurukleEsya | dikkat dağıtıcı / serbest | 0.72 | -0.59 | 0.08 | görünür (%100) | hayır | 93 |
 
-- **Çocuk başlangıcı:** x 0.30, z -1.30; bakış arka-sol (327°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 63° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 3.3 m)
+- **Çocuk başlangıcı:** x -0.95, z -0.95; bakış arka (+z) (349°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 22° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.9 m)
 
 
 ---
@@ -4984,14 +4984,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `yumak` | SurukleEsya | çocuğun hedefi | 1.92 | -0.63 | 0.10 | örtülü | evet | 84 |
-| 1a | `ayna` | IsikYansima | oyuncu adımı | 0.15 | 1.00 | 0.18 | görünür (%100) | hayır | 214 |
+| 1a | `ayna` | IsikYansima | oyuncu adımı | 0.15 | 1.00 | 0.18 | görünür (%100) | evet | 214 |
 | 2 | `kedi` | Hayvan | çocuğun hedefi | -1.30 | -0.40 | 0.16 | görünür (%100) | hayır | 244 |
 | G | `top` | SurukleEsya | gizli çözüm | -1.50 | 0.90 | 0.06 | görünür (%100) | hayır | 44 |
 
-- **Çocuk başlangıcı:** x -1.30, z -1.60; bakış sağ (+x) (72°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 61° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış sağ (+x) (79°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 55° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.3, z -0.4)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.4 m (kuş uçuşu 4.4 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.6 m (kuş uçuşu 4.6 m)
 
 
 ---
@@ -5004,7 +5004,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil B (-) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 50 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~20 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~21 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kapı kilitli, kürek bulundu, radyoda dondurmacı şarkısı: yazlığın ilk günü kutlandı! / *Door locked, shovel found, ice cream song on the radio: the first summer day is celebrated!*
 
 ![Seviye 88 kuşbakışı ve oyun kamerası](gorsel/Sv88.jpg)
@@ -5039,7 +5039,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `tipa` | SurukleEsya | oyuncu adımı | 0.90 | -0.50 | 0.10 | görünür (%100) | hayır | 62 |
 | 1b | `musluk` | DokunEsya | oyuncu adımı | -0.09 | 2.43 | 0.70 | görünür (%100) | evet | 87 |
 | 2 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.00 | 0.09 | görünür (%100) | hayır | 140 |
-| 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.70 | -0.66 | 0.17 | görünür (%100) | evet | 296 |
+| 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.63 | 0.15 | görünür (%100) | evet | 295 |
 | 3 | `hamak` | Yuva | çocuğun hedefi | 2.00 | 1.27 | 0.70 | görünür (%100) | hayır | 126 |
 | 3a,4 | `radyo` | Etkilesimli | çocuğun hedefi | 0.75 | 0.94 | 0.95 | görünür (%100) | hayır | 117 |
 | G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.80 | -1.90 | 0.07 | görünür (%100) | hayır | 146 |
@@ -5048,9 +5048,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
 |  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.41 | -0.56 | 0.13 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -2.05, z -0.70; bakış arka-sağ (35°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 18° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.7 m (kuş uçuşu 4.9 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (35°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 23° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.9 m (kuş uçuşu 5.2 m)
 
 
 ---
@@ -5063,7 +5063,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Su doldu, deniz yıldızı fışkırdı: çocuk onu kumda yürütüyor! / *The water rose and the starfish popped out: the kid is walking it across the sand!*
 
 ![Seviye 89 kuşbakışı ve oyun kamerası](gorsel/Sv89.jpg)
@@ -5097,9 +5097,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | G | `kova` | SurukleEsya | gizli çözüm | 1.55 | -1.70 | 0.20 | görünür (%100) | hayır | 91 |
 | →1a | `gider` | Yuva | adımın yeri | 1.00 | 1.44 | 0.04 | görünür (%100) | evet | 53 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (46°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.7 m (kuş uçuşu 3.5 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (50°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 26° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.7 m (kuş uçuşu 3.7 m)
 
 
 ---
@@ -5137,16 +5137,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1a | `sepet` | SepetYakala | oyuncu adımı | 0.00 | -0.20 | 0.25 | görünür (%100) | hayır | 295 |
-|  | `bardak` | SurukleEsya | dikkat dağıtıcı / serbest | -1.15 | 1.80 | 0.91 | görünür (%100) | evet | 56 |
+| 1a | `sepet` | SepetYakala | oyuncu adımı | 0.00 | -0.20 | 0.25 | görünür (%100) | evet | 295 |
+|  | `bardak` | SurukleEsya | dikkat dağıtıcı / serbest | -1.15 | 1.80 | 0.91 | görünür (%100) | hayır | 56 |
 |  | `denizKabugu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.21 | 1.81 | 0.84 | görünür (%100) | evet | 43 |
-|  | `elma` | SurukleEsya | dikkat dağıtıcı / serbest | -0.36 | 1.29 | 2.02 | görünür (%100) | evet | 51 |
+|  | `elma` | SurukleEsya | dikkat dağıtıcı / serbest | -0.68 | 1.35 | 1.97 | görünür (%100) | evet | 54 |
 |  | `kurabiye` | SurukleEsya | dikkat dağıtıcı / serbest | 0.09 | 1.86 | 0.83 | görünür (%100) | evet | 52 |
 |  | `recel` | SurukleEsya | dikkat dağıtıcı / serbest | -0.01 | 1.48 | 0.14 | görünür (%100) | evet | 96 |
 |  | `saksi` | SurukleEsya | dikkat dağıtıcı / serbest | 2.00 | -1.60 | 0.16 | görünür (%100) | hayır | 98 |
 
-- **Çocuk başlangıcı:** x -0.60, z 1.80; bakış ön-sağ (147°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 23° yatay / 15° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.60, z 1.80; bakış ön-sağ (113°); ilk hedefe açı -1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
 
@@ -5190,13 +5190,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `kumbara` | Etkilesimli | çocuğun hedefi | 0.75 | 0.46 | 0.58 | görünür (%100) | evet | 94 |
 | 3,G | `kup` | SurukleEsya | gizli çözüm | 1.40 | -0.60 | 0.09 | görünür (%100) | hayır | 89 |
-| →2a | `kapiKilidi` | Yuva | adımın yeri | -0.20 | 1.94 | 0.90 | görünür (%56) | hayır | 68 |
+| →2a | `kapiKilidi` | Yuva | adımın yeri | -0.20 | 1.94 | 0.90 | görünür (%56) | evet | 68 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.19 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.10, z -0.80; bakış arka-sağ (55°); ilk hedefe açı 1°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 42° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.4 m (kuş uçuşu 2.4 m)
+- **Çocuk başlangıcı:** x -1.40, z -0.68; bakış arka-sağ (61°); ilk hedefe açı 1°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 37° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.8 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -5209,7 +5209,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Dedektör bip etti, anahtar bulundu, sandık açıldı: hediyeler güvende! / *The detector beeped, the key was found and the chest is open: the presents are safe!*
 
 ![Seviye 92 kuşbakışı ve oyun kamerası](gorsel/Sv92.jpg)
@@ -5238,16 +5238,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `kutu2` | DedektorNokta | çocuğun hedefi | 0.09 | 1.02 | 0.13 | görünür (%100) | evet | 82 |
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.33 | -0.73 | 0.11 | görünür (%100) | evet | 285 |
-| 3 | `oyuncakKutusu` | DokunEsya | çocuğun hedefi | -1.70 | 1.00 | 0.17 | görünür (%100) | evet | 188 |
-| G | `muzikKutusu` | SurukleEsya | gizli çözüm | -0.60 | 1.75 | 0.42 | görünür (%100) | evet | 78 |
+| 3 | `oyuncakKutusu` | DokunEsya | çocuğun hedefi | -1.70 | 1.00 | 0.17 | görünür (%100) | hayır | 188 |
+| G | `muzikKutusu` | SurukleEsya | gizli çözüm | -0.60 | 1.75 | 0.42 | görünür (%100) | hayır | 78 |
 | →2a | `sandikKilit` | Yuva | adımın yeri | -1.87 | 1.00 | 0.24 | görünür (%100) | hayır | 73 |
 |  | `kutu1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.19 | 0.62 | 0.15 | kamera çeviremez | hayır | 0 |
 |  | `kutu3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.31 | 0.42 | 0.13 | kamera çeviremez | hayır | 0 |
 |  | `kutu4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.60 | -0.88 | 0.13 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (43°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 28° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.0 m (kuş uçuşu 3.0 m)
+- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (23°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 49° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 3.4 m)
 
 
 ---
@@ -5288,10 +5288,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2 | `tepsi` | Etkilesimli | çocuğun hedefi | 0.50 | 0.20 | 0.97 | görünür (%100) | evet | 199 |
-| 2a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | 5.50 | -0.30 | 0.01 | görünür (%100) | hayır | 60 |
+| 2a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | 5.50 | -0.30 | 0.01 | görünür (%100) | evet | 60 |
 | 3 | `masa` | Etkilesimli | çocuğun hedefi | 0.50 | 0.20 | 0.36 | görünür (%67) | evet | 265 |
-| G | `kurabiye` | SurukleEsya | gizli çözüm | -0.10 | 2.01 | 0.96 | dolap/çekmece içinde | evet | 56 |
-| →2a | `vantilatorOnu` | Yuva | adımın yeri | 6.50 | 1.17 | 0.01 | görünür (%100) | hayır | 34 |
+| G | `kurabiye` | SurukleEsya | gizli çözüm | -0.10 | 2.01 | 0.96 | dolap/çekmece içinde | hayır | 56 |
+| →2a | `vantilatorOnu` | Yuva | adımın yeri | 6.50 | 1.17 | 0.01 | görünür (%100) | evet | 34 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -5303,10 +5303,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 1.50 | -1.20 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 6.41 | 0.89 | 0.17 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.35, z -1.05; bakış arka-sağ (56°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 42° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (31°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 63° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 1.5, z -1.2)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.6 m (kuş uçuşu 1.6 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.8 m (kuş uçuşu 1.8 m)
 
 
 ---
@@ -5319,7 +5319,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil B (-) · `PlajAvlu_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kabuk kalenin tepesinde, kova su dolu: büyükanne kaleye bayıldı! / *The shell is on top of the castle and the bucket is full: Grandma loves the castle!*
 
 ![Seviye 94 kuşbakışı ve oyun kamerası](gorsel/Sv94.jpg)
@@ -5352,15 +5352,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | evet | 227 |
 | 2,3,3a | `kova` | SurukleEsya | çocuğun hedefi | 0.75 | 0.20 | 0.14 | görünür (%100) | hayır | 89 |
 | 2a | `hortum` | AkisKonisi | oyuncu adımı | -0.72 | 1.01 | 0.19 | görünür (%89) | evet | 691 |
-| G | `minder` | SurukleEsya | gizli çözüm | -1.25 | -0.00 | 0.15 | görünür (%100) | evet | 308 |
+| G | `minder` | SurukleEsya | gizli çözüm | -1.20 | -0.19 | 0.34 | görünür (%100) | evet | 250 |
 | →1b | `kum` | Yuva | adımın yeri | -0.50 | 0.40 | 0.11 | görünür (%100) | evet | 165 |
 |  | `pompa` | SurukleEsya | dikkat dağıtıcı / serbest | -0.91 | -0.94 | 0.17 | görünür (%100) | hayır | 169 |
 |  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.01 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.20 | -1.61 | 0.09 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.90, z 1.10; bakış sağ (+x) (78°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 20° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 10.5 m (kuş uçuşu 2.7 m)
+- **Çocuk başlangıcı:** x -2.05, z 0.95; bakış sağ (+x) (75°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 20° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 10.5 m (kuş uçuşu 2.8 m)
 
 
 ---
@@ -5373,7 +5373,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil A (dikdörtgen temel oda) · `Mutfak` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** 20 sn (süre bitene kadar kaza olmazsa başarı) · **Hız hedefi (sıralama puanı):** 50 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Yerler süpürüldü, yüz silindi, cam parlıyor: büyükanne "Ne uslu torun!" dedi! / *Floor swept, face wiped, glass shining: Grandma said "What a good grandchild!"*
 
 ![Seviye 95 kuşbakışı ve oyun kamerası](gorsel/Sv95.jpg)
@@ -5403,7 +5403,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1a,3a,G | `supurge` | RobotSupurge | gizli çözüm | 1.60 | -1.60 | 0.06 | görünür (%100) | hayır | 164 |
 | 1b,3b | `pencereCami` | Etkilesimli | oyuncu adımı | -0.10 | 2.22 | 1.40 | görünür (%100) | evet | 202 |
-| 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.40 | -0.35 | 0.80 | görünür (%100) | hayır | 117 |
+| 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.40 | -0.35 | 0.80 | görünür (%100) | evet | 117 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -5421,7 +5421,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `un` | SurukleEsya | dikkat dağıtıcı / serbest | -0.70 | -0.25 | 0.89 | görünür (%100) | evet | 163 |
 
 - **Çocuk başlangıcı:** x -1.10, z 0.60; bakış arka-sol (300°); ilk hedefe açı -1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 20° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 32° yatay / 34° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.6, z -0.6)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
@@ -5474,12 +5474,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 3,3a,G | `radyo` | Etkilesimli | gizli çözüm | 1.90 | 0.60 | 0.71 | görünür (%100) | evet | 139 |
 | 4 | `kanepe` | Yuva | çocuğun hedefi | -0.60 | 1.75 | 0.35 | görünür (%100) | hayır | 212 |
 | G | `top` | SurukleEsya | gizli çözüm | -1.60 | -1.20 | 0.06 | görünür (%100) | hayır | 65 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.40 | 0.80 | 0.16 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.40 | 0.81 | 0.16 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.19 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x 2.10, z -0.10; bakış sol (−x) (266°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 27° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.4, z 0.8)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.2 m (kuş uçuşu 5.2 m)
 
@@ -5522,7 +5522,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `saat` | DuvarSaati | çocuğun hedefi | 1.40 | 1.96 | 1.47 | görünür (%100) | evet | 107 |
-| 1a,2 | `tavsan` | SurukleEsya | çocuğun hedefi | -0.30 | -1.09 | 0.13 | görünür (%100) | hayır | 135 |
+| 1a,2 | `tavsan` | SurukleEsya | çocuğun hedefi | -0.30 | -1.09 | 0.13 | görünür (%100) | evet | 135 |
 | G | `dinozor` | SurukleEsya | gizli çözüm | 1.00 | -0.30 | 0.14 | görünür (%100) | evet | 113 |
 | →1a | `lambaOnu` | Yuva | adımın yeri | 0.55 | 0.98 | 0.01 | görünür (%100) | evet | 67 |
 |  | `balina` | SurukleEsya | dikkat dağıtıcı / serbest | -1.39 | 0.61 | 0.60 | örtülü | hayır | 172 |
@@ -5532,7 +5532,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x 1.45, z -0.50; bakış arka (+z) (359°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 55° yatay / 19° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 53° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
 
 
@@ -5576,17 +5576,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,2a | `plajCantasi` | Etkilesimli | çocuğun hedefi | -0.30 | 2.20 | 0.20 | görünür (%100) | evet | 107 |
 | 1a | `cizme` | DokunEsya | oyuncu adımı | 0.86 | -1.47 | 0.14 | görünür (%100) | hayır | 143 |
-| 1b | `anahtar` | SurukleEsya | oyuncu adımı | 0.93 | 1.74 | 0.96 | görünür (%100) | hayır | 50 |
+| 1b | `anahtar` | SurukleEsya | oyuncu adımı | 0.93 | 1.74 | 0.96 | görünür (%100) | evet | 50 |
 | 3,G | `ordek` | SurukleEsya | gizli çözüm | -0.80 | 0.30 | 0.08 | görünür (%100) | evet | 76 |
 | →1b | `kapiKilidi` | Yuva | adımın yeri | 0.40 | 2.74 | 0.90 | görünür (%56) | evet | 51 |
 |  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | -0.60 | 0.07 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.33 | -1.70 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.33 | -1.71 | 0.17 | kamera çeviremez | hayır | 0 |
 |  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
 |  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | 1.11 | 0.28 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -0.85, z -1.30; bakış arka (+z) (9°); ilk hedefe açı 0°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 7° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 18° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.3, z -1.7)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 3.6 m)
 
@@ -5634,10 +5634,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | →1a | `kanepe` | Yuva | adımın yeri | -0.60 | 1.75 | 0.35 | görünür (%100) | evet | 212 |
 |  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 0.95 | 0.55 | 0.16 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.75, z -1.15; bakış arka-sağ (55°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 36° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (62°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 32° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 0.9, z 0.6)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.9 m (kuş uçuşu 1.9 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.1 m (kuş uçuşu 2.1 m)
 
 
 ---
@@ -5650,7 +5650,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Telsizden "Kurabiyeler çıktı!", çiçekler sulandı: 100. seviye kutlaması! / *"The cookies are ready!" on the walkie-talkie, and the flowers are watered: level 100 celebration!*
 
 ![Seviye 100 kuşbakışı ve oyun kamerası](gorsel/Sv100.jpg)
@@ -5687,8 +5687,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.19 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (51°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (55°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 27° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
 
 
@@ -5702,7 +5702,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Ayna parladı, anahtar yüzdü, dolap kilitlendi: çocuk ördeklerini küvette yüzdürüyor! / *The mirror shines, the key floats, the cabinet locks: the kid is sailing their ducks in the bathtub!*
 
 ![Seviye 101 kuşbakışı ve oyun kamerası](gorsel/Sv101.jpg)
@@ -5730,12 +5730,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,2,3,→3a | `kilit` | Yuva | çocuğun hedefi | 0.00 | 1.00 | 0.59 | dolap/çekmece içinde | hayır | 92 |
+| 1,2,3,→3a | `kilit` | Yuva | çocuğun hedefi | 0.00 | 1.00 | 0.59 | dolap/çekmece içinde | evet | 92 |
 | 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -1.00 | 1.47 | 1.32 | görünür (%100) | hayır | 327 |
 | 2b | `musluk` | DokunEsya | oyuncu adımı | 1.01 | 1.43 | 0.72 | görünür (%100) | evet | 122 |
 | 3a | `anahtar` | SurukleEsya | oyuncu adımı | 1.09 | 0.44 | 0.11 | örtülü | evet | 67 |
 | 4 | `kuvet` | SuKaldirma | çocuğun hedefi | 1.10 | 0.68 | 0.33 | görünür (%100) | evet | 598 |
-| G | `ordek` | SurukleEsya | gizli çözüm | 0.30 | -0.80 | 0.08 | görünür (%100) | evet | 100 |
+| G | `ordek` | SurukleEsya | gizli çözüm | 0.30 | -0.80 | 0.08 | görünür (%100) | hayır | 100 |
 | →2a | `gider` | Yuva | adımın yeri | 1.10 | 1.23 | 0.11 | görünür (%100) | evet | 71 |
 |  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.62 | kamera çeviremez | hayır | 0 |
 |  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.41 | kamera çeviremez | hayır | 0 |
@@ -5744,8 +5744,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | -0.10 | 0.10 | 0.01 | görünür (%100) | evet | 367 |
 
-- **Çocuk başlangıcı:** x -0.60, z -1.00; bakış arka (+z) (16°); ilk hedefe açı 1°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 53° yatay / 51° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -0.60, z -1.00; bakış arka (+z) (17°); ilk hedefe açı 0°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 38° yatay / 49° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
 
 
@@ -5759,7 +5759,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Pompa sustu, simit şişti: çocuk simidiyle kumda yüzme taklidi yapıyor! / *The pump is quiet and the swim ring is inflated: the kid is pretending to swim in the sand!*
 
 ![Seviye 102 kuşbakışı ve oyun kamerası](gorsel/Sv102.jpg)
@@ -5796,9 +5796,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `salter` | DokunEsya | dikkat dağıtıcı / serbest | 1.70 | 2.43 | 1.38 | kamera çeviremez | hayır | 0 |
 |  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 1.70 | 2.43 | 1.45 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.55, z 2.05; bakış ön-sol (239°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.2 m)
+- **Çocuk başlangıcı:** x 2.15, z 2.00; bakış ön-sol (244°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.7 m (kuş uçuşu 4.7 m)
 
 
 ---
@@ -5840,7 +5840,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3,→3a | `pencereKilidi` | Yuva | çocuğun hedefi | -0.40 | 1.94 | 1.08 | görünür (%56) | evet | 70 |
-| 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.33 | -1.33 | 0.11 | görünür (%100) | hayır | 354 |
+| 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.33 | -1.33 | 0.11 | görünür (%100) | evet | 354 |
 | 4 | `kutu4` | DedektorNokta | çocuğun hedefi | 0.50 | -0.98 | 0.13 | görünür (%100) | hayır | 115 |
 | G | `gemi` | SurukleEsya | gizli çözüm | 0.90 | 0.39 | 0.63 | görünür (%100) | hayır | 143 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.90 | 0.34 | 0.34 | kamera çeviremez | hayır | 0 |
@@ -5849,8 +5849,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kutu2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.19 | 1.22 | 0.13 | kamera çeviremez | hayır | 0 |
 |  | `kutu3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.31 | 0.22 | 0.13 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.43, z -0.69; bakış arka (+z) (21°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 19° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x -1.43, z -0.69; bakış arka (+z) (22°); ilk hedefe açı 0°
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 26° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.0 m)
 
 
@@ -5901,17 +5901,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2a | `tipa` | SurukleEsya | oyuncu adımı | -0.99 | -0.40 | 0.06 | görünür (%100) | evet | 84 |
 | 2b | `hortum` | AkisKonisi | oyuncu adımı | -0.72 | 1.01 | 0.19 | görünür (%100) | evet | 691 |
 | 3a | `anahtar` | SurukleEsya | oyuncu adımı | 0.74 | 0.19 | 0.04 | örtülü | evet | 54 |
-| 4a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | evet | 227 |
-| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.03 | 1.35 | 0.11 | görünür (%100) | evet | 136 |
+| 4a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | hayır | 227 |
+| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.05 | 1.36 | 0.12 | görünür (%100) | evet | 142 |
 | →2a | `gider` | Yuva | adımın yeri | 0.75 | 0.20 | 0.04 | görünür (%100) | evet | 64 |
 | →3a | `sandikKilit` | Yuva | adımın yeri | 1.17 | -1.00 | 0.24 | görünür (%100) | hayır | 68 |
 |  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.21 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.10 | -1.71 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 0.39 | 1.60 | 0.09 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.83, z 2.10; bakış sol (−x) (249°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 32° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.2 m (kuş uçuşu 5.6 m)
+- **Çocuk başlangıcı:** x 2.15, z 1.85; bakış sol (−x) (255°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 35° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.5 m (kuş uçuşu 5.8 m)
 
 
 ---
@@ -5924,7 +5924,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Mutfak · şekil B (ada tezgâhlı (Yapi_MutfakAdasi bölümde boş yere)) · `Mutfak_B` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kavanozlar dengede, mutfakta elmalı turta kokusu: çocuk burnunu havaya dikti! / *The jars are balanced and the kitchen smells of apple pie: the kid is sniffing the air!*
 
 ![Seviye 105 kuşbakışı ve oyun kamerası](gorsel/Sv105.jpg)
@@ -5952,10 +5952,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2 | `kavanoz` | Etkilesimli | çocuğun hedefi | 0.40 | 0.10 | 0.97 | görünür (%100) | evet | 207 |
-| 2a | `turta` | SurukleEsya | oyuncu adımı | -0.10 | 2.00 | 0.97 | dolap/çekmece içinde | evet | 103 |
-| 3 | `vantilator` | KokuBulutu | çocuğun hedefi | 1.49 | -1.21 | 0.17 | görünür (%100) | hayır | 118 |
+| 2a | `turta` | SurukleEsya | oyuncu adımı | -0.10 | 2.00 | 0.97 | dolap/çekmece içinde | hayır | 103 |
+| 3 | `vantilator` | KokuBulutu | çocuğun hedefi | 1.49 | -1.21 | 0.17 | görünür (%100) | evet | 118 |
 | G | `elma` | SurukleEsya | gizli çözüm | -1.40 | -1.30 | 0.06 | görünür (%100) | evet | 57 |
-| →2a | `vantilatorOnu` | Yuva | adımın yeri | 1.72 | -1.02 | 0.01 | görünür (%100) | hayır | 70 |
+| →2a | `vantilatorOnu` | Yuva | adımın yeri | 1.72 | -1.02 | 0.01 | görünür (%100) | evet | 70 |
 |  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
 |  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
@@ -5965,9 +5965,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.35, z -1.05; bakış arka-sağ (57°); ilk hedefe açı 0°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 42° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.2 m (kuş uçuşu 2.2 m)
+- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (29°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 63° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
 
 
 ---
@@ -5980,7 +5980,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~5 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~4 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çocuk oyalandı, guguklu saat sapasağlam: bonus tamam! / *The kid is distracted and the cuckoo clock is safe: bonus complete!*
 
 ![Seviye 106 kuşbakışı ve oyun kamerası](gorsel/Sv106.jpg)
@@ -6014,9 +6014,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.95 | 0.19 | kamera çeviremez | hayır | 0 |
 |  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | 0.42 | -1.59 | 0.14 | görünür (%100) | hayır | 149 |
 
-- **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (37°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 21° yatay / 32° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.0 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (38°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 22° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.1 m)
 
 
 ---
@@ -6029,7 +6029,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Vana kapandı, çarşaflar kupkuru: çocuk verandada güneşleniyor! / *Valve closed, sheets bone dry: the kid is sunbathing on the porch!*
 
 ![Seviye 107 kuşbakışı ve oyun kamerası](gorsel/Sv107.jpg)
@@ -6061,14 +6061,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `kumbara` | Etkilesimli | oyuncu adımı | 0.35 | 0.74 | 0.88 | görünür (%100) | evet | 84 |
 | 3a | `vana` | DokunEsya | oyuncu adımı | -0.71 | 2.43 | 0.70 | görünür (%100) | hayır | 79 |
 | 4 | `saksi` | SurukleEsya | çocuğun hedefi | -2.00 | 2.10 | 0.20 | görünür (%100) | hayır | 97 |
-| →2a | `kilit` | Yuva | adımın yeri | 0.15 | 2.00 | 0.63 | dolap/çekmece içinde | hayır | 56 |
+| →2a | `kilit` | Yuva | adımın yeri | 0.15 | 2.00 | 0.63 | dolap/çekmece içinde | evet | 56 |
 |  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.66 | kamera çeviremez | hayır | 0 |
 |  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.25 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış arka-sağ (67°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.8 m (kuş uçuşu 4.8 m)
+- **Çocuk başlangıcı:** x 0.05, z 1.65; bakış ön-sağ (155°); ilk hedefe açı 1°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 45° yatay / 25° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.4 m (kuş uçuşu 4.4 m)
 
 
 ---
@@ -6122,10 +6122,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 5.39 | 0.70 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 6.50 | -0.11 | 0.09 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -0.85, z -1.00; bakış arka (+z) (9°); ilk hedefe açı 1°
-- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 7° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuk başlangıcı:** x 0.00, z -1.60; bakış arka (+z) (355°); ilk hedefe açı 0°
+- **Kamera:** x -1.00, y 2.50, z -2.60; bakış 23° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.6, z -1.6)
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.0 m (kuş uçuşu 5.0 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.5 m (kuş uçuşu 5.5 m)
 
 
 ---
@@ -6174,7 +6174,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kusBanyosu` | SurukleEsya | dikkat dağıtıcı / serbest | 0.60 | 1.50 | 0.14 | görünür (%100) | evet | 77 |
 
 - **Çocuk başlangıcı:** x -1.68, z -1.23; bakış arka-sağ (54°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 39° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 40° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.3 m (kuş uçuşu 3.0 m)
 
 
@@ -6220,7 +6220,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1b | `sebil` | Etkilesimli | çocuğun hedefi | -0.50 | -0.27 | 0.98 | görünür (%100) | evet | 272 |
-| 1a | `bardak` | SurukleEsya | oyuncu adımı | -1.60 | -0.90 | 0.09 | görünür (%100) | hayır | 94 |
+| 1a | `bardak` | SurukleEsya | oyuncu adımı | -1.60 | -0.90 | 0.09 | görünür (%100) | evet | 94 |
 | 2,2a | `pasta` | Etkilesimli | çocuğun hedefi | 1.00 | 0.50 | 0.97 | görünür (%100) | evet | 175 |
 | 3,3a | `radyo` | Etkilesimli | çocuğun hedefi | -0.10 | 1.99 | 1.14 | görünür (%100) | hayır | 117 |
 | G | `kurabiye` | SurukleEsya | gizli çözüm | 1.60 | -1.29 | 0.01 | görünür (%100) | hayır | 59 |
@@ -6234,8 +6234,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 1.95, z 0.90; bakış ön-sol (244°); ilk hedefe açı 1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 48° yatay / 29° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuk başlangıcı:** x 1.95, z 0.90; bakış ön-sol (244°); ilk hedefe açı 0°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 43° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.9 m (kuş uçuşu 3.3 m)
 
 
@@ -6249,7 +6249,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fiş çekildi, tekne yüzdü: çocuk güvenli teknesiyle kaptan! / *Unplugged and the boat floated up: the kid is captain of a safe little boat!*
 
 ![Seviye 111 kuşbakışı ve oyun kamerası](gorsel/Sv111.jpg)
@@ -6279,20 +6279,20 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3 | `kuvet` | SuKaldirma | çocuğun hedefi | 1.10 | 0.68 | 0.33 | görünür (%100) | evet | 598 |
-| 1a | `priz` | Etkilesimli | oyuncu adımı | 0.30 | 1.26 | 0.05 | görünür (%100) | hayır | 108 |
+| 1a | `priz` | Etkilesimli | oyuncu adımı | 0.30 | 1.26 | 0.05 | görünür (%100) | evet | 108 |
 | 2a | `tipa` | SurukleEsya | oyuncu adımı | -0.89 | -0.40 | 0.06 | görünür (%100) | evet | 111 |
-| 2b | `musluk` | DokunEsya | oyuncu adımı | 1.01 | 1.43 | 0.72 | görünür (%100) | hayır | 122 |
+| 2b | `musluk` | DokunEsya | oyuncu adımı | 1.01 | 1.43 | 0.72 | görünür (%100) | evet | 122 |
 | 3a | `tekne` | SurukleEsya | oyuncu adımı | 1.10 | 0.44 | 0.18 | çoğu örtülü (%22) | evet | 89 |
 | G | `ordek` | SurukleEsya | gizli çözüm | 0.40 | -0.70 | 0.08 | görünür (%100) | evet | 97 |
 | →2a | `gider` | Yuva | adımın yeri | 1.10 | 1.23 | 0.11 | görünür (%100) | evet | 71 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.60 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.77 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
-|  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | 0.37 | 0.76 | 0.14 | görünür (%100) | hayır | 157 |
+|  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | 0.37 | 0.76 | 0.14 | görünür (%100) | evet | 157 |
 |  | `salter` | DokunEsya | dikkat dağıtıcı / serbest | 0.30 | 1.43 | 1.13 | kamera çeviremez | hayır | 0 |
 |  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 0.30 | 1.43 | 1.20 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -0.40, z -1.00; bakış arka-sağ (42°); ilk hedefe açı 0°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 61° yatay / 50° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 47° yatay / 49° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.5 m (kuş uçuşu 1.5 m)
 
 
@@ -6306,7 +6306,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil B (-) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fener havada, kule dengede, tekne telsizle yüzüyor: panayır akşamı kusursuz! / *Lantern up, tower balanced, boat sailing by remote: a perfect fair night!*
 
 ![Seviye 112 kuşbakışı ve oyun kamerası](gorsel/Sv112.jpg)
@@ -6338,7 +6338,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `fener` | Etkilesimli | çocuğun hedefi | -1.39 | 1.80 | 0.23 | görünür (%56) | evet | 564 |
-| 1a | `makas` | SurukleEsya | oyuncu adımı | 0.44 | 0.71 | 0.77 | görünür (%100) | hayır | 102 |
+| 1a | `makas` | SurukleEsya | oyuncu adımı | 0.44 | 0.71 | 0.77 | görünür (%100) | evet | 102 |
 | 2,2a | `kule` | Etkilesimli | çocuğun hedefi | 0.90 | 0.95 | 1.01 | görünür (%100) | hayır | 155 |
 | 3,4 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.00 | 0.09 | görünür (%100) | hayır | 140 |
 | 3a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.63 | 0.15 | görünür (%100) | evet | 295 |
@@ -6347,9 +6347,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
 |  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.41 | -0.56 | 0.13 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.15; bakış arka (+z) (4°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 22° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.9 m (kuş uçuşu 5.1 m)
+- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka (+z) (4°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 28° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.0 m (kuş uçuşu 5.2 m)
 
 
 ---
@@ -6390,15 +6390,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `pencereKilidi` | Yuva | çocuğun hedefi | -0.40 | 1.94 | 1.08 | çoğu örtülü (%22) | evet | 70 |
-| 1a | `kumbara` | Etkilesimli | oyuncu adımı | 1.40 | 1.71 | 0.58 | görünür (%100) | hayır | 72 |
-| 2b,3 | `fener` | SurukleEsya | çocuğun hedefi | 0.29 | 1.49 | 0.04 | görünür (%100) | hayır | 85 |
+| 1a | `kumbara` | Etkilesimli | oyuncu adımı | 1.40 | 1.71 | 0.58 | görünür (%100) | evet | 72 |
+| 2b,3 | `fener` | SurukleEsya | çocuğun hedefi | 0.29 | 1.49 | 0.04 | görünür (%100) | evet | 85 |
 | G | `kabuk` | SurukleEsya | gizli çözüm | 1.20 | -1.20 | 0.02 | görünür (%100) | hayır | 63 |
-| →2a | `fenerPil` | Yuva | adımın yeri | 0.32 | 1.56 | 0.06 | görünür (%100) | hayır | 64 |
+| →2a | `fenerPil` | Yuva | adımın yeri | 0.32 | 1.56 | 0.06 | görünür (%100) | evet | 64 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -1.70, z -0.50; bakış arka-sağ (28°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 12° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 27° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.4 m)
 
 
@@ -6442,16 +6442,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `ordek` | SurukleEsya | çocuğun hedefi | 0.30 | -0.31 | 0.10 | görünür (%100) | evet | 80 |
 | 1b | `sandik` | Acilir | oyuncu adımı | -1.65 | 0.20 | 0.42 | görünür (%100) | hayır | 374 |
-| 2,2a | `radyo` | Etkilesimli | çocuğun hedefi | 1.89 | -0.40 | 0.65 | görünür (%100) | evet | 111 |
+| 2,2a | `radyo` | Etkilesimli | çocuğun hedefi | 1.89 | -0.40 | 0.65 | görünür (%100) | hayır | 111 |
 | G | `ayYastigi` | SurukleEsya | gizli çözüm | 0.86 | -1.37 | 0.15 | görünür (%100) | hayır | 119 |
 | →1a | `sandikIci` | Yuva | adımın yeri | -1.70 | 0.20 | 0.06 | görünür (%100) | hayır | 121 |
 |  | `havlu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.60 | -1.01 | 0.04 | görünür (%100) | evet | 174 |
 |  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.34 | kamera çeviremez | hayır | 0 |
 |  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.19 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x 2.15, z 1.10; bakış ön-sol (233°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.0 m (kuş uçuşu 2.0 m)
+- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış sağ (+x) (69°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 39° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 3.2 m)
 
 
 ---
@@ -6464,7 +6464,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~6 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~7 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çardak perdesinde dev dost balina: çocuk balinaya el sallıyor! / *A giant friendly whale on the pergola curtain: the kid is waving at it!*
 
 ![Seviye 115 kuşbakışı ve oyun kamerası](gorsel/Sv115.jpg)
@@ -6499,9 +6499,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `golgeLambasi` | IsikYansima | dikkat dağıtıcı / serbest | 0.35 | 0.76 | 0.96 | kamera çeviremez | hayır | 0 |
 |  | `tirmik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.83 | 1.66 | 0.07 | görünür (%100) | hayır | 283 |
 
-- **Çocuk başlangıcı:** x -1.15, z -1.90; bakış sağ (+x) (85°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 76° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
+- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış sağ (+x) (93°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 67° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.6 m)
 
 
 ---
@@ -6549,9 +6549,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.24 | 0.89 | 0.09 | kamera çeviremez | hayır | 0 |
 |  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.90, z -1.15; bakış arka-sağ (46°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 30° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.0 m)
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (50°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 27° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.1 m)
 
 
 ---
@@ -6593,13 +6593,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1a,3a | `tepsi` | Etkilesimli | oyuncu adımı | -0.60 | -0.40 | 0.97 | görünür (%100) | hayır | 250 |
+| 1a,3a | `tepsi` | Etkilesimli | oyuncu adımı | -0.60 | -0.40 | 0.97 | görünür (%100) | evet | 250 |
 | 1b,3b,G | `supurge` | RobotSupurge | gizli çözüm | 1.60 | -1.60 | 0.06 | görünür (%100) | hayır | 155 |
 | 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.88 | -0.56 | 0.79 | görünür (%100) | evet | 119 |
 |  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | 0.80 | 0.16 | kamera çeviremez | hayır | 0 |
 
 - **Çocuk başlangıcı:** x -1.30, z 0.40; bakış arka-sol (300°); ilk hedefe açı -1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 20° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 31° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.6, z 0.8)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
@@ -6661,9 +6661,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
 |  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 1.30 | -1.01 | 0.17 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.20, z -1.20; bakış arka (+z) (18°); ilk hedefe açı 1°
-- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 35° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.7 m (kuş uçuşu 3.6 m)
+- **Çocuk başlangıcı:** x -1.05, z -1.35; bakış arka (+z) (14°); ilk hedefe açı 1°
+- **Kamera:** x -2.05, y 2.50, z -2.05; bakış 36° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.8 m (kuş uçuşu 3.7 m)
 
 
 ---
@@ -6707,20 +6707,20 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,2a | `camasirMakinesi` | Etkilesimli | çocuğun hedefi | 0.65 | 0.96 | 0.41 | görünür (%100) | evet | 393 |
-| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | evet | 317 |
-| 3,4 | `suKovasi` | SuKaldirma | çocuğun hedefi | -1.05 | 0.30 | 0.29 | görünür (%100) | evet | 318 |
-| 3a | `tipa` | SurukleEsya | oyuncu adımı | 0.71 | -0.50 | 0.06 | görünür (%100) | hayır | 88 |
+| 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -0.50 | 1.47 | 1.32 | görünür (%100) | hayır | 317 |
+| 3,4 | `suKovasi` | SuKaldirma | çocuğun hedefi | -1.05 | 0.30 | 0.29 | görünür (%100) | hayır | 318 |
+| 3a | `tipa` | SurukleEsya | oyuncu adımı | 0.71 | -0.50 | 0.06 | görünür (%100) | evet | 88 |
 | 3b | `musluk` | DokunEsya | oyuncu adımı | -1.51 | 0.39 | 0.68 | görünür (%44) | hayır | 199 |
-| 4a | `tekne` | SurukleEsya | oyuncu adımı | -1.05 | 0.29 | 0.11 | çoğu örtülü (%11) | evet | 118 |
-| G | `havlu` | SurukleEsya | gizli çözüm | 0.10 | -0.91 | 0.04 | görünür (%100) | hayır | 204 |
-| →3a | `gider` | Yuva | adımın yeri | -1.05 | 0.30 | 0.04 | görünür (%100) | evet | 103 |
+| 4a | `tekne` | SurukleEsya | oyuncu adımı | -1.05 | 0.29 | 0.11 | çoğu örtülü (%11) | hayır | 118 |
+| G | `havlu` | SurukleEsya | gizli çözüm | 0.09 | -0.89 | 0.03 | görünür (%100) | evet | 203 |
+| →3a | `gider` | Yuva | adımın yeri | -1.05 | 0.30 | 0.04 | görünür (%100) | hayır | 103 |
 |  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
 |  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
 |  | `makineKapagi` | DokunEsya | dikkat dağıtıcı / serbest | 0.42 | 0.68 | 0.38 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -0.90, z -0.20; bakış arka-sağ (49°); ilk hedefe açı 4°
-- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 29° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.8 m (kuş uçuşu 1.7 m)
+- **Çocuk başlangıcı:** x 0.00, z -1.05; bakış arka (+z) (18°); ilk hedefe açı 0°
+- **Kamera:** x -1.30, y 2.40, z -1.30; bakış 57° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
 
 
 ---
@@ -6768,10 +6768,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `kavanoz` | Etkilesimli | çocuğun hedefi | 0.35 | 0.75 | 1.01 | görünür (%100) | evet | 173 |
 | 2,3 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.20 | 0.09 | görünür (%100) | hayır | 142 |
-| 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.93 | -0.54 | 0.17 | görünür (%100) | evet | 299 |
+| 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.46 | 0.15 | görünür (%100) | evet | 295 |
 | 2c | `musluk` | DokunEsya | oyuncu adımı | -0.29 | 2.43 | 0.70 | görünür (%100) | evet | 88 |
 | 3a | `anahtar` | SurukleEsya | oyuncu adımı | -0.21 | 2.09 | 0.08 | örtülü | evet | 46 |
-| 4,5 | `buyukanne` | GurultuBari | çocuğun hedefi | 6.89 | 0.69 | 0.85 | görünür (%100) | hayır | 255 |
+| 4,5 | `buyukanne` | GurultuBari | çocuğun hedefi | 6.89 | 0.69 | 0.84 | görünür (%100) | hayır | 254 |
 | 4a | `balina` | SurukleEsya | oyuncu adımı | 5.51 | -0.58 | 0.08 | örtülü | hayır | 63 |
 | 5a | `radyo` | Etkilesimli | oyuncu adımı | 6.20 | 1.29 | 0.65 | örtülü | hayır | 58 |
 | G | `album` | SurukleEsya | gizli çözüm | 6.15 | -1.00 | 0.03 | görünür (%56) | hayır | 63 |
@@ -6784,7 +6784,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 |  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
 |  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.61 | -0.51 | 0.13 | kamera çeviremez | hayır | 0 |
 
-- **Çocuk başlangıcı:** x -1.75, z -0.85; bakış arka-sağ (53°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 31° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.5 m (kuş uçuşu 4.6 m)
+- **Çocuk başlangıcı:** x -1.90, z -1.00; bakış arka-sağ (52°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 32° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.5 m (kuş uçuşu 4.8 m)
 
