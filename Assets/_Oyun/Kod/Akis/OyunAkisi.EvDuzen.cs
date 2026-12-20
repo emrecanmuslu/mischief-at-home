@@ -80,6 +80,7 @@ namespace Yaramaz
         {
             if (duzen != null) { Destroy(duzen); duzen = null; }
             var o = OdakOda; if (o == null || !o.AcikOda) return;
+            EvVarliklari.OdaHazirla(o.Oda); // katalogdan konacak eşyaların modelleri önden (Addressables, eşzamansız)
             duzen = o.gameObject.AddComponent<EvDuzenle>(); duzen.oda = o; duzen.kam = evKam;
             duzen.SatinAl = EvSatinAl;
             duzen.Secildi += OturumDegisti; duzen.Degisti += EvDuzenDegisti; duzen.Konuldu += EvCocukBak;

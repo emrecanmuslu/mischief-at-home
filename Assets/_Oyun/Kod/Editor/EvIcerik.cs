@@ -15,7 +15,7 @@ namespace Yaramaz.Editor
     /// 4) Katalog küçük resimleri (Resources/Ev/Resimler) ve EvListesi özeti. Yeniden çalıştırmak günceller (kimlik korunur).
     public static class EvIcerik
     {
-        const string Kok = "Assets/_Oyun/Resources/Ev", Pre = "Assets/_Oyun/Prefablar/", ModelKok = "Assets/_Oyun/Resources/Ev/Modeller",
+        const string Kok = "Assets/_Oyun/Resources/Ev", Pre = "Assets/_Oyun/Prefablar/", ModelKok = "Assets/_Oyun/Prefablar/Ev", // Addressables (Ev_Modeller); Resources dışında
             MetaFbx = "Assets/_Oyun/Modeller/MetaEv", DekorFbx = "Assets/_Oyun/Modeller/OdaSekil", Kaynak = "Araclar/Blender/meta_ev";
         public const float Hucre = 0.25f;
 
@@ -416,8 +416,8 @@ namespace Yaramaz.Editor
                 foreach (var o in odalar)
                     foreach (var e in o.esyalar)
                     {
-                        if (e == null || e.model == null) continue;
-                        var g = (GameObject)PrefabUtility.InstantiatePrefab(e.model);
+                        if (e == null || e.model == null || e.model.Kaynak == null) continue;
+                        var g = (GameObject)PrefabUtility.InstantiatePrefab(e.model.Kaynak);
                         g.transform.SetPositionAndRotation(yer, Quaternion.Euler(e.donus)); g.transform.localScale *= e.olcek;
                         foreach (var p in g.GetComponentsInChildren<ParticleSystem>(true)) p.gameObject.SetActive(false);
                         var b = new Bounds(yer, Vector3.zero); bool ilk = true;

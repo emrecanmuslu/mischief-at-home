@@ -12,7 +12,7 @@ namespace Yaramaz
         [Tooltip("Sol-ön hücre")] public Vector2Int hucre;
         [Tooltip("Kapladığı hücreler (x en, y derinlik); kemer gibi duvar süsünde 0")] public Vector2Int iz;
         [Tooltip("Dönüş (×90°)")] public int yon;
-        [Tooltip("Hazır model (ada/bar için tezgâh, tabure…); boşsa yapı kodla keçe parçalardan kurulur")] public GameObject model;
+        [Tooltip("Hazır model (ada/bar için tezgâh, tabure…); boşsa yapı kodla keçe parçalardan kurulur. Addressables bağlantısı.")] public PrefabRef model;
     }
 
     /// Meta ev oda şekli (Tasarim/Meta_Ev_Plani.md, Tip A/B/C/D): çokgen kontur (hücre biriminde, saat yönünün tersi, y = içeri)

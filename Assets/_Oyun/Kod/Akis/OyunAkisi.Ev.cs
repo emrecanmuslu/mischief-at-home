@@ -11,12 +11,12 @@ namespace Yaramaz
     /// - Ana sayfa (tur 9 · B): OYNA hafif sola çekilir, sağında çamgöbeği keçe **Evim** kartı (ev simgesi, aktif oda N/12,
     ///   alınabilir eşya sayısı / yeni oda rozeti, alınabilir eşya varsa hafif nabız).
     /// - Evim (tur 9 · A "Bahçe adası panoraması"): bütün ev tek çimenli adada (altında toprak), odalar hafif zikzak; aralarında
-    ///   ağaç, çalı, taş patika (Blender keçe modelleri, Resources/Ev/Modeller). Kaydırınca / oklarla kamera odadan odaya geçer.
+    ///   ağaç, çalı, taş patika (Blender keçe modelleri, Prefablar/Ev; Addressables "Ev/<ad>"). Kaydırınca / oklarla kamera odadan odaya geçer.
     ///   Ortadaki odanın altında keçe etiket (ad + N/12 çubuğu, bitmişse "Tamamlandı" mührü), altında Düzenle (kilitliyse
     ///   "OYNA · Seviye X"), sayfa noktaları. Kilitli oda çatılı + sallanan asma kilit + "Seviye N'de açılır".
     ///   Gök ve oda lambaları cihaz saatine göre gündüz / akşam / gece.
     /// - Düzenle ekranı: OyunAkisi.EvDuzen.cs.
-    /// Performans: Evim açılınca kurulur ve yüklenir, kapanınca her şey yok edilir, Resources.UnloadUnusedAssets çağrılır; kendi
+    /// Performans: Evim açılınca yalnız gereken modeller Addressables'tan yüklenir (EvVarliklari), kapanınca her şey yok edilir, paketler bırakılır, Resources.UnloadUnusedAssets çağrılır; kendi
     /// kamerası çizer (gölge/son işlem yok), gerçek ışık eklenmez (lambalar keçe parıltı).
     public partial class OyunAkisi
     {
@@ -104,14 +104,21 @@ namespace Yaramaz
             Ses.Cal(Ses.Tur.Tik, 0.6f); Titresim.Cal(Titresim.Tur.Secim);
             if (evKartNabiz.isAlive) { evKartNabiz.Stop(); if (evKart != null) evKart.localScale = Vector3.one; }
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            Tween.Delay(this, 0.2f, t =>
+            // Meta Ev modelleri (Addressables) geçiş sürerken eşzamansız yüklenir; geçiş bitince hazırsa hemen, değilse bitince açılır
+            // (yerel paket: genelde geçişten önce biter). 1,5 sn'de bitmezse eksikler kurulumda eşzamanlı tamamlanır (donma değil, yedek).
+            bool gecti = false, acildi = false;
+            void Ac(bool zorla)
             {
-                t.PencereCanli(false);
-                if (!t.EvSahneAc()) { t.AnaEkranaDon(); return; }
-                t.EvEkranKur(); t.KilidiAc(0.4f);
+                if (acildi || !gecti || !zorla && !EvVarliklari.Hazir) return; acildi = true;
+                PencereCanli(false);
+                if (!EvSahneAc()) { AnaEkranaDon(); return; }
+                EvEkranKur(); KilidiAc(0.4f);
                 Ev.YeniOdaGoruldu();
                 Analiz.Olay("ev_open", ("yildiz", Ev.Harcanabilir), ("alinabilir", Ev.AlinabilirSayi()));
-            }, useUnscaledTime: true);
+            }
+            EvVarliklari.EvimHazirla(() => { if (this != null) Ac(false); });
+            Tween.Delay(this, 0.2f, _ => { gecti = true; Ac(false); }, useUnscaledTime: true);
+            Tween.Delay(this, 1.5f, _ => { gecti = true; Ac(true); }, useUnscaledTime: true);
         }
 
         void EvimKapat()
@@ -126,7 +133,9 @@ namespace Yaramaz
         {
             EvEkranKaldir();
             EvPencereKaldir();
-            Resources.UnloadUnusedAssets(); // Evim'in modelleri, dokuları bırakılır (Meta_Ev_Plani: yalnız Evim açıkken yüklü)
+            // Evim'in modelleri (Addressables) nesneler yok edildikten bir an sonra bırakılır, sonra kalan dokular/ağlar
+            // (Meta_Ev_Plani: yalnız Evim açıkken yüklü)
+            EvVarliklari.Birak(() => Resources.UnloadUnusedAssets());
         }
 
         /// Android geri tuşu / Esc (Update'ten): kartpostal → oturum → Düzenle → Evim kapanır.
@@ -594,7 +603,7 @@ namespace Yaramaz
 
         // ===================================================== doğa (bahçe adası) =====================================================
         /// Tek çimenli bahçe adası (altında toprak katmanları), odalar arası ağaç, çalı ve taş patika, ada kenarında kayalar; arkada
-        /// tepeler; gökte kayan bulutlar. Modeller Resources/Ev/Modeller (Blender keçe; yalnız Evim açılınca yüklenir); yoksa keçe kutu.
+        /// tepeler; gökte kayan bulutlar. Modeller Prefablar/Ev (Blender keçe; Addressables, yalnız Evim açıkken yüklü); yoksa keçe kutu.
         void EvDekorKur()
         {
             var kok = new GameObject("Dekor").transform; kok.SetParent(menuEvKok, false);
@@ -663,10 +672,9 @@ namespace Yaramaz
             StaticBatchingUtility.Combine(kok.gameObject);
         }
 
-        readonly Dictionary<string, GameObject> evModelOnbellek = new();
         void DekorModel(Transform ust, string ad, Vector3 yer, float olcek, float aci, float ton = 1f)
         {
-            if (!evModelOnbellek.TryGetValue(ad, out var m)) { m = Resources.Load<GameObject>("Ev/Modeller/" + ad); evModelOnbellek[ad] = m; }
+            var m = EvVarliklari.Model(ad);
             if (m == null) { if (ad.StartsWith("Ev_Agac")) DekorAgacKutu(ust, yer, olcek); else DekorKutu(ust, yer + Vector3.up * 0.2f * olcek, Vector3.one * 0.5f * olcek, new Color(0.5f, 0.68f, 0.42f), 0.5f); return; }
             var g = Instantiate(m, ust); g.name = ad;
             g.transform.localPosition = yer; g.transform.localRotation = Quaternion.Euler(0f, aci, 0f); g.transform.localScale = Vector3.one * olcek;

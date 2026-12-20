@@ -7,7 +7,7 @@ namespace Yaramaz
     /// Meta ev odasının 3B görünümü (Tasarim/Meta_Ev_Plani.md, Aşama 5): seçili şeklin çokgen konturuna göre keçe zemin ve
     /// duvarlar (Kutu3B, seviye odalarıyla aynı dil), şekle özel yapılar (ada, bar, merdiven, duşakabin, platform, kemer) ve
     /// yerleştirilmiş eşyalar (modellerin yalnız görüntüsü). Açık oda Sims kesiti: kameraya bakan duvarlar alçak. Kilitli oda
-    /// dört yanı kapalı, keçe çatılı (Ev_Kilitli_Cati), üstünde asma kilit (Ev_Asma_Kilit).
+    /// dört yanı kapalı, keçe çatılı (Ev_Kilitli_Cati), üstünde asma kilit (Ev_Asma_Kilit). Modeller EvVarliklari'ndan (Addressables).
     /// Izgara hücresi 0,25 m; zemin hücresi (x, y) = (sağa, içeri). Duvar eşyası: yon = duvar sırası (Duvarlar), x = duvar
     /// boyunca hücre, y = yükseklik hücresi.
     /// </summary>
@@ -110,7 +110,7 @@ namespace Yaramaz
         /// Kilitli odanın çatısı: Ev_Kilitli_Cati modeli şeklin sınırına ölçeklenir; model yoksa basamaklı keçe çatı.
         void Cati()
         {
-            var m = Resources.Load<GameObject>("Ev/Modeller/Ev_Kilitli_Cati");
+            var m = EvVarliklari.Model("Ev_Kilitli_Cati");
             if (m != null)
             {
                 var c = Instantiate(m, transform); c.name = "Cati";
@@ -134,7 +134,7 @@ namespace Yaramaz
             // çatının kameraya bakan saçağının önünde asılı (çatının arkasında kalmasın); kamera (+x, -z) yönünde
             var one = new Vector3(0.707f, 0f, -0.707f) * (Mathf.Min(En, Derin) * 0.5f + 0.25f);
             tut.localPosition = new Vector3(Sinir2.center.x, Yuksek + 1.55f, Sinir2.center.y) + one; tut.localRotation = Quaternion.Euler(0f, -45f, 0f);
-            var m = Resources.Load<GameObject>("Ev/Modeller/Ev_Asma_Kilit");
+            var m = EvVarliklari.Model("Ev_Asma_Kilit");
             if (m != null)
             {
                 var k = Instantiate(m, tut); k.transform.localPosition = new Vector3(0f, -0.65f * 2f, 0f); k.transform.localScale = Vector3.one * 2f; // asılma noktası üstte
@@ -158,9 +158,10 @@ namespace Yaramaz
             kok.localRotation = Quaternion.Euler(0f, 180f + y.yon * 90f, 0f);
             float w = y.iz.x * H, d = y.iz.y * H; // dönmemiş (yapının kendi) en/derin
             Color ahsap = new(0.72f, 0.52f, 0.36f), beyaz = new(0.95f, 0.94f, 0.92f), metal = new(0.62f, 0.63f, 0.66f);
-            if (y.model != null)
+            var ym = EvVarliklari.Model(y.model);
+            if (ym != null)
             {
-                var g = GorselKopya(y.model, kok, Vector3.zero, 1f, out _);
+                var g = GorselKopya(ym, kok, Vector3.zero, 1f, out _);
                 g.name = "Model";
                 return;
             }
@@ -244,7 +245,7 @@ namespace Yaramaz
         /// sonra açılır. Taban-orta noktası sarmalayıcının merkezine oturur.
         public GameObject Gorsel(EvEsyasi e)
         {
-            var g = GorselKopya(e.model, transform, e.donus, e.olcek, out var b);
+            var g = GorselKopya(EvVarliklari.Model(e.model), transform, e.donus, e.olcek, out var b);
             g.name = e.kimlik;
             sinirlar[e.kimlik] = b;
             return g;
@@ -254,6 +255,7 @@ namespace Yaramaz
         {
             var sar = new GameObject("Gorsel"); sar.SetActive(false);
             sar.transform.SetParent(ust, false);
+            if (model == null) { sar.SetActive(true); sinir = new Bounds(new Vector3(0f, H * 0.5f, 0f), Vector3.one * H); return sar; } // model yüklenemedi: boş tutucu (kayıt bozulmaz)
             var m = Instantiate(model, sar.transform); m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.Euler(donus);
             m.transform.localScale = model.transform.localScale * (olcek > 0f ? olcek : 1f);
             var silinecek = new List<Component>();

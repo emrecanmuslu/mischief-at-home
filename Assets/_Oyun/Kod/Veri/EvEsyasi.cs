@@ -10,7 +10,7 @@ namespace Yaramaz
     public enum EvKategori { Mobilya, Sus, Duvar, Zemin }
 
     /// Meta ev (Tasarim/Meta_Ev_Plani.md): satın alınıp odaya yerleştirilen bir eşya. Eşyalar odalarının içinde durur; oda
-    /// varlığı Resources/Ev/Odalar'dan yalnız gerektiğinde yüklenir (menü yalnız gösterdiği odayı taşır).
+    /// varlığı Resources/Ev/Odalar'dan yalnız gerektiğinde yüklenir; model Addressables'ta (EvVarliklari), oda varlığı modeli belleğe çekmez.
     [CreateAssetMenu(menuName = "Yaramaz/Ev Eşyası")]
     public class EvEsyasi : ScriptableObject
     {
@@ -22,7 +22,7 @@ namespace Yaramaz
         [Tooltip("Üstüne başka eşya konabilir (masa, raf, dolap).")] public bool ustuneKonur;
         [Tooltip("Üst yüzeyin yerden yüksekliği (m), ustuneKonur için.")] public float ustYukseklik = 0.8f;
         [Tooltip("Odanın çapa eşyası: önce bu alınır, öbürleri ondan sonra açılır.")] public bool capa;
-        [Tooltip("Model (seviyelerdeki prefab olabilir; oyun bileşenleri menüde sökülür).")] public GameObject model;
+        [Tooltip("Model (seviyelerdeki prefab olabilir; oyun bileşenleri menüde sökülür). Addressables bağlantısı: Evim açılınca EvVarliklari yükler.")] public PrefabRef model;
         [Tooltip("Modelin dönüş/ölçek düzeltmesi.")] public Vector3 donus; public float olcek = 1f;
         [Tooltip("Katalog kartındaki küçük resim (editör aracı üretir).")] public Sprite resim;
         [Tooltip("Çekmece sekmesi.")] public EvKategori kategori;

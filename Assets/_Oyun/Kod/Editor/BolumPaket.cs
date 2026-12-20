@@ -13,12 +13,17 @@ namespace Yaramaz.Editor
     /// elindeki prefablar "Bolum_Esyalar" Addressables grubuna (her prefab ayrı paket: bir bölüm yalnız kendi prefablarını açar,
     /// bırakınca paket bellekten tamamen çıkar). Birden çok prefabın ortak kullandığı model/doku/malzeme "Bolum_Ortak" grubuna
     /// (ayrı paketler; çift kopya olmasın). Adres = Prefablar/ altındaki yol (ör. "Oda/Salon"); oyun GUID ile yükler (PrefabRef).
-    /// Bölüm listesi değişince (yeni seviye, yeni eşya) yeniden çalıştırılır; tekrar çalıştırmak güvenlidir. Meta Ev ve kaza izleri
+    /// Bölüm listesi değişince (yeni seviye, yeni eşya) yeniden çalıştırılır; tekrar çalıştırmak güvenlidir. Kaza izleri
     /// Resources'ta kalır (bu paketin dışında).
+    /// Meta Ev (2026-12-21): Prefablar/Ev altındaki ada dekoru ve Dekor_ modelleri "Ev_Modeller" (adres "Ev/<ad>"), eşya ve şekil
+    /// yapısı modellerinden bölümlerde kullanılmayanlar "Ev_Esyalar" grubuna (bölümle ortak olanlar Bolum_Esyalar'da kalır, tek
+    /// kopya). Ortak bağımlılıklar yine Bolum_Ortak'a. Katalog küçük resimleri ve oda/eşya verisi Resources/Ev'de kalır (hafif;
+    /// modellere doğrudan bağ yok, PrefabRef).
     /// </summary>
     public static class BolumPaket
     {
-        public const string GrupOda = "Bolum_Odalar", GrupEsya = "Bolum_Esyalar", GrupOrtak = "Bolum_Ortak";
+        public const string GrupOda = "Bolum_Odalar", GrupEsya = "Bolum_Esyalar", GrupOrtak = "Bolum_Ortak", GrupEvModel = "Ev_Modeller", GrupEvEsya = "Ev_Esyalar";
+        const string EvModelKok = "Assets/_Oyun/Prefablar/Ev", EvOdaKok = "Assets/_Oyun/Resources/Ev/Odalar";
         const string Kok = "Assets/_Oyun/Prefablar/";
 
         [MenuItem("Yaramaz/Entegrasyon/Bölüm varlık paketini kur")]
@@ -41,8 +46,20 @@ namespace Yaramaz.Editor
             esyalar.ExceptWith(odalar);
             var go = Grup(s, GrupOda); var ge = Grup(s, GrupEsya);
             int n1 = Doldur(s, go, odalar), n2 = Doldur(s, ge, esyalar);
-            string ek = "";
-            if (ortak) ek = OrtakAyir(s);
+            // Meta Ev
+            var evModel = new HashSet<string>(AssetDatabase.FindAssets("t:Prefab", new[] { EvModelKok }));
+            var evEsya = new HashSet<string>();
+            foreach (var g in AssetDatabase.FindAssets("t:EvOdasi", new[] { EvOdaKok }))
+            {
+                var o = AssetDatabase.LoadAssetAtPath<EvOdasi>(AssetDatabase.GUIDToAssetPath(g)); if (o == null) continue;
+                if (o.esyalar != null) foreach (var e in o.esyalar) if (e != null && !PrefabRef.Bos(e.model)) evEsya.Add(e.model.AssetGUID);
+                if (o.sekiller != null) foreach (var sk in o.sekiller) if (sk?.yapilar != null) foreach (var y in sk.yapilar) if (y != null && !PrefabRef.Bos(y.model)) evEsya.Add(y.model.AssetGUID);
+            }
+            evModel.ExceptWith(odalar); evModel.ExceptWith(esyalar);
+            evEsya.ExceptWith(odalar); evEsya.ExceptWith(esyalar); evEsya.ExceptWith(evModel);
+            int n3 = Doldur(s, Grup(s, GrupEvModel), evModel), n4 = Doldur(s, Grup(s, GrupEvEsya), evEsya);
+            string ek = $", {GrupEvModel}: {n3}, {GrupEvEsya}: {n4}";
+            if (ortak) ek += OrtakAyir(s);
             s.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
             AssetDatabase.SaveAssets();
             return $"{GrupOda}: {n1} oda, {GrupEsya}: {n2} prefab{ek}";
