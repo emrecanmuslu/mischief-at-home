@@ -19,10 +19,17 @@ namespace Yaramaz
         public Image[] yildizlar;
         [Tooltip("İstemedi: yazı yerine çıkan çarpı (telefon testi 3, 2026-12-14)")]
         public Image carpi;
+        [Tooltip("Balonun kuyruğu (45° döndürülmüş keçe kare): Izle her kare başı gösterecek yere koyar")]
+        public RectTransform kuyruk;
 
         Transform hedef; Camera kam; RectTransform tuval; Sequence elTw; bool acik; float yukseklik = 0.25f;
 
-        void Awake() { Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform; /* kök tuval: rozetin kendi alt tuvali olabilir */ rozet.gameObject.SetActive(false); }
+        void Awake()
+        {
+            Ornek = this; tuval = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform; /* kök tuval: rozetin kendi alt tuvali olabilir */
+            if (kuyruk == null) kuyruk = rozet.Find("Kuyruk") as RectTransform; // eski sahne: kurucu alanı doldurmadan önce
+            rozet.gameObject.SetActive(false);
+        }
         void OnDestroy() { if (Ornek == this) Ornek = null; }
 
         /// Çocuğun başı (ya da kökü) üstünde gösterir. Takma yerinde (kumandanın pil yeri) metin "Tak!", yükseklik kısa.
@@ -116,18 +123,37 @@ namespace Yaramaz
 
         void LateUpdate() { if (rozet.gameObject.activeSelf) Izle(); }
 
+        // Kuyruk: 56 px keçe kare 45° dönük; köşegen yarısı ~40 px. Balon kenarından ~27 px dışarı taşar (ucu).
+        const float KuyrukIc = 13f, KuyrukTasma = 27f, BasPayi = 8f, KuyrukKenar = 46f;
+
+        /// Kullanıcı bulgusu 2026-12-21: balon başın sağ üstüne konup ekran kenarına itiliyor, kuyruk sabit sol altta kaldığı için
+        /// çocuk sağdayken kuyruk boşluğu gösteriyordu. Şimdi balon başın tam üstünde, yatayda ortalı; kenar yüzünden kayarsa
+        /// kuyruk başın x'ine kayar (balonun içinde kalarak). Baş ekranın üstüne çok yakınsa balon başın altına geçer, kuyruk yukarı.
         void Izle()
         {
             if (hedef == null || kam == null) return;
             var ek = kam.WorldToScreenPoint(hedef.position + Vector3.up * yukseklik);
             if (ek.z < 0f) return;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(tuval, ek, null, out var yer);
-            // başın sağ üstünde; ekran kenarından taşmaz
-            yer += new Vector2(170f, 70f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(tuval, ek, null, out var bas);
             var r = tuval.rect; var b = rozet.sizeDelta * 0.5f;
+            float ustSinir = r.yMax - b.y - 260f, altSinir = r.yMin + b.y + 200f; // üstte sayaç/plan kartı, altta düğmeler
+            float aralik = b.y + KuyrukTasma + BasPayi;
+            var yer = new Vector2(bas.x, bas.y + aralik);
+            bool alta = false;
+            if (yer.y > ustSinir) // üstte yer yok: balon başın altına (çenenin altından), kuyruk yukarı başı gösterir
+            {
+                var ekA = kam.WorldToScreenPoint(hedef.position - Vector3.up * 0.1f);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(tuval, ekA, null, out var cene);
+                if (cene.y - aralik >= altSinir) { alta = true; bas = cene; yer = new Vector2(cene.x, cene.y - aralik); }
+            }
             yer.x = Mathf.Clamp(yer.x, r.xMin + b.x + 20f, r.xMax - b.x - 20f);
-            yer.y = Mathf.Clamp(yer.y, r.yMin + b.y + 200f, r.yMax - b.y - 260f);
+            yer.y = Mathf.Clamp(yer.y, altSinir, ustSinir);
             rozet.anchoredPosition = yer;
+            if (kuyruk != null)
+            {
+                float kx = Mathf.Clamp(bas.x - yer.x, -b.x + KuyrukKenar, b.x - KuyrukKenar);
+                kuyruk.anchoredPosition = new Vector2(kx, alta ? b.y - KuyrukIc : -b.y + KuyrukIc);
+            }
         }
     }
 }

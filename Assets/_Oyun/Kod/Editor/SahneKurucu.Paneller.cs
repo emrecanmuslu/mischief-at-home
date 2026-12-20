@@ -25,7 +25,7 @@ namespace Yaramaz.Editor
             // ===== "VER!" ROZETİ (çocuğa verme anı, kullanıcı seçimi 2026-12-13) =====
             var verKok = Bos2("VerRozeti", tuval); Doldur(verKok);
             var verRozet = Kece(verKok, "Rozet", ay.turuncu, new Vector2(340, 150), Orta, Vector2.zero, 75);
-            var kuyruk = Kece(verRozet, "Kuyruk", ay.turuncu, new Vector2(56, 56), Orta, new Vector2(-120, -62), 12);
+            var kuyruk = Kece(verRozet, "Kuyruk", ay.turuncu, new Vector2(56, 56), Orta, new Vector2(0, -62), 12); // yeri VerRozeti.Izle her kare yazar (başı gösterir)
             var kuk = kuyruk.GetComponent<Kece>(); kuk.dikis = false; kuk.golge = false; kuk.Kur();
             kuyruk.localEulerAngles = new Vector3(0, 0, 45f); kuyruk.SetAsFirstSibling();
             var verEl = Simge(verRozet, "El", "el", 92, new Vector2(-92, -38), beyaz).rectTransform;
@@ -35,7 +35,7 @@ namespace Yaramaz.Editor
             var verYildiz = new Image[6];
             for (int i = 0; i < verYildiz.Length; i++) { verYildiz[i] = Simge(verRozet, "Yildiz" + i, "yildiz3B", 58, Vector2.zero, Color.white); verYildiz[i].raycastTarget = false; verYildiz[i].gameObject.SetActive(false); }
             foreach (var g in verRozet.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
-            var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz; vr.carpi = verCarpi;
+            var vr = verKok.gameObject.AddComponent<VerRozeti>(); vr.rozet = verRozet; vr.yazi = verYazi; vr.el = verEl; vr.yildizlar = verYildiz; vr.carpi = verCarpi; vr.kuyruk = kuyruk;
 
             // ===== SÜRÜKLEME ÖĞRETİCİSİ (Seviye 1, 2026-12-15): eşyadan yere sürükleyen el + iz + kısa yazı balonu =====
             var ogKok = Bos2("SurukleOgretici", tuval); Doldur(ogKok);
