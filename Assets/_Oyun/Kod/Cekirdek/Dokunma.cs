@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
@@ -89,6 +90,7 @@ namespace Yaramaz
                     if (dokunulacak is Component dc && !Gorunur(dc)) { dokunulacak = null; karanlik = true; }
                     if (karanlik && s == null && dokunulacak == null) KaranlikDokunus?.Invoke(h.point);
                 }
+                KucukHedefSec(yer, ref s, ref dokunulacak);
                 // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
                 // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
                 if ((s == null || !s.Suruklenebilir) && (dokunulacak == null || dokunulacak is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulacak = null; } }
@@ -262,6 +264,78 @@ namespace Yaramaz
             if (!(Pointer.current is Touchscreen)) return Vector2.zero;
             float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
             return new Vector2(0f, Mathf.Max(dpi * 0.2f, Screen.height * 0.015f));
+        }
+
+        // ---- küçük hedeflere büyük dokunma (Revize 6, kullanıcı kararı 2026-12-20) ----
+        // Telefonda ~45 px altında görünen etkileşimli eşyalar (anahtar, pil, kilit, musluk kolu...) görünüm değişmeden daha geniş
+        // bir dokunma dairesiyle seçilir: en az ~60 px (1920 boylu ekranda) ya da ~7 mm çap. Işın büyük bir etkileşimli eşyaya
+        // değdiyse o kalır; yalnız küçük eşya o adımın beklenen eşyasıysa (ve vurulan değilse) ya da vurulan da küçükse en yakın
+        // kazanır. Yalnız basış anında çalışır (her kare değil).
+        static readonly List<Renderer> rTampon = new();
+        /// Eşyanın ekrandaki yaklaşık çapı (piksel) ve merkezi; görünmüyorsa false.
+        bool EkranBoyu(Component c, out Vector2 merkez, out float cap)
+        {
+            merkez = default; cap = 0f;
+            bool ilk = true; Bounds b = default;
+            c.GetComponentsInChildren(false, rTampon);
+            foreach (var r in rTampon)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is SpriteRenderer || r is LineRenderer) continue;
+                if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds);
+            }
+            rTampon.Clear();
+            if (ilk) return false;
+            var ek = dunyaKamera.WorldToScreenPoint(b.center);
+            if (ek.z <= 0.05f) return false;
+            merkez = ek;
+            float boy = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            cap = boy / (2f * ek.z * Mathf.Tan(dunyaKamera.fieldOfView * 0.5f * Mathf.Deg2Rad)) * Screen.height;
+            return true;
+        }
+
+        void KucukHedefSec(Vector2 yer, ref ISuruklenir s, ref IDokunulur dokunulacak)
+        {
+            if (dunyaKamera == null) return;
+            float olcek = Screen.height / 1920f, dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            float kucukEsik = 48f * olcek, enAzYaricap = Mathf.Max(30f * olcek, dpi * 0.14f);
+            var by = BolumYoneticisi.Etkin;
+            Component vurulan = s is Component sc0 && s.Suruklenebilir ? sc0 : dokunulacak as Component;
+            bool vurulanKucuk = false, vurulanBeklenen = false;
+            if (vurulan != null)
+            {
+                vurulanKucuk = EkranBoyu(vurulan, out _, out var vc) && vc < kucukEsik;
+                var ve = vurulan.GetComponentInParent<Etkilesimli>();
+                vurulanBeklenen = by != null && ve != null && by.BeklenenEsya(ve.kimlik);
+            }
+            Component sec = null; float secPuan = float.MaxValue;
+            foreach (var e in Etkilesimli.Tumu)
+            {
+                if (e == null || !e.isActiveAndEnabled || e is Yuva || e.kimlik == "cocuk") continue;
+                Component aday = null;
+                if (e is SurukleEsya se) { if (se.Suruklenebilir) aday = se; }
+                else if (e is IDokunulur) aday = e;
+                else if (e.TryGetComponent<IDokunulur>(out var d0) && d0 is Component dc0) aday = dc0;
+                if (aday == null || (vurulan != null && aday.gameObject == vurulan.gameObject)) continue;
+                if (Gorunur != null && !Gorunur(aday)) continue;
+                if (!EkranBoyu(e, out var m, out float cap) || cap >= kucukEsik) continue;
+                float yaricap = Mathf.Max(cap * 0.5f, enAzYaricap), uz = (m - yer).magnitude;
+                if (uz > yaricap) continue;
+                bool beklenen = by != null && by.BeklenenEsya(e.kimlik);
+                // vurulan büyük bir etkileşimli eşyaysa küçük komşu ancak beklenen eşyaysa (vurulan değilse) kazanır
+                if (vurulan != null && !vurulanKucuk && !(beklenen && !vurulanBeklenen)) continue;
+                float puan = uz / yaricap - (beklenen ? 1f : 0f); // beklenen önce, sonra en yakın
+                if (puan < secPuan) { secPuan = puan; sec = aday; }
+            }
+            if (sec == null) return;
+            if (vurulan != null && vurulanKucuk && EkranBoyu(vurulan, out var vm, out float vcap))
+            {
+                // ikisi de küçük: daha yakın olan (beklenen öncelikli) kalır
+                float vPuan = (vm - yer).magnitude / Mathf.Max(vcap * 0.5f, enAzYaricap) - (vurulanBeklenen ? 1f : 0f);
+                if (vPuan <= secPuan) return;
+            }
+            s = sec as ISuruklenir;
+            dokunulacak = sec as IDokunulur ?? sec.GetComponent<IDokunulur>();
+            if (s != null && !s.Suruklenebilir) s = null;
         }
 
         /// Parmağın ~9 mm çevresindeki en yakın sürüklenebilir eşya (ekran uzaklığıyla); yoksa null.
