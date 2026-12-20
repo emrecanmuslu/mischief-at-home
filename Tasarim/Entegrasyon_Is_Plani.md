@@ -91,7 +91,7 @@
 - **Odalar:** `SahneKurucu.Dunya23Oda.cs` (Ebeveyn, Balkon, Çatı/garaj, Veranda, Plaj avlu; her birinin _B şekli + D2_YanOda). **Eşyalar:** `SahneKurucu.Dunya23Esya.cs`. İkisi de `İçeriği Kur` hattında.
 - **Dünya altyapısı:** `BolumListesi.dunyalar` (ad, ilk grup, grup sayısı, renk); harita üstte dünya sekmeleri (kilitli dünyada sallanma + uyarı balonu); 15 grup (D2 b6–b10, D3 b11–b15). Menü `Yaramaz/Entegrasyon/Haritayı yeniden kur (dünyalar)`.
 - **Bölüm paketleri:** `Tasarim/Asama6_Bolum_Paketleri.md` (80 bölüm, 8 paket × 10; ekleme yolu, kaza izi önerileri, riskler).
-- **Sapmalar:** Denge pencereleri ayrı `DengePopUp.cs` yerine KecePopUp içinde (tek pencere kodu); KokuBulutu şerit yerine `Parcacik.Ucur` topakları; kum tepeciği `DokunEsya` yerine `DedektorNokta`; dünya adları geçici ("Bizim Ev", "Koca Ev", "Yazlık"); sekmeler altta menü çubuğuyla çakıştığı için üstte. Kum ayak sesi (`sfx_adim_kum`) bağlı değil: `Zemin`'de Kum türü yok.
+- **Sapmalar:** Denge pencereleri ayrı `DengePopUp.cs` yerine KecePopUp içinde (tek pencere kodu); KokuBulutu şerit yerine `Parcacik.Ucur` topakları; kum tepeciği `DokunEsya` yerine `DedektorNokta`; dünya adları geçiciydi ("Bizim Ev", "Koca Ev", "Yazlık") → 2026-12-20 "Ev Macerası", "Büyük Kaçış", "Kumsal Firarı"; sekmeler altta menü çubuğuyla çakıştığı için üstte. Kum ayak sesi (`sfx_adim_kum`) bağlı değil: `Zemin`'de Kum türü yok.
 - **Gerileme:** paylaşılan kod değiştiği için Seviye 16, 29, 40 `SeviyeTest.Regresyon` ile → 3/3 geçti.
 
 ## Her aşamada
@@ -107,3 +107,17 @@
 - Bu üç model `CocukIzi.BindTak` ile takılır: kök = kemik × bindpose, yani model başın/elin o anki pozuna tam oturur (eğilmiş/koşan çocukta da). Eski `ModelTak` yalnız çocuğun yönünü kullandığından eğik başta yüz modelleri kayabilir; öbür izler istenirse aynı yola taşınabilir (mesh'leri T pozu koordinatında yeniden dışa aktarmak gerekir).
 - İz modellerinin içe aktarımı sadeleştirildi (animasyon/iskelet/kamera/ışık yok); malzemeler çalışırken ortak aileye uyar (mat, metal yok; ıslak köpük/krema parlak). 2026-12-19: Hediye (nereye hediye), Kitap + dönen yıldız halka (kitaplık, kırılmasız), Çorap (çamaşır makinesi), Ter (lekesiz yakalanma: tv/dış kapı/baba) türleri eklendi; modeller artık Animator'ün önüne göre döner (önceden 180° ters). 13 türün görüntüsü kullanıcı onayına sunuldu.
 - Dünya 2/3 kaza türleri (BoyaKovası, PatlakSimit, Kablo, Bant, Dondurma, Yosun/Yengeç, KumKovası, Fincan) Aşama 6'da, kazalar yazılırken eklenir; FBX'ler hazır.
+
+## Kullanıcı kararları (2026-12-20)
+1. **Erken yapılan adım da sayılır:** bölüm adımları sıra beklemeden önceden yapılmışsa sırası gelince geçilmiş sayılır.
+2. **Oda prefabları Addressables'a** taşınacak; yalnız oynanan bölümün odası yüklenir.
+3. **Oda şekilleri İÇE açılır:** dışa açılan cep yerine odanın kendisi şekil değiştirir; bölüm yerleşimleri buna göre yeniden yapılacak.
+4. **Mutfak adası, kahvaltı barı, koridor merdiveni, cam duşakabin, spa platformu** bölümlere de konacak.
+5. **Meta Ev'e yıldız paketi (IAP):** önerilen kimlikler `yildiz_10`, `yildiz_30`, `yildiz_80`.
+6. **Meta Ev oda açılış seviyeleri** (1/20/40/60/80/100) ve panorama böyle kalır.
+7. **Meta Ev'de yeni eşya** ilk konuşta en yakın boş duvara yaslanır (halı/masa gibi zemin ortası eşyaları ortaya).
+8. **Dünya adları** "Macera bölümü" tarzı: 1 "Ev Macerası", 2 "Büyük Kaçış", 3 "Kumsal Firarı".
+9. **Bölüm planı sapmaları tamamlanacak:** eksik modeller Blender'da yapılacak; 76 TV adımı, 80 pil + projeksiyon saati gizlisi, 97 gizli yıldız, 120 aile albümü gizlisi eklenecek; ikame modeller (küvet→kova, gramofon→radyo, tırmık→kürek, pusula→kurmalı yengeç) gerçeğiyle değiştirilecek.
+10. **Kum zemin ayak sesi** eklenecek.
+11. **Eski 13 kaza izi** `BindTak` yöntemine taşınacak.
+12. **14 mobilya ve 13 iz modeli:** kullanıcı henüz bakmadı, onay bekliyor.

@@ -44,9 +44,9 @@ namespace Yaramaz.Editor
         /// Dünyalar (Aşama 6, 2026-12-19): her biri 5 bölüm grubu. Haritada altta sekme; her dünyanın ayrı kaydırılan yolu.
         static Dunya[] VarsayilanDunyalar() => new[]
         {
-            new Dunya { ad = new Metin("harita.d1", "Bizim Ev"), ilkGrup = 0, grupSayisi = 5, renk = ArayuzAyarlari.Ornek.turuncu },
-            new Dunya { ad = new Metin("harita.d2", "Koca Ev"), ilkGrup = 5, grupSayisi = 5, renk = new Color(0.831f, 0.447f, 0.416f) },
-            new Dunya { ad = new Metin("harita.d3", "Yazlık"), ilkGrup = 10, grupSayisi = 5, renk = new Color(0.294f, 0.639f, 0.710f) },
+            new Dunya { ad = new Metin("harita.d1", "Ev Macerası"), ilkGrup = 0, grupSayisi = 5, renk = ArayuzAyarlari.Ornek.turuncu },
+            new Dunya { ad = new Metin("harita.d2", "Büyük Kaçış"), ilkGrup = 5, grupSayisi = 5, renk = new Color(0.831f, 0.447f, 0.416f) },
+            new Dunya { ad = new Metin("harita.d3", "Kumsal Firarı"), ilkGrup = 10, grupSayisi = 5, renk = new Color(0.294f, 0.639f, 0.710f) },
         };
 
         /// Bölüm listesinin grup/dünya tanımı eskiyse (Dünya 1 dönemi: 6 grup, dünya yok) varsayılana çekilir.
@@ -56,6 +56,16 @@ namespace Yaramaz.Editor
             bool degisti = false;
             if (liste.gruplar == null || liste.gruplar.Length < 15) { liste.gruplar = VarsayilanGruplar(); degisti = true; }
             if (liste.dunyalar == null || liste.dunyalar.Length == 0) { liste.dunyalar = VarsayilanDunyalar(); degisti = true; }
+            else
+            {
+                // Dünya adları (kullanıcı kararı 2026-12-20): kayıtlı liste eski adı taşıyorsa varsayılan ada çekilir.
+                var v = VarsayilanDunyalar();
+                for (int i = 0; i < liste.dunyalar.Length && i < v.Length; i++)
+                {
+                    var d = liste.dunyalar[i];
+                    if (d.ad == null || d.ad.anahtar != v[i].ad.anahtar || d.ad.turkce != v[i].ad.turkce) { d.ad = v[i].ad; degisti = true; }
+                }
+            }
             if (degisti) { EditorUtility.SetDirty(liste); AssetDatabase.SaveAssets(); }
         }
 
