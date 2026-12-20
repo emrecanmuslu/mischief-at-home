@@ -1,4 +1,4 @@
-# Kuşbakışı denetimi ve level design değerlendirmesi (Revize 5)
+# Kuşbakışı denetimi ve level design değerlendirmesi (Revize 5, Revize 6 kararlarıyla)
 
 Tarih: 2026-12-20 · 120 bölüm · araç: `Yaramaz/Denetim/Kuşbakışı sayfaları` (`Assets/_Oyun/Kod/Editor/KusBakisi.cs`), sayfa çizimi `Araclar/KusBakisi/sayfa.py`, ham sonuç `Loglar/KusBakisi.txt`.
 
@@ -40,6 +40,15 @@ Genel: akış ve tasarım belgesine uygunluk güçlü; zayıf eksen **merak/keş
 10. **21 BosKutu ve 120 D3_AileAlbumu prefabları:** model çarpıştırıcıdan 7–9 cm aşağı taşıyor (zemine giriyor). Prefab düzeltmesi (elle prefab işi) yapılsın mı?
 11. **28 (Uçurtma):** onarımda kitaplık ve gardırop yan yana kondu (Revize 4 öncesi düzen gibi), çocuk başlangıcı uzağa alındı. Görsel olarak onaylanmalı.
 12. **6 bölümde çocuk açılış kadrajının kenarında/dışında (31, 64, 78, 86 vd.):** kamera açılışta çocuğu da kapsasın mı (Odakla ayarı)?
+
+## Revize 6 — kararlar uygulandı (2026-12-20)
+Kuşbakışı denetimi şimdi: **28 → 24 hata, 243 uyarı** (kalan hatalar tasarım gereği saklı eşya / yan oda ölçümü). Seviye denetimi 0 hata.
+- **9 Küçük hedefler ✅:** görünüş aynı; dokunma alanı kodla büyüdü (`Dokunma.KucukHedefSec`: ekranda 48 px'ten küçük eşya en az ~48–56 px çaplı alanla seçilir; iki aday çakışırsa sıradaki adımın beklediği eşya, sonra yakın olan kazanır). Bırakırken yuva da ekranda 36 px yakınlıkta yakalanır. Denetimdeki "ekranda küçük" uyarısı görsel boyu ölçer, sayısı değişmez (26).
+- **10 Gömülü modeller ✅:** BosKutu kapağı ters açıdaydı (prefab kurucuda düzeltildi, zemin 0); aile albümü koltuğun çarpıştırıcısına giriyordu, 30 cm sola alındı (120).
+- **12 Açılış kamerası ✅:** `Odakla` çocuğu kadrajın %80'i içinde tutar ("çocuk ilk karede değil" 7 → 0). Bedeli: 10 bölümde ilk hedef açılış karesinin kenarında kalıyor (uyarı).
+- **Kullanıcı bulgusu (bölüm başı) ✅:** plan anından ve giriş süzülmesinden sonra kamera çocuğu yürüdüğü sürece (en çok 10 sn) kadrajda tutar, yalnız döner (zoom değişmez); oyuncu kamerayı çevirince/eşya tutunca biter. Bırakma önceliği: eşyanın yere konması bekleniyor ve verilmesi beklenmiyorsa "Ver!" açılmaz; vermek de geçerliyken parmak beklenen yuvanın üstündeyse yuva kazanır; ipucu yolu ve yuva işareti çocuğun ardında da üstte çizilir. "Önüne koy" denetimi (`BolumYoneticisi.OnuneKoy`, kuşbakışında uyarı): böyle ilk durumda çocuk hedefe yandan/kameraya doğru yaklaşacak yerden başlar. Düzelen: **33, 94, 97** (rota 1°–27° → yandan). Kalan: **13** (dar koridor, kapı karşı duvarda; yandan yer yok, bırakma önceliği + üstte işaret yeter), **31** (2. durum; saksı zaten yere konmuş, yanlış alarm).
+- **1 (64) ✅** balkona çamaşır ipi (mevcut `BahceCamasirIpi`), çarşaf ipte asılı; mekanik aynı. **2 (36) ✅** bölme alçaldı (0,75 m), kanepe açılışta görünür. **3 (16/19) ✅** iki tezgâh aynı anlamda (oda tezgâhı + kilitli çekmeceli tezgâh): ipucu ikisini birden parlatır, 16'nın ipucu metni "kilitli çekmeceli tezgâh" der (`yn16.ipucu.anahtar`); denetimde hata değil uyarı. **4–7 ✅** belgeler bölümlere göre güncellendi (`Bolumler_Detayli.md` gerçek sıra tablosu, `Asama6_Bolum_Paketleri.md`); 15'in anne sayacı 23 sn. **11 (28)** dokunulmadı. **8 (merak)** karar bekliyor.
+- Görseller: `revize6_kamera_ver.png`, `revize6_bolumler.png` (önce/sonra: 16, 21, 33, 36, 64, 94, 97, 120).
 
 ## Riskler / ölçüm sınırları
 - Görünürlük oyun kamerasının merkez bakışından ölçülür; oyuncu ±55° çevirebilir, 2× yakınlaştırabilir. Yan oda eşyaları K1'den ölçüldüğü için "örtülü" çıkar (K2 görüntüsünde görünür).

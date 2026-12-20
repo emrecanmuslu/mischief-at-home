@@ -2,6 +2,8 @@
 
 Tarih: 2026-12-15. Bu dosya, oyunu hiç görmemiş bir yapay zekanın 40 bölümü canlandırabilmesi/yeniden kurabilmesi için tek başına okunacak özet kaynaktır. Bölümlerin ayrıntılı tanımı `Bolum_Yeniden_Tasarim.md`'den derlendi; uygulamadaki sapmalar en sondaki "Uygulama durumu ve sapmalar" bölümünde yazılı (oradaki not, tanımdan önce gelir).
 
+> 2026-12-20 Revize 6: belge bölümlere göre güncellendi (kuşbakışı denetimi). Oyundaki gerçek 40'lık sıra, gizli çözümler ve anne sayaçları en sondaki **"Revize 6 — gerçek sıra"** tablosunda; numara ya da gizli eşya çelişirse o tablo geçerlidir.
+
 ## Oyunun özü
 - **Tür:** dikey (portre) mobil, fizik tabanlı bulmaca. Kamera bir **ev güvenlik kamerası** gibi odaya yukarıdan, köşeden bakar (ince krem köşe çerçeveleri, "● KAYIT" ve "ODA · KAM n" rozetleri; renkler canlı, sis/pus yok).
 - **Kahraman:** 2–3 yaşında afacan bir erkek çocuk (yeşil, karpuz desenli pijama/tulum, kahverengi saç). Her bölümde başının üstündeki **düşünce balonu** ve üstteki **plan kartı** ile bir yaramazlık planını gösterir (ör. vazoyu tekmelemek, kedinin kuyruğunu çekmek, unu dökmek).
@@ -71,7 +73,7 @@ Sütunlar: Oda + yerleşim (şekil · dizilim · tema) | Çocuğun planı (gör�
 |---|---|---|---|---|---|---|
 | 1 | Salon A · masa sağ önde, raf sağ duvarda · T1 | Elinde papatyalar, annenin vazosuna koyacak: masaya yürür, vazoyu iki eliyle kaldırır → kayar, çat | Vazoyu rafa ya da kapaklı dolaba (kapağı kapat). **Gizli:** plastik bardağı ver → çiçekleri bardağa koyar (istediği bir kap) | YENİ: Kaldır | 1 | değiştir · Bolum01 |
 | 2 | Çocuk odası A · yatak sağda, kule arkada · T2 | Kediye parmak ucunda sokulur, çömelir, kuyruğa uzanır | Yumağı/fareyi kule tepesine → kedi tırmanır. **Gizli:** kilitli sandıktaki fareyi ver → kediyle fare oyunu (anahtar yastık altında) | YENİ: Hayvanı yönlendir | 2 | koru · Bolum03 |
-| 3 | Mutfak A · masa ortada, raf sol arkada · T4 | "Kar yağdıracak": tabureyi kucaklar → tezgâha taşır → bırakır → tırmanır → rafa uzanır → un patlar | Tabureyi buzdolabı üstüne/kapalı dolaba **o almadan**; ya da unu kaldır (tabureye çıksa da eli boş kalır). **Gizli:** kar küresini ver (istediği "kar") | YENİ: Aracı al + görünür taşı/tırman | 3 | değiştir · Seviye05 |
+| 3 | Mutfak A · sepet masada, örtü arka duvarda askıda · T4 | Şeker sepetine koşar, kapar, devirir → şekerler mutfağa yağar | Askıdaki kareli örtüyü sepetin üstüne bırak → sepet "kaybolur", çocuk şaşırır, küple oynar (göremediği şekere koşamaz). **Gizli:** çekmecedeki elmayı ver → şekeri unutup kemirir (istediği tatlı/meyve) | YENİ: Ört / gizle | 3 | yeni · `Yp03_Sepet` (eski Seviye05 "Kar Yağacak" yerine) |
 | 4 | Salon B (L) · TV arka-sol, komodin sağ bölmenin dibinde · T3 | Abajuru şapka yapacak: komodine yürür, abajuru kaldırır, başına geçirir | Pili kumandaya tak, kumandaya dokun → çizgi filme koşar (çocuklar TV'ye koşar). Lambayı kaldırmak eksik: ayaklı lambaya döner. **Gizli:** kovayı ver ("şapkam bu!") | YENİ: Birleştir-çalıştır (pil + cihaz) | 3 | değiştir · Sv02 |
 | 5 | Banyo A · lavabo sağ, küvet arka · T6 | Babanın köpüğüyle sakal: lavaboya yürür, kutuyu alır, sıkar → köpük her yer | **Aha:** paspas altındaki çubuğu baloncuk şişesine tak, şişeyi ver (köpük yerine güvenli köpük-baloncuk). Uzun yol: köpüğü aynalı dolaba → sabunu köpürtmeye döner → baloncuk. **Gizli:** hazır şişeye dokun (üfle), baloncuk kovalar | YENİ: Birleştir (iki parça → yeni eşya) | 4 | değiştir · Seviye06 (tabure adımı çıkar) |
 | 6 | Koridor A (dar) · konsol önde, portmanto arkada · T5 | Annenin rujuyla duvara güneş: duvara yürür, kapağı açar, çizer | Defteri **ver** ya da sarı çerçeveye **as** → kâğıda çizer (duvar kurtulur). **3. yıldız:** rujla boya kalemini takas et (ruj da kurtulur). Kalem tek başına yetmez: kalemle de duvara çizer (mantık: sorun yüzey) | YENİ: Takas + yüzey ver | 3 | değiştir · Seviye04 + Sv06 (Sv06 ayrı seviye olarak kalkar) |
@@ -87,7 +89,7 @@ Sütunlar: Oda + yerleşim (şekil · dizilim · tema) | Çocuğun planı (gör�
 | 11 | Banyo C (dar: küvet arka boyunca) · T6 sarı | Sabunu yere sürter, kayar | Radyoyu aç → müziğe koşar, dans eder. Uzun yol: sabun + şampuan yükseğe. **Gizli:** yün çorap ver (kuru kaydırak, istediği kayma) | YENİ: Sesle çek | 4 | değiştir · Sv10 (yerleşim) |
 | 12 | Çocuk odası B (L: gardırop çıkıntısı) · T5 | Doğum günü hediyesini erken açacak: masaya yürür, kucaklar, kurdeleyi çeker | Hediyeyi **sakla**; çocuk sırayla arar (yatak altı → oyuncak sandığı → kule tepesi; balonda aradığı yer simgesi). Aklına gelmeyen yere sakla: kirli çamaşır sepeti ya da çocuk kilitli dolap. **Gizli:** boş ayakkabı kutusuna küp koyup ver → "hediye" açar | YENİ: Sakla-ara | 5 | yeni |
 | 13 | Koridor B (L) · dış kapı aralık, kargo paketi paspasta · T3 | Kapıdan sokağa: kapıya yürür, kolu çeker, aralar | Mamayı kedi kabına koy, kabı kapının önüne sürükle → kedi gelir, yer; çocuk kediyi sevmeye çöker, anne kapıyı kapatır. **Gizli:** kargo paketini ver (merak ettiği şey) → oturup açar | YENİ: Hayvanı besle → yolu kessin | 5 | yeni (B4_KediKabi, B4_MamaPaketi) |
-| 14 | Salon A (masa ortada, sandalyeler çevrede) · T2 | Sihirbaz örtü numarası: örtüyü kavrar, çeker | **Önce sen yap:** tepsiyi ve vazoyu kaldır → boş masada numara başarılı. **Gizli:** sihirbaz şapkasını ver (aynı oyun, tehlikesiz) | YENİ: Önce sen yap | 4 | koru · Sv18 (yerleşim değişir) |
+| 14 | Salon A (masa ortada, sandalyeler çevrede) · T2 | Sihirbaz örtü numarası: örtüyü kavrar, çeker | Önce şapkayı ver (sihir başlar) → **önce sen yap:** tepsiyi ve vazoyu kaldır → boş masada numara başarılı. **Gizli:** küpü ver → şapkaya koyar, "Tavşan oldu!" (oyunda seviye 17) | YENİ: Önce sen yap | 4 | koru · Sv18 (yerleşim değişir) |
 | 15 | Banyo D (köşe klozet) · T6 | Ördeği sifonla "denize": klozete yürür, ördeği atar, sifona uzanır | Ara vanayı kapat → lavaboya döner → ana vanayı kapat. **Gizli:** baştan ana vana | Kaynağı kapat (remiks) | 5 | koru · Sv13 |
 | 16F | Mutfak A (yeniden dizilmiş) · T1 | Kurabiye: kavanoza → tabureyi taşıyıp tırmanır → ocak | Kavanozu kaldır → tabureyi kaldır (görünür taşıma başlamadan) → düğme kapağı ya da kurmalı araba | Final: kaldır + aracı al + koruma/araba | 6 | değiştir · Bolum09 |
 
@@ -95,7 +97,7 @@ Sütunlar: Oda + yerleşim (şekil · dizilim · tema) | Çocuğun planı (gör�
 
 | # | Oda + yerleşim | Plan | Çözüm · neden | Mekanik | Z | Kaynak |
 |---|---|---|---|---|---|---|
-| 17 | Salon B (akvaryum L köşesinde) · T3 | Balıkları beslemeye: yemi alır, kapağa uzanır | Yemliği kapağa koy, çizelgedeki bugünün rengi olan bölmeyi aç | YENİ: Gözlem / kod | 5 | koru · Bolum08 |
+| 17 | Salon B (akvaryum L köşesinde) · T3 | Balıkları beslemeye: yemi alır, kapağa uzanır | Yemliği kapağa koy, çizelgedeki bugünün rengi olan bölmeyi aç. **Gizli:** akvaryum ışığını söndür → balıklar uyur (oyunda seviye 20) | YENİ: Gözlem / kod | 5 | koru · Bolum08 |
 | 18 | Koridor A · T4 | Yalınayak dışarı: kapıya yürür | Duvardaki kedi resminden anla: kedili terlik onun → ver. Yanlış terlik "benim değil", fırlatır (ret) | Gözlem + ret (remiks) | 5 | değiştir · Sv21 (kilit gizlisi kalkar) |
 | 19 | Mutfak C (dar galeri) · T5 | Balon "elma suyu" gösterir ama yeşil bulaşık deterjanına yürür | **Aha:** yanıltıcı balon. Buzdolabındaki gerçek elma suyunu ver (istediğinin güvenlisi) + açık temizlik dolabını kapat (yoksa "iksir"e döner) | YENİ: Yanıltıcı balon + takas | 6 | değiştir · Sv12 |
 | 20 | Salon E (iki oda: salon + yemek köşesi) · T1 | Pastanın kremasına parmak: yemek köşesine yürür, uzanır | **Anne geliyor** (25 sn, ayak sesi + kapı): zaman kazan. Pastayı kapaklı dolaba sakla (çocuk arar = süre) ya da elmayı ver (acıkmış, oturup yer). Kurabiye vermek yanlış (iştahı artar) | YENİ: Anne geliyor sayacı | 5 | değiştir · Sv23 (Bonus → zamanlı) |
@@ -169,7 +171,7 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
 - **Sıra:** 5 ile 6 yer değiştirdi (önce Koridor "Duvar Değil, Kâğıt", sonra Banyo "Köpük Sakal"). Yıldızlar varlık adına bağlı, kayıt bozulmaz.
 - **Seviye 1:** sürükleme öğreticisi (`BolumVerisi.ogretEsya/ogretYer`, `SurukleOgretici`): vazodan rafa sürükleyen el + "Vazoyu rafa sürükle". İlk sürüklemede kaybolur. O ana dek çocuk ağır çekim mesafesinde durup bekler, sayaç başlamaz. Yakından bak balonu S1'de yok, S2'de. Plastik bardak 1,9 kat ve canlı kırmızı.
 - **Seviye 2:** yanlış yerler artık hemen kaza değil (`Gecis.bekler`): balon sallanır, oyuncak geri alınırsa kurtulur.
-- **Seviye 3:** tabure açıkta (sandalyelerden uzak), `agirCekimMesafe` 2,5, ilk balon tabure simgesi (yanıltıcı balon S19'un).
+- **Seviye 3 (eski Kar Yağacak; Revize 6'da yerine örtülü şeker sepeti geldi):** tabure açıkta (sandalyelerden uzak), `agirCekimMesafe` 2,5, ilk balon tabure simgesi (yanıltıcı balon S19'un).
 - **Seviye 4:** ayaklı lamba çıkmazı kalktı; masa lambası yukarı / kapalı dolaba = başarı (kendi bitiş yazısı). Pilsiz kumandaya dokununca pil kapağı sarı yanıp söner + ret sesi.
 - **Seviye 5 (Koridor):** boya kalemleri yerde açıkta. Bedelli yol (kâğıda rujla çizim) bitişte "Annenin ruju harcandı, Temiz ev yıldızı gitti. Daha iyisi var!" + sönük yıldızda ruj rozeti (`Durum/Gecis.bedelEsya, bedelSimge`).
 - **Seviye 6 (Banyo):** ışık düğmesi yolu kalktı; üfleme çubuğu paspasın altında değil, yerde açıkta. Gizli eşya ilk kez Seviye 8'de.
@@ -209,25 +211,17 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
   - Gizli: fare → cocuk, `alir`. Anahtar yastıkta, sandık kilidinde. İstek: `kedi`, `oyuncakHayvan`.
 - **Eksik:** yok. Yalnız tema sistemi gerekir.
 
-### Seviye 3 — Kar Yağacak (Mutfak A · T4) · kaynak `Seviye05`
-- **Aha:** "Una değil, tabureye bak." Çocuğun eli una tabure olmadan yetmez.
-- **Yerleşim:** MtfOrtakYerlesim. Un, sol arka MtfDuvarRafi'nda (1,55 m). Tabure masanın yanında (-0,2; 0; -0,9). Kar küresi tezgâhın orta çekmecesinde. Zamanlayıcı **çıkar**: "kurabiye hazır" kar planıyla ilgisiz.
-- **Durumlar ve görünür eylem zinciri (sistem 1):**
-  1. **"tabure"** (Zamanli değil, normal tür):
-     - Çocuk tabureye yürür (0,6 hız). Varınca `Al(tabure)` → Kucak.
-     - Ağır çekim tabureye 2,5 m kala başlar. Oyuncu bu sürede tabureyi kaldırabilir.
-     - Tabure buzdolabı üstündeyse / yüksekteyse / kapalı dolaptaysa → çocuk varınca boş yere bakar, `Saskin`, rafın altına gider, uzanır, yetişemez → Basari.
-  2. **"tasima"** (tabure kucakta, oyuncu geç kaldı):
-     - Çocuk taburenin taşıma noktasına yürür (rafın altı, tezgâhın yanı), bırakır (`Birak`), tırmanır (`Tirman` 0,3 m).
-     - Bu durumda doğru hamle **unu kaldırmak** (buzdolabı üstü / kapalı dolap): çocuk taburede uzanır, raf boş → `Saskin`, iner → Basari. Yıldız kuralı değişmez; bu yol yalnız daha gerilimli olur.
-     - Taburenin üstündeyken un hâlâ raftaysa → kaza: "kar".
-- **Yanlış:** tabureyi tezgâha / dolap üstüne / masaya koymak (daha yüksek basamak, una yetişir); unu alçağa (kapar).
-- **Gizli:** kar küresi → cocuk, `alir`. Sallar, "kar yağıyor!" İstek: `kar`, `beyaz toz`. Etiket eşleşmesi: kar küresi `kar`.
-- **İpucu:** "Tabureyi buzdolabının üstüne kaldır: çocuk tırmanamasın."
-- **Eksik:**
-  - `Tirman` / `In` animasyonu (Mixamo "Climbing Up" kısa klip ya da "Step Up"). Bkz. sistem 1.
-  - Tabure için `TasimaNoktasi` işaretçisi (Sv8Isaret yeniden kullanılır).
-  - Geçici yol (animasyon gelmeden): durum 2 yazılmaz, "tabure" durumunda çocuk tabureyi kucaklayınca kaza olur (mevcut davranış + `Al`).
+### Seviye 3 — Şeker Sepeti ve Örtü (Mutfak A · T4) · kaynak `Yp03_Sepet` (Revize 6; eski Seviye05 "Kar Yağacak" yerine)
+- **Aha:** "Göremediği şekere koşamaz: sepeti ört." (Kullanıcı kararı 2026-12-15: makas/balon açılır penceresi başka seviyeye taşındı; bu seviyede örtüyle gizleme.)
+- **Yerleşim:** MtfOrtakYerlesim (çekmeceli tezgâh). Balonsuz şeker sepeti (`YnSekerSepetiSade`) masada (-0,7; 0,725; -0,4). Kareli örtü (`YnOrtuAsili`) arka duvarda askıda, pencerenin önünde (1,40; 1,75; 1,90). Duvar rafı tencere ve un paketiyle dolu (sepeti koyacak yer yok). Elma tezgâh çekmecesinde. Oyuncak küp (`kup1`) yerde (0,3; 0,09; -0,6).
+- **Başlangıç:** çocuk sağ arkada (1,3; 0; 1,3), masaya bakar.
+- **Durumlar:**
+  1. **"sepet":** sepete yürür (yaklaşma 0,55; örtüyü taşımaya vakit kalsın). Ağır çekim 20 sn / 2,5 m. Varınca ya da süre dolunca kaza "sekerSacti": sepeti kapar, devirir, şekerler mutfağa yağar.
+     - ortu → sepet = SonrakiDurum "sasirdi".
+     - **Gizli:** elma → cocuk = Basari, `alir` ("Şekeri unuttu, elmayı kıtır kıtır kemiriyor!").
+  2. **"sasirdi":** "Sepet nereye kayboldu? Neyse, küple oynar!" Küpe yürür → Basari ("Hop, sepet kayboldu! Şekerler örtünün altında güvende.").
+- **İstek:** `tatli`, `meyve`.
+- **İpucu:** "Duvardaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!"
 
 ### Seviye 4 — Çizgi Film Saati (Salon B · T3) · kaynak `Sv02`
 - **Aha:** "Pil + kumanda = TV; çocuk her şeyi bırakır."
@@ -423,7 +417,7 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
 
 ### Seviye 14 — Örtü Numarası (Salon A · T2) · kaynak `Sv18`
 - **Yerleşim:** örtülü masa ortada, tepsi ve vazo üstünde; iki sandalye çevrede; kanepe sol duvarda.
-- **İstek:** `sapka`, `sihir`. Sihirbaz şapkası gizli; küp ret.
+- **İstek:** `sapka`, `sihir`. Sihirbaz şapkası artık 1. adım (çocuğa ver → "sihir"). **Gizli (Revize 6):** küp → cocuk: şapkaya koyar, "Tavşan oldu!", örtü numarası yarına kalır. Oyunda seviye 17.
 - **Çözüm:** önce tepsiyi ve vazoyu kaldır → boş masada numara başarılı.
 
 ### Seviye 15 — Ördek Denize (Banyo D · T6) · kaynak `Sv13`
@@ -451,6 +445,7 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
   - Orta masa, küpler, ayı.
   - Dolap ve yemlik sağ duvarda.
 - **İstek:** `balik`.
+- **Gizli (Revize 6):** akvaryum ışığını söndür (`Dokunuldu akvaryumIsigi kapali`) → balıklar uyur; ışık yeniden yanarsa çocuk yeme döner. Oyunda seviye 20.
 
 ### Seviye 18 — Kimin Terliği? (Koridor A · T4) · kaynak `Sv21`
 - **Yerleşim:** konsol + kaktüs. Kedili terlik konsol çekmecesinde. Ördekli terlik koridorda, babanınki paspasta. Topuklu ayakkabı kutusunda. Kedi resmi duvarda.
@@ -856,7 +851,7 @@ Eklenen sistemler:
 - 16 küçük bayraklar: bahçede `odaDurumu = "temiz"` (çocuk temiz başlar) + `CamurBirikintisi`.
 
 Sapmalar:
-- **Seviye 3**: geçici yol (eski `Kaza.tasi` taşı + tırman); ikinci "taşıma" durumu yok.
+- **Seviye 3** (eski Kar Yağacak; artık `Yp03_Sepet`, Revize 6): geçici yol (eski `Kaza.tasi` taşı + tırman); ikinci "taşıma" durumu yok.
 - **Seviye 6**: Sv06 bu seviyeye gömüldü; `Sv06` varlığı listede değil, "Dünya 2 yedeği" olarak duruyor.
 - **Seviye 8**: tablo pencereyle çakıştığı için kaldırıldı.
 - **Seviye 10**: Mutfak B'de bölme yok (pencereyi ve tezgâhları kesiyordu); oda orta adayla bölünüyor. İpucu tek adım (arabayı kur + yönle).
@@ -933,3 +928,51 @@ Sapmalar (35–40):
 - **Seviye 30 düzeltmesi**: ayak izleri 1,3 kat, boya koyu mavi, halı açık ton (izler okunur).
 
 Sıradaki: §4.2 adım 3 (tam görünür eylem zinciri).
+
+---
+## Revize 6 — gerçek sıra (2026-12-20, kuşbakışı denetimi)
+
+2026-12-20 Revize 6: belge bölümlere göre güncellendi (kuşbakışı denetimi). Kaynak: `Tasarim/LevelDesign_Rapor/tum_bolumler.json` (oyundaki `BolumListesi`, yeni plan 2026-12-15). Yukarıdaki § numaraları eski plan sırasıdır; oyundaki sıra ve gizli çözüm bu tablodadır. "Benzeri": konu aynı, bölüm yeni varlıkla yeniden kuruldu.
+
+| # | Varlık | Konu | Gizli çözüm (bölümde) | Belgedeki tanım |
+|---|---|---|---|---|
+| 1 | `Bolum01` | Vazo | plastik bardak | §1 |
+| 2 | `Bolum03` | Kedinin kuyruğu | kilitli sandıktaki fare | §2 |
+| 3 | `Yp03_Sepet` | Şeker sepeti (örtü) | elma | §3 (Revize 6) |
+| 4 | `Sv02` | Abajur şapka | kova | §4 |
+| 5 | `Sv10` | Sabun kaydırak (radyo/dans) | yün çorap (bedelli: sabun + şampuan yükseğe) | §11 |
+| 6 | `Yp06_Supurge` | Un yığınları (robot süpürge) | Kaptan Kedi (süpürgeye dokun) | yok (yeni plan) |
+| 7 | `Bolum04` | Ruj / duvar | yok | §5 |
+| 8 | `Bolum02` | İki priz | tencere | §8F |
+| 9 | `Bolum07` | Çamur / halı | havlu | §9 |
+| 10 | `Yp10_Kurutma` | Tıraş köpüğü (saç kurutma + baloncuk) | baloncuk şişesini ver ya da üfle | §6 benzeri |
+| 11 | `Yn10_Araba` | Ocak düğmeleri (kurmalı araba) | yok | §10 |
+| 12 | `Yp12_SepetBonus` | Bonus: oyuncak yağmuru | yok (bonus) | yok (yeni plan) |
+| 13 | `Yn13_Kapi` | Aralık dış kapı | kargo paketi | §13 |
+| 14 | `Yn12_Hediye` | Doğum günü hediyesi | sahte hediye (küplü kutu) | §12 |
+| 15 | `Yp15_Deliller` | Delilleri karart (kavanoz) · **anne 23 sn** | yok | yok (yeni plan) |
+| 16 | `Yp16_Bant` | Kurabiye operasyonu (koli bandı) | kurabiye adam; ya da gaz vanasını kapat | §16F (yeni sürüm) |
+| 17 | `Sv18` | Sihirbaz şapkası + örtü | küp (şapkaya koyar) | §14 |
+| 18 | `Yp18_Anahtar` | Pijamalı kaçak (anahtar kayıp) | yok | §22 benzeri |
+| 19 | `Sv12` | Elma suyu değil | tencere | §19 |
+| 20 | `Bolum08` | Akvaryum | akvaryum ışığını söndür | §17 |
+| 21 | `Yp21_Camasir` | Kırmızı kazak (çamaşır) | karton kutu (bedelli: su vanası) | yok (yeni plan) |
+| 22 | `Sv21` | Kimin terliği? | yok | §18 |
+| 23 | `Sv23` | Pasta kreması · **anne 25 sn** | yok | §20 |
+| 24 | `Sv24` | Zil çaldı (final) | yok | §24F |
+| 25 | `Sv26` | Kürekle papatya | plaj topu | §25 |
+| 26 | `Yp26_Kopuk` | Bonus: kedi yıkama | yok (bonus) | §26 benzeri |
+| 27 | `Yp27_Hortum` | Daldaki top (hortum) | yok | yok (yeni plan) |
+| 28 | `Yn28_Ucurtma` | Uçurtma | yok | §28 |
+| 29 | `Yp29_Sebil` | Meyve suyu sebili | mamayı kedi kabına koy | yok (yeni plan) |
+| 30 | `Yn30_Izler` | Ters Gün: mavi izler · **anne 20 sn** | yok | §30 |
+| 31 | `Sv20` | Ayakkabı sulama | kedinin boş su kabı | §31 |
+| 32 | `Sv32` | Yağmur (final) | yok | §32F |
+| 33 | `Sv33` | Yer lav | yok | §33 |
+| 34 | `Sv38` | Saat dokuz | akvaryum ışığını söndür | §34 |
+| 35 | `Sv34` | Karanlıkta fener | ayıcık | §35 |
+| 36 | `Yp36_Baba` | Baba uyuyor: gıcırtılı oyuncaklar | müzik kutusunu kur ve ver | §37 benzeri |
+| 37 | `Yp37_Sut` | Gece pastası (süt) | yok | §36 benzeri |
+| 38 | `Yp38_Gece` | Gece ördek denizaltı | ana vanayı kapat; ya da havlu | §15 benzeri |
+| 39 | `Sv39` | Elektrik kesildi | yanan fener | §39 |
+| 40 | `Yp40_Final` | İyi geceler (final) | saati 9'a getir | §40F |
