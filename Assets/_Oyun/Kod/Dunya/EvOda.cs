@@ -61,7 +61,7 @@ namespace Yaramaz
             {
                 var e = Esya(y.e); if (e == null) continue;
                 var g = Gorsel(e); nesneler[y.e] = g; g.SetActive(false);
-                if (Uygun(e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, out float h, y.e))
+                if (Uygun(e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, out float h, y.e, false)) // kayıtlı düzen: yapı denetimi yeni kurala göre eşyayı düşürmesin
                 {
                     Yerlestir(g.transform, e, y.x, y.y, y.yon, (EvYuzey)y.yuzey, (EvYuzey)y.yuzey == EvYuzey.Ust ? h : 0f);
                     g.SetActive(true);
@@ -359,7 +359,7 @@ namespace Yaramaz
 
         // ================= geçerlilik (iç içe geçme yok) =================
         /// Aday yer uygun mu (h: Ust yüzeyinde ev sahibinin tepe yüksekliği). haric: taşınan eşyanın kendisi.
-        public bool Uygun(EvEsyasi e, int x, int y, int yon, EvYuzey yz, out float h, string haric)
+        public bool Uygun(EvEsyasi e, int x, int y, int yon, EvYuzey yz, out float h, string haric, bool yapiDenetle = true)
         {
             h = 0f;
             if ((e.yuzey & yz) == 0) return false;
@@ -374,6 +374,12 @@ namespace Yaramaz
             {
                 if (yon < 0 || yon >= Duvarlar.Count) return false;
                 if (x < 0 || y < 1 || x + e.iz.x > Duvarlar[yon].hucre || y + e.iz.y > o.duvarYukseklik) return false;
+                // şekil yapıları (kemer, duşakabin, merdiven, tezgâh…) duvar eşyasıyla iç içe geçmez
+                if (yapiDenetle)
+                {
+                    var yk = AdayKutu(e, x, y, yon, yz, 0f);
+                    foreach (var yb in YapiKutulari) if (yb.Intersects(yk)) return false;
+                }
             }
             else // Ust: iz tamamen bir ev sahibi eşyanın tepesinde
             {
@@ -400,6 +406,30 @@ namespace Yaramaz
                 if (b.Intersects(ak)) return false;
             }
             return true;
+        }
+
+        List<Bounds> yapiKutulari;
+        /// Şekil yapılarının kutuları (oda yerelinde, ilk sorguda bir kez hesaplanır; şekil değişince oda yeniden kurulur).
+        List<Bounds> YapiKutulari
+        {
+            get
+            {
+                if (yapiKutulari != null) return yapiKutulari;
+                yapiKutulari = new List<Bounds>();
+                foreach (Transform c in transform)
+                {
+                    if (!c.name.StartsWith("Yapi_")) continue;
+                    bool ilk = true; var b = new Bounds();
+                    foreach (var r in c.GetComponentsInChildren<Renderer>())
+                    {
+                        var w = r.bounds; var mn = transform.InverseTransformPoint(w.min); var mx = transform.InverseTransformPoint(w.max);
+                        var yb = new Bounds((mn + mx) * 0.5f, new Vector3(Mathf.Abs(mx.x - mn.x), Mathf.Abs(mx.y - mn.y), Mathf.Abs(mx.z - mn.z)));
+                        if (ilk) { b = yb; ilk = false; } else b.Encapsulate(yb);
+                    }
+                    if (!ilk) { b.Expand(-0.03f); yapiKutulari.Add(b); }
+                }
+                return yapiKutulari;
+            }
         }
 
         /// Konulmuş eşyanın kutusu (oda yerelinde). Kurulmamışsa boş.

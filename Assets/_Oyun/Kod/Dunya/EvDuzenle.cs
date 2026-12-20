@@ -9,6 +9,8 @@ namespace Yaramaz
     /// <summary>
     /// Meta ev Düzenle mekaniği (Tasarim/Meta_Ev_Plani.md, tur 9 · A "önce dene, sonra al"). Bir seferde tek eşya "oturumda":
     /// - Katalogdan seçilen eşya odada ilk uygun yere yarı saydam önizlenir (alınmamışsa); odadaki eşyaya dokunmak onu seçer.
+    ///   İlk yer: dolap/raf/yatak gibi yer eşyası en yakın boş duvara arkasını verir; duvar eşyası (tablo, ayna, raf…) odanın
+    ///   ortasına en yakın duvara göz hizasında asılır; orta eşyaları ve halılar ortaya.
     /// - Oturumdayken parmak (arayüze değmeyen) ekranda sürüklenince eşya parmağın altında görünmez ızgaraya oturur. Yüzey parmağın
     ///   altına göre: üstüne konabilen eşyanın tepesi (Ust) → duvar (Duvar, odanın tam yükseklikteki her duvarı) → zemin.
     /// - Zeminde noktalı keçe ızgara ve eşyanın altında yeşil/kırmızı iz plakası yalnız oturumda görünür.
@@ -327,18 +329,7 @@ namespace Yaramaz
                 x = Mathf.RoundToInt(s.center.x - e.iz.x * 0.5f); y = Mathf.RoundToInt(s.center.y - e.iz.y * 0.5f);
                 if (YakinUygun(e, 0, ref x, ref y)) { yz = EvYuzey.Zemin; return true; }
             }
-            if ((e.yuzey & EvYuzey.Duvar) != 0)
-                for (int w = 0; w < oda.Duvarlar.Count; w++)
-                {
-                    int orta = (oda.Duvarlar[w].hucre - e.iz.x) / 2;
-                    for (int yy = 5; yy < o.duvarYukseklik; yy++)
-                        for (int d = 0; d <= oda.Duvarlar[w].hucre; d++)
-                            for (int sg = -1; sg <= 1; sg += 2)
-                            {
-                                int xx = orta + sg * d;
-                                if (oda.Uygun(e, xx, yy, w, EvYuzey.Duvar, out h, e.kimlik)) { x = xx; y = yy; yon = w; yz = EvYuzey.Duvar; return true; }
-                            }
-                }
+            if ((e.yuzey & EvYuzey.Duvar) != 0 && DuvaraAs(e, s.center, out x, out y, out yon)) { yz = EvYuzey.Duvar; h = 0f; return true; }
             if ((e.yuzey & EvYuzey.Ust) != 0)
                 for (int xx = 0; xx < o.boyut.x; xx++)
                     for (int yy = 0; yy < o.boyut.y; yy++)
@@ -388,6 +379,35 @@ namespace Yaramaz
                         if (!oda.Uygun(e, i, j, sy, EvYuzey.Zemin, out _, e.kimlik)) continue;
                         en = puan; x = i; y = j; yon = sy; oldu = true;
                     }
+            }
+            return oldu;
+        }
+
+        /// Duvar eşyası (tablo, raf, ayna, saat, bayrak…; kullanıcı kararı 2026-12-21): yer eşyasıyla aynı kural, odanın ortasına
+        /// en yakın duvar noktasına asılır (eskiden ilk duvara gidiyordu). Asılma yüksekliği korunur: göz hizası (hücre 5) tercih,
+        /// sığmazsa en yakın yükseklik; yükseklik değişimi duvar değiştirmekten pahalı. Modelin gerçek genişliği duvarın içinde kalır
+        /// (oda şekli kesiklerinde köşeden taşmaz); öbür asılı eşyalar, yüksek mobilya ve şekil yapılarıyla (kemer, duşakabin…)
+        /// çakışmaz (EvOda.Uygun). merkez: hücre biriminde.
+        bool DuvaraAs(EvEsyasi e, Vector2 merkez, out int x, out int y, out int yon)
+        {
+            x = y = yon = 0; float en = float.MaxValue; bool oldu = false;
+            var o = oda.Oda; var m = merkez * EvOda.H; var b = oda.Sinir(e.kimlik);
+            const int Goz = 5; const float YukseklikCezasi = 100f;
+            for (int w = 0; w < oda.Duvarlar.Count; w++)
+            {
+                var d = oda.Duvarlar[w]; var dir = (d.b - d.a) / d.uzun;
+                for (int yy = 1; yy + e.iz.y <= o.duvarYukseklik; yy++)
+                {
+                    float hp = Mathf.Abs(yy - Goz) * YukseklikCezasi; if (hp >= en) continue;
+                    for (int xx = 0; xx + e.iz.x <= d.hucre; xx++)
+                    {
+                        float t = (xx + e.iz.x * 0.5f) * EvOda.H;
+                        if (t - b.size.x * 0.5f < -0.02f || t + b.size.x * 0.5f > d.uzun + 0.02f) continue;
+                        float puan = hp + (d.a + dir * t - m).sqrMagnitude; if (puan >= en) continue;
+                        if (!oda.Uygun(e, xx, yy, w, EvYuzey.Duvar, out _, e.kimlik)) continue;
+                        en = puan; x = xx; y = yy; yon = w; oldu = true;
+                    }
+                }
             }
             return oldu;
         }
