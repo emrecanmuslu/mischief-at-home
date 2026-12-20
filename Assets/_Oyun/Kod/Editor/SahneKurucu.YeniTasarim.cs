@@ -203,7 +203,7 @@ namespace Yaramaz.Editor
             b.cocukElinde = null; b.odaDurumu = null;
             b.tema = T5;
             var y = MtfOrtakYerlesim("MtfTezgahKilitli");
-            y.RemoveAll(e => e.prefab == Prefab("Mobilya/Masa") || e.prefab == Prefab("Mobilya/Sandalye"));
+            y.RemoveAll(e => e.prefab.Kaynak == Prefab("Mobilya/Masa") || e.prefab.Kaynak == Prefab("Mobilya/Sandalye"));
             y.AddRange(new Yerlesim[]
             {
                 // ortada çekmeceli ada (Mutfak B: bölme pencereyi/tezgâhları keseceği için yok; ada odayı ikiye ayırır)

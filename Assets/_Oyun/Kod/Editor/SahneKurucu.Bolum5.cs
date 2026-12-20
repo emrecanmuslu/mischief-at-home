@@ -153,7 +153,7 @@ namespace Yaramaz.Editor
             b.tema = T5;
             b.anneSure = 0f;
             var y = MtfOrtakYerlesim("MtfTezgahKilitli");
-            y.RemoveAll(e => e.prefab == Prefab("Mobilya/Masa") || e.prefab == Prefab("Mobilya/Sandalye"));
+            y.RemoveAll(e => e.prefab.Kaynak == Prefab("Mobilya/Masa") || e.prefab.Kaynak == Prefab("Mobilya/Sandalye"));
             y.AddRange(new Yerlesim[]
             {
                 new() { prefab = Prefab("Esya/OdaLambasi"), konum = new Vector3(0.2f, 2.45f, 0.2f) },

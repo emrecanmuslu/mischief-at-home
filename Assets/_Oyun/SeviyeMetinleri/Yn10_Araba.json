@@ -15,7 +15,7 @@
             "anahtar": "yn10.bitis",
             "turkce": "Araba kovalamacası: ocak unutuldu!"
         },
-        "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak.prefab",
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak_D.prefab",
         "kameraYeri": {
             "x": -2.049999952316284,
             "y": 2.5,
@@ -287,7 +287,7 @@
                 "konum": {
                     "x": -1.899999976158142,
                     "y": 0.0,
-                    "z": -0.3499999940395355
+                    "z": -0.75
                 },
                 "aci": 0.0,
                 "renk": {
@@ -310,7 +310,7 @@
                 "konum": {
                     "x": -2.0399999618530275,
                     "y": 0.029999999329447748,
-                    "z": -0.3499999940395355
+                    "z": -1.1000001430511475
                 },
                 "aci": 90.0,
                 "renk": {
@@ -349,6 +349,29 @@
                     "y": 0.0,
                     "z": 0.0
                 }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/SekilYapi_KahvaltiBari.prefab",
+                "kimlik": "sekilYapi",
+                "konum": {
+                    "x": -1.7950000762939454,
+                    "y": 0.0,
+                    "z": 0.7374997138977051
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
             }
         ],
         "cocukYeri": {
@@ -358,9 +381,7 @@
         },
         "sabitBaslangic": false,
         "cocukAci": 335.0,
-        "cocukElinde": {
-            "instanceID": 0
-        },
+        "cocukElinde": "",
         "gece": false,
         "tema": {
             "kullan": true,
@@ -654,7 +675,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "arabaOcak",
@@ -675,7 +697,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "kapakCocuk",
@@ -696,11 +719,13 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             }
         ],
         "hizHedef": 0.0,
         "ogretEsya": "",
-        "ogretYer": ""
+        "ogretYer": "",
+        "yeniMekanik": false
     }
 }

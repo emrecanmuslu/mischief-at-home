@@ -25,6 +25,8 @@ namespace Yaramaz.Editor
             PanolariKapat(oa);
             Dokunma.Kilitli = false;
             oa.kazaEkrani.gameObject.SetActive(false); oa.bitisEkrani.gameObject.SetActive(false); // önceki seviyenin sonucu kalmasın
+            var liste = BolumListesi.Ornek; // Revize 4: varlıklar önce eşzamanlı yüklenir, seçim hemen kurulsun (test akışı aynı kalsın)
+            if (liste != null && no - 1 < liste.bolumler.Length) BolumVarliklari.HazirlaBekle(liste.bolumler[no - 1]);
             typeof(OyunAkisi).GetMethod("SeviyeSec", F).Invoke(oa, new object[] { no - 1 });
             EditorApplication.QueuePlayerLoopUpdate();
             return "açıldı " + no + " " + Y.Veri.name;

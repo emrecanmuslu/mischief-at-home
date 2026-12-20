@@ -15,7 +15,7 @@
             "anahtar": "sv24.bitis",
             "turkce": "Terlikler ayakta, kart kâğıtta, misafir interkomda: hoş geldiniz!"
         },
-        "oda": "@Assets/_Oyun/Prefablar/Oda/Koridor.prefab",
+        "oda": "@Assets/_Oyun/Prefablar/Oda/Koridor_D.prefab",
         "kameraYeri": {
             "x": -1.0,
             "y": 2.5,
@@ -193,9 +193,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Kaktus.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": 0.9399999976158142,
-                    "y": 0.800000011920929,
-                    "z": 2.119999885559082
+                    "x": -1.0,
+                    "y": 0.0,
+                    "z": 2.5
                 },
                 "aci": 0.0,
                 "renk": {
@@ -562,10 +562,10 @@
                 "hedef": "cizimYeri",
                 "yaklasma": 1.0,
                 "kosar": false,
-                "hizCarpani": 0.8999999761581421,
+                "hizCarpani": 0.699999988079071,
                 "varinca": 2,
                 "agirCekim": 20.0,
-                "agirCekimMesafe": 2.5,
+                "agirCekimMesafe": 1.5,
                 "hayvan": "",
                 "hayvanHedef": "",
                 "hayvanKovalar": false,
@@ -673,11 +673,11 @@
                 },
                 "hedef": "disKapi",
                 "yaklasma": 0.44999998807907107,
-                "kosar": true,
-                "hizCarpani": 1.0,
+                "kosar": false,
+                "hizCarpani": 0.800000011920929,
                 "varinca": 2,
                 "agirCekim": 20.0,
-                "agirCekimMesafe": 2.5,
+                "agirCekimMesafe": 1.5,
                 "hayvan": "",
                 "hayvanHedef": "",
                 "hayvanKovalar": false,
@@ -851,7 +851,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "babaTerlik",
@@ -872,7 +873,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "elCantasi",
@@ -893,7 +895,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "duvar",
@@ -914,7 +917,8 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             },
             {
                 "kimlik": "kapiActi",
@@ -935,11 +939,13 @@
                     "x": 0.0,
                     "y": 0.0,
                     "z": 0.0
-                }
+                },
+                "iz": ""
             }
         ],
         "hizHedef": 0.0,
         "ogretEsya": "",
-        "ogretYer": ""
+        "ogretYer": "",
+        "yeniMekanik": false
     }
 }

@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -28,7 +28,13 @@ namespace Yaramaz
             }
             var l = BolumListesi.Ornek; if (l == null || l.bolumler.Length == 0) return;
             var v = l.bolumler[Mathf.Clamp(acik, 0, l.bolumler.Length - 1)];
-            if ((pencereVeri != v || yonetici.Veri != v)) { yonetici.Kur(v); pencereVeri = v; } // oynanmış (dağınık) oda değil, temiz kurulum
+            // oynanmış (dağınık) oda değil, temiz kurulum; odanın varlıkları Addressables'tan yüklenince (Revize 4; açılışta stüdyo
+            // logosunun altında biter). Bu arada menüden bölüme geçildiyse pencere odası kurulmaz.
+            if (pencereVeri != v || yonetici.Veri != v)
+            {
+                pencereVeri = v;
+                BolumVarliklari.Hazirla(v, () => { if (pencereAcik && pencereVeri == v && !yonetici.Oynaniyor) yonetici.Kur(v); });
+            }
             var rr = pencereResim.rectTransform.rect;
             int w = Performans.Dusuk ? 480 : 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), w / 2, w * 2);
             if (pencereDoku == null || pencereDoku.height != h || pencereDoku.width != w)
@@ -173,14 +179,19 @@ namespace Yaramaz
             KayitBolumYaz();
             if (harita != null && harita.gameObject.activeSelf) Gotur((RectTransform)harita.transform, () => harita.gameObject.SetActive(false));
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            yonetici.Kur(Veri);
-            Tween.Delay(this, 0.25f, t =>
+            // Revize 4: bölümün odası ve eşyaları Addressables'tan yüklenir; menü çıkış animasyonu (0,25 sn) sürerken yüklenir,
+            // ikisi de bitince oyuna geçilir (yükleme uzarsa menü/harita kadrajı ekranda kalır, siyah kare yok)
+            var v = Veri; bool sureBitti = false, kuruldu = false;
+            void Devam()
             {
-                t.MenuGoster(false);
-                if (t.kameraFiltresi != null) t.kameraFiltresi.Parazit(0.4f);
-                if (t.evKamerasi != null) t.evKamerasi.MerkezeDon(true);
-                t.BolumeGec(true);
-            }, useUnscaledTime: true);
+                if (!sureBitti || !kuruldu) return;
+                MenuGoster(false);
+                if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
+                if (evKamerasi != null) evKamerasi.MerkezeDon(true);
+                BolumeGec(true);
+            }
+            BolumVarliklari.Hazirla(v, () => { if (Veri != v) return; yonetici.Kur(v); kuruldu = true; Devam(); });
+            Tween.Delay(this, 0.25f, () => { sureBitti = true; Devam(); }, useUnscaledTime: true);
         }
 
         void KalpleriGoster()

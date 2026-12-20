@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Yaramaz
@@ -79,12 +79,15 @@ namespace Yaramaz
             }
         }
 
+        static bool Ayni(Material m, Material a) => m == a || (a != null && m.name == a.name);
+
         static Material SaydamEsi(Material m)
         {
             var ay = ArayuzAyarlari.Ornek; if (ay == null || m == null) return null;
-            if (m == ay.plastik) return ay.plastikSaydam;
-            if (m == ay.duzRenk) return ay.duzSaydam;
-            if (m == ay.ahsap) return ay.ahsapSaydam;
+            // bölüm eşyaları Addressables paketinden gelir (Revize 4): ortak malzemenin paket kopyası da adından tanınır
+            if (Ayni(m, ay.plastik)) return ay.plastikSaydam;
+            if (Ayni(m, ay.duzRenk)) return ay.duzSaydam;
+            if (Ayni(m, ay.ahsap)) return ay.ahsapSaydam;
             // dokulu model malzemesi (KayKit vb.): saydam eşi bir kez üretilir, önbellekte durur
             if (m.shader != null && m.shader.name == "Universal Render Pipeline/Lit" && m.GetFloat("_Surface") < 0.5f)
             {

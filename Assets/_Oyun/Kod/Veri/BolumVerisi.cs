@@ -29,7 +29,8 @@ namespace Yaramaz
         public Metin bitisYazisi;
 
         [Header("Oda ve yerleşim")]
-        public GameObject oda;
+        [Tooltip("Oda prefabı (Addressables; Revize 4)")]
+        public PrefabRef oda;
         [Tooltip("Ev kamerasının asılı olduğu tavan köşesi ve ekrandaki adı")]
         public Vector3 kameraYeri = new(-2.3f, 2.5f, -2.3f);
         [Tooltip("Bölüm başında kameranın çocukla birlikte kadraja aldığı ek nokta (sıfır: yok; ilk durumun hedefi varsa o). Ör. Seviye 12: sepetin gezdiği alan")]
@@ -48,7 +49,7 @@ namespace Yaramaz
         public bool sabitBaslangic;
         public float cocukAci;
         [Tooltip("Çocuğun elinde tuttuğu (çatal vb.); başarıda yere bırakır")]
-        public GameObject cocukElinde;
+        public PrefabRef cocukElinde;
         [Tooltip("Gece (2026-12-14): güneş ve ortam ışığı kısık, mavimsi başlar (uyku vakti seviyeleri)")]
         public bool gece;
         [Tooltip("Renk teması (yeniden tasarım 2026-12-14): odanın duvar/zemin/süpürgelik/kapı/halı renkleri; kullan kapalıysa oda prefab renginde")]
@@ -115,7 +116,8 @@ namespace Yaramaz
     [Serializable]
     public class Yerlesim
     {
-        public GameObject prefab;
+        [Tooltip("Eşya/mobilya prefabı (Addressables; Revize 4)")]
+        public PrefabRef prefab;
         public string kimlik;
         public Vector3 konum;
         public float aci;

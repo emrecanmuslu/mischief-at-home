@@ -17,6 +17,10 @@ namespace Yaramaz.Editor
         public const string Klasor = "Assets/_Oyun/SeviyeMetinleri", VeriKlasor = "Assets/_Oyun/Resources/Bolumler";
         static readonly Regex RefRx = new(@"\{\s*""fileID""\s*:\s*(-?\d+),\s*""guid""\s*:\s*""([0-9a-f]{32})"",\s*""type""\s*:\s*\d+\s*\}");
         static readonly Regex YolRx = new(@"""@([^""#]+)(?:#([^"":]*):([^""]*))?""");
+        // Addressables bağlantıları (Revize 4, 2026-12-20): oda, cocukElinde ve yerleşim prefabı PrefabRef (GUID). Metinde yine "@yol" yazılır.
+        static readonly Regex AdresDisRx = new(@"""(prefab|oda|cocukElinde)""\s*:\s*\{\s*""m_AssetGUID""\s*:\s*""([0-9a-f]*)""[^{}]*\}");
+        static readonly Regex AdresIcRx = new(@"""(prefab|oda|cocukElinde)""\s*:\s*(""@([^""#]+)""|""""|null|\{\s*""instanceID""\s*:\s*0\s*\}|\{\s*""fileID""\s*:\s*-?\d+,\s*""guid""\s*:\s*""([0-9a-f]{32})"",\s*""type""\s*:\s*\d+\s*\})");
+        static string AdresJson(string anahtar, string guid) => $"\"{anahtar}\": {{\"m_AssetGUID\":\"{guid}\",\"m_SubObjectName\":\"\",\"m_SubObjectType\":\"\",\"m_EditorAssetChanged\":false}}";
 
         [MenuItem("Yaramaz/Seviye metni/Hepsini dışa aktar")]
         public static void HepsiniDisa()
@@ -48,6 +52,11 @@ namespace Yaramaz.Editor
         public static string Disa(BolumVerisi v)
         {
             string j = EditorJsonUtility.ToJson(v, true);
+            j = AdresDisRx.Replace(j, m =>
+            {
+                string yol = string.IsNullOrEmpty(m.Groups[2].Value) ? "" : AssetDatabase.GUIDToAssetPath(m.Groups[2].Value);
+                return $"\"{m.Groups[1].Value}\": \"" + (string.IsNullOrEmpty(yol) ? "" : "@" + yol) + "\"";
+            });
             return RefRx.Replace(j, m =>
             {
                 long id = long.Parse(m.Groups[1].Value);
@@ -66,6 +75,17 @@ namespace Yaramaz.Editor
         public static string Iceri(string dosya)
         {
             string ad = Path.GetFileNameWithoutExtension(dosya), j = File.ReadAllText(dosya), hata = null;
+            j = AdresIcRx.Replace(j, m =>
+            {
+                string guid = "";
+                if (m.Groups[3].Success)
+                {
+                    guid = AssetDatabase.AssetPathToGUID(m.Groups[3].Value);
+                    if (string.IsNullOrEmpty(guid) || AssetDatabase.LoadMainAssetAtPath(m.Groups[3].Value) == null) { hata ??= "bulunamadı: " + m.Groups[3].Value; guid = ""; }
+                }
+                else if (m.Groups[4].Success) guid = m.Groups[4].Value;
+                return AdresJson(m.Groups[1].Value, guid);
+            });
             j = YolRx.Replace(j, m =>
             {
                 string yol = m.Groups[1].Value;

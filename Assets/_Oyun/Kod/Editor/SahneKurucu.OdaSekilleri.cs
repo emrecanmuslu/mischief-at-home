@@ -627,7 +627,7 @@ namespace Yaramaz.Editor
                     if (secim == 'A') not += " → A";
                 }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(secim == 'A' ? $"{PrefabKok}/Oda/{oda}.prefab" : $"{PrefabKok}/Oda/{oda}_{secim}.prefab");
-                if (prefab != null && b.oda != prefab) { b.oda = prefab; EditorUtility.SetDirty(b); }
+                if (prefab != null && b.oda.Kaynak != prefab) { b.oda = prefab; EditorUtility.SetDirty(b); }
                 string uyg = "";
                 if (icPlan.TryGetValue(secim, out var ip) && ip.tasinan > 0) { IcPlanUygula(b, ip); uyg = " · kaydırılan:" + ip.ozet; }
                 if (yapiYer.TryGetValue(secim, out var yy))

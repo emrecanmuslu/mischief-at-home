@@ -89,7 +89,7 @@ namespace Yaramaz.Editor
             b.bitisYazisi = new Metin("yn06.bitis", "Hüüüp! Robot süpürge unları yuttu, fayans pırıl pırıl!");
             b.oda = Prefab("Oda/Mutfak"); b.kameraYeri = MtfKamera; b.kameraAdi = new Metin("kam.mutfak", "MUTFAK · KAM 3"); b.odaSiniri = MtfSinir; b.tema = T5;
             var y = MtfOrtakYerlesim("MtfTezgahKilitli");
-            y.RemoveAll(e => e.prefab == Prefab("Mobilya/Masa") || e.prefab == Prefab("Mobilya/Sandalye"));
+            y.RemoveAll(e => e.prefab.Kaynak == Prefab("Mobilya/Masa") || e.prefab.Kaynak == Prefab("Mobilya/Sandalye"));
             y.AddRange(new[]
             {
                 YpY("Mobilya/MtfTezgahCekmeceli", new Vector3(0.85f, 0, -0.25f)),
@@ -262,7 +262,7 @@ namespace Yaramaz.Editor
             b.gece = false; b.ozel = BolumOzel.Normal; b.anneSure = 0f;
             b.gorev = new Metin("yn18.gorev", "Pijamalı kaçak kapıya gidiyor ama anahtar kayıp!");
             var l = b.yerlesimler.ToList();
-            var an = l.FirstOrDefault(e => e.prefab == Prefab("Esya/Anahtar"));
+            var an = l.FirstOrDefault(e => e.prefab.Kaynak == Prefab("Esya/Anahtar"));
             Vector3 eski = an != null ? an.konum : new Vector3(0.9f, 0.95f, 0.6f);
             var cizme = new Vector3(0.55f, 0, 1.0f); // halının sağı, konsolun önü: kamerada görünür (2026-12-15)
             if (an != null) { an.konum = cizme + new Vector3(0.07f, 0.12f, 0.02f); an.kilitli = true; }
@@ -440,7 +440,7 @@ namespace Yaramaz.Editor
             b.gorev = new Metin("yn36b.gorev", "Baba kanepede uyuyor: gıcırtılı oyuncaklara basmasın!");
             b.bitisYazisi = new Metin("yn36b.bitis", "Tek gıcırtı yok: baba da çocuk da horul horul.");
             var l = b.yerlesimler.ToList();
-            l.RemoveAll(e => e.prefab == Prefab("Esya/KanepeMinderiSol") || e.prefab == Prefab("Esya/KanepeMinderiSag"));
+            l.RemoveAll(e => e.prefab.Kaynak == Prefab("Esya/KanepeMinderiSol") || e.prefab.Kaynak == Prefab("Esya/KanepeMinderiSag"));
             l.Add(YpY("Mobilya/YnUyuyanBaba", new Vector3(-1.2f, 0.42f, 1.9f)));
             l.Add(YpY("Esya/KoltukMinderi", new Vector3(1.6f, 0, -0.3f), 20, "minder"));
             b.yerlesimler = l.ToArray();
@@ -511,7 +511,7 @@ namespace Yaramaz.Editor
         {
             Seviye10(b);
             var l = b.yerlesimler.ToList();
-            var an = l.FirstOrDefault(e => e.prefab == Prefab("Esya/Anahtar"));
+            var an = l.FirstOrDefault(e => e.prefab.Kaynak == Prefab("Esya/Anahtar"));
             var eski = an != null ? an.konum : new Vector3(-0.1f, 1.51f, 1.68f);
             var cizme = new Vector3(-1.6f, 0, -1.2f);
             if (an != null) { an.konum = cizme + new Vector3(0.07f, 0.12f, 0.02f); an.kilitli = true; }

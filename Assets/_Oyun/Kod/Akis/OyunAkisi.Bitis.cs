@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -16,6 +16,10 @@ namespace Yaramaz
         void BolumBitti(int kazanilan)
         {
             Dokunma.Kilitli = true; bitisBekliyor = true;
+            // sonraki bölümün odası/eşyaları önden yüklenir (Revize 4): "Sonraki"ye basınca bekleme olmaz; Tekrar/harita seçilirse
+            // kurulan bölüm dışındaki paket bırakılır (BolumVarliklari.YalnizBunuTut)
+            var l = BolumListesi.Ornek;
+            if (l != null && bolumNo + 1 < l.bolumler.Length) BolumVarliklari.Hazirla(l.bolumler[bolumNo + 1]);
             // sarsıntı kaza hissi veriyordu (2026-12-15): başarıda kamera yumuşakça yaklaşır (BolumYoneticisi.BasariHissi)
             Ses.Cal(Ses.Tur.Basari);
             Titresim.Cal(Titresim.Tur.Basari);
@@ -300,8 +304,11 @@ namespace Yaramaz
             bolumNo++;
             KayitBolumYaz();
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.4f);
-            yonetici.Kur(Veri);
-            BolumeGec(true);
+            // Revize 4: sonraki bölümün varlıkları bitiş panosu açılırken önden yüklenmeye başlamıştı (BolumBitti); hazır değilse
+            // yüklenene dek dokunma kilitli kalır, eski oda ekranda durur (parazitli geçiş), sonra kurulur
+            var v = Veri;
+            Dokunma.Kilitli = true;
+            BolumVarliklari.Hazirla(v, () => { if (Veri != v) return; yonetici.Kur(v); BolumeGec(true); });
         }
     }
 }

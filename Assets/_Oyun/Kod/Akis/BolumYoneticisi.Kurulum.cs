@@ -26,14 +26,19 @@ namespace Yaramaz
                 if (v.kameraAdi != null && !string.IsNullOrEmpty(v.kameraAdi.turkce)) evKamerasi.kameraAdi = v.kameraAdi.ToString();
                 if (kameraFiltresi != null) kameraFiltresi.AdAyarla(evKamerasi.kameraAdi);
             }
-            GameObject odaG = v.oda != null ? Instantiate(v.oda, bolumKok) : null;
+            // varlıklar Addressables'tan (Revize 4): akış önce BolumVarliklari.Hazirla ile yükler; hazır değilse burada eşzamanlı tamamlanır
+            BolumVarliklari.Kurulu = v;
+            var odaP = BolumVarliklari.Prefab(v, v.oda);
+            GameObject odaG = odaP != null ? Instantiate(odaP, bolumKok) : null;
             if (odaG != null && !string.IsNullOrEmpty(v.odaDurumu)) foreach (var bd in odaG.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(v.odaDurumu);
             if (odaG != null && v.caliBoyu < 0.999f) CaliKucult(odaG.transform, v.caliBoyu);
-            var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>();
+            var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>(); var yanOdalar = new List<Vector3>();
             foreach (var y in v.yerlesimler)
             {
-                if (y.prefab == null) continue;
-                var g = Instantiate(y.prefab, y.konum, Quaternion.Euler(0, y.aci, 0), bolumKok);
+                var pf = BolumVarliklari.Prefab(v, y.prefab);
+                if (pf == null) continue;
+                var g = Instantiate(pf, y.konum, Quaternion.Euler(0, y.aci, 0), bolumKok);
+                if (pf.name.Contains("YanOda")) yanOdalar.Add(y.konum);
                 yerlesenler.Add(g);
                 // boyutlu yerleşim (Bölme): Kutu3B kökün ağı ve çarpıştırıcısı verilen boyda yeniden kurulur; oda temasının duvar rengini alır
                 if (y.olcek != Vector3.zero && g.TryGetComponent<Kutu3B>(out var kb))
@@ -55,10 +60,9 @@ namespace Yaramaz
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
             // KAM 2 yan oda kutusu (Dünya 2/3 iki oda deseni, 2026-12-19): içindeki eşyalar kendi kutusunda sürüklenir
-            foreach (var y in v.yerlesimler)
+            foreach (var k in yanOdalar)
             {
-                if (y.prefab == null || !y.prefab.name.Contains("YanOda")) continue;
-                var k = y.konum; var ys = new Vector4(k.x - 1.5f, k.x + 1.5f, k.z - 1.5f, k.z + 1.5f);
+                var ys = new Vector4(k.x - 1.5f, k.x + 1.5f, k.z - 1.5f, k.z + 1.5f);
                 foreach (var e in esyalar)
                 {
                     var p = e.transform.position;
@@ -70,7 +74,7 @@ namespace Yaramaz
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
             var basYer = BaslangicSec(v, out float basAci);
             cocuk.Yerles(basYer, basAci);
-            cocuk.Tut(v.cocukElinde);
+            cocuk.Tut(BolumVarliklari.Prefab(v, v.cocukElinde));
             if (evKamerasi != null)
             {
                 var ilk = v.DurumBul(v.ilkDurum); var h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
@@ -87,6 +91,7 @@ namespace Yaramaz
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
+            BolumVarliklari.YalnizBunuTut(v); // önceki bölümün odası/eşyaları bırakılır (ortaklar yeni pakette kalır)
         }
 
         static bool HaliAdi(string ad) => ad.Contains("Hali") || ad.Contains("Paspas") || ad.StartsWith("Yolluk");
