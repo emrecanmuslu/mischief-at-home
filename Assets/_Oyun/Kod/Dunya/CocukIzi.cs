@@ -93,10 +93,25 @@ namespace Yaramaz
                     BindTak("Kaza_Sigorta_Sac", bas, c); // kavrulmuş diken saç tutamları, yanakta is topakları, başın çevresinde kıvılcım
                     Dongu(0.3f, () => Parcacik.Tutam(tepe + Vector3.up * 0.05f, new Color(0.35f, 0.35f, 0.37f), 2, 0.55f, 0.08f, 0.07f, 1.3f));
                     break;
-                case KazaHissi.Tur.Kedi: // giysisinde ve saçında kedi tüyü
+                case KazaHissi.Tur.Kedi: // giysisinde, omuzlarında, kollarında ve saçında büyük kedi tüyü tutamları; çevresinde birkaç tüy uçuşur
                     Kat(smr, new Color(0.92f, 0.62f, 0.36f), new Vector4(0f, 0.2f, 0.45f, 0.55f), new Vector2(0.6f, 0f), 0.86f, 0.04f, 0.85f, 0f, 0f);
+                    // Ertelenen iş 3 (2026-12-21): her bölge kendi kemiğinde (kaza_izi/kedi_tuyu.py): koşarken/eğilirken yerinde kalır
                     if (!BindTak("Kaza_Kedi_Tuyu", Kemik(HumanBodyBones.UpperChest) ?? gogus, c))
                         if (gogus != null) for (int i = 0; i < 6; i++) TakD(Tuy(new Color(0.9f, 0.58f, 0.32f), 1.3f), gogus, gogus.position + ileri * 0.075f + yan * Random.Range(-0.08f, 0.08f) + Vector3.up * Random.Range(-0.12f, 0.06f), Quaternion.LookRotation(ileri) * Quaternion.Euler(0f, 0f, Random.Range(0f, 180f)));
+                    BindTak("Kaza_Kedi_Tuyu_Sac", bas, c);
+                    BindTak("Kaza_Kedi_Tuyu_KolL", Kemik(HumanBodyBones.LeftUpperArm), c);
+                    BindTak("Kaza_Kedi_Tuyu_KolR", Kemik(HumanBodyBones.RightUpperArm), c);
+                    { // hafif uçuşan tüy: havuzlu parçacık, kısa ömürlü, aynı anda en çok ~3 tane (mobil)
+                        var kok = c.transform;
+                        Dongu(0.55f, () =>
+                        {
+                            if (kok == null) return;
+                            var a = Random.Range(0f, Mathf.PI * 2f); var r = Random.Range(0.18f, 0.32f);
+                            var p = kok.position + new Vector3(Mathf.Cos(a) * r, Random.Range(0.45f, 1.0f), Mathf.Sin(a) * r);
+                            var hedef = p + new Vector3(Random.Range(-0.15f, 0.15f), Random.Range(-0.35f, -0.15f), Random.Range(-0.15f, 0.15f));
+                            Parcacik.Ucur(p, hedef, Random.value < 0.5f ? new Color(0.9f, 0.56f, 0.28f) : new Color(0.97f, 0.76f, 0.5f), 0.016f, 1.5f, 0.06f);
+                        });
+                    }
                     break;
                 case KazaHissi.Tur.Abajur: // başında abajur şapka, üstü hafif tozlu
                     Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.5f, 0f, 0.5f);

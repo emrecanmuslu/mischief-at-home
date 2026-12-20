@@ -18,6 +18,7 @@ _args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 sys.argv = [sys.argv[0]]  # uret.py kendi komutunu calistirmasin
 import uret
 from uret import kemik_pos
+import kedi_tuyu
 
 KOK = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 UNITY_DIR = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Karakter", "KazaIzi")
@@ -56,7 +57,11 @@ ISLER = [
     ("Kaza_Yildiz_Halka", "Head", lambda: [uret.kur_kitap_yildiz()[1]]),
     ("Kaza_Kirmizi_Corap", "Head", lambda: uret.kur_corap()),
     ("Kaza_Tuy_Kumesi", "Head", lambda: [uret.kur_tuyler()[0]]),
-    ("Kaza_Kedi_Tuyu", "Spine3", lambda: [uret.kur_tuyler()[1]]),
+    # kedi tuyu (Ertelenen is 3, 2026-12-21): buyuk tutamlar; gogus+omuz, sac, iki ust kol ayri kemiklere (kedi_tuyu.py)
+    ("Kaza_Kedi_Tuyu", "Spine3", lambda: kedi_tuyu.kur("govde")),
+    ("Kaza_Kedi_Tuyu_Sac", "Head", lambda: kedi_tuyu.kur("sac")),
+    ("Kaza_Kedi_Tuyu_KolL", "LeftArm", lambda: kedi_tuyu.kur("kolL")),
+    ("Kaza_Kedi_Tuyu_KolR", "RightArm", lambda: kedi_tuyu.kur("kolR")),
     ("Kaza_Ter_Damlasi", "Head", lambda: uret.kur_ter()),
     ("Kaza_Krema_Yuz", "Head", lambda: [uret.kur_krema_kurabiye()[0]]),
     ("Kaza_Kurabiye_El", "RightHand", lambda: [uret.kur_krema_kurabiye()[1]]),

@@ -18,7 +18,9 @@ Tüm modeller Blender 5.3 ile `Araclar/Blender/cocuk/Cocuk_kaynak.blend` (boy 1,
 | 5b | `Kaza_Yildiz_Halka.fbx` | `Head` | Sv28, Sv33, Sv12 Dönen keçe yıldız halkası (Y ekseninde döndürülebilir) |
 | 6 | `Kaza_Kirmizi_Corap.fbx` | `Head` | Sv21 Pembe çamaşır (kafada tek kırmızı çorap) |
 | 7a | `Kaza_Tuy_Kumesi.fbx` | `Head` | Sv1, Sv33 Minder / yastık savaşı (saçta 7 keçe tüy) |
-| 7b | `Kaza_Kedi_Tuyu.fbx` | `Spine3` (UpperChest) | Kedi kazaları (pijamaya yapışık turuncu kedi tüyü tutamları) |
+| 7b | `Kaza_Kedi_Tuyu.fbx` | `Spine3` (UpperChest) | Kedi kazaları: göğüs, omuz ve sırtta büyük kabarık kedi tüyü topakları (2026-12-21: `kedi_tuyu.py`, bind pozu) |
+| 7c | `Kaza_Kedi_Tuyu_Sac.fbx` | `Head` | Kedi kazaları: saçta tüy topakları |
+| 7d | `Kaza_Kedi_Tuyu_KolL.fbx` / `_KolR.fbx` | `LeftArm` / `RightArm` | Kedi kazaları: üst kollarda tüy topakları (kol kemiğiyle oynar) |
 | 8 | `Kaza_Ter_Damlasi.fbx` | `Head` | Lekesiz yakalanmalar (TV, kaçış, baba uyandı — şakakta mavi ter damlası) |
 | 9a | `Kaza_Krema_Yuz.fbx` | `Head` | Sv3, Sv23, Sv37, Sv40 Krema/pasta/kurabiye (yüzde & saçta krema + renkli süs) |
 | 9b | `Kaza_Kurabiye_El.fbx` | `RightHand` | Sv23, Sv37, Sv40 Isırılmış çikolata parçalı kurabiye |
