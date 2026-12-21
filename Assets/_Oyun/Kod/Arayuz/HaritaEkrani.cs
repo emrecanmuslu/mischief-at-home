@@ -14,7 +14,7 @@ namespace Yaramaz
     /// Performans paketi 4 (2026-12-21): kaydırılan yollar (düğümler, yıldızlar, süsler) sahnede değil, HaritaIcerik prefabında;
     /// harita ilk açıldığında kurulur (sahne ~4.800 nesne hafifledi, açılış hızlandı) ve sonra yerinde kalır.
     /// </summary>
-    public class HaritaEkrani : MonoBehaviour
+    public partial class HaritaEkrani : MonoBehaviour
     {
         public ScrollRect kaydirma;
         [System.NonSerialized] public RectTransform icerik;
@@ -35,21 +35,13 @@ namespace Yaramaz
         public int[] grupIlk, grupAdet;
         public Color kilitRengi = new(0.74f, 0.68f, 0.62f);
         [Header("Dünyalar (Aşama 6, 2026-12-19)")]
-        [Tooltip("Alttaki dünya sekmeleri")] public KeceDugme[] dunyaDugme;
-        public GameObject[] dunyaKilit;
         [Tooltip("Dünyanın ilk seviyesi (0 tabanlı) ve seviye sayısı")] public int[] dunyaIlk, dunyaAdet;
-        public TMP_Text uyari;
-        int seciliDunya = -1; Tween uyariTw;
+        int seciliDunya = -1;
 
         public event Action<int> Secildi;
         Color[] asil; Tween kayma, ziplama;
 
-        void Awake()
-        {
-            if (dunyaDugme != null)
-                for (int w = 0; w < dunyaDugme.Length; w++) { int no = w; dunyaDugme[w].tiklandi.AddListener(() => DunyaTiklandi(no)); }
-            if (uyari != null) uyari.transform.parent.gameObject.SetActive(false);
-        }
+        void Awake() => RafBagla(); // dünya rafı (tur10 · C): HaritaEkrani.Raf.cs
 
         /// İçerik prefabını (bir kez) kaydırma alanına kurar, bağlantıları alır, düğümlere dokunuşu bağlar.
         bool IcerikHazirla()
@@ -90,46 +82,13 @@ namespace Yaramaz
             return 0;
         }
 
-        void DunyaTiklandi(int w)
-        {
-            if (DunyaKilitli(w))
-            {
-                Tween.PunchLocalRotation(dunyaDugme[w].transform, new Vector3(0, 0, 10), 0.4f, 8);
-                Ses.Cal(Ses.Tur.Tik, 0.6f, 0.7f); Titresim.Cal(Titresim.Tur.Uyari);
-                Uyar(dunyaAdet[w] == 0 ? Dil.T("harita.dunyaYakinda", "Bu dünya yakında geliyor!")
-                                       : Dil.F("harita.dunyaKilit", "Önce Dünya {0} bitmeli!", w));
-                return;
-            }
-            if (w == seciliDunya) return;
-            Ses.Cal(Ses.Tur.Tik, 0.8f); Titresim.Cal(Titresim.Tur.Secim);
-            DunyaSec(w, acikSon >= dunyaIlk[w] && acikSon < dunyaIlk[w] + dunyaAdet[w] ? acikSon : -1);
-        }
-
-        void Uyar(string metin)
-        {
-            if (uyari == null) return;
-            var kutu = (RectTransform)uyari.transform.parent;
-            uyari.text = metin; kutu.gameObject.SetActive(true);
-            uyariTw.Stop(); kutu.localScale = Vector3.zero;
-            uyariTw = Tween.Scale(kutu, Vector3.one, 0.25f, Ease.OutBack);
-            Tween.Delay(this, 1.8f, h => { if (h.uyari != null) h.uyari.transform.parent.gameObject.SetActive(false); });
-        }
-
-        /// Dünyayı gösterir: içeriği açar, sekmeyi öne çıkarır; odak seviyesi verilirse ona kayar.
+        /// Dünyayı gösterir: içeriği açar; odak seviyesi verilirse ona kayar. Dünya seçimi alttaki raftan gelir (HaritaEkrani.Raf).
         void DunyaSec(int w, int odak)
         {
             if (DunyaSayisi == 0) return;
             seciliDunya = w;
             for (int i = 0; i < DunyaSayisi; i++)
-            {
                 if (dunyaIcerik[i] != null) dunyaIcerik[i].gameObject.SetActive(i == w);
-                if (dunyaDugme == null || i >= dunyaDugme.Length) continue;
-                bool kilit = DunyaKilitli(i);
-                if (dunyaKilit != null && i < dunyaKilit.Length && dunyaKilit[i] != null) dunyaKilit[i].SetActive(kilit);
-                var t = dunyaDugme[i].transform; Tween.StopAll(t);
-                Tween.Scale(t, i == w ? Vector3.one * 1.04f : Vector3.one * 0.95f, 0.2f, Ease.OutQuad); // şeridin içinde kalır (2026-12-19)
-                var cg = dunyaDugme[i].GetComponent<CanvasGroup>(); if (cg != null) cg.alpha = i == w ? 1f : kilit ? 0.78f : 0.9f; // kilitli sekme de okunur
-            }
             icerik = dunyaIcerik[w]; kaydirma.content = icerik;
             KaydirAktife(odak);
         }
@@ -146,7 +105,7 @@ namespace Yaramaz
         public void Goster(int acik, Func<int, int> yildizAl, Func<int, Sprite> simgeAl = null)
         {
             if (!IcerikHazirla()) return;
-            acikSon = acik;
+            acikSon = acik; yildizOku = yildizAl;
             int toplam = 0;
             for (int i = 0; i < dugmeler.Length; i++)
             {
@@ -187,7 +146,7 @@ namespace Yaramaz
                 ziplama = Tween.UIAnchoredPositionX(isaret, x, x + yon * 24f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
             }
             Onizle(acik + 1, simgeAl);
-            if (DunyaSayisi > 0) DunyaSec(DunyaBul(acik), acik); else KaydirAktife(acik);
+            if (DunyaSayisi > 0) RafGoster(acik); else KaydirAktife(acik);
         }
 
         /// Sıradaki kilitli seviyenin yanında küçük önizleme balonu (seviyenin görev simgesi + kilit); hafifçe sallanır.
@@ -244,6 +203,6 @@ namespace Yaramaz
                 Ease.InOutCubic, startDelay: 0.45f, useUnscaledTime: true);
         }
 
-        void OnDisable() { kayma.Stop(); ziplama.Stop(); onizlemeTw.Stop(); kaydirRutin = null; }
+        void OnDisable() { kayma.Stop(); ziplama.Stop(); onizlemeTw.Stop(); kaydirRutin = null; RafDur(); }
     }
 }

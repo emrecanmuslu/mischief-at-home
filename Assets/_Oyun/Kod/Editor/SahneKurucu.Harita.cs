@@ -118,7 +118,8 @@ namespace Yaramaz.Editor
 
             // ---- kaydırma alanı (üst çubuğun ve altındaki albüm rozetinin altında; 2026-12-15: rozet yolun üstüne binmesin)
             ListeDunyalariAyarla(liste);
-            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -(HaritaUstBoy + DunyaSekmeBoy)); // dünya sekmeleri albüm rozetinin altında
+            // tur10 · C (2026-12-21): üstteki dünya şeridi kalktı; yol albüm rozetinin altından alttaki dünya rafının üstüne kadar
+            var kay = Bos2("Kaydirma", kok); Doldur(kay); kay.offsetMax = new Vector2(0, -HaritaUstBoy); kay.offsetMin = new Vector2(0, RafBoy - 24f);
             var kayIm = kay.gameObject.AddComponent<Image>(); kayIm.color = new Color(1, 1, 1, 0); // boş yerden de kaydırılsın
             kay.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 40);
             var sr = kay.gameObject.AddComponent<ScrollRect>();
@@ -328,46 +329,157 @@ namespace Yaramaz.Editor
 
             h.kaydirma = sr; h.geriDugmesi = geri; h.toplamYildiz = topSayi;
             h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.gruplar = gruplar;
-            DunyaSekmeleriKur(kok, h, dunyalar);
             h.dunyaIlk = dunyaIlk; h.dunyaAdet = dunyaAdet;
+            DunyaRafiKur(kok, kay, h, dunyalar, dunyaAdet);
             return h;
         }
 
-        // 2026-12-19 düzeltme (onay sayfası): sekmeler üst çubuğa/albüm rozetine biniyor, küçük ve karışıktı; uyarı balonu yolun üstüne
-        // biniyordu. Artık albüm rozetinin altında kendi şeridi var: üstte büyük sekmeler, altta uyarı satırı (şeridin içinde, hiçbir öğeye binmez).
-        const float DunyaSekmeBoy = 196f, SekmeBoy = 104f, UyariBoy = 64f;
+        // ---- tur10 · C "Alt rafta dünya kartları" (kullanıcı seçimi 2026-12-21): taslak 360 px telefon → arayüz ~2,6 kat
+        const float RafBoy = 470f, KartG = 560f, KartY = 320f, KartAdim = 600f;
+        static readonly string[] DunyaAmblem = { "ev", "kapi", "d3DenizKabugu" };
 
-        /// Üstteki dünya sekmeleri (albüm rozetinin altında; altta menü çubuğu var) (Aşama 6, 2026-12-19): her dünya bir keçe düğme (adı + kilit rozeti); altında kısa uyarı satırı.
-        static void DunyaSekmeleriKur(RectTransform kok, HaritaEkrani h, Dunya[] dunyalar)
+        static void Dokunmasiz(Transform t) { foreach (var g in t.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false; }
+
+        static RectTransform DuzKece(Transform ust, string ad, Color renk, Vector2 boy, Vector2 yer, float r, bool dikis = false, bool golge = false)
+        {
+            var t = Kece(ust, ad, renk, boy, Orta, yer, r);
+            var k = t.GetComponent<Kece>(); k.dikis = dikis; k.golge = golge; k.golgeKayma = 4; k.Kur();
+            return t;
+        }
+
+        /// Alttaki keçe raf (yatay, mıknatıslı dünya kartları + sayfa noktaları), kilitli dünyanın sisi/tabelası,
+        /// dünya açıldı pankartı, konfeti ve rafın üstünde "Sıradakine dön" düğmesi.
+        static void DunyaRafiKur(RectTransform kok, RectTransform kay, HaritaEkrani h, Dunya[] dunyalar, int[] dunyaAdet)
         {
             var ay = ArayuzAyarlari.Ornek;
-            int n = dunyalar.Length; float gen = Mathf.Min(310f, (1010f - 24f * (n - 1)) / n);
-            float seritUst = -HaritaUstBoy, sekmeY = seritUst - 10f - SekmeBoy / 2f, uyariY = seritUst - 10f - SekmeBoy - 8f - UyariBoy / 2f;
-            var serit = Kece(kok, "DunyaSeridi", new Color(0.96f, 0.91f, 0.82f, 0.92f), new Vector2(1050f, DunyaSekmeBoy - 6f), UstOrta, new Vector2(0, seritUst - DunyaSekmeBoy / 2f), 40);
-            DikisRengi(serit, new Color(0.67f, 0.47f, 0.35f, 0.45f));
-            foreach (var g in serit.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-            var dugme = new KeceDugme[n]; var kilit = new GameObject[n];
+            int n = dunyalar.Length;
+            var beyaz = Color.white;
+            var kilitRenk = h.kartKilitRengi;
+
+            // raf: tam genişlik keçe, alt kenarı ekranın altından taşar (güvenli alanın altı da kaplanır)
+            var raf = Kece(kok, "DunyaRafi", ay.kahve, new Vector2(100, 100), AltOrta, Vector2.zero, 84);
+            raf.anchorMin = new Vector2(0, 0); raf.anchorMax = new Vector2(1, 0); raf.pivot = new Vector2(0.5f, 0f);
+            raf.offsetMin = new Vector2(-8f, -360f); raf.offsetMax = new Vector2(8f, RafBoy);
+            DikisRengi(raf, new Color(0.98f, 0.93f, 0.85f, 0.75f));
+            var rafi = raf.gameObject.AddComponent<HaritaRafi>();
+            rafi.adim = KartAdim;
+            var ray = Bos2("Ray", raf); Yerlestir(ray, UstOrta, new Vector2(0, -(48f + KartY / 2f)), Vector2.zero);
+            var kartlar = new HaritaRafi.Kart[n];
             for (int w = 0; w < n; w++)
             {
-                float x = (w - (n - 1) / 2f) * (gen + 24f);
-                var t = Kece(kok, "Dunya" + (w + 1), dunyalar[w].renk, new Vector2(gen, SekmeBoy), UstOrta, new Vector2(x, sekmeY), 44);
-                t.gameObject.AddComponent<CanvasGroup>();
-                Yazi(t, "No", null, (w + 1).ToString(), 50, new Color(1, 1, 1, 0.95f), true, new Vector2(-gen / 2f + 40f, 0), new Vector2(50, 70));
-                var ad = Yazi(t, "Ad", dunyalar[w].ad.anahtar, dunyalar[w].ad.turkce, 40, Color.white, true, new Vector2(16, 0), new Vector2(gen - 96f, 70));
-                ad.enableAutoSizing = true; ad.fontSizeMin = 24; ad.fontSizeMax = 40;
-                var kr = Kece(t, "Kilit", ay.kahve, new Vector2(52, 52), Orta, new Vector2(gen / 2f - 14f, SekmeBoy / 2f - 10f), 26);
-                var kk = kr.GetComponent<Kece>(); kk.dikis = false; kk.golgeKayma = 3; kk.Kur();
-                Simge(kr, "Simge", "kilit", 32, Vector2.zero, Color.white);
-                foreach (var g in kr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-                kilit[w] = kr.gameObject;
-                dugme[w] = DugmeYap(t, false);
+                var k = new HaritaRafi.Kart();
+                var kap = Bos2("Kart" + (w + 1), ray); Yerlestir(kap, Orta, new Vector2(w * KartAdim, 0), new Vector2(KartG, KartY));
+                k.kok = kap; k.grup = kap.gameObject.AddComponent<CanvasGroup>();
+                var par = DuzKece(kap, "Parilti", new Color(1f, 0.835f, 0.29f, 0.95f), new Vector2(KartG + 30, KartY + 30), Vector2.zero, 70);
+                par.gameObject.SetActive(false); k.parilti = par;
+                bool kilit = w > 0;
+                var g = Kece(kap, "Govde", kilit ? kilitRenk : dunyalar[w].renk, new Vector2(KartG, KartY), Orta, Vector2.zero, 60);
+                k.govde = g.GetComponent<Kece>();
+                // amblem + başlık
+                var amb = DuzKece(g, "Amblem", new Color(1, 1, 1, 0.25f), new Vector2(124, 124), new Vector2(-180, 66), 62);
+                Simge(amb, "Simge", w < DunyaAmblem.Length ? DunyaAmblem[w] : "harita", 72, Vector2.zero, beyaz);
+                var kr = DuzKece(g, "Kilit", ay.krem, new Vector2(72, 72), HaritaEkrani.KilitYeri, 36, false, true);
+                Simge(kr, "Simge", "kilit", 40, Vector2.zero, ay.kahve);
+                k.kilit = kr;
+                k.ust = Yazi(g, "Ust", null, $"DÜNYA {w + 1}", 28, new Color(1, 1, 1, 0.9f), true, new Vector2(80, 104), new Vector2(340, 40));
+                k.ust.alignment = TextAlignmentOptions.Left; k.ust.characterSpacing = 6; k.ust.fontSizeMin = 20;
+                k.ad = Yazi(g, "Ad", dunyalar[w].ad.anahtar, dunyalar[w].ad.turkce, 54, beyaz, true, new Vector2(80, 50), new Vector2(340, 80));
+                k.ad.alignment = TextAlignmentOptions.Left; k.ad.fontSizeMin = 30;
+                // ilerleme satırı: yıldız, yıldız sayısı, çubuk, seviye sayısı
+                var il = Bos2("Ilerleme", g); Yerlestir(il, Orta, new Vector2(0, -92), new Vector2(KartG - 60, 64));
+                Simge(il, "Yildiz", "yildiz3B", 56, new Vector2(-222, 0), beyaz);
+                k.yildizYazi = Yazi(il, "YildizSayi", null, "0/120", 36, beyaz, true, new Vector2(-128, 0), new Vector2(124, 56));
+                k.yildizYazi.alignment = TextAlignmentOptions.Left; k.yildizYazi.fontSizeMin = 22;
+                var cub = DuzKece(il, "Cubuk", new Color(1, 1, 1, 0.32f), new Vector2(180, 26), new Vector2(34, 0), 13);
+                var dolu = DuzKece(cub, "Dolu", new Color(1f, 0.835f, 0.29f), new Vector2(90, 26), Vector2.zero, 13);
+                dolu.anchorMin = dolu.anchorMax = new Vector2(0, 0.5f); dolu.pivot = new Vector2(0, 0.5f); dolu.anchoredPosition = Vector2.zero;
+                k.cubukDolu = dolu;
+                k.bolumYazi = Yazi(il, "BolumSayi", null, "0/40", 36, beyaz, true, new Vector2(196, 0), new Vector2(116, 56));
+                k.bolumYazi.alignment = TextAlignmentOptions.Right; k.bolumYazi.fontSizeMin = 22;
+                k.ilerleme = il.gameObject;
+                // kilitliyken: ne kaldığını söyleyen satır (iki satıra kadar)
+                k.durumYazi = Yazi(g, "Durum", null, "", 32, beyaz, true, new Vector2(0, -96), new Vector2(KartG - 64, 84));
+                k.durumYazi.textWrappingMode = TextWrappingModes.Normal; k.durumYazi.fontSizeMin = 20; k.durumYazi.lineSpacing = -12;
+                // dünya bitti anında: "Hadi git!"
+                var git = Kece(g, "Git", ay.turuncu, new Vector2(320, 88), Orta, new Vector2(0, -94), 44);
+                var gk = git.GetComponent<Kece>(); gk.golgeKayma = 6; gk.Kur();
+                var gy = Yazi(git, "Yazi", "harita.hadiGit", "Hadi git! ›", 42, beyaz, true, new Vector2(0, 3), new Vector2(290, 72)); gy.fontSizeMin = 24;
+                git.gameObject.SetActive(false);
+                // TAMAM! şeridi (sağ üst köşeye eğik dikilir)
+                var tm = Kece(g, "Tamam", ay.hardal, new Vector2(196, 62), Orta, new Vector2(KartG / 2f - 74f, KartY / 2f - 2f), 18);
+                var tmk = tm.GetComponent<Kece>(); tmk.dikis = false; tmk.golgeKayma = 4; tmk.Kur();
+                tm.localEulerAngles = new Vector3(0, 0, -7f);
+                var ty = Yazi(tm, "Yazi", "harita.tamam", "TAMAM!", 34, beyaz, true, new Vector2(0, 2), new Vector2(176, 56)); ty.fontSizeMin = 20;
+                tm.gameObject.SetActive(false); k.tamam = tm;
+                // dokunuş yalnız kart gövdesinde ve "Hadi git!"te
+                Dokunmasiz(kap);
+                k.dugme = DugmeYap(g, false);
+                k.git = DugmeYap(git, false);
+                kartlar[w] = k;
             }
-            var balon = Kece(kok, "DunyaUyari", ay.krem, new Vector2(940, UyariBoy), UstOrta, new Vector2(0, uyariY), UyariBoy / 2f);
-            DikisRengi(balon, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            var uy = Yazi(balon, "Yazi", null, "", 34, ay.yaziKahve, true, Vector2.zero, new Vector2(880, UyariBoy - 8f));
-            uy.enableAutoSizing = true; uy.fontSizeMin = 22; uy.fontSizeMax = 34;
-            foreach (var g in balon.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-            h.dunyaDugme = dugme; h.dunyaKilit = kilit; h.uyari = uy;
+            rafi.ray = ray; rafi.kartlar = kartlar;
+            // sayfa noktaları
+            var nk = Bos2("Noktalar", raf); Yerlestir(nk, UstOrta, new Vector2(0, -(48f + KartY + 52f)), Vector2.zero);
+            var noktalar = new RectTransform[n];
+            for (int w = 0; w < n; w++)
+            {
+                noktalar[w] = DuzKece(nk, "Nokta" + (w + 1), w == 0 ? ay.krem : new Color(1, 1, 1, 0.45f), new Vector2(w == 0 ? 64 : 24, 24), new Vector2((w - (n - 1) / 2f) * 40f, 0), 12);
+            }
+            Dokunmasiz(nk);
+            rafi.noktalar = noktalar;
+            raf.GetComponent<Kece>().Govde.raycastTarget = true; // raf zemini sürüklemeyi alır
+            AltTuval(raf);
+
+            // kilitli dünya: yolun üstünde sis + sallanan tabela (kaydırma alanında, yol kaydıkça yerinde durur; dokunuş almaz)
+            var sis = Bos2("Sis", kay); Doldur(sis);
+            var sisIm = sis.gameObject.AddComponent<Image>(); sisIm.color = new Color(0.93f, 0.89f, 0.82f, 0.86f);
+            var sisCg = sis.gameObject.AddComponent<CanvasGroup>(); sisCg.blocksRaycasts = false; sisCg.interactable = false;
+            var tab = Kece(sis, "Tabela", ay.krem, new Vector2(860, 430), UstOrta, new Vector2(0, -330), 52);
+            DikisRengi(tab, new Color(0.67f, 0.47f, 0.35f, 0.6f));
+            var tAmb = DuzKece(tab, "Amblem", kilitRenk, new Vector2(112, 112), new Vector2(0, 132), 56, false, true);
+            Simge(tAmb, "Simge", "kilit", 58, Vector2.zero, beyaz);
+            var tAd = Yazi(tab, "Ad", null, "", 58, ay.yaziKahve, true, new Vector2(0, 40), new Vector2(780, 84)); tAd.fontSizeMin = 32;
+            var tYazi = Yazi(tab, "Yazi", null, "", 36, new Color(ay.yaziKahve.r, ay.yaziKahve.g, ay.yaziKahve.b, 0.85f), true, new Vector2(0, -26), new Vector2(780, 58)); tYazi.fontSizeMin = 22;
+            var tIl = Bos2("Ilerleme", tab); Yerlestir(tIl, Orta, new Vector2(0, -92), new Vector2(760, 50));
+            var tCub = DuzKece(tIl, "Cubuk", new Color(0.29f, 0.22f, 0.17f, 0.14f), new Vector2(540, 30), new Vector2(-70, 0), 15);
+            var tDolu = DuzKece(tCub, "Dolu", ay.kiremit, new Vector2(270, 30), Vector2.zero, 15);
+            tDolu.anchorMin = tDolu.anchorMax = new Vector2(0, 0.5f); tDolu.pivot = new Vector2(0, 0.5f); tDolu.anchoredPosition = Vector2.zero;
+            var tSayi = Yazi(tIl, "Sayi", null, "0/40", 36, ay.yaziKahve, true, new Vector2(290, 0), new Vector2(140, 50));
+            tSayi.alignment = TextAlignmentOptions.Left; tSayi.fontSizeMin = 22;
+            var tAlt = Yazi(tab, "Alt", null, "", 30, new Color(ay.yaziKahve.r, ay.yaziKahve.g, ay.yaziKahve.b, 0.7f), false, new Vector2(0, -156), new Vector2(780, 48)); tAlt.fontSizeMin = 20;
+            Dokunmasiz(sis);
+            sis.gameObject.SetActive(false);
+
+            // dünya açıldı pankartı (albüm rozetinin altında, yolun üstünde)
+            var pan = Kece(kok, "DunyaPankart", ay.camgobegi, new Vector2(940, 190), UstOrta, new Vector2(0, -(HaritaUstBoy + 24f + 95f)), 50);
+            var pb = Yazi(pan, "Baslik", "harita.yeniDunya", "Yeni dünya açıldı!", 60, beyaz, true, new Vector2(0, 30), new Vector2(860, 84)); pb.fontSizeMin = 34;
+            var pa = Yazi(pan, "Alt", null, "", 36, new Color(1, 1, 1, 0.92f), true, new Vector2(0, -44), new Vector2(860, 56)); pa.fontSizeMin = 22;
+            Dokunmasiz(pan);
+            pan.gameObject.SetActive(false);
+            AltTuval(pan);
+
+            // keçe konfeti (yolun ortasından)
+            var kon = Bos2("DunyaKonfeti", kok); Yerlestir(kon, Orta, new Vector2(0, 150), new Vector2(10, 10));
+            var konfeti = kon.gameObject.AddComponent<KeceKonfeti>();
+            AltTuval(kon);
+
+            // "Sıradakine dön" (rafın hemen üstünde; kaldığın seviye görünmüyorsa çıkar)
+            var sd = Kece(kok, "DunyaSiradaki", ay.kiremit, new Vector2(470, 100), AltOrta, new Vector2(0, RafBoy + 26f + 50f), 50);
+            var sdy = Yazi(sd, "Yazi", "harita.siradakine", "Sıradakine dön", 40, beyaz, true, new Vector2(-30, 3), new Vector2(360, 80)); sdy.fontSizeMin = 22;
+            var ok = Simge(sd, "Ok", "asagi", 46, new Vector2(184, 0), beyaz);
+            Dokunmasiz(sd);
+            var sdd = DugmeYap(sd, false);
+            sd.gameObject.SetActive(false);
+            AltTuval(sd);
+
+            h.raf = rafi;
+            h.dunyaAd = new Metin[n]; h.dunyaRenk = new Color[n];
+            for (int w = 0; w < n; w++) { h.dunyaAd[w] = dunyalar[w].ad; h.dunyaRenk[w] = dunyalar[w].renk; }
+            h.sis = sisCg; h.tabela = tab; h.tabelaAd = tAd; h.tabelaYazi = tYazi; h.tabelaSayi = tSayi; h.tabelaAlt = tAlt;
+            h.tabelaIlerleme = tIl.gameObject; h.tabelaCubuk = tDolu;
+            h.pankart = pan; h.pankartAlt = pa;
+            h.siradaki = sdd; h.siradakiOk = ok.rectTransform;
+            h.konfeti = konfeti;
         }
     }
 }

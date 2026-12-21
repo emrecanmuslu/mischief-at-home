@@ -42,7 +42,7 @@
   - Aşama 6 Paket 8 (Dünya 3, 111–120, 2026-12-20): 9 dil çevirisi bekliyor — `d3_111.*` … `d3_120.*` (119 anahtar) ve `kam.salon2`. Türkçe + İngilizce yazıldı.
 
 - **Tur 9 arayüz (Evim C / Düzenle A, 2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): `ev.kilitliIlerleme`, `ev.seviyeAlt`, `ev.yerlestirNot`, `ev.yerlestirNotDuvar`.
-- **Dünya geçişi C (Bölümler alt raf kartları, 2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): ajan bitince anahtarlar buraya yazılacak.
+- **Dünya geçişi C (Bölümler alt raf kartları, 2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni anahtarlar `harita.dunyaNo`, `harita.dunyaYeni`, `harita.hadiGit`, `harita.kartKilit`, `harita.siradakine`, `harita.tabelaAlt`, `harita.tabelaKalan`, `harita.tamam`, `harita.yeniDunya`, `harita.yeniDunyaAlt` (de, fr, es, pt-BR, id, ru, ja, ko, zh-Hans boş). Kart/tabela/pankart yazıları otomatik boyutlu; uzun dillerde kart dışına taşmamalı.
 - **Duvar renk/desenleri (2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): iş bitince desen adları ve Evim metinleri buraya yazılacak.
 
 ## Bekleyen diğer gece işleri
