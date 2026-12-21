@@ -106,6 +106,33 @@ def add_tube(bm, pts, r, segs=8):
     for i in range(len(rings)-1):
         for k in range(segs): bm.faces.new((rings[i][k], rings[i][(k+1)%segs], rings[i+1][(k+1)%segs], rings[i+1][k]))
 
+# ---- ic kabuk (2026-12-21, mobil test: "kovanin icinden duvar gorunuyor") ----
+# Tek yuzlu acik kabugun (ust/alt acik silindir, abajur, yelken, bez) ici arka yuz kirpildigi icin gorunmez; icinden
+# arkadaki duvar gorunur. Cozum malzemeyi cift yuzlu yapmak degil, kabuga gercek kalinlik vermek: ic yuz + agiz kenari.
+def kalinlastir(bm, ekle, t, yon=None):
+    """ekle(bm) ile eklenen ACIK yuzeye t kalinliginda ic kabuk ve agiz kenari verir (normalin tersine, ice dogru).
+    yon: verilirse yuzey normali bu yone cevrilir (kalinlik ters tarafa gider; or. yelken/bez)."""
+    onceki = set(bm.faces); ekle(bm)
+    yeni = [f for f in bm.faces if f not in onceki]
+    bmesh.ops.recalc_face_normals(bm, faces=yeni)
+    bm.normal_update()
+    if yon is not None and sum(f.normal.dot(Vector(yon)) * f.calc_area() for f in yeni) < 0:
+        bmesh.ops.reverse_faces(bm, faces=yeni); bm.normal_update()
+    vs = {v for f in yeni for v in f.verts}
+    sinir = [e for e in bm.edges if e.is_boundary and e.verts[0] in vs and e.verts[1] in vs]
+    ic = {v: bm.verts.new(v.co - v.normal * t) for v in vs}
+    for f in yeni: bm.faces.new([ic[v] for v in reversed(f.verts)])
+    for e in sinir:
+        l = e.link_loops[0]; a, b = l.vert, l.link_loop_next.vert
+        bm.faces.new((b, a, ic[a], ic[b]))
+
+def uclari_kapat(bm, ekle):
+    """ekle(bm) ile eklenen boru/tupun acik uclarini kapatir (ucundan ici gorunmesin)."""
+    onceki = set(bm.faces); ekle(bm)
+    vs = {v for f in bm.faces if f not in onceki for v in f.verts}
+    sinir = [e for e in bm.edges if e.is_boundary and e.verts[0] in vs and e.verts[1] in vs]
+    if sinir: bmesh.ops.holes_fill(bm, edges=sinir, sides=0)
+
 def disa_aktar(ad):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
@@ -291,9 +318,12 @@ def m_maket_gemi():
     parca("Govde", bm, mat("Ahsap",(0.54,0.34,0.22),0.72))
     bm = bmesh.new(); add_box(bm, (-0.01,0,0.096), (0.31,0.10,0.012)); parca("Guverte", bm, mat("Mavi",(0.20,0.42,0.62),0.65), yumusak=False)
     def sail(bm, p0, p1, p2, by):
-        vm = (p0+p1+p2)/3 + Vector((0,by,0)); off = Vector((0,0.005,0))
-        v = [bm.verts.new(p) for p in (p0,p1,p2,vm)]; u = [bm.verts.new(p+off) for p in (p0,p1,p2,vm)]
-        for a,b in [(0,1),(1,2),(2,0)]: bm.faces.new((v[a],v[b],v[3])); bm.faces.new((u[b],u[a],u[3]))
+        # 5 mm kalin kapali kabuk (2026-12-21; eskiden iki ayri yaprakti, normaller ayni yone donup bir yandan gorunmuyordu)
+        def yaprak(b):
+            vm = (p0+p1+p2)/3 + Vector((0,by,0))
+            v = [b.verts.new(p) for p in (p0,p1,p2,vm)]
+            for a,c in [(0,1),(1,2),(2,0)]: b.faces.new((v[a],v[c],v[3]))
+        kalinlastir(bm, yaprak, 0.005, yon=(0,-1,0))
     bm = bmesh.new(); sail(bm, Vector((0,0,0.135)),Vector((0.14,0,0.135)),Vector((0,0,0.335)),-0.028); sail(bm, Vector((-0.02,0,0.130)),Vector((-0.155,0,0.115)),Vector((-0.02,0,0.315)),-0.022); parca("Yelken", bm, mat("Krem",(0.98,0.95,0.89),0.88))
     bm = bmesh.new(); sail(bm, Vector((-0.01,0,0.340)),Vector((-0.01,0,0.362)),Vector((0.055,0,0.351)),-0.004); parca("Bayrak", bm, mat("Kirm",(0.84,0.26,0.22),0.72))
 

@@ -95,19 +95,22 @@ def m_plaj_semsiyesi():
     b_m, b_k = bmesh.new(), bmesh.new()
     N = 8
     r_alt, z_alt, z_ust = 0.94, 1.78, 2.12
-    for i in range(N):
-        a0 = i * 2*math.pi / N
-        a1 = (i + 1) * 2*math.pi / N
-        am = (a0 + a1) * 0.5
-        target = b_m if i % 2 == 0 else b_k
-        v0 = target.verts.new(Vector((0, 0, z_ust)))
-        v1 = target.verts.new(Vector((r_alt*math.cos(a0), r_alt*math.sin(a0), z_alt)))
-        v2 = target.verts.new(Vector((r_alt*math.cos(a1), r_alt*math.sin(a1), z_alt)))
-        # Alt etek (sac) parcasi
-        v3 = target.verts.new(Vector((r_alt*math.cos(a0), r_alt*math.sin(a0), z_alt - 0.12)))
-        v4 = target.verts.new(Vector((r_alt*math.cos(a1), r_alt*math.sin(a1), z_alt - 0.12)))
-        target.faces.new((v0, v1, v2))
-        target.faces.new((v1, v3, v4, v2))
+    def dilimler(target, cift):
+        for i in range(N):
+            if i % 2 != cift: continue
+            a0 = i * 2*math.pi / N
+            a1 = (i + 1) * 2*math.pi / N
+            v0 = target.verts.new(Vector((0, 0, z_ust)))
+            v1 = target.verts.new(Vector((r_alt*math.cos(a0), r_alt*math.sin(a0), z_alt)))
+            v2 = target.verts.new(Vector((r_alt*math.cos(a1), r_alt*math.sin(a1), z_alt)))
+            # Alt etek (sac) parcasi
+            v3 = target.verts.new(Vector((r_alt*math.cos(a0), r_alt*math.sin(a0), z_alt - 0.12)))
+            v4 = target.verts.new(Vector((r_alt*math.cos(a1), r_alt*math.sin(a1), z_alt - 0.12)))
+            target.faces.new((v0, v1, v2))
+            target.faces.new((v1, v3, v4, v2))
+    # 8 mm kalin kumas (2026-12-21): tek yuzluydu, alttan/yandan bakinca kubbenin ici gorunmuyordu
+    u.kalinlastir(b_m, lambda b: dilimler(b, 0), 0.008, yon=(0,0,1))
+    u.kalinlastir(b_k, lambda b: dilimler(b, 1), 0.008, yon=(0,0,1))
     parca("KubbeMavi", b_m, mat("EgeMavi",(0.28,0.62,0.82),0.88), yumusak=False)
     parca("KubbeKrem", b_k, mat("Krem",(0.97,0.95,0.88),0.90), yumusak=False)
 
@@ -170,6 +173,7 @@ EK_DEKORLAR = [
     (D3_DIR, "05_porselen_vitrin",  "D3_PorselenVitrin",  m_porselen_vitrin),
 ]
 
-for hdir, tag, ad, fn in EK_DEKORLAR:
-    temizle(); fn(); disa_aktar(hdir, ad); render_4aci(os.path.join(PREV_DIR, f"ek_{tag}.png"))
-print("5 EK DUNYA 2 & 3 DEKOR FBX TAMAM!")
+if __name__ == "__main__":
+    for hdir, tag, ad, fn in EK_DEKORLAR:
+        temizle(); fn(); disa_aktar(hdir, ad); render_4aci(os.path.join(PREV_DIR, f"ek_{tag}.png"))
+    print("5 EK DUNYA 2 & 3 DEKOR FBX TAMAM!")

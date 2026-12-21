@@ -341,15 +341,15 @@ def m_tirmik():
     parca("Sap", bm, mat("Tr_Disbudak", (0.58, 0.42, 0.27), 0.72))
     bm = bmesh.new()
     add_cyl(bm, (0.418, 0, 0.0145), 0.0170, 0.0130, 0.050, 12, (0, 90, 0))   # yuksuk
-    add_tube(bm, [Vector((0.442, 0, 0.0145)), Vector((0.455, 0, 0.0135)), Vector((0.470, 0, 0.012))], 0.006, 8)
+    u.uclari_kapat(bm, lambda b: add_tube(b, [Vector((0.442, 0, 0.0145)), Vector((0.455, 0, 0.0135)), Vector((0.470, 0, 0.012))], 0.006, 8))  # uclar kapali (2026-12-21)
     for sy in (-1, 1):
-        add_tube(bm, [Vector((0.438, 0, 0.016)), Vector((0.452, sy*0.07, 0.020)), Vector((0.468, sy*0.150, 0.014)),
-                      Vector((0.474, sy*0.172, 0.012))], 0.0042, 8)
+        u.uclari_kapat(bm, lambda b: add_tube(b, [Vector((0.438, 0, 0.016)), Vector((0.452, sy*0.07, 0.020)), Vector((0.468, sy*0.150, 0.014)),
+                      Vector((0.474, sy*0.172, 0.012))], 0.0042, 8))
     add_box(bm, (0.476, 0, 0.012), (0.020, 0.36, 0.013), bevel=0.0045)
     for i in range(14):
         y = -0.165 + i*0.33/13
-        add_tube(bm, [Vector((0.478, y, 0.016)), Vector((0.480, y, 0.034)), Vector((0.486, y, 0.050)), Vector((0.496, y, 0.060))],
-                 [0.0040, 0.0036, 0.0030, 0.0018], 6)
+        u.uclari_kapat(bm, lambda b: add_tube(b, [Vector((0.478, y, 0.016)), Vector((0.480, y, 0.034)), Vector((0.486, y, 0.050)), Vector((0.496, y, 0.060))],
+                 [0.0040, 0.0036, 0.0030, 0.0018], 6))
     parca("Dis", bm, mat("Tr_Demir", (0.30, 0.31, 0.32), 0.45, 0.75))
 
 # ---------------------------------------------------------------- 3. D3_Pusula

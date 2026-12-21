@@ -105,6 +105,33 @@ def add_tube(bm, pts, r, segs=8):
     for i in range(len(rings)-1):
         for k in range(segs): bm.faces.new((rings[i][k], rings[i][(k+1)%segs], rings[i+1][(k+1)%segs], rings[i+1][k]))
 
+# ---- ic kabuk (2026-12-21, mobil test: "kovanin icinden duvar gorunuyor") ----
+# Tek yuzlu acik kabugun (ust/alt acik silindir, abajur, yelken, bez) ici arka yuz kirpildigi icin gorunmez; icinden
+# arkadaki duvar gorunur. Cozum malzemeyi cift yuzlu yapmak degil, kabuga gercek kalinlik vermek: ic yuz + agiz kenari.
+def kalinlastir(bm, ekle, t, yon=None):
+    """ekle(bm) ile eklenen ACIK yuzeye t kalinliginda ic kabuk ve agiz kenari verir (normalin tersine, ice dogru).
+    yon: verilirse yuzey normali bu yone cevrilir (kalinlik ters tarafa gider; or. yelken/bez)."""
+    onceki = set(bm.faces); ekle(bm)
+    yeni = [f for f in bm.faces if f not in onceki]
+    bmesh.ops.recalc_face_normals(bm, faces=yeni)
+    bm.normal_update()
+    if yon is not None and sum(f.normal.dot(Vector(yon)) * f.calc_area() for f in yeni) < 0:
+        bmesh.ops.reverse_faces(bm, faces=yeni); bm.normal_update()
+    vs = {v for f in yeni for v in f.verts}
+    sinir = [e for e in bm.edges if e.is_boundary and e.verts[0] in vs and e.verts[1] in vs]
+    ic = {v: bm.verts.new(v.co - v.normal * t) for v in vs}
+    for f in yeni: bm.faces.new([ic[v] for v in reversed(f.verts)])
+    for e in sinir:
+        l = e.link_loops[0]; a, b = l.vert, l.link_loop_next.vert
+        bm.faces.new((b, a, ic[a], ic[b]))
+
+def uclari_kapat(bm, ekle):
+    """ekle(bm) ile eklenen boru/tupun acik uclarini kapatir (ucundan ici gorunmesin)."""
+    onceki = set(bm.faces); ekle(bm)
+    vs = {v for f in bm.faces if f not in onceki for v in f.verts}
+    sinir = [e for e in bm.edges if e.is_boundary and e.verts[0] in vs and e.verts[1] in vs]
+    if sinir: bmesh.ops.holes_fill(bm, edges=sinir, sides=0)
+
 def disa_aktar(ad):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
@@ -179,8 +206,8 @@ def m_lastik_tipa():
 # ===== 2. D3_SuKovasiDerin (0.36 x 0.46 x 0.36) =====
 def m_su_kovasi_derin():
     bm = bmesh.new()
-    # Acik agizli kova govdesi (dis + ic kalinlik efekti)
-    add_cyl(bm, (0,0,0.22), 0.135, 0.175, 0.44, 20, cap=False)
+    # Acik agizli kova govdesi: dis yuz + 8 mm ic kabuk (2026-12-21: tek yuzluydu, icinden arkadaki duvar gorunuyordu)
+    kalinlastir(bm, lambda b: add_cyl(b, (0,0,0.22), 0.135, 0.175, 0.44, 20, cap=False), 0.008)
     add_cyl(bm, (0,0,0.008), 0.135, 0.135, 0.016, 20)
     add_torus(bm, (0,0,0.44), 0.176, 0.012, 20, 8)
     parca("Govde", bm, mat("Turkuaz",(0.26,0.68,0.74),0.42,coat=0.25))
@@ -196,7 +223,7 @@ def m_su_kovasi_derin():
 # ===== 3. D3_DarBoru (0.22 x 0.72 x 0.22) =====
 def m_dar_boru():
     bm = bmesh.new()
-    add_cyl(bm, (0,0,0.35), 0.078, 0.078, 0.68, 18, cap=False)
+    kalinlastir(bm, lambda b: add_cyl(b, (0,0,0.35), 0.078, 0.078, 0.68, 18, cap=False), 0.008) # ic kabuk (2026-12-21)
     add_cyl(bm, (0,0,0.015), 0.105, 0.105, 0.030, 18)
     add_torus(bm, (0,0,0.69), 0.082, 0.012, 18, 6)
     parca("Boru", bm, mat("Terakota",(0.78,0.42,0.28),0.68))
@@ -210,11 +237,11 @@ def m_dedektor():
     # Taban arama bobini (on) + egik sap + kontrol kutusu + LED
     bm = bmesh.new(); add_cyl(bm, (0,-0.20,0.014), 0.105, 0.105, 0.022, 20); add_torus(bm, (0,-0.20,0.016), 0.095, 0.012, 20, 6); parca("Baslik", bm, mat("Koyu",(0.22,0.24,0.28),0.50))
     bm = bmesh.new()
-    add_tube(bm, [Vector((0,-0.20,0.022)), Vector((0,-0.04,0.095)), Vector((0,0.13,0.160)), Vector((0,0.25,0.205))], 0.012, 10)
+    uclari_kapat(bm, lambda b: add_tube(b, [Vector((0,-0.20,0.022)), Vector((0,-0.04,0.095)), Vector((0,0.13,0.160)), Vector((0,0.25,0.205))], 0.012, 10)) # uclar kapali (2026-12-21)
     parca("Sap", bm, mat("Metal",(0.78,0.80,0.82),0.25,0.85))
     bm = bmesh.new()
     add_box(bm, (0,0.12,0.158), (0.095,0.11,0.055), (-22,0,0), bevel=0.012)
-    add_tube(bm, [Vector((0,0.17,0.175)), Vector((0,0.27,0.212))], 0.018, 10)
+    uclari_kapat(bm, lambda b: add_tube(b, [Vector((0,0.17,0.175)), Vector((0,0.27,0.212))], 0.018, 10))
     parca("Govde", bm, mat("Sari",(0.94,0.72,0.20),0.38,coat=0.2))
     bm = bmesh.new(); add_sph(bm, (0,0.11,0.194), 0.018, segs=10, rings=6); parca("Led", bm, mat("Kirm",(0.92,0.22,0.20),0.20,coat=0.8))
 

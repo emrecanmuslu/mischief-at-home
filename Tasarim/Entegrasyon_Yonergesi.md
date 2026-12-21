@@ -24,6 +24,7 @@
 ## 3. Her adımda bitiş kontrolü
 - Konsolda hata/uyarı yok; ilgili bölümler açılıp en az bir kez oynanıyor.
 - Etkileşim (sürükleme, dokunma, kaza) eski haliyle çalışıyor; kamera görüş hattında yeni model delik açmıyor.
+- **İçinden dışarısı görünmüyor (2026-12-21):** ağzı açık kap, boru, abajur, yelken, bez gibi yeni modelde `Yaramaz/Denetim/Açık kap iç yüz taraması` çalıştırılır (`Loglar/IcYuzDenetimi.txt`; "birlesik" %1 üstü sorun). Tek yüzlü açık kabuğa üreticide `kalinlastir(...)` ile iç kabuk/kalınlık, açık boru ucuna `uclari_kapat(...)` verilir (`dunya2/uret_d2_parti1.py`); çift yüzlü malzeme yalnız gerçekten ince kâğıt/kumaşta düşünülür.
 - `ProjectSettings`, yazı tipi, Addressables ve malzeme gürültüsü geri alınır (`git checkout -- ProjectSettings`); yalnız bilerek değişen dosyalar commit'lenir. Commit mesajı sonu: boş satır + `Co-Authored-By: ...`.
 - GDD, CLAUDE.md ve ilgili plan güncellenir; push yalnız kullanıcı söyleyince.
 

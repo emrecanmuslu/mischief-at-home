@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 DIR = os.path.dirname(os.path.abspath(__file__))
 if DIR not in sys.path: sys.path.insert(0, DIR)
 from uret_d3_parti1 import (
-    PREV_DIR, temizle, mat, parca, add_box, add_cyl, add_sph, add_torus, add_tube, disa_aktar, render_4aci
+    PREV_DIR, temizle, mat, parca, add_box, add_cyl, add_sph, add_torus, add_tube, disa_aktar, render_4aci, kalinlastir
 )
 
 # ===== 13. D3_ElAynasi (0.24 x 0.36 x 0.12) =====
@@ -281,22 +281,20 @@ def m_hamak():
     bm = bmesh.new()
     segs = 12
     w_mid = 0.36
-    rows = []
-    for i in range(segs + 1):
-        t = i / segs # 0..1
-        x = -0.82 + t * 1.64
-        sag = 0.34 * math.sin(t * math.pi)
-        z = 0.78 - sag
-        hw = 0.08 + (w_mid - 0.08) * math.sin(t * math.pi)
-        rows.append([bm.verts.new(Vector((x, -hw, z))), bm.verts.new(Vector((x, 0, z - 0.05*math.sin(t*math.pi)))), bm.verts.new(Vector((x, hw, z)))])
-    for i in range(segs):
-        for j in range(2):
-            bm.faces.new((rows[i][j], rows[i+1][j], rows[i+1][j+1], rows[i][j+1]))
-    # Kalinlik vermek icin solidify yerine alt yuzey (0.012 offset)
-    rows2 = [[bm.verts.new(v.co + Vector((0,0,-0.015))) for v in r] for r in rows]
-    for i in range(segs):
-        for j in range(2):
-            bm.faces.new((rows2[i][j], rows2[i][j+1], rows2[i+1][j+1], rows2[i+1][j]))
+    def bez(bm):
+        rows = []
+        for i in range(segs + 1):
+            t = i / segs # 0..1
+            x = -0.82 + t * 1.64
+            sag = 0.34 * math.sin(t * math.pi)
+            z = 0.78 - sag
+            hw = 0.08 + (w_mid - 0.08) * math.sin(t * math.pi)
+            rows.append([bm.verts.new(Vector((x, -hw, z))), bm.verts.new(Vector((x, 0, z - 0.05*math.sin(t*math.pi)))), bm.verts.new(Vector((x, hw, z)))])
+        for i in range(segs):
+            for j in range(2):
+                bm.faces.new((rows[i][j], rows[i+1][j], rows[i+1][j+1], rows[i][j+1]))
+    # 15 mm kalinlik: kapali kabuk (2026-12-21; eskiden ayri alt yuzeydi, normali ters donup alttan bakinca gorunmuyordu)
+    kalinlastir(bm, bez, 0.015, yon=(0,0,1))
     parca("Kumas", bm, mat("Mercan",(0.88,0.46,0.38),0.90))
     bm = bmesh.new()
     for sx in (-1,1): add_tube(bm, [Vector((sx*1.04,0,0.86)), Vector((sx*0.82,0,0.78))], 0.012, 6)
@@ -312,6 +310,7 @@ PARTI2 = [
     ("22_sezlong","D3_Sezlong",m_sezlong),
     ("23_ranza","D3_Ranza",m_ranza), ("24_hamak","D3_Hamak",m_hamak),
 ]
-for tag, ad, fn in PARTI2:
-    temizle(); fn(); disa_aktar(ad); render_4aci(os.path.join(PREV_DIR, f"d3_{tag}.png"))
-print("D3 PARTI 2 (12 MODEL · AYRI PARCA + OPTIMIZE) TAMAM!")
+if __name__ == "__main__":
+    for tag, ad, fn in PARTI2:
+        temizle(); fn(); disa_aktar(ad); render_4aci(os.path.join(PREV_DIR, f"d3_{tag}.png"))
+    print("D3 PARTI 2 (12 MODEL · AYRI PARCA + OPTIMIZE) TAMAM!")

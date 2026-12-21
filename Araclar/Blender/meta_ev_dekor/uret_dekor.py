@@ -7,7 +7,7 @@ PREV_DIR = os.path.join(DIR, "onizleme")
 os.makedirs(PREV_DIR, exist_ok=True)
 D2_DIR = os.path.abspath(os.path.join(DIR, "..", "dunya2"))
 if D2_DIR not in sys.path: sys.path.insert(0, D2_DIR)
-from uret_d2_parti1 import temizle, mat, parca, add_box, add_cyl, add_sph, add_torus, add_tube, render_4aci
+from uret_d2_parti1 import temizle, mat, parca, add_box, add_cyl, add_sph, add_torus, add_tube, render_4aci, kalinlastir, uclari_kapat
 
 def disa_aktar(ad):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -167,10 +167,10 @@ def m_lambader():
     bm = bmesh.new()
     for k in range(3):
         a = k * 2 * math.pi / 3
-        add_tube(bm, [Vector((0.20*math.cos(a), 0.20*math.sin(a), 0.0)), Vector((0.03*math.cos(a), 0.03*math.sin(a), 1.12))], 0.018, 8)
+        uclari_kapat(bm, lambda b: add_tube(b, [Vector((0.20*math.cos(a), 0.20*math.sin(a), 0.0)), Vector((0.03*math.cos(a), 0.03*math.sin(a), 1.12))], 0.018, 8)) # uclar kapali (2026-12-21)
     parca("Ayak", bm, mat("Ahsap",(0.68,0.48,0.30),0.74))
     bm = bmesh.new()
-    add_cyl(bm, (0,0,1.28), 0.22, 0.14, 0.34, 22, cap=False)
+    kalinlastir(bm, lambda b: add_cyl(b, (0,0,1.28), 0.22, 0.14, 0.34, 22, cap=False), 0.006) # ic kabuk (2026-12-21)
     add_torus(bm, (0,0,1.11), 0.22, 0.008, 22, 6); add_torus(bm, (0,0,1.45), 0.14, 0.008, 20, 6)
     parca("Abajur", bm, mat("Krem",(0.98,0.93,0.80),0.82))
 
@@ -212,6 +212,7 @@ DEKORLAR = [
     ("11_lambader","Dekor_Lambader",m_lambader), ("12_cay_takimi","Dekor_CayTakimi",m_cay_takimi),
     ("13_oyuncak_sandigi","Dekor_OyuncakSandigi",m_oyuncak_sandigi), ("14_baharatlik","Dekor_MutfakBaharatlik",m_baharatlik),
 ]
-for tag, ad, fn in DEKORLAR:
-    temizle(); fn(); disa_aktar(ad); render_4aci(os.path.join(PREV_DIR, f"dekor_{tag}.png"))
-print("META EV DEKOR (14 MODEL · AYRI PARCA + OPTIMIZE) TAMAM!")
+if __name__ == "__main__":
+    for tag, ad, fn in DEKORLAR:
+        temizle(); fn(); disa_aktar(ad); render_4aci(os.path.join(PREV_DIR, f"dekor_{tag}.png"))
+    print("META EV DEKOR (14 MODEL · AYRI PARCA + OPTIMIZE) TAMAM!")
