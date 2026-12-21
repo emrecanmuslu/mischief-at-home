@@ -5,7 +5,7 @@
 
 ## Nasıl yapılır (çeviri)
 1. `python -I Araclar/Dil/dil_cikar.py` ile CSV'ye düşen yeni anahtarlar kontrol edilir; Türkçe ve İngilizce hazır olmalı.
-2. Öbür 9 dil (de, fr, es, pt-BR, id, ru, ja, ko, zh-Hans): `python -I Araclar/Dil/dil_google.py hepsi <geçici klasör>`, sonra her dil için `python -I Araclar/Dil/dil_cikar.py --aktar <dil> <klasör>/<dil>.json`.
+2. Öbür 9 dil (de, fr, es, pt-BR, id, ru, ja, ko, zh-Hans): `python -I Araclar/Dil/dil_google.py hepsi` boş hücreleri doğrudan CSV'ye yazar (ara JSON / `--aktar` adımı yok). Sonra kısa olması gereken yazılar (rozet, desen adı) elle gözden geçirilir.
 3. CSV her zaman `utf-8-sig`, `lineterminator='\n'` ile yazılır. Konsola Türkçe/Unicode yazdırılmaz.
 4. Oyun adı çevrilmez (`{1}` yer tutucusu); çeviriler kısa ve ekrana sığar.
 5. Bitince tek commit: "Çeviri: <anahtar grubu> 9 dil".
