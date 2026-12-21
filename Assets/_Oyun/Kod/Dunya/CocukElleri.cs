@@ -80,31 +80,44 @@ namespace Yaramaz
         int zeminSayac; float solFark, sagFark, solW, sagW;
         static readonly RaycastHit[] isinlar = new RaycastHit[4];
 
+        // ayak kilidi (2026-12-21, "ayak yere tam basar"): basan ayak zeminde kaymaz; zemin IK'sının yüksekliğiyle birlikte kurulur
+        readonly HumanoidAyakKilidi kilit = new();
+
         void AyakZemin()
         {
-            if (cocuk == null || !cocuk.profil.ayakZemin) return;
-            float kokY = transform.position.y;
-            if (++zeminSayac >= 3)
+            float solY = 0f, sagY = 0f;
+            if (cocuk != null && cocuk.profil.ayakZemin)
             {
-                zeminSayac = 0;
-                solFark = Fark(an.GetIKPosition(AvatarIKGoal.LeftFoot), kokY);
-                sagFark = Fark(an.GetIKPosition(AvatarIKGoal.RightFoot), kokY);
+                float kokY = transform.position.y;
+                if (++zeminSayac >= 3)
+                {
+                    zeminSayac = 0;
+                    solFark = Fark(an.GetIKPosition(AvatarIKGoal.LeftFoot), kokY);
+                    sagFark = Fark(an.GetIKPosition(AvatarIKGoal.RightFoot), kokY);
+                }
+                float k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
+                solW = Mathf.Lerp(solW, Mathf.Abs(solFark) > 0.01f ? 1f : 0f, k);
+                sagW = Mathf.Lerp(sagW, Mathf.Abs(sagFark) > 0.01f ? 1f : 0f, k);
+                if (solW >= 0.01f || sagW >= 0.01f)
+                {
+                    float inis = Mathf.Min(0f, Mathf.Min(solFark * solW, sagFark * sagW)); // aşağıdaki ayağa kalça iner
+                    an.bodyPosition += Vector3.up * inis;
+                    solY = solFark * solW - inis; sagY = sagFark * sagW - inis;
+                }
+                else solW = sagW = 0f;
             }
-            float k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
-            solW = Mathf.Lerp(solW, Mathf.Abs(solFark) > 0.01f ? 1f : 0f, k);
-            sagW = Mathf.Lerp(sagW, Mathf.Abs(sagFark) > 0.01f ? 1f : 0f, k);
-            if (solW < 0.01f && sagW < 0.01f) return;
-            float inis = Mathf.Min(0f, Mathf.Min(solFark * solW, sagFark * sagW)); // aşağıdaki ayağa kalça iner
-            an.bodyPosition += Vector3.up * inis;
-            ZeminAyak(AvatarIKGoal.LeftFoot, solFark * solW - inis, solW);
-            ZeminAyak(AvatarIKGoal.RightFoot, sagFark * sagW - inis, sagW);
+            AyakKilit(solY, sagY);
         }
 
-        void ZeminAyak(AvatarIKGoal g, float yukari, float w)
+        /// Ayak hedefleri: zemin yüksekliği + kilit. Kilit kapalı ve zemin düzse ayak IK'sı hiç çalışmaz.
+        void AyakKilit(float solY, float sagY)
         {
-            if (w < 0.01f) return;
-            an.SetIKPositionWeight(g, w); an.SetIKPosition(g, an.GetIKPosition(g) + Vector3.up * yukari);
-            an.SetIKRotationWeight(g, w); an.SetIKRotation(g, an.GetIKRotation(g));
+            bool acik = cocuk != null && cocuk.AyakKilitUygun;
+            if (!kilit.Uygula(an, transform, solY, solW, sagY, sagW, acik, acik && cocuk.AyakYerles))
+            {
+                an.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f); an.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f);
+                an.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0f); an.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0f);
+            }
         }
 
         /// Ayağın altındaki yüzeyin kök yüksekliğine göre farkı (kendi gövdesi, tetikler ve serbest eşyalar sayılmaz). ±12 cm sınırlı.
@@ -231,8 +244,9 @@ namespace Yaramaz
                 float w = Mathf.Clamp01(cokme * 8f);
                 Ayak(AvatarIKGoal.LeftFoot, AvatarIKHint.LeftKnee, solAyak, solAyakA, w);
                 Ayak(AvatarIKGoal.RightFoot, AvatarIKHint.RightKnee, sagAyak, sagAyakA, w);
+                kilit.Sifirla();
             }
-            else ayakKayitli = false;
+            else { ayakKayitli = false; AyakKilit(0f, 0f); }
 
             if (agirlik > 0.001f && esya != null)
             {

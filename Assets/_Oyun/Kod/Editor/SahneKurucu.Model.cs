@@ -474,7 +474,10 @@ namespace Yaramaz.Editor
         // (YuruDonus, sola ~36°/döngü) ve "Running Right Turn" (KosDonus, sağa, ~11° içe yatma) In Place; öbür yön aynadır.
         // Dönüşü kök hareketi değil kod verir (kök dönüşü atılır); klip yalnız adım açısını ve beden yatmasını verir.
         // Koşu dönüşünün yatması kod yatmasını azaltır (HareketProfili.klipYatmaPayi). Ayak evreleri ölçüldü: düz kliplerle aynı.
-        public const float YuruDogalHiz = 0.69f, KosuDogalHiz = 1.23f;
+        // Ayak kayması denetimi (2026-12-21, Yaramaz/Denetim/Ayak kayması ölç): eşikler basan ayağın (bilek ve parmak kemiği) gövdeye göre
+        // ölçülen yatay hızıdır, durumun oynatma hızı dahil: Yuru (1,15 hızla) 0,79 m/sn, Kos 1,15 m/sn (eski 0,69 / 1,23 değerleri
+        // 1,15 çarpanını ve koşunun gerçek adımını hesaba katmıyordu; çocuk adımından hızlı ilerleyip kayıyordu).
+        public const float YuruDogalHiz = 0.79f, KosuDogalHiz = 1.15f;
         /// Dönüş klibinin tam ağırlık aldığı dönüş hızı (derece/sn); Cocuk.Hareket aynı değeri kullanır (HareketProfili.klipDonusHizi).
         public const float KlipDonusHizi = 100f;
 

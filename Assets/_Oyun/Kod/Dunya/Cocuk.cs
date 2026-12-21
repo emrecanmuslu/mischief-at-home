@@ -88,6 +88,7 @@ namespace Yaramaz
         {
             // adımlı dönüş sürerken kesilmez (2026-12-16): ardından gelen hareket dönüş bitince oynar (Oynat erteler)
             hareket.Stop(); uzanma.Stop(); if (!DonuyorKlip) donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
+            tirmaniyor = false;
             if (yolda) YolBitti();
             UzanmaBirak();
             if (beden != null) beden.Sifirla();
@@ -387,8 +388,9 @@ namespace Yaramaz
             if (adim > 0.03f)
             {
                 // yavaşlayıp hizalanır: kısa, yumuşak bir adım (karışım ağacında yarı yürüyüş; süre eskisi gibi)
-                alma.ChainCallback(this, c => { c.HizParam(c.profil.yuruDogalHiz * 0.7f); c.Oynat("Yuru", 0.1f); });
-                alma.Chain(Tween.Position(transform, durak, Mathf.Clamp(adim / hiz, 0.15f, 0.8f), Ease.InOutSine));
+                // adım hızı her karede gerçek hıza eşlenir (2026-12-21, ayak kaymaz)
+                alma.ChainCallback(this, c => { c.HizParam(0f); c.Oynat("Yuru", 0.1f); });
+                alma.Chain(AdimTween(durak, Mathf.Clamp(adim / hiz, 0.15f, 0.8f)));
             }
 
             // 2) alma klibi: en alçak an (kavrama) 'uzanma' sn sonra gelir
@@ -506,6 +508,7 @@ namespace Yaramaz
         public Sequence Tirman(Vector3 ust, Vector3 bak)
         {
             DonusKes(); Dur(); KollariUzat(false, 0.1f);
+            tirmaniyor = true; // ayak kilidi tırmanışta kapalı (kök yukarı kavis çizer, ayaklar klipten)
             var bas = transform.position;
             var don = Yuzu(bak);
             const float klip = 2.87f, hizB = 1.3f;
@@ -527,7 +530,7 @@ namespace Yaramaz
                     c.transform.position = p;
                     c.transform.rotation = Quaternion.Slerp(c.transform.rotation, don, 0.25f);
                 }))
-                .ChainCallback(this, c => { Ses.Cal3B(Ses.Tur.AdimAhsap, c.transform.position, 0.65f, 0.85f, AdimErisim); c.animHiz = 1f; if (c.animator != null) c.animator.speed = c.hizOlcek; c.Oynat("Bosta", 0.3f); });
+                .ChainCallback(this, c => { Ses.Cal3B(Ses.Tur.AdimAhsap, c.transform.position, 0.65f, 0.85f, AdimErisim); c.animHiz = 1f; if (c.animator != null) c.animator.speed = c.hizOlcek; c.tirmaniyor = false; c.Oynat("Bosta", 0.3f); });
             return hareket;
         }
 

@@ -1,3 +1,4 @@
+using PrimeTween;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -51,12 +52,15 @@ namespace Yaramaz
         [Tooltip("Yol bakışında gövdenin payı (önce baş, sonra gövde)")] [Range(0f, 0.5f)] public float govdeAgirlik = 0.15f;
 
         [Header("Ayak / adım")]
-        [Tooltip("Yürüyüş klibinin doğal hızı (m/sn; ölçüldü: ayak tabanı yere göre)")] public float yuruDogalHiz = 0.69f;
-        [Tooltip("Koşu klibinin doğal hızı (m/sn)")] public float kosuDogalHiz = 1.23f;
-        [Tooltip("Sinsi yürüyüşün doğal hızı (m/sn)")] public float sinsiDogalHiz = 1.1f;
-        [Tooltip("Adım hızının gerçek hıza eşlenme payı (1: tam eşleşme, kayma yok; daha az: adımlar daha sakin)")] [Range(0f, 1f)] public float ayakEslesme = 0.85f;
-        [Tooltip("Adım animasyonunun en çok hızlanması")] public float animHizEnCok = 1.9f;
+        // Ayak kayması denetimi (2026-12-21, "ayak yere tam basar"; Yaramaz/Denetim/Ayak kayması ölç): doğal hız = basan ayağın gövdeye göre
+        // ölçülen yatay hızı (bilek + parmak kemiği, durumun oynatma hızı dahil). Karışım ağacı eşikleri de bu değerlerdir (SahneKurucu).
+        [Tooltip("Yürüyüş klibinin doğal hızı (m/sn; ölçüldü: basan ayak gövdeye göre, Yuru 1,15 hızla)")] public float yuruDogalHiz = 0.79f;
+        [Tooltip("Koşu klibinin doğal hızı (m/sn; ölçüldü)")] public float kosuDogalHiz = 1.15f;
+        [Tooltip("Sinsi yürüyüşün doğal hızı (m/sn; ölçüldü, durum hızı 1,06 dahil)")] public float sinsiDogalHiz = 1.054f;
+        [Tooltip("Adım hızının gerçek hıza eşlenme payı (1: tam eşleşme, kayma yok)")] [Range(0f, 1f)] public float ayakEslesme = 1f;
+        [Tooltip("Adım animasyonunun en çok hızlanması (koşu 2,3 m/sn ÷ 1,15 = 2)")] public float animHizEnCok = 2.2f;
         [Tooltip("Ayak IK'sı: ayaklar basamağa/zemine oturur")] public bool ayakZemin = true;
+        [Tooltip("Ayak kilidi: basan ayak zeminde kaymaz (dönüşte, kalkış/duruşta, ağır çekimde de)")] public bool ayakKilidi = true;
 
         [Header("Boşta")]
         [Tooltip("Nefes sıklığı (Hz)")] public float nefesHiz = 0.3f;
@@ -211,21 +215,73 @@ namespace Yaramaz
             }
         }
 
-        /// Yürüyüş/koşu klibinin karışımını ve adım hızını gerçek hıza eşler.
+        /// Yürüyüş/koşu klibinin karışımını ve adım hızını gerçek hıza eşler (2026-12-21: tam eşleşme). Karışım ağacının Hiz parametresi
+        /// gerçek hız (tepe eşiğe kadar); animatör hızı = gerçek hız / o karışımda basan ayağın doğal hızı. Böylece kalkışta, frende,
+        /// ağır çekimde ve hız ölçeği değişince de ayak yerde hızla birlikte ilerler (kalan küçük farkı ayak kilidi alır).
         void HizAnimasyonu(float v)
         {
             if (animator == null) return;
-            float dogal, ust;
-            if (yuruSinsi) { dogal = profil.sinsiDogalHiz; ust = 0f; }
-            else if (yuruKos) { dogal = profil.kosuDogalHiz; ust = dogal; }
-            else { dogal = profil.yuruDogalHiz; ust = dogal; }
-            if (hizParamVar) animator.SetFloat(P_Hiz, Mathf.Min(v, ust > 0f ? ust : v));
-            float oran;
-            if (yuruSinsi) oran = Mathf.Clamp(v / dogal, 0.3f, 1.6f); // sinsi: tek klip, ağır adım
-            else oran = v > dogal ? 1f + (v / dogal - 1f) * profil.ayakEslesme : 1f; // altında karışım ağacı boşta pozuna geçer
-            animHiz = Mathf.Min(oran, profil.animHizEnCok);
+            float ust = yuruSinsi ? 0f : yuruKos ? profil.kosuDogalHiz : profil.yuruDogalHiz;
+            float h = ust > 0f ? Mathf.Min(v, ust) : 0f;
+            if (hizParamVar && ust > 0f) animator.SetFloat(P_Hiz, h);
+            float f = yuruSinsi ? profil.sinsiDogalHiz : AyakHizi(h);
+            float tam = f > 0.005f ? v / f : (v > 0.001f ? profil.animHizEnCok : 0f);
+            float oran = Mathf.Lerp(1f, tam, profil.ayakEslesme);
+            animHiz = Mathf.Clamp(oran, 0f, profil.animHizEnCok);
             animator.speed = animHiz * hizOlcek; // ağır çekimde adım da aynı oranda yavaşlar: ayak yere basılı kalır (2026-12-21, moonwalk)
         }
+
+        // Karışım ağacında (Bosta → Yuru 0,79 → Kos 1,15) Hiz değerine göre basan ayağın doğal hızı (m/sn; animatör hızı 1, düz yön).
+        // Ölçüldü 2026-12-21 (editörde örnekleme, iki ayak, bilek + parmak, ortanca). Eşiğin altında boşta pozu karıştığı için adım kısalır.
+        static readonly float[] TabloH = { 0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.79f, 0.9f, 1f, 1.1f, 1.15f };
+        static readonly float[] TabloF = { 0f, 0.053f, 0.112f, 0.181f, 0.261f, 0.353f, 0.471f, 0.614f, 0.795f, 0.855f, 0.976f, 1.088f, 1.143f };
+
+        static float AyakHizi(float h)
+        {
+            if (h <= 0f) return 0f;
+            for (int i = 1; i < TabloH.Length; i++)
+                if (h <= TabloH[i]) return Mathf.Lerp(TabloF[i - 1], TabloF[i], (h - TabloH[i - 1]) / (TabloH[i] - TabloH[i - 1]));
+            return TabloF[TabloF.Length - 1] * h / TabloH[TabloH.Length - 1];
+        }
+
+        /// Kısa düz adım (eşyaya yaklaşma): yeri yumuşakça taşır, yürüyüş karışımını ve adım hızını her karede gerçek hıza eşler.
+        Tween AdimTween(Vector3 hedef, float sure)
+        {
+            var bas = transform.position; var onceki = bas;
+            return Tween.Custom(this, 0f, 1f, sure, (c, u) =>
+            {
+                float e = 0.5f - 0.5f * Mathf.Cos(u * Mathf.PI);
+                var p = Vector3.LerpUnclamped(bas, hedef, e);
+                float dt = Time.deltaTime * Mathf.Max(0.0001f, c.hizOlcek);
+                float v = dt > 0f ? Vector3.Distance(p, c.transform.position) / dt : 0f;
+                c.transform.position = p;
+                bool k = c.yuruKos, s0 = c.yuruSinsi; c.yuruKos = false; c.yuruSinsi = false;
+                c.HizAnimasyonu(v);
+                c.yuruKos = k; c.yuruSinsi = s0;
+            });
+        }
+
+        // ---------------- ayak kilidi (2026-12-21) ----------------
+        bool tirmaniyor;
+
+        /// Ayak kilidi kullanılabilir mi (CocukElleri IK'sı sorar): yerde duran, yürüyen, koşan ve dönen durumlarda. Zıplama, oturma,
+        /// eğilme, tırmanma gibi kliplerde ayaklar klibe bırakılır.
+        internal bool AyakKilitUygun
+        {
+            get
+            {
+                if (!profil.ayakKilidi || tirmaniyor || animator == null || !animator.isActiveAndEnabled) return false;
+                if (!KilitDurumu(animator.GetCurrentAnimatorStateInfo(0).shortNameHash)) return false;
+                return !animator.IsInTransition(0) || KilitDurumu(animator.GetNextAnimatorStateInfo(0).shortNameHash);
+            }
+        }
+
+        /// Yerinde duruyor (boşta, yürümüyor, dönmüyor): kilitli ayak duruş pozundan ayrıksa küçük bir adımla yerleşir.
+        internal bool AyakYerles => !hareket.isAlive && !donus.isAlive && !alma.isAlive && animator != null
+            && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == H_Bosta && !animator.IsInTransition(0);
+
+        static bool KilitDurumu(int h) => h == H_Bosta || h == H_Yuru || h == H_Kos || h == H_Sinsi || h == H_Uzan || h == H_Kucak
+            || h == H_DonSag || h == H_DonSol || h == H_Don180 || h == H_Don180Sol;
 
         /// Karışım ağacının hız parametresi (yürüyüş dışı kısa adımlar için: ör. eşyaya bir adım).
         void HizParam(float v) { if (animator != null && hizParamVar) animator.SetFloat(P_Hiz, v); }
