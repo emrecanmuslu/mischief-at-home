@@ -28,7 +28,7 @@ namespace Yaramaz
         // tablalar: her oda kendi keçe tablasında (tabla kökü: oda + minder); karusel
         readonly List<Transform> evAdalar = new(); readonly List<Vector3> evAdaYer = new(); readonly List<Mesh> evAgMeshler = new();
         float evAdaAra = 12f; bool evAdaIlk;
-        int evOdak; Vector3 evHedef; float evYaricap, evPy = 0.6f; bool evIlk;
+        int evOdak; Vector3 evHedef; float evMesafe, evPy = 0.6f; bool evIlk;
         float evSurukBas = -1f, evSurukX, evSurukY; // kaydırma
         RectTransform evEkran, evUst, evPano, evBaslik, evGeriDugme, evIlerleme, evYildizArti, evYildizAl; Image evGeriSimge;
         TMP_Text evBaslikYazi, evYildizYazi, evIlerlemeYazi;
@@ -242,6 +242,9 @@ namespace Yaramaz
         // ===================================================== kamera =====================================================
         /// Kamera odaktaki tablaya aynı izometrik açıdan bakar (yaw −45°, ~34° yukarıdan), hafif nefes alır. Oda, üst bar ile alt
         /// arayüz (raf / çekmece / eylem çubuğu) arasındaki boşluğun ortasına oturur; boşluk küçüldükçe kamera uzaklaşır.
+        /// Düzenle kipinde ve eşya/şekil denerken (mobil test 2, 2026-12-21: "düzenleme modunda oda daha yakın olmalı") kamera odanın
+        /// kutusunu (zemin + duvar boyu) o boşluğa sığdıracak kadar yaklaşır: oda üst bar ile çekmece arasını doldurur. Geçiş yumuşaktır
+        /// (uzaklık ve kadraj üstel sönümle hedefe akar; çekmece büyüyüp küçülünce de aynı). Evim'de kullanıcı yakınlaştırması yoktur.
         void EvKameraUygula(float dt)
         {
             if (evKam == null || evOdalari.Count == 0) return;
@@ -255,18 +258,21 @@ namespace Yaramaz
             float ust = gizli2 ? 390f : UstBoy;
             float bosluk = Mathf.Max(200f, H - ust - alt);
             float py = (alt + bosluk * 0.5f) / H, dolum = Mathf.Clamp(bosluk / H * 1.7f, 0.35f, 1.1f);
-            var hedef = EvOda.Kok + new Vector3(0f, evDuzenModu ? 0.45f : 0.2f, 0f);
+            var hedef = EvOda.Kok + new Vector3(0f, 0.2f, 0f);
+            if (evDuzenModu && oda != null) hedef = oda.Merkez + Vector3.up * (oda.Yuksek * 0.5f - 0.05f); // Düzenle: odanın kutusunun ortası
             float ae = oda.En + 1.4f, ad = oda.Derin + 1.4f;
             float r = Mathf.Sqrt(ae * ae + ad * ad) * 0.5f * 0.85f;
             float k = evIlk ? 1f : 1f - Mathf.Exp(-dt * 5f); evIlk = false;
-            evHedef = Vector3.Lerp(evHedef, hedef, k); evYaricap = Mathf.Lerp(evYaricap, r / dolum, k); evPy = Mathf.Lerp(evPy, py, k);
             float yaw = -45f + Mathf.Sin(evNefes * 0.3f) * (evDuzenModu ? 0.8f : 2f), pitch = 34f + Mathf.Sin(evNefes * 0.21f + 1f) * (evDuzenModu ? 0.3f : 0.8f);
             var yon = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
             var sag = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             float yarim = evKam.fieldOfView * 0.5f * Mathf.Deg2Rad * 0.42f;
             float tanV = Mathf.Tan(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float yatay = Mathf.Atan(tanV * evKam.aspect) * 0.95f;
-            float d = evYaricap / Mathf.Sin(Mathf.Min(yarim, yatay));
+            float dHedef = r / dolum / Mathf.Sin(Mathf.Min(yarim, yatay));
+            if (evDuzenModu && oda != null) dHedef = EvDuzenMesafe(oda, hedef, Quaternion.LookRotation(yon), tanV, bosluk / H);
+            evHedef = Vector3.Lerp(evHedef, hedef, k); evMesafe = Mathf.Lerp(evMesafe, dHedef, k); evPy = Mathf.Lerp(evPy, py, k);
+            float d = evMesafe;
             if (!evDuzenModu) evAdaAra = 2.4f * d * tanV * evKam.aspect + 4f; // komşu tabla ekran dışında
             float surukle = evSurukBas >= 0f && !evDuzenModu ? -(evSurukX - evSurukBas) / Mathf.Max(1f, Screen.width) * evAdaAra * 0.8f : 0f;
             evKam.transform.SetPositionAndRotation(evHedef + sag * surukle - yon * d, Quaternion.LookRotation(yon));
@@ -281,6 +287,23 @@ namespace Yaramaz
                 evGok.SetPositionAndRotation((a0 + a3) * 0.5f, evKam.transform.rotation);
                 evGok.localScale = new Vector3(Vector3.Distance(a0, a1) * 1.02f, Vector3.Distance(a0, a2) * 1.02f, 1f);
             }
+        }
+
+        /// Düzenle kipinde odanın kutusunu (zemin dikdörtgeni × duvar boyu, küçük pay) ekrandaki boşluğa (yükseklik: ndc'de ±bant,
+        /// genişlik: %94) sığdıran en kısa kamera uzaklığı. Kadraj merkezi hedefte; her köşe için |y| ≤ bant·tanV·z, |x| ≤ 0,94·tanV·en/boy·z.
+        float EvDuzenMesafe(EvOda oda, Vector3 hedef, Quaternion don, float tanV, float bant)
+        {
+            var s = oda.Sinir2; const float pay = 0.12f;
+            float by = bant * 0.92f * tanV, bx = 0.94f * tanV * evKam.aspect, d = 0f;
+            var sag = don * Vector3.right; var ust = don * Vector3.up; var ileri = don * Vector3.forward;
+            for (int i = 0; i < 8; i++)
+            {
+                var yerel = new Vector3((i & 1) == 0 ? s.xMin - pay : s.xMax + pay, (i & 2) == 0 ? -0.1f : oda.Yuksek + pay, (i & 4) == 0 ? s.yMin - pay : s.yMax + pay);
+                var v = oda.transform.TransformPoint(yerel) - hedef;
+                float z = Vector3.Dot(v, ileri);
+                d = Mathf.Max(d, Mathf.Abs(Vector3.Dot(v, ust)) / by - z, Mathf.Abs(Vector3.Dot(v, sag)) / bx - z);
+            }
+            return d;
         }
 
         /// Eşya denenirken üstte not hapı görünür: oda biraz aşağı iner.
