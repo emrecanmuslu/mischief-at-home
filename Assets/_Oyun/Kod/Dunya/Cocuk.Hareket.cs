@@ -224,7 +224,7 @@ namespace Yaramaz
             if (yuruSinsi) oran = Mathf.Clamp(v / dogal, 0.3f, 1.6f); // sinsi: tek klip, ağır adım
             else oran = v > dogal ? 1f + (v / dogal - 1f) * profil.ayakEslesme : 1f; // altında karışım ağacı boşta pozuna geçer
             animHiz = Mathf.Min(oran, profil.animHizEnCok);
-            animator.speed = animHiz * Mathf.Max(hizOlcek, 0.3f);
+            animator.speed = animHiz * hizOlcek; // ağır çekimde adım da aynı oranda yavaşlar: ayak yere basılı kalır (2026-12-21, moonwalk)
         }
 
         /// Karışım ağacının hız parametresi (yürüyüş dışı kısa adımlar için: ör. eşyaya bir adım).

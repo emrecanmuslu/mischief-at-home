@@ -117,7 +117,9 @@ namespace Yaramaz
         {
             hizOlcek = s;
             if (hareket.isAlive) hareket.timeScale = s;
-            if (animator != null) animator.speed = animHiz * (hareket.isAlive ? Mathf.Max(s, 0.3f) : s); // yürürken adım animasyonu donmaz (kayma olmasın)
+            // adım animasyonu yürüyüşle aynı oranda yavaşlar (mobil test 2026-12-21, "moonwalk"): eskiden yürürken en az 0,3'te tutuluyordu;
+            // ağır çekimde gövde %2–10 hızla ilerlerken ayaklar %30 hızla koşuyordu, çocuk yerinde kayıyordu
+            if (animator != null) animator.speed = animHiz * s;
         }
 
         public bool Yuruyor => hareket.isAlive;
