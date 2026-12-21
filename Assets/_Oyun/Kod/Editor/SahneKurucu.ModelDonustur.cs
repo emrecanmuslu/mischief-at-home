@@ -134,6 +134,8 @@ namespace Yaramaz.Editor
         [MenuItem("Yaramaz/Entegrasyon/Kum havuzu: kum çarpıştırıcısını modele oturt")]
         public static string KumModelCarpisma()
         {
+            // bölüm açılırken yol haritası (RuntimeNavMeshBuilder) çarpıştırıcı ağını okur: oyuncu derlemesinde ağ okunabilir olmalı
+            if (AssetImporter.GetAtPath(EsyaModelYolu + "Mob_BahceKumHavuzu.fbx") is ModelImporter mi && !mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); }
             string yol = $"{PrefabKok}/Mobilya/BahceKumHavuzu.prefab";
             var kok = PrefabUtility.LoadPrefabContents(yol);
             try
