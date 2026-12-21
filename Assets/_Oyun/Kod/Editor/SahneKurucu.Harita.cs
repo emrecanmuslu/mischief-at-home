@@ -38,6 +38,12 @@ namespace Yaramaz.Editor
                 new BolumGrubu { ad = new Metin("harita.b13", "Güneşli Avlu"), adet = 8, renk = new Color(0.875f, 0.478f, 0.369f) },
                 new BolumGrubu { ad = new Metin("harita.b14", "Yazlık Festival"), adet = 8, renk = new Color(0.447f, 0.620f, 0.388f) },
                 new BolumGrubu { ad = new Metin("harita.b15", "Yıldızlı Yaz Gecesi"), adet = 8, renk = new Color(0.180f, 0.247f, 0.420f) },
+                // Dünya 4 (mobil test 2026-12-21): yer tutucu, seviyesi yok; haritada 121–160 soluk ve kilitli "Yakında…"
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.turuncu },
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.camgobegi },
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.mor },
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = ay.hardal },
+                new BolumGrubu { ad = new Metin("harita.yakinda", "Yakında…"), adet = 8, renk = new Color(0.32f, 0.36f, 0.58f) },
             };
         }
 
@@ -47,6 +53,8 @@ namespace Yaramaz.Editor
             new Dunya { ad = new Metin("harita.d1", "Ev Macerası"), ilkGrup = 0, grupSayisi = 5, renk = ArayuzAyarlari.Ornek.turuncu },
             new Dunya { ad = new Metin("harita.d2", "Büyük Kaçış"), ilkGrup = 5, grupSayisi = 5, renk = new Color(0.831f, 0.447f, 0.416f) },
             new Dunya { ad = new Metin("harita.d3", "Kumsal Firarı"), ilkGrup = 10, grupSayisi = 5, renk = new Color(0.294f, 0.639f, 0.710f) },
+            // Dünya 4 (mobil test 2026-12-21): yalnız "Yakında" kartı; adı ve teması yer tutucu, seviyesi gelince değişir
+            new Dunya { ad = new Metin("harita.yakinda", "Yakında…"), ilkGrup = 15, grupSayisi = 5, renk = new Color(0.62f, 0.58f, 0.55f) },
         };
 
         /// Bölüm listesinin grup/dünya tanımı eskiyse (Dünya 1 dönemi: 6 grup, dünya yok) varsayılana çekilir.
@@ -55,7 +63,20 @@ namespace Yaramaz.Editor
             if (liste == null) return;
             bool degisti = false;
             if (liste.gruplar == null || liste.gruplar.Length < 15) { liste.gruplar = VarsayilanGruplar(); degisti = true; }
+            else if (liste.gruplar.Length < VarsayilanGruplar().Length)
+            {
+                // eksik (yer tutucu) gruplar sona eklenir; kayıtlı grupların ayarı korunur (Dünya 4, 2026-12-21)
+                var v = VarsayilanGruplar(); var yeni = new BolumGrubu[v.Length];
+                for (int i = 0; i < v.Length; i++) yeni[i] = i < liste.gruplar.Length ? liste.gruplar[i] : v[i];
+                liste.gruplar = yeni; degisti = true;
+            }
             if (liste.dunyalar == null || liste.dunyalar.Length == 0) { liste.dunyalar = VarsayilanDunyalar(); degisti = true; }
+            else if (liste.dunyalar.Length < VarsayilanDunyalar().Length)
+            {
+                var v = VarsayilanDunyalar(); var yeni = new Dunya[v.Length];
+                for (int i = 0; i < v.Length; i++) yeni[i] = i < liste.dunyalar.Length ? liste.dunyalar[i] : v[i];
+                liste.dunyalar = yeni; degisti = true;
+            }
             else
             {
                 // Dünya adları (kullanıcı kararı 2026-12-20): kayıtlı liste eski adı taşıyorsa varsayılan ada çekilir.
@@ -189,6 +210,8 @@ namespace Yaramaz.Editor
             dunyaIcerik[w] = icerik; dunyaIlk[w] = sira;
             zemin = Katman("Zemin"); susK = Katman("Susler"); yolK = Katman("Yol");
             y = -60f;
+            // seviyesi hiç gelmemiş dünya (Dünya 4, 2026-12-21): düğümleri soluk yer tutucu olarak dizilir (dokunuş yok, açılmaz)
+            bool yerTutucu = sira >= n; int ytSira = sira;
             for (int g = dunyalar[w].ilkGrup; g < dunyalar[w].ilkGrup + dunyalar[w].grupSayisi && g < gruplar.Length; g++)
             {
                 var gr = gruplar[g];
@@ -275,7 +298,23 @@ namespace Yaramaz.Editor
                     Sus(new Vector2(p.x > 0 ? -360f : 360f, p.y + (k % 2 == 0 ? 20f : -30f)), (k % 3 - 1) * 14f, false);
                     y -= SatirAra;
                 }
-                if (yakinda) y -= 120f;
+                if (yerTutucu)
+                    for (int k = 0; k < gr.adet; k++, ytSira++)
+                    {
+                        var p = new Vector2(Mathf.Sin(k * 1.15f + 0.6f) * 250f, y - DugumCap / 2f);
+                        for (int t = 1; t <= 4; t++)
+                        {
+                            var dot = Kece(yolK, "Nokta", new Color(0.55f, 0.38f, 0.27f, 0.3f), new Vector2(28, 28), UstOrta, Vector2.Lerp(onceki, p, t / 5f), 14);
+                            var dk = dot.GetComponent<Kece>(); dk.dikis = false; dk.golge = false; dk.Kur();
+                        }
+                        onceki = p;
+                        var d = Kece(icerik, "YerTutucu" + (ytSira + 1), new Color(0.74f, 0.68f, 0.62f, 0.75f), new Vector2(DugumCap, DugumCap), UstOrta, p, DugumCap / 2f);
+                        Yazi(d, "No", null, (ytSira + 1).ToString(), 92, new Color(1f, 1f, 1f, 0.55f), true, new Vector2(0, 6), new Vector2(150, 120));
+                        foreach (var gg in d.GetComponentsInChildren<Graphic>()) gg.raycastTarget = false;
+                        Sus(new Vector2(p.x > 0 ? -360f : 360f, p.y + (k % 2 == 0 ? 20f : -30f)), (k % 3 - 1) * 14f, true);
+                        y -= SatirAra;
+                    }
+                else if (yakinda) y -= 120f;
                 y -= 60f;
                 // grubun yaması: grubun üstünden altına tam genişlik desenli kumaş (yanları ekran dışında; üst/alt dikiş görünür)
                 float yUst = grupUst + 20f, yAlt = y + 30f;
@@ -335,8 +374,8 @@ namespace Yaramaz.Editor
         }
 
         // ---- tur10 · C "Alt rafta dünya kartları" (kullanıcı seçimi 2026-12-21): taslak 360 px telefon → arayüz ~2,6 kat
-        const float RafBoy = 470f, KartG = 560f, KartY = 320f, KartAdim = 600f;
-        static readonly string[] DunyaAmblem = { "ev", "kapi", "d3DenizKabugu" };
+        const float RafBoy = 470f, KartG = 560f, KartY = 320f, KartAdim = 600f, RafKenar = 30f;
+        static readonly string[] DunyaAmblem = { "ev", "kapi", "d3DenizKabugu", "harita" };
 
         static void Dokunmasiz(Transform t) { foreach (var g in t.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false; }
 
@@ -363,7 +402,12 @@ namespace Yaramaz.Editor
             DikisRengi(raf, new Color(0.98f, 0.93f, 0.85f, 0.75f));
             var rafi = raf.gameObject.AddComponent<HaritaRafi>();
             rafi.adim = KartAdim;
-            var ray = Bos2("Ray", raf); Yerlestir(ray, UstOrta, new Vector2(0, -(48f + KartY / 2f)), Vector2.zero);
+            // kartlar yalnız rafın içinde görünür (mobil test 2026-12-21: yandaki kartlar rafın keçesinden taşıyordu): kenar dikişinin
+            // içinde yumuşak kenarlı maske; sayfa noktaları maskenin dışında
+            var pencere = Bos2("Pencere", raf); pencere.anchorMin = Vector2.zero; pencere.anchorMax = Vector2.one;
+            pencere.offsetMin = new Vector2(RafKenar, 0f); pencere.offsetMax = new Vector2(-RafKenar, 0f);
+            pencere.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(28, 0);
+            var ray = Bos2("Ray", pencere); Yerlestir(ray, UstOrta, new Vector2(0, -(48f + KartY / 2f)), Vector2.zero);
             var kartlar = new HaritaRafi.Kart[n];
             for (int w = 0; w < n; w++)
             {

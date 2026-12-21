@@ -270,7 +270,7 @@ namespace Yaramaz
         void SiradakiDenetle()
         {
             if (siradaki == null || dugmeler == null || siradakiBekle.isAlive || kayma.isAlive || kutlamaRutin != null) return;
-            if (acikSon < 0 || acikSon >= dugmeler.Length) { SiradakiGizle(); return; }
+            if (HepsiBitti || acikSon < 0 || acikSon >= dugmeler.Length) { SiradakiGizle(); return; }
             int hedefDunya = DunyaBul(acikSon);
             float aci; bool goster;
             if (hedefDunya != seciliDunya) { goster = true; aci = hedefDunya < seciliDunya ? -90f : 90f; }

@@ -73,6 +73,8 @@ namespace Yaramaz
 
         int DunyaSayisi => dunyaIcerik != null ? dunyaIcerik.Length : 0;
         public bool IcerikYuklu => dugmeler != null;
+        /// Bütün seviyeler bitti: "sıradaki" oku ve "Sıradakine dön" düğmesi gösterilmez.
+        public bool HepsiBitti { get; private set; }
         bool DunyaKilitli(int w) => dunyaAdet[w] == 0 || dunyaIlk[w] > acikSon;
 
         /// Seviye hangi dünyada (yoksa 0).
@@ -106,6 +108,8 @@ namespace Yaramaz
         {
             if (!IcerikHazirla()) return;
             acikSon = acik; yildizOku = yildizAl;
+            // her şey bitti (mobil test 2026-12-21: 120 bitmişken ok hâlâ 120'yi gösteriyordu): sıradaki yok, ok ve nabız çıkmaz
+            HepsiBitti = acik >= dugmeler.Length - 1 && dugmeler.Length > 0 && yildizAl(dugmeler.Length - 1) > 0;
             int toplam = 0;
             for (int i = 0; i < dugmeler.Length; i++)
             {
@@ -120,7 +124,7 @@ namespace Yaramaz
                     im.gameObject.SetActive(!kilitli);
                     im.color = s < y ? Color.white : OyunAkisi.YildizBos;
                 }
-                bool aktif = i == acik;
+                bool aktif = i == acik && !HepsiBitti;
                 if (dugmeler[i].nabiz != aktif) { dugmeler[i].nabiz = aktif; dugmeler[i].gameObject.SetActive(false); dugmeler[i].gameObject.SetActive(true); }
             }
             for (int g = 0; g < grupYildiz.Length; g++)
@@ -134,7 +138,8 @@ namespace Yaramaz
 
             // ok aktif seviyenin yanında (ekran ortasına bakan tarafta), seviyeyi gösterip yana zıplar
             // (2026-12-15: üstteyken önceki seviyenin yıldızlarına biniyordu; karşı yandaki süse de değmez)
-            if (isaret != null && acik >= 0 && acik < dugmeler.Length)
+            if (isaret != null) { ziplama.Stop(); isaret.gameObject.SetActive(!HepsiBitti); }
+            if (isaret != null && !HepsiBitti && acik >= 0 && acik < dugmeler.Length)
             {
                 var d = (RectTransform)dugmeler[acik].transform;
                 isaret.SetParent(d.parent, false); isaret.SetAsLastSibling();
