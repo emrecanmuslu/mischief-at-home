@@ -11,9 +11,11 @@ namespace Yaramaz
     {
         static readonly int H_Bosta = Animator.StringToHash("Bosta"), H_Yuru = Animator.StringToHash("Yuru");
 
-        // yürüyüş: yetişkin Mixamo yürüyüşü (Ebeveyn@Yuru, yerinde) biraz ağır oynar; hız adımla eşleşir (ayak kaymaz)
+        // yürüyüş: yetişkin Mixamo yürüyüşü (Ebeveyn@Yuru, yerinde). Ayak kayması denetimi (2026-12-21): klipte basan ayağın gövdeye göre
+        // hızı 1,71 m/sn (ölçüldü); animasyon hızı her karede gerçek yürüme hızına eşlenir (sondaki yavaşlamada da), basan ayak kaymaz.
+        // Dönüş ve küçük farklar için ayak kilidi (AyakKilidiIK; Ebeveyn denetleyicisinde IK Pass açık).
         const float BasGeri = 1.25f; // anne koridorun içinden (kapıdan bu kadar geriden) yürüyerek gelir
-        const float YuruHiz = 0.9f, YuruAnimHiz = 0.75f, AdimAra = 0.69f;
+        const float YuruHiz = 0.9f, YuruDogalHiz = 1.71f, AdimAra = 0.69f;
 
         Animator anim; Transform mentese; Vector3 icYon; bool kizgin; Vector3 cocukYeri;
 
@@ -61,6 +63,7 @@ namespace Yaramaz
             }
             anne.transform.SetPositionAndRotation(bas, Quaternion.LookRotation(normal));
             ag.anim = anne.GetComponent<Animator>();
+            if (ag.anim != null && ag.anim.GetComponent<AyakKilidiIK>() == null) ag.anim.gameObject.AddComponent<AyakKilidiIK>();
             // koridordan (2003) sonra çizilsin ki açıklıkta koridorun önünde görünsün; saydam cam kendi sırasında kalır
             foreach (var ar in anne.GetComponentsInChildren<Renderer>())
             {
@@ -215,14 +218,17 @@ namespace Yaramaz
             }
             else yield return new WaitForSeconds(0.5f);
             // 2) anne yürüyerek girer (ayak sesleri her adımda, onun yerinden)
-            if (anim != null) { anim.speed = YuruAnimHiz; anim.CrossFadeInFixedTime(H_Yuru, 0.2f, 0); }
+            if (anim != null) { anim.speed = 0f; anim.CrossFadeInFixedTime(H_Yuru, 0.2f, 0); }
             float sure = Vector3.Distance(bas, son) / YuruHiz, adim = 0.3f; bool mirildandi = false;
             for (float t = 0f; t < 1f; t += Time.deltaTime / sure)
             {
                 // kapıdan girerken kendi kendine mırıldanır (odaya bakınır), sesi onun başından gelir
                 if (!mirildandi && t > 0.35f) { mirildandi = true; Ses.Cal3B(Ses.Tur.AnneMirilti, anne.position + Vector3.up * 1.55f, 0.8f, 1f, 12f); }
                 float e = t < 0.8f ? t : 0.8f + (t - 0.8f) * (1f - (t - 0.8f) * 1.25f); // sonda yavaşlar
-                anne.position = Vector3.Lerp(bas, son, Mathf.Min(1f, e / 0.95f));
+                var yeni = Vector3.Lerp(bas, son, Mathf.Min(1f, e / 0.95f));
+                // adım hızı gerçek hıza eşlenir (kalkışta hızlanır, sonda yavaşlar)
+                if (anim != null && Time.deltaTime > 0f) anim.speed = Vector3.Distance(yeni, anne.position) / Time.deltaTime / YuruDogalHiz;
+                anne.position = yeni;
                 adim -= Time.deltaTime; if (adim <= 0f) { adim = AdimAra; Ses.Cal3B(Ses.Tur.AdimAhsap, anne.position + Vector3.up * 0.1f, 0.7f, 0.85f, 12f); }
                 yield return null;
             }
