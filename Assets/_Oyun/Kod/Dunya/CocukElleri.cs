@@ -60,12 +60,18 @@ namespace Yaramaz
             var dirsek = an.GetBoneTransform(sag ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
             var el = an.GetBoneTransform(sag ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
             if (omuz == null || dirsek == null || el == null) return;
+            // hedef önde değilse kol uzanmaz (2026-12-21): dönüş sürerken ya da hedef arkada kalınca kol geriye doğru
+            // hedefi işaret ediyordu. Önde (~60° içinde) tam, yana doğru azalır, ~84°'den geride hiç.
+            var yatay = uzanNokta - omuz.position; yatay.y = 0f;
+            float onde = yatay.sqrMagnitude > 1e-4f ? Vector3.Dot(yatay.normalized, ileri) : 1f;
+            float w = uzanAgirlik * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 0.5f, onde));
+            if (w <= 0.001f) return;
             float kol = (Vector3.Distance(omuz.position, dirsek.position) + Vector3.Distance(dirsek.position, el.position)) * 0.95f;
             var d = uzanNokta - omuz.position; float m = d.magnitude;
             var hedef = omuz.position + d / Mathf.Max(m, 0.0001f) * Mathf.Min(m - avucBoyu, kol);
             var g = sag ? AvatarIKGoal.RightHand : AvatarIKGoal.LeftHand;
-            an.SetIKPositionWeight(g, uzanAgirlik); an.SetIKPosition(g, hedef);
-            an.SetIKHintPositionWeight(sag ? AvatarIKHint.RightElbow : AvatarIKHint.LeftElbow, uzanAgirlik * 0.6f);
+            an.SetIKPositionWeight(g, w); an.SetIKPosition(g, hedef);
+            an.SetIKHintPositionWeight(sag ? AvatarIKHint.RightElbow : AvatarIKHint.LeftElbow, w * 0.6f);
             an.SetIKHintPosition(sag ? AvatarIKHint.RightElbow : AvatarIKHint.LeftElbow, omuz.position + (sag ? sagY : -sagY) * 0.15f + Vector3.down * 0.2f);
         }
 
