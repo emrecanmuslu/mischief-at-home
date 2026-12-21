@@ -200,6 +200,8 @@ namespace Yaramaz
         }
         /// Evim'e henüz bakılmamış yeni oda var mı (kartta "Yeni!" rozeti).
         public static bool YeniOdaVar => Kayit.GetString(KYeni, "").Length > 0;
+        /// Evim'e henüz bakılmamış yeni odanın liste adı (yoksa ""); Evim açılırken o odaya odaklanıp "YENİ" bandı göstermek için.
+        public static string YeniOdaAdi => Kayit.GetString(KYeni, "");
         public static void YeniOdaGoruldu() { if (YeniOdaVar) { Kayit.DeleteKey(KYeni); Kayit.Save(); Degisti?.Invoke(); } }
 
         // ---------------- oda şekilleri (Tip A ücretsiz, B 10, C 15, D 20 yıldız) ----------------

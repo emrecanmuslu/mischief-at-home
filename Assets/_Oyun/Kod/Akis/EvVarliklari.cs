@@ -23,7 +23,7 @@ namespace Yaramaz
         static int bekleyen, nesil;
 
         /// Ada dekoru ve kilitli oda modelleri (adres = "Ev/" + ad).
-        public static readonly string[] Dekor = { "Ev_Agac_Yuvarlak", "Ev_Cali_Cicekli", "Ev_Tas_Patika" }; // tur 9 · C adacıklarının süsü
+        public static readonly string[] Dekor = { }; // tur 12 (2026-12-21): Evim keçe tablada, ada süsü (ağaç/çalı/taş) yüklenmez
         public static readonly string[] Kilitli = { "Ev_Kilitli_Cati", "Ev_Asma_Kilit" };
 
         /// Bellekte tutulan Meta Ev varlık sayısı (test/ölçüm).
