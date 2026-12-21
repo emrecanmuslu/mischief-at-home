@@ -12,7 +12,7 @@ namespace Yaramaz
     public partial class BolumYoneticisi
     {
         // ---------------- ağır çekim (kullanıcı kararı 2026-12-13: ani donma yerine 20 sn ağır çekim) ----------------
-        // Çocuk hedefe yaklaşınca ~0,8 sn'de ağır çekime girer ve kalan yolu 20 sn'de alır; son 5 sn balonda geri sayım.
+        // Çocuk hedefe yaklaşınca ~0,8 sn'de ağır çekime girer ve kalan yolu 20 sn'de alır; son 5 sn ekrandaki sayaç rozetinde geri sayım.
         // Dünya (fizik, hayvanlar, oyuncunun eli) normal akar; yalnız çocuk yavaşlar. Sonuç doğuran hamle (doğru ya da yanlış yer)
         // gelince çözülür; çocuk yetişirse durumun kazası olur. Sonucu olmayan eşyaları oynatmak ağır çekimi bozmaz.
         bool izle, agirAktif, duraklat; Durum izlenen; Vector3 izNokta; float izMesafe;
@@ -114,7 +114,12 @@ namespace Yaramaz
             // ağır çekim (kullanıcı kararı 2026-12-13): çocuk ~0,8 sn'de yavaşlar, kalan yolu 'agirCekim' saniyede alır; yetişirse kaza
             kalanSaniye = izlenen.agirCekim; sonSayi = -1;
             // yanıltıcı balon (sistem 14): yaklaşınca sandığı şey asıl şeye döner
-            if (izlenen.sanilan != null) cocuk.SimgeDegis(izlenen.niyetSimge, izlenen.niyetRenk);
+            if (izlenen.sanilan != null)
+            {
+                cocuk.SimgeDegis(izlenen.niyetSimge, izlenen.niyetRenk);
+                // balon yok (2026-12-21): asıl hedef üstteki görev kartında belirir
+                if (izlenen.planYazisi != null && !string.IsNullOrEmpty(izlenen.planYazisi.turkce)) PlanDegisti?.Invoke(izlenen.planYazisi.ToString(), izlenen.niyetSimge);
+            }
             float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, izlenen.agirCekim - 0.8f), 0.02f, 1f);
             cocuk.Yavasla(olcek, 0.8f);
             Hayvan.HepsiYavasla(Hayvan.AgirOlcek, 0.8f); // kedi de ağır çekimde (2026-12-15)
@@ -161,7 +166,8 @@ namespace Yaramaz
             var v = k.WorldToViewportPoint(cocuk.transform.position + Vector3.up * 0.6f);
             bool gorunur = v.z > 0f && v.x > 0.04f && v.x < 0.96f && v.y > 0.04f && v.y < 0.96f;
             float yon = v.z > 0f ? v.x - 0.5f : 0.5f - v.x;
-            KadrajDisiSayac.Guncelle(gorunur, kalanSaniye, yon);
+            // balon yok (2026-12-21): çocuk ekrandayken de son 5 sn sayaç rozette görünür (oksuz)
+            KadrajDisiSayac.Guncelle(gorunur, kalanSaniye, yon, gorunur && kalanSaniye <= 5f);
         }
 
         void AgirBitir(bool hemen = false)

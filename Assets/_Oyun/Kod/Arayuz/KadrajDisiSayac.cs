@@ -7,7 +7,7 @@ namespace Yaramaz
     /// <summary>
     /// Kadraj dışı sayaç (kullanıcı kararı 2026-12-15): kamera çocuğa kendiliğinden dönmez. Ağır çekimde çocuk ekranda değilse
     /// ekranın üstünde keçe bir rozet çıkar: kalan saniye ve çocuğun hangi yanda olduğunu gösteren ok. Kamera çevrilip çocuk
-    /// görününce rozet kaybolur (çocuğun tepesindeki balon zaten görünür). Rozete dokunmak gerekmez; yalnız bilgi.
+    /// görününce rozet kaybolur; son 5 sn'de çocuk görünse de oksuz kalır (2026-12-21: çocuğun başında balon yok). Rozete dokunmak gerekmez; yalnız bilgi.
     /// Bölüm yöneticisi her kare Guncelle çağırır (yalnız ağır çekimde); arayüz ilk gerekince bir kez kurulur.
     /// </summary>
     public static class KadrajDisiSayac
@@ -17,17 +17,7 @@ namespace Yaramaz
         static void Kur()
         {
             if (kok != null) return;
-            var kr = Mekanik.Katman.rect;
             kok = Mekanik.Kece("KadrajDisiSayac", Mekanik.Katman, new Vector2(250, 104), Mekanik.KeceKrem, 52);
-            kok.anchoredPosition = new Vector2(0, kr.height * 0.5f - 470f);
-            // görev kartının (Hedef) hemen altı, ekranın ortası
-            var oa = Object.FindFirstObjectByType<OyunAkisi>();
-            var hedef = oa != null && oa.bolumEkrani != null ? oa.bolumEkrani.Find("Hedef") as RectTransform : null;
-            if (hedef != null)
-            {
-                var c = new Vector3[4]; hedef.GetWorldCorners(c);
-                kok.anchoredPosition = new Vector2(0f, Mekanik.Yerel(new Vector2(Screen.width * 0.5f, c[0].y)).y - (28f + 52f));
-            }
             yazi = Mekanik.Yazi("Sayi", kok, new Vector2(150, 90), new Vector2(18, 0), 60, Mekanik.KeceKahve, "");
             ok = Mekanik.Kece("Ok", kok, new Vector2(60, 60), new Color(0.86f, 0.44f, 0.31f), 30);
             ok.anchoredPosition = new Vector2(-82, 0);
@@ -35,14 +25,31 @@ namespace Yaramaz
             kok.gameObject.SetActive(false);
         }
 
-        /// gorunur: çocuk ekranda mı; saniye: kalan süre; yon: çocuk ekranın solunda (-1) ya da sağında (+1).
-        public static void Guncelle(bool gorunur, float saniye, float yon)
+        /// Görev kartının hemen altı, ekranın ortası. Her açılışta hesaplanır (2026-12-21): katman ilk kurulduğu karede ölçeği henüz
+        /// uygulanmadığından yer yanlış çıkıyor, rozet görev kartının simgesini örtüyordu.
+        static void Yerles()
         {
-            if (gorunur) { Gizle(); return; }
+            var kr = Mekanik.Katman.rect;
+            kok.anchoredPosition = new Vector2(0, kr.height * 0.5f - 470f);
+            var oa = Object.FindFirstObjectByType<OyunAkisi>();
+            var hedef = oa != null && oa.gorevKarti != null ? (RectTransform)oa.gorevKarti.transform
+                : oa != null && oa.bolumEkrani != null ? oa.bolumEkrani.Find("Hedef") as RectTransform : null;
+            if (hedef == null || !hedef.gameObject.activeInHierarchy) return;
+            var c = new Vector3[4]; hedef.GetWorldCorners(c);
+            float sf = Mekanik.Katman.GetComponent<Canvas>().scaleFactor;
+            float y = (c[0].y - Screen.height * 0.5f) / Mathf.Max(0.01f, sf); // katman merkez çapalı; piksel → arayüz birimi
+            kok.anchoredPosition = new Vector2(0f, y - (28f + 52f));
+        }
+
+        /// gorunur: çocuk ekranda mı; saniye: kalan süre; yon: çocuk ekranın solunda (-1) ya da sağında (+1).
+        /// sayac: çocuk ekranda olsa da son saniyeler gösterilir (çocuğun başında balon yok, 2026-12-21); o zaman ok gizlenir.
+        public static void Guncelle(bool gorunur, float saniye, float yon, bool sayac = false)
+        {
+            if (gorunur && !sayac) { Gizle(); return; }
             Kur();
             if (!acik)
             {
-                acik = true; kok.gameObject.SetActive(true);
+                acik = true; Yerles(); kok.gameObject.SetActive(true);
                 Tween.StopAll(kok); kok.localScale = Vector3.zero;
                 Tween.Scale(kok, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
             }
@@ -53,6 +60,8 @@ namespace Yaramaz
                 yazi.color = n <= 3 ? new Color(0.85f, 0.25f, 0.18f) : Mekanik.KeceKahve;
                 if (n <= 5) Tween.PunchScale(yazi.transform, Vector3.one * 0.3f, 0.3f, 5, useUnscaledTime: true);
             }
+            ok.gameObject.SetActive(!gorunur);
+            if (gorunur) { yazi.rectTransform.anchoredPosition = Vector2.zero; return; }
             // ok çocuğun yanına geçer ve o yöne bakar
             ok.anchoredPosition = new Vector2(yon < 0f ? -82f : 82f, 0f);
             ok.localEulerAngles = new Vector3(0, 0, yon < 0f ? 0f : 180f);

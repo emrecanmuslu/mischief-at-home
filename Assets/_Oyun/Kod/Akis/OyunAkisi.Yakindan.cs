@@ -68,7 +68,7 @@ namespace Yaramaz
         }
 
         // ---------------- öğretici ----------------
-        /// 2. ve 3. seviyede (oyuncu yakın bakışı hiç açmadıysa, en çok 3 kez) bölüm başlayınca bir eşyanın üstünde balon.
+        /// 2. ve 3. seviyede (oyuncu yakın bakışı hiç açmadıysa, en çok 3 kez) bölüm başlayınca bir eşyanın dibinde halka + alttaki bildirimde yazı.
         void YakinIpucuPlanla()
         {
             if (bolumNo < 1 || bolumNo > 2 || Kayit.GetInt(KYakinOgrendi, 0) != 0 || Kayit.GetInt(KYakinIpucu, 0) >= 3) return;
@@ -91,7 +91,9 @@ namespace Yaramaz
             }
             if (sec == null) return;
             Kayit.SetInt(KYakinIpucu, Kayit.GetInt(KYakinIpucu, 0) + 1); Kayit.Save();
-            VerRozeti.Ornek.Ipucu(sec.transform, Dil.T("yakin.ipucu", "Bir eşyaya dokun: yakından bak"), sec.boy + 0.1f);
+            // öğretici (2026-12-21): balon yok; eşyanın dibinde halka, yazı alttaki bildirimde
+            VerRozeti.Ornek.Ipucu(sec.transform, Mathf.Clamp(sec.yaricap * 1.4f, 0.1f, 0.35f));
+            Bildir(Dil.T("yakin.ipucu", "Bir eşyaya dokun: yakından bak"));
             Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f);
             Tween.Delay(this, 6f, a => { if (VerRozeti.Ornek != null && VerRozeti.Ornek.IpucuAcik) VerRozeti.Ornek.Gizle(); });
         }

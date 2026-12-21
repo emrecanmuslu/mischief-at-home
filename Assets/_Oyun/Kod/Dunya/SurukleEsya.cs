@@ -291,7 +291,7 @@ namespace Yaramaz
             balonYuva = b;
             if (VerRozeti.Ornek == null) return;
             if (b == null) { VerRozeti.Ornek.Gizle(); return; }
-            VerRozeti.Ornek.Goster(b.transform, Dil.T("ver.tak", "Tak!"), 0.12f);
+            VerRozeti.Ornek.Goster(b.transform, 0.09f); // takma yerinin çevresinde halka (balon yok, 2026-12-21)
         }
 
         bool Gorunur(Yuva y)
@@ -363,8 +363,8 @@ namespace Yaramaz
                 Tween.PunchScale(transform, basOlcek * 0.15f, 0.22f, 6, useUnscaledTime: true);
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.2f, 6f);
                 Titresim.Cal(Titresim.Tur.Secim);
-                if (cocukRef != null) { cocukRef.BalonSalla(); if (!cocukRef.KollarAcik) { cocukRef.KollariUzat(true, 0.2f); kollariBizActi = true; } }
-                if (VerRozeti.Ornek != null && cocukRef != null) VerRozeti.Ornek.Goster(cocukRef.bas != null ? cocukRef.bas : cocukRef.transform);
+                if (cocukRef != null) { if (!cocukRef.KollarAcik) { cocukRef.KollariUzat(true, 0.2f); kollariBizActi = true; } }
+                if (VerRozeti.Ornek != null && cocukRef != null) VerRozeti.Ornek.Goster(cocukRef.transform, 0.32f); // ayağının dibinde halka (başın üstünde balon yok, 2026-12-21)
             }
             else KollariIndir();
         }
@@ -395,7 +395,7 @@ namespace Yaramaz
         {
             if (kollariBizActi && cocukRef != null) cocukRef.KollariUzat(false, 0.25f);
             kollariBizActi = false;
-            if (balonGizle && balonYuva == null && VerRozeti.Ornek != null) VerRozeti.Ornek.Gizle(); // takma yeri balonu açıksa o kalır
+            if (balonGizle && balonYuva == null && VerRozeti.Ornek != null) VerRozeti.Ornek.Gizle(); // takma yerinin halkası açıksa o kalır
         }
 
         public void Birak(Vector2 ekran)
@@ -420,7 +420,7 @@ namespace Yaramaz
                 if (balonYuva == yk)
                 {
                     balonYuva = null;
-                    if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi(Dil.T("ver.takildi", "Takıldı!"));
+                    if (VerRozeti.Ornek != null) VerRozeti.Ornek.Aldi();
                     Titresim.Cal(Titresim.Tur.Basari);
                 }
                 else BalonYuvasi(null);

@@ -647,8 +647,14 @@ namespace Yaramaz
             });
         }
 
+        /// Mobil test 2026-12-21 (kullanıcı kararı): çocuğun başının üstünde hiç balon olmaz. Balon nesnesi sahnede durur (eski
+        /// referanslar kırılmasın) ama açılmaz: niyet üstteki görev kartında, ağır çekim geri sayımı ekrandaki sayaç rozetinde
+        /// (KadrajDisiSayac), "?"/"!" tepkileri çocuğun animasyonu ve sesiyle verilir.
+        public static readonly bool BalonAcilir = false;
+
         void BalonAc()
         {
+            if (!BalonAcilir) { balon.gameObject.SetActive(false); return; }
             Tween.StopAll(balon);
             balon.gameObject.SetActive(true); balon.localScale = Vector3.zero;
             Tween.Scale(balon, balonOlcek, 0.4f, Ease.OutBack, useUnscaledTime: true);
