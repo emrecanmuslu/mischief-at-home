@@ -40,6 +40,7 @@ namespace Yaramaz
             kilit = GetComponent<Kilit>();
             if (kilit != null) kilit.Acildi += () => Tween.Delay(this, 0.25f, a => { if (!a.acik) a.Dokun(); });
             olcek = parca.localScale;
+            if (tur == Tur.Kapak) KapakOlc();
         }
 
         void Start() { if (!acik) IceriAl(); else Yerlestir(true, true); }
@@ -156,16 +157,61 @@ namespace Yaramaz
 
         /// Kapak kameraya göre açılır (kullanıcı kuralı 2026-12-13): menteşe kameranın tarafındaysa kapak açılınca içerisiyle
         /// kamera arasına girer. Kapalıyken menteşe karşı kenara alınır, kapak kameradan uzağa döner.
+        /// Mobil test 2 (2026-12-21, Bölüm 3 kapaklı dolap): eski hâl yalnız menteşenin x'ini ve çocukların konumunu aynalıyordu;
+        /// Blender modelli kapaklarda (0ae924a) kapak ağı menteşe nesnesinin kendisinde ve dönüş yerel z'de olduğu için kapak
+        /// dolabın dışına taşıyor, içe doğru açılıp dışarıda kapanıyordu. Şimdi kapak geometrisi kapak ortasından aynalanır
+        /// (genişlik ekseninde ters ölçek + menteşe karşı kenara), dönüş tümden ters çevrilir. Yatay menteşe (fırın, sandık)
+        /// ve çift kanat (gardırop, tezgâh) değişmez.
+        Vector3 kapakMerkez, kapakBoyut; bool kapakOlcu, ciftBakildi, ciftKanat;
+
+        void KapakOlc()
+        {
+            if (parca == transform || parca.parent == null) return;
+            var rs = parca.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            kapakMerkez = parca.parent.InverseTransformPoint(b.center); kapakBoyut = b.size; kapakOlcu = true;
+        }
+
         void MenteseSec()
         {
-            var kam = Camera.main; if (kam == null || parca == transform) return;
-            float kamX = transform.InverseTransformPoint(kam.transform.position).x;
-            float menteseX = parca.localPosition.x;
-            if (Mathf.Abs(menteseX) < 0.001f || Mathf.Sign(kamX) != Mathf.Sign(menteseX)) return;
-            hareket.Stop();
-            var lp = parca.localPosition; lp.x = -lp.x; parca.localPosition = lp; kapaliKonum = lp;
-            foreach (Transform c in parca) { var cp = c.localPosition; cp.x = -cp.x; c.localPosition = cp; }
-            acikDonus = new Vector3(acikDonus.x, -acikDonus.y, acikDonus.z);
+            var kam = Camera.main; if (kam == null || !kapakOlcu) return;
+            var ust = parca.parent;
+            var eksen = kapaliAci * acikDonus.normalized; // dönüş ekseni (ebeveyn uzayı)
+            if (eksen.sqrMagnitude < 0.5f || Mathf.Abs(Vector3.Dot(ust.TransformDirection(eksen).normalized, Vector3.up)) < 0.8f) return;
+            // genişlik ekseni: kapağın menteşeden ortasına uzandığı yerel eksen
+            var d = kapakMerkez - kapaliKonum; d -= Vector3.Project(d, eksen);
+            if (d.sqrMagnitude < 1e-4f) return;
+            int gi = 0; float en = -1f;
+            for (int i = 0; i < 3; i++)
+            {
+                var ax = Vector3.zero; ax[i] = 1f; float k = Mathf.Abs(Vector3.Dot(kapaliAci * ax, d));
+                if (k > en) { en = k; gi = i; }
+            }
+            var genis = kapaliAci * (gi == 0 ? Vector3.right : gi == 1 ? Vector3.up : Vector3.forward);
+            var dw = Vector3.Project(d, genis);
+            var kamYerel = ust.InverseTransformPoint(kam.transform.position) - kapakMerkez;
+            if (Vector3.Dot(kamYerel, dw) >= 0f) return; // kamera kapağın serbest kenarı tarafında (menteşe karşıda): doğru
+            if (CiftKanat()) return;
+            hareket.Stop(); parca.localRotation = kapaliAci;
+            kapaliKonum += 2f * dw; parca.localPosition = kapaliKonum;
+            var s = parca.localScale; s[gi] = -s[gi]; parca.localScale = s; olcek = s;
+            acikDonus = -acikDonus;
+        }
+
+        /// Yanında yan yana ikinci kanat varsa (gardırop, tezgâh altı) menteşeler tasarım gereği sabittir (seyrek: ilk açılışta bir kez).
+        bool CiftKanat()
+        {
+            if (ciftBakildi) return ciftKanat;
+            ciftBakildi = true;
+            var c = parca.parent.TransformPoint(kapakMerkez);
+            float gen = Mathf.Max(kapakBoyut.x, kapakBoyut.z);
+            foreach (var a in FindObjectsByType<Acilir>(FindObjectsSortMode.None))
+            {
+                if (a == this || a.tur != Tur.Kapak || !a.kapakOlcu) continue;
+                var f = a.parca.parent.TransformPoint(a.kapakMerkez) - c;
+                if (Mathf.Abs(f.y) < kapakBoyut.y * 0.3f && new Vector2(f.x, f.z).magnitude < gen * 1.3f) { ciftKanat = true; break; }
+            }
+            return ciftKanat;
         }
 
         public override void Vurgu(bool a)
