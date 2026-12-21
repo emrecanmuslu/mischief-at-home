@@ -144,7 +144,7 @@
   - `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF` (`2,80 MB`) oyunda kullanılmıyorsa `TMP Settings` varsayılanından çıkarılıp kaldırılabilir.
   - `Baloo_SDF.asset` (`6,74 MB`) ve `BalooOrta_SDF.asset` (`6,07 MB`) atlas boyutu/karakter seti yalnızca desteklenen Latin+TR/DE/FR/ES/PT/ID gliflerine daraltılırsa ~6–8 MB RAM ve paket boyutu kazanılır.
 - **Kullanılmayan paketler ve Build ayarları (`Packages/manifest.json` & `ProjectSettings.asset`):**
-  - Kullanılmıyorsa `com.unity.visualscripting`, `com.unity.timeline`, `com.unity.multiplayer.center` ve kullanılmayan dahili modüller (`physics2d`, `terrain`, `tilemap`, `cloth`, `vehicles`, `vr`, `xr`, `wind`, `video`) kaldırılabilir.
+  - ✅ (paket 5: kodda, asmdef'te, sahne/prefabda ve paket bağımlılıklarında kullanılmadığı doğrulanıp kaldırıldı: visualscripting, timeline, multiplayer.center, modüller director (yalnız timeline istiyordu), terrainphysics, tilemap, cloth, vehicles, vr, xr, wind, video. Kalan: `physics2d` — MCP for Unity aracı istiyor; `terrain` — URP çekirdeği istiyor. Kod ayıklama düzeyi değişmedi) Kullanılmıyorsa `com.unity.visualscripting`, `com.unity.timeline`, `com.unity.multiplayer.center` ve kullanılmayan dahili modüller (`physics2d`, `terrain`, `tilemap`, `cloth`, `vehicles`, `vr`, `xr`, `wind`, `video`) kaldırılabilir.
   - `managedStrippingLevel`: Android/iOS'ta `Low (1)` → `Medium (2)` (gerekli tipler `link.xml` ile korunarak) APK/IPA boyutunu ve IL2CPP derleme süresini azaltır.
 
 - ✅ **Gölgelendirici ısıtma (paket 2):** `ShaderIsitma` yükleme örtüsü altında `Resources/Performans/ShaderIsitma.shadervariants` listesini kare kare ısıtır; liste editörde `Yaramaz/Performans` menüsüyle (Mobile kalite, 1–120 regresyon) kaydedilir.
