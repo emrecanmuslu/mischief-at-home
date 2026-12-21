@@ -44,8 +44,9 @@ namespace Yaramaz.Editor
                 YpY("Esya/MtfTencere", new Vector3(-0.35f, 1.57f, 2.115f)), YpY("Esya/MtfUnPaketi", new Vector3(0.12f, 1.55f, 2.115f)),
                 // örtü (2026-12-15, kullanıcı: makas/balon başka seviyeye): balonsuz sepet masada, kareli örtü sandalyenin üstünde
                 YpY("Esya/YnSekerSepetiSade", new Vector3(-0.7f, 0.725f, -0.4f), 20),
-                // 2026-12-16 (mobil test: oturağın içine giriyordu): arka duvarda, dolabın sağında askıda; önünde hiçbir şey yok
-                YpY("Esya/YnOrtuAsili", new Vector3(0.95f, 1.3f, 2.0f)),
+                // 2026-12-16 (mobil test: oturağın içine giriyordu) askıdaydı; mobil test 2 (2026-12-21): askı pencere resminin arkasında
+                // kalıp görünmüyordu → sağ duvardaki baharat rafında, kavanozların yanında katlı durur (görünür, tutulur)
+                YpY("Esya/YnOrtu", new Vector3(2.13f, 1.47f, 0.95f), 90),
                 new Yerlesim { prefab = Prefab("Esya/MtfElma"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
                 YpY("Oyuncak/Kup", new Vector3(0.3f, 0.09f, -0.6f), 20, "kup1"),
             });
@@ -64,7 +65,7 @@ namespace Yaramaz.Editor
                         YpVer("elma", Sonuc.Basari, gizli: true).BitisIle("yn03.bitis.elma", "Şekeri unuttu, elmayı kıtır kıtır kemiriyor!"),
                     },
                     istek = new[] { "tatli", "meyve" },
-                    ipucuAdimlari = new[] { new IpucuAdim("ortu", "sepet", new Metin("yn03.ipucu.ortu", "Duvardaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("ortu", "sepet", new Metin("yn03.ipucu.ortuRaf", "Raftaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!")) },
                 },
                 new Durum
                 {

@@ -73,7 +73,7 @@ Sütunlar: Oda + yerleşim (şekil · dizilim · tema) | Çocuğun planı (gör�
 |---|---|---|---|---|---|---|
 | 1 | Salon A · masa sağ önde, raf sağ duvarda · T1 | Elinde papatyalar, annenin vazosuna koyacak: masaya yürür, vazoyu iki eliyle kaldırır → kayar, çat | Vazoyu rafa ya da kapaklı dolaba (kapağı kapat). **Gizli:** plastik bardağı ver → çiçekleri bardağa koyar (istediği bir kap) | YENİ: Kaldır | 1 | değiştir · Bolum01 |
 | 2 | Çocuk odası A · yatak sağda, kule arkada · T2 | Kediye parmak ucunda sokulur, çömelir, kuyruğa uzanır | Yumağı/fareyi kule tepesine → kedi tırmanır. **Gizli:** kilitli sandıktaki fareyi ver → kediyle fare oyunu (anahtar yastık altında) | YENİ: Hayvanı yönlendir | 2 | koru · Bolum03 |
-| 3 | Mutfak A · sepet masada, örtü arka duvarda askıda · T4 | Şeker sepetine koşar, kapar, devirir → şekerler mutfağa yağar | Askıdaki kareli örtüyü sepetin üstüne bırak → sepet "kaybolur", çocuk şaşırır, küple oynar (göremediği şekere koşamaz). **Gizli:** çekmecedeki elmayı ver → şekeri unutup kemirir (istediği tatlı/meyve) | YENİ: Ört / gizle | 3 | yeni · `Yp03_Sepet` (eski Seviye05 "Kar Yağacak" yerine) |
+| 3 | Mutfak A · sepet masada, örtü sağ duvardaki baharat rafında · T4 | Şeker sepetine koşar, kapar, devirir → şekerler mutfağa yağar | Raftaki kareli örtüyü sepetin üstüne bırak → sepet "kaybolur", çocuk şaşırır, küple oynar (göremediği şekere koşamaz). **Gizli:** çekmecedeki elmayı ver → şekeri unutup kemirir (istediği tatlı/meyve) | YENİ: Ört / gizle | 3 | yeni · `Yp03_Sepet` (eski Seviye05 "Kar Yağacak" yerine) |
 | 4 | Salon B (L) · TV arka-sol, komodin sağ bölmenin dibinde · T3 | Abajuru şapka yapacak: komodine yürür, abajuru kaldırır, başına geçirir | Pili kumandaya tak, kumandaya dokun → çizgi filme koşar (çocuklar TV'ye koşar). Lambayı kaldırmak eksik: ayaklı lambaya döner. **Gizli:** kovayı ver ("şapkam bu!") | YENİ: Birleştir-çalıştır (pil + cihaz) | 3 | değiştir · Sv02 |
 | 5 | Banyo A · lavabo sağ, küvet arka · T6 | Babanın köpüğüyle sakal: lavaboya yürür, kutuyu alır, sıkar → köpük her yer | **Aha:** paspas altındaki çubuğu baloncuk şişesine tak, şişeyi ver (köpük yerine güvenli köpük-baloncuk). Uzun yol: köpüğü aynalı dolaba → sabunu köpürtmeye döner → baloncuk. **Gizli:** hazır şişeye dokun (üfle), baloncuk kovalar | YENİ: Birleştir (iki parça → yeni eşya) | 4 | değiştir · Seviye06 (tabure adımı çıkar) |
 | 6 | Koridor A (dar) · konsol önde, portmanto arkada · T5 | Annenin rujuyla duvara güneş: duvara yürür, kapağı açar, çizer | Defteri **ver** ya da sarı çerçeveye **as** → kâğıda çizer (duvar kurtulur). **3. yıldız:** rujla boya kalemini takas et (ruj da kurtulur). Kalem tek başına yetmez: kalemle de duvara çizer (mantık: sorun yüzey) | YENİ: Takas + yüzey ver | 3 | değiştir · Seviye04 + Sv06 (Sv06 ayrı seviye olarak kalkar) |
@@ -213,7 +213,7 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
 
 ### Seviye 3 — Şeker Sepeti ve Örtü (Mutfak A · T4) · kaynak `Yp03_Sepet` (Revize 6; eski Seviye05 "Kar Yağacak" yerine)
 - **Aha:** "Göremediği şekere koşamaz: sepeti ört." (Kullanıcı kararı 2026-12-15: makas/balon açılır penceresi başka seviyeye taşındı; bu seviyede örtüyle gizleme.)
-- **Yerleşim:** MtfOrtakYerlesim (çekmeceli tezgâh). Balonsuz şeker sepeti (`YnSekerSepetiSade`) masada (-0,7; 0,725; -0,4). Kareli örtü (`YnOrtuAsili`) arka duvarda askıda, pencerenin önünde (1,40; 1,75; 1,90). Duvar rafı tencere ve un paketiyle dolu (sepeti koyacak yer yok). Elma tezgâh çekmecesinde. Oyuncak küp (`kup1`) yerde (0,3; 0,09; -0,6).
+- **Yerleşim:** MtfOrtakYerlesim (çekmeceli tezgâh). Balonsuz şeker sepeti (`YnSekerSepetiSade`) masada (-0,7; 0,725; -0,4). Kareli örtü (`YnOrtu`) sağ duvardaki baharat rafında, kavanozların yanında katlı (2,13; 1,47; 0,95; 90°) — mobil test 2 (2026-12-21): askıdaki örtü pencere resminin arkasında kalıp görünmüyordu. Duvar rafı tencere ve un paketiyle dolu (sepeti koyacak yer yok). Elma tezgâh çekmecesinde. Oyuncak küp (`kup1`) yerde (0,3; 0,09; -0,6).
 - **Başlangıç:** çocuk sağ arkada (1,3; 0; 1,3), masaya bakar.
 - **Durumlar:**
   1. **"sepet":** sepete yürür (yaklaşma 0,55; örtüyü taşımaya vakit kalsın). Ağır çekim 20 sn / 2,5 m. Varınca ya da süre dolunca kaza "sekerSacti": sepeti kapar, devirir, şekerler mutfağa yağar.
@@ -221,7 +221,7 @@ Amaç: ilk oturumda oyuncuyu kaybetmemek. 1–10 arası öğretim bölgesidir: h
      - **Gizli:** elma → cocuk = Basari, `alir` ("Şekeri unuttu, elmayı kıtır kıtır kemiriyor!").
   2. **"sasirdi":** "Sepet nereye kayboldu? Neyse, küple oynar!" Küpe yürür → Basari ("Hop, sepet kayboldu! Şekerler örtünün altında güvende.").
 - **İstek:** `tatli`, `meyve`.
-- **İpucu:** "Duvardaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!"
+- **İpucu:** "Raftaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!"
 
 ### Seviye 4 — Çizgi Film Saati (Salon B · T3) · kaynak `Sv02`
 - **Aha:** "Pil + kumanda = TV; çocuk her şeyi bırakır."
