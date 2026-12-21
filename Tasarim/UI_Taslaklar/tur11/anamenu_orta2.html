@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 11. tur · Ana menü orta alan, 2. ve 3. tarzda varyantlar</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  body{ min-width:1300px; }
+  .bolum{ margin:0 0 56px; }
+  .bolum-bas{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .bolum-bas .harf{ width:46px; height:46px; flex:none; border-radius:50%; background:var(--koyu); color:#fff; font:800 22px/48px 'Baloo'; text-align:center; }
+  .bolum-bas h2{ font:800 26px 'Baloo'; }
+  .bolum-bas .tarz{ font:800 13px 'Baloo'; color:#fff; border-radius:12px; padding:4px 11px 2px; }
+  .bolum-bas .oneri{ font:800 14px 'Baloo'; background:var(--camgobegi); color:#fff; border-radius:12px; padding:4px 12px 2px; }
+  .tekrar{ margin:0 0 0 6px; }
+  .duzen{ display:grid; grid-template-columns:380px 1fr; gap:34px; align-items:start; max-width:1260px; }
+  .notlar{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .notlar .aciklama{ margin-top:0; }
+  .notlar h3{ font:800 16px 'Baloo'; margin:0 0 4px; }
+  .notlar ul + h3, .notlar p + h3{ margin-top:10px; }
+  .zor{ display:inline-block; font:800 13px 'Baloo'; border-radius:10px; padding:2px 9px 0; color:#fff; }
+  .satir3{ display:grid; grid-template-columns:repeat(3,380px); gap:22px 30px; align-items:start; }
+  .kare{ display:flex; flex-direction:column; align-items:center; }
+  .kare-ad{ align-self:stretch; font:800 16px 'Baloo'; margin-bottom:8px; display:flex; gap:8px; align-items:center; }
+  .kare-ad i{ font-style:normal; background:#f6efe2; border-radius:10px; padding:2px 9px 0; font-size:13px; }
+  .onerim{ max-width:1240px; background:var(--koyu); color:#fff; border-radius:20px; padding:18px 22px; font-size:15.5px; line-height:1.5; margin-bottom:40px; }
+  .onerim b{ color:#ffd54a; }
+
+  .phone.kisa{ height:660px; } .phone.kisa .screen{ height:640px; }
+  .screen{ user-select:none; }
+  [lang=de]{ hyphens:auto; }
+
+  /* ===== ÜST ve ALT: oyundaki hâl — DEĞİŞMİYOR ===== */
+  .ust-bar{ position:absolute; left:12px; right:12px; top:46px; display:flex; justify-content:space-between; align-items:center; z-index:20; }
+  .ust-sag{ display:flex; gap:6px; }
+  .hap{ height:34px; border-radius:17px; padding:0 10px 0 8px; display:inline-flex; align-items:center; gap:4px; font:800 16px/1 'Baloo'; white-space:nowrap; }
+  .hap svg{ width:18px; height:18px; flex:none; }
+  .logo{ position:absolute; left:50%; top:84px; width:200px; transform:translateX(-50%); z-index:10; filter:drop-shadow(0 3px 2px rgba(70,40,20,.25)); }
+  .kisa .logo{ width:176px; top:80px; }
+  .oyna-satir{ position:absolute; left:20px; right:20px; bottom:118px; height:80px; display:flex; gap:10px; z-index:8; }
+  .kisa .oyna-satir{ bottom:108px; height:70px; }
+  .oyna{ flex:1; border:0; border-radius:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:4px; min-width:0; }
+  .oyna b{ font:800 34px/.95 'Baloo'; letter-spacing:.5px; } .oyna span{ font:800 14px/1.1 'Baloo'; opacity:.95; text-align:center; }
+  .kisa .oyna b{ font-size:30px; }
+  .evim{ width:100px; flex:none; border:0; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; position:relative; padding:3px 10px 0; }
+  .evim svg{ width:26px; height:26px; } .evim b{ font:800 14px/1.05 'Baloo'; text-align:center; overflow-wrap:anywhere; }
+  [lang=de] .evim b{ font-size:12.5px; } .evim small{ font:800 10.5px/1 'Baloo'; opacity:.9; }
+  .alt-bar{ position:absolute; left:12px; right:12px; bottom:22px; display:flex; justify-content:space-around; align-items:flex-start; z-index:8; }
+  .kisa .alt-bar{ bottom:14px; }
+  .alt-og{ display:flex; flex-direction:column; align-items:center; gap:5px; width:82px; }
+  .alt-btn{ width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .kisa .alt-btn{ width:52px; height:52px; }
+  .alt-btn svg{ width:26px; height:26px; }
+  .alt-ad{ font:800 12px/1.05 'Baloo'; color:var(--koyu); text-align:center; overflow-wrap:anywhere; }
+  .nok-kirmizi{ position:absolute; right:-4px; top:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--kiremit); color:#fff; font:800 11.5px/21px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.28); z-index:3; }
+  .nok-sari{ position:absolute; right:-10px; top:-7px; padding:1px 6px 0; border-radius:9px; background:var(--hardal); color:#fff; font:800 10.5px/17px 'Baloo'; box-shadow:0 2px 3px rgba(0,0,0,.24); z-index:3; white-space:nowrap; }
+
+  /* ===== ORTA ALAN ===== */
+  .orta{ position:absolute; left:16px; right:16px; top:188px; bottom:212px; z-index:5; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .kisa .orta{ top:168px; bottom:192px; }
+  .orta svg.sahne{ flex:1; min-height:0; width:100%; display:block; overflow:visible; }
+  .serit{ border-radius:14px; padding:5px 14px 3px; text-align:center; font:800 16px/1.1 'Baloo'; max-width:100%; flex:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .serit small{ font:800 12.5px/1.15 'Baloo'; opacity:.92; }
+  .serit .yeni{ background:var(--kiremit); color:#fff; border-radius:8px; padding:1px 7px 0; font-size:11px; }
+  .dunyalar{ display:flex; gap:12px; justify-content:center; flex:none; }
+  .dk{ display:flex; flex-direction:column; align-items:center; gap:2px; width:78px; }
+  .dk .m{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .dk .m svg{ width:21px; height:21px; }
+  .dk span{ font:800 10.5px/1.05 'Baloo'; text-align:center; color:var(--koyu); overflow-wrap:anywhere; }
+  .dk.kapali .m{ background-color:#b5a593; } .dk.kapali span{ opacity:.6; }
+  .dk .tik{ position:absolute; right:-4px; bottom:-3px; width:17px; height:17px; border-radius:50%; background:var(--camgobegi); color:#fff; font:800 11px/18px 'Baloo'; text-align:center; }
+  .kisa .dunyalar{ display:none; }
+
+  /* animasyon yardımcıları (yalnız sınıflı gruplar dönüşür) */
+  .yuz, .sal, .igne, .bayrak, .kart, .kedi, .cocuk, .kapak, .zip{ transform-box:fill-box; }
+  .yuz{ animation:yuz 3s ease-in-out infinite; }
+  .yuz.d1{ animation-delay:-.7s; animation-duration:3.4s; } .yuz.d2{ animation-delay:-1.4s; animation-duration:2.7s; } .yuz.d3{ animation-delay:-2.1s; animation-duration:3.8s; } .yuz.d4{ animation-delay:-.3s; animation-duration:3.1s; } .yuz.d5{ animation-delay:-1.9s; animation-duration:2.9s; }
+  @keyframes yuz{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-7px) rotate(3deg); } }
+  .sal{ animation:sal 3.6s ease-in-out infinite; transform-origin:50% 0%; }
+  .sal.d1{ animation-delay:-1.2s; } .sal.d2{ animation-delay:-2.3s; }
+  @keyframes sal{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(4deg); } }
+  .igne{ animation:igne 1.4s ease-in-out infinite; transform-origin:50% 50%; }
+  @keyframes igne{ 0%,100%{ transform:translate(0,0) rotate(0); } 50%{ transform:translate(3px,-4px) rotate(-8deg); } }
+  .kart{ animation:kart 4s ease-in-out infinite; transform-origin:50% 100%; }
+  .kart.d1{ animation-delay:-1.3s; } .kart.d2{ animation-delay:-2.6s; }
+  @keyframes kart{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+  .kedi{ animation:kedi 5s ease-in-out infinite; transform-origin:50% 100%; }
+  @keyframes kedi{ 0%,45%,100%{ transform:translateY(16px); } 55%,88%{ transform:translateY(0); } }
+  .kedi .goz{ animation:kirp 5s steps(1) infinite; transform-box:fill-box; transform-origin:50% 50%; }
+  @keyframes kirp{ 0%,70%,74%,100%{ transform:scaleY(1); } 71%{ transform:scaleY(.1); } }
+  .cocuk{ animation:cocuk 6s ease-in-out infinite; transform-origin:50% 100%; }
+  @keyframes cocuk{ 0%,40%,100%{ transform:translateY(22px); } 50%,85%{ transform:translateY(0); } }
+  .kapak{ animation:kapak 5s ease-in-out infinite; transform-origin:100% 100%; }
+  @keyframes kapak{ 0%,45%,100%{ transform:rotate(5deg); } 55%,88%{ transform:rotate(11deg); } }
+  .dikis-yay{ stroke-dasharray:var(--yay) 999; }
+  .giris .dikis-yay{ animation:dik 1.4s ease-out .3s both; }
+  @keyframes dik{ from{ stroke-dasharray:0 999; } to{ stroke-dasharray:var(--yay) 999; } }
+  .giris .orta svg.sahne{ animation:pat .5s cubic-bezier(.3,1.5,.5,1) both; }
+  .giris .orta .serit{ animation:pat .4s cubic-bezier(.3,1.6,.5,1) .35s both; }
+  .giris .orta .dk{ animation:pat .35s cubic-bezier(.3,1.6,.5,1) both; }
+  .giris .orta .dk:nth-child(1){ animation-delay:.5s; } .giris .orta .dk:nth-child(2){ animation-delay:.6s; } .giris .orta .dk:nth-child(3){ animation-delay:.7s; }
+  @keyframes pat{ from{ opacity:0; transform:scale(.4); } to{ opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="sayfa-bas"><h1>11. tur · Ana menü orta alan: 2. ve 3. tarzda yeni varyantlar</h1><a class="geri" href="anamenu_orta.html">← önceki 6 alternatif</a></div>
+<p class="giris">Beğenilen iki yön, <b>2 · Dünya amblemi</b> ve <b>3 · Oyuncak kutusu</b>, üzerine altı yeni varyant. Üst kısım ve yeni logo aynı. Alt kısım (OYNA + Evim, Bölümler / Günlük / Sandık / Ayarlar) aynen korunuyor. Oyun içinden arka plan yok. Çizimler keçe dokusu (lif pürüzü), dikiş ve gölgeyle önceki turdan daha ayrıntılı. Her varyantta hafif döngü animasyonu var; en altta altısı birlikte <b>360×640 + Almanca</b> gösteriliyor.</p>
+<div id="bolumler"></div>
+<div class="bolum" id="bolDar">
+  <div class="bolum-bas"><span class="harf">DE</span><h2>Dar ekran (360×640) + Almanca: altı varyant</h2><button class="tekrar" data-tekrar="dar">▶ Girişi tekrar oynat</button></div>
+  <div class="satir3" id="darSatir"></div>
+</div>
+<div class="onerim" id="onerim"></div>
+
+<script>
+const IK={
+  kupa:'<svg viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zm0 2H3v2a3 3 0 0 0 3 3m12-5h3v2a3 3 0 0 1-3 3m-6 3v4m-4 3h8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ampul:'<svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  yildiz:'<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 9l6.6-.8z" fill="#ffd54a" stroke="#9a6418" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  harita:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zm6-2v14m6-12v14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/></svg>',
+  takvim:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 10h16M8 3v4m8-4v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  sandik:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 13h18M10 11h4v4h-4z" fill="none" stroke="#fff" stroke-width="2"/></svg>',
+  cark:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  ev:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V20h13V9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  kapi:'<svg viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0 1 16 0v11M4 21h16M8 21V11m4 10V8m4 13V11" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  dalga:'<svg viewBox="0 0 24 24"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="3.5" fill="none" stroke="#fff" stroke-width="2"/></svg>',
+  kilit:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+};
+const M={
+  tr:{ oyna:'OYNA', sev:'Seviye 33', evim:'Evim', bol:'Bölümler', gun:'Günlük', san:'Sandık', ayr:'Ayarlar',
+       d1:'Ev Macerası', d2:'Büyük Kaçış', d3:'Kumsal Firarı', ilerle:'32 / 40 seviye', ilerle2:'3 / 40 seviye', yildiz:'★ 88', yeni:'YENİ', kilitli:'Seviye 41' },
+  de:{ oyna:'SPIELEN', sev:'Level 33', evim:'Mein Zuhause', bol:'Kapitel', gun:'Täglich', san:'Schatztruhe', ayr:'Einstellungen',
+       d1:'Hausabenteuer', d2:'Große Flucht', d3:'Strandausbruch', ilerle:'32 / 40 Level', ilerle2:'3 / 40 Level', yildiz:'★ 88', yeni:'NEU', kilitli:'Level 41' },
+};
+
+/* ===== Keçe çizim takımı ===== */
+const DEFS=`<defs>
+  <filter id="kc" x="-15%" y="-15%" width="130%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="1" seed="9" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 -.22" result="tuy"/>
+    <feComposite in="tuy" in2="d" operator="in" result="tuy2"/>
+    <feMerge result="m"><feMergeNode in="d"/><feMergeNode in="tuy2"/></feMerge>
+    <feDropShadow in="m" dx="0" dy="3" stdDeviation="2.2" flood-color="#46280f" flood-opacity=".32"/>
+  </filter>
+  <filter id="kcd" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+  </filter>
+</defs>`;
+const DK='fill="none" stroke="rgba(255,255,255,.78)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"';
+const DKk='fill="none" stroke="rgba(120,80,50,.55)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"';
+const g=(x,y,ic,sinif='',s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g class="${sinif}">${ic}</g></g>`;
+
+/* Eşyalar (0,0 merkezli) */
+const E={
+  kurabiye:()=>`<g filter="url(#kc)"><circle r="19" fill="#d39b55"/><circle r="15.5" fill="#dca865"/><circle r="13" ${DK}/>
+     <path d="M-7-5a2.6 2.6 0 1 0 .1 0zM5-8a2.4 2.4 0 1 0 .1 0zM7 4a2.6 2.6 0 1 0 .1 0zM-4 7a2.3 2.3 0 1 0 .1 0zM-10 3a2 2 0 1 0 .1 0z" fill="#6b4632"/></g>`,
+  vazo:()=>`<g filter="url(#kc)"><path d="M-4-26q-3 7 4 7q7 0 4-7" fill="none" stroke="#6f8f52" stroke-width="2.5"/>
+     <circle cx="-5" cy="-31" r="6" fill="#c8604a"/><circle cx="6" cy="-28" r="5" fill="#e2a441"/>
+     <path d="M-8-20h16l-2 6q14 6 12 20q-2 16-20 16q-18 0-20-16q-2-14 12-20z" fill="#5f9488"/>
+     <path d="M-6-12q-12 6-11 17q2 11 17 11t17-11q1-11-11-17" ${DK}/><path d="M-10 4q10 4 20 0" stroke="#fbf3e4" stroke-width="2.6" fill="none" opacity=".8"/></g>`,
+  ayi:()=>`<g filter="url(#kc)"><circle cx="-15" cy="-17" r="9" fill="#8a5a3c"/><circle cx="15" cy="-17" r="9" fill="#8a5a3c"/><circle cx="-15" cy="-17" r="4.5" fill="#d9a882"/><circle cx="15" cy="-17" r="4.5" fill="#d9a882"/>
+     <circle r="22" fill="#a0704c"/><circle r="18" ${DK}/><ellipse cx="0" cy="6" rx="10" ry="8" fill="#e3c39d"/>
+     <ellipse cx="-7.5" cy="-4" rx="2.6" ry="3.2" fill="#3d2a20"/><ellipse cx="7.5" cy="-4" rx="2.6" ry="3.2" fill="#3d2a20"/><path d="M-3 3h6l-3 3.5z" fill="#3d2a20"/><path d="M0 6.5v2.5m-3 1q3 2 6 0" stroke="#3d2a20" stroke-width="1.3" fill="none"/>
+     <path d="M-9 21l9-5 9 5-9 4z" fill="#c8604a"/></g>`,
+  corap:()=>`<g filter="url(#kc)"><path d="M-8-24h16v22q0 6 6 10l6 4q6 5 1 11q-4 5-11 2l-16-9q-6-4-6-11z" fill="#7d6aa8"/>
+     <path d="M-8-16h16M-8-8h16" stroke="#fbf3e4" stroke-width="4"/><path d="M-8-24h16v5h-16z" fill="#e2a441"/><path d="M-3 0v-20m6 20v-20" ${DK} opacity=".6"/></g>`,
+  tisort:()=>`<g filter="url(#kc)"><path d="M-10-20q10 7 20 0l16 9-6 12-7-4v27h-26v-27l-7 4-6-12z" fill="#d9704e"/><path d="M-6 0v18h12v-18" ${DK}/><path d="M-6-17q6 4 12 0" ${DK}/></g>`,
+  anahtar:()=>`<g filter="url(#kc)"><circle cx="-14" cy="0" r="11" fill="#e2a441"/><circle cx="-14" cy="0" r="4.5" fill="#efe3cf"/><circle cx="-14" cy="0" r="8" ${DK}/>
+     <rect x="-4" y="-3.5" width="30" height="7" rx="3" fill="#e2a441"/><path d="M14 3v7h5v-7M22 3v5h4v-5" fill="#e2a441"/></g>`,
+  fener:()=>`<g filter="url(#kc)"><rect x="-22" y="-7" width="30" height="14" rx="5" fill="#5f9488"/><path d="M8-11h8l4-4v30l-4-4h-8z" fill="#8a6a55"/><path d="M-18 0h22" ${DK}/><circle cx="-8" cy="0" r="2.5" fill="#e2a441"/></g>`,
+  harita:()=>`<g filter="url(#kc)"><path d="M-26-16l17-5 17 5 17-5v34l-17 5-17-5-17 5z" fill="#f3e6d0"/><path d="M-9-21v34M8-16v34" stroke="#d9c4a2" stroke-width="2"/>
+     <path d="M-20 8q8-12 16-4t14-6 12-6" fill="none" stroke="#c8604a" stroke-width="2.2" stroke-dasharray="3.5 3"/><path d="M18-12l5 5m0-5-5 5" stroke="#c8604a" stroke-width="2.4" stroke-linecap="round"/></g>`,
+  sandvic:()=>`<g filter="url(#kc)"><path d="M-22 12 0-18 22 12z" fill="#e6c08a"/><path d="M-19 9 0-14 19 9" ${DK}/><path d="M-20 12h40l-2 5h-36z" fill="#6f8f52"/><path d="M-21 17h42l-2 5h-38z" fill="#d9a35a"/></g>`,
+  kova:()=>`<g filter="url(#kc)"><path d="M-17-10h34l-5 30h-24z" fill="#c8604a"/><path d="M-17-10q17-26 34 0" fill="none" stroke="#8a6a55" stroke-width="3"/><path d="M-14-4h28" stroke="#fbf3e4" stroke-width="4"/><path d="M-12 2l3 14h18l3-14" ${DK}/></g>`,
+  yildizD:()=>`<g filter="url(#kc)"><path d="M0-20l5.5 11 12 1.5-8.8 8.3 2.2 12L0 7l-10.9 5.8 2.2-12-8.8-8.3 12-1.5z" fill="#e2a441"/><path d="M0-13l3.5 7 7.5 1-5.5 5.3 1.4 7.6L0 4.4l-6.9 3.5 1.4-7.6-5.5-5.3 7.5-1z" ${DK}/></g>`,
+  top:()=>`<g filter="url(#kc)"><circle r="20" fill="#5f9488"/><path d="M-20 0q20-12 40 0M-14-14q14 16 28 0M-14 14q14-16 28 0" stroke="#fbf3e4" stroke-width="3.5" fill="none"/></g>`,
+  kup:(h,renk)=>`<g filter="url(#kc)"><rect x="-17" y="-17" width="34" height="34" rx="7" fill="${renk}"/><rect x="-12" y="-12" width="24" height="24" rx="5" ${DK}/><text y="8" font-family="Baloo" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">${h}</text></g>`,
+};
+/* Kedi: kenara tutunmuş baş + patiler (0,0 = çenenin altı, kenar çizgisi) */
+const KEDI=`<g filter="url(#kc)">
+  <path d="M-26-30l-2-24 18 12zM26-30l2-24-18 12z" fill="#e09a5c"/><path d="M-22-36l-1-12 9 6zM22-36l1-12-9 6z" fill="#e9b4a0"/>
+  <ellipse cx="0" cy="-22" rx="29" ry="24" fill="#e7a466"/>
+  <path d="M-12-44q4 6 0 10M0-46v10M12-44q-4 6 0 10" stroke="#c97f45" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g class="goz"><ellipse cx="-11" cy="-22" rx="4.6" ry="5.8" fill="#3b2a1f"/><ellipse cx="11" cy="-22" rx="4.6" ry="5.8" fill="#3b2a1f"/><circle cx="-9.6" cy="-24" r="1.5" fill="#fff"/><circle cx="12.4" cy="-24" r="1.5" fill="#fff"/></g>
+  <ellipse cx="0" cy="-10" rx="10" ry="6.5" fill="#f5d9bd"/><path d="M-2.6-14h5.2L0-11z" fill="#c8604a"/><path d="M0-11v2m-4 1q4 3 8 0" stroke="#7a4a30" stroke-width="1.3" fill="none"/>
+  <path d="M-14-12l-14-2m14 5-13 3M14-12l14-2m-14 5 13 3" stroke="#7a4a30" stroke-width="1" opacity=".55"/>
+  <ellipse cx="-17" cy="0" rx="9" ry="6" fill="#e7a466"/><ellipse cx="17" cy="0" rx="9" ry="6" fill="#e7a466"/>
+  <path d="M-20 1v-3m3 3v-3m3 3v-3M14 1v-3m3 3v-3m3 3v-3" stroke="#c97f45" stroke-width="1.2"/></g>`;
+/* Çocuk: arkadan bakan baş + eller (0,0 = kenar) */
+const COCUK=`<g filter="url(#kc)">
+  <circle cx="0" cy="-24" r="26" fill="#f0c9a0"/>
+  <path d="M-27-26q0-28 28-28q26 0 27 24q-8-7-18-8q-5 6-11 1q-7 5-13-1q-8 3-13 12z" fill="#7a4a30"/><path d="M-6-52q4-6 10-4" stroke="#7a4a30" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="-9" cy="-18" rx="3.6" ry="4.6" fill="#3b2a1f"/><ellipse cx="9" cy="-18" rx="3.6" ry="4.6" fill="#3b2a1f"/><circle cx="-8" cy="-19.5" r="1.2" fill="#fff"/><circle cx="10" cy="-19.5" r="1.2" fill="#fff"/>
+  <path d="M-12-26q3-3 6 0M6-26q3-3 6 0" stroke="#7a4a30" stroke-width="1.8" fill="none"/><circle cx="-16" cy="-10" r="4" fill="#e9a08a" opacity=".6"/><circle cx="16" cy="-10" r="4" fill="#e9a08a" opacity=".6"/>
+  <ellipse cx="-24" cy="0" rx="9" ry="6.5" fill="#f0c9a0"/><ellipse cx="24" cy="0" rx="9" ry="6.5" fill="#f0c9a0"/></g>`;
+
+/* Dünya amblemleri (0,0 merkez, ~120 px) */
+const AMB={
+  ev:()=>`<g filter="url(#kc)">
+     <path d="M-54 6 0-42 54 6" fill="#c8604a"/><path d="M-44 2 0-34 44 2" ${DK}/>
+     <rect x="24" y="-40" width="13" height="24" rx="2" fill="#8a5040"/><rect x="21" y="-43" width="19" height="6" rx="2" fill="#9e5d4a"/>
+     <rect x="-40" y="2" width="80" height="54" rx="6" fill="#e2a441"/><rect x="-35" y="7" width="70" height="44" rx="4" ${DK}/>
+     <rect x="-9" y="22" width="18" height="34" rx="8" fill="#8a5a3c"/><circle cx="5" cy="40" r="1.8" fill="#efe3cf"/>
+     <rect x="-32" y="12" width="17" height="15" rx="3" fill="#a9c6c0"/><rect x="15" y="12" width="17" height="15" rx="3" fill="#a9c6c0"/>
+     <path d="M-23.5 12v15M-32 19.5h17M23.5 12v15M15 19.5h17" stroke="#f3e3c8" stroke-width="2"/>
+     <circle cx="23.5" cy="23" r="4.6" fill="#f0c9a0"/><path d="M18.5 22q5-7 10 0" fill="#7a4a30"/></g>
+     <g class="yuz d2"><circle cx="34" cy="-58" r="6" fill="#efe3cf" opacity=".85"/><circle cx="42" cy="-68" r="4.5" fill="#efe3cf" opacity=".7"/></g>`,
+  kacis:()=>`<g filter="url(#kc)"><circle cx="-34" cy="-14" r="24" fill="#6f8f52"/><circle cx="-20" cy="-30" r="18" fill="#7d9c5e"/><rect x="-32" y="6" width="7" height="22" fill="#8a5a3c"/>
+     <path d="M-50 30h100" stroke="#8a5a3c" stroke-width="5"/><path d="M-6 30v-46a18 18 0 0 1 36 0v46" fill="#a8744c"/><path d="M0 30v-44M8 30v-50M16 30v-50M24 30v-44" stroke="#8a5a3c" stroke-width="3"/>
+     <path d="M-4-14a16 16 0 0 1 32 0" ${DK}/><circle cx="20" cy="8" r="2.6" fill="#e2a441"/></g>`,
+  kumsal:()=>`<g filter="url(#kc)"><circle cx="22" cy="-26" r="16" fill="#e2a441"/><path d="M-54 18q14-10 27 0t27 0 27 0 27 0v22h-108z" fill="#5f9488"/><path d="M-54 30q14-8 27 0t27 0 27 0 27 0" ${DK}/><path d="M-54 36h108v8h-108z" fill="#e6c08a"/></g>`,
+};
+
+/* Madalyon + dikiş ilerleme yayı (iğne ve iplik) */
+function madalyon(R, oran, amb, iplik=true){
+  const ri=R-14, c=2*Math.PI*ri, yay=(c*oran).toFixed(1);
+  const a=-Math.PI/2+2*Math.PI*oran, ix=(ri*Math.cos(a)).toFixed(1), iy=(ri*Math.sin(a)).toFixed(1);
+  return `<g filter="url(#kc)"><circle r="${R}" fill="#8a6a55"/><circle r="${R-5}" ${DK} opacity=".8"/></g>
+   <circle r="${ri}" fill="none" stroke="rgba(60,35,20,.28)" stroke-width="2.2" stroke-dasharray="1.5 6.5" stroke-linecap="round"/>
+   <circle class="dikis-yay" r="${ri}" fill="none" stroke="#e2a441" stroke-width="6" stroke-linecap="round" transform="rotate(-90)" style="--yay:${yay}" filter="url(#kcd)"/>
+   <circle r="${ri}" fill="none" stroke="#9a6418" stroke-width="1.2" stroke-dasharray="2 7" transform="rotate(-90)" style="stroke-dasharray:2 7;" opacity=".0"/>
+   <g filter="url(#kc)"><circle r="${ri-12}" fill="#f1dcc8"/><circle r="${ri-18}" ${DKk}/></g>
+   <g transform="scale(${((ri-22)/70).toFixed(2)})">${amb}</g>
+   ${iplik?`<g transform="translate(${ix} ${iy}) rotate(${(a*180/Math.PI+90).toFixed(0)})"><g class="igne">
+      <path d="M0 0q16 10 6 30q-8 14 10 22" fill="none" stroke="#e2a441" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-2-30L2-30L1.4 6L0 12L-1.4 6Z" fill="#cfd6d6" stroke="#7d8a8a" stroke-width="1"/><ellipse cx="0" cy="-25" rx=".9" ry="3" fill="#7d8a8a"/></g></g>`:''}`;
+}
+
+/* ===== VARYANTLAR ===== */
+const V=[
+ { ad:'Dikilen amblem: ilerleme iplikle dikiliyor', tarz:2,
+   sahne:t=>`<g transform="translate(162 188)">${madalyon(146,32/40,AMB.ev())}</g>`,
+   alt:t=>`<div class="serit kece k-turuncu">${t.d1}<small>${t.ilerle} · ${t.yildiz}</small></div>${dunyalar(t)}`,
+   nasil:'Bir önceki 2 numaralı seçeneğin geliştirilmişi. Madalyonun çevresindeki ilerleme bu kez <b>hardal iplikle dikilmiş</b> bir yay; kalan kısım boş iğne delikleri olarak görünüyor. Yayın ucunda iplikli bir iğne hafifçe sallanıyor. Her seviye bitince yay bir dikiş ilerliyor (açılışta iplik yerine "dikilerek" doluyor). Ortada yeni çizilmiş ev amblemi: pencereden bakan çocuk, bacadan tüten duman.',
+   arti:['İlerleme hissi çok güçlü ve keçe temasının tam içinde (dikiş = ilerleme).','Mevcut <code>Kece</code> + <code>Image.fillAmount</code> ile neredeyse birebir yapılır.'],
+   risk:['Durağan bir gösterge; sahne hissi az (iğne ve duman dışında hareket yok).'],
+   uretim:'Madalyon gövdesi ve iğne delikleri tek PNG; dikiş yayı, dikiş deseni tekrarlanan bir dokuyla <code>Image</code> (Filled, Radial360). İğne ayrı küçük PNG, yayın ucuna kodla konumlanır. Amblem dünya başına bir PNG (512 px).',
+   zor:['Düşük','var(--camgobegi)'], perf:'4–5 <code>Image</code>, 1 çizim çağrısı. İğne ve duman için 2 küçük tween.' },
+ { ad:'Bayraklı yay: dünyalar kumaş flama', tarz:2,
+   sahne:t=>bayrakli(t),
+   alt:t=>`<div class="serit kece k-turuncu">${t.d1}<small>${t.ilerle} · ${t.yildiz}</small></div>`,
+   nasil:'Üstte iki çivi arasında gerili bir ipte üç kumaş flama: <b>Ev Macerası</b> (büyük, açık), <b>Büyük Kaçış</b> ve <b>Kumsal Firarı</b> (küçük, kilitli, dikişli asma kilitli). Flamalar rüzgârda hafifçe sallanıyor. Altta yarım daire bir yay boyunca dikilen ilerleme ve iğne, ortasında "32/40". Yeni dünya açılınca o flamanın kilidi düşer ve flama büyür.',
+   arti:['Üç dünyayı aynı anda, hiyerarşiyle gösteriyor; "sırada ne var" merakı.','Bayram/şenlik havası; dünyalar arası geçişte güzel animasyon fırsatı.'],
+   risk:['Dar ekranda flamalar küçülüyor; kilitli flamalarda ad yerine yalnız simge kalmalı.'],
+   uretim:'Flamalar 9-dilimli keçe PNG + dünya simgesi; ip ve çiviler tek PNG. Yarım yay <code>Image</code> (Filled, Radial180). Sallanma <code>Tween</code> ile pivot üstte.',
+   zor:['Düşük–orta','var(--camgobegi)'], perf:'6–7 <code>Image</code>, 1 çizim çağrısı; 3 sallanma tween\'i.' },
+ { ad:'Dünya kartları destesi', tarz:2,
+   sahne:t=>kartlar(t),
+   alt:t=>``,
+   nasil:'Üç keçe dünya kartı yelpaze gibi açılmış: önde <b>Ev Macerası</b> kartı (amblem, ad, dikişli ilerleme çubuğu 32/40, ★88), arkada iki yana eğik kilitli <b>Büyük Kaçış</b> ve <b>Kumsal Firarı</b> kartları. Kartlar hafifçe süzülüyor. Kartı yana kaydırınca öbür dünyanın kartı öne gelir; kilitliyse "Seviye 41\'de açılır" yazar.',
+   arti:['Bilgi en düzenli burada: ad, ilerleme, yıldız tek kartta.','Bölümler ekranındaki dünya geçişiyle (tur10) aynı kartlar kullanılabilir.'],
+   risk:['Kartlar metin taşıdığı için çeviri ve sığdırma dikkat ister (Almancada küçük punto).'],
+   uretim:'Kart gövdesi 9-dilimli keçe PNG; amblem PNG; ilerleme çubuğu <code>Image</code> (Filled, Horizontal) + dikiş dokusu. Kart adları <code>Dil.T</code> ile TMP metni (ekranda görünen her metin gibi).',
+   zor:['Orta','var(--hardal)'], perf:'~10 <code>Image</code> + 3 metin, 1–2 çizim çağrısı.' },
+ { ad:'Çamaşır sepeti: arkasından kedi bakıyor', tarz:3,
+   sahne:t=>sepet(t),
+   alt:t=>`<div class="serit kece k-camgobegi">${t.d1}<small>${t.ilerle}</small></div>`,
+   nasil:'Hasır desenli keçe bir çamaşır sepeti; içinden çizgili çorap, tişört, ayıcık ve kurabiye taşıp havada süzülüyor (Ev dünyasının eşyaları). Birkaç saniyede bir sepetin arkasından <b>kedi</b> başını çıkarıp göz kırpıyor, patileri kenarda. Altında küçük bir dünya ve ilerleme şeridi.',
+   arti:['Evin gündelik dağınıklığı: oyunun "yaramaz çocuk evde" temasına çok uygun.','Kedi ara ara çıktığı için menü canlı ama yorucu değil.'],
+   risk:['Sepet kutuya göre daha az "oyuncak" hissi verir; renkleri canlı tutmak gerek.'],
+   uretim:'Sepet (gövde + ön kenar ayrı, kedi arada kalsın diye) 2 PNG, 4–5 eşya PNG, kedi 1 PNG (göz kırpma için göz ayrı). Hepsi tek atlas, 512 px.',
+   zor:['Orta','var(--hardal)'], perf:'~9 <code>Image</code>, 1 çizim çağrısı; süzülme ve kedi için 6 tween.' },
+ { ad:'Sırt çantası: Büyük Kaçış eşyaları, arkasından çocuk', tarz:3,
+   sahne:t=>canta(t),
+   alt:t=>`<div class="serit kece k-camgobegi">${t.d2}<span class="yeni">${t.yeni}</span><small>${t.ilerle2}</small></div>`,
+   nasil:'Dünyaya özel kap ve eşya örneği (burada yeni açılmış <b>Büyük Kaçış</b>): kapağı açık keçe bir sırt çantasından anahtar, el feneri, harita ve sandviç süzülüyor. Çantanın arkasından <b>çocuk</b> sinsice başını çıkarıp bakıyor. Ev dünyasında sepet, Kumsal\'da kova ve deniz yıldızı taşan bir plaj çantası olur.',
+   arti:['Her dünya kendi kabı ve eşyalarıyla gelir; menü dünyayla birlikte değişir.','Çocuğun bakışı oyunun kahramanını menüye getiriyor.'],
+   risk:['Dünya başına ayrı kap + 4–5 eşya çizimi: üretim yükü 3 katı.'],
+   uretim:'Dünya başına: kap (2 parça) + 4–5 eşya PNG; çocuk başı ortak. Dünya değişince yalnız atlas değişir. Blender\'da keçe malzemesiyle seri üretime uygun.',
+   zor:['Orta','var(--hardal)'], perf:'~9 <code>Image</code>, 1 çizim çağrısı; yalnız etkin dünyanın atlası yüklü (~1 MB).' },
+ { ad:'Karma: amblem + kutudan taşan dünya eşyaları', tarz:'2+3',
+   sahne:t=>karma(t),
+   alt:t=>`<div class="serit kece k-turuncu">${t.d1}<small>${t.ilerle} · ${t.yildiz}</small></div>`,
+   nasil:'2 ile 3\'ün birleşimi: altta kapağı aralık keçe oyuncak kutusu, kutudan yükselen dünya eşyaları (kurabiye, vazo, ayıcık, top) <b>dikişli ilerleme madalyonunun</b> çevresinde süzülüyor. Kutunun kenarından kedi bakıyor. Hem ilerleme hem oyunsu sahne aynı yerde.',
+   arti:['İkisinin artısını birleştiriyor: ilerleme bilgisi + sıcak, oyuncaklı sahne.','Madalyon dünya değişince değişir, eşyalar da dünyaya özel olur.'],
+   risk:['En kalabalık varyant; dar ekranda eşyalar küçülüyor; gerekirse kısa ekranda 2 eşya gizlenebilir.'],
+   uretim:'Madalyon (seçenek V1 ile ortak) + kutu 2 PNG + 4 eşya PNG + kedi. Varlıkların çoğu V1 ve V4 ile paylaşılır.',
+   zor:['Orta','var(--hardal)'], perf:'~12 <code>Image</code>, 1–2 çizim çağrısı; ~7 tween.' , oneri:true },
+];
+
+function dunyalar(t){ return `<div class="dunyalar">
+  <div class="dk"><div class="m kece ince k-turuncu">${IK.ev}<span class="tik">✓</span></div><span>${t.d1}</span></div>
+  <div class="dk kapali"><div class="m kece ince">${IK.kapi}</div><span>${t.d2}</span></div>
+  <div class="dk kapali"><div class="m kece ince">${IK.dalga}</div><span>${t.d3}</span></div></div>`; }
+
+function bayrakli(t){
+  const flama=(x,y,w,h,renk,ic,kilit,sinif)=>`<g transform="translate(${x} ${y})"><g class="sal ${sinif}">
+     <g filter="url(#kc)"><path d="M${-w/2} 0h${w}v${h}l${-w/2} ${h*0.28}l${-w/2} ${-h*0.28}z" fill="${renk}"/>
+     <path d="M${-w/2+6} 6h${w-12}v${h-8}l${-w/2+6} ${h*0.25}l${-w/2+6} ${-h*0.25}z" ${DK}/></g>
+     <g transform="translate(0 ${h*0.5}) scale(${w/150})">${ic}</g>
+     ${kilit?`<g transform="translate(0 ${h*0.5})" filter="url(#kc)"><rect x="-13" y="-6" width="26" height="22" rx="5" fill="#8a6a55"/><path d="M-8-6v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#8a6a55" stroke-width="4"/><circle cy="5" r="3" fill="#efe3cf"/></g>`:''}
+     <rect x="${-w/2-2}" y="-4" width="${w+4}" height="8" rx="4" fill="#efe3cf" filter="url(#kcd)"/></g></g>`;
+  const ri=96, c=Math.PI*ri, yay=(c*32/40).toFixed(1);
+  const a=Math.PI+Math.PI*32/40, ix=(ri*Math.cos(a)).toFixed(1), iy=(ri*Math.sin(a)).toFixed(1);
+  return `<path d="M8 34q154 46 308 0" fill="none" stroke="#8a6a55" stroke-width="2.6"/><circle cx="8" cy="34" r="6" fill="#6b4a3a"/><circle cx="316" cy="34" r="6" fill="#6b4a3a"/>
+   ${flama(70,50,82,92,'#b5a593',AMB.kacis(),true,'d1')}
+   ${flama(254,50,82,92,'#b5a593',AMB.kumsal(),true,'d2')}
+   ${flama(162,60,118,128,'#d9704e',AMB.ev(),false,'')}
+   <g transform="translate(162 330)">
+     <path d="M${-ri} 0a${ri} ${ri} 0 0 1 ${2*ri} 0" fill="none" stroke="#8a6a55" stroke-width="20" stroke-linecap="round" filter="url(#kc)"/>
+     <path d="M${-ri} 0a${ri} ${ri} 0 0 1 ${2*ri} 0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="1.5 6.5" stroke-linecap="round"/>
+     <path class="dikis-yay" d="M${-ri} 0a${ri} ${ri} 0 0 1 ${2*ri} 0" fill="none" stroke="#e2a441" stroke-width="7" stroke-linecap="round" style="--yay:${yay}" filter="url(#kcd)"/>
+     <g transform="translate(${ix} ${iy}) rotate(${(a*180/Math.PI+90).toFixed(0)})"><g class="igne"><path d="M0 0q14 8 6 24" fill="none" stroke="#e2a441" stroke-width="2.2"/><path d="M-2-26L2-26L1.4 5L0 10L-1.4 5Z" fill="#cfd6d6" stroke="#7d8a8a" stroke-width="1"/></g></g>
+     <text y="-22" font-family="Baloo" font-weight="800" font-size="34" fill="#6b4a3a" text-anchor="middle">32<tspan font-size="20" fill="#a07a5a"> / 40</tspan></text>
+   </g>`;
+}
+
+function kartlar(t){
+  const kart=(x,y,r,renk,amb,ad,alt,kilit,sinif,olcek=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${olcek})"><g class="kart ${sinif}">
+     <g filter="url(#kc)"><rect x="-80" y="-120" width="160" height="232" rx="20" fill="${renk}"/><rect x="-72" y="-112" width="144" height="216" rx="15" ${DK}/></g>
+     <g filter="url(#kc)"><circle cx="0" cy="-48" r="54" fill="#f1dcc8"/><circle cx="0" cy="-48" r="48" ${DKk}/></g>
+     <g transform="translate(0 -46) scale(.62)">${amb}</g>
+     ${kilit?`<g transform="translate(0 -48)" filter="url(#kc)"><rect x="-17" y="-8" width="34" height="28" rx="6" fill="#8a6a55"/><path d="M-10-8v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#8a6a55" stroke-width="5"/><circle cy="6" r="4" fill="#efe3cf"/></g>`:''}
+     <text y="34" font-family="Baloo" font-weight="800" font-size="${ad.length>12?16:19}" fill="#fff" text-anchor="middle">${ad}</text>
+     ${alt}</g></g>`;
+  const bar=`<g transform="translate(0 56)"><rect x="-58" y="-7" width="116" height="14" rx="7" fill="rgba(0,0,0,.2)"/><rect x="-58" y="-7" width="${116*32/40}" height="14" rx="7" fill="#e2a441" filter="url(#kcd)"/><path d="M-53 0h${116*32/40-10}" stroke="rgba(255,255,255,.75)" stroke-width="1.5" stroke-dasharray="4 3"/></g>
+     <text y="88" font-family="Baloo" font-weight="800" font-size="14" fill="#fff" text-anchor="middle" opacity=".95">${t.ilerle} · ${t.yildiz}</text>`;
+  const kilitYazi=`<text y="60" font-family="Baloo" font-weight="800" font-size="13" fill="#fff" text-anchor="middle" opacity=".9">🔒 ${t.kilitli}</text>`;
+  return kart(84,196,-13,'#9a8a78',AMB.kacis(),'','',true,'d1',.82)
+       + kart(240,196,13,'#9a8a78',AMB.kumsal(),'','',true,'d2',.82)
+       + kart(162,186,0,'#d9704e',AMB.ev(),t.d1,bar,false,'');
+}
+
+function sepet(t){
+  return `${g(62,108,E.corap(),'yuz d1',1.3,-18)}${g(262,112,E.tisort(),'yuz d2',1.3,14)}${g(118,60,E.ayi(),'yuz d3',1.4)}${g(214,54,E.kurabiye(),'yuz d4',1.35)}${g(160,140,E.top(),'yuz',1.1)}
+   <g transform="translate(232 194)"><g class="kedi">${KEDI}</g></g>
+   <g filter="url(#kc)">
+     <path d="M40 200h244l-18 150q-2 14-16 14h-176q-14 0-16-14z" fill="#c99a62"/>
+     ${[0,1,2,3,4,5,6].map(i=>`<path d="M${58+i*34} 214q-4 66 6 140" stroke="#a87a48" stroke-width="5" fill="none" opacity=".8"/>`).join('')}
+     ${[0,1,2,3].map(i=>`<path d="M${48+i*3} ${240+i*30}h${228-i*6}" stroke="#ddb47e" stroke-width="7" opacity=".9"/>`).join('')}
+     <rect x="30" y="190" width="264" height="24" rx="12" fill="#a8744c"/><rect x="38" y="196" width="248" height="12" rx="6" ${DK}/>
+   </g>`;
+}
+
+function canta(t){
+  return `${g(70,70,E.anahtar(),'yuz d1',1.2,-24)}${g(250,74,E.fener(),'yuz d2',1.25,18)}${g(160,44,E.harita(),'yuz d3',1.2,-6)}${g(110,138,E.sandvic(),'yuz d4',1.1,-10)}
+   <g transform="translate(232 200)"><g class="cocuk">${COCUK}</g></g>
+   <g filter="url(#kc)">
+     <path d="M86 210q-18 10-24 50M238 210q18 10 24 50" fill="none" stroke="#3f6f66" stroke-width="12" stroke-linecap="round"/>
+     <path d="M70 214q0-24 24-24h136q24 0 24 24v118q0 26-26 26h-132q-26 0-26-26z" fill="#5f9488"/>
+     <path d="M80 222q0-20 20-20h124q20 0 20 20v108q0 18-18 18h-128q-18 0-18-18z" ${DK}/>
+     <rect x="104" y="262" width="116" height="66" rx="14" fill="#4f8478"/><rect x="111" y="269" width="102" height="52" rx="10" ${DK}/>
+     <path d="M70 214q92-46 184 0" fill="none" stroke="#7aa89c" stroke-width="0"/>
+     <path d="M78 206q84-66 168 0l-8 18q-76-44-152 0z" fill="#4f8478" transform="rotate(-8 162 206)"/>
+     <rect x="150" y="280" width="24" height="16" rx="4" fill="#e2a441"/>
+   </g>`;
+}
+
+function karma(t){
+  return `<g transform="translate(162 128)">${madalyon(100,32/40,AMB.ev())}</g>
+   ${g(40,92,E.kurabiye(),'yuz d1',1.05)}${g(284,82,E.vazo(),'yuz d2',1)}${g(46,214,E.ayi(),'yuz d3',.95,-10)}${g(282,206,E.top(),'yuz d4',.85)}
+   <g transform="translate(104 300)"><g class="kedi">${KEDI}</g></g>
+   <g filter="url(#kc)">
+     <g transform="translate(300 290)"><g class="kapak"><rect x="-246" y="-14" width="250" height="20" rx="8" fill="#a8744c"/><rect x="-240" y="-9" width="238" height="10" rx="4" ${DK}/></g></g>
+     <rect x="44" y="290" width="236" height="84" rx="14" fill="#c98b5c"/><rect x="52" y="298" width="220" height="68" rx="10" ${DK}/>
+     <rect x="44" y="290" width="236" height="12" rx="6" fill="#8a5a3c"/>
+     <circle cx="82" cy="334" r="9" fill="#e2a441"/><circle cx="242" cy="334" r="9" fill="#5f9488"/><path d="M134 334h56" stroke="#fbf3e4" stroke-width="5" stroke-linecap="round"/>
+   </g>`;
+}
+
+/* ===== Ekran ===== */
+function ekran(el, i, de){
+  const t=de?M.de:M.tr, v=V[i];
+  el.innerHTML=`<div class="durum"><span>9:41</span><span>100%</span></div>
+  <div class="ust-bar"><div class="hap kece ince k-hardal">${IK.kupa}<span>#1</span></div>
+    <div class="ust-sag"><div class="hap kece ince k-hardal">${IK.ampul}<span>37</span></div><div class="hap kece ince k-camgobegi">${IK.yildiz}<span>360</span></div></div></div>
+  <img class="logo" src="../../../Assets/_Oyun/Arayuz/Doku/Logo_MischiefAtHome.png" alt="Mischief at Home">
+  <div class="orta"><svg class="sahne" viewBox="0 0 324 376" preserveAspectRatio="xMidYMid meet">${DEFS}${v.sahne(t)}</svg>${v.alt(t)}</div>
+  <div class="oyna-satir"><button class="oyna kece k-kiremit"><b>${t.oyna}</b><span>${t.sev}</span></button>
+    <button class="evim kece k-camgobegi">${IK.ev}<b>${t.evim}</b><small>7/13</small><span class="nok-kirmizi">6</span></button></div>
+  <div class="alt-bar">
+    <div class="alt-og"><div class="alt-btn kece ince k-camgobegi">${IK.harita}</div><span class="alt-ad">${t.bol}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-hardal">${IK.takvim}<span class="nok-kirmizi">!</span></div><span class="alt-ad">${t.gun}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-kahve">${IK.sandik}<span class="nok-sari">9/15</span></div><span class="alt-ad">${t.san}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-mor">${IK.cark}</div><span class="alt-ad">${t.ayr}</span></div>
+  </div>`;
+  el.classList.remove('giris'); void el.offsetWidth; el.classList.add('giris');
+}
+
+const kok=document.getElementById('bolumler');
+V.forEach((v,i)=>{
+  const renk = v.tarz===2?'var(--turuncu)':v.tarz===3?'var(--camgobegi)':'var(--mor)';
+  kok.insertAdjacentHTML('beforeend',`<div class="bolum" id="bol${i+1}">
+    <div class="bolum-bas"><span class="harf">V${i+1}</span><h2>${v.ad}</h2><span class="tarz" style="background:${renk}">${v.tarz} tarzı</span>${v.oneri?'<span class="oneri">Önerim</span>':''}<button class="tekrar" data-tekrar="${i}">▶ Girişi tekrar oynat</button></div>
+    <div class="duzen">
+      <div class="kare"><div class="kare-ad">Normal <i>360×780</i></div><div class="phone"><div class="screen duvar" data-v="${i}"></div></div></div>
+      <div class="notlar">
+        <div class="aciklama"><h3>Nasıl çalışır</h3><p>${v.nasil}</p><h3>Artıları</h3><ul>${v.arti.map(x=>`<li class="arti">${x}</li>`).join('')}</ul><h3>Riskleri</h3><ul>${v.risk.map(x=>`<li class="eksi">${x}</li>`).join('')}</ul></div>
+        <div class="aciklama"><h3>Oyunda nasıl üretilir <span class="zor" style="background:${v.zor[1]}">${v.zor[0]}</span></h3><p>${v.uretim}</p><h3>Performans</h3><p>${v.perf} Canlı 3B oda kalktığı için menüde dünya kamerası hiç çizmez (bugünkü 640×~1100 RT, MSAA ve gölge yükü gider); menü 30 fps'e inebilir.</p></div>
+      </div>
+    </div></div>`);
+});
+const dar=document.getElementById('darSatir');
+V.forEach((v,i)=>dar.insertAdjacentHTML('beforeend',`<div class="kare"><div class="kare-ad">V${i+1} · ${v.ad.split(':')[0]} <i>360×640 · DE</i></div><div class="phone kisa"><div class="screen duvar" lang="de" data-dar="${i}"></div></div></div>`));
+document.getElementById('onerim').innerHTML=`<b>Önerim: V6 · Karma</b>. Beğendiğin iki yönü birleştiriyor: ilerleme madalyonu (2) bilgi veriyor, kutu, süzülen dünya eşyaları ve kedi (3) sıcaklık ve hareket katıyor. Varlıkları V1 (madalyon, iğne) ve V4 (eşyalar, kedi) ile ortak; yani seçilen varyant ne olursa olsun üretim boşa gitmez. Daha sade istersen <b>V1 · Dikilen amblem</b> en ucuz ve en temiz seçenek. Oyunsu tarafı öne çıkarmak istersen <b>V4 · Çamaşır sepeti</b>, dünyaya göre kap değiştirme fikriyle (V5) birlikte.`;
+
+function kur(h){
+  document.querySelectorAll('[data-v]').forEach(el=>{ if(h==null||h==el.dataset.v) ekran(el,+el.dataset.v,false); });
+  document.querySelectorAll('[data-dar]').forEach(el=>{ if(h==null||h==='dar') ekran(el,+el.dataset.dar,true); });
+}
+kur();
+document.querySelectorAll('[data-tekrar]').forEach(b=>b.onclick=()=>kur(b.dataset.tekrar));
+</script>
+</body>
+</html>
