@@ -3,14 +3,14 @@
 Bu klasör, oyunu hiç görmemiş bir değerlendiricinin (insan ya da yapay zekâ) 120 bölümün **level design**'ını yorumlayabilmesi için hazırlandı. Puan veya tasarımcı yorumu içermez; yalnız oyunun kuralları ve her bölümün ölçülmüş verisi vardır.
 
 **Yeniden üretme** (bölümler değişince, proje kökünden):
-1. Unity'de menü **Yaramaz → Denetim → Kuşbakışı sayfaları** (Play'e girer, 120 bölümü kurar, `MischiefAtHome_Derleme/Kontrol/kusbakisi/` altına `kb_###.json/png`, `kam_###.png` yazar; denetim: `Loglar/KusBakisi.txt`).
+1. Unity'de menü **Yaramaz → Denetim → Kuşbakışı sayfaları** (Play'e girer, 120 bölümü kurar, `MischiefAtHome_Derleme/Kontrol/kusbakisi/` altına `kb_###.json/png`, `kam_###.png` (KAM 2'li bölümlerde `kam2_###.png`) yazar; denetim: `Loglar/KusBakisi.txt`).
 2. `python -I Araclar/KusBakisi/sayfa.py <kusbakisi_klasoru> <cikis_klasoru>` (çizimli görseller ve dünya sayfaları).
 3. `python -I Araclar/KusBakisi/rapor.py <kusbakisi_klasoru> <cikis_klasoru> [regresyon.txt…]` (bu klasör).
 
 ## Oyun nedir
 - **Mobil (dikey ekran), fizik tabanlı bulmaca.** 2–3 yaşında afacan bir çocuk her bölümde bir **yaramazlık planı** kurar (vazoyu devirmek, unu dökmek, prize çatal sokmak…). Başının üstündeki düşünce balonu ve üstteki plan kartı planı gösterir.
 - **Oyuncu çocuğa dokunmaz.** Evdeki eşyaları kullanarak çocuğu yönlendirir, dikkatini dağıtır ya da tehlikeyi kaldırır; amaç **kazayı önleyip yaramazlık planını zararsız bitirmek**.
-- **Kamera:** odanın üst köşesindeki **sabit ev güvenlik kamerası**. Oyuncu kamerayı yatayda ±55° (bölüme göre) ve dikeyde 8–62° arasında çevirebilir, 2×'e kadar yakınlaştırabilir; konumu değişmez. Bazı bölümlerde **KAM 2** düğmesiyle ikinci kameraya (yan oda) geçilir. Gece bölümlerinde görüntü gri **kızılötesi gece görüşüdür**; karanlık bölümlerde yalnız ışıklı yer görünür/dokunulur.
+- **Kamera:** odanın üst köşesindeki **sabit ev güvenlik kamerası**. Oyuncu kamerayı yatayda ±55° (bölüme göre) ve dikeyde 8–62° arasında çevirebilir, 2×'e kadar yakınlaştırabilir; konumu değişmez. Bazı bölümlerde **KAM 2** düğmesiyle ikinci kameraya geçilir: yan odaya bakan kamera ya da aynı odada ikinci bir açı (ör. Seviye 5, 19, 23, 78). Gece bölümlerinde görüntü gri **kızılötesi gece görüşüdür**; karanlık bölümlerde yalnız ışıklı yer görünür/dokunulur.
 - **Kontroller:** dokun (çalıştır, aç/kapat, bas), basılı tutup **sürükle-bırak** (eşyayı taşı; yuvaya, çocuğa ya da yere bırak), iki parmakla **yakınlaştır**, sürükleyerek kamerayı çevir. Uzun dokunuş "Yakından bak": eşyanın adı ve yetenekleri gösterilir, oyun durur.
 
 ## Bölüm akışı ve kurallar
@@ -29,7 +29,8 @@ Bu klasör, oyunu hiç görmemiş bir değerlendiricinin (insan ya da yapay zek�
 ## Mekanik sözlüğü (etkileşimli eşya türleri)
 - **Acilir** — Açılır: kapak/kapı/çekmece; dokununca açılır-kapanır, içine eşya konabilir / *Openable: lid/door/drawer; tap to open-close, items can be stored inside*
 - **AkisKonisi** — Basılı tut ve nişan al (saç kurutma makinesi, hortum) / *Hold and aim (hair dryer, hose)*
-- **Akvaryum** — Akvaryum / *Aquarium*
+- **Akvaryum** — Akvaryum: balıklar yüzer; haftalık yemlik kapaktaki yerindeyken doğru renkli bölmesi açılınca balıklar beslenir (yanlış bölme = fazla yem, su bulanır); akvaryum ışığı kapanınca balıklar uyur; çocuğun hedefi olabilir / *Aquarium: fish swim; with the weekly feeder seated on the lid, opening today's colour compartment feeds them (wrong one = overfeeding, cloudy water); switching the tank light off puts the fish to sleep; can be the child's target*
+- **B5_Toplayici** — - / *-*
 - **CamurBirikintisi** — Çamur birikintisi (çocuğun hedefi) / *Mud puddle (child's target)*
 - **DedektorNokta** — Dedektör noktası: metal dedektörüyle taranır, dokununca açılır / *Detector spot: scanned with the metal detector, tap to dig/open*
 - **DokunEsya** — Dokunulur eşya: dokununca çalışır (radyo, lamba, priz, vana…) / *Tap item: tap to operate (radio, lamp, socket, valve…)*
@@ -39,6 +40,7 @@ Bu klasör, oyunu hiç görmemiş bir değerlendiricinin (insan ya da yapay zek�
 - **Hayvan** — Hayvan (kedi/köpek): oyuncağa ya da mamaya yönlendirilir / *Animal (cat/dog): can be lured with a toy or food*
 - **IsikYansima** — Işık yansıması / gölge tiyatrosu / *Light reflection / shadow theatre*
 - **KokuBulutu** — Koku bulutu: koku kaynağı vantilatör önüne konunca oluşur / *Smell cloud: appears when a smell source is put in front of a fan*
+- **KosulBirlestir** — - / *-*
 - **Ortu** — Örtü: çekilir/serilir / *Cloth/cover: can be pulled/spread*
 - **RobotSupurge** — Robot süpürge: dokununca joystick ile sürülür / *Robot vacuum: tap, then drive with a joystick*
 - **SepetYakala** — Sepetle yakala (bonus): düşen eşyalar sepetle tutulur / *Catch with a basket (bonus): catch falling items*
@@ -47,24 +49,30 @@ Bu klasör, oyunu hiç görmemiş bir değerlendiricinin (insan ya da yapay zek�
 - **Televizyon** — Televizyon: açılır, kanal değişir / *TV: switch on, change channel*
 - **Yuva** — Yuva: eşyanın bırakılacağı yer (raf, sepet, masa üstü) / *Slot: a place where an item can be dropped (shelf, basket, table top)*
 
+### Yakın-plan pencereler (mini oyunlar) ve özel mekanikler
+- **Yakın-plan (keçe) pencere:** bazı eşyalara dokununca oyun durur, ekranın ortasında yakın-plan pencere açılır ve parmak hareketiyle küçük bir iş yapılır. Başarınca bölüm verisindeki **«dokun `eşya`→`olay`»** geçişi tetiklenir (ör. adım `1a: pompa (dokun/al)` → pompa penceresi başarıyla bitince `dokun sisme→sisirildi` geçişi). Ön koşulu sağlanmamışsa (ör. bardak musluğun altında değil) eşya sallanır, bir şey olmaz. Taşırma/devirme gibi başarısızlık ayrı olay verir (ör. `tasti`, `devrildi`). Adım tablosunda yeri yazmayan adım **(dokun/al)** = o eşyaya dokun (pencere açılır) ya da eşyayı al.
+- Pencere türleri: **makas** (kesikli çizgi boyunca parmakla kes), **koli bandı** (bandı soldan sağa çek), **kadran** (ibreyi kilit dilimine çevir), **dolum** (basılı tut, sıvı yeşil banda gelince bırak; taşarsa başarısız), **vana / silme**, **pompa** (basıncı yeşil bantta tutarak şişir), **fermuar** (gece bölümlerinde yavaş çekilmezse gürültü yapar), **tornavida / vida** (sola çevirerek sök, sağa çevirerek sık), **kablo / fiş** (karışık kablolardan parlayan cihazın fişini çek), **buğu silme** (camdaki buğuyu sil, altındaki ipucu görünür), **tahtaya çizme** (ok çizerek yön göster), **frekans ayarlama** (radyo/telsiz kadranını hedef kanala getir; gizli kanal ve tuzak kanal olabilir), **denge kulesi** (telefonu eğerek ya da parmakla kuleyi süre dolana kadar devirmeden tut), **denge labirenti / kumbara labirenti** (2B labirent kutuyu eğerek eşyayı çıkışa götür; tuzak bilye gürültü yapar).
+- **Kamera kaydı / geri sarma (6 bölüm):** bölüm başında 4 sn önceki kayıt kendiliğinden oynar (ör. kedi anahtarı bir yere saklar); bant sürüklenerek ileri-geri sarılır, **CANLI** ile oyuna dönülür, sol alttaki «KAYDI İZLE» ile yeniden izlenir. Kayıt sırasında çocuk görünmez (geçmişte orada değildi). Doğru saklanma yerine dokununca eşya çıkar; boş yerler yalnız zaman kaybettirir.
+- **Gürültü barı:** uyuyan kişinin yanında ses sınırı; hızlı/gürültülü hamle barı doldurur, dolarsa kişi uyanır.
+
 ## Oda şekilleri
 Her oda tipinin (Salon, Mutfak, Çocuk odası, Koridor, Banyo, Bahçe, Ebeveyn odası; Dünya 2/3'te kiler, balkon, veranda, plaj vb. de) dört şekli vardır: **A** dikdörtgen temel; **B/C/D** varyantlar — L tipi (köşe içeri girer), köşesi kesik (pah), cumba/niş/kiler (dışa cep), ada tezgâh, kahvaltı barı, merdiven, cam duşakabin, spa platformu, pergola gibi. L ve kesik şekiller içe açılır (oda köşesi içeri girer). Her bölüm dosyasında şeklin açıklaması yazar. Koordinatlar metre: **x sağ, z arka duvara doğru (+z arka), y yukarı.**
 
 ## Görsel lejantı (her bölümde tek görsel: solda kuşbakışı, sağda oyun kamerası)
-- Sol: odanın tepeden ortografik görüntüsü (tavan 2,3 m'de kesilir). Gece bölümlerinde bu görüntü için ışık gündüze çekilir.
+- Sol: odanın tepeden ortografik görüntüsü (tavan 2,3 m'de kesilir). Gece bölümlerinde yalnız bu sol görüntü için ışık gündüze çekilir; sağdaki oyun kamerası karesi gece ışığında ve gece görüşü efektiyle çekilir. Üst bantta bölüm, oda, rota uzunluğu (ve varsa KAM 2, GECE, anne süresi).
 - **Kırmızı rozet 1, 2, 3…** = ana yoldaki **durum hedefi** (çocuğun sırayla gittiği yer).
-- **Mavi rozet 1a, 1b…** = oyuncunun o durumda yapacağı **adımlar** (eşya); **yeşil-turkuaz →1a** = o adımın **yeri** (eşyanın bırakılacağı/kullanılacağı yer).
-- **Mor G** = gizli çözüm eşyası; **turuncu B** = bedelli çözüm eşyası; **gri** = dikkat dağıtıcı / serbest eşya.
+- **Mavi rozet 1a, 1b…** = oyuncunun o durumda yapacağı **adımlar** (eşya); **yeşil-turkuaz →1a** = o adımın **yeri** (eşyanın bırakılacağı/kullanılacağı yer); **yeşil-turkuaz h1, h2…** = o durumda **hayvanın yönlendirileceği yer** (ör. `1a,h2 yumak`: yumak 1. durumun adımı, 2. durumda da hayvanın hedefi).
+- **Mor G** = gizli çözüm eşyası; **turuncu B** = bedelli çözüm eşyası (bedel ya da ışığı kesen çözüm, ör. şalter); **sarı A** = alternatif / ilerleme eşyası (ana yol ipucunda yok ama kaza dışı bir geçişte geçer); **gri** = dikkat dağıtıcı / serbest eşya; **küçük gri nokta** = görevle ilgisiz dolap kapağı/çekmece (etiketsiz).
 - **Pembe Ç + ok** = çocuğun başlangıcı ve bakış yönü. **Kahve kare** = hayvan, **mor kare** = kişi (ok = bakış).
 - **Mavi çizgi** = çocuğun yürüme rotası (başlangıç → sırayla durum hedefleri, yürünür zeminde).
-- **Sarı yelpaze** = oyun kamerasının ilk görüş alanının zemine izdüşümü; **K** kamera, **K2** ikinci kamera. **Soluk yeşil** = çocuğun yürüyebildiği zemin. **Kırmızı X** = kameradan görünmüyor (ölçüm). **Turuncu kesik çizgi** = yan oda. **ANNE** = annenin gireceği kapı. Sol altta 1 m ölçek çubuğu.
-- Sağ: oyun kamerasının bölüm başındaki görüntüsü (dikey telefon, 9:19,5).
+- **Sarı yelpaze** = KAM 1'in ilk görüş alanının zemine izdüşümü, **turuncu yelpaze** = KAM 2'ninki; **K** kamera, **K2** ikinci kamera. **Soluk yeşil** = çocuğun yürüyebildiği zemin. **Kırmızı X** = kameradan görünmüyor (ölçüm). **Beyaz kesikli halka + "saklı"** = kap/örtü/dolap içinde bilerek saklı ya da başlangıçta görünmez (etkileşimle ortaya çıkar). **Turuncu kesik çizgi** = yan oda. **ANNE** = annenin gireceği kapı. Sol altta 1 m ölçek çubuğu.
+- Sağ: oyun kamerasının bölüm başındaki görüntüsü (dikey telefon, 9:19,5); KAM 2'li bölümlerde üçüncü sütunda KAM 2'nin ilk görüntüsü.
 
 ## Dünyalar ve zorluk eğrisi
 - **Dünya 1 "Ev Macerası" (Seviye 1–40):** tek ev, 5 bölüm × 8 seviye; 1–10 öğretim bölgesi (tek adımdan 2–3 adıma), gece bölümleri sonda (33–40), her 8'lik grubun sonu final.
 - **Dünya 2 "Büyük Kaçış" (41–80):** yeni odalar (balkon, kiler, ebeveyn odası, çatı…), iki odalı bölümler (KAM 2), yeni mekanikler (koku bulutu, kablo, priz, vana…), 3–4 adımlı zincirler.
 - **Dünya 3 "Kumsal Firarı" (81–120):** yazlık ev, veranda, plaj; su kaldırma, dedektör, ışık yansıması; en uzun zincirler ve gece finalleri.
-- Her 10'luk paketin sonu genelde "Final" (birden çok durum), aralarda Bonus ve Ters Gün bölümleri.
+- Her dünya 5 bölüm × 8 seviyedir; **her 8'lik grubun sonu genelde "Final"** (birden çok durum): Dünya 2'de 48, 56, 64, 72, 80; Dünya 3'te 88, 96, 104, 112, 120 (Dünya 1'de kimlik/başlıkta yalnız 40 "Final" adını taşır). Aralarda Bonus ve Ters Gün bölümleri.
 
 ## Değerlendirene sorular
 Her bölüm için görsele ve tabloya bakarak:
@@ -82,7 +90,7 @@ Her bölüm için görsele ve tabloya bakarak:
 | 12 | 4 | 3 | 4 | 2 | 3 | kepçeyi tezgâhın soluna al; gizli çözüme bir ipucu nesnesi ekle |
 
 ## Dosyalar
-- `D1/Sv01.md … D3/Sv120.md` — bölüm başına tam veri; `gorsel/Sv##.jpg` — bölüm görseli.
+- `D1/Sv001.md … D3/Sv120.md` — bölüm başına tam veri; `gorsel/Sv###.jpg` — bölüm görseli (adlar 3 haneli: alfabetik sıra = bölüm sırası).
 - `tum_bolumler.json` — aynı veri makine okunur.
 - `tum_bolumler_tek_dosya.md` — bu dosya + 120 bölüm tek dosyada; `d1_tek.md`, `d2_tek.md`, `d3_tek.md` — dünya başına.
 
@@ -97,7 +105,7 @@ This folder lets a reviewer who has never seen the game (human or AI) assess the
 ## The game
 - **Mobile (portrait) physics puzzle.** A 2–3 year-old toddler hatches a **mischief plan** each level (knock over a vase, spill flour, poke a fork into a socket…), shown by a thought bubble and a plan card.
 - **The player never touches the child.** They use household items to redirect, distract or remove the danger; the goal is to **prevent the accident and end the plan harmlessly**.
-- **Camera:** a **fixed home security camera** in the room's upper corner. The player can pan about ±55° horizontally and 8–62° vertically, zoom up to 2×; the camera never moves. Some levels have a **CAM 2** button (second camera, side room). Night levels use grey **infrared night vision**; in dark levels only lit areas are visible/touchable.
+- **Camera:** a **fixed home security camera** in the room's upper corner. The player can pan about ±55° horizontally and 8–62° vertically, zoom up to 2×; the camera never moves. Some levels have a **CAM 2** button: a second camera looking into a side room, or a second angle of the same room (e.g. levels 5, 19, 23, 78). Night levels use grey **infrared night vision**; in dark levels only lit areas are visible/touchable.
 - **Controls:** tap (operate, open/close, press), press-and-**drag & drop** (carry an item into a slot, onto the child or onto the floor), pinch to **zoom**, drag to pan. Long press = "Look closer" (name and abilities, game pauses).
 
 ## Level flow and rules
@@ -112,16 +120,23 @@ This folder lets a reviewer who has never seen the game (human or AI) assess the
 - **Stars (max 3):** finish 1 + no hint +1 + **Clean house** (no accident, nothing broken, no cost) +1 + secret +1, capped at 3. Leaderboard score adds a speed bonus against a per-level **speed target** (s).
 - **Level types:** Sequential, Timed, Chained. Special: **Reverse Day** (help the child), **Bonus** (short, different mechanic).
 
-## Legend (one image per level: top view left, game camera right)
-- **Red 1, 2, 3…** = state targets on the main path (where the child goes, in order). **Blue 1a, 1b…** = player steps (items) in that state; **teal →1a** = the step's destination. **Purple G** = secret-solution item; **orange B** = costly-solution item; **grey** = distractor/free item.
-- **Pink Ç + arrow** = child start and facing. **Brown square** = animal, **purple square** = person. **Blue line** = child's walking route through the targets. **Yellow fan** = camera's initial view projected on the floor; **K** camera, **K2** second camera. **Faint green** = walkable floor. **Red X** = not visible from the camera (measured). **Orange dashed** = side room. **ANNE** = the door mom enters. Bottom-left: 1 m scale bar.
+### Close-up windows (mini-games) and special mechanics
+- **Close-up (felt) window:** tapping some items pauses the game and opens a close-up window with a small finger task. Success fires the level's **"tap `item`→`event`"** transition (e.g. step `1a: pompa (dokun/al)` = tap the pump; finishing the pump window fires `dokun sisme→sisirildi`). If a precondition is missing the item just wobbles. Failures emit their own events (e.g. `tasti` overflowed, `devrildi` toppled). A step with no destination, **(dokun/al)**, means tap the item (opens the window) or pick it up.
+- Window types: **scissors** (cut along the dashed line), **packing tape** (pull left to right), **dial** (turn to the lock slice), **fill** (hold, release in the green band; overflow fails), **valve / wipe**, **pump** (keep pressure in the green band), **zipper** (noisy at night unless pulled slowly), **screwdriver / screw** (left to loosen, right to tighten), **cable / plug** (unplug the glowing device from a tangle), **steam wipe** (wipe fog, a clue appears), **board drawing** (draw an arrow), **frequency tuning** (tune the radio/walkie-talkie to the target channel; secret and trap channels may exist), **balance tower** (tilt the phone or drag to keep the tower up until time runs out), **balance / piggy-bank maze** (tilt a 2D maze box to bring the item out; a trap marble makes noise).
+- **Camera recording / rewind (6 levels):** at start a 4-second recording plays (e.g. the cat hides the key); scrub the tape, tap **LIVE** to return, replay via "WATCH RECORDING". The child is hidden during playback. Tapping the right hiding place reveals the item; empty places only cost time.
+- **Noise bar:** next to a sleeping person; fast/noisy moves fill it; if full, the person wakes up.
+
+## Legend (one image per level: top view left, game camera right; CAM 2 levels add a third column)
+- Top view: on night levels the light is raised to daylight for this left view only; the game-camera frame on the right is rendered with the night lighting and night-vision effect.
+- **Red 1, 2, 3…** = state targets on the main path (where the child goes, in order). **Blue 1a, 1b…** = player steps (items) in that state; **teal →1a** = the step's destination; **teal h1, h2…** = where the animal is to be lured in that state (e.g. `1a,h2 yumak`). **Purple G** = secret-solution item; **orange B** = costly-solution item (cost or cuts the lights, e.g. the breaker); **yellow A** = alternative/progress item (not in the main-path hint but used by a non-accident transition); **grey** = distractor/free item; **small grey dot** = unrelated cabinet door/drawer (unlabelled).
+- **Pink Ç + arrow** = child start and facing. **Brown square** = animal, **purple square** = person. **Blue line** = child's walking route through the targets. **Yellow fan** = CAM 1 initial view projected on the floor, **orange fan** = CAM 2's; **K** camera, **K2** second camera. **Faint green** = walkable floor. **Red X** = not visible from the camera (measured). **White dashed ring + "saklı"** = deliberately hidden inside a container/cover/cabinet or inactive at start (revealed by interaction). **Orange dashed** = side room. **ANNE** = the door mom enters. Bottom-left: 1 m scale bar.
 - Coordinates in metres: **x right, z towards the back wall (+z back), y up.**
 
 ## Per-level file fields
-Header (world, room + shape A–D, day/night, mom timer, speed target, new mechanic, automated solve time) · goal text TR/EN · **Steps table** (state #, what the child does, player steps with hint text, correct result, alternative/secret/cost/early transitions) · **Accidents** · **Interactive items** (label = image label, id, type, role, x/z/y, visibility from the camera measured with 9 rays against visual meshes, in first frame, on-screen size in px at 1080×1920) · child start and facing · camera · people/animals · child's route length.
+Header (world, room + shape A–D, day/night, mom timer, speed target, new mechanic, automated solve time) · goal text TR/EN · **Steps table** (state #, what the child does, player steps with hint text, correct result, alternative/secret/cost/early transitions; [GİZLİ]/[BEDEL] first, alternatives grouped) · **Side states** (states off the main path with their steps and transitions) · **Accidents** · **Interactive items** (label = image label, id, type, role, x/z/y, visibility from the camera measured with 9 rays against visual meshes, in first frame, on-screen size in px at 1080×1920; "(KAM 2)" = measured from the second camera; "ölçülmedi" / "-" = not measured, e.g. cabinet doors; "saklı" = deliberately hidden; "başlangıçta saklı/inaktif" = appears through interaction) · child start and facing · camera (+ CAM 2 position/view) · people/animals · child's route length.
 
 ## World structure and difficulty curve
-World 1 "House Adventure" (1–40, onboarding 1–10, night levels 33–40), World 2 "Great Escape" (41–80, new rooms, two-room levels, 3–4 step chains), World 3 "Beach Getaway" (81–120, summer house/beach, buoyancy, detector, light reflection; longest chains). Each 10-level pack usually ends with a "Final"; Bonus and Reverse Day levels are mixed in.
+World 1 "House Adventure" (1–40, onboarding 1–10, night levels 33–40), World 2 "Great Escape" (41–80, new rooms, two-room levels, 3–4 step chains), World 3 "Beach Getaway" (81–120, summer house/beach, buoyancy, detector, light reflection; longest chains). Each world is 5 chapters × 8 levels; **each 8-level group usually ends with a "Final"** (World 2: 48, 56, 64, 72, 80; World 3: 88, 96, 104, 112, 120; in World 1 only level 40 carries "Final" in its id/title). Bonus and Reverse Day levels are mixed in. Files: `D1/Sv001.md … D3/Sv120.md`, images `gorsel/Sv###.jpg` (3-digit names).
 
 ## Questions for the reviewer
 For each level: (1) **Readability** — are the child's target and the player's step clear at a glance, visible and big enough? (2) **Flow** — is walking/dragging between steps sensible, any needless long paths or backtracking; is the child's start sensible? (3) **Room use** — items piled in one corner, empty space, meaningful use of the room shape? (4) **Curiosity** — are secret solutions and distractors interesting and fair? (5) **Difficulty** — right for its place in the world? (6) **Suggestion** — at most 2 concrete fixes.
@@ -148,7 +163,7 @@ For each level: (1) **Readability** — are the child's target and the player's 
 - **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Anahtar suyla yüzdü, kapı kilitlendi: çocuk kovada kaptancılık oynuyor! / *The key floated up and the door is locked: the kid is playing captain in the bucket!*
 
-![Seviye 81 kuşbakışı ve oyun kamerası](gorsel/Sv81.jpg)
+![Seviye 81 kuşbakışı ve oyun kamerası](gorsel/Sv081.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -169,19 +184,19 @@ For each level: (1) **Readability** — are the child's target and the player's 
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,3 | `suKovasi` | SuKaldirma | çocuğun hedefi | -0.15 | 1.20 | 0.29 | görünür (%100) | evet | 244 |
 | 1a | `tipa` | SurukleEsya | oyuncu adımı | 0.76 | -0.55 | 0.06 | görünür (%100) | hayır | 88 |
 | 1b | `musluk` | DokunEsya | oyuncu adımı | -0.24 | 1.43 | 0.68 | görünür (%100) | evet | 142 |
-| 2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | -0.16 | 1.19 | 0.04 | örtülü | evet | 69 |
-| G | `tekne` | SurukleEsya | gizli çözüm | -0.96 | -0.35 | 0.08 | görünür (%100) | evet | 150 |
+| 2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | -0.16 | 1.19 | 0.04 | saklı (suKovasi/Govde içinde/altında; açılınca/kaldırılınca görünür) | evet | 69 |
+| G | `tekne` | SurukleEsya | gizli çözüm | -1.00 | 1.23 | 0.14 | dolap/çekmece içinde | hayır | 97 |
 | →1a | `gider` | Yuva | adımın yeri | -0.15 | 1.20 | 0.04 | görünür (%100) | evet | 81 |
 | →2a | `kapiKilidi` | Yuva | adımın yeri | 0.95 | 1.44 | 0.90 | görünür (%100) | evet | 77 |
-|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
-|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
+|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 1.22 | 0.48 | ölçülmedi | - | - |
+|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | ölçülmedi | - | - |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | 0.30 | 0.20 | 0.01 | görünür (%100) | evet | 342 |
 
 - **Çocuk başlangıcı:** x -0.70, z -1.00; bakış arka (+z) (14°); ilk hedefe açı 0°
@@ -202,17 +217,21 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kurdele kesildi, bardak doldu: çocuk limonatasını yudumluyor! / *Ribbon cut, glass filled: the kid is sipping lemonade!*
 
-![Seviye 82 kuşbakışı ve oyun kamerası](gorsel/Sv82.jpg)
+![Seviye 82 kuşbakışı ve oyun kamerası](gorsel/Sv082.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `sebil` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `makas` (dokun/al) «Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes.» | dokun `kurdele`→`kesildi` ⇒ durum `doldur` | dokun `bardak`→`doldu` ⇒ durum `kes`<br>koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `sebil` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `makas` (dokun/al) «Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes.» | dokun `kurdele`→`kesildi` ⇒ durum `doldur` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ]<br>dokun `bardak`→`doldu` ⇒ durum `kes` |
 | 2 | `sebil` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Kurdele kesildi! Şimdi sebili kucaklamaya gidiyor.» | 2a: `bardak` → `muslukYuvasi` «Boş bardağı sebilin musluğunun altına koy.»<br>2b: `sebil` (dokun/al) «Sebile dokun, limonatayı taşırmadan yeşil çizgiye kadar doldur.» | dokun `bardak`→`doldu` ⇒ durum `ic` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `bardak` hedefine koşar; varınca başarı — plan: «Limonata hazır! Bardağına koşuyor.» | - | - | - |
 
-**Ana yol dışındaki durumlar:** `kes` (hedef `sebil`, varınca kaza (ağır çekim sayacı))
+**Ana yol dışındaki durumlar / Side states** (gizli/bedel/alternatif dallar; adım harfleri durum içinde)
+
+| durum | Çocuk ne yapıyor | Oyuncu adımları | Geçişler (kaza hariç) |
+|---|---|---|---|
+| `kes` | `sebil` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Bardak dolu ama kurdeleli kapağı açmak istiyor!» | a: `makas` (dokun/al) «Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes.» | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ]<br>dokun `kurdele`→`kesildi` ⇒ durum `ic` |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 2
 
@@ -225,7 +244,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -236,7 +255,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | →2a | `muslukYuvasi` | Yuva | adımın yeri | 0.35 | 1.05 | 0.83 | görünür (%100) | evet | 64 |
 |  | `saksi` | SurukleEsya | dikkat dağıtıcı / serbest | -2.00 | 2.10 | 0.20 | görünür (%100) | hayır | 97 |
 
-- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (54°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (53°); ilk hedefe açı 1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 26° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.4 m (kuş uçuşu 3.4 m)
 
@@ -251,10 +270,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Dedektör bip bip etti, hazine anahtarı bulundu: çocuk korsan oldu! / *The detector beeped and the treasure key was found: the kid is a pirate now!*
 
-![Seviye 83 kuşbakışı ve oyun kamerası](gorsel/Sv83.jpg)
+![Seviye 83 kuşbakışı ve oyun kamerası](gorsel/Sv083.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -273,21 +292,22 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `saksi` | SurukleEsya | çocuğun hedefi | 2.00 | 1.40 | 0.16 | görünür (%100) | evet | 79 |
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | 0.42 | -1.57 | 0.11 | görünür (%100) | hayır | 241 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 1.24 | 0.89 | 0.06 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| A | `tepe3` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 1.24 | 0.89 | 0.09 | görünür (%100) | evet | 137 |
 | G | `oyuncakYengec` | SurukleEsya | gizli çözüm | 1.61 | -1.88 | 0.11 | görünür (%100) | hayır | 75 |
 |  | `kurek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.73 | 1.74 | 0.01 | görünür (%100) | evet | 90 |
 |  | `saksi2` | SurukleEsya | dikkat dağıtıcı / serbest | 2.15 | 1.00 | 0.16 | görünür (%100) | evet | 81 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.50 | -0.61 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.55 | -1.71 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.24 | 0.89 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | kamera çeviremez | hayır | 0 |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.50 | -0.61 | 0.09 | görünür (%100) | evet | 207 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.55 | -1.71 | 0.09 | görünür (%100) | hayır | 293 |
+|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | görünür (%100) | evet | 155 |
 
-- **Çocuk başlangıcı:** x -1.93, z -1.02; bakış arka-sağ (58°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -1.93, z -1.02; bakış arka-sağ (57°); ilk hedefe açı 1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 37° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.9 m (kuş uçuşu 4.5 m)
 
@@ -305,7 +325,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Dondurmacı şarkısı radyoda: çocuk mutfakta dans ediyor! / *The ice cream song is on the radio: the kid is dancing in the kitchen!*
 
-![Seviye 84 kuşbakışı ve oyun kamerası](gorsel/Sv84.jpg)
+![Seviye 84 kuşbakışı ve oyun kamerası](gorsel/Sv084.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -325,29 +345,29 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `un` | SurukleEsya | çocuğun hedefi | 0.45 | -0.25 | 0.87 | görünür (%100) | evet | 129 |
 | 1a,2,G | `radyo` | Etkilesimli | gizli çözüm | -0.10 | 1.99 | 1.14 | görünür (%100) | evet | 117 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfTezgahCekmeceli_0` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.68 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfTezgahCekmeceli_1` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.35 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 1.40 | -1.30 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_MtfTezgahCekmeceli_0` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.68 | 0.43 | ölçülmedi | - | - |
+|  | `kapak_MtfTezgahCekmeceli_1` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.35 | 0.43 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 1.40 | -1.30 | 0.16 | görünür (%100) | hayır | 183 |
+|  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | ölçülmedi | - | - |
+|  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | ölçülmedi | - | - |
+|  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | ölçülmedi | - | - |
 |  | `tahtaKasik` | SurukleEsya | dikkat dağıtıcı / serbest | 0.69 | -0.44 | 0.73 | görünür (%100) | hayır | 113 |
 
-- **Çocuk başlangıcı:** x -1.65, z -0.90; bakış sağ (+x) (73°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -1.65, z -0.90; bakış sağ (+x) (72°); ilk hedefe açı 1°
 - **Kamera:** x -2.05, y 2.50, z -2.05; bakış 39° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 1.4, z -1.3)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.2 m (kuş uçuşu 3.2 m)
@@ -366,7 +386,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kule dengelendi: çocuk kanepede alkışlıyor, tek fincan kırılmadı! / *The tower is balanced: the kid is clapping on the sofa, not a single cup broke!*
 
-![Seviye 85 kuşbakışı ve oyun kamerası](gorsel/Sv85.jpg)
+![Seviye 85 kuşbakışı ve oyun kamerası](gorsel/Sv085.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -385,13 +405,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `fincanKulesi` | Etkilesimli | çocuğun hedefi | 0.45 | 0.35 | 0.97 | görünür (%100) | evet | 181 |
 | 2 | `kanepe` | Yuva | çocuğun hedefi | -0.60 | 1.75 | 0.35 | görünür (%100) | evet | 212 |
-| G | `yastik` | SurukleEsya | gizli çözüm | 1.85 | -0.40 | 0.50 | örtülü | hayır | 158 |
+| G | `yastik` | SurukleEsya | gizli çözüm | 1.85 | -0.40 | 0.50 | saklı (Koltuk içinde/altında; açılınca/kaldırılınca görünür) | hayır | 158 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.95 | -1.45 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.95 | -1.45 | 0.19 | ölçülmedi | - | - |
+|  | `vazo` | SurukleEsya | dikkat dağıtıcı / serbest | 1.90 | -1.45 | 0.68 | görünür (%100) | hayır | 143 |
 
 - **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (62°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 33° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -408,17 +431,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil D (köşesi kesik (arka-sağ köşe 1,4 m pah, panoramik pencere)) · `CocukOdasi_D` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Leğendeki tekne rüzgârla yüzdü: çocuk maketi unutup kaptanlığa başladı! / *The boat in the basin sailed with the wind: the kid forgot the model and became a captain!*
 
-![Seviye 86 kuşbakışı ve oyun kamerası](gorsel/Sv86.jpg)
+![Seviye 86 kuşbakışı ve oyun kamerası](gorsel/Sv086.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `maket` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `plajCantasi` (dokun/al) «Plaj çantasına dokun, fermuarı boydan boya çekip aç.» | dokun `plajCantasi`→`fermuarAcik` ⇒ durum `ufle` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `maket` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Çantadan saç kurutma çıktı! Çocuk hâlâ ranzaya tırmanıyor.» | 2a: `sacKurutma` (dokun/al) «Saç kurutmayı leğendeki teknenin yelkenine tut: rüzgârla yüzsün!» | dokun `tekne`→`yuzdu` ⇒ durum `kaptan` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `maket` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `plajCantasi` (dokun/al) «Plaj çantasına dokun, fermuarı boydan boya çekip aç.» | dokun `plajCantasi`→`fermuarAcik` ⇒ durum `ufle` | koy `oyuncakYengec`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `maket` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Çantadan saç kurutma çıktı! Çocuk hâlâ ranzaya tırmanıyor.» | 2a: `sacKurutma` (dokun/al) «Saç kurutmayı leğendeki teknenin yelkenine tut: rüzgârla yüzsün!» | dokun `tekne`→`yuzdu` ⇒ durum `kaptan` | koy `oyuncakYengec`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `legen` hedefine koşar; varınca başarı — plan: «Tekne yüzüyor! Ranzayı bırakıp leğene koşuyor.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 2
@@ -432,19 +455,21 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `maket` | SurukleEsya | çocuğun hedefi | -1.35 | 1.20 | 1.64 | görünür (%100) | evet | 179 |
 | 1a | `plajCantasi` | Etkilesimli | oyuncu adımı | 0.91 | 1.21 | 0.19 | görünür (%100) | hayır | 124 |
+| 2a | `sacKurutma` | SurukleEsya | oyuncu adımı | 0.93 | 1.22 | 0.44 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 3 | `legen` | SurukleEsya | çocuğun hedefi | 0.55 | -0.55 | 0.14 | görünür (%100) | hayır | 117 |
-| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.50 | -1.30 | 0.07 | görünür (%100) | hayır | 171 |
-|  | `tekne` | SurukleEsya | dikkat dağıtıcı / serbest | 0.72 | -0.59 | 0.08 | görünür (%100) | hayır | 93 |
+| A | `tekne` | SurukleEsya | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.73 | -0.59 | 0.08 | görünür (%100) | hayır | 93 |
+| G | `oyuncakYengec` | SurukleEsya | gizli çözüm | 1.71 | -0.25 | 0.11 | saklı (sandik/Govde içinde/altında; açılınca/kaldırılınca görünür) | hayır | 65 |
+|  | `sandik` | Acilir | dikkat dağıtıcı / serbest | 1.66 | -0.25 | 0.42 | ölçülmedi | - | - |
 
-- **Çocuk başlangıcı:** x -0.95, z -0.95; bakış arka (+z) (349°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -0.79, z -0.55; bakış arka-sağ (37°); ilk hedefe açı 54°
 - **Kamera:** x -1.80, y 2.45, z -1.80; bakış 22° yatay / 37° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.9 m)
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.5 m (kuş uçuşu 2.4 m)
 
 
 ---
@@ -455,19 +480,20 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_87_GunesAynasi` · **Tür:** Sirali
 - **Oda / Room:** Salon · şekil B (L tipi (arka-sağ köşe 1,6 × 1,6 m içeri; pencere basamakta)) · `Salon_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
-- **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
+- **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** evet (bölüm yeni bir mekaniği tanıtır)
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Işık halıya düştü, kedi zıpladı: çocuk yünü unutup kediyle ışık kovalıyor! / *Light on the rug, the cat pounced: the kid forgot the yarn and is chasing the light with the cat!*
 
-![Seviye 87 kuşbakışı ve oyun kamerası](gorsel/Sv87.jpg)
+![Seviye 87 kuşbakışı ve oyun kamerası](gorsel/Sv087.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `yumak` hedefine gider; varınca kaza (ağır çekim sayacı) (24 sn) | 1a: `ayna` (dokun/al) «Güneşin önündeki aynaya dokunup çevir: ışık lekesi halının ortasına düşsün!» | dokun `ayna`→`yansidi` ⇒ durum `kovala` | koy `top`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `kedi` hedefine koşar; varınca başarı — plan: «Halıda ışık! Kedi zıpladı, çocuk da peşinde.» | - | - | - |
+| 1 | `yumak` hedefine gider; varınca kaza (ağır çekim sayacı) (24 sn) | 1a: `isik` (dokun/al) «Önce salonun ışığını kapat: aynadaki güneş lekesi halıda iyice parlasın!» | dokun `isik`→`kapali` ⇒ durum `yun` | koy `top`→`cocuk` ⇒ BAŞARI [GİZLİ]<br>dokun `ayna`→`yansidi` ⇒ durum `kovala` |
+| 2 | `yumak` hedefine gider; varınca kaza (ağır çekim sayacı) (24 sn) — plan: «Işık söndü! Ama çocuk hâlâ yün sepetine gidiyor: aynayı çevir!» | 2a: `ayna` (dokun/al) «Güneşin önündeki aynaya dokunup çevir: ışık lekesi halının ortasına düşsün!» | dokun `ayna`→`yansidi` ⇒ durum `kovala` | koy `top`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 3 | `kedi` hedefine koşar; varınca başarı — plan: «Halıda ışık! Kedi zıpladı, çocuk da peşinde.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 0
 
@@ -479,17 +505,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `yumak` | SurukleEsya | çocuğun hedefi | 1.92 | -0.63 | 0.10 | örtülü | evet | 84 |
-| 1a | `ayna` | IsikYansima | oyuncu adımı | 0.15 | 1.00 | 0.18 | görünür (%100) | evet | 214 |
-| 2 | `kedi` | Hayvan | çocuğun hedefi | -1.30 | -0.40 | 0.16 | görünür (%100) | hayır | 244 |
-| G | `top` | SurukleEsya | gizli çözüm | -1.50 | 0.90 | 0.06 | görünür (%100) | hayır | 44 |
+| 1,2 | `yumak` | SurukleEsya | çocuğun hedefi | 1.92 | -0.63 | 0.10 | saklı (CamasirSepeti/Hasir içinde/altında; açılınca/kaldırılınca görünür) | evet | 84 |
+| 1a | `isik` | DokunEsya | oyuncu adımı | 2.46 | -1.15 | 1.10 | görünür (%100) | hayır | 52 |
+| 2a | `ayna` | IsikYansima | oyuncu adımı | 0.15 | 1.00 | 0.18 | görünür (%100) | hayır | 214 |
+| 3 | `kedi` | Hayvan | çocuğun hedefi | -1.30 | -0.40 | 0.16 | görünür (%100) | hayır | 244 |
+| G | `top` | SurukleEsya | gizli çözüm | -1.50 | 0.90 | 0.08 | görünür (%100) | hayır | 62 |
 
 - **Çocuk başlangıcı:** x -1.60, z -1.30; bakış sağ (+x) (79°); ilk hedefe açı 1°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 55° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 56° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -1.3, z -0.4)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.6 m (kuş uçuşu 4.6 m)
 
@@ -501,21 +528,21 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* Finale! First-day party: the kid will run after the ice cream truck, dig up the pots and climb the hammock!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_88_IlkGunFinal` · **Tür:** Zincirleme
-- **Oda / Room:** Veranda · şekil B (-) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** Veranda · şekil B (sağ duvarda ahşap bahçe kapısı (kapalı) ve çardağın üstünde hasır örtü) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 50 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~21 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~20 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kapı kilitli, kürek bulundu, radyoda dondurmacı şarkısı: yazlığın ilk günü kutlandı! / *Door locked, shovel found, ice cream song on the radio: the first summer day is celebrated!*
 
-![Seviye 88 kuşbakışı ve oyun kamerası](gorsel/Sv88.jpg)
+![Seviye 88 kuşbakışı ve oyun kamerası](gorsel/Sv088.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `anahtar` hedefine gider; varınca kaza (ağır çekim sayacı) (20 sn) | 1a: `tipa` → `gider` «Tıpayı kovanın giderine tak.»<br>1b: `musluk` (dokun/al) «Musluğu aç: anahtar yüzsün.»<br>1c: `anahtar` → `kapiKilidi` «Yüzen anahtarla veranda kapısını kilitle.» | dokun `kapiKilidi`→`kapali` ⇒ durum `kazi` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `tepe3` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Kapı kilitli! Şimdi kürek arıyor: yoksa saksıları elleriyle kazacak!» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir, kumdaki küreği bul.»<br>2b: `kurek` → `cocuk` «Küreği çocuğa ver.» | koy `kurek`→`cocuk` ⇒ durum `muzik` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 3 | `hamak` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kürek tamam! Son plan: hamağın iplerine tırmanmak!» | 3a: `radyo` (dokun/al) «Radyoda dondurmacı şarkısını yakala: iki dalgayı üst üste oturt.» | dokun `radyo`→`frekansTuttu` ⇒ durum `dans` | koy `gunesSapkasi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `anahtar` hedefine gider; varınca kaza (ağır çekim sayacı) (20 sn) | 1a: `tipa` → `gider` «Tıpayı kovanın giderine tak.»<br>1b: `musluk` (dokun/al) «Musluğu aç: anahtar yüzsün.»<br>1c: `anahtar` → `kapiKilidi` «Yüzen anahtarla veranda kapısını kilitle.» | dokun `kapiKilidi`→`kapali` ⇒ durum `kazi` | koy `firilak`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `tepe3` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Kapı kilitli! Şimdi kürek arıyor: yoksa saksıları elleriyle kazacak!» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir, kumdaki küreği bul.»<br>2b: `kurek` → `cocuk` «Küreği çocuğa ver.» | koy `kurek`→`cocuk` ⇒ durum `muzik` | koy `firilak`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 3 | `hamak` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kürek tamam! Son plan: hamağın iplerine tırmanmak!» | 3a: `radyo` (dokun/al) «Radyoda dondurmacı şarkısını yakala: iki dalgayı üst üste oturt.» | dokun `radyo`→`frekansTuttu` ⇒ durum `dans` | koy `firilak`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 4 | `radyo` hedefine gider; varınca başarı — plan: «Dondurmacı şarkısı! Verandada şenlik dansı.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 1
@@ -531,22 +558,23 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,1c | `anahtar` | SurukleEsya | çocuğun hedefi | -0.01 | 2.09 | 0.08 | örtülü | evet | 45 |
+| 1,1c | `anahtar` | SurukleEsya | çocuğun hedefi | -0.01 | 2.09 | 0.08 | saklı (suKovasi/Govde içinde/altında; açılınca/kaldırılınca görünür) | evet | 45 |
 | 1a | `tipa` | SurukleEsya | oyuncu adımı | 0.90 | -0.50 | 0.10 | görünür (%100) | hayır | 62 |
 | 1b | `musluk` | DokunEsya | oyuncu adımı | -0.09 | 2.43 | 0.70 | görünür (%100) | evet | 87 |
 | 2 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.00 | 0.09 | görünür (%100) | hayır | 140 |
 | 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.63 | 0.15 | görünür (%100) | evet | 295 |
+| 2b | `kurek` | SurukleEsya | oyuncu adımı | -0.42 | -0.56 | 0.10 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 3 | `hamak` | Yuva | çocuğun hedefi | 2.00 | 1.27 | 0.70 | görünür (%100) | hayır | 126 |
 | 3a,4 | `radyo` | Etkilesimli | çocuğun hedefi | 0.75 | 0.94 | 0.95 | görünür (%100) | hayır | 117 |
-| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.80 | -1.90 | 0.07 | görünür (%100) | hayır | 146 |
+| G | `firilak` | SurukleEsya | gizli çözüm | -2.15 | 2.21 | 0.18 | görünür (%100) | hayır | 84 |
 | →1a | `gider` | Yuva | adımın yeri | 0.00 | 2.10 | 0.07 | görünür (%100) | evet | 54 |
 | →1c | `kapiKilidi` | Yuva | adımın yeri | -0.82 | 2.44 | 0.95 | görünür (%100) | evet | 57 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.41 | -0.56 | 0.13 | kamera çeviremez | hayır | 0 |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | görünür (%100) | evet | 184 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.41 | -0.56 | 0.13 | görünür (%100) | hayır | 246 |
 
 - **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (35°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 23° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -566,7 +594,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Su doldu, deniz yıldızı fışkırdı: çocuk onu kumda yürütüyor! / *The water rose and the starfish popped out: the kid is walking it across the sand!*
 
-![Seviye 89 kuşbakışı ve oyun kamerası](gorsel/Sv89.jpg)
+![Seviye 89 kuşbakışı ve oyun kamerası](gorsel/Sv089.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -586,7 +614,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -597,7 +625,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | G | `kova` | SurukleEsya | gizli çözüm | 1.55 | -1.70 | 0.20 | görünür (%100) | hayır | 91 |
 | →1a | `gider` | Yuva | adımın yeri | 1.00 | 1.44 | 0.04 | görünür (%100) | evet | 53 |
 
-- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (50°); ilk hedefe açı 1°
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (50°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 26° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.7 m (kuş uçuşu 3.7 m)
 
@@ -615,7 +643,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~4 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Beşi de sepette: veranda tertemiz, büyükanne meyve salatası yapıyor! / *All five in the basket: the porch is spotless and Grandma is making fruit salad!*
 
-![Seviye 90 kuşbakışı ve oyun kamerası](gorsel/Sv90.jpg)
+![Seviye 90 kuşbakışı ve oyun kamerası](gorsel/Sv090.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -633,19 +661,19 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1a | `sepet` | SepetYakala | oyuncu adımı | 0.00 | -0.20 | 0.25 | görünür (%100) | evet | 295 |
 |  | `bardak` | SurukleEsya | dikkat dağıtıcı / serbest | -1.15 | 1.80 | 0.91 | görünür (%100) | hayır | 56 |
 |  | `denizKabugu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.21 | 1.81 | 0.84 | görünür (%100) | evet | 43 |
-|  | `elma` | SurukleEsya | dikkat dağıtıcı / serbest | -0.68 | 1.35 | 1.97 | görünür (%100) | evet | 54 |
+|  | `elma` | SurukleEsya | dikkat dağıtıcı / serbest | -0.67 | 1.16 | 1.98 | görünür (%100) | evet | 43 |
 |  | `kurabiye` | SurukleEsya | dikkat dağıtıcı / serbest | 0.09 | 1.86 | 0.83 | görünür (%100) | evet | 52 |
 |  | `recel` | SurukleEsya | dikkat dağıtıcı / serbest | -0.01 | 1.48 | 0.14 | görünür (%100) | evet | 96 |
 |  | `saksi` | SurukleEsya | dikkat dağıtıcı / serbest | 2.00 | -1.60 | 0.16 | görünür (%100) | hayır | 98 |
 
-- **Çocuk başlangıcı:** x -0.60, z 1.80; bakış ön-sağ (113°); ilk hedefe açı -1°
+- **Çocuk başlangıcı:** x -0.60, z 1.80; bakış ön-sağ (118°); ilk hedefe açı -1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 0 m (kuş uçuşu 0 m)
 
@@ -663,7 +691,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Anahtar labirentten çıktı, kapı kilitlendi: kumbara sapasağlam, çocuk küplerle oynuyor! / *The key is out of the maze and the door is locked: the piggy bank is safe, the kid is playing with blocks!*
 
-![Seviye 91 kuşbakışı ve oyun kamerası](gorsel/Sv91.jpg)
+![Seviye 91 kuşbakışı ve oyun kamerası](gorsel/Sv091.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -684,17 +712,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `kumbara` | Etkilesimli | çocuğun hedefi | 0.75 | 0.46 | 0.58 | görünür (%100) | evet | 94 |
+| 2,2a | `anahtar` | SurukleEsya | çocuğun hedefi | 0.74 | 0.46 | 0.51 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 3,G | `kup` | SurukleEsya | gizli çözüm | 1.40 | -0.60 | 0.09 | görünür (%100) | hayır | 89 |
 | →2a | `kapiKilidi` | Yuva | adımın yeri | -0.20 | 1.94 | 0.90 | görünür (%56) | evet | 68 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.75 | 0.45 | 0.19 | ölçülmedi | - | - |
 
-- **Çocuk başlangıcı:** x -1.40, z -0.68; bakış arka-sağ (61°); ilk hedefe açı 1°
+- **Çocuk başlangıcı:** x -1.40, z -0.68; bakış arka-sağ (62°); ilk hedefe açı 0°
 - **Kamera:** x -1.80, y 2.45, z -1.80; bakış 37° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.8 m (kuş uçuşu 2.7 m)
 
@@ -709,10 +738,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Dedektör bip etti, anahtar bulundu, sandık açıldı: hediyeler güvende! / *The detector beeped, the key was found and the chest is open: the presents are safe!*
 
-![Seviye 92 kuşbakışı ve oyun kamerası](gorsel/Sv92.jpg)
+![Seviye 92 kuşbakışı ve oyun kamerası](gorsel/Sv092.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -732,18 +761,19 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `kutu2` | DedektorNokta | çocuğun hedefi | 0.09 | 1.02 | 0.13 | görünür (%100) | evet | 82 |
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.33 | -0.73 | 0.11 | görünür (%100) | evet | 285 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 1.29 | 0.39 | 0.11 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 3 | `oyuncakKutusu` | DokunEsya | çocuğun hedefi | -1.70 | 1.00 | 0.17 | görünür (%100) | hayır | 188 |
+| A | `kutu3` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 1.31 | 0.42 | 0.13 | görünür (%100) | evet | 76 |
 | G | `muzikKutusu` | SurukleEsya | gizli çözüm | -0.60 | 1.75 | 0.42 | görünür (%100) | hayır | 78 |
 | →2a | `sandikKilit` | Yuva | adımın yeri | -1.87 | 1.00 | 0.24 | görünür (%100) | hayır | 73 |
-|  | `kutu1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.19 | 0.62 | 0.15 | kamera çeviremez | hayır | 0 |
-|  | `kutu3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.31 | 0.42 | 0.13 | kamera çeviremez | hayır | 0 |
-|  | `kutu4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.60 | -0.88 | 0.13 | kamera çeviremez | hayır | 0 |
+|  | `kutu1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.19 | 0.62 | 0.15 | görünür (%100) | hayır | 99 |
+|  | `kutu4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.60 | -0.88 | 0.13 | görünür (%100) | evet | 97 |
 
 - **Çocuk başlangıcı:** x -1.15, z -1.90; bakış arka-sağ (23°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 49° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -752,9 +782,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ---
 
-## Seviye 93 — Sıcak börek tepsisi masanın kenarında sallanıyor: çocuk tepsiyi çekip devirecek!
+## Seviye 93 — Büyükannenin fincan kulesi masanın kenarında sallanıyor: çocuk kuleyi çekip devirecek!
 
-*EN:* The hot pastry tray is wobbling on the edge of the table: the kid will pull it and tip it over!
+*EN:* Grandma's teacup tower is wobbling on the edge of the table: the kid will pull it down!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_93_BorekVeranda` · **Tür:** Sirali
 - **Oda / Room:** Mutfak · şekil B (ada tezgâhlı (Yapi_MutfakAdasi bölümde boş yere)) · `Mutfak_B` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
@@ -763,15 +793,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Tepsi dengede, verandadan kurabiye kokusu: çocuk burnunu havaya dikip bekliyor! / *The tray is balanced and there's a cookie smell from the porch: the kid is sniffing the air and waiting!*
 
-![Seviye 93 kuşbakışı ve oyun kamerası](gorsel/Sv93.jpg)
+![Seviye 93 kuşbakışı ve oyun kamerası](gorsel/Sv093.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `tepsi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `tepsi` (dokun/al) «Sallanan börek tepsisine dokun, eğerek ya da kaydırarak yeşil ortada tut!» | dokun `tepsi`→`dengelendi` ⇒ durum `koku` | koy `kurabiye`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `tepsi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Tepsi dengede ama çocuk hâlâ böreğe uzanıyor!» | 2a: `kurabiyeTepsi` → `vantilatorOnu` «KAM 2 ile verandaya geç, kurabiye tepsisini vantilatörün önüne koy: koku mutfağa gelsin.» | dokun `koku`→`kokuCekti` ⇒ durum `bekle` | koy `kurabiye`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 3 | `masa` hedefine gider; varınca başarı — plan: «Mmm, kurabiye kokusu! Böreği bırakıp kokunun peşinde.» | - | - | - |
+| 1 | `tepsi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `tepsi` (dokun/al) «Sallanan fincan kulesine dokun, eğerek ya da kaydırarak yeşil ortada tut.» | dokun `tepsi`→`dengelendi` ⇒ durum `koku` | koy `kurabiye`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `tepsi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Kule dengede ama çocuk hâlâ fincanlara uzanıyor!» | 2a: `kurabiyeTepsi` → `vantilatorOnu` «KAM 2 ile verandaya geç, kurabiye tepsisini vantilatörün önüne koy: koku mutfağa gelsin.» | dokun `koku`→`kokuCekti` ⇒ durum `bekle` | koy `kurabiye`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 3 | `masa` hedefine gider; varınca başarı — plan: «Mmm, kurabiye kokusu! Fincanları bırakıp kokunun peşinde.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 1
 
@@ -779,32 +809,33 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | kimlik | ne olur (tr) | en | kırılan |
 |---|---|---|---|
-| `devrildi` | Tepsi devrildi: sıcak börekler kedinin kucağına! | The tray tipped over: hot pastries right into the cat's lap! |  |
+| `devrildi` | Kule devrildi: fincanlar şangır şungur, çay kedinin kucağına! | The tower toppled: cups crash everywhere, tea lands in the cat's lap! |  |
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a,2 | `tepsi` | Etkilesimli | çocuğun hedefi | 0.50 | 0.20 | 0.97 | görünür (%100) | evet | 199 |
-| 2a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | 5.50 | -0.30 | 0.01 | görünür (%100) | evet | 60 |
+| 2a | `kurabiyeTepsi` | SurukleEsya | oyuncu adımı | 5.50 | -0.30 | 0.01 | görünür (%100) (KAM 2) | evet (KAM 2) | 181 |
 | 3 | `masa` | Etkilesimli | çocuğun hedefi | 0.50 | 0.20 | 0.36 | görünür (%67) | evet | 265 |
 | G | `kurabiye` | SurukleEsya | gizli çözüm | -0.10 | 2.01 | 0.96 | dolap/çekmece içinde | hayır | 56 |
-| →2a | `vantilatorOnu` | Yuva | adımın yeri | 6.50 | 1.17 | 0.01 | görünür (%100) | evet | 34 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 1.50 | -1.20 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 6.41 | 0.89 | 0.17 | kamera çeviremez | hayır | 0 |
+| →2a | `vantilatorOnu` | Yuva | adımın yeri | 6.50 | 1.17 | 0.01 | görünür (%100) (KAM 2) | evet (KAM 2) | 84 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 1.50 | -1.20 | 0.16 | görünür (%100) | evet | 178 |
+|  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 6.41 | 0.89 | 0.17 | görünür (%100) (KAM 2) | evet (KAM 2) | 143 |
 
-- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (31°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (30°); ilk hedefe açı 0°
 - **Kamera:** x -2.05, y 2.50, z -2.05; bakış 63° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **KAM 2 (VERANDA · KAM 2):** x 4.70, y 2.40, z -1.30; ilk bakış 37° yatay / 40° aşağı (odağa); görüş 33°×66°; görselde 3. sütun
 - **Kişiler / hayvanlar:** hayvan:Kedi (x 1.5, z -1.2)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 1.8 m (kuş uçuşu 1.8 m)
 
@@ -816,13 +847,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* Opposite day! Building a sandcastle for Grandma: the castle's seashell is lost in the sand and the bucket is bone dry!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_94_KumKalesi` · **Tür:** Sirali · TersGun
-- **Oda / Room:** PlajAvlu · şekil B (-) · `PlajAvlu_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** PlajAvlu · şekil B (iskele tahtaları sağda düz (arkadan öne), arka sınır çit yerine alçak beyaz taş set) · `PlajAvlu_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kabuk kalenin tepesinde, kova su dolu: büyükanne kaleye bayıldı! / *The shell is on top of the castle and the bucket is full: Grandma loves the castle!*
 
-![Seviye 94 kuşbakışı ve oyun kamerası](gorsel/Sv94.jpg)
+![Seviye 94 kuşbakışı ve oyun kamerası](gorsel/Sv094.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -844,19 +875,20 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `tepe3` | DedektorNokta | çocuğun hedefi | 0.39 | 1.60 | 0.09 | görünür (%100) | evet | 138 |
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | evet | 227 |
+| 1b | `kabuk` | SurukleEsya | oyuncu adımı | 0.20 | -1.60 | 0.07 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 2,3,3a | `kova` | SurukleEsya | çocuğun hedefi | 0.75 | 0.20 | 0.14 | görünür (%100) | hayır | 89 |
 | 2a | `hortum` | AkisKonisi | oyuncu adımı | -0.72 | 1.01 | 0.19 | görünür (%89) | evet | 691 |
-| G | `minder` | SurukleEsya | gizli çözüm | -1.20 | -0.19 | 0.34 | görünür (%100) | evet | 250 |
+| G | `minder` | SurukleEsya | gizli çözüm | -1.27 | -0.36 | 0.00 | görünür (%100) | evet | 350 |
 | →1b | `kum` | Yuva | adımın yeri | -0.50 | 0.40 | 0.11 | görünür (%100) | evet | 165 |
 |  | `pompa` | SurukleEsya | dikkat dağıtıcı / serbest | -0.91 | -0.94 | 0.17 | görünür (%100) | hayır | 169 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.01 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.20 | -1.61 | 0.09 | kamera çeviremez | hayır | 0 |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.01 | 0.09 | görünür (%100) | evet | 224 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.20 | -1.61 | 0.09 | görünür (%100) | hayır | 251 |
 
 - **Çocuk başlangıcı:** x -2.05, z 0.95; bakış sağ (+x) (75°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 20° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -871,12 +903,12 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_95_HamurPanik` · **Tür:** Sirali
 - **Oda / Room:** Mutfak · şekil A (dikdörtgen temel oda) · `Mutfak` · sınır x[-2.25, 2.25] z[-2.25, 2.25] m
-- **Zaman:** gündüz · **Anne sayacı:** 20 sn (süre bitene kadar kaza olmazsa başarı) · **Hız hedefi (sıralama puanı):** 50 sn
+- **Zaman:** gündüz · **Anne sayacı:** 26 sn (süre bitene kadar kaza olmazsa başarı) · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
 - **Otomatik çözüm testi:** GEÇTİ · ~10 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Yerler süpürüldü, yüz silindi, cam parlıyor: büyükanne "Ne uslu torun!" dedi! / *Floor swept, face wiped, glass shining: Grandma said "What a good grandchild!"*
 
-![Seviye 95 kuşbakışı ve oyun kamerası](gorsel/Sv95.jpg)
+![Seviye 95 kuşbakışı ve oyun kamerası](gorsel/Sv095.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -897,27 +929,28 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1a,3a,G | `supurge` | RobotSupurge | gizli çözüm | 1.60 | -1.60 | 0.06 | görünür (%100) | hayır | 164 |
 | 1b,3b | `pencereCami` | Etkilesimli | oyuncu adımı | -0.10 | 2.22 | 1.40 | görünür (%100) | evet | 202 |
 | 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.40 | -0.35 | 0.80 | görünür (%100) | evet | 117 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfTezgahCekmeceli_0` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.68 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfTezgahCekmeceli_1` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.35 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | -0.60 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | kamera çeviremez | hayır | 0 |
-|  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | kamera çeviremez | hayır | 0 |
+| A | `kosul` | KosulBirlestir | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.00 | 0.00 | 0.00 | örtülü | evet | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_MtfTezgahCekmeceli_0` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.68 | 0.43 | ölçülmedi | - | - |
+|  | `kapak_MtfTezgahCekmeceli_1` | Acilir | dikkat dağıtıcı / serbest | 1.63 | 0.35 | 0.43 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | -0.60 | 0.16 | görünür (%100) | evet | 278 |
+|  | `mtfCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.69 | ölçülmedi | - | - |
+|  | `mtfCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.43 | ölçülmedi | - | - |
+|  | `mtfCekmece3` | Acilir | dikkat dağıtıcı / serbest | 1.85 | 1.09 | 0.16 | ölçülmedi | - | - |
 |  | `un` | SurukleEsya | dikkat dağıtıcı / serbest | -0.70 | -0.25 | 0.89 | görünür (%100) | evet | 163 |
 
 - **Çocuk başlangıcı:** x -1.10, z 0.60; bakış arka-sol (300°); ilk hedefe açı -1°
@@ -936,10 +969,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil B (L tipi (arka-sağ köşe 1,6 × 1,6 m içeri; pencere basamakta)) · `Salon_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kule dengede, kedi ışıkta, gramofonda ninni: büyükannenin çay saati kusursuz! / *The tower is balanced, the cat is in the light, a lullaby on the gramophone: Grandma's tea time is flawless!*
 
-![Seviye 96 kuşbakışı ve oyun kamerası](gorsel/Sv96.jpg)
+![Seviye 96 kuşbakışı ve oyun kamerası](gorsel/Sv096.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -964,19 +997,19 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `fincanKulesi` | Etkilesimli | çocuğun hedefi | -0.50 | -0.30 | 0.97 | görünür (%100) | evet | 240 |
-| 2 | `yumak` | SurukleEsya | çocuğun hedefi | 1.92 | -0.63 | 0.10 | örtülü | evet | 84 |
+| 2 | `yumak` | SurukleEsya | çocuğun hedefi | 1.92 | -0.63 | 0.10 | saklı (CamasirSepeti/Hasir içinde/altında; açılınca/kaldırılınca görünür) | evet | 84 |
 | 2a | `ayna` | IsikYansima | oyuncu adımı | 0.15 | 1.05 | 0.18 | görünür (%78) | evet | 213 |
 | 3,3a,G | `radyo` | Etkilesimli | gizli çözüm | 1.90 | 0.60 | 0.71 | görünür (%100) | evet | 139 |
 | 4 | `kanepe` | Yuva | çocuğun hedefi | -0.60 | 1.75 | 0.35 | görünür (%100) | hayır | 212 |
 | G | `top` | SurukleEsya | gizli çözüm | -1.60 | -1.20 | 0.06 | görünür (%100) | hayır | 65 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.40 | 0.81 | 0.16 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.40 | 0.81 | 0.16 | görünür (%100) | hayır | 192 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.55 | 0.19 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x 2.10, z -0.10; bakış sol (−x) (266°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 53° yatay / 26° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -997,7 +1030,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Duvarda dev tavşan gölgesi: çocuk tavşanla konuşa konuşa uyuyakaldı! / *A giant bunny shadow on the wall: the kid fell asleep chatting with the bunny!*
 
-![Seviye 97 kuşbakışı ve oyun kamerası](gorsel/Sv97.jpg)
+![Seviye 97 kuşbakışı ve oyun kamerası](gorsel/Sv097.jpg)
 
 ### Adımlar (ana yol) / Steps
 
@@ -1017,23 +1050,23 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `saat` | DuvarSaati | çocuğun hedefi | 1.40 | 1.96 | 1.47 | görünür (%100) | evet | 107 |
-| 1a,2 | `tavsan` | SurukleEsya | çocuğun hedefi | -0.30 | -1.09 | 0.13 | görünür (%100) | evet | 135 |
-| G | `dinozor` | SurukleEsya | gizli çözüm | 1.00 | -0.30 | 0.14 | görünür (%100) | evet | 113 |
+| 1a,2 | `tavsan` | SurukleEsya | çocuğun hedefi | 1.00 | -0.31 | 0.13 | görünür (%100) | evet | 98 |
+| A | `golgeLambasi` | IsikYansima | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.55 | 0.69 | 0.20 | görünür (%100) | evet | 142 |
+| G | `dinozor` | SurukleEsya | gizli çözüm | -1.45 | -0.05 | 0.66 | saklı (D3_Ranza/Iskelet içinde/altında; açılınca/kaldırılınca görünür) | hayır | 161 |
 | →1a | `lambaOnu` | Yuva | adımın yeri | 0.55 | 0.98 | 0.01 | görünür (%100) | evet | 67 |
-|  | `balina` | SurukleEsya | dikkat dağıtıcı / serbest | -1.39 | 0.61 | 0.60 | örtülü | hayır | 172 |
-|  | `golgeLambasi` | IsikYansima | dikkat dağıtıcı / serbest | 0.55 | 0.69 | 0.20 | kamera çeviremez | hayır | 0 |
+|  | `balina` | SurukleEsya | dikkat dağıtıcı / serbest | -1.39 | 0.61 | 0.60 | saklı (D3_Ranza/Iskelet içinde/altında; açılınca/kaldırılınca görünür) | hayır | 172 |
 |  | `kaktus` | SurukleEsya | dikkat dağıtıcı / serbest | 1.50 | -1.20 | 0.16 | görünür (%100) | hayır | 119 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x 1.45, z -0.50; bakış arka (+z) (359°); ilk hedefe açı 0°
-- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 53° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
+- **Kamera:** x -1.80, y 2.45, z -1.80; bakış 53° yatay / 24° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.7 m (kuş uçuşu 2.7 m)
 
 
 ---
@@ -1049,14 +1082,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kapı kilitli, çanta kapalı: çocuk halıda yüzme dersi veriyor! / *Door locked, bag closed: the kid is teaching swimming on the rug!*
 
-![Seviye 98 kuşbakışı ve oyun kamerası](gorsel/Sv98.jpg)
+![Seviye 98 kuşbakışı ve oyun kamerası](gorsel/Sv098.jpg)
+
+*Not: bölüm açılışta kamera kaydı (geri sarma) oynatır; görsel, kayıt kapatılıp canlı ana dönülerek çekildi.*
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `plajCantasi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `cizme` (dokun/al) «Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun.»<br>1b: `anahtar` → `kapiKilidi` «Anahtarı kapının kilidine tak.» | dokun `kapiKilidi`→`kapali` ⇒ durum `canta` | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `plajCantasi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kapı kilitli! Plaj çantasından şnorkeli çıkaracak!» | 2a: `plajCantasi` (dokun/al) «Plaj çantasının fermuarını kapat.» | dokun `plajCantasi`→`fermuarKapali` ⇒ durum `son` | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `plajCantasi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `cizme` (dokun/al) «Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun.»<br>1b: `anahtar` → `kapiKilidi` «Anahtarı kapının kilidine tak.» | dokun `kapiKilidi`→`kapali` ⇒ durum `canta` | koy `denizYildizi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `plajCantasi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kapı kilitli! Plaj çantasından şnorkeli çıkaracak!» | 2a: `plajCantasi` (dokun/al) «Plaj çantasının fermuarını kapat.» | dokun `plajCantasi`→`fermuarKapali` ⇒ durum `son` | koy `denizYildizi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `ordek` hedefine gider; varınca başarı — plan: «Çanta kapandı! Ördeğiyle oyuna dönüyor.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 0
@@ -1070,24 +1105,25 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,2a | `plajCantasi` | Etkilesimli | çocuğun hedefi | -0.30 | 2.20 | 0.20 | görünür (%100) | evet | 107 |
 | 1a | `cizme` | DokunEsya | oyuncu adımı | 0.86 | -1.47 | 0.14 | görünür (%100) | hayır | 143 |
-| 1b | `anahtar` | SurukleEsya | oyuncu adımı | 0.93 | 1.74 | 0.96 | görünür (%100) | evet | 50 |
-| 3,G | `ordek` | SurukleEsya | gizli çözüm | -0.80 | 0.30 | 0.08 | görünür (%100) | evet | 76 |
+| 1b | `anahtar` | SurukleEsya | oyuncu adımı | 0.85 | -1.51 | 0.00 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| 3 | `ordek` | SurukleEsya | çocuğun hedefi | -0.80 | 0.30 | 0.08 | görünür (%100) | evet | 76 |
+| G | `denizYildizi` | SurukleEsya | gizli çözüm | 0.95 | 1.75 | 0.44 | görünür (%67) | evet | 57 |
 | →1b | `kapiKilidi` | Yuva | adımın yeri | 0.40 | 2.74 | 0.90 | görünür (%56) | evet | 51 |
-|  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | -0.60 | 0.07 | kamera çeviremez | hayır | 0 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.33 | -1.71 | 0.17 | kamera çeviremez | hayır | 0 |
-|  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
-|  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
-|  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | 1.11 | 0.28 | kamera çeviremez | hayır | 0 |
+|  | `ayakkabiKutusu` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | -0.60 | 0.07 | görünür (%100) | evet | 222 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -0.40 | -1.89 | 0.17 | görünür (%100) | evet | 308 |
+|  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | ölçülmedi | - | - |
+|  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | ölçülmedi | - | - |
+|  | `sirtCantasi` | DokunEsya | dikkat dağıtıcı / serbest | -0.75 | 1.11 | 0.28 | görünür (%100) | evet | 188 |
 
 - **Çocuk başlangıcı:** x -0.85, z -1.30; bakış arka (+z) (9°); ilk hedefe açı 0°
 - **Kamera:** x -1.00, y 2.50, z -2.60; bakış 18° yatay / 42° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Kişiler / hayvanlar:** hayvan:Kedi (x -0.3, z -1.7)
+- **Kişiler / hayvanlar:** hayvan:Kedi (x -0.4, z -1.9)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 3.6 m)
 
 
@@ -1101,17 +1137,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Kedi yumakta, fanus dengede: çocuk balıklara el sallıyor! / *The cat is on the yarn and the fishbowl is balanced: the kid is waving at the fish!*
 
-![Seviye 99 kuşbakışı ve oyun kamerası](gorsel/Sv99.jpg)
+![Seviye 99 kuşbakışı ve oyun kamerası](gorsel/Sv099.jpg)
 
 ### Adımlar (ana yol) / Steps
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `camFanus` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `yumak` → `kanepe` «Önce yumağı kanepeye at: kedi fanustan insin.» | koy `yumak`→`kanepe` ⇒ durum `denge` | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `camFanus` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn); hayvan `kedi` → `yumak` — plan: «Kedi yumağa koştu! Fanus hâlâ sallanıyor, çocuk da geliyor!» | 2a: `camFanus` (dokun/al) «Fanusa dokun, suyu dökmeden yeşil ortada dengede tut.» | dokun `camFanus`→`dengelendi` ⇒ durum `izle` | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `camFanus` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `yumak` → `kanepe` «Önce yumağı kanepeye at: kedi fanustan insin.» | koy `yumak`→`kanepe` ⇒ durum `denge` | koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `camFanus` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn); hayvan `kedi` → `yumak` — plan: «Kedi yumağa koştu! Fanus hâlâ sallanıyor, çocuk da geliyor!» | 2a: `camFanus` (dokun/al) «Fanusa dokun, suyu dökmeden yeşil ortada dengede tut.» | dokun `camFanus`→`dengelendi` ⇒ durum `izle` | koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `camFanus` hedefine gider; varınca başarı — plan: «Fanus sapasağlam! Balıkları izliyor.» | - | - | - |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 1
@@ -1124,15 +1160,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,2a,3 | `camFanus` | Etkilesimli | çocuğun hedefi | 0.45 | 0.35 | 0.89 | görünür (%100) | evet | 118 |
 | 1a,h2 | `yumak` | SurukleEsya | oyuncu adımı | -1.33 | -0.63 | 0.07 | görünür (%100) | evet | 139 |
-| G | `ordek` | SurukleEsya | gizli çözüm | 1.60 | -1.30 | 0.08 | görünür (%100) | hayır | 64 |
+| G | `yem` | SurukleEsya | gizli çözüm | 2.27 | -1.30 | 0.15 | dolap/çekmece içinde | hayır | 52 |
 | →1a | `kanepe` | Yuva | adımın yeri | -0.60 | 1.75 | 0.35 | görünür (%100) | evet | 212 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 0.95 | 0.55 | 0.16 | kamera çeviremez | hayır | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | 2.25 | -1.30 | 0.47 | ölçülmedi | - | - |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | 0.95 | 0.55 | 0.16 | çoğu örtülü (%11) | evet | 151 |
 
 - **Çocuk başlangıcı:** x -2.05, z -1.00; bakış arka-sağ (62°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 32° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1150,7 +1187,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~14 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Telsizden "Kurabiyeler çıktı!", çiçekler sulandı: 100. seviye kutlaması! / *"The cookies are ready!" on the walkie-talkie, and the flowers are watered: level 100 celebration!*
 
 ![Seviye 100 kuşbakışı ve oyun kamerası](gorsel/Sv100.jpg)
@@ -1174,21 +1211,22 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `masa` | Etkilesimli | çocuğun hedefi | 0.35 | 0.75 | 0.40 | görünür (%100) | evet | 234 |
-| 1a | `telsiz` | SurukleEsya | oyuncu adımı | 6.29 | 1.25 | 0.62 | örtülü | hayır | 54 |
+| 1a | `telsiz` | SurukleEsya | oyuncu adımı | 6.29 | 1.25 | 0.62 | görünür (%100) (KAM 2) | evet (KAM 2) | 148 |
 | 2a | `hortum` | AkisKonisi | oyuncu adımı | 1.07 | -0.20 | 0.19 | görünür (%100) | hayır | 690 |
 | 3 | `cicek1` | SurukleEsya | çocuğun hedefi | -2.00 | 2.10 | 0.20 | görünür (%100) | hayır | 97 |
 | G | `kurabiye` | SurukleEsya | gizli çözüm | 0.35 | 0.76 | 0.78 | görünür (%100) | evet | 60 |
 |  | `cicek2` | SurukleEsya | dikkat dağıtıcı / serbest | -1.70 | 2.15 | 0.20 | görünür (%100) | hayır | 96 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 6.30 | 1.25 | 0.19 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (55°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 27° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **KAM 2 (MUTFAK · KAM 2):** x 4.70, y 2.40, z -1.30; ilk bakış 37° yatay / 40° aşağı (odağa); görüş 33°×66°; görselde 3. sütun
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.0 m (kuş uçuşu 4.0 m)
 
 
@@ -1226,22 +1264,23 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3,→3a | `kilit` | Yuva | çocuğun hedefi | 0.00 | 1.00 | 0.59 | dolap/çekmece içinde | evet | 92 |
 | 1a | `buharliAyna` | Etkilesimli | oyuncu adımı | -1.00 | 1.47 | 1.32 | görünür (%100) | hayır | 327 |
+| 2a | `tipa` | SurukleEsya | oyuncu adımı | -0.99 | 1.30 | 0.96 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 2b | `musluk` | DokunEsya | oyuncu adımı | 1.01 | 1.43 | 0.72 | görünür (%100) | evet | 122 |
-| 3a | `anahtar` | SurukleEsya | oyuncu adımı | 1.09 | 0.44 | 0.11 | örtülü | evet | 67 |
+| 3a | `anahtar` | SurukleEsya | oyuncu adımı | 1.09 | 0.44 | 0.11 | saklı (kuvet/Kuvet içinde/altında; açılınca/kaldırılınca görünür) | evet | 67 |
 | 4 | `kuvet` | SuKaldirma | çocuğun hedefi | 1.10 | 0.68 | 0.33 | görünür (%100) | evet | 598 |
-| G | `ordek` | SurukleEsya | gizli çözüm | 0.30 | -0.80 | 0.08 | görünür (%100) | hayır | 100 |
+| G | `ordek` | SurukleEsya | gizli çözüm | -1.00 | 1.22 | 0.14 | dolap/çekmece içinde | hayır | 91 |
 | →2a | `gider` | Yuva | adımın yeri | 1.10 | 1.23 | 0.11 | görünür (%100) | evet | 71 |
-|  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.62 | kamera çeviremez | hayır | 0 |
-|  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.41 | kamera çeviremez | hayır | 0 |
-|  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.21 | kamera çeviremez | hayır | 0 |
-|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
-|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
+|  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.62 | ölçülmedi | - | - |
+|  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.41 | ölçülmedi | - | - |
+|  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.00 | 1.17 | 0.21 | ölçülmedi | - | - |
+|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -1.00 | 1.22 | 0.48 | ölçülmedi | - | - |
+|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -1.17 | 0.99 | 0.40 | ölçülmedi | - | - |
 |  | `paspas` | SurukleEsya | dikkat dağıtıcı / serbest | -0.10 | 0.10 | 0.01 | görünür (%100) | evet | 367 |
 
 - **Çocuk başlangıcı:** x -0.60, z -1.00; bakış arka (+z) (17°); ilk hedefe açı 0°
@@ -1259,7 +1298,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Pompa sustu, simit şişti: çocuk simidiyle kumda yüzme taklidi yapıyor! / *The pump is quiet and the swim ring is inflated: the kid is pretending to swim in the sand!*
 
 ![Seviye 102 kuşbakışı ve oyun kamerası](gorsel/Sv102.jpg)
@@ -1268,7 +1307,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `sismeHavuz` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `priz` (dokun/al) «Üçlü prizde elektrikli pompanın (çark simgeli) fişini çek.» | dokun `priz`→`kabloCekildi` ⇒ durum `simit`<br>dokun `salter`→`kapali` ⇒ BAŞARI | koy `gozluk`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `sismeHavuz` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `priz` (dokun/al) «Üçlü prizde elektrikli pompanın (çark simgeli) fişini çek.» | dokun `priz`→`kabloCekildi` ⇒ durum `simit` | dokun `salter`→`kapali` ⇒ BAŞARI [BEDEL]<br>koy `gozluk`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 2 | `sismeHavuz` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Elektrikli pompa sustu! Şimdi ağzıyla şişirmeye uğraşıyor.» | 2a: `pompa` (dokun/al) «El pompasına dokun, küçük simidi yeşil bölgeye kadar şişir: fazlası patlar!» | dokun `minder`→`sisirildi` ⇒ durum `ver` | koy `gozluk`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `minder` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Simit hazır! Çocuğa ver.» | 3a: `minder` → `cocuk` «Şişmiş simidi çocuğa ver.» | koy `minder`→`cocuk` ⇒ BAŞARI | koy `gozluk`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
@@ -1284,7 +1323,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1292,9 +1331,9 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 1a | `priz` | Etkilesimli | oyuncu adımı | 0.90 | 2.21 | 0.05 | görünür (%100) | evet | 68 |
 | 2a | `pompa` | SurukleEsya | oyuncu adımı | 1.19 | 0.81 | 0.17 | görünür (%100) | evet | 98 |
 | 3,3a | `minder` | SurukleEsya | çocuğun hedefi | 1.76 | 0.30 | 0.00 | görünür (%100) | hayır | 211 |
+| B | `salter` | DokunEsya | bedelli çözüm | 1.70 | 2.43 | 1.38 | dolap/çekmece içinde | evet | 33 |
 | G | `gozluk` | SurukleEsya | gizli çözüm | -1.50 | -1.20 | 0.05 | görünür (%100) | evet | 141 |
-|  | `salter` | DokunEsya | dikkat dağıtıcı / serbest | 1.70 | 2.43 | 1.38 | kamera çeviremez | hayır | 0 |
-|  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 1.70 | 2.43 | 1.45 | kamera çeviremez | hayır | 0 |
+|  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 1.70 | 2.43 | 1.45 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x 2.15, z 2.00; bakış ön-sol (244°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 34° yatay / 30° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1335,21 +1374,23 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3,→3a | `pencereKilidi` | Yuva | çocuğun hedefi | -0.40 | 1.94 | 1.08 | görünür (%56) | evet | 70 |
 | 1a | `dedektor` | SurukleEsya | oyuncu adımı | -1.33 | -1.33 | 0.11 | görünür (%100) | evet | 354 |
+| 2a | `kumbara` | Etkilesimli | oyuncu adımı | 0.20 | 1.19 | 0.12 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| 3a | `anahtar` | SurukleEsya | oyuncu adımı | 0.19 | 1.19 | 0.07 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 4 | `kutu4` | DedektorNokta | çocuğun hedefi | 0.50 | -0.98 | 0.13 | görünür (%100) | hayır | 115 |
+| A | `kutu2` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.19 | 1.22 | 0.13 | görünür (%100) | evet | 90 |
 | G | `gemi` | SurukleEsya | gizli çözüm | 0.90 | 0.39 | 0.63 | görünür (%100) | hayır | 143 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.90 | 0.34 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.90 | 0.34 | 0.19 | kamera çeviremez | hayır | 0 |
-|  | `kutu1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.19 | -0.38 | 0.15 | kamera çeviremez | hayır | 0 |
-|  | `kutu2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.19 | 1.22 | 0.13 | kamera çeviremez | hayır | 0 |
-|  | `kutu3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.31 | 0.22 | 0.13 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.90 | 0.34 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.90 | 0.34 | 0.19 | ölçülmedi | - | - |
+|  | `kutu1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.19 | -0.38 | 0.15 | görünür (%100) | evet | 140 |
+|  | `kutu3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.31 | 0.22 | 0.13 | görünür (%78) | hayır | 89 |
 
-- **Çocuk başlangıcı:** x -1.43, z -0.69; bakış arka (+z) (22°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -1.43, z -0.69; bakış arka (+z) (20°); ilk hedefe açı 1°
 - **Kamera:** x -1.80, y 2.45, z -1.80; bakış 26° yatay / 47° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.2 m (kuş uçuşu 4.0 m)
 
@@ -1361,10 +1402,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* Finale! The big yard show: the kid will throw a stone at the decorative jar, try to break the chest, then paint the wall with sunscreen!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_104_AvluFinal` · **Tür:** Zincirleme
-- **Oda / Room:** PlajAvlu · şekil B (-) · `PlajAvlu_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** PlajAvlu · şekil B (iskele tahtaları sağda düz (arkadan öne), arka sınır çit yerine alçak beyaz taş set) · `PlajAvlu_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 50 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~19 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~18 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Işık kumda, sandık açık, düdük çocuğun elinde: avlu şovu alkışlarla bitti! / *Light on the sand, chest open, whistle in hand: the yard show ended with applause!*
 
 ![Seviye 104 kuşbakışı ve oyun kamerası](gorsel/Sv104.jpg)
@@ -1391,7 +1432,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1400,14 +1441,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2,3 | `oyuncakKutusu` | DokunEsya | çocuğun hedefi | 1.00 | -1.00 | 0.17 | görünür (%100) | hayır | 181 |
 | 2a | `tipa` | SurukleEsya | oyuncu adımı | -0.99 | -0.40 | 0.06 | görünür (%100) | evet | 84 |
 | 2b | `hortum` | AkisKonisi | oyuncu adımı | -0.72 | 1.01 | 0.19 | görünür (%100) | evet | 691 |
-| 3a | `anahtar` | SurukleEsya | oyuncu adımı | 0.74 | 0.19 | 0.04 | örtülü | evet | 54 |
+| 3a | `anahtar` | SurukleEsya | oyuncu adımı | 0.74 | 0.19 | 0.04 | saklı (suKovasi/Govde içinde/altında; açılınca/kaldırılınca görünür) | evet | 54 |
 | 4a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | hayır | 227 |
-| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | 1.05 | 1.36 | 0.12 | görünür (%100) | evet | 142 |
+| 4b | `kabuk` | SurukleEsya | oyuncu adımı | 0.10 | -1.70 | 0.07 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| A | `suKovasi` | SuKaldirma | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.75 | 0.20 | 0.29 | görünür (%100) | evet | 187 |
+| G | `gunesSapkasi` | SurukleEsya | gizli çözüm | -2.00 | 0.20 | 0.07 | görünür (%100) | hayır | 200 |
 | →2a | `gider` | Yuva | adımın yeri | 0.75 | 0.20 | 0.04 | görünür (%100) | evet | 64 |
 | →3a | `sandikKilit` | Yuva | adımın yeri | 1.17 | -1.00 | 0.24 | görünür (%100) | hayır | 68 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.21 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.10 | -1.71 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 0.39 | 1.60 | 0.09 | kamera çeviremez | hayır | 0 |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | -1.21 | 0.09 | görünür (%100) | hayır | 231 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 0.10 | -1.71 | 0.09 | görünür (%100) | hayır | 258 |
+|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 0.39 | 1.60 | 0.09 | görünür (%100) | evet | 138 |
 
 - **Çocuk başlangıcı:** x 2.15, z 1.85; bakış sol (−x) (255°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 35° yatay / 28° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1447,7 +1490,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1456,16 +1499,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 3 | `vantilator` | KokuBulutu | çocuğun hedefi | 1.49 | -1.21 | 0.17 | görünür (%100) | evet | 118 |
 | G | `elma` | SurukleEsya | gizli çözüm | -1.40 | -1.30 | 0.06 | görünür (%100) | evet | 57 |
 | →2a | `vantilatorOnu` | Yuva | adımın yeri | 1.72 | -1.02 | 0.01 | görünür (%100) | evet | 70 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
 
-- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (29°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -0.75, z -1.95; bakış arka-sağ (30°); ilk hedefe açı 0°
 - **Kamera:** x -2.05, y 2.50, z -2.05; bakış 63° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
 
@@ -1480,7 +1523,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 15 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~4 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~5 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çocuk oyalandı, guguklu saat sapasağlam: bonus tamam! / *The kid is distracted and the cuckoo clock is safe: bonus complete!*
 
 ![Seviye 106 kuşbakışı ve oyun kamerası](gorsel/Sv106.jpg)
@@ -1501,20 +1544,21 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `saat` | DuvarSaati | çocuğun hedefi | 0.60 | 2.44 | 1.57 | görünür (%78) | evet | 96 |
 | 1a | `tavsan` | SurukleEsya | oyuncu adımı | -0.50 | -0.89 | 0.13 | görünür (%100) | hayır | 117 |
+| A | `firilak` | SurukleEsya | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 1.30 | -0.90 | 0.14 | görünür (%100) | hayır | 94 |
+| A | `golgeLambasi` | IsikYansima | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | -1.31 | 0.51 | 0.20 | görünür (%100) | evet | 154 |
+| A | `radyo` | Etkilesimli | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 1.89 | 1.00 | 0.65 | görünür (%100) | hayır | 97 |
 | →1a | `lambaOnu` | Yuva | adımın yeri | -1.56 | 0.65 | 0.01 | görünür (%100) | evet | 75 |
-|  | `firilak` | SurukleEsya | dikkat dağıtıcı / serbest | 1.30 | -0.90 | 0.14 | görünür (%100) | hayır | 94 |
-|  | `golgeLambasi` | IsikYansima | dikkat dağıtıcı / serbest | -1.31 | 0.51 | 0.20 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.95 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.95 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.95 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | 0.95 | 0.19 | ölçülmedi | - | - |
 |  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | 0.42 | -1.59 | 0.14 | görünür (%100) | hayır | 149 |
 
-- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (38°); ilk hedefe açı 1°
+- **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (39°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 22° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 4.3 m (kuş uçuşu 4.1 m)
 
@@ -1529,7 +1573,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Vana kapandı, çarşaflar kupkuru: çocuk verandada güneşleniyor! / *Valve closed, sheets bone dry: the kid is sunbathing on the porch!*
 
 ![Seviye 107 kuşbakışı ve oyun kamerası](gorsel/Sv107.jpg)
@@ -1553,18 +1597,20 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3,G | `carsaf` | SurukleEsya | gizli çözüm | 0.97 | -0.39 | 0.48 | görünür (%100) | evet | 287 |
 | 1a | `kumbara` | Etkilesimli | oyuncu adımı | 0.35 | 0.74 | 0.88 | görünür (%100) | evet | 84 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 0.34 | 0.74 | 0.81 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 3a | `vana` | DokunEsya | oyuncu adımı | -0.71 | 2.43 | 0.70 | görünür (%100) | hayır | 79 |
 | 4 | `saksi` | SurukleEsya | çocuğun hedefi | -2.00 | 2.10 | 0.20 | görünür (%100) | hayır | 97 |
+| A | `sepet` | Yuva | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | -1.90 | 0.30 | 0.51 | görünür (%100) | hayır | 90 |
 | →2a | `kilit` | Yuva | adımın yeri | 0.15 | 2.00 | 0.63 | dolap/çekmece içinde | evet | 56 |
-|  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.66 | kamera çeviremez | hayır | 0 |
-|  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.25 | kamera çeviremez | hayır | 0 |
+|  | `cekmece1` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.66 | ölçülmedi | - | - |
+|  | `cekmece2` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.46 | ölçülmedi | - | - |
+|  | `cekmece3` | Acilir | dikkat dağıtıcı / serbest | 0.15 | 2.17 | 0.25 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x 0.05, z 1.65; bakış ön-sağ (155°); ilk hedefe açı 1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 45° yatay / 25° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1606,24 +1652,26 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3,3a | `plajCantasi` | Etkilesimli | çocuğun hedefi | -0.30 | 2.20 | 0.20 | görünür (%100) | evet | 107 |
-| 1a | `dedektor` | SurukleEsya | oyuncu adımı | 5.87 | -1.13 | 0.11 | görünür (%100) | hayır | 116 |
+| 1a | `dedektor` | SurukleEsya | oyuncu adımı | 5.87 | -1.13 | 0.11 | görünür (%100) (KAM 2) | hayır (KAM 2) | 334 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 5.39 | 0.69 | 0.07 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 4 | `kedi` | Hayvan | çocuğun hedefi | -0.60 | -1.60 | 0.16 | görünür (%100) | evet | 301 |
-| G | `gozluk` | SurukleEsya | gizli çözüm | 0.90 | 1.75 | 0.85 | görünür (%100) | evet | 79 |
+| A | `tepe3` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 5.39 | 0.70 | 0.09 | görünür (%100) (KAM 2) | evet (KAM 2) | 275 |
+| G | `gozluk` | SurukleEsya | gizli çözüm | 0.90 | 1.75 | 0.85 | görünür (%100) | evet | 80 |
 | →2a | `kapiKilidi` | Yuva | adımın yeri | 0.40 | 2.74 | 0.90 | görünür (%56) | evet | 51 |
-|  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | kamera çeviremez | hayır | 0 |
-|  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | kamera çeviremez | hayır | 0 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | 5.50 | -0.71 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 6.39 | 0.89 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 5.39 | 0.70 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 6.50 | -0.11 | 0.09 | kamera çeviremez | hayır | 0 |
+|  | `konsolAlt` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.53 | 0.74 | ölçülmedi | - | - |
+|  | `konsolUst` | Acilir | dikkat dağıtıcı / serbest | 0.89 | 1.97 | 0.74 | ölçülmedi | - | - |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | 5.50 | -0.71 | 0.09 | görünür (%100) (KAM 2) | evet (KAM 2) | 251 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | 6.39 | 0.89 | 0.09 | görünür (%100) (KAM 2) | evet (KAM 2) | 239 |
+|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 6.50 | -0.11 | 0.09 | görünür (%100) (KAM 2) | evet (KAM 2) | 273 |
 
 - **Çocuk başlangıcı:** x 0.00, z -1.60; bakış arka (+z) (355°); ilk hedefe açı 0°
 - **Kamera:** x -1.00, y 2.50, z -2.60; bakış 23° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **KAM 2 (VERANDA · KAM 2):** x 4.70, y 2.40, z -1.30; ilk bakış 37° yatay / 40° aşağı (odağa); görüş 33°×66°; görselde 3. sütun
 - **Kişiler / hayvanlar:** hayvan:Kedi (x -0.6, z -1.6)
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 5.5 m (kuş uçuşu 5.5 m)
 
@@ -1647,10 +1695,14 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `kusYemligi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `hortum` (dokun/al) «Hortumu kuş banyosuna tut, suyla doldur. Yemliğe tutma!» | dokun `kusBanyosu`→`doldu` ⇒ durum `ayna` | dokun `ayna`→`yansidi` ⇒ durum `doldur2`<br>koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `kusYemligi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `hortum` (dokun/al) «Hortumu kuş banyosuna tut, suyla doldur. Yemliğe tutma!» | dokun `kusBanyosu`→`doldu` ⇒ durum `ayna` | koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ]<br>dokun `ayna`→`yansidi` ⇒ durum `doldur2` |
 | 2 | `kusYemligi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kuş banyosu doldu! Ama çocuk hâlâ yemliğe gidiyor.» | 2a: `ayna` (dokun/al) «Aynayı çevir: ışık suya düşsün, çitte gökkuşağı belirsin!» | dokun `ayna`→`yansidi` ⇒ BAŞARI | koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
-**Ana yol dışındaki durumlar:** `doldur2` (hedef `kusYemligi`, varınca kaza (ağır çekim sayacı))
+**Ana yol dışındaki durumlar / Side states** (gizli/bedel/alternatif dallar; adım harfleri durum içinde)
+
+| durum | Çocuk ne yapıyor | Oyuncu adımları | Geçişler (kaza hariç) |
+|---|---|---|---|
+| `doldur2` | `kusYemligi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Işık hazır ama kuş banyosu boş: gökkuşağı için su lazım!» | a: `hortum` (dokun/al) «Hortumu kuş banyosuna tut, suyla doldur.» | dokun `kusBanyosu`→`doldu` ⇒ BAŞARI<br>koy `yem`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 2
 
@@ -1663,15 +1715,17 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `kusYemligi` | Etkilesimli | çocuğun hedefi | 1.40 | 1.00 | 0.17 | görünür (%100) | evet | 91 |
 | 1a | `hortum` | AkisKonisi | oyuncu adımı | -0.81 | 0.20 | 0.19 | görünür (%100) | evet | 648 |
 | 2a | `ayna` | IsikYansima | oyuncu adımı | -1.50 | -1.20 | 0.18 | görünür (%100) | evet | 376 |
-| G | `yem` | SurukleEsya | gizli çözüm | 0.30 | -1.60 | 0.09 | görünür (%100) | hayır | 75 |
-|  | `kusBanyosu` | SurukleEsya | dikkat dağıtıcı / serbest | 0.60 | 1.50 | 0.14 | görünür (%100) | evet | 77 |
+| A | `kusBanyosu` | SurukleEsya | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.60 | 1.50 | 0.14 | görünür (%100) | evet | 77 |
+| G | `yem` | SurukleEsya | gizli çözüm | 1.95 | 1.55 | 0.09 | görünür (%100) | evet | 44 |
+|  | `denizKabugu` | SurukleEsya | dikkat dağıtıcı / serbest | -1.90 | -0.30 | 0.02 | görünür (%100) | hayır | 76 |
+|  | `kurek` | SurukleEsya | dikkat dağıtıcı / serbest | 1.89 | 0.33 | 0.01 | görünür (%100) | evet | 101 |
 
 - **Çocuk başlangıcı:** x -1.68, z -1.23; bakış arka-sağ (54°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 40° yatay / 41° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1715,7 +1769,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1725,16 +1779,16 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 3,3a | `radyo` | Etkilesimli | çocuğun hedefi | -0.10 | 1.99 | 1.14 | görünür (%100) | hayır | 117 |
 | G | `kurabiye` | SurukleEsya | gizli çözüm | 1.60 | -1.29 | 0.01 | görünür (%100) | hayır | 59 |
 | →1a | `muslukYuvasi` | Yuva | adımın yeri | -0.50 | -0.10 | 0.79 | görünür (%100) | evet | 98 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
 
-- **Çocuk başlangıcı:** x 1.95, z 0.90; bakış ön-sol (244°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x 1.95, z 0.90; bakış ön-sol (244°); ilk hedefe açı 1°
 - **Kamera:** x -2.05, y 2.50, z -2.05; bakış 43° yatay / 43° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.9 m (kuş uçuşu 3.3 m)
 
@@ -1749,7 +1803,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Banyo · şekil A (dikdörtgen temel oda) · `Banyo` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~15 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~16 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fiş çekildi, tekne yüzdü: çocuk güvenli teknesiyle kaptan! / *Unplugged and the boat floated up: the kid is captain of a safe little boat!*
 
 ![Seviye 111 kuşbakışı ve oyun kamerası](gorsel/Sv111.jpg)
@@ -1758,7 +1812,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `kuvet` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `priz` (dokun/al) «Üçlü prizde saç kurutmanın (sıcak dalga simgeli) fişini çek.» | dokun `priz`→`kabloCekildi` ⇒ durum `kova`<br>dokun `salter`→`kapali` ⇒ BAŞARI | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `kuvet` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `priz` (dokun/al) «Üçlü prizde saç kurutmanın (sıcak dalga simgeli) fişini çek.» | dokun `priz`→`kabloCekildi` ⇒ durum `kova` | dokun `salter`→`kapali` ⇒ BAŞARI [BEDEL]<br>koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 2 | `kuvet` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Fiş çekildi! Ama çocuk ışıklı gemiyle küvete yürüyor.» | 2a: `tipa` → `gider` «Tıpayı küvetin dibindeki gidere tak.»<br>2b: `musluk` (dokun/al) «Musluğu aç: oyuncak tekne yüzeye çıksın.» | dokun `kuvet`→`yuzdu` ⇒ durum `ver` | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `kuvet` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Tekne yüzdü! Çocuğa ver.» | 3a: `tekne` → `cocuk` «Plastik tekneyi çocuğa ver.» | koy `tekne`→`cocuk` ⇒ BAŞARI | koy `ordek`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
@@ -1774,7 +1828,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1783,13 +1837,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2a | `tipa` | SurukleEsya | oyuncu adımı | -0.89 | -0.40 | 0.06 | görünür (%100) | evet | 111 |
 | 2b | `musluk` | DokunEsya | oyuncu adımı | 1.01 | 1.43 | 0.72 | görünür (%100) | evet | 122 |
 | 3a | `tekne` | SurukleEsya | oyuncu adımı | 1.10 | 0.44 | 0.18 | çoğu örtülü (%22) | evet | 89 |
+| B | `salter` | DokunEsya | bedelli çözüm | 0.30 | 1.43 | 1.13 | dolap/çekmece içinde | hayır | 61 |
 | G | `ordek` | SurukleEsya | gizli çözüm | 0.40 | -0.70 | 0.08 | görünür (%100) | evet | 97 |
 | →2a | `gider` | Yuva | adımın yeri | 1.10 | 1.23 | 0.11 | görünür (%100) | evet | 71 |
-|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.60 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
-|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.77 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
+|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.60 | 1.22 | 0.48 | ölçülmedi | - | - |
+|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.77 | 0.99 | 0.40 | ölçülmedi | - | - |
 |  | `sacKurutma` | SurukleEsya | dikkat dağıtıcı / serbest | 0.37 | 0.76 | 0.14 | görünür (%100) | evet | 157 |
-|  | `salter` | DokunEsya | dikkat dağıtıcı / serbest | 0.30 | 1.43 | 1.13 | kamera çeviremez | hayır | 0 |
-|  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 0.30 | 1.43 | 1.20 | kamera çeviremez | hayır | 0 |
+|  | `sigortaKutusu` | Acilir | dikkat dağıtıcı / serbest | 0.30 | 1.43 | 1.20 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x -0.40, z -1.00; bakış arka-sağ (42°); ilk hedefe açı 0°
 - **Kamera:** x -1.30, y 2.40, z -1.30; bakış 47° yatay / 49° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1803,10 +1857,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* Finale! The summer fair: the kid will hang on the paper lantern, bump the lemonade tower, then climb the fence for the remote!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_112_PanayirFinal` · **Tür:** Zincirleme
-- **Oda / Room:** Veranda · şekil B (-) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** Veranda · şekil B (sağ duvarda ahşap bahçe kapısı (kapalı) ve çardağın üstünde hasır örtü) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** gündüz · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 36 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~11 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~9 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Fener havada, kule dengede, tekne telsizle yüzüyor: panayır akşamı kusursuz! / *Lantern up, tower balanced, boat sailing by remote: a perfect fair night!*
 
 ![Seviye 112 kuşbakışı ve oyun kamerası](gorsel/Sv112.jpg)
@@ -1833,7 +1887,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1842,12 +1896,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 2,2a | `kule` | Etkilesimli | çocuğun hedefi | 0.90 | 0.95 | 1.01 | görünür (%100) | hayır | 155 |
 | 3,4 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.00 | 0.09 | görünür (%100) | hayır | 140 |
 | 3a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.63 | 0.15 | görünür (%100) | evet | 295 |
+| 4a | `telsiz` | SurukleEsya | oyuncu adımı | -0.41 | -0.55 | 0.27 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| A | `tepe2` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | -0.41 | -0.56 | 0.13 | görünür (%100) | evet | 246 |
 | G | `muzikKutusu` | SurukleEsya | gizli çözüm | 1.80 | -1.90 | 0.07 | görünür (%100) | hayır | 80 |
 |  | `tekne` | SurukleEsya | dikkat dağıtıcı / serbest | 1.50 | -1.21 | 0.08 | görünür (%100) | hayır | 81 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.41 | -0.56 | 0.13 | kamera çeviremez | hayır | 0 |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | görünür (%100) | evet | 184 |
 
-- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka (+z) (4°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x -1.60, z -1.30; bakış arka (+z) (3°); ilk hedefe açı 1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 28° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.0 m (kuş uçuşu 5.2 m)
 
@@ -1862,7 +1917,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** CocukOdasi · şekil A (dikdörtgen temel oda) · `CocukOdasi` · sınır x[-2.00, 2.00] z[-2.00, 2.00] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~12 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~13 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Gece lambası yandı, tavan yıldız dolu: çocuk yıldız sayarken uyudu! / *The night light is on and the ceiling is full of stars: the kid fell asleep counting them!*
 
 ![Seviye 113 kuşbakışı ve oyun kamerası](gorsel/Sv113.jpg)
@@ -1885,17 +1940,18 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2 | `pencereKilidi` | Yuva | çocuğun hedefi | -0.40 | 1.94 | 1.08 | çoğu örtülü (%22) | evet | 70 |
 | 1a | `kumbara` | Etkilesimli | oyuncu adımı | 1.40 | 1.71 | 0.58 | görünür (%100) | evet | 72 |
+| 2a | `pil` | SurukleEsya | oyuncu adımı | 1.40 | 1.73 | 0.52 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 2b,3 | `fener` | SurukleEsya | çocuğun hedefi | 0.29 | 1.49 | 0.04 | görünür (%100) | evet | 85 |
 | G | `kabuk` | SurukleEsya | gizli çözüm | 1.20 | -1.20 | 0.02 | görünür (%100) | hayır | 63 |
 | →2a | `fenerPil` | Yuva | adımın yeri | 0.32 | 1.56 | 0.06 | görünür (%100) | evet | 64 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.40 | 1.70 | 0.19 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x -1.70, z -0.50; bakış arka-sağ (28°); ilk hedefe açı 0°
 - **Kamera:** x -1.80, y 2.45, z -1.80; bakış 27° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1912,7 +1968,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 - **Oda / Room:** Salon · şekil A (dikdörtgen temel oda) · `Salon` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~7 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~6 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Ördek sandıkta, radyoda ninni: büyükanne de çocuk da mışıl mışıl! / *The duck is in the chest and a lullaby is on the radio: Grandma and the kid are fast asleep!*
 
 ![Seviye 114 kuşbakışı ve oyun kamerası](gorsel/Sv114.jpg)
@@ -1936,7 +1992,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1946,8 +2002,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | G | `ayYastigi` | SurukleEsya | gizli çözüm | 0.86 | -1.37 | 0.15 | görünür (%100) | hayır | 119 |
 | →1a | `sandikIci` | Yuva | adımın yeri | -1.70 | 0.20 | 0.06 | görünür (%100) | hayır | 121 |
 |  | `havlu` | SurukleEsya | dikkat dağıtıcı / serbest | -0.60 | -1.01 | 0.04 | görünür (%100) | evet | 174 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.19 | kamera çeviremez | hayır | 0 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 1.90 | -0.45 | 0.19 | ölçülmedi | - | - |
 
 - **Çocuk başlangıcı:** x -1.90, z -1.15; bakış sağ (+x) (69°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 39° yatay / 48° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -1961,10 +2017,10 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* Power cut! Scared of the dark, the kid will run out the garden gate!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_115_GeceBalina` · **Tür:** Sirali
-- **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** Veranda · şekil B (sağ duvarda ahşap bahçe kapısı (kapalı) ve çardağın üstünde hasır örtü) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 22 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~7 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~5 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Çardak perdesinde dev dost balina: çocuk balinaya el sallıyor! / *A giant friendly whale on the pergola curtain: the kid is waving at it!*
 
 ![Seviye 115 kuşbakışı ve oyun kamerası](gorsel/Sv115.jpg)
@@ -1973,8 +2029,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
-| 1 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `fener` (dokun/al) «Fenere dokun: karanlık veranda aydınlansın.» | dokun `fener`→`calisti` ⇒ durum `golge` | koy `ayYastigi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Işık geldi ama çocuk hâlâ çit kapısına gidiyor!» | 2a: `balina` → `lambaOnu` «Peluş balinayı masadaki gölge lambasının önüne koy: dev dost balina!» | dokun `golgeLambasi`→`golgeAcik` ⇒ BAŞARI | koy `ayYastigi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 1 | `citKapisi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `fener` (dokun/al) «Fenere dokun: karanlık veranda aydınlansın.» | dokun `fener`→`calisti` ⇒ durum `golge` | koy `ayYastigi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `citKapisi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Işık geldi ama çocuk hâlâ çit kapısına gidiyor!» | 2a: `balina` → `lambaOnu` «Peluş balinayı masadaki gölge lambasının önüne koy: dev dost balina!» | dokun `golgeLambasi`→`golgeAcik` ⇒ BAŞARI | koy `ayYastigi`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 1
 
@@ -1987,34 +2043,34 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,2 | `saksi` | SurukleEsya | çocuğun hedefi | 1.90 | -1.60 | 0.16 | görünür (%100) | evet | 100 |
+| 1,2 | `citKapisi` | Yuva | çocuğun hedefi | 2.15 | -1.20 | 0.00 | görünür (%78) | evet | 170 |
 | 1a | `fener` | SurukleEsya | oyuncu adımı | -1.61 | 0.19 | 0.08 | görünür (%100) | hayır | 111 |
 | 2a | `balina` | SurukleEsya | oyuncu adımı | 1.01 | -0.48 | 0.12 | görünür (%100) | evet | 118 |
+| A | `golgeLambasi` | IsikYansima | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.35 | 0.76 | 0.96 | görünür (%100) | hayır | 134 |
 | G | `ayYastigi` | SurukleEsya | gizli çözüm | -2.04 | -0.47 | 0.19 | görünür (%100) | hayır | 163 |
 | →2a | `lambaOnu` | Yuva | adımın yeri | 0.35 | 1.05 | 0.77 | görünür (%100) | hayır | 64 |
-|  | `golgeLambasi` | IsikYansima | dikkat dağıtıcı / serbest | 0.35 | 0.76 | 0.96 | kamera çeviremez | hayır | 0 |
 |  | `tirmik` | SurukleEsya | dikkat dağıtıcı / serbest | -0.83 | 1.66 | 0.07 | görünür (%100) | hayır | 283 |
 
-- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış sağ (+x) (93°); ilk hedefe açı 0°
-- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 67° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.6 m (kuş uçuşu 2.6 m)
+- **Çocuk başlangıcı:** x -1.45, z -1.45; bakış sağ (+x) (86°); ilk hedefe açı 0°
+- **Kamera:** x -2.30, y 2.50, z -2.30; bakış 64° yatay / 44° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.9 m (kuş uçuşu 2.9 m)
 
 
 ---
 
-## Seviye 116 — Karanlık! Kumda unuttuğu ışıklı robotu ararken büyükannenin cam fenerlerini devirecek!
+## Seviye 116 — Karanlık! Kumda unuttuğu ışıklı robotu ararken büyükannenin çiçek saksısını devirecek!
 
-*EN:* Darkness! Looking for the light-up robot left in the sand, the kid will knock over Grandma's glass lanterns!
+*EN:* Darkness! Looking for the light-up robot he left in the sand, he will knock over grandma's flower pot!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_116_KaranlikKum` · **Tür:** Sirali
 - **Oda / Room:** PlajAvlu · şekil A (dikdörtgen temel oda) · `PlajAvlu` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 29 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~26 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~27 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Robot bulundu: çocuk ışıklı robotuyla kumda yürüyüş yapıyor! / *Robot found: the kid is walking the light-up robot across the sand!*
 
 ![Seviye 116 kuşbakışı ve oyun kamerası](gorsel/Sv116.jpg)
@@ -2024,7 +2080,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
 | 1 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `fener` (dokun/al) «Fenere dokun: karanlık kumsal aydınlansın.» | dokun `fener`→`calisti` ⇒ durum `kaz` | koy `pusula`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Işık geldi! Çocuk el yordamıyla büyükannenin fenerlerine gidiyor.» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir; en hızlı bip eden tepeciğe dokun.» | dokun `tepe3`→`bulundu` ⇒ durum `ver` | koy `pusula`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Işık geldi! Çocuk el yordamıyla büyükannenin saksısına gidiyor.» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir; en hızlı bip eden tepeciğe dokun.» | dokun `tepe3`→`bulundu` ⇒ durum `ver` | koy `pusula`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 3 | `saksi` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Işıklı robot kumdan çıktı! Çocuğa ver.» | 3a: `robot` → `cocuk` «Işıklı robotu çocuğa ver.» | koy `robot`→`cocuk` ⇒ BAŞARI | koy `pusula`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 0
@@ -2033,21 +2089,23 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | kimlik | ne olur (tr) | en | kırılan |
 |---|---|---|---|
-| `fener` | Cam fenerler devrildi: kumda yosun, yengeç ve cam kırıkları! | The glass lanterns fell: seaweed, crabs and broken glass in the sand! |  |
+| `fener` | Saksı devrildi: kumda toprak, yengeç ve kırık çanak parçaları! | The pot toppled: soil, a crab and broken clay all over the sand! |  |
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3 | `saksi` | SurukleEsya | çocuğun hedefi | 1.50 | 2.10 | 0.16 | görünür (%100) | evet | 77 |
 | 1a | `fener` | SurukleEsya | oyuncu adımı | 0.59 | -1.31 | 0.04 | görünür (%100) | hayır | 100 |
 | 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.63 | 0.57 | 0.11 | görünür (%100) | evet | 227 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.50 | -0.61 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.55 | -1.71 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.24 | 0.89 | 0.09 | kamera çeviremez | hayır | 0 |
-|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | kamera çeviremez | hayır | 0 |
+| 3a | `robot` | SurukleEsya | oyuncu adımı | 1.25 | 0.90 | 0.20 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+| A | `tepe3` | DedektorNokta | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 1.24 | 0.89 | 0.09 | görünür (%100) | hayır | 137 |
+| G | `pusula` | SurukleEsya | gizli çözüm | -0.54 | -1.71 | 0.13 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.50 | -0.61 | 0.09 | görünür (%100) | evet | 207 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.55 | -1.71 | 0.09 | görünür (%100) | hayır | 293 |
+|  | `tepe4` | DedektorNokta | dikkat dağıtıcı / serbest | 0.34 | 1.95 | 0.09 | görünür (%100) | evet | 155 |
 
 - **Çocuk başlangıcı:** x -2.20, z -1.00; bakış arka-sağ (50°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 27° yatay / 40° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -2089,14 +2147,15 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1a,3a | `tepsi` | Etkilesimli | oyuncu adımı | -0.60 | -0.40 | 0.97 | görünür (%100) | evet | 250 |
 | 1b,3b,G | `supurge` | RobotSupurge | gizli çözüm | 1.60 | -1.60 | 0.06 | görünür (%100) | hayır | 155 |
 | 1c | `pecete` | SurukleEsya | oyuncu adımı | -0.88 | -0.56 | 0.79 | görünür (%100) | evet | 119 |
-|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | 0.80 | 0.16 | kamera çeviremez | hayır | 0 |
+| A | `kosul` | KosulBirlestir | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 0.00 | 0.00 | 0.00 | örtülü | evet | 0 |
+|  | `kedi` | Hayvan | dikkat dağıtıcı / serbest | -1.60 | 0.80 | 0.16 | görünür (%100) | evet | 196 |
 
 - **Çocuk başlangıcı:** x -1.30, z 0.40; bakış arka-sol (300°); ilk hedefe açı -1°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 31° yatay / 33° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
@@ -2138,45 +2197,47 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,2,3 | `dolap` | Yuva | çocuğun hedefi | -0.10 | 2.03 | 0.95 | dolap/çekmece içinde | evet | 102 |
-| 1a | `tipa` | SurukleEsya | oyuncu adımı | 5.61 | -0.30 | 0.06 | görünür (%100) | hayır | 34 |
-| 1b | `musluk` | DokunEsya | oyuncu adımı | 6.21 | 1.43 | 0.68 | görünür (%100) | hayır | 53 |
-| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 6.29 | 1.19 | 0.04 | örtülü | hayır | 27 |
+| 1a | `tipa` | SurukleEsya | oyuncu adımı | 5.61 | -0.30 | 0.06 | görünür (%100) (KAM 2) | evet (KAM 2) | 104 |
+| 1b | `musluk` | DokunEsya | oyuncu adımı | 6.21 | 1.43 | 0.68 | görünür (%100) (KAM 2) | evet (KAM 2) | 135 |
+| 2a | `anahtar` | SurukleEsya | oyuncu adımı | 6.29 | 1.19 | 0.04 | saklı (suKovasi/Govde içinde/altında; açılınca/kaldırılınca görünür) | evet (KAM 2) | 66 |
 | 3a,4 | `kupa` | SurukleEsya | çocuğun hedefi | -0.30 | -0.20 | 0.83 | görünür (%100) | evet | 83 |
-| G | `radyo` | Etkilesimli | gizli çözüm | -0.10 | 1.99 | 1.14 | görünür (%100) | evet | 117 |
-| →1a | `gider` | Yuva | adımın yeri | 6.30 | 1.20 | 0.04 | görünür (%100) | hayır | 32 |
-| →2a | `kapiKilidi` | Yuva | adımın yeri | 1.00 | 2.19 | 0.90 | görünür (%100) | evet | 54 |
+| A | `suKovasi` | SuKaldirma | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 6.30 | 1.20 | 0.29 | görünür (%100) (KAM 2) | evet (KAM 2) | 233 |
+| G | `radyo` | Etkilesimli | gizli çözüm | -1.10 | 1.89 | 1.16 | görünür (%100) | hayır | 129 |
+| →1a | `gider` | Yuva | adımın yeri | 6.30 | 1.20 | 0.04 | görünür (%100) (KAM 2) | evet (KAM 2) | 78 |
+| →2a | `kapiKilidi` | Yuva | adımın yeri | 2.16 | -1.40 | 1.20 | görünür (%100) | hayır | 66 |
 | →3a | `vantilatorOnu` | Yuva | adımın yeri | 1.40 | -0.73 | 0.01 | görünür (%100) | hayır | 73 |
-|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | kamera çeviremez | hayır | 0 |
-|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | kamera çeviremez | hayır | 0 |
-|  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 1.30 | -1.01 | 0.17 | kamera çeviremez | hayır | 0 |
+|  | `dolapKapagi` | Acilir | dikkat dağıtıcı / serbest | -0.10 | 2.01 | 0.47 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_0` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 1.51 | ölçülmedi | - | - |
+|  | `kapak_MtfBuzdolabi_1` | Acilir | dikkat dağıtıcı / serbest | -1.85 | 1.58 | 0.65 | ölçülmedi | - | - |
+|  | `kapak_MtfOcak_0` | Acilir | dikkat dağıtıcı / serbest | -1.10 | 1.62 | 0.39 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_0` | Acilir | dikkat dağıtıcı / serbest | 0.85 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_1` | Acilir | dikkat dağıtıcı / serbest | 1.25 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_2` | Acilir | dikkat dağıtıcı / serbest | 1.65 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `kapak_Mutfak_3` | Acilir | dikkat dağıtıcı / serbest | 2.05 | 1.61 | 0.46 | ölçülmedi | - | - |
+|  | `vantilator` | KokuBulutu | dikkat dağıtıcı / serbest | 1.30 | -1.01 | 0.17 | görünür (%100) | hayır | 121 |
 
-- **Çocuk başlangıcı:** x -1.05, z -1.35; bakış arka (+z) (14°); ilk hedefe açı 1°
+- **Çocuk başlangıcı:** x -1.05, z -1.35; bakış arka (+z) (16°); ilk hedefe açı 0°
 - **Kamera:** x -2.05, y 2.50, z -2.05; bakış 36° yatay / 39° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
+- **KAM 2 (VERANDA · KAM 2):** x 4.70, y 2.40, z -1.30; ilk bakış 37° yatay / 40° aşağı (odağa); görüş 33°×66°; görselde 3. sütun
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 3.8 m (kuş uçuşu 3.7 m)
 
 
 ---
 
-## Seviye 119 — Gece! Kovada köpük fırtınası başlatıp dolaptaki makasla kâğıt gemi kesecek!
+## Seviye 119 — Gece! Kovada köpük fırtınası başlatıp çamaşır makinesindeki makasla kâğıt gemi kesecek!
 
-*EN:* Night! The kid will start a foam storm in the bucket and cut a paper boat with the scissors from the cabinet!
+*EN:* Night! He will start a foam storm in the bucket and cut paper boats with the scissors in the washing machine!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_119_GeceDenizalti` · **Tür:** Sirali
 - **Oda / Room:** Banyo · şekil D (çamaşır/havlu nişi (sağ duvar arka parçası dışa, raf dolabı + bitki)) · `Banyo_D` · sınır x[-1.50, 1.50] z[-1.50, 1.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 43 sn
 - **Yeni mekanik:** hayır
-- **Otomatik çözüm testi:** GEÇTİ · ~17 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
+- **Otomatik çözüm testi:** GEÇTİ · ~18 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
 - **Bitiş yazısı:** Ayna silindi, dolap kilitli, denizaltı yüzdü: çocuk denizaltısıyla uykuya! / *Mirror wiped, cabinet locked, submarine floating: the kid goes to sleep with the submarine!*
 
 ![Seviye 119 kuşbakışı ve oyun kamerası](gorsel/Sv119.jpg)
@@ -2186,8 +2247,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
 | 1 | `camasirMakinesi` hedefine gider; varınca kaza (ağır çekim sayacı) (22 sn) | 1a: `buharliAyna` (dokun/al) «Buğulu aynayı parmağınla sil, altındaki kilit ayarını gör.» | dokun `buharliAyna`→`buharSilindi` ⇒ durum `kadran` | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 2 | `camasirMakinesi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Ayna silindi! Çocuk makas dolabına uzanıyor.» | 2a: `camasirMakinesi` (dokun/al) «Dolabın kilit kadranını aynada gördüğün ayara çevir.» | dokun `makineKilit`→`kilitlendi` ⇒ durum `kova` | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
-| 3 | `suKovasi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Dolap kilitli! Şimdi kovada köpük fırtınası çıkaracak.» | 3a: `tipa` → `gider` «Tıpayı kovanın dibindeki gidere tak.»<br>3b: `musluk` (dokun/al) «Musluğu aç: oyuncak denizaltı yüzeye çıksın.» | dokun `suKovasi`→`yuzdu` ⇒ durum `ver` | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 2 | `camasirMakinesi` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) — plan: «Ayna silindi! Çocuk çamaşır makinesinin kapağına uzanıyor.» | 2a: `camasirMakinesi` (dokun/al) «Çamaşır makinesinin kilit kadranını aynada gördüğün ayara çevir.» | dokun `makineKilit`→`kilitlendi` ⇒ durum `kova` | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
+| 3 | `suKovasi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Makine kilitli! Şimdi kovada köpük fırtınası çıkaracak.» | 3a: `tipa` → `gider` «Tıpayı kovanın dibindeki gidere tak.»<br>3b: `musluk` (dokun/al) «Musluğu aç: oyuncak denizaltı yüzeye çıksın.» | dokun `suKovasi`→`yuzdu` ⇒ durum `ver` | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 4 | `suKovasi` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Denizaltı yüzdü! Çocuğa ver.» | 4a: `tekne` → `cocuk` «Oyuncak denizaltıyı çocuğa ver.» | koy `tekne`→`cocuk` ⇒ BAŞARI | koy `havlu`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
 *Yanlış hamleyle kaza veren geçiş sayısı:* 2
@@ -2196,13 +2257,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 | kimlik | ne olur (tr) | en | kırılan |
 |---|---|---|---|
-| `makas` | Dolaptaki makası kaptı: havlular kâğıt gemi oldu, banyo su içinde! | Grabbed the scissors from the cabinet: the towels became paper boats and the bathroom is flooded! |  |
-| `kopuk` | Yanlış ayar: dolap kapağı fırladı, şampuanlar kovaya! | Wrong setting: the cabinet door flew open and the shampoo landed in the bucket! |  |
+| `makas` | Makinedeki makası kaptı: havlular kâğıt gemi oldu, banyo su içinde! | He grabbed the scissors from the machine: towels became paper boats, the bathroom is soaked! |  |
+| `kopuk` | Yanlış ayar: makinenin kapağı fırladı, şampuanlar kovaya! | Wrong setting: the machine door flew open, shampoo into the bucket! |  |
 | `kopukKova` | Kovaya şampuan döktü: banyo köpük denizi, ayna yine buğulu! | Poured shampoo into the bucket: the bathroom is a sea of foam and the mirror is foggy again! |  |
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -2212,13 +2273,13 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | 3a | `tipa` | SurukleEsya | oyuncu adımı | 0.71 | -0.50 | 0.06 | görünür (%100) | evet | 88 |
 | 3b | `musluk` | DokunEsya | oyuncu adımı | -1.51 | 0.39 | 0.68 | görünür (%44) | hayır | 199 |
 | 4a | `tekne` | SurukleEsya | oyuncu adımı | -1.05 | 0.29 | 0.11 | çoğu örtülü (%11) | hayır | 118 |
-| G | `havlu` | SurukleEsya | gizli çözüm | 0.09 | -0.89 | 0.03 | görünür (%100) | evet | 203 |
+| G | `havlu` | SurukleEsya | gizli çözüm | 0.13 | -0.84 | 0.09 | görünür (%100) | evet | 206 |
 | →3a | `gider` | Yuva | adımın yeri | -1.05 | 0.30 | 0.04 | görünür (%100) | hayır | 103 |
-|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | kamera çeviremez | hayır | 0 |
-|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | kamera çeviremez | hayır | 0 |
-|  | `makineKapagi` | DokunEsya | dikkat dağıtıcı / serbest | 0.42 | 0.68 | 0.38 | kamera çeviremez | hayır | 0 |
+|  | `lavaboDolabi` | Acilir | dikkat dağıtıcı / serbest | -0.50 | 1.22 | 0.48 | ölçülmedi | - | - |
+|  | `lavaboKapakSol` | Acilir | dikkat dağıtıcı / serbest | -0.67 | 0.99 | 0.40 | ölçülmedi | - | - |
+|  | `makineKapagi` | DokunEsya | dikkat dağıtıcı / serbest | 0.42 | 0.68 | 0.38 | görünür (%100) | evet | 170 |
 
-- **Çocuk başlangıcı:** x 0.00, z -1.05; bakış arka (+z) (18°); ilk hedefe açı 0°
+- **Çocuk başlangıcı:** x 0.00, z -1.05; bakış arka (+z) (16°); ilk hedefe açı 1°
 - **Kamera:** x -1.30, y 2.40, z -1.30; bakış 57° yatay / 45° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir
 - **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 2.3 m (kuş uçuşu 2.3 m)
 
@@ -2230,7 +2291,7 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 *EN:* WORLD 3 FINALE! The last night of the holiday: the souvenir jars are wobbling, the beach gate is open and Grandma is dozing in the living room!
 
 - **Dünya / World:** 3 · **Kimlik:** `D3_120_TatilFinal` · **Tür:** Zincirleme
-- **Oda / Room:** Veranda · şekil A (dikdörtgen temel oda) · `Veranda` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
+- **Oda / Room:** Veranda · şekil B (sağ duvarda ahşap bahçe kapısı (kapalı) ve çardağın üstünde hasır örtü) · `Veranda_B` · sınır x[-2.50, 2.50] z[-2.50, 2.50] m
 - **Zaman:** GECE (kızılötesi gece görüşü) · **Anne sayacı:** yok · **Hız hedefi (sıralama puanı):** 57 sn
 - **Yeni mekanik:** hayır
 - **Otomatik çözüm testi:** GEÇTİ · ~17 sn (yükleme ve plan anı dahil; bot ipucu adımlarını sırayla yapar)
@@ -2243,8 +2304,8 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 | # | Çocuk ne yapıyor (durum) | Oyuncu adımları | Doğru sonuç → | Alternatif / gizli / bedel / erken |
 |---|---|---|---|---|
 | 1 | `kavanoz` hedefine gider; varınca kaza (ağır çekim sayacı) (18 sn) | 1a: `kavanoz` (dokun/al) «Hatıra kavanozlarına dokun, yeşil ortada dengede tut.» | dokun `kavanoz`→`dengelendi` ⇒ durum `kapi` | - |
-| 2 | `tepe3` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kavanozlar dengede! Şimdi kumsal kapısına yürüyor.» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir, kumdaki tıpayı bul.»<br>2b: `tipa` → `gider` «Tıpayı kovanın dibindeki gidere tak.»<br>2c: `musluk` (dokun/al) «Musluğu aç: anahtar yüzsün.» | dokun `suKovasi`→`yuzdu` ⇒ durum `kilit` | - |
-| 3 | `tepe3` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Anahtar yüzdü! Kapıyı açmak üzere!» | 3a: `anahtar` → `kapiKilidi` «Anahtarı veranda kapısının kilidine tak.» | koy `anahtar`→`kapiKilidi` ⇒ durum `golge` | - |
+| 2 | `kumsalKapisi` hedefine gider; varınca kaza (ağır çekim sayacı) (16 sn) — plan: «Kavanozlar dengede! Şimdi kumsal kapısına yürüyor.» | 2a: `dedektor` (dokun/al) «Dedektörü tepeciklerde gezdir, kumdaki tıpayı bul.»<br>2b: `tipa` → `gider` «Tıpayı kovanın dibindeki gidere tak.»<br>2c: `musluk` (dokun/al) «Musluğu aç: anahtar yüzsün.» | dokun `suKovasi`→`yuzdu` ⇒ durum `kilit` | - |
+| 3 | `kumsalKapisi` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Anahtar yüzdü! Kapıyı açmak üzere!» | 3a: `anahtar` → `kapiKilidi` «Anahtarı veranda kapısının kilidine tak.» | koy `anahtar`→`kapiKilidi` ⇒ durum `golge` | - |
 | 4 | `buyukanne` hedefine gider; varınca kaza (ağır çekim sayacı) (14 sn) — plan: «Kapı kilitli! Çocuk salona süzülüyor: büyükanneyi uyandıracak!» | 4a: `balina` → `lambaOnu` «KAM 2 ile salona geç, peluş balinayı gölge lambasının önüne koy.» | dokun `golgeLambasi`→`golgeAcik` ⇒ durum `ninni` | koy `album`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 | 5 | `buyukanne` hedefine gider; varınca kaza (ağır çekim sayacı) (12 sn) — plan: «Duvarda dev balina! Son adım: ninni.» | 5a: `radyo` (dokun/al) «Radyoda ninni kanalını yakala: dalgaları üst üste oturt.» | dokun `radyo`→`frekansTuttu` ⇒ BAŞARI | koy `album`→`cocuk` ⇒ BAŞARI [GİZLİ] |
 
@@ -2262,29 +2323,33 @@ No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı;
 
 ### Etkileşimli eşyalar / Interactive items
 
-No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; G gizli; B bedel; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre.
+No = görseldeki etiket (1,2… çocuğun durum hedefi; 1a,1b… oyuncu adımı; →1a adımın yeri; h1 hayvanın yönlendirileceği yer; G gizli; B bedel; A alternatif/ilerleme; boş = dikkat dağıtıcı). Görünürlük: oyun kamerasından (ve varsa 2. kameradan) 9 ışınla, görsel ağlara göre; «(KAM 2)» = ölçüm ve ilk kare ikinci kameraya göre. «ölçülmedi» / «-» = bu eşya için ölçüm yapılmadı (ör. dolap kapakları); «saklı» = kap/örtü/dolap içinde, bilerek saklı.
 
 | No | kimlik | tür | rol | x | z | y (yükseklik) | kameradan | ilk karede | ekran boyu (px, 1080×1920) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1,1a | `kavanoz` | Etkilesimli | çocuğun hedefi | 0.35 | 0.75 | 1.01 | görünür (%100) | evet | 173 |
-| 2,3 | `tepe3` | DedektorNokta | çocuğun hedefi | 1.74 | -0.20 | 0.09 | görünür (%100) | hayır | 142 |
+| 2,3 | `kumsalKapisi` | Yuva | çocuğun hedefi | 2.15 | -1.20 | 0.00 | görünür (%78) | hayır | 170 |
 | 2a | `dedektor` | SurukleEsya | oyuncu adımı | -1.83 | -0.46 | 0.15 | görünür (%100) | evet | 295 |
+| 2b | `tipa` | SurukleEsya | oyuncu adımı | -0.59 | -0.50 | 0.15 | başlangıçta saklı/inaktif (etkileşimle ortaya çıkar) | - | - |
 | 2c | `musluk` | DokunEsya | oyuncu adımı | -0.29 | 2.43 | 0.70 | görünür (%100) | evet | 88 |
-| 3a | `anahtar` | SurukleEsya | oyuncu adımı | -0.21 | 2.09 | 0.08 | örtülü | evet | 46 |
-| 4,5 | `buyukanne` | GurultuBari | çocuğun hedefi | 6.89 | 0.69 | 0.84 | görünür (%100) | hayır | 254 |
-| 4a | `balina` | SurukleEsya | oyuncu adımı | 5.51 | -0.58 | 0.08 | örtülü | hayır | 63 |
-| 5a | `radyo` | Etkilesimli | oyuncu adımı | 6.20 | 1.29 | 0.65 | örtülü | hayır | 58 |
-| G | `album` | SurukleEsya | gizli çözüm | 6.15 | -1.00 | 0.03 | görünür (%56) | hayır | 63 |
+| 3a | `anahtar` | SurukleEsya | oyuncu adımı | -0.21 | 2.09 | 0.08 | saklı (suKovasi/Govde içinde/altında; açılınca/kaldırılınca görünür) | evet | 46 |
+| 4,5 | `buyukanne` | GurultuBari | çocuğun hedefi | 6.89 | 0.69 | 0.84 | görünür (%100) (KAM 2) | evet (KAM 2) | 744 |
+| 4a | `balina` | SurukleEsya | oyuncu adımı | 5.51 | -0.58 | 0.08 | görünür (%100) (KAM 2) | evet (KAM 2) | 206 |
+| 5a | `radyo` | Etkilesimli | oyuncu adımı | 6.20 | 1.29 | 0.65 | görünür (%100) (KAM 2) | evet (KAM 2) | 159 |
+| A | `golgeLambasi` | IsikYansima | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | 5.60 | 0.91 | 0.20 | görünür (%100) (KAM 2) | evet (KAM 2) | 179 |
+| A | `suKovasi` | SuKaldirma | alternatif / ilerleme eşyası (ana yol ipucunda yok, kaza dışı geçişte geçer) | -0.20 | 2.10 | 0.33 | görünür (%100) | evet | 159 |
+| G | `album` | SurukleEsya | gizli çözüm | 6.15 | -1.00 | 0.03 | görünür (%100) (KAM 2) | hayır (KAM 2) | 200 |
 | →2b | `gider` | Yuva | adımın yeri | -0.20 | 2.10 | 0.07 | görünür (%100) | evet | 54 |
 | →3a | `kapiKilidi` | Yuva | adımın yeri | -0.82 | 2.44 | 0.95 | görünür (%100) | evet | 57 |
-| →4a | `lambaOnu` | Yuva | adımın yeri | 5.60 | 1.20 | 0.01 | örtülü | hayır | 33 |
-|  | `golgeLambasi` | IsikYansima | dikkat dağıtıcı / serbest | 5.60 | 0.91 | 0.20 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.20 | 1.25 | 0.34 | kamera çeviremez | hayır | 0 |
-|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 6.20 | 1.25 | 0.19 | kamera çeviremez | hayır | 0 |
-|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | kamera çeviremez | hayır | 0 |
-|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.61 | -0.51 | 0.13 | kamera çeviremez | hayır | 0 |
+| →4a | `lambaOnu` | Yuva | adımın yeri | 5.60 | 1.20 | 0.01 | görünür (%100) (KAM 2) | evet (KAM 2) | 83 |
+|  | `komodinCekmece1` | Acilir | dikkat dağıtıcı / serbest | 6.20 | 1.25 | 0.34 | ölçülmedi | - | - |
+|  | `komodinCekmece2` | Acilir | dikkat dağıtıcı / serbest | 6.20 | 1.25 | 0.19 | ölçülmedi | - | - |
+|  | `tepe1` | DedektorNokta | dikkat dağıtıcı / serbest | -1.59 | 0.09 | 0.13 | görünür (%100) | evet | 184 |
+|  | `tepe2` | DedektorNokta | dikkat dağıtıcı / serbest | -0.61 | -0.51 | 0.13 | görünür (%100) | evet | 252 |
+|  | `tepe3` | DedektorNokta | dikkat dağıtıcı / serbest | 1.74 | -0.20 | 0.09 | görünür (%100) | hayır | 142 |
 
 - **Çocuk başlangıcı:** x -1.90, z -1.00; bakış arka-sağ (52°); ilk hedefe açı 0°
 - **Kamera:** x -2.30, y 2.50, z -2.30; bakış 32° yatay / 38° aşağı; görüş 33°×66° (dikey telefon); oyuncu ±55° çevirebilir, 2× yakınlaştırabilir; **ikinci kamera (KAM 2) var**
-- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.5 m (kuş uçuşu 4.8 m)
+- **KAM 2 (YAZLIK SALON · KAM 2):** x 4.70, y 2.40, z -1.30; ilk bakış 37° yatay / 40° aşağı (odağa); görüş 33°×66°; görselde 3. sütun
+- **Çocuğun rotası (ana yol hedefleri arası, yürünür zeminde):** 6.3 m (kuş uçuşu 4.8 m)
 

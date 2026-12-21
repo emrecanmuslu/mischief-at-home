@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -14,6 +14,10 @@ namespace Yaramaz.Editor
     /// başlangıcını, kişileri/hayvanları, kamera görüş alanını, NavMesh'i ve çocuğun rotasını kb_###.json'a yazar.
     /// Aynı anda otomatik denetim yapar (görünürlük, erişim, çakışma, havada/yer altı, çocuk başlangıcı, kapı önü,
     /// ulaşılamayan zemin, çift kimlik, ipucu-geçiş tutarlılığı): Loglar/KusBakisi.txt.
+    /// Rapor kontrolü düzeltmeleri (2026-12-21): dokunulur/hayvan eşyaları da ölçülür (kapaklar "olculdu": false), karartır = bedel,
+    /// ana yol dışı ilerleme eşyası "alternatif", inaktif eşyalar "baslangictaAktif": false, yan oda eşyası KAM 2'den ölçülür
+    /// ("kam": 2), kap içi saklı eşya "sakli", KAM 2 karesi kam2_###.png + "kamera2", gece oyun karesi gece ışığı + gece görüşüyle,
+    /// açılış kaydı (KayitGeriSar) kapatılıp çekilir ("kayitAtlandi").
     /// Sayfalar ve rapor paketi Python ile üretilir: Araclar/KusBakisi/sayfa.py, rapor.py.
     /// Kullanım: menü Yaramaz/Denetim/Kuşbakışı sayfaları (1–120) ya da MCP: KusBakisi.Baslat(3, 17, 42).
     /// </summary>
@@ -53,7 +57,7 @@ namespace Yaramaz.Editor
 
         // ---------------- tarama döngüsü ----------------
         static int[] liste; static int sira; static double zaman, menuZamani; static bool acildi, hazir;
-        static StringBuilder log; static int topHata, topUyari;
+        static StringBuilder log; static int topHata, topUyari; static bool kayitAtlandi;
         public static bool Suruyor { get; private set; }
         public static string Ozet => log == null ? "" : $"{sira}/{(liste != null ? liste.Length : 0)} hata={topHata} uyarı={topUyari}";
 
@@ -93,6 +97,10 @@ namespace Yaramaz.Editor
             }
             var y = BolumYoneticisi.Etkin; var v = BolumListesi.Ornek.bolumler[no - 1];
             if (t - zaman < 3.2 || y == null || y.Veri != v) { if (t - zaman > 20) { log.AppendLine($"#{no} AÇILMADI"); topHata++; sira++; acildi = false; zaman = t; } return; }
+            // açılış kaydı (KayitGeriSar, 2026-12-21 rapor kontrolü 3.3): kayıt oynarken çocuk gizlidir; kayıt kapatılıp canlıya dönülür
+            kayitAtlandi = false;
+            foreach (var kg in Object.FindObjectsByType<KayitGeriSar>(FindObjectsSortMode.None))
+                if (kg.Oynuyor) { try { kg.TestCoz(); kayitAtlandi = true; } catch (System.Exception e) { Debug.LogException(e); } }
             try { Topla(no, v, y); }
             catch (System.Exception e) { log.AppendLine($"#{no} {v.name}: İSTİSNA {e.Message}"); topHata++; Debug.LogException(e); }
             sira++; acildi = false; zaman = t;
@@ -139,6 +147,9 @@ namespace Yaramaz.Editor
             public Etkilesimli e; public string kimlik, tur; public Bounds b;
             public List<string> etiket = new(); public string rol = "diger";
             public float gorunur = -1f, ekranPx; public bool ilkKare, cevrilir, icinde; public string ortu = "";
+            public bool aktif = true;   // başlangıçta etkin mi (gömülü/kumbara içi eşyalar etkileşimle ortaya çıkar)
+            public bool sakli;          // kap/örtü içinde bilerek saklı (kova, küvet, sepet, ekmek kutusu, branda…)
+            public int kam = 1;         // ölçüldüğü kamera: 1 = KAM 1, 2 = KAM 2 (yan oda ya da ikinci açı)
         }
 
         static void Topla(int no, BolumVerisi v, BolumYoneticisi y)
@@ -149,13 +160,17 @@ namespace Yaramaz.Editor
 
             // --- eşyalar ---
             var esyalar = new List<Esya>(); var kimlikSay = new Dictionary<string, int>();
-            foreach (var e in kok.GetComponentsInChildren<Etkilesimli>())
+            // başlangıçta etkin olmayanlar da (gömülü anahtar, kumbara içi, sanal hedef; rapor kontrolü 2.4) toplanır; ölçülmez, "baslangictaAktif": false
+            foreach (var e in kok.GetComponentsInChildren<Etkilesimli>(true))
             {
                 if (string.IsNullOrEmpty(e.kimlik)) continue;
-                if (!Genel.Contains(e.kimlik)) kimlikSay[e.kimlik] = kimlikSay.TryGetValue(e.kimlik, out var n) ? n + 1 : 1;
+                // etkin ama hiçbir çizicisi açık değil (açılış kaydından sonra çizmeye/kutuya gizlenen anahtar vb.): başlangıçta görünmez sayılır
+                bool aktif = e.gameObject.activeInHierarchy && (!(e is SurukleEsya) || CiziciAcik(e.transform));
+                if (aktif && !Genel.Contains(e.kimlik)) kimlikSay[e.kimlik] = kimlikSay.TryGetValue(e.kimlik, out var n) ? n + 1 : 1;
                 var bx = Sinir(e.transform);
                 if (bx.size.sqrMagnitude < 0.0004f && e is Yuva yv) bx = new Bounds(e.transform.position, new Vector3(Mathf.Max(0.2f, yv.serbest ? yv.alan.x : yv.yaricap), 0.05f, Mathf.Max(0.2f, yv.serbest ? yv.alan.y : yv.yaricap)));
-                esyalar.Add(new Esya { e = e, kimlik = e.kimlik, tur = e.GetType().Name, b = bx });
+                if (!aktif && bx.size.sqrMagnitude < 0.0004f) bx = new Bounds(e.transform.position, Vector3.one * 0.12f);
+                esyalar.Add(new Esya { e = e, kimlik = e.kimlik, tur = e.GetType().Name, b = bx, aktif = aktif });
             }
             var anilan = new HashSet<string>();
             foreach (var d in v.durumlar)
@@ -167,7 +182,8 @@ namespace Yaramaz.Editor
             // aynı kimlik: hepsi yüzey yuvasıysa (odanın tezgâhı + bölümün tezgâhı) aynı anlamdadır, ipucu hepsini parlatır (Revize 6) → uyarı
             bool HepsiYuva(string k) { foreach (var e in kok.GetComponentsInChildren<Etkilesimli>()) if (e.kimlik == k && !(e is Yuva)) return false; return true; }
             foreach (var kv in kimlikSay) if (kv.Value > 1) (anilan.Contains(kv.Key) && !HepsiYuva(kv.Key) ? H : U).Add($"aynı kimlik {kv.Value} kez: {kv.Key}{(anilan.Contains(kv.Key) ? (HepsiYuva(kv.Key) ? " (yüzey yuvaları, ipucu hepsini gösterir)" : " (bölümde kullanılıyor)") : " (bölümde kullanılmıyor)")}");
-            Esya Bul(string k) { foreach (var x in esyalar) if (x.kimlik == k) return x; return null; }
+            // aynı kimlikte etkin olan önce (inaktif kopya etiketi/ölçümü almasın)
+            Esya Bul(string k) { foreach (var x in esyalar) if (x.kimlik == k && x.aktif) return x; foreach (var x in esyalar) if (x.kimlik == k) return x; return null; }
 
             // --- ana yol: durum sırası ve adım numaraları ---
             var sira = AnaYol(v);
@@ -198,9 +214,23 @@ namespace Yaramaz.Editor
                 foreach (var g in d.gecisler ?? new Gecis[0])
                 {
                     if (g.gizli) foreach (var alt in (g.esya ?? "").Split('|')) Etiketle(alt, "G", "gizli");
-                    if (g.bedel) Etiketle(!string.IsNullOrEmpty(g.bedelEsya) ? g.bedelEsya : (g.esya ?? "").Split('|')[0], "B", "bedel");
+                    // şalter gibi ışığı kesen çözüm (karartir) de bedellidir: Temiz ev yıldızını götürür (rapor kontrolü 2.2)
+                    if (g.bedel || g.karartir) Etiketle(!string.IsNullOrEmpty(g.bedelEsya) ? g.bedelEsya : (g.esya ?? "").Split('|')[0], "B", "bedel");
                 }
             }
+            // ana yolda ipucu adımı olmayan ama kaza dışı bir geçişte (ilerleme/başarı) geçen eşya ve yerler: "alternatif" (A)
+            foreach (var d in v.durumlar)
+                foreach (var g in d.gecisler ?? new Gecis[0])
+                {
+                    if (g.sonuc == Sonuc.Kaza) continue;
+                    var adlar = new List<string>((g.esya ?? "").Split('|')); adlar.Add(g.yer);
+                    foreach (var k0 in adlar)
+                    {
+                        if (string.IsNullOrEmpty(k0) || Genel.Contains(k0)) continue;
+                        var x = Bul(k0); if (x == null || x.rol != "diger") continue;
+                        x.rol = "alternatif"; if (!x.etiket.Contains("A")) x.etiket.Add("A");
+                    }
+                }
 
             // --- kamera ---
             var kamPos = kamera.transform.position;
@@ -209,14 +239,23 @@ namespace Yaramaz.Editor
             float mYaw = ek != null ? ek.merkezYaw : kamera.transform.eulerAngles.y, mPitch = ek != null ? ek.merkezPitch : kamera.transform.eulerAngles.x;
             float yawAr = ek != null ? ek.yawAralik : 55f; Vector2 pAr = ek != null ? ek.pitchAralik : new Vector2(8, 62);
             var mRot = Quaternion.Euler(mPitch, mYaw, 0f);
-            bool IlkKarede(Vector3 p)
+            bool IlkKaredeK(Vector3 p, Vector3 kp_, Quaternion r_)
             {
-                var l = Quaternion.Inverse(mRot) * (p - kamPos); if (l.z <= 0.05f) return false;
+                var l = Quaternion.Inverse(r_) * (p - kp_); if (l.z <= 0.05f) return false;
                 return Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg) <= hfov * 0.5f && Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg) <= vfov * 0.5f;
             }
-            // ikinci kamera (KAM 2): merkez bakışı odağına; aynı çevirme sınırları
+            bool IlkKarede(Vector3 p) => IlkKaredeK(p, kamPos, mRot);
+            // ikinci kamera (KAM 2): merkez bakışı odağına (oyundaki gibi: KameraDegistirici odak yoksa çocuğa bakar); aynı çevirme sınırları
             bool k2 = v.kamera2Yeri != Vector3.zero; var kam2 = v.kamera2Yeri;
-            float m2Yaw = 0f; if (k2) { var d2 = v.kamera2Odak - kam2; m2Yaw = Mathf.Atan2(d2.x, d2.z) * Mathf.Rad2Deg; }
+            var odak2 = K2Odak(v, y);
+            var manzara2 = k2 ? KameraDegistirici.ManzaraArada(kok, v) : null; // KAM 2'deyken oyunda gizlenen yan manzara resmi örtmez
+            float m2Yaw = 0f, m2Pitch = 0f; var m2Rot = Quaternion.identity;
+            if (k2)
+            {
+                var d2 = odak2 - kam2; m2Yaw = Mathf.Atan2(d2.x, d2.z) * Mathf.Rad2Deg;
+                m2Pitch = Mathf.Atan2(-d2.y, Mathf.Max(0.05f, new Vector2(d2.x, d2.z).magnitude)) * Mathf.Rad2Deg;
+                m2Rot = Quaternion.Euler(m2Pitch, m2Yaw, 0f);
+            }
             bool Cevrilir(Vector3 p, Vector3 kp_, float my)
             {
                 var d = p - kp_; float yatay = new Vector2(d.x, d.z).magnitude;
@@ -257,48 +296,73 @@ namespace Yaramaz.Editor
                     if (l <= Pay + 0.05f || !Physics.Raycast(kp_ + d / l * Pay, d / l, out var hit, l - Pay - 0.02f, 1 << katman, QueryTriggerInteraction.Collide)) { gor++; continue; }
                     var ht = gSahip.TryGetValue(hit.collider, out var sh) ? sh : hit.transform;
                     // aynı yerleşimin parçası (klozet gövdesi ↔ kapağı, gardırop gövdesi ↔ kanadı) ve su yüzeyi örtmez
-                    if (ht.IsChildOf(kok_) || ht.IsChildOf(cocukT) || (hit.point - p).magnitude < 0.06f || ht.name == "Su" || Ust(ht, kok) == Ust(kok_, kok)) gor++;
+                    if (ht.IsChildOf(kok_) || ht.IsChildOf(cocukT) || (manzara2 != null && kp_ == kam2 && ht.IsChildOf(manzara2)) || (hit.point - p).magnitude < 0.06f || ht.name == "Su" || Ust(ht, kok) == Ust(kok_, kok)) gor++;
                     else {
                         var oe = ht.GetComponentInParent<Etkilesimli>();
-                        if (oe != null && (oe is Acilir || oe is SurukleEsya || oe is Ortu || ht.GetComponentInParent<Acilir>() != null)) sakliSay++; var on = Ad(ht, kok); if (!on.EndsWith(ht.name)) on += "/" + ht.name; ortuSay[on] = ortuSay.TryGetValue(on, out var n0) ? n0 + 1 : 1; }
+                        var on = Ad(ht, kok);
+                        if ((oe != null && (oe is Acilir || oe is SurukleEsya || oe is Ortu || ht.GetComponentInParent<Acilir>() != null)) || KapIcinde(ht, on, b)) sakliSay++;
+                        if (!on.EndsWith(ht.name)) on += "/" + ht.name; ortuSay[on] = ortuSay.TryGetValue(on, out var n0) ? n0 + 1 : 1; }
                 }
                 return gor / (float)top;
             }
+            // kap içi (rapor kontrolü 2.6): örten nesne (kova, küvet, sepet, ekmek kutusu, branda…) eşyayı sarıyorsa bilerek saklıdır.
+            // Oda kabuğu ve yan oda sayılmaz; büyük mobilya (> 2 m) da sayılmaz (rafın içindeki eşya gerçekten örtülü olabilir).
+            var kapSinir = new Dictionary<Transform, Bounds>();
+            bool KapIcinde(Transform ht, string ortuAdi, Bounds b)
+            {
+                if (ortuAdi.StartsWith("oda/") || ortuAdi.Contains("YanOda")) return false;
+                var sahip = Sahip(ht, kok); if (sahip == null || sahip == kok) return false;
+                if (!kapSinir.TryGetValue(sahip, out var kb)) { kb = Sinir(sahip); kapSinir[sahip] = kb; }
+                if (Mathf.Max(kb.size.x, kb.size.z) > 2f || kb.size.y > 2f) return false;
+                kb.Expand(0.06f);
+                return kb.Contains(b.center) && b.max.y <= kb.max.y + 0.05f;
+            }
 
+            // ölçülenler (rapor kontrolü 2.1): rolü olanlar, sürüklenirler, dokunulurlar (DokunEsya, DedektorNokta, IsikYansima,
+            // KokuBulutu…) ve hayvanlar. Dolap kapakları (Acilir) ölçülmez: JSON'da "olculdu": false. Başlangıçta inaktif olan ölçülmez.
             foreach (var x in esyalar)
             {
-                bool ilgili = x.rol != "diger" || x.e is SurukleEsya;
-                if (!ilgili || Genel.Contains(x.kimlik)) continue;
+                bool ilgili = x.rol != "diger" || x.e is SurukleEsya || (x.e is IDokunulur && !(x.e is Acilir)) || x.e is Hayvan;
+                if (!ilgili || !x.aktif || Genel.Contains(x.kimlik)) continue;
                 var ac = x.e.GetComponentInParent<Acilir>();
                 x.icinde = ac != null && ac.gameObject != x.e.gameObject && !ac.acik; // kapalı dolap/çekmece/kutu içinde (bilerek saklı)
                 if (x.e is SurukleEsya se0 && !x.icinde) foreach (var a in kok.GetComponentsInChildren<Acilir>()) if (a.Iceriyor(se0)) x.icinde = true;
                 ortuSay.Clear(); sakliSay = 0;
-                x.ilkKare = IlkKarede(x.b.center);
-                bool c1 = Cevrilir(x.b.center, kamPos, mYaw), c2 = k2 && Cevrilir(x.b.center, kam2, m2Yaw);
-                x.cevrilir = c1 || c2;
-                x.gorunur = Mathf.Max(c1 ? Gorunurluk(x.e.transform, x.b, kamPos) : 0f, c2 ? Gorunurluk(x.e.transform, x.b, kam2) : 0f);
+                // yan odadaki eşya yalnız KAM 2'den görülür (KAM 1'den duvar arkası; ışınlar KAM 2'den atılır, rapor kontrolü 2.5)
+                bool yan = k2 && YanOdada(v, x.b.center);
+                bool c1 = !yan && Cevrilir(x.b.center, kamPos, mYaw), c2 = k2 && Cevrilir(x.b.center, kam2, m2Yaw);
+                float g1 = c1 ? Gorunurluk(x.e.transform, x.b, kamPos) : 0f;
+                float g2 = c2 || yan ? Gorunurluk(x.e.transform, x.b, kam2) : 0f;
+                x.cevrilir = c1 || c2 || (yan && g2 > 0f);
+                x.gorunur = Mathf.Max(g1, g2);
+                x.kam = yan || (c2 && !c1) || (c2 && g2 > g1) ? 2 : 1;
+                var kp = x.kam == 2 ? kam2 : kamPos;
+                x.ilkKare = x.kam == 2 ? IlkKaredeK(x.b.center, kam2, m2Rot) : IlkKarede(x.b.center);
                 { int en0 = 0; foreach (var kv in ortuSay) if (kv.Value > en0) { en0 = kv.Value; x.ortu = kv.Key; } }
-                float dist = Vector3.Distance(kamPos, x.b.center);
+                float dist = Mathf.Max(0.1f, Vector3.Distance(kp, x.b.center));
                 float boyut = Mathf.Max(x.b.size.x, Mathf.Max(x.b.size.y, x.b.size.z));
                 x.ekranPx = boyut / (2f * dist * Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad)) * EkranBoy;
-                string ad = $"{x.kimlik}({string.Join(",", x.etiket)})";
-                bool onemli = x.rol != "diger";
-                if (!x.cevrilir) (onemli ? H : U).Add($"{ad} kamerayla görülemez (çevirme sınırı dışında)");
+                string ad = $"{x.kimlik}({string.Join(",", x.etiket)}){(x.kam == 2 ? " [KAM 2]" : "")}";
+                // hata yalnız ana yol/gizli/bedel eşyası için; alternatif ve sürüklenir serbest eşya uyarı; öbür serbest eşya sessiz ölçülür
+                bool onemli = x.rol != "diger" && x.rol != "alternatif";
+                bool uyar = x.rol != "diger" || x.e is SurukleEsya;
+                if (!x.cevrilir) { if (uyar) (onemli ? H : U).Add($"{ad} kamerayla görülemez (çevirme sınırı dışında)"); }
                 else if (x.icinde) { if (x.rol == "hedef") U.Add($"{ad} kapalı dolap/çekmece içinde"); }
-                else if (x.gorunur <= 0f && sakliSay > 0 && sakliSay * 2 >= Toplam(ortuSay)) { x.icinde = true; U.Add($"{ad} saklı: {x.ortu} açılınca/kaldırılınca görünür"); }
-                else if (x.gorunur <= 0f) (onemli ? H : U).Add($"{ad} kameradan tamamen örtülü (önünde: {x.ortu}; yol: {Yol(x.e.transform, kok)})");
+                else if (x.gorunur <= 0f && sakliSay > 0 && sakliSay * 2 >= Toplam(ortuSay)) { x.icinde = true; x.sakli = true; if (uyar) U.Add($"{ad} saklı: {x.ortu} açılınca/kaldırılınca görünür"); }
+                else if (x.gorunur <= 0f) { if (uyar) (onemli ? H : U).Add($"{ad} kameradan tamamen örtülü (önünde: {x.ortu}; yol: {Yol(x.e.transform, kok)})"); }
                 else if (x.gorunur < 0.34f && onemli) U.Add($"{ad} kameradan çoğu örtülü (%{Mathf.RoundToInt(x.gorunur * 100)}; önünde: {x.ortu})");
                 if (onemli && x.ekranPx < 45f && x.ekranPx > 1f && !x.icinde) U.Add($"{ad} ekranda küçük ({x.ekranPx:F0} px)");
             }
             foreach (var g0 in gecici) Object.DestroyImmediate(g0);
             Physics.SyncTransforms();
             var ilkD = v.DurumBul(v.ilkDurum); var ilkH = ilkD != null ? Bul(ilkD.hedef) : null;
+            if (ilkH != null && !ilkH.aktif) ilkH = null; // sanal/inaktif hedef (ör. çocuğun yüzü): eskisi gibi ölçülmez
             string Aci(Vector3 p) { var l = Quaternion.Inverse(mRot) * (p - kamPos); return $"{Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg:F0}°/{Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg:F0}°"; }
             // ilk adımın aracı (dış inceleme 2026-12-21): ilk karede değilse bilgi satırı (uyarı sayılmaz; kadraja sığmayan bölümler raporu)
             var ilkArac = BolumYoneticisi.IlkArac(ilkD, ilkH != null ? ilkH.e : null);
             string aracBilgi = null;
             if (ilkArac != null) { var ab = Sinir(ilkArac.transform); if (!IlkKarede(ab.center)) aracBilgi = $"ilk adım aracı {ilkArac.kimlik} ilk karede değil ({Aci(ab.center)}; yarı görüş {hfov * 0.5f:F0}°)"; }
-            if (ilkH != null && !ilkH.ilkKare) U.Add($"ilk hedef {ilkH.kimlik} ilk karede değil (hedef {Aci(ilkH.b.center)}, çocuk {Aci(cocukT.position + Vector3.up * 0.6f)}; yarı görüş {hfov * 0.5f:F0}°/{vfov * 0.5f:F0}°)");
+            if (ilkH != null && ilkH.kam == 1 && !ilkH.ilkKare) U.Add($"ilk hedef {ilkH.kimlik} ilk karede değil (hedef {Aci(ilkH.b.center)}, çocuk {Aci(cocukT.position + Vector3.up * 0.6f)}; yarı görüş {hfov * 0.5f:F0}°/{vfov * 0.5f:F0}°)");
 
             // --- NavMesh: erişim ve rota ---
             var filtre = new NavMeshQueryFilter { agentTypeID = Cocuk.AjanTuru, areaMask = NavMesh.AllAreas };
@@ -309,7 +373,7 @@ namespace Yaramaz.Editor
             foreach (var d in v.durumlar)
             {
                 if (string.IsNullOrEmpty(d.hedef) || Genel.Contains(d.hedef) || hedefYol.ContainsKey(d.hedef)) continue;
-                var h = Bul(d.hedef); if (h == null) continue;
+                var h = Bul(d.hedef); if (h == null || !h.aktif) continue;
                 if (YanOdada(v, h.b.center)) { hedefYol[d.hedef] = 0f; continue; } // KAM 2 yan odası: çocuk oraya yürümez (ayrı kutu)
                 var a = h.e.Yaklasma(cp, d.yaklasma); a.y = 0f;
                 if (!NavMesh.SamplePosition(a, out var ah, 1.2f, filtre)) { H.Add($"hedef {d.hedef}: yanında yürünür zemin yok"); hedefYol[d.hedef] = -1; continue; }
@@ -330,7 +394,7 @@ namespace Yaramaz.Editor
             var kamIleri = new Vector3(Mathf.Sin(mYaw * Mathf.Deg2Rad), 0f, Mathf.Cos(mYaw * Mathf.Deg2Rad));
             foreach (var d in sira)
             {
-                var h = Bul(d.hedef); if (h == null || Genel.Contains(d.hedef)) continue;
+                var h = Bul(d.hedef); if (h == null || !h.aktif || Genel.Contains(d.hedef)) continue;
                 var a = h.e.Yaklasma(simdi, d.yaklasma); a.y = 0f;
                 if (!NavMesh.SamplePosition(a, out var ah, 1.2f, filtre)) continue;
                 if (!NavMesh.CalculatePath(simdi, ah.position, filtre, yol) || yol.status == NavMeshPathStatus.PathInvalid || yol.corners.Length == 0) continue;
@@ -360,7 +424,7 @@ namespace Yaramaz.Editor
             // --- havada / yer altında ---
             foreach (var x in esyalar)
             {
-                if (!(x.e is SurukleEsya se) || x.icinde) continue;
+                if (!(x.e is SurukleEsya se) || x.icinde || !x.aktif) continue;
                 if (x.b.size == Vector3.zero) continue;
                 if (x.b.min.y < -0.05f) H.Add($"{x.kimlik} yerin altında ({x.b.min.y:F2} m)");
                 var alt = new Vector3(x.b.center.x, x.b.min.y + 0.02f, x.b.center.z);
@@ -374,7 +438,7 @@ namespace Yaramaz.Editor
             // --- başlangıçta düşen/gömülen eşya: yerleşim yüksekliğinden belirgin aşağıda (yüzeyin içine konmuş, içinden düşmüş) ---
             foreach (var x in esyalar)
             {
-                if (!(x.e is SurukleEsya se2) || se2.transform.parent != kok) continue;
+                if (!(x.e is SurukleEsya se2) || !x.aktif || se2.transform.parent != kok) continue;
                 var pn = se2.name.Replace("(Clone)", ""); var sp = se2.transform.position;
                 foreach (var yr in v.yerlesimler)
                 {
@@ -467,6 +531,7 @@ namespace Yaramaz.Editor
             j.S("oda", v.oda != null ? v.oda.name : ""); j.S("gece", v.gece); j.S("tur", v.tur.ToString()); j.S("ozel", v.ozel.ToString());
             j.S("anneSure", v.anneSure); j.S("hizHedef", v.HizHedefi); j.S("yeniMekanik", v.yeniMekanik); j.S("sabitBaslangic", v.sabitBaslangic);
             j.S("ogretEsya", v.ogretEsya); j.S("ogretYer", v.ogretYer); j.S("odaDurumu", v.odaDurumu);
+            j.S("kayitAtlandi", kayitAtlandi); // açılış kaydı oynuyordu: kapatılıp canlı an çekildi
             j.S("olcek", olcek); j.S("merkezX", merkez.x); j.S("merkezZ", merkez.z); j.S("boy", Boy);
             j.S("odaSiniri", new[] { s.x, s.y, s.z, s.w }); j.S("odaPx", new[] { px(s.x), pz(s.w), px(s.y), pz(s.z) });
             j.S("anneYeri", v.anneSure > 0 ? new[] { v.anneYeri.x, v.anneYeri.z } : null);
@@ -479,8 +544,18 @@ namespace Yaramaz.Editor
             j.Nesne("kamera"); j.S("x", kamPos.x); j.S("y", kamPos.y); j.S("z", kamPos.z); j.S("px", new float[] { px(kamPos.x), pz(kamPos.z) });
             j.S("yaw", mYaw); j.S("pitch", mPitch); j.S("hfov", hfov); j.S("vfov", vfov); j.S("yawAralik", yawAr);
             j.S("frustumPx", Frustum(kamPos, mRot, hfov, vfov, px, pz));
-            if (v.kamera2Yeri != Vector3.zero) { j.S("k2px", new float[] { px(v.kamera2Yeri.x), pz(v.kamera2Yeri.z) }); j.S("k2odakPx", new float[] { px(v.kamera2Odak.x), pz(v.kamera2Odak.z) }); }
+            if (v.kamera2Yeri != Vector3.zero) { j.S("k2px", new float[] { px(v.kamera2Yeri.x), pz(v.kamera2Yeri.z) }); j.S("k2odakPx", new float[] { px(odak2.x), pz(odak2.z) }); }
             j.Kapa();
+            // ikinci kamera (KAM 2): konum, merkez bakışı, görüş alanı izdüşümü; görüntüsü kam2_###.png
+            if (k2)
+            {
+                j.Nesne("kamera2"); j.S("x", kam2.x); j.S("y", kam2.y); j.S("z", kam2.z); j.S("px", new float[] { px(kam2.x), pz(kam2.z) });
+                j.S("odak", new[] { odak2.x, odak2.y, odak2.z }); j.S("odakPx", new float[] { px(odak2.x), pz(odak2.z) });
+                j.S("yaw", m2Yaw); j.S("pitch", m2Pitch); j.S("hfov", hfov); j.S("vfov", vfov); j.S("yawAralik", yawAr);
+                j.S("frustumPx", Frustum(kam2, m2Rot, hfov, vfov, px, pz));
+                j.S("ad", v.kamera2Adi != null ? v.kamera2Adi.turkce : "");
+                j.Kapa();
+            }
             // çocuk
             var fw2 = cocukIleri;
             j.Nesne("cocuk"); j.S("x", cp.x); j.S("z", cp.z); j.S("px", new float[] { px(cp.x), pz(cp.z) }); j.S("yon", new[] { fw2.x, fw2.z });
@@ -499,6 +574,7 @@ namespace Yaramaz.Editor
                 j.S("px", new float[] { px(x.b.center.x), pz(x.b.center.z) });
                 j.S("kutuPx", new float[] { px(x.b.min.x), pz(x.b.max.z), px(x.b.max.x), pz(x.b.min.z) });
                 j.S("gorunur", x.gorunur); j.S("ekranPx", x.ekranPx); j.S("ilkKare", x.ilkKare); j.S("cevrilir", x.cevrilir); j.S("icinde", x.icinde); j.S("ortu", x.ortu);
+                j.S("olculdu", x.gorunur >= 0f); j.S("baslangictaAktif", x.aktif); j.S("sakli", x.sakli); j.S("kam", x.kam);
                 j.S("yol", hedefYol.TryGetValue(x.kimlik, out var yl) ? yl : 0f);
                 j.Kapa();
             }
@@ -605,6 +681,13 @@ namespace Yaramaz.Editor
         public static IpucuAdim[] Adimlar(Durum d) => d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
             : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : new IpucuAdim[0]);
 
+        static bool CiziciAcik(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+                if (r.enabled && !(r is ParticleSystemRenderer || r is SpriteRenderer || r is LineRenderer)) return true;
+            return false;
+        }
+
         static Bounds Sinir(Transform t)
         {
             bool ilk = true; var b = new Bounds(t.position, Vector3.zero);
@@ -632,6 +715,10 @@ namespace Yaramaz.Editor
 
         static int Toplam(Dictionary<string, int> d) { int n = 0; foreach (var v in d.Values) n += v; return n; }
         static Transform Ust(Transform t, Transform kok) { var x = t; while (x.parent != null && x.parent != kok) x = x.parent; return x; }
+        /// KAM 2'nin ilk bakış odağı: oyundaki gibi (KameraDegistirici) odak verilmemişse çocuğa bakar.
+        static Vector3 K2Odak(BolumVerisi v, BolumYoneticisi y) =>
+            v.kamera2Odak != Vector3.zero ? v.kamera2Odak : (y.cocuk != null ? y.cocuk.transform.position + Vector3.up * 0.6f : v.kamera2Yeri + Vector3.forward);
+
         static bool YanOdada(BolumVerisi b, Vector3 p)
         {
             foreach (var y in b.yerlesimler)
@@ -708,14 +795,29 @@ namespace Yaramaz.Editor
             foreach (var yr in v.yerlesimler)
                 if (yr.prefab != null && yr.prefab.name.Contains("YanOda")) { x0 = Mathf.Min(x0, yr.konum.x - 1.6f); x1 = Mathf.Max(x1, yr.konum.x + 1.6f); z0 = Mathf.Min(z0, yr.konum.z - 1.6f); z1 = Mathf.Max(z1, yr.konum.z + 1.6f); }
             var kp = oyunKam.transform.position; x0 = Mathf.Min(x0, kp.x); x1 = Mathf.Max(x1, kp.x); z0 = Mathf.Min(z0, kp.z); z1 = Mathf.Max(z1, kp.z);
+            bool ikinci = v.kamera2Yeri != Vector3.zero; var kp2 = v.kamera2Yeri;
+            if (ikinci) { x0 = Mathf.Min(x0, kp2.x); x1 = Mathf.Max(x1, kp2.x); z0 = Mathf.Min(z0, kp2.z); z1 = Mathf.Max(z1, kp2.z); }
+            // oda cebi / niş / kiler zemini oda sınırının dışına taşabilir (Mutfak_C kileri, rapor kontrolü 3.8): küçük döşeme parçaları
+            // (≤ 4 m, zemin hizasında) sınırın en çok 1,2 m dışına kadar kadraja katılır
+            if (y.bolumKok != null)
+                foreach (var r in y.bolumKok.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (!r.enabled) continue; var rb = r.bounds;
+                    if (rb.max.y > 0.3f || rb.min.y < -0.2f || rb.size.x > 4f || rb.size.z > 4f) continue;
+                    if (rb.center.x < s.x - 1.2f || rb.center.x > s.y + 1.2f || rb.center.z < s.z - 1.2f || rb.center.z > s.w + 1.2f) continue;
+                    x0 = Mathf.Min(x0, Mathf.Max(rb.min.x, s.x - 1.2f)); x1 = Mathf.Max(x1, Mathf.Min(rb.max.x, s.y + 1.2f));
+                    z0 = Mathf.Min(z0, Mathf.Max(rb.min.z, s.z - 1.2f)); z1 = Mathf.Max(z1, Mathf.Min(rb.max.z, s.w + 1.2f));
+                }
             merkez = new Vector3((x0 + x1) * 0.5f, 0f, (z0 + z1) * 0.5f);
             olcek = Mathf.Max(x1 - x0, z1 - z0) * 0.5f + 0.45f;
 
-            // geçici gizlemeler: dünya balonları, düşünce bulutu, ışık
+            // geçici gizlemeler: dünya balonları, düşünce bulutu, çocuğun balonunun tamamı ("!" ve "?" dahil, rapor kontrolü 3.8), ışık
             var gizli = new List<Behaviour>();
             foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled && c.renderMode == RenderMode.WorldSpace) { c.enabled = false; gizli.Add(c); }
             var gizliR = new List<Renderer>();
             foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)) if (sr.enabled && (sr.name == "Bulut" || sr.name == "Simge")) { sr.enabled = false; gizliR.Add(sr); }
+            var balon = y.cocuk != null ? y.cocuk.balon : null; bool balonAcik = balon != null && balon.gameObject.activeSelf;
+            if (balonAcik) balon.gameObject.SetActive(false);
             var amb = RenderSettings.ambientMode; var ambR = RenderSettings.ambientLight; bool sis = RenderSettings.fog;
             float gunesG = y.gunes != null ? y.gunes.intensity : 0f; Color gunesR = y.gunes != null ? y.gunes.color : Color.white;
             RenderSettings.fog = false;
@@ -731,21 +833,49 @@ namespace Yaramaz.Editor
             var rt = new RenderTexture(Boy, Boy, 24) { antiAliasing = 4 }; k.targetTexture = rt; k.aspect = 1f; k.Render();
             Yaz(rt, Klasor + $"kb_{no:000}.png");
             k.targetTexture = null; rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(g);
-
-            // oyun kamerası (merkez bakış, bölüm görüş açısı)
-            var g2 = new GameObject("tmpKusBakisiOyunKam") { hideFlags = HideFlags.DontSave }; var k2 = g2.AddComponent<Camera>();
-            k2.CopyFrom(oyunKam); k2.transform.position = oyunKam.transform.position;
-            if (y.evKamerasi != null) { k2.transform.rotation = Quaternion.Euler(y.evKamerasi.merkezPitch, y.evKamerasi.merkezYaw, 0f); k2.fieldOfView = y.evKamerasi.bolumFov; }
-            if (k2.cullingMask == 0) k2.cullingMask = ~0;
-            var rt2 = new RenderTexture(KamW, KamH, 24) { antiAliasing = 4 }; k2.targetTexture = rt2; k2.aspect = (float)KamW / KamH; k2.Render();
-            Yaz(rt2, Klasor + $"kam_{no:000}.png");
-            k2.targetTexture = null; rt2.Release(); Object.DestroyImmediate(rt2); Object.DestroyImmediate(g2);
-
+            // gündüz ışığı yalnız kuşbakışı içindi: oyun kamerası gece ışığında çekilir (rapor kontrolü 2.3); sis oyundaki gibi
             RenderSettings.ambientMode = amb; RenderSettings.ambientLight = ambR; RenderSettings.fog = sis;
             if (y.gunes != null) { y.gunes.intensity = gunesG; y.gunes.color = gunesR; }
+
+            // oyun kamerası (merkez bakış, bölüm görüş açısı)
+            var bakis1 = y.evKamerasi != null ? Quaternion.Euler(y.evKamerasi.merkezPitch, y.evKamerasi.merkezYaw, 0f) : oyunKam.transform.rotation;
+            OyunKaresi(oyunKam, v, y, oyunKam.transform.position, bakis1, Klasor + $"kam_{no:000}.png");
+            // ikinci kamera (KAM 2): odağına bakış; arada kalan manzara resmi oyundaki gibi gizlenir (KameraDegistirici)
+            if (ikinci)
+            {
+                var arayaT = KameraDegistirici.ManzaraArada(y.bolumKok, v);
+                GameObject araya = arayaT != null && arayaT.gameObject.activeSelf ? arayaT.gameObject : null;
+                if (araya != null) araya.SetActive(false);
+                var od = K2Odak(v, y);
+                var bakis2 = (od - kp2).sqrMagnitude > 1e-4f ? Quaternion.LookRotation(od - kp2) : bakis1;
+                OyunKaresi(oyunKam, v, y, kp2, bakis2, Klasor + $"kam2_{no:000}.png");
+                if (araya != null) araya.SetActive(true);
+            }
+            else if (System.IO.File.Exists(Klasor + $"kam2_{no:000}.png")) System.IO.File.Delete(Klasor + $"kam2_{no:000}.png"); // eski çekimden kalan
+
             foreach (var c in gizli) c.enabled = true;
             foreach (var r in gizliR) r.enabled = true;
+            if (balonAcik) balon.gameObject.SetActive(true);
             return Klasor + $"kb_{no:000}.png";
+        }
+
+        /// Oyun kamerası karesi (dikey telefon). Gece bölümünde gece görüşü (GeceGorusu küresel hacmi) oyundaki gibi işlensin diye
+        /// geçici kamerada son işlem açılır (yeni kameralarda URP'de varsayılan kapalı).
+        static void OyunKaresi(Camera oyunKam, BolumVerisi v, BolumYoneticisi y, Vector3 yer, Quaternion bakis, string yol)
+        {
+            var g2 = new GameObject("tmpKusBakisiOyunKam") { hideFlags = HideFlags.DontSave }; var k2 = g2.AddComponent<Camera>();
+            k2.CopyFrom(oyunKam); k2.transform.position = yer; k2.transform.rotation = bakis;
+            if (y.evKamerasi != null) k2.fieldOfView = y.evKamerasi.bolumFov;
+            if (k2.cullingMask == 0) k2.cullingMask = ~0;
+            if (v.gece)
+            {
+                var kaynak = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(oyunKam);
+                var hedef = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(k2);
+                hedef.renderPostProcessing = true; hedef.volumeLayerMask = kaynak.volumeLayerMask; hedef.volumeTrigger = k2.transform;
+            }
+            var rt2 = new RenderTexture(KamW, KamH, 24) { antiAliasing = 4 }; k2.targetTexture = rt2; k2.aspect = (float)KamW / KamH; k2.Render();
+            Yaz(rt2, yol);
+            k2.targetTexture = null; rt2.Release(); Object.DestroyImmediate(rt2); Object.DestroyImmediate(g2);
         }
 
         static void Yaz(RenderTexture rt, string yol)
