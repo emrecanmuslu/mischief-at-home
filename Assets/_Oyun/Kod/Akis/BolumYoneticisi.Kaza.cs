@@ -212,7 +212,7 @@ namespace Yaramaz
                 if (bas)
                 {
                     kirilan.YereKoy(kirilan.transform.position, 0.01f);
-                    var ust = cocuk.bas.position + Vector3.up * 0.12f;
+                    var ust = cocuk.BasTepesi; // eskiden baş kemiği + 12 cm: abajur kafanın içine gömülüyordu (2026-12-21)
                     Tween.Position(kirilan.transform, ust, 0.35f, Ease.OutBack);
                     Tween.Delay(this, 0.4f, t => { if (t.cocuk.bas != null) Tween.ShakeLocalRotation(kirilan.transform, new Vector3(0, 0, 14f), 0.6f, 8); Ses.Cal3B(Ses.Tur.Kikir, t.cocuk.SesKonumu, 0.9f, 1f, 12f); });
                 }

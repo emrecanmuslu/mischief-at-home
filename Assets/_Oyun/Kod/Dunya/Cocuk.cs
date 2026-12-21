@@ -533,6 +533,20 @@ namespace Yaramaz
         GameObject basindaki;
         Transform basTepe;
 
+        /// Başın tepesi (saçın içinde, şapka tabanının oturacağı yer). Baş kemiği boyun hizasında, saç tepesi ~25 cm yukarıda:
+        /// başa konan/giyilen her şey buradan konumlanır (2026-12-21; eskiden kemik + 10–16 cm, kafanın içine gömülüyordu).
+        public Vector3 BasTepesi
+        {
+            get
+            {
+                if (bas == null) return transform.position + Vector3.up * 1.05f * transform.lossyScale.y;
+                if (basTepe == null) basTepe = TepeBul(bas);
+                return basTepe != null
+                    ? basTepe.position + (basTepe.position - bas.position).normalized * 0.01f * transform.lossyScale.y
+                    : bas.position + Vector3.up * 0.21f * transform.lossyScale.y;
+            }
+        }
+
         static Transform TepeBul(Transform kok)
         {
             for (int i = 0; i < kok.childCount; i++)
@@ -564,11 +578,7 @@ namespace Yaramaz
             t.SetParent(bas, true);
             // Baş kemiği boyun hizasında (saç tepesi ~25 cm yukarıda): şapka tabanı başın tepe kemiğinin (HeadEnd_M) 1 cm
             // üstüne oturur; eskiden kemiğin 10 cm üstüne konup kafanın içine gömülüyordu (2026-12-21).
-            if (basTepe == null) basTepe = TepeBul(bas);
-            Vector3 tepe = basTepe != null
-                ? basTepe.position + (basTepe.position - bas.position).normalized * 0.01f * transform.lossyScale.y
-                : bas.position + Vector3.up * 0.21f * transform.lossyScale.y;
-            var hedefYer = bas.InverseTransformPoint(tepe);
+            var hedefYer = bas.InverseTransformPoint(BasTepesi);
             var hedefAci = Quaternion.Inverse(bas.rotation) * Quaternion.LookRotation(transform.forward, Vector3.up);
             var hedefOlcek = t.localScale * olcek;
             Tween.LocalPosition(t, hedefYer + Vector3.up * 0.25f, 0.2f, Ease.OutQuad)
