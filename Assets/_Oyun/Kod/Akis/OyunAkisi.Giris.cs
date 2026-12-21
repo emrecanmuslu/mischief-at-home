@@ -41,7 +41,6 @@ namespace Yaramaz
                 });
                 return;
             }
-            float t0 = Time.unscaledTime;
             bool ortuldu = false, hazir = false;
             void Dene()
             {
@@ -55,8 +54,8 @@ namespace Yaramaz
                 MenuGoster(false);
                 yonetici.Kur(v);
                 BolumHazirla(v, yeniDeneme);
-                float kalan = Mathf.Max(0.05f, EnAzYukleme - (Time.unscaledTime - t0));
-                Tween.Delay(this, kalan, t => { if (no == t.girisNo) t.GirisBaslat(yeniDeneme, true); }, useUnscaledTime: true);
+                // ipucu cümlesi okunabilsin (mobil test 2, 2026-12-21): en az okunma süresi ya da dokununca geç
+                YuklemeEkrani.Bekle(EnAzYukleme, () => { if (no == girisNo) GirisBaslat(yeniDeneme, true); });
             }
             var g = Grup(bolumNo);
             YuklemeEkrani.Ac(menuArkaPlan, bolumNo + 1, g != null && g.ad != null ? g.ad.ToString() : null, g != null ? g.renk : Color.clear, v.gorevSimge,

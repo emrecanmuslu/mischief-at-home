@@ -10,7 +10,7 @@ namespace Yaramaz
     /// Bölüm yükleme ekranı (Revize 4b, kullanıcı seçimi 2026-12-20): her bölüm girişinde (menü, harita, Sonraki, Tekrar) kısa
     /// tam ekran örtü. Menünün duvar kâğıdı üstünde krem keçe kart: bölüm grubunun renginde şerit "Seviye N", altında bölüm adı,
     /// görev simgesi, zıplayan keçe noktalar ve her girişte sıradaki kısa ipucu / şakacı cümle. Kart örtünce bölüm arkada kurulur
-    /// (kurulum görünmez); en az ~0,7 sn kalır, sonra yumuşakça açılır. İlk kullanımda kodla kurulur, sonra yeniden kullanılır
+    /// (kurulum görünmez); ipucu en az okunma süresi (2,5–4 sn) kalır ya da dokununca geçer, sonra yumuşakça açılır. İlk kullanımda kodla kurulur, sonra yeniden kullanılır
     /// (kendi tuvali; Update yok, noktalar yalnız açıkken canlanır). Kazadan sonra "Yeniden dene" bu ekranı kullanmaz.
     /// </summary>
     public class YuklemeEkrani : MonoBehaviour
@@ -21,6 +21,8 @@ namespace Yaramaz
         CanvasGroup grup; RectTransform kart, serit, simgeKutu; TMP_Text seviyeYazi, bolumYazi, cumleYazi; Image simge; Kece seritKece;
         readonly RectTransform[] noktalar = new RectTransform[3];
         Sequence acilis; int istek;
+        // en az okuma süresi + dokununca geç (mobil test 2, 2026-12-21: iPhone'da bölüm hızlı kurulunca ipucu ~0,7 sn'de kayboluyordu)
+        TMP_Text dokunYazi; float acilisZamani, okumaSuresi; Action bekleyen; Tween bekleTw; bool dokunulabilir;
 
         const string KCumle = "yukleme.sira";
         const int CumleSayisi = 8;
@@ -44,6 +46,45 @@ namespace Yaramaz
             if (ornek == null) Kur(arkaPlan);
             ornek.Goster(seviye, bolumAdi, renk, gorevSimge, ortuldu);
         }
+
+        /// Bölüm hazır: ipucu cümlesi en az okunma süresi (metin uzunluğuna göre 2,5–4 sn, açılıştan sayılır) görünür kalır, sonra
+        /// devam(). Oyuncu ekrana dokunursa beklemeden geçer ("Başlamak için dokun" yazısı belirir). Örtü açık değilse hemen devam().
+        public static void Bekle(float enAz, Action devam)
+        {
+            if (ornek == null || !Acik) { devam?.Invoke(); return; }
+            ornek.BekleKur(enAz, devam);
+        }
+
+        void BekleKur(float enAz, Action devam)
+        {
+            bekleTw.Stop();
+            bekleyen = devam; dokunulabilir = true;
+            float kalan = Mathf.Max(0.05f, Mathf.Max(enAz, okumaSuresi) - (Time.unscaledTime - acilisZamani));
+            int no = istek;
+            bekleTw = Tween.Delay(this, kalan, t => { if (t.istek == no) t.Gec(); }, useUnscaledTime: true);
+            if (kalan > 0.6f && dokunYazi != null)
+            {
+                Tween.StopAll(dokunYazi); dokunYazi.gameObject.SetActive(true);
+                dokunYazi.alpha = 0f; Tween.Alpha(dokunYazi, 0.75f, 0.3f, useUnscaledTime: true);
+            }
+        }
+
+        void Gec()
+        {
+            if (!dokunulabilir) return;
+            dokunulabilir = false; bekleTw.Stop();
+            var d = bekleyen; bekleyen = null;
+            d?.Invoke();
+        }
+
+        /// Ekrana dokunuş (zemin dokunuşları tutar): bölüm hazırsa beklemeden geçer.
+        sealed class Dokunus : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+        {
+            public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) { if (ornek != null) ornek.Gec(); }
+        }
+
+        /// Ölçü: okunma süresi = 1,6 sn + harf başına 0,04 sn, 2,5–4 sn.
+        static float OkumaSuresi(string m) => Mathf.Clamp(1.6f + (m != null ? m.Length : 0) * 0.04f, 2.5f, 4f);
 
         /// Örtüyü kaldırır (kart küçülüp ekran solar); bitince bitti().
         public static void Kapat(Action bitti = null)
@@ -79,6 +120,8 @@ namespace Yaramaz
             }
             zemin.anchorMin = Vector2.zero; zemin.anchorMax = Vector2.one; zemin.offsetMin = zemin.offsetMax = Vector2.zero;
             var zi = zemin.GetComponent<Image>(); if (zi != null) zi.raycastTarget = true;
+            if (zi == null) { zi = zemin.gameObject.AddComponent<Image>(); zi.color = Color.clear; zi.raycastTarget = true; }
+            g.AddComponent<Dokunus>(); // kökte: karttan ve zeminden gelen dokunuşlar buraya kabarır
 
             Color krem = ay != null ? ay.krem : Mekanik.KeceKrem, kahve = ay != null ? ay.yaziKahve : Mekanik.KeceKahve;
             // kart: krem keçe (bitiş/kaza panosuyla aynı dikiş rengi)
@@ -107,6 +150,9 @@ namespace Yaramaz
             }
             // ipucu / şakacı cümle: kartın alt bölmesinde, en çok üç satır
             y.cumleYazi = Yazi(y.kart, "Cumle", new Vector2(720, 190), new Vector2(0, -240), 46, 28, new Color(kahve.r, kahve.g, kahve.b, 0.85f), false, true);
+            // "Başlamak için dokun": bölüm hazır olunca kartın altında belirir
+            y.dokunYazi = Yazi(kok, "Dokun", new Vector2(760, 90), new Vector2(0, -470), 44, 26, kahve, true, false);
+            y.dokunYazi.gameObject.SetActive(false);
             g.SetActive(false);
         }
 
@@ -141,6 +187,9 @@ namespace Yaramaz
             simge.sprite = gorevSimge; simgeKutu.gameObject.SetActive(gorevSimge != null);
             int sira = PlayerPrefs.GetInt(KCumle, UnityEngine.Random.Range(0, CumleSayisi));
             cumleYazi.text = Cumle(((sira % CumleSayisi) + CumleSayisi) % CumleSayisi);
+            okumaSuresi = OkumaSuresi(cumleYazi.text); acilisZamani = Time.unscaledTime;
+            bekleTw.Stop(); bekleyen = null; dokunulabilir = false;
+            if (dokunYazi != null) { Tween.StopAll(dokunYazi); dokunYazi.text = Dil.T("yukleme.dokun", "Başlamak için dokun"); dokunYazi.gameObject.SetActive(false); }
             PlayerPrefs.SetInt(KCumle, sira + 1);
 
             acilis.Stop(); Tween.StopAll(kart); Tween.StopAll(grup); Tween.StopAll(simgeKutu);
@@ -174,7 +223,8 @@ namespace Yaramaz
         {
             int no = ++istek;
             acilis.Stop(); Tween.StopAll(kart); Tween.StopAll(grup);
-            Acik = false;
+            Acik = false; bekleTw.Stop(); bekleyen = null; dokunulabilir = false;
+            if (dokunYazi != null && dokunYazi.gameObject.activeSelf) { Tween.StopAll(dokunYazi); Tween.Alpha(dokunYazi, 0f, 0.15f, useUnscaledTime: true); }
             Tween.Scale(kart, Vector3.one * 0.92f, 0.26f, Ease.InCubic, useUnscaledTime: true);
             Tween.Alpha(grup, 0f, 0.26f, Ease.InQuad, useUnscaledTime: true).OnComplete(this, t =>
             {
