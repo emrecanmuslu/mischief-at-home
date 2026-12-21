@@ -267,7 +267,8 @@ namespace Yaramaz
         {
             if (k.efekt != KazaEfekti.Cizim && Ayarlar.Sarsinti > 0f) Tween.ShakeLocalPosition(bolumKok, new Vector3(0.08f, 0.06f, 0.08f), 0.4f, 16); // çizimde kırılma hissi yok
             cocuk.Kutla(); // yaramazlık oldu: alkış, heyecan ya da kıkırdama
-            CocukIzi.Uygula(cocuk, SonKazaTuru, Color.clear); // yaptığı yaramazlığın izi üstünde (un, çamur, köpük...)
+            // yaptığı yaramazlığın izi üstünde (un, çamur, köpük...); yalnız kazaya uyan iz, uymayanda iz yok (2026-12-21)
+            CocukIzi.Uygula(cocuk, CocukIzi.IzTuru(Veri != null ? Veri.name : null, k, SonKazaTuru), Color.clear);
             // anne yakalar (2026-12-16): kazadan sonra anne kadraja girer, sinematik kameraya kesilir; fotoğraf o kareden çekilir
             if (AnneYakalar.Hazirla(bolumKok, cocuk))
             {

@@ -19,6 +19,47 @@ namespace Yaramaz
         static readonly List<(Transform t, Quaternion r)> eskiSac = new();
         static Sequence dongu;
 
+        // ---------- kazaya uygun iz (mobil test 2026-12-21, kullanıcı kararı "yalnız kazaya uygun iz") ----------
+        // Kaza türü (KazaHissi.TurBul) eşyadan çıkarılamayınca Toz olur; eskiden bu çocuğa gri toz izi veriyordu. Artık Toz izsizdir.
+        // Yazısı açıkça bir izi anlatan kazalar (un bulutu, çamur, sırılsıklam, köpük, krema, tüy) burada elle eşleşir; anahtar
+        // "bölüm varlığının adı/kaza kimliği" (kimlikler bölümler arasında yinelenir). Kaza efekti ve sesi değişmez, yalnız çocuğun izi.
+        // Eşleşme listesi ve izsiz kalan kazalar: scratchpad iz_eslesme.md (rapor), kural GDD'de.
+        static Dictionary<string, KazaHissi.Tur> eslesme;
+        static readonly HashSet<string> izsiz = new()
+        {
+            "D3_91_KumbaraLabirent/kacti", "D3_103_YastikDedektor/ucak", "D3_113_GeceLabirent/balkon", // kırılan eşya çocuğun yanında değil
+        };
+
+        static Dictionary<string, KazaHissi.Tur> Eslesme => eslesme ??= new()
+        {
+            ["Sv10/kuvet"] = KazaHissi.Tur.Kopuk,
+            ["Sv10/sampuanKaydirak"] = KazaHissi.Tur.Kopuk, ["Sv10/sampuanAlcak"] = KazaHissi.Tur.Kopuk,
+            ["Yp06_Supurge/unFirtinasi"] = KazaHissi.Tur.Un, ["Yp06_Supurge/carpti"] = KazaHissi.Tur.Un,
+            ["Yp15_Deliller/anneGordu"] = KazaHissi.Tur.Krema, ["Yp15_Deliller/carpti"] = KazaHissi.Tur.Krema,
+            ["Sv12/iksir"] = KazaHissi.Tur.Kopuk, ["Sv12/elmaSuyu"] = KazaHissi.Tur.Kopuk, ["Sv12/deterjanAlcak"] = KazaHissi.Tur.Kopuk,
+            ["Sv12/deterjanCocuk"] = KazaHissi.Tur.Kopuk, ["Sv12/toz"] = KazaHissi.Tur.Un,
+            ["Bolum08/toprak"] = KazaHissi.Tur.Camur, ["Bolum08/fazlaYem"] = KazaHissi.Tur.Yem,
+            ["Sv23/kirildi"] = KazaHissi.Tur.Krema,
+            ["Sv26/tarhKazdi"] = KazaHissi.Tur.Camur, ["Sv26/kovaTarh"] = KazaHissi.Tur.Camur, ["Sv26/ortuKova"] = KazaHissi.Tur.Camur,
+            ["Yp27_Hortum/saksi"] = KazaHissi.Tur.Camur, ["Yp27_Hortum/salonGol"] = KazaHissi.Tur.Su, ["Yp27_Hortum/islandi"] = KazaHissi.Tur.Su,
+            ["Yp29_Sebil/sel"] = KazaHissi.Tur.Su, ["Yp29_Sebil/tasti"] = KazaHissi.Tur.Su,
+            ["Sv20/kirildi"] = KazaHissi.Tur.Camur,
+            ["Sv32/pelerin"] = KazaHissi.Tur.Camur, ["Sv32/carsafCamur"] = KazaHissi.Tur.Camur, ["Sv32/hayalet"] = KazaHissi.Tur.Camur,
+            ["Sv33/yastikSavasi"] = KazaHissi.Tur.Minder,
+            ["Yp37_Sut/pasta"] = KazaHissi.Tur.Krema, ["Yp37_Sut/seker"] = KazaHissi.Tur.Krema, ["Yp37_Sut/sutTasti"] = KazaHissi.Tur.Su,
+            ["Yp38_Gece/lavaboTasti"] = KazaHissi.Tur.Su, ["Yp38_Gece/tabureLavabo"] = KazaHissi.Tur.Su,
+            ["D3_107_PlajKutuVana/islak"] = KazaHissi.Tur.Su,
+        };
+
+        /// Kazanın çocuğa bırakacağı iz türü: elle eşleşme > izsiz listesi > kaza türü (Toz ise iz yok, Uygula'da boş geçer).
+        public static KazaHissi.Tur IzTuru(string bolum, Kaza k, KazaHissi.Tur tur)
+        {
+            if (k == null || string.IsNullOrEmpty(bolum)) return tur;
+            string a = bolum + "/" + k.kimlik;
+            if (Eslesme.TryGetValue(a, out var t)) return t;
+            return izsiz.Contains(a) ? KazaHissi.Tur.Toz : tur;
+        }
+
         public static void Uygula(Cocuk c, KazaHissi.Tur tur, Color esyaRengi)
         {
             Kaldir();
@@ -73,8 +114,7 @@ namespace Yaramaz
                         for (int i = 0; i < 8; i++) { var a = i * 0.8f; float r = Random.Range(0.02f, 0.07f); TakD(Tuy(null, 1.7f), bas, tepe + (ileri * Mathf.Cos(a) + yan * Mathf.Sin(a)) * r - Vector3.up * 0.01f, Quaternion.Euler(Random.Range(-50f, 50f), Random.Range(0f, 360f), Random.Range(-50f, 50f))); }
                     Dongu(0.45f, () => { var b0 = tepe + Vector3.up * 0.15f; Parcacik.Ucur(b0, b0 + ileri * Random.Range(-0.4f, 0.4f) + yan * Random.Range(-0.4f, 0.4f) + Vector3.down * 0.9f, new Color(0.97f, 0.95f, 0.9f), 0.03f, 1.4f, 0.1f); });
                     break;
-                case KazaHissi.Tur.Kirilma: // üstü tozlu, elinde kırık parça
-                    Kat(smr, new Color(0.66f, 0.64f, 0.60f), new Vector4(0.25f, 0.35f, 0.4f, 0.25f), new Vector2(0.25f, 0.5f), 0.68f, 0.12f, 0.7f, 0f, 0.5f);
+                case KazaHissi.Tur.Kirilma: // elinde kırık parça (2026-12-21: genel gri toz katı kalktı; iz yalnız kırılan eşyanın parçası)
                     if (!BindTak("Kaza_Kirik_Parca_El", sagEl, c) && sagEl != null) TakD(Parca(esyaRengi), sagEl, sagEl.position + ileri * 0.015f, Quaternion.LookRotation(-ileri, Vector3.up) * Quaternion.Euler(10f, 20f, 0f));
                     break;
                 case KazaHissi.Tur.Buhar: // yüzü hafif isli, tepesinden buhar
@@ -174,8 +214,7 @@ namespace Yaramaz
                     Kat(smr, new Color(0.62f, 0.60f, 0.56f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.72f, 0.12f, 0.45f, 0f, 0.5f);
                     BindTak("Kaza_D3_FincanYigin_El", sagEl, c);
                     break;
-                default: // toz
-                    Kat(smr, new Color(0.58f, 0.56f, 0.53f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.62f, 0.12f, 0.75f, 0f, 0.5f);
+                default: // Toz (mobil test 2026-12-21, kullanıcı kararı "yalnız kazaya uygun iz"): varsayılan gri toz izi yok; uygun izi olmayan kazada iz hiç olmaz
                     break;
             }
         }
