@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 10. tur · Bölümler: dünyalar arası geçiş</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  body{ min-width:1720px; }
+  .bolum{ margin:10px 0 64px; }
+  .bolum-bas{ display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .bolum-bas .harf{ width:46px; height:46px; flex:none; border-radius:50%; background:var(--koyu); color:#fff; font:800 26px/48px 'Baloo'; text-align:center; }
+  .bolum-bas h2{ font:800 26px 'Baloo'; }
+  .bolum-bas .oneri{ font:800 14px 'Baloo'; background:var(--camgobegi); color:#fff; border-radius:12px; padding:4px 12px 2px; }
+  .bolum-alt{ font-size:15.5px; opacity:.8; margin:0 0 18px 58px; max-width:1200px; line-height:1.4; }
+  .satir4{ display:grid; grid-template-columns:repeat(4, 380px); gap:30px; }
+  .kare-ad{ align-self:stretch; font:800 16px 'Baloo'; margin-bottom:8px; display:flex; gap:8px; align-items:center; }
+  .kare-ad i{ font-style:normal; background:#f6efe2; border-radius:10px; padding:2px 9px 0; font-size:13px; }
+  .kare-not{ align-self:stretch; font-size:13.5px; line-height:1.35; margin-top:10px; opacity:.85; }
+  .notlar{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-top:20px; max-width:1610px; }
+  .notlar .aciklama{ margin-top:0; }
+  .notlar h3{ font:800 16px 'Baloo'; margin-bottom:6px; }
+  .zor{ display:inline-block; font:800 13px 'Baloo'; border-radius:10px; padding:2px 9px 0; color:#fff; }
+  .onerim{ max-width:1610px; background:var(--koyu); color:#fff; border-radius:20px; padding:18px 22px; font-size:15.5px; line-height:1.5; margin-bottom:40px; }
+  .onerim b{ color:#ffd54a; }
+
+  .screen{ user-select:none; }
+  svg{ display:block; }
+
+  /* ===== Ortak üst çubuk (mevcut ekrandaki gibi) ===== */
+  .ust{ position:absolute; left:14px; right:14px; top:46px; height:40px; display:flex; align-items:center; justify-content:space-between; z-index:20; }
+  .yuvk{ width:40px; height:40px; border-radius:50%; border:0; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .yuvk svg{ width:21px; height:21px; }
+  .ust .baslik{ border-radius:15px; padding:5px 22px 3px; font:800 17px 'Baloo'; }
+  .ust .rozet{ font-size:16px; padding:4px 11px 2px 8px; }
+  .ust .rozet svg{ width:18px; height:18px; }
+
+  /* ===== Yer tutucu: mevcut kaydırmalı bölüm yolu (dokunulmuyor) ===== */
+  .yol{ position:absolute; left:0; right:0; top:0; overflow:hidden; }
+  .t1{ background-color:#f1dcc8; background-image:repeating-linear-gradient(0deg, rgba(217,112,78,.16) 0 14px, transparent 14px 28px), repeating-linear-gradient(90deg, rgba(217,112,78,.16) 0 14px, transparent 14px 28px); }
+  .t2{ background-color:#eed6d2; background-image:repeating-linear-gradient(135deg, rgba(212,114,105,.17) 0 11px, transparent 11px 22px); }
+  .t3{ background-color:#d3e8ea; background-image:radial-gradient(circle at 50% 0, transparent 9px, rgba(75,163,181,.2) 10px 12px, transparent 13px); background-size:28px 16px; }
+  .yol svg.ip{ position:absolute; inset:0; width:100%; height:100%; }
+  .dg{ position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 17px 'Baloo'; color:#fff; outline-offset:-4px; }
+  .dg .yz{ position:absolute; top:39px; left:50%; transform:translateX(-50%); font:800 10px/1 'Baloo'; color:#e2a441; letter-spacing:-1px; white-space:nowrap; text-shadow:0 1px 0 #9a6418; }
+  .dg.sira{ background:var(--hardal); }
+  .dg.kapali{ background:#b5a593; }
+  .yer-tutucu{ position:absolute; left:50%; top:10px; transform:translateX(-50%); white-space:nowrap; font:800 10.5px 'Baloo'; background:rgba(74,56,44,.62); color:#fff; border-radius:9px; padding:3px 9px 1px; z-index:3; }
+  .yol.kilitli{ filter:grayscale(.85) brightness(.92); }
+  .yol.kilitli .dg{ opacity:.55; }
+
+  /* İlerleme çubuğu (dikişli) */
+  .bar{ position:relative; height:10px; border-radius:6px; background:rgba(74,56,44,.18); overflow:hidden; flex:1; min-width:30px; }
+  .bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; }
+  .bar::after{ content:""; position:absolute; left:3px; right:3px; top:4px; border-top:1.5px dashed rgba(255,255,255,.7); }
+
+  /* Keçe artığı konfeti */
+  .konfeti{ position:absolute; inset:0; pointer-events:none; z-index:5; overflow:hidden; }
+  .konfeti b{ position:absolute; top:-20px; width:12px; height:9px; border-radius:3px 6px 3px 5px; animation:dus 3.2s linear infinite; }
+  @keyframes dus{ 0%{ transform:translateY(0) rotate(0); opacity:1; } 85%{ opacity:1; } 100%{ transform:translateY(800px) rotate(540deg); opacity:0; } }
+
+  .parmak{ position:absolute; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.55); border:3px solid rgba(74,56,44,.55); z-index:45; pointer-events:none; }
+
+  /* ================= A · KEÇE KİTAP ================= */
+  .a-bas{ position:absolute; left:12px; right:12px; top:94px; height:96px; border-radius:22px; display:flex; align-items:center; gap:6px; padding:0 10px; z-index:10; }
+  .ok{ width:36px; height:36px; border:0; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .ok svg{ width:18px; height:18px; }
+  .ok.pasif{ opacity:.35; }
+  .a-orta{ flex:1; min-width:0; position:relative; height:76px; }
+  .ka{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .ka small{ font:800 11px/1 'Baloo'; letter-spacing:1px; opacity:.7; }
+  .ka b{ font:800 23px/1.1 'Baloo'; white-space:nowrap; }
+  .ilerle{ display:flex; align-items:center; gap:6px; font:800 12.5px/1 'Baloo'; width:100%; margin-top:3px; }
+  .ilerle svg{ width:15px; height:15px; flex:none; }
+  .ilerle.kilit-satir{ justify-content:center; color:#8a6a55; }
+  .dugme-sira{ position:absolute; left:0; right:0; top:181px; display:flex; justify-content:center; gap:14px; z-index:12; }
+  .dd{ width:20px; height:20px; border-radius:50%; background:var(--r); box-shadow:0 2px 0 rgba(70,40,20,.3), inset 0 -2px 0 rgba(0,0,0,.15); position:relative; transition:transform .2s; }
+  .dd::before{ content:""; position:absolute; inset:5px; background:radial-gradient(circle at 30% 30%, rgba(60,30,10,.55) 1.6px, transparent 2px), radial-gradient(circle at 70% 30%, rgba(60,30,10,.55) 1.6px, transparent 2px), radial-gradient(circle at 30% 70%, rgba(60,30,10,.55) 1.6px, transparent 2px), radial-gradient(circle at 70% 70%, rgba(60,30,10,.55) 1.6px, transparent 2px); }
+  .dd.sec{ transform:scale(1.4); box-shadow:0 0 0 3px #fbf3e4, 0 3px 0 rgba(70,40,20,.3); }
+  .dd.kilit{ background:#b5a593; }
+  .dd .kl{ position:absolute; right:-7px; top:-7px; width:14px; height:14px; color:#6b4a3a; }
+  .kitap{ position:absolute; left:10px; right:10px; top:212px; bottom:14px; border-radius:6px 18px 18px 6px; background:#e9dcc6; box-shadow:0 6px 0 rgba(70,40,20,.25), 0 12px 20px rgba(70,40,20,.2); }
+  .sirt{ position:absolute; left:0; top:0; bottom:0; width:16px; background:var(--kahve); border-radius:6px 0 0 6px; z-index:5; }
+  .sirt::after{ content:""; position:absolute; left:7px; top:8px; bottom:8px; border-left:2px dashed rgba(255,255,255,.7); }
+  .kenar{ position:absolute; right:0; top:4px; bottom:4px; width:9px; border-radius:0 14px 14px 0; background:repeating-linear-gradient(90deg, #fbf3e4 0 2px, #cbb89c 2px 3px); }
+  .sayfa{ position:absolute; left:16px; right:9px; top:0; bottom:0; overflow:hidden; perspective:1300px; border-radius:0 12px 12px 0; }
+  .sayfa.serbest{ overflow:visible; }
+  .sayfa .yol{ height:100%; }
+  .don{ position:absolute; inset:0; transform-origin:left center; transform-style:preserve-3d; animation:sayfaDon 5.5s ease-in-out infinite; z-index:4; }
+  .don > .on, .don > .arka{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; border-radius:0 12px 12px 0; }
+  .don > .on::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.25)); opacity:0; animation:golgeD 5.5s ease-in-out infinite; z-index:5; }
+  .don > .arka{ transform:rotateY(180deg); }
+  @keyframes sayfaDon{ 0%,30%{ transform:rotateY(0); } 64%,100%{ transform:rotateY(-180deg); } }
+  @keyframes golgeD{ 0%,30%{ opacity:0; } 50%{ opacity:1; } 64%,100%{ opacity:0; } }
+  .k1{ animation:k1 5.5s ease-in-out infinite; } .k2{ animation:k2 5.5s ease-in-out infinite; }
+  @keyframes k1{ 0%,38%{ opacity:1; transform:none; } 48%,100%{ opacity:0; transform:translateX(-24px); } }
+  @keyframes k2{ 0%,40%{ opacity:0; transform:translateX(24px); } 52%,100%{ opacity:1; transform:none; } }
+  .dd.a1{ animation:ds1 5.5s infinite; } .dd.a2{ animation:ds2 5.5s infinite; }
+  @keyframes ds1{ 0%,40%{ transform:scale(1.4); } 52%,100%{ transform:scale(1); } }
+  @keyframes ds2{ 0%,40%{ transform:scale(1); } 52%,100%{ transform:scale(1.4); } }
+  .parmak.pa{ top:124px; animation:pa 5.5s ease-in-out infinite; }
+  @keyframes pa{ 0%,4%{ left:250px; opacity:0; } 8%{ opacity:1; left:250px; } 28%{ left:80px; opacity:1; } 34%,100%{ left:70px; opacity:0; } }
+
+  .yama{ position:absolute; left:26px; right:26px; top:120px; border-radius:24px; padding:22px 18px 18px; text-align:center; z-index:6; transform:rotate(-2deg); }
+  .yama .kilit-buyuk{ width:62px; height:62px; margin:0 auto 6px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .yama .kilit-buyuk svg{ width:32px; height:32px; }
+  .yama b{ display:block; font:800 22px/1.1 'Baloo'; }
+  .yama p{ font:800 14px/1.3 'Baloo'; margin:6px 0 10px; opacity:.85; }
+  .yama .ilerle{ font-size:13px; }
+  .yama small{ display:block; font:600 12px/1.3 'Baloo'; opacity:.7; margin-top:10px; }
+  .sallan{ animation:sallan 2.6s ease-in-out infinite; }
+  @keyframes sallan{ 0%,70%,100%{ transform:rotate(-2deg); } 76%{ transform:rotate(3deg); } 82%{ transform:rotate(-5deg); } 88%{ transform:rotate(2deg); } }
+
+  .seridT{ position:absolute; right:-6px; top:-8px; z-index:3; font:800 11px 'Baloo'; color:#fff; background:var(--hardal); padding:3px 9px 1px; border-radius:8px; transform:rotate(8deg); box-shadow:0 2px 0 rgba(70,40,20,.3); }
+  .son-kart{ position:absolute; left:18px; right:18px; top:70px; border-radius:24px; padding:18px 16px 16px; text-align:center; z-index:6; }
+  .son-kart b{ display:block; font:800 23px/1.1 'Baloo'; }
+  .son-kart .yildizlar{ display:flex; justify-content:center; gap:4px; margin:8px 0; }
+  .son-kart .yildizlar svg{ width:34px; height:34px; }
+  .son-kart .yildizlar svg:nth-child(2){ transform:translateY(-8px) scale(1.15); }
+  .son-kart p{ font:800 14px/1.3 'Baloo'; opacity:.85; }
+  .yeni{ display:flex; align-items:center; gap:10px; margin:10px 0 12px; padding:8px 10px; border-radius:16px; text-align:left; }
+  .amblem{ width:46px; height:46px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .amblem svg{ width:26px; height:26px; }
+  .yeni span{ font:800 13px/1.15 'Baloo'; min-width:0; }
+  .yeni span em{ display:block; font-style:normal; font-size:17px; }
+  .cevir{ border:0; border-radius:18px; padding:9px 20px 6px; font:800 18px 'Baloo'; }
+  .kivrik{ position:absolute; right:0; bottom:0; width:60px; height:60px; z-index:7; background:linear-gradient(135deg, transparent 50%, #fbf3e4 50%, #e3d2b6 100%); border-radius:0 0 12px 0; box-shadow:-3px -3px 6px rgba(70,40,20,.18); animation:kivrik 1.8s ease-in-out infinite; transform-origin:100% 100%; }
+  @keyframes kivrik{ 0%,100%{ transform:scale(.7); } 50%{ transform:scale(1.15); } }
+  .kilit-dus{ animation:kilitDus 2.6s ease-in infinite; }
+  @keyframes kilitDus{ 0%,30%{ transform:none; opacity:1; } 45%{ transform:translateY(-6px) rotate(-20deg); opacity:1; } 80%,100%{ transform:translateY(40px) rotate(60deg); opacity:0; } }
+
+  /* ================= B · DÜNYA HARİTASI + KAPI ================= */
+  .b-bas{ position:absolute; left:12px; right:12px; top:94px; height:54px; border-radius:20px; display:flex; align-items:center; gap:9px; padding:0 12px 0 8px; z-index:10; }
+  .b-bas .yuvk{ width:40px; height:40px; }
+  .b-bas .ad{ flex:1; min-width:0; }
+  .b-bas .ad small{ display:block; font:800 10.5px/1 'Baloo'; letter-spacing:.8px; opacity:.7; }
+  .b-bas .ad b{ display:block; font:800 19px/1.15 'Baloo'; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .b-bas .mini{ display:flex; flex-direction:column; align-items:flex-end; gap:3px; font:800 12px/1 'Baloo'; flex:none; }
+  .b-bas .mini span{ display:flex; gap:3px; align-items:center; }
+  .b-bas .mini svg{ width:14px; height:14px; }
+  .b-bas .acil{ width:24px; height:24px; flex:none; color:#8a6a55; }
+  .b-yol{ position:absolute; left:0; right:0; top:158px; bottom:0; }
+  .b-yol .yol{ height:100%; }
+  .karartma{ position:absolute; inset:0; background:rgba(50,32,20,.5); z-index:25; }
+  .bh{ position:absolute; left:12px; right:12px; top:94px; height:668px; border-radius:28px; z-index:30; overflow:hidden;
+       background-color:#e8dcc2; background-image:
+         repeating-linear-gradient(0deg, rgba(138,106,85,.08) 0 2px, transparent 2px 6px),
+         radial-gradient(ellipse at 30% 75%, rgba(217,112,78,.18), transparent 45%),
+         radial-gradient(ellipse at 72% 48%, rgba(212,114,105,.18), transparent 42%),
+         radial-gradient(ellipse at 35% 22%, rgba(75,163,181,.22), transparent 45%); }
+  .bh-bas{ position:absolute; left:50%; top:14px; transform:translateX(-50%); font:800 18px 'Baloo'; border-radius:14px; padding:5px 18px 3px; z-index:3; white-space:nowrap; }
+  .bh-kapat{ position:absolute; right:14px; top:12px; width:34px; height:34px; z-index:3; font:800 18px/34px 'Baloo'; text-align:center; border-radius:50%; }
+  .bh svg.rota{ position:absolute; left:0; top:0; width:336px; height:668px; }
+  .ada{ position:absolute; width:150px; margin-left:-75px; display:flex; flex-direction:column; align-items:center; z-index:2; }
+  .ada-zemin{ width:124px; height:92px; border-radius:48% 52% 44% 56% / 58% 46% 54% 42%; display:flex; align-items:center; justify-content:center; outline-offset:-7px; }
+  .ada-zemin .amblem{ width:54px; height:54px; background:rgba(255,255,255,.28); }
+  .ada-zemin .amblem svg{ width:30px; height:30px; }
+  .ada-ad{ margin-top:-12px; border-radius:12px; padding:4px 12px 2px; font:800 14px/1.1 'Baloo'; text-align:center; white-space:nowrap; z-index:4; position:relative; }
+  .ada-ad small{ display:flex; justify-content:center; align-items:center; gap:3px; font:800 11.5px/1 'Baloo'; opacity:.85; margin-top:1px; }
+  .ada-ad small svg{ width:12px; height:12px; }
+  .bulut{ position:absolute; left:50%; top:-4px; width:150px; height:88px; margin-left:-75px; z-index:3; display:flex; align-items:center; justify-content:center;
+          background:#d8cfc0; border-radius:60px 60px 46px 46px; outline-offset:-7px; color:#6b4a3a; }
+  .bulut::before, .bulut::after{ content:""; position:absolute; border-radius:50%; background:#d8cfc0; z-index:-1; }
+  .bulut::before{ width:70px; height:70px; left:14px; top:-22px; }
+  .bulut::after{ width:56px; height:56px; right:18px; top:-14px; }
+  .bulut svg{ width:34px; height:34px; }
+  .simdi{ position:absolute; width:30px; height:30px; margin:-36px 0 0 -15px; border-radius:50%; background:#fbf3e4; border:3px solid var(--kiremit); z-index:4; box-shadow:0 3px 0 rgba(70,40,20,.3); display:flex; align-items:center; justify-content:center; font:800 9px 'Baloo'; color:var(--kiremit); }
+  .simdi::after{ content:""; position:absolute; bottom:-9px; left:50%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--kiremit); }
+  .jeton{ position:absolute; left:0; top:0; width:34px; height:34px; border-radius:50%; background:#fbf3e4; border:3px solid var(--kiremit); z-index:5; box-shadow:0 3px 0 rgba(70,40,20,.3);
+          offset-path:path('M100,500 C170,480 262,440 236,300'); offset-rotate:0deg; animation:yolculuk 6s ease-in-out infinite; }
+  .jeton::before{ content:""; position:absolute; inset:6px; border-radius:50%; background:radial-gradient(circle at 35% 40%, #4a382c 1.5px, transparent 2px), radial-gradient(circle at 65% 40%, #4a382c 1.5px, transparent 2px), radial-gradient(ellipse at 50% 72%, #c8604a 2.5px, transparent 3px), #f0c9a8; }
+  @keyframes yolculuk{ 0%,12%{ offset-distance:0%; } 50%,100%{ offset-distance:100%; } }
+  .bh.zum{ animation:zum 6s ease-in-out infinite; transform-origin:236px 340px; }
+  @keyframes zum{ 0%,55%{ transform:scale(1); opacity:1; } 78%{ transform:scale(2.6); opacity:0; } 92%{ transform:scale(2.6); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+  .karartma.zum{ animation:karart 6s ease-in-out infinite; }
+  @keyframes karart{ 0%,55%{ opacity:1; } 78%,92%{ opacity:0; } 100%{ opacity:1; } }
+  .ada.vurgu .ada-zemin{ animation:adaZipla 6s ease-in-out infinite; }
+  @keyframes adaZipla{ 0%,48%{ transform:none; } 53%{ transform:scale(1.12); } 58%,100%{ transform:none; } }
+  .ipucu-baloncuk{ position:absolute; left:116px; right:14px; top:82px; border-radius:16px; padding:9px 12px 7px; font:800 13.5px/1.3 'Baloo'; z-index:6; }
+  .ipucu-baloncuk::after{ content:""; position:absolute; left:-10px; top:40px; border:9px solid transparent; border-right-color:#fbf3e4; border-left:0; }
+  .ipucu-baloncuk .ilerle{ margin-top:6px; }
+  .titre{ animation:titre 1.6s ease-in-out infinite; }
+  @keyframes titre{ 0%,60%,100%{ transform:none; } 66%{ transform:rotate(-6deg); } 74%{ transform:rotate(5deg); } 82%{ transform:rotate(-3deg); } }
+
+  .kapi-cerceve{ position:absolute; left:50%; top:88px; width:176px; height:214px; margin-left:-88px; border-radius:88px 88px 10px 10px; padding:12px 12px 0; z-index:6; perspective:700px; }
+  .kapi-ic{ position:relative; width:100%; height:100%; border-radius:76px 76px 4px 4px; overflow:hidden;
+            background:linear-gradient(#f6e7b8 0 46%, #e8d49a 46% 52%, #4ba3b5 52%); }
+  .kapi-ic .gunes{ position:absolute; left:50%; top:22px; width:46px; height:46px; margin-left:-23px; border-radius:50%; background:#e2a441; box-shadow:0 0 30px 14px rgba(255,224,140,.8); }
+  .kapi-ic .dalga{ position:absolute; left:0; right:0; bottom:0; height:46%; background:radial-gradient(circle at 50% 0, transparent 9px, rgba(255,255,255,.35) 10px 12px, transparent 13px); background-size:28px 16px; }
+  .kanat{ position:absolute; inset:0; border-radius:76px 76px 4px 4px; background:var(--kiremit); transform-origin:left center; animation:kapiAc 4s ease-in-out infinite; outline-offset:-6px; }
+  .kanat::before{ content:""; position:absolute; left:20px; right:20px; top:34px; height:60px; border-radius:30px 30px 6px 6px; border:2px dashed rgba(255,255,255,.6); }
+  .kanat::after{ content:""; position:absolute; left:20px; right:20px; top:110px; height:70px; border-radius:6px; border:2px dashed rgba(255,255,255,.6); }
+  .kanat i{ position:absolute; right:16px; top:112px; width:14px; height:14px; border-radius:50%; background:#e2a441; box-shadow:0 2px 0 rgba(0,0,0,.25); }
+  @keyframes kapiAc{ 0%,20%{ transform:rotateY(0); } 55%,100%{ transform:rotateY(-112deg); } }
+  .isik{ position:absolute; left:50%; top:250px; width:250px; height:200px; margin-left:-125px; background:radial-gradient(ellipse at 50% 0, rgba(255,230,160,.75), transparent 65%); z-index:5; animation:isik 4s ease-in-out infinite; pointer-events:none; }
+  @keyframes isik{ 0%,25%{ opacity:0; } 60%,100%{ opacity:1; } }
+  .kapi-kart{ position:absolute; left:22px; right:22px; top:322px; border-radius:22px; padding:12px 14px 14px; text-align:center; z-index:7; }
+  .kapi-kart b{ display:block; font:800 20px/1.1 'Baloo'; }
+  .kapi-kart .yildizlar{ display:flex; justify-content:center; gap:3px; margin:6px 0; }
+  .kapi-kart .yildizlar svg{ width:26px; height:26px; }
+  .kapi-kart p{ font:800 13px/1.3 'Baloo'; opacity:.85; margin-bottom:10px; }
+
+  /* ================= C · ALT RAFTA DÜNYA KARTLARI ================= */
+  .c-yol{ position:absolute; left:0; right:0; top:96px; bottom:184px; overflow:hidden; }
+  .c-yol .yol{ height:100%; }
+  .c-yol .ikili{ position:absolute; left:0; top:0; bottom:0; width:720px; display:flex; }
+  .c-yol .ikili .yol{ position:relative; width:360px; flex:none; }
+  .c-yol .ikili.kay{ animation:kayY 5s ease-in-out infinite; }
+  @keyframes kayY{ 0%,28%{ transform:translateX(0); } 62%,100%{ transform:translateX(-360px); } }
+  .raf{ position:absolute; left:0; right:0; bottom:0; height:192px; border-radius:30px 30px 0 0; background-color:#8a6a55; z-index:10; overflow:hidden; outline-offset:-7px; }
+  .raf::before{ content:""; position:absolute; left:0; right:0; top:0; height:8px; background:rgba(0,0,0,.12); }
+  .ray{ position:absolute; left:0; top:22px; height:126px; width:1000px; }
+  .ray.kay{ animation:kayR 5s ease-in-out infinite; }
+  @keyframes kayR{ 0%,28%{ transform:translateX(0); } 62%,100%{ transform:translateX(-226px); } }
+  .kart{ position:absolute; top:0; width:214px; height:122px; border-radius:24px; padding:12px 14px 10px; display:flex; flex-direction:column; gap:6px; transition:transform .3s; }
+  .kart.yan{ transform:scale(.86); opacity:.9; }
+  .kart .ust-s{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .kart .amblem{ width:46px; height:46px; background:rgba(255,255,255,.25); }
+  .kart .amblem svg{ width:26px; height:26px; }
+  .kart .ad{ min-width:0; }
+  .kart .ad small{ display:block; font:800 10.5px/1 'Baloo'; letter-spacing:.8px; opacity:.85; }
+  .kart .ad b{ display:block; font:800 19px/1.1 'Baloo'; white-space:nowrap; }
+  .kart .ilerle{ color:#fff; margin-top:auto; }
+  .kart .bar{ background:rgba(255,255,255,.3); }
+  .kart .bar::after{ border-top-color:rgba(74,56,44,.3); }
+  .kart .bar i{ background:#ffd54a; }
+  .kart .durum-yazi{ font:800 12px/1.2 'Baloo'; text-align:center; margin-top:auto; color:#fff; opacity:.95; }
+  .kart .kilit-rozet{ position:absolute; left:42px; top:38px; width:28px; height:28px; border-radius:50%; background:#fbf3e4; color:#6b4a3a; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(70,40,20,.3); }
+  .kart .kilit-rozet svg{ width:16px; height:16px; }
+  .tamam-serit{ position:absolute; right:-4px; top:-6px; font:800 11.5px 'Baloo'; color:#fff; background:var(--hardal); padding:3px 9px 1px; border-radius:8px; transform:rotate(7deg); box-shadow:0 2px 0 rgba(70,40,20,.3); z-index:2; }
+  .noktalar{ position:absolute; left:0; right:0; bottom:14px; display:flex; justify-content:center; align-items:center; gap:8px; }
+  .noktalar i{ width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.45); }
+  .noktalar i.sec{ width:24px; border-radius:6px; background:#fbf3e4; }
+  .noktalar i.n1{ animation:n1 5s infinite; } .noktalar i.n2{ animation:n2 5s infinite; }
+  @keyframes n1{ 0%,40%{ width:24px; background:#fbf3e4; } 52%,100%{ width:9px; background:rgba(255,255,255,.45); } }
+  @keyframes n2{ 0%,40%{ width:9px; background:rgba(255,255,255,.45); } 52%,100%{ width:24px; background:#fbf3e4; } }
+  .parmak.pc{ top:62px; z-index:15; animation:pc 5s ease-in-out infinite; }
+  .raf .parmak.pc{ position:absolute; }
+  @keyframes pc{ 0%,4%{ left:250px; opacity:0; } 9%{ opacity:1; left:250px; } 58%{ left:70px; opacity:1; } 64%,100%{ left:60px; opacity:0; } }
+  .sis{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, rgba(251,243,228,.35), rgba(232,220,200,.92) 75%); z-index:2; }
+  .sis.dagil{ animation:dagil 3s ease-in-out infinite; }
+  @keyframes dagil{ 0%,25%{ opacity:1; } 70%,100%{ opacity:0; } }
+  .tabela{ position:absolute; left:40px; right:40px; top:120px; border-radius:22px; padding:16px 14px 14px; text-align:center; z-index:4; }
+  .tabela b{ display:block; font:800 21px/1.1 'Baloo'; }
+  .tabela p{ font:800 13.5px/1.3 'Baloo'; opacity:.85; margin:5px 0 9px; }
+  .tabela small{ display:block; font:600 12px/1.3 'Baloo'; opacity:.7; margin-top:8px; }
+  .ust-afis{ position:absolute; left:30px; right:30px; top:110px; border-radius:20px; padding:10px 12px 8px; text-align:center; z-index:30; animation:afis 3s ease-out infinite; }
+  .ust-afis b{ display:block; font:800 20px/1.1 'Baloo'; }
+  .ust-afis span{ font:800 13px 'Baloo'; opacity:.9; }
+  @keyframes afis{ 0%{ transform:translateY(-30px) scale(.8); opacity:0; } 15%{ transform:none; opacity:1; } 100%{ opacity:1; } }
+  .kilit-pat{ position:absolute; left:42px; top:38px; width:28px; height:28px; border-radius:50%; background:#fbf3e4; color:#6b4a3a; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(70,40,20,.3); animation:kilitDus 3s ease-in infinite; z-index:3; }
+  .kilit-pat svg{ width:16px; height:16px; }
+  .parla{ animation:parla 3s ease-in-out infinite; }
+  @keyframes parla{ 0%,30%{ filter:grayscale(1) brightness(.95); } 55%,100%{ filter:none; box-shadow:0 0 0 4px rgba(255,213,74,.8), var(--golge); } }
+  .git{ align-self:center; margin-top:auto; border:0; border-radius:14px; padding:5px 22px 3px; font:800 15px 'Baloo'; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="sayfa-bas"><h1>10. tur · Bölümler ekranı: dünyalar arası geçiş</h1></div>
+<p class="giris">Yalnız üstteki <b>1 Ev Macerası · 2 Büyük Kaçış · 3 Kumsal Firarı</b> sekme şeridinin yerine 3 farklı yaklaşım. Dünya içindeki aşağı/yukarı kaydırılan bölüm yolu (düğümler, yıldızlar, süsler) <b>değişmiyor</b>; taslakta soluk bir <b>yer tutucu</b> olarak duruyor (üstünde “mevcut yol · aynen kalır” etiketi). Örnek durum: Ev Macerası bitti (40/40, 112★), Büyük Kaçış sürüyor (23/40, 61★), Kumsal Firarı kilitli. Her seçenekte 4 kare: <b>normal hâl · geçiş anı (canlı döngü) · kilitli dünya · dünya bitti → yenisi açıldı</b>.</p>
+
+<div class="onerim"><b>Önerim: C — Alt rafta dünya kartları.</b> Tek elle dikey telefonda başparmak ekranın altındadır; dünya seçimi oraya inince çocuk da rahatça kaydırır. Her kart dünyanın adını, yıldızını ve bölüm sayısını kendi içinde söyler; kilitli kart “ne kaldı”yı gösterir. Uygulaması en hafif olanı: sekme düğmeleri yatay, mıknatıslı (snap) bir kart şeridine döner, seçim yine bugünkü <code>DunyaSec(w, odak)</code> ile yapılır; bölüm yoluna yalnız dış kaptan kayma (yatay geçiş) verilir, iç kaydırma koduna dokunulmaz. B'deki <b>“yolun sonunda kapı açılır”</b> anı C'nin dünya bitti kutlamasına ek olarak sonradan konabilir.</div>
+
+<!-- ============ A ============ -->
+<section class="bolum">
+  <div class="bolum-bas"><span class="harf">A</span><h2>Keçe kitap: her dünya bir sayfa</h2></div>
+  <p class="bolum-alt">Sekme şeridi yerine üstte kumaş bir kitap etiketi; bölüm yolu dikişli sırtı olan bir kitabın sayfası. Dünya değiştirmek = sayfa çevirmek. Sayfa göstergesi olarak dikiş düğmeleri.</p>
+  <div class="satir4">
+    <div class="kolon"><div class="kare-ad">1 · Normal hâl</div><div class="phone"><div class="screen duvar" id="A1"></div></div>
+      <div class="kare-not">Etiketi sağa/sola kaydır ya da ‹ › oklarına dokun. Altta 3 dikiş düğmesi: hangi sayfadasın.</div></div>
+    <div class="kolon"><div class="kare-ad">2 · Geçiş anı <i>canlı döngü</i></div><div class="phone"><div class="screen duvar" id="A2"></div></div>
+      <div class="kare-not">Kaydır → sayfa sırttan kalkıp kıvrılarak döner → altından yeni dünyanın sayfası çıkar; başlık yana kayarak değişir. Kâğıt hışırtısı + hafif titreşim.</div></div>
+    <div class="kolon"><div class="kare-ad">3 · Kilitli dünya</div><div class="phone"><div class="screen duvar" id="A3"></div></div>
+      <div class="kare-not">Sayfa açılır ama üstüne kilitli bir yama dikilidir; altında yol solukça görünür (merak). Dokununca yama sallanır.</div></div>
+    <div class="kolon"><div class="kare-ad">4 · Dünya bitti → yeni sayfa</div><div class="phone"><div class="screen duvar" id="A4"></div></div>
+      <div class="kare-not">Son bölümden dönünce yolun tepesinde “bitti” kartı; sayfanın köşesi kıvrılıp çağırır, 3. dikiş düğmesinin kilidi düşer. “Sayfayı çevir”e basınca 2. karedeki dönüş oynar.</div></div>
+  </div>
+  <div class="notlar">
+    <div class="aciklama"><h3>Nasıl çalışır</h3><p>Üst etiket yatay kaydırmayı yakalar (bölüm yolu yalnız dikey kaydığı için çakışmaz). Dönüş, sayfanın o anki görüntüsünün üstten kıvrılarak kalkmasıyla yapılır; altta yeni dünya zaten <code>DunyaSec</code> ile açılmıştır.</p></div>
+    <div class="aciklama"><h3>Artıları</h3><ul><li class="arti">Keçe/kumaş diline en sıcak oturan fikir: “masal kitabı” hissi.</li><li class="arti">Sayfa çevirme çocuğa tanıdık, dokunması keyifli.</li><li class="arti">Dünya bitince “sonraki sayfa” fikri kendiliğinden anlaşılır.</li></ul></div>
+    <div class="aciklama"><h3>Riskleri</h3><ul><li class="eksi">Üstte 96 px yer kaplar; yolun görünen kısmı biraz kısalır.</li><li class="eksi">Başparmağa uzak (üst kısım), tek elde kaydırması zorlaşır.</li><li class="eksi">Gerçekçi sayfa kıvrımı için ekran görüntüsü (RenderTexture) ya da hazır kıvrım görseli gerekir.</li></ul></div>
+    <div class="aciklama"><h3>Uygulama zorluğu</h3><p><span class="zor" style="background:var(--hardal)">Orta</span></p><p>Sekme düğmeleri → tek etiket + ok + 3 düğme. Sayfa dönüşü: kaydırma alanının (<code>kaydirma</code>) dışına bir kaplama; iç yol koduna dokunulmaz. Kıvrım efekti işin en uğraştırıcı kısmı.</p></div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="bolum">
+  <div class="bolum-bas"><span class="harf">B</span><h2>Dünya haritası: adalar arasında yolculuk + kapı</h2></div>
+  <p class="bolum-alt">Üstte tek, ince bir “şu an buradasın” şeridi. Dokununca kumaş bir dünya haritası açılır: üç ada dikiş ipiyle bağlı. Seçilen adaya oyuncunun jetonu ip boyunca yürür, harita o adaya yakınlaşır ve yolu açılır. Her dünyanın yolunun sonunda bir kapı vardır.</p>
+  <div class="satir4">
+    <div class="kolon"><div class="kare-ad">1 · Normal hâl</div><div class="phone"><div class="screen duvar" id="B1"></div></div>
+      <div class="kare-not">Üstte yalnız bir şerit: dünya adı, yıldız ve bölüm sayısı. Yol ekranın neredeyse tamamını kullanır.</div></div>
+    <div class="kolon"><div class="kare-ad">2 · Geçiş anı <i>canlı döngü</i></div><div class="phone"><div class="screen duvar" id="B2"></div></div>
+      <div class="kare-not">Haritada Büyük Kaçış'a dokun → jeton ip boyunca yürür → ada zıplar → harita içine dalar gibi büyür ve kaybolur, altından Büyük Kaçış'ın yolu çıkar.</div></div>
+    <div class="kolon"><div class="kare-ad">3 · Kilitli dünya</div><div class="phone"><div class="screen duvar" id="B3"></div></div>
+      <div class="kare-not">Kilitli ada dikişli bir bulut yamasının altında. Dokununca bulut titrer, yanında ne kaldığını söyleyen balon çıkar.</div></div>
+    <div class="kolon"><div class="kare-ad">4 · Dünya bitti → kapı açılır</div><div class="phone"><div class="screen duvar" id="B4"></div></div>
+      <div class="kare-not">Büyük Kaçış'ın son bölümünün üstünde bahçe kapısı durur. 40. bölüm bitince kapı açılır, arkasından kumsal ışığı vurur; düğmeyle haritaya dönülür, jeton yeni adaya yürür.</div></div>
+  </div>
+  <div class="notlar">
+    <div class="aciklama"><h3>Nasıl çalışır</h3><p>Şerit tek düğmedir; harita ayrı bir kaplama panelidir. Adaya dokunmak, yürüme + yakınlaşma bittikten sonra <code>DunyaSec(w, odak)</code> çağırır. Kapı, her dünya yolunun en üstüne konan tek süs parçasıdır.</p></div>
+    <div class="aciklama"><h3>Artıları</h3><ul><li class="arti">En güçlü “yolculuk” hissi; dünyalar arası ilerleme bir bakışta görünür.</li><li class="arti">Yeni dünya eklemek = haritaya yeni ada; uzun vadede büyür.</li><li class="arti">Kapı anı çok tatmin edici bir bölüm sonu.</li></ul></div>
+    <div class="aciklama"><h3>Riskleri</h3><ul><li class="eksi">Dünya değiştirmek iki dokunuş (şerit → ada) ve 1,5 sn animasyon.</li><li class="eksi">Ada ve kapı için yeni keçe çizimleri gerekir.</li><li class="eksi">Kapıyı yolun tepesine koymak, yol içeriğine küçük bir ekleme demektir (kaydırma koduna değil, içerik prefabına).</li></ul></div>
+    <div class="aciklama"><h3>Uygulama zorluğu</h3><p><span class="zor" style="background:var(--kiremit)">Orta–Yüksek</span></p><p>Yeni harita paneli (adalar, ip, jeton tween'i, yakınlaşma). Kaydırma koduna dokunulmaz; sekme şeridi tek düğmeye iner.</p></div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="bolum">
+  <div class="bolum-bas"><span class="harf">C</span><h2>Alt rafta dünya kartları (karusel)</h2><span class="oneri">Önerim</span></div>
+  <p class="bolum-alt">Sekme şeridi kalkar; ekranın altına keçe bir raf gelir. Rafta her dünya büyük bir kart: ortadaki seçili, yanlardakiler kenardan görünür. Kartı yana kaydırınca bölüm yolu da aynı yöne kayarak değişir.</p>
+  <div class="satir4">
+    <div class="kolon"><div class="kare-ad">1 · Normal hâl</div><div class="phone"><div class="screen duvar" id="C1"></div></div>
+      <div class="kare-not">Ortada Büyük Kaçış: amblem, ad, yıldız çubuğu, 23/40. Solda “Tamam” şeritli Ev Macerası, sağda kilitli Kumsal görünür.</div></div>
+    <div class="kolon"><div class="kare-ad">2 · Geçiş anı <i>canlı döngü</i></div><div class="phone"><div class="screen duvar" id="C2"></div></div>
+      <div class="kare-not">Rafı başparmakla kaydır → kartlar mıknatısla yerine oturur, bölüm yolu aynı hızla yana kayar (eski çıkar, yeni girer). Yandaki karta dokunmak da yeter.</div></div>
+    <div class="kolon"><div class="kare-ad">3 · Kilitli dünya</div><div class="phone"><div class="screen duvar" id="C3"></div></div>
+      <div class="kare-not">Kilitli kart gri keçe + kilit. Yol sisli önizleme: tabela ne kaldığını söyler; ilerleme çubuğu var. Yine de bakılabilir (merak).</div></div>
+    <div class="kolon"><div class="kare-ad">4 · Dünya bitti → yeni dünya açıldı</div><div class="phone"><div class="screen duvar" id="C4"></div></div>
+      <div class="kare-not">Büyük Kaçış kartına “Tamam!” şeridi dikilir, raf kendiliğinden Kumsal'a kayar; kilit düşer, kart renklenir, sis dağılır, keçe konfeti. “Hadi git!” ile ilk bölüme.</div></div>
+  </div>
+  <div class="notlar">
+    <div class="aciklama"><h3>Nasıl çalışır</h3><p>Raf, yatay ve mıknatıslı bir kart listesidir (bugünkü <code>dunyaDugme</code> düğmelerinin yerine). Kart oturunca <code>DunyaSec(w, odak)</code>; yol, kaydırma alanının dış kabına verilen yatay kayma tween'iyle değişir. Kilitliye dokununca bugünkü <code>Uyar</code> yerine kart sallanır.</p></div>
+    <div class="aciklama"><h3>Artıları</h3><ul><li class="arti">Başparmak bölgesinde: tek elle en rahatı.</li><li class="arti">Kart büyük: ad, yıldız, bölüm, kilit bilgisi taşmadan sığar.</li><li class="arti">Dünya eklemek = rafa yeni kart; 3'ten 10'a kadar ölçeklenir.</li><li class="arti">Mevcut keçe kart/düğme parçalarıyla yapılır, yeni çizim az.</li></ul></div>
+    <div class="aciklama"><h3>Riskleri</h3><ul><li class="eksi">Raf alttan ~190 px yer alır; yol penceresi kısalır (üstteki sekme kalktığı için fark ~100 px).</li><li class="eksi">Bugün altta duran “Sıradakine dön” düğmesi rafın hemen üstüne taşınmalı.</li><li class="eksi">Yatay kaydırma ile yol kayması aynı anda: yanlış dokunuşta dünya değişebilir (yalnız rafta yatay algıla).</li></ul></div>
+    <div class="aciklama"><h3>Uygulama zorluğu</h3><p><span class="zor" style="background:var(--camgobegi)">Düşük–Orta</span></p><p>Yatay snap ScrollRect + 3 kart + kayma tween'i. Bölüm yolu ve içindeki kaydırma koduna dokunulmaz; yalnız kabın konumu ve alt boşluğu değişir.</p></div>
+  </div>
+</section>
+
+<script>
+const IK={
+  ev:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+  yildiz:'<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 9l6.6-.8z" fill="#ffd54a" stroke="#9a6418" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  yildizBos:'<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 9l6.6-.8z" fill="#d9ccb8" stroke="#a8957d" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  kilit:'<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+  harita:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zm6-2v14m6-12v14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>',
+  sol:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sag:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  asagi:'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cit:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9 5.5 5.5 7.5 9v11h-4zM10 9l2-3.5L14 9v11h-4zM16.5 9l2-3.5 2 3.5v11h-4z"/><path d="M2.5 12h19M2.5 17h19" stroke="currentColor" stroke-width="2" opacity=".75"/></svg>',
+  semsiye:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 0 1 9 8.5H3A9 9 0 0 1 12 3z"/><path d="M12 11.5V19a2 2 0 0 1-4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+const W=[
+  {ad:'Ev Macerası', renk:'#d9704e', tema:'t1', ik:'ev',     ilk:1,  yil:112, bol:40},
+  {ad:'Büyük Kaçış', renk:'#d47269', tema:'t2', ik:'cit',    ilk:41, yil:61,  bol:23},
+  {ad:'Kumsal Firarı', renk:'#4ba3b5', tema:'t3', ik:'semsiye', ilk:81, yil:0,  bol:0}
+];
+const durum='<div class="durum"><span>9:41</span><span>100%</span></div>';
+const ust=(yil=173)=>`<div class="ust"><button class="yuvk kece ince k-camgobegi">${IK.ev}</button><div class="baslik kece ince krem">Bölümler</div><div class="rozet kece ince k-camgobegi">${IK.yildiz}<span>${yil}</span></div></div>`;
+const bar=(p,c)=>`<div class="bar"><i style="width:${p}%;background:${c}"></i></div>`;
+const yildizlar=n=>[0,1,2].map(i=>i<n?IK.yildiz:IK.yildizBos).join('');
+
+// Yer tutucu bölüm yolu: mevcut ekrandaki zikzak düğümlerin kaba bir taklidi (değişmeyecek kısım)
+function yol(w, h, o={}){
+  const t=W[w], xs=[66,36,60,30,52,72,44,64], adim=92;
+  const ilk=o.ilk ?? t.ilk+18, gecen=o.gecen ?? 4, n=Math.max(2,Math.floor((h-60)/adim));
+  const pts=[...Array(n)].map((_,i)=>({x:xs[i%xs.length], y:h-56-i*adim}));
+  const ip=`<svg class="ip" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="rgba(74,56,44,.35)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  const dg=pts.map((p,i)=>{
+    const no=ilk+i, durumu=o.kilit?'kapali':(i<gecen?'':(i===gecen?'sira':'kapali'));
+    const yz=(!o.kilit && i<gecen)?`<span class="yz">★★★</span>`:'';
+    return `<div class="dg kece ince ${durumu}" style="left:${p.x}%;top:${p.y}px;${durumu===''?'background:'+t.renk:''}">${no}${yz}</div>`;
+  }).join('');
+  return `<div class="yol ${t.tema}${o.kilit?' kilitli':''}" style="height:${h}px">${ip}${dg}<div class="yer-tutucu">mevcut bölüm yolu · aynen kalır</div></div>`;
+}
+function konfeti(){
+  const r=['#d9704e','#e2a441','#5f9488','#7d6aa8','#4ba3b5','#d47269'];
+  return '<div class="konfeti">'+[...Array(18)].map((_,i)=>`<b style="left:${(i*53)%340+8}px;background:${r[i%6]};animation-delay:${-(i*0.37)%3.2}s;animation-duration:${2.6+(i%4)*0.35}s"></b>`).join('')+'</div>';
+}
+
+/* ---------- A ---------- */
+function aOrta(w, ek='', o={}){
+  const t={...W[w], ...o};
+  const satir = w===2
+    ? `<div class="ilerle kilit-satir">${IK.kilit}<span>Önce Büyük Kaçış bitmeli</span></div>`
+    : `<div class="ilerle">${IK.yildiz}<span>${t.yil}/120</span>${bar(t.bol/40*100,t.renk)}<span>${t.bol}/40</span></div>`;
+  return `<small>DÜNYA ${w+1} / 3</small><b style="color:${w===2?'#8a7a68':t.renk}">${t.ad}</b>${satir}${ek}`;
+}
+function aBas(w, orta){
+  return `<div class="a-bas kece krem"><button class="ok kece ince k-kahve${w===0?' pasif':''}">${IK.sol}</button><div class="a-orta">${orta}</div><button class="ok kece ince k-kahve${w===2?' pasif':''}">${IK.sag}</button></div>`;
+}
+function dugmeler(sec, sinif=['','',''], kilitli=[false,false,true]){
+  return `<div class="dugme-sira">${W.map((t,i)=>`<span class="dd ${i===sec?'sec':''} ${kilitli[i]?'kilit':''} ${sinif[i]}" style="--r:${t.renk}">${kilitli[i]?`<span class="kl">${IK.kilit}</span>`:''}</span>`).join('')}</div>`;
+}
+const kitap=ic=>`<div class="kitap"><div class="sirt"></div>${ic}<div class="kenar"></div></div>`;
+const HA=780-212-14;
+
+document.getElementById('A1').innerHTML = durum+ust()+aBas(1,`<div class="ka">${aOrta(1)}</div>`)+dugmeler(1)
+  + kitap(`<div class="sayfa">${yol(1,HA)}</div>`);
+
+document.getElementById('A2').innerHTML = durum+ust()+aBas(0,`<div class="ka k1">${aOrta(0)}</div><div class="ka k2">${aOrta(1)}</div>`)
+  + dugmeler(-1,['a1','a2',''])
+  + kitap(`<div class="sayfa serbest"><div style="position:absolute;inset:0;overflow:hidden;border-radius:0 12px 12px 0">${yol(1,HA,{ilk:41,gecen:2})}</div><div class="don"><div class="on">${yol(0,HA,{ilk:33,gecen:9})}</div><div class="arka kece krem"></div></div></div>`)
+  + '<div class="parmak pa"></div>';
+
+document.getElementById('A3').innerHTML = durum+ust()+aBas(2,`<div class="ka">${aOrta(2)}</div>`)+dugmeler(2)
+  + kitap(`<div class="sayfa">${yol(2,HA,{kilit:true,ilk:81})}
+     <div class="yama kece krem sallan"><div class="kilit-buyuk kece ince k-kilit">${IK.kilit}</div><b>Kumsal Firarı</b>
+     <p>Büyük Kaçış'ta 9 bölüm daha bitir, bu sayfa açılsın!</p>
+     <div class="ilerle">${IK.cit.replace('<svg','<svg style="color:#d47269"')}${bar(31/40*100,'#d47269')}<span>31/40</span></div>
+     <small>40 bölüm · 120 yıldız seni bekliyor</small></div></div>`);
+
+document.getElementById('A4').innerHTML = durum+ust(224)+aBas(1,`<div class="ka">${aOrta(1,'',{yil:112,bol:40})}</div><span class="seridT">TAMAM!</span>`)
+  + dugmeler(1,['','',''],[false,false,false])
+  + kitap(`<div class="sayfa">${yol(1,HA,{ilk:36,gecen:5})}
+     <div class="son-kart kece krem"><b>Büyük Kaçış bitti!</b><div class="yildizlar">${yildizlar(3)}</div>
+     <p>40 bölümün hepsi geçildi · 112 yıldız</p>
+     <div class="yeni kece ince k-camgobegi"><div class="amblem" style="background:rgba(255,255,255,.25)">${IK.semsiye}</div><span>Yeni sayfa açıldı<em>Kumsal Firarı</em></span></div>
+     <button class="cevir kece k-turuncu nabiz">Sayfayı çevir ›</button></div><div class="kivrik"></div></div>`)
+  + konfeti();
+// A4: 3. dikiş düğmesinin üstünde düşen kilit
+(function(){ const d=document.querySelectorAll('#A4 .dd')[2]; d.insertAdjacentHTML('beforeend',`<span class="kl kilit-dus">${IK.kilit}</span>`); })();
+
+/* ---------- B ---------- */
+function bBas(w){
+  const t=W[w];
+  return `<div class="b-bas kece krem"><button class="yuvk kece ince k-kahve">${IK.harita}</button>
+    <div class="ad"><small>DÜNYA ${w+1} / 3</small><b style="color:${t.renk}">${t.ad}</b></div>
+    <div class="mini"><span>${IK.yildiz}${t.yil}/120</span><span>${t.bol}/40 bölüm</span></div>
+    <span class="acil">${IK.asagi}</span></div>`;
+}
+const HB=780-158;
+function adalar(o={}){
+  const A=[{x:100,y:500},{x:236,y:300},{x:110,y:110}];
+  const rota=`<svg class="rota" viewBox="0 0 336 668"><path d="M100,520 C170,480 262,440 236,320" fill="none" stroke="#8a6a55" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M236,300 C220,200 130,230 110,140" fill="none" stroke="#a8957d" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".6"/></svg>`;
+  const ada=(i)=>{ const t=W[i], p=A[i];
+    const alt = i===2 ? `<small>${IK.kilit.replace('<svg','<svg style="color:#8a6a55"')}31/40 sonra</small>` : `<small>${IK.yildiz}${t.yil}/120</small>`;
+    const bulut = i===2 ? `<div class="bulut kece ince ${o.titre?'titre':''}">${IK.kilit}</div>` : '';
+    return `<div class="ada ${o.vurgu===i?'vurgu':''}" style="left:${p.x}px;top:${p.y-46}px">${bulut}<div class="ada-zemin kece" style="background-color:${i===2?'#b5a593':t.renk}"><div class="amblem">${IK[t.ik]}</div></div><div class="ada-ad kece ince krem">${t.ad}${alt}</div></div>`;
+  };
+  return rota+ada(0)+ada(1)+ada(2);
+}
+document.getElementById('B1').innerHTML = durum+ust()+bBas(1)+`<div class="b-yol">${yol(1,HB)}</div>`;
+
+document.getElementById('B2').innerHTML = durum+ust()+bBas(1)+`<div class="b-yol">${yol(1,HB,{ilk:41,gecen:0})}</div>`
+  + `<div class="karartma zum"></div><div class="bh zum"><div class="bh-bas kece ince krem">Dünyalar</div><div class="bh-kapat kece ince krem">✕</div>${adalar({vurgu:1})}<div class="jeton"></div></div>`;
+
+document.getElementById('B3').innerHTML = durum+ust()+bBas(1)+`<div class="b-yol">${yol(1,HB)}</div>`
+  + `<div class="karartma"></div><div class="bh"><div class="bh-bas kece ince krem">Dünyalar</div><div class="bh-kapat kece ince krem">✕</div>${adalar({titre:true})}
+     <div class="simdi" style="left:236px;top:254px">sen</div>
+     <div class="ipucu-baloncuk kece krem" style="top:100px;left:176px;right:12px"><b>Kumsal Firarı kilitli</b><br>Önce Büyük Kaçış bitmeli!<div class="ilerle">${bar(31/40*100,'#d47269')}<span>31/40</span></div></div></div>`;
+
+document.getElementById('B4').innerHTML = durum+ust(224)+bBas(1).replace('61/120','112/120').replace('23/40','40/40')
+  + `<div class="b-yol">${yol(1,HB,{ilk:37,gecen:4})}
+     <div class="kapi-cerceve kece" style="background-color:#8a6a55;top:20px"><div class="kapi-ic"><div class="gunes"></div><div class="dalga"></div><div class="kanat kece"><i></i></div></div></div>
+     <div class="isik" style="top:226px"></div>
+     <div class="kapi-kart kece krem" style="top:250px"><b>Büyük Kaçış bitti!</b><div class="yildizlar">${yildizlar(3)}</div><p>Bahçe kapısı açıldı: arkası kumsal!</p><button class="cevir kece k-camgobegi nabiz">Kumsal Firarı'na geç ›</button></div></div>`
+  + konfeti();
+
+/* ---------- C ---------- */
+const HC=780-96-184;
+function kart(i, o={}){
+  const t=W[i], x=73+i*226, kilit = o.kilit ?? (i===2);
+  const ic = o.yeni
+    ? `<div class="ust-s"><div class="amblem">${IK[t.ik]}</div><div class="ad"><small>DÜNYA ${i+1} · YENİ</small><b>${t.ad}</b></div></div><button class="git kece ince k-turuncu nabiz">Hadi git! ›</button>`
+    : kilit
+    ? `<div class="ust-s"><div class="amblem">${IK[t.ik]}</div><div class="ad"><small>DÜNYA ${i+1}</small><b>${t.ad}</b></div></div><div class="durum-yazi">Büyük Kaçış bitince açılır · 31/40</div><span class="kilit-rozet">${IK.kilit}</span>`
+    : `<div class="ust-s"><div class="amblem">${IK[t.ik]}</div><div class="ad"><small>DÜNYA ${i+1}</small><b>${t.ad}</b></div></div><div class="ilerle">${IK.yildiz}<span>${o.yil ?? t.yil}/120</span>${bar((o.bol ?? t.bol)/40*100,'#ffd54a')}<span>${o.bol ?? t.bol}/40</span></div>`;
+  const serit = (o.tamam ?? i===0) ? '<span class="tamam-serit">TAMAM!</span>' : '';
+  const renk = kilit ? 'k-kilit' : '';
+  return `<div class="kart kece ${renk} ${o.yan?'yan':''} ${o.sinif||''}" style="left:${x}px;${kilit?'':'background-color:'+t.renk+';color:#fff'}">${serit}${ic}${o.ek||''}</div>`;
+}
+const raf=(icerik, nokta, ek='')=>`<div class="raf kece">${icerik}<div class="noktalar">${nokta}</div>${ek}</div>`;
+const nk=s=>[0,1,2].map(i=>`<i class="${i===s?'sec':''}"></i>`).join('');
+
+document.getElementById('C1').innerHTML = durum+ust()+`<div class="c-yol">${yol(1,HC,{gecen:3})}</div>`
+  + raf(`<div class="ray" style="transform:translateX(-226px)">${kart(0,{yan:true})}${kart(1)}${kart(2,{yan:true})}</div>`, nk(1));
+
+document.getElementById('C2').innerHTML = durum+ust()+`<div class="c-yol"><div class="ikili kay">${yol(0,HC,{ilk:33,gecen:9})}${yol(1,HC,{ilk:41,gecen:2})}</div></div>`
+  + raf(`<div class="ray kay">${kart(0)}${kart(1)}${kart(2)}</div>`, '<i class="n1"></i><i class="n2"></i><i></i>', '<div class="parmak pc"></div>');
+
+document.getElementById('C3').innerHTML = durum+ust()+`<div class="c-yol">${yol(2,HC,{kilit:true,ilk:81})}<div class="sis"></div>
+   <div class="tabela kece krem sallan"><div class="amblem kece ince k-kilit" style="margin:0 auto 6px">${IK.kilit}</div><b>Kumsal Firarı</b><p>Büyük Kaçış'ta 9 bölüm daha bitir!</p><div class="ilerle">${bar(31/40*100,'#d47269')}<span>31/40</span></div><small>Önizleme · 40 bölüm, 120 yıldız</small></div></div>`
+  + raf(`<div class="ray" style="transform:translateX(-452px)">${kart(1,{yan:true})}${kart(2)}</div>`, nk(2));
+
+document.getElementById('C4').innerHTML = durum+ust(224)+`<div class="c-yol">${yol(2,HC,{ilk:81,gecen:0})}<div class="sis dagil"></div></div>`
+  + `<div class="ust-afis kece k-camgobegi"><b>Yeni dünya açıldı!</b><span>Kumsal Firarı · 40 yeni bölüm</span></div>`
+  + raf(`<div class="ray" style="transform:translateX(-452px)">${kart(1,{yan:true,tamam:true,yil:112,bol:40})}${kart(2,{kilit:false,yeni:true,sinif:'parla',ek:'<span class="kilit-pat">'+IK.kilit+'</span>'})}</div>`, nk(2))
+  + konfeti();
+</script>
+</body>
+</html>
