@@ -35,6 +35,7 @@ namespace Yaramaz.Editor
                     locationPathName = yer, options = BuildOptions.None
                 };
                 BolumPaket.Kur(); // bölüm odaları/eşyaları Addressables gruplarında (Revize 4), yeni seviye eşyası da girsin
+                PaketAdlariHash();
                 DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
                 sonuc = $"{r.summary.result} hata={r.summary.totalErrors} sure={r.summary.totalTime} -> {yer}";
@@ -43,6 +44,21 @@ namespace Yaramaz.Editor
             Directory.CreateDirectory(Cikti);
             File.WriteAllText(Path.Combine(Cikti, "sonuc_ios.txt"), sonuc);
             Debug.Log("[Derleme] " + sonuc);
+        }
+
+        /// Addressables paket dosya adları yalnız hash (2026-12-21): adlar küçük harfe çevrilirken sistemin Türkçe ayarı "I"yı "ı"
+        /// yapıyordu (evIci → evıci); Mac'teki unzip bu adları açamadı, TestFlight iş akışı durdu. Hash adlar dilden bağımsız.
+        static void PaketAdlariHash()
+        {
+            var s = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings; if (s == null) return;
+            foreach (var g in s.groups)
+            {
+                var b = g != null ? g.GetSchema<UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema>() : null;
+                if (b == null || b.BundleNaming == UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema.BundleNamingStyle.OnlyHash) continue;
+                b.BundleNaming = UnityEditor.AddressableAssets.Settings.GroupSchemas.BundledAssetGroupSchema.BundleNamingStyle.OnlyHash;
+                EditorUtility.SetDirty(b);
+            }
+            AssetDatabase.SaveAssets();
         }
 
         /// Etkin platform derlenen platformla aynı olmalı (2026-12-14, TestFlight 7 açılış çökmesi): paketlerin platforma özel
@@ -150,6 +166,7 @@ namespace Yaramaz.Editor
                     options = BuildOptions.None
                 };
                 BolumPaket.Kur(); // bölüm odaları/eşyaları Addressables gruplarında (Revize 4), yeni seviye eşyası da girsin
+                PaketAdlariHash();
                 DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
                 sonuc = $"{r.summary.result} hata={r.summary.totalErrors} boyut={r.summary.totalSize / 1048576f:0.0}MB sure={r.summary.totalTime} -> {o.locationPathName}";
