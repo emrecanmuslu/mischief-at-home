@@ -17,6 +17,8 @@ namespace Yaramaz
         static Camera kam;
         static Animator anim;
         static Cocuk cocuk;
+        // sinematik kamera tüm ekranı kaplarken altındaki ana kamera boşuna çizmesin (performans paketi 1, 2026-12-21)
+        static Camera anaKam; static int anaMaske; static bool anaSonIslem, anaGolge, anaKapali;
 
         /// Sinematik kamera (açıksa); fotoğraf bundan çekilir.
         public static Camera Kamera => kam != null && kam.enabled ? kam : null;
@@ -115,6 +117,7 @@ namespace Yaramaz
             if (anne == null || kam == null) return;
             anne.SetActive(true);
             kam.enabled = true;
+            AnaKapat();
             if (anim != null) anim.Play(Random.value < 0.5f ? "Sasir" : "Gosterir", 0, 0.05f);
             var bas = anne.transform.position + Vector3.up * 1.55f;
             Ses.Cal3B(Ses.Tur.AnneKizgin, bas, 1f, 1f, 18f);
@@ -130,9 +133,34 @@ namespace Yaramaz
             }
         }
 
+        /// Sinematik çekim tam ekran ve opak: ana kamera hiçbir katmanı çizmez, gölge ve son işlem yapmaz (Camera.main bozulmasın diye kapatılmaz).
+        static void AnaKapat()
+        {
+            if (anaKapali) return;
+            anaKam = Camera.main; if (anaKam == null || anaKam == kam) { anaKam = null; return; }
+            var v = anaKam.GetUniversalAdditionalCameraData();
+            anaMaske = anaKam.cullingMask; anaSonIslem = v != null && v.renderPostProcessing; anaGolge = v != null && v.renderShadows;
+            if (anaMaske == 0) { anaKam = null; return; } // zaten çizmiyor (menü kipi)
+            anaKam.cullingMask = 0; if (v != null) { v.renderPostProcessing = false; v.renderShadows = false; }
+            anaKapali = true;
+        }
+
+        /// Ana kamerayı geri açar; arada başka biri (menü kipi) değiştirdiyse dokunmaz.
+        static void AnaAc()
+        {
+            if (!anaKapali) return;
+            anaKapali = false;
+            if (anaKam == null) return;
+            var v = anaKam.GetUniversalAdditionalCameraData();
+            if (anaKam.cullingMask == 0) anaKam.cullingMask = anaMaske;
+            if (v != null) { if (!v.renderPostProcessing) v.renderPostProcessing = anaSonIslem; if (!v.renderShadows) v.renderShadows = anaGolge; }
+            anaKam = null;
+        }
+
         /// Anneyi ve kamerayı kaldırır (pano kapanınca ya da yeni kazada).
         public static void Kaldir()
         {
+            AnaAc();
             if (anne != null) Object.Destroy(anne);
             if (kam != null) Object.Destroy(kam.gameObject);
             anne = null; kam = null; anim = null;

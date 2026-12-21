@@ -58,6 +58,13 @@ namespace Yaramaz
             Muzik.Menu(menu);
             Performans.OyunDurumu(!menu);
             if (!menu) PencereCanli(false);
+            DunyaKameraMenu(menu);
+            if (evKamerasi != null) { evKamerasi.kontrol = !menu; if (menu) evKamerasi.gezin = false; }
+        }
+
+        /// Dünya kamerası menü kipi: hiçbir katmanı çizmez, gölge ve son işlem yok (menü, harita ve tam ekran yükleme örtüsü altında).
+        void DunyaKameraMenu(bool menu)
+        {
             if (dunyaKamera != null)
             {
                 // kamera kapatılmaz ("No cameras rendering" + temizlenmeyen ekran): menüde hiçbir katmanı çizmez, gölge/son işlem yükü de olmaz
@@ -67,7 +74,6 @@ namespace Yaramaz
                 if (ek != null) { if (menu && !kameraMenude) { asilSonIslem = ek.renderPostProcessing; asilGolge = ek.renderShadows; } ek.renderPostProcessing = !menu && asilSonIslem; ek.renderShadows = !menu && asilGolge; }
                 kameraMenude = menu;
             }
-            if (evKamerasi != null) { evKamerasi.kontrol = !menu; if (menu) evKamerasi.gezin = false; }
         }
 
         /// Seviye bitmeden menüye/haritaya dönülüyorsa "level_quit" ölçülür (bitiş panosundan dönüş sayılmaz).

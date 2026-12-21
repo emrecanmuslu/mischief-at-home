@@ -60,7 +60,14 @@ namespace Yaramaz
             }
             var g = Grup(bolumNo);
             YuklemeEkrani.Ac(menuArkaPlan, bolumNo + 1, g != null && g.ad != null ? g.ad.ToString() : null, g != null ? g.renk : Color.clear, v.gorevSimge,
-                () => { ortuldu = true; Dene(); });
+                () =>
+                {
+                    ortuldu = true;
+                    // örtü tam kapandı (opak): arkadaki eski oda / menü penceresi boşuna çizilmesin; yeni bölüm kurulunca (Dene → MenuGoster)
+                    // kamera döner ve örtü kalkana dek yeni odayı çizer (gölgelendiriciler o arada ısınır)
+                    if (no == girisNo && !hazir) { PencereCanli(false); DunyaKameraMenu(true); }
+                    Dene();
+                });
             BolumVarliklari.Hazirla(v, () => { hazir = true; Dene(); }); // önyüklendiyse hemen
         }
 

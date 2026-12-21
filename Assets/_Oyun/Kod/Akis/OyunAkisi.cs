@@ -138,10 +138,20 @@ namespace Yaramaz
 
         void Awake()
         {
-            // kare hızı Performans'ta (2026-12-14): Orta/Yüksek her yerde 60, Düşük kademe menüde 30
+            // kare hızı Performans'ta (paket 1, 2026-12-21): oyunda 60, menüde ve panolar açıkken 30
             Screen.sleepTimeout = SleepTimeout.NeverSleep; // düşünürken ekran kararmasın
             Ayarlar.Yukle();
+            Performans.PanoSorgu = PerfPanoAcik;
+            Performans.KameraKaydet(dunyaKamera); // MSAA'lı kademede FXAA kapanır
         }
+
+        /// Oyun içinde tam dikkat isteyen pano açık mı (mola, ayarlar, emek, günlük panoları, bitiş ve kaza panoları): açıkken 30 kare.
+        bool PerfPanoAcik() => PanoAcikMi
+            || (duraklatEkrani != null && duraklatEkrani.gameObject.activeSelf)
+            || (ayarlarEkrani != null && ayarlarEkrani.gameObject.activeSelf)
+            || (emekEkrani != null && emekEkrani.gameObject.activeSelf)
+            || (bitisEkrani != null && bitisEkrani.gameObject.activeSelf)
+            || (kazaEkrani != null && kazaEkrani.gameObject.activeSelf);
 
         void Start()
         {
@@ -201,6 +211,7 @@ namespace Yaramaz
 
         void OnDestroy()
         {
+            if (Performans.PanoSorgu == PerfPanoAcik) Performans.PanoSorgu = null;
             SiralamaBirak(); BulutKayit.Yuklendi -= BulutYuklendi;
             YakinBirak();
             if (yonetici == null) return;

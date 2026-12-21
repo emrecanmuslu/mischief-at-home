@@ -5,13 +5,15 @@ using UnityEngine.Rendering.Universal;
 namespace Yaramaz
 {
     /// <summary>
-    /// Cihaz kademesi ve kare hızı (performans denetimi 2026-12-14).
+    /// Cihaz kademesi ve kare hızı (performans denetimi 2026-12-14, paket 1 2026-12-21).
     /// İlk açılışta cihaz Düşük / Orta / Yüksek kademeye ayrılır, PlayerPrefs'te saklanır (KademeAyarla ile değiştirilebilir).
-    /// • Orta: projenin mevcut ayarları, hiçbir şey değişmez.
-    /// • Yüksek: çizim ölçeği 1,0 ve 2x MSAA (görüntü aynı ya da daha keskin).
-    /// • Düşük: çizim ölçeği 0,65, gölge mesafesi 8 m / 512 piksel, kumlanma ve balık gözü kapalı, menüde 30 kare;
-    ///   oyunda 60 kare ama 3 sn ortalaması 20 ms'yi aşarsa o seviye boyunca 30 kareye iner.
-    /// Ayarlar URP varlığının çalışma anı kopyasına yazılır; proje varlığı değişmez (editörde oyun bitince asıl varlık geri konur).
+    /// • Orta: projenin mevcut ayarları (çizim ölçeği 0,8, FXAA).
+    /// • Yüksek: çizim ölçeği 1,0 ve 2x MSAA; MSAA açıkken kameranın FXAA'sı kapanır (ikisi birden çalışmaz).
+    /// • Düşük: çizim ölçeği 0,65, gölge mesafesi 8 m / 512 piksel, kumlanma ve balık gözü kapalı.
+    /// Kare hızı (her kademe): menüde, haritada ve oyun içi panolar açıkken 30; oyunda ve Evim'de 60.
+    /// İzleyici (her kademe): oyunda 3 sn ortalaması 19 ms'yi aşarsa sırayla Yüksek → Orta (kalıcı), çizim ölçeği 0,65 (oturum boyu),
+    /// en son o seviye boyunca 30 kare. Ayarlar URP varlığının çalışma anı kopyasına yazılır; proje varlığı değişmez
+    /// (editörde oyun bitince asıl varlık geri konur). Yeni kopya kurulunca eskisi yok edilir.
     /// </summary>
     public static class Performans
     {
@@ -20,13 +22,23 @@ namespace Yaramaz
 
         public static Kademe Seviye { get; private set; } = Kademe.Orta;
         public static bool Dusuk => Seviye == Kademe.Dusuk;
+        /// Kare süresi yüzünden çizim ölçeği 0,65'e indirildi (oturum boyu).
+        public static bool OlcekIndi { get; private set; }
 
-        static RenderPipelineAsset asilVarlik; static bool degisti;
-        static bool oyunda; static Izleyici izleyici;
+        static RenderPipelineAsset asilVarlik; static UniversalRenderPipelineAsset kopya; static bool degisti;
+        static bool oyunda, evde, panoAcik, karIndi; static Izleyici izleyici;
+        static UniversalAdditionalCameraData anaKamera;
+        /// Oyun içi panoların açık olup olmadığını söyler (OyunAkisi kaydeder; izleyici seyrek sorar).
+        public static System.Func<bool> PanoSorgu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Baslat()
         {
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+            // sürümde geliştirici günlükleri (Debug.Log) yazılmaz; uyarı ve hatalar kalır (yığın izi de yok: GC + CPU)
+            Debug.unityLogger.filterLogType = LogType.Warning;
+            Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+#endif
             int kayit = PlayerPrefs.GetInt(Anahtar, -1);
             Seviye = kayit >= 0 && kayit <= 2 ? (Kademe)kayit : Olc();
             if (kayit < 0) { PlayerPrefs.SetInt(Anahtar, (int)Seviye); PlayerPrefs.Save(); }
@@ -50,70 +62,129 @@ namespace Yaramaz
             Uygula();
         }
 
+        /// Dünya (ana) kamerası: MSAA açıkken FXAA kapatılır, değilse FXAA (OyunAkisi açılışta kaydeder).
+        public static void KameraKaydet(Camera c)
+        {
+            anaKamera = c != null ? c.GetComponent<UniversalAdditionalCameraData>() : null;
+            KenarYumusat();
+        }
+
         static void Uygula()
         {
             if (asilVarlik == null) asilVarlik = QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline;
             var asil = asilVarlik as UniversalRenderPipelineAsset;
-            if (Seviye == Kademe.Orta || asil == null)
+            var eski = kopya;
+            if ((Seviye == Kademe.Orta && !OlcekIndi) || asil == null)
             {
                 if (degisti) { QualitySettings.renderPipeline = asilVarlik; degisti = false; }
+                kopya = null;
             }
             else
             {
-                var kopya = Object.Instantiate(asil); kopya.name = asil.name + "_Calisma";
+                kopya = Object.Instantiate(asil); kopya.name = asil.name + "_Calisma";
                 if (Seviye == Kademe.Dusuk)
                 {
                     kopya.renderScale = 0.65f;
                     kopya.shadowDistance = 8f;
                     kopya.mainLightShadowmapResolution = 512;
                 }
-                else
+                else if (Seviye == Kademe.Yuksek)
                 {
                     kopya.renderScale = Mathf.Max(1f, asil.renderScale);
                     kopya.msaaSampleCount = Mathf.Max(2, asil.msaaSampleCount);
                 }
+                if (OlcekIndi) { kopya.renderScale = Mathf.Min(kopya.renderScale, 0.65f); kopya.msaaSampleCount = 1; }
                 QualitySettings.renderPipeline = kopya; degisti = true;
 #if UNITY_EDITOR
                 Application.quitting -= Geri; Application.quitting += Geri; // editörde oyun bitince proje ayarı asıl varlığa döner
 #endif
             }
+            if (eski != null && eski != kopya) Object.Destroy(eski); // önceki çalışma kopyası birikmesin
+            KenarYumusat();
             KareHizi();
-            if (Dusuk && izleyici == null)
+            if (izleyici == null)
             {
                 var go = new GameObject("PerformansIzleyici") { hideFlags = HideFlags.HideAndDontSave };
                 Object.DontDestroyOnLoad(go);
                 izleyici = go.AddComponent<Izleyici>();
             }
-            if (izleyici != null) izleyici.enabled = Dusuk && oyunda;
+        }
+
+        /// FXAA ile MSAA çakışmasın: MSAA açık kademede kamera kenar yumuşatması kapalı, öbürlerinde FXAA.
+        static void KenarYumusat()
+        {
+            if (anaKamera == null) return;
+            var v = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            bool msaa = v != null && v.msaaSampleCount > 1;
+            anaKamera.antialiasing = msaa ? AntialiasingMode.None : AntialiasingMode.FastApproximateAntialiasing;
         }
 
 #if UNITY_EDITOR
-        static void Geri() { if (degisti) { QualitySettings.renderPipeline = asilVarlik; degisti = false; } asilVarlik = null; izleyici = null; oyunda = false; }
+        static void Geri()
+        {
+            if (degisti) { QualitySettings.renderPipeline = asilVarlik; degisti = false; }
+            asilVarlik = null; kopya = null; izleyici = null; oyunda = evde = panoAcik = karIndi = false; OlcekIndi = false; anaKamera = null; PanoSorgu = null;
+        }
 #endif
 
         /// Menü ↔ seviye geçişinde çağrılır (OyunAkisi.MenuGoster).
         public static void OyunDurumu(bool seviyede)
         {
-            oyunda = seviyede;
+            oyunda = seviyede; karIndi = false; panoAcik = false;
             KareHizi();
-            if (izleyici != null) { izleyici.enabled = Dusuk && oyunda; izleyici.Sifirla(); }
+            if (izleyici != null) izleyici.Sifirla();
         }
 
-        /// Orta/Yüksek: her yerde 60. Düşük: menüde 30, seviyede 60 (izleyici gerekirse 30'a indirir).
-        static void KareHizi() => Application.targetFrameRate = Dusuk && !oyunda ? 30 : 60;
+        /// Oyunda ve Evim'de 60, menüde / haritada / pano açıkken 30; izleyici indirdiyse o seviye boyunca 30.
+        static void KareHizi() => Application.targetFrameRate = evde || (oyunda && !panoAcik && !karIndi) ? 60 : 30;
 
-        /// Düşük kademede seviye sırasında kare süresini izler: 3 sn ortalaması 20 ms'yi aşarsa 30 kareye iner.
+        /// Evim (meta ev) açık: etkileşimli 3B ekran, menü sayılmaz (60 kare).
+        public static void EvDurumu(bool acik) { evde = acik; KareHizi(); }
+
+        /// İzleyicinin bir basamak düşmesi: Yüksek → Orta (kalıcı) → çizim ölçeği 0,65 (oturum) → 30 kare (seviye boyu). Düşecek yer kalmadıysa false.
+        static bool Dus()
+        {
+            if (Seviye == Kademe.Yuksek)
+            {
+                Seviye = Kademe.Orta; PlayerPrefs.SetInt(Anahtar, (int)Seviye); PlayerPrefs.Save();
+                Uygula(); Log("Yüksek → Orta"); return true;
+            }
+            if (!OlcekIndi && Seviye != Kademe.Dusuk) { OlcekIndi = true; Uygula(); Log("çizim ölçeği 0,65"); return true; }
+            if (!karIndi) { karIndi = true; KareHizi(); Log("30 kare"); return true; }
+            return false;
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        static void Log(string s) => Debug.Log("Performans izleyici: " + s);
+
+        /// Oyunda kare süresini izler (her kademe). Ölçüm yalnız seviye oynanırken (pano kapalı, zaman akıyor) yapılır;
+        /// pano durumu 4 Hz yoklanır. Her düşüşten sonra yeni 3 sn'lik pencere beklenir.
         class Izleyici : MonoBehaviour
         {
-            float toplam; int adet; bool indi;
-            public void Sifirla() { toplam = 0f; adet = 0; indi = false; }
+            float toplam, yokla, bekle; int adet;
+            public void Sifirla() { toplam = 0f; adet = 0; bekle = 1f; }
             void Update()
             {
-                if (indi || Time.timeScale <= 0f) return;
-                toplam += Time.unscaledDeltaTime; adet++;
+                float dt = Time.unscaledDeltaTime;
+                if (oyunda)
+                {
+                    yokla -= dt;
+                    if (yokla <= 0f)
+                    {
+                        yokla = 0.25f;
+                        bool p = PanoSorgu != null && PanoSorgu();
+                        if (p != panoAcik) { panoAcik = p; KareHizi(); Sifirla(); }
+                    }
+                }
+                if (!oyunda || panoAcik || Time.timeScale <= 0f) return;
+#if UNITY_EDITOR
+                if (!UnityEditor.EditorPrefs.GetBool("Yaramaz.PerfIzleyici", false)) return; // editör kare süresi cihazı yansıtmaz: yalnız istenince
+#endif
+                if (bekle > 0f) { bekle -= dt; return; } // seviye girişi / pano dönüşü takılmaları sayılmaz
+                toplam += Mathf.Min(dt, 0.1f); adet++;
                 if (toplam < 3f) return;
-                if (toplam / adet > 0.020f) { Application.targetFrameRate = 30; indi = true; }
-                toplam = 0f; adet = 0;
+                float ort = toplam / adet; toplam = 0f; adet = 0;
+                if (ort > 0.019f) { if (Dus()) bekle = 1f; }
             }
         }
     }

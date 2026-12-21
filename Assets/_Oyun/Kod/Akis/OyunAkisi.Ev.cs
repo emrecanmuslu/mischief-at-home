@@ -155,6 +155,7 @@ namespace Yaramaz
         {
             var l = EvListesi.Ornek; if (l == null || l.Sayi == 0 || Ev.MenuOdasi == null) return false;
             if (menuEvKok == null) EvKur();
+            Performans.EvDurumu(true); // Evim: sürükleme ve kamera akıcı kalsın (60 kare)
             if (evKam == null)
             {
                 evKam = new GameObject("EvKamerasi").AddComponent<Camera>();
@@ -198,6 +199,7 @@ namespace Yaramaz
 
         void EvPencereKaldir()
         {
+            Performans.EvDurumu(false);
             EvAtmosferGeri();
             if (evKam != null) { evKam.enabled = false; evKam.ResetProjectionMatrix(); }
             if (menuEvKok != null) { Destroy(menuEvKok.gameObject); menuEvKok = null; }
