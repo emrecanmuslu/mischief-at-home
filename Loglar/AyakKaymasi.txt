@@ -1,0 +1,88 @@
+Ayak kayması denetimi — SONRA — 2026-12-21 18:21
+Basma: kemik zemine en alttaki seviyesinin 1,2 cm (kedi 0,8 cm) içinde ve dikey hızı < 0,25 m/sn; kayma = temas noktasından en çok yatay uzaklaşma.
+Hedef: basma başına ortalama ≤ 1,5 cm, en kötü ≤ 3 cm.
+seviye=Bolum03 merkez=(-1.00, 0.02, -0.10) bulundu=True L=1,10
+cocuk parmak noktası sol=(0.001, -0.029, 0.067) sag=(-0.001, -0.029, 0.067)
+anne parmak noktası sol=(0.012, -0.055, 0.133) sag=(-0.029, -0.075, 0.140)
+
+== karakter × senaryo
+karakter grup                  n  ort cm enCok cm govde cm hiz m/s  durum
+Anne     anne_giris           12    0,25     1,14     24,2    0,35  TAMAM
+Cocuk    agir_cekim           20    0,11     0,68      8,3    0,34  TAMAM
+Cocuk    agir_cekim_derin     12    0,21     1,78      1,9    0,37  TAMAM
+Cocuk    donus180             23    0,18     1,23      4,8    0,34  TAMAM
+Cocuk    dur_kalk             18    0,09     0,74      8,1    0,49  TAMAM
+Cocuk    duz_yurume           19    0,07     0,73      8,3    0,49  TAMAM
+Cocuk    hiz_olcegi           19    0,07     0,68      8,1    0,37  TAMAM
+Cocuk    hizli_donus90         8    0,03     0,19      0,0    0,00  TAMAM
+Cocuk    kose_kosu            12    0,09     0,59      2,1    0,36  TAMAM
+Cocuk    kose_yurume          17    0,12     0,75     10,2    0,59  TAMAM
+Cocuk    kosu                 11    0,07     0,57      2,0    0,37  TAMAM
+Cocuk    sinsi                 9    0,21     0,63      5,6    0,47  TAMAM
+Cocuk    uzanma               12    0,16     0,92      6,6    0,49  TAMAM
+Cocuk    yay_donus90          15    0,08     0,60      6,2    0,41  TAMAM
+Cocuk    yerinde_donus180     16    0,10     0,40      0,0    0,00  TAMAM
+Cocuk    yerinde_donus90      10    0,16     0,65      0,0    0,00  TAMAM
+Kedi     kedi_agir_cekim      17    0,04     0,58      3,0    0,46  TAMAM
+Kedi     kedi_kac              8    0,02     0,09      1,0    0,19  TAMAM
+Kedi     kedi_kac_geri         9    0,03     0,14      0,0    0,02  TAMAM
+
+== karakter × evre
+karakter grup                  n  ort cm enCok cm govde cm hiz m/s  durum
+Anne     duruyor               5    0,08     0,24      0,3    0,00  TAMAM
+Anne     kalkis                3    0,48     1,14     19,5    0,19  TAMAM
+Anne     sabit                 4    0,28     0,55     57,5    0,90  TAMAM
+Cocuk    agir_cekim           13    0,12     0,51      5,9    0,28  TAMAM
+Cocuk    agir_gecis            5    0,15     0,68     22,6    1,52  TAMAM
+Cocuk    durus                24    0,12     0,92      7,4    0,31  TAMAM
+Cocuk    duruyor              90    0,10     1,78      0,0    0,00  TAMAM
+Cocuk    kalkis               33    0,16     1,23      3,9    0,32  TAMAM
+Cocuk    sabit                35    0,13     0,78     20,1    1,42  TAMAM
+Cocuk    yerinde_donus        21    0,10     0,65      0,0    0,01  TAMAM
+Kedi     durus                 2    0,00     0,00      0,2    0,11  TAMAM
+Kedi     duruyor              17    0,03     0,14      0,2    0,00  TAMAM
+Kedi     kalkis                6    0,10     0,58      4,8    0,66  TAMAM
+Kedi     sabit                 6    0,00     0,00      4,5    0,90  TAMAM
+Kedi     yerinde_donus         3    0,00     0,00      0,0    0,00  TAMAM
+
+== karakter × kemik
+karakter grup                  n  ort cm enCok cm govde cm hiz m/s  durum
+Anne     SagAyak               3    0,09     0,27     23,4    0,39  TAMAM
+Anne     SagParmak             3    0,61     1,14     30,4    0,35  TAMAM
+Anne     SolAyak               3    0,02     0,07     19,6    0,32  TAMAM
+Anne     SolParmak             3    0,26     0,31     23,3    0,33  TAMAM
+Cocuk    SagAyak              59    0,05     1,11      3,7    0,31  TAMAM
+Cocuk    SagParmak            56    0,18     1,78      2,3    0,21  TAMAM
+Cocuk    SolAyak              67    0,02     0,51      9,2    0,43  TAMAM
+Cocuk    SolParmak            39    0,31     0,92      6,2    0,51  TAMAM
+Kedi     L_finger              5    0,02     0,07      0,2    0,00  TAMAM
+Kedi     L_toe                12    0,01     0,08      2,9    0,47  TAMAM
+Kedi     R_finger              6    0,05     0,14      0,0    0,00  TAMAM
+Kedi     R_toe                11    0,06     0,58      2,1    0,36  TAMAM
+
+== en kötü 25 basma
+Cocuk agir_cekim_derin SagParmak duruyor t=4,17-4,35 kayma=1,78cm govde=0,0cm hiz=0,00 donus=0
+Cocuk donus180 SagParmak kalkis t=0,85-0,95 kayma=1,23cm govde=4,3cm hiz=0,37 donus=0
+Anne anne_giris SagParmak kalkis t=0,03-1,12 kayma=1,14cm govde=30,0cm hiz=0,27 donus=0
+Cocuk donus180 SagAyak kalkis t=0,85-0,93 kayma=1,11cm govde=2,9cm hiz=0,31 donus=0
+Cocuk uzanma SolParmak durus t=0,90-1,30 kayma=0,92cm govde=5,1cm hiz=0,16 donus=0
+Cocuk donus180 SolParmak sabit t=1,13-1,30 kayma=0,78cm govde=22,9cm hiz=1,37 donus=0
+Cocuk kose_yurume SolParmak sabit t=0,33-0,55 kayma=0,75cm govde=27,2cm hiz=1,25 donus=0
+Cocuk dur_kalk SolParmak sabit t=0,28-0,47 kayma=0,74cm govde=25,2cm hiz=1,38 donus=0
+Cocuk duz_yurume SolParmak sabit t=0,30-0,53 kayma=0,73cm govde=31,6cm hiz=1,35 donus=0
+Cocuk hiz_olcegi SolParmak durus t=0,35-0,68 kayma=0,68cm govde=26,0cm hiz=0,81 donus=0
+Cocuk agir_cekim SolParmak agir_gecis t=0,35-0,55 kayma=0,68cm govde=26,0cm hiz=1,30 donus=0
+Cocuk yerinde_donus90 SolParmak yerinde_donus t=0,02-0,30 kayma=0,65cm govde=0,0cm hiz=0,00 donus=45
+Cocuk sinsi SolParmak duruyor t=2,13-2,18 kayma=0,63cm govde=0,0cm hiz=0,00 donus=0
+Cocuk uzanma SolParmak sabit t=0,32-0,42 kayma=0,62cm govde=13,8cm hiz=1,38 donus=0
+Cocuk yay_donus90 SolParmak sabit t=0,42-0,48 kayma=0,60cm govde=9,1cm hiz=1,38 donus=0
+Cocuk kose_kosu SolParmak duruyor t=1,50-1,75 kayma=0,59cm govde=0,0cm hiz=0,00 donus=0
+Kedi kedi_agir_cekim R_toe kalkis t=1,20-1,25 kayma=0,58cm govde=2,5cm hiz=0,49 donus=0
+Cocuk kosu SolParmak duruyor t=1,00-1,20 kayma=0,57cm govde=0,0cm hiz=0,00 donus=0
+Anne anne_giris SagParmak sabit t=2,38-3,18 kayma=0,55cm govde=61,2cm hiz=0,77 donus=11
+Cocuk kose_yurume SagParmak duruyor t=3,30-3,68 kayma=0,53cm govde=0,0cm hiz=0,00 donus=0
+Cocuk agir_cekim SolAyak agir_cekim t=2,00-3,35 kayma=0,51cm govde=29,8cm hiz=0,22 donus=0
+Cocuk kose_yurume SagAyak duruyor t=3,30-3,68 kayma=0,50cm govde=0,0cm hiz=0,00 donus=0
+Cocuk sinsi SagParmak kalkis t=0,02-0,30 kayma=0,47cm govde=17,8cm hiz=0,63 donus=0
+Cocuk agir_cekim_derin SolParmak duruyor t=4,08-4,25 kayma=0,47cm govde=0,0cm hiz=0,00 donus=0
+Cocuk sinsi SagAyak kalkis t=0,02-0,20 kayma=0,42cm govde=6,6cm hiz=0,36 donus=0
