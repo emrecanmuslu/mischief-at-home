@@ -66,6 +66,6 @@ for a in sorted(bulunan):
 silinen = len([a for a in eski if a not in bulunan])
 os.makedirs(os.path.dirname(CSV), exist_ok=True)
 with open(CSV, "w", encoding="utf-8-sig", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=["anahtar"] + DILLER); w.writeheader(); w.writerows(satir)
+    w = csv.DictWriter(fh, fieldnames=["anahtar"] + DILLER, lineterminator="\n"); w.writeheader(); w.writerows(satir)
 eksik = sum(1 for r in satir if not r["en"])
 print(f"{len(satir)} anahtar ({yeni} yeni, {silinen} artık kullanılmıyor, {eksik} İngilizcesi eksik) -> {CSV}")

@@ -101,7 +101,7 @@ def main():
             if c is None: kalan += 1
             else: s[dil] = c
         with open(CSV, "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=alanlar); w.writeheader(); w.writerows(satirlar)
+            w = csv.DictWriter(f, fieldnames=alanlar, lineterminator="\n"); w.writeheader(); w.writerows(satirlar)
         print(f"{dil} bitti, çevrilemeyen {kalan}", flush=True)
 
 if __name__ == "__main__":
