@@ -21,8 +21,24 @@ namespace Yaramaz.Editor
             EditorUtility.SetDirty(akis);
             var h = Object.FindFirstObjectByType<HaritaEkrani>(FindObjectsInactive.Include);
             if (h != null && h.toplamYildiz != null) { h.yildizDugmesi = YildizSayacDugmesi((RectTransform)h.toplamYildiz.transform.parent); EditorUtility.SetDirty(h); }
+            // ipucu sayaçları da (mobil test 2, 2026-12-21): ana ekran ipucu sayacına "+", bölüm içi ipucu düğmesine dükkân açan "+"
+            if (akis.anaIpucuSayisi != null) akis.anaIpucuDugmesi = YildizSayacDugmesi((RectTransform)akis.anaIpucuSayisi.transform.parent);
+            if (akis.ipucuDugmesi != null) akis.ipucuArtiDugmesi = IpucuArtiDugmesi((RectTransform)akis.ipucuDugmesi.transform);
             EditorSceneManager.MarkSceneDirty(akis.gameObject.scene); EditorSceneManager.SaveScene(akis.gameObject.scene);
             Debug.Log("[Kurucu] Yıldız sayaçları dükkân düğmesi yapıldı.");
+        }
+
+        /// Bölüm içi ipucu düğmesinin sol alt köşesine ayrı dokunulan turuncu "+" (ipucu dükkânı). Düğmenin kendisi ipucu verir;
+        /// "+" kendi KeceDugme'siyle dokunuşu alır (üstteki çocuk olduğundan alttaki ipucu düğmesine geçmez). Parmak için 64 px.
+        static KeceDugme IpucuArtiDugmesi(RectTransform dugme)
+        {
+            var eski = dugme.Find("Arti"); if (eski != null) Object.DestroyImmediate(eski.gameObject);
+            var ay = ArayuzAyarlari.Ornek;
+            var arti = Kece(dugme, "Arti", ay.turuncu, new Vector2(64, 64), Orta, new Vector2(-64, -64), 32);
+            var ak = arti.GetComponent<Kece>(); if (ak != null) { ak.dikis = false; ak.golgeKayma = 4; ak.Kur(); }
+            Yazi(arti, "Yazi", null, "+", 50, Color.white, true, new Vector2(0, 3), new Vector2(60, 60));
+            foreach (var g in arti.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            return DugmeYap(arti, false);
         }
 
         /// Sayaç keçesini düğme yapar ve sol alt köşesine turuncu "+" rozeti koyar (Evim sayacıyla aynı ölçü ve yer).

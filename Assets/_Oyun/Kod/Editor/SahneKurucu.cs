@@ -134,7 +134,7 @@ namespace Yaramaz.Editor
             var ipucuR = Kece(anaEkran, "Ipucular", ay.hardal, new Vector2(210, 100), UstSag, new Vector2(-36 - 210 - 24 - 105, -80), 50);
             Simge(ipucuR, "Ampul", "ampul", 60, new Vector2(-48, 2), beyaz);
             var anaIpucuSayi = Yazi(ipucuR, "Sayi", null, "3", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
-            var anaIpucuD = DugmeYap(ipucuR, false);
+            var anaIpucuD = YildizSayacDugmesi(ipucuR); // köşede turuncu "+" (yıldız sayacıyla aynı; mobil test 2, 2026-12-21)
             // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
             // resmî oyun logosu (kullanıcı kararı 2026-12-17/18): şeffaf keçe-ahşap logo, panosuz
             var logoSpr = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Logo_MischiefAtHome.png");
@@ -171,6 +171,7 @@ namespace Yaramaz.Editor
             var rozet = Kece(ipucu.transform, "Rozet", beyaz, new Vector2(74, 74), Orta, new Vector2(64, 64), 37);
             var rk = rozet.GetComponent<Kece>(); rk.dikis = false; rk.golgeKayma = 5; rk.Kur();
             var ipucuSayi = Yazi(rozet, "Sayi", null, "2", 46, new Color(0.78f, 0.25f, 0.16f), true, new Vector2(0, 2), new Vector2(64, 64));
+            var ipucuArti = IpucuArtiDugmesi((RectTransform)ipucu.transform);
 
             // ===== BÖLÜM TAMAM =====
             var karartma = Resim(bitisEkrani, "Karartma", null, new Color(0.16f, 0.10f, 0.07f, 0f), Vector2.zero, Vector2.zero);
@@ -267,7 +268,7 @@ namespace Yaramaz.Editor
             akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.anaYildizDugmesi = anaYildizD; akis.anaIpucuSayisi = anaIpucuSayi; akis.anaIpucuDugmesi = anaIpucuD; akis.kalpler = kalpResim;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
-            akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
+            akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi; akis.ipucuArtiDugmesi = ipucuArti;
             akis.siralamaSerit = sirSerit; akis.siralamaSeritYazi = sirSeritY; akis.siralamaSeritOk = sirSeritOk;
             akis.bitisEkrani = bitisEkrani; akis.karartma = karartma; akis.bitisPaneli = panel; akis.bitisYazisi = bitisYazi; akis.faturaYazisi = faturaYazi;
             akis.zoomYazisi = zoomYazi; akis.zoomDugmesi = zoomD;

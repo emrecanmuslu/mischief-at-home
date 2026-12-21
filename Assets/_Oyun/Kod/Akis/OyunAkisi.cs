@@ -50,6 +50,8 @@ namespace Yaramaz
         public KeceDugme gorevKarti;
         public KeceDugme ipucuDugmesi;
         public TMP_Text ipucuSayisi;
+        [Tooltip("İpucu düğmesinin köşesindeki turuncu '+': ipucu dükkânını açar (mobil test 2, 2026-12-21)")]
+        public KeceDugme ipucuArtiDugmesi;
 
         [Header("Bölüm tamam")]
         public RectTransform bitisEkrani;
@@ -190,6 +192,7 @@ namespace Yaramaz
             }
             durdurDugmesi.tiklandi.AddListener(Duraklat);
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
+            if (ipucuArtiDugmesi != null) ipucuArtiDugmesi.tiklandi.AddListener(DukkanAc); // "+": ipucu dükkânı (yıldız sayacındaki gibi)
             devamDugmesi.tiklandi.AddListener(Devam);
             evDugmesi.tiklandi.AddListener(BitistenEve);
             tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); BolumeGir(true); }); // Revize 4b: yükleme ekranıyla, kurulum örtü altında
