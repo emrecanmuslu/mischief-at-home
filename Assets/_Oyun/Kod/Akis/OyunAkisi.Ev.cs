@@ -40,7 +40,7 @@ namespace Yaramaz
         bool KutuAcik => kutuAcilisi != null && kutuAcilisi.Acik;
         const int ReklamYildiz = 2, ReklamYildizGunluk = 3;
         // Evim kartı (ana sayfa)
-        RectTransform evKart, evKartRozet; TMP_Text evKartAlt, evKartRozetYazi;
+        RectTransform evKart, evKartRozet; TMP_Text evKartAlt, evKartRozetYazi, evKartYazi;
         Vector2 oynaAsilBoy, oynaAsilYer; bool oynaOkundu;
 
         /// Saat testi (editör/ekran görüntüsü): -1 cihaz saati, 0 gündüz, 1 akşam, 2 gece.
@@ -81,7 +81,7 @@ namespace Yaramaz
             var kg = evKart.GetComponent<Kece>(); if (kg != null && kg.Govde != null) kg.Govde.raycastTarget = true;
             // taslak: sütun ortalı, simge 28 px, "Evim" 16 px, ilerleme 11 px, aralar 2 px
             if (EvS != null && EvS.ev != null) EvSimgeKoy(evKart, EvS.ev, 84f * k, new Vector2(0f, 42f * k), Color.white);
-            var y = Mekanik.Yazi("Yazi", evKart, new Vector2(kartEn - 36f, 70f), new Vector2(0f, -30f * k), 48f * k, Color.white, Dil.T("ev.dugme", "Evim"));
+            var y = evKartYazi = Mekanik.Yazi("Yazi", evKart, new Vector2(kartEn - 36f, 70f), new Vector2(0f, -30f * k), 48f * k, Color.white, Dil.T("ev.dugme", "Evim"));
             y.enableAutoSizing = true; y.fontSizeMax = 48f * k; y.fontSizeMin = 24f; y.textWrappingMode = TextWrappingModes.NoWrap;
             evKartAlt = Mekanik.Yazi("Alt", evKart, new Vector2(kartEn - 36f, 40f), new Vector2(0f, -76f * k), 33f * k, new Color(1f, 1f, 1f, 0.9f), "");
             evKartRozet = Mekanik.Kece("Rozet", evKart, new Vector2(60, 60), ay != null ? ay.kiremit : Mekanik.KeceKirmizi, 30, false);
@@ -96,6 +96,7 @@ namespace Yaramaz
         void EvKartYenile()
         {
             if (evKart == null) return;
+            if (evKartYazi != null) evKartYazi.text = Dil.T("ev.dugme", "Evim"); // dil değişince de yenilenir (2026-12-21)
             int no = Ev.EtkinOdaNo; Ev.OzetIlerleme(no, out int al, out int top);
             evKartAlt.text = top > 0 ? Dil.F("ev.kartIlerleme", "{0}/{1}", al, top) : "";
             int n = Ev.AlinabilirSayi(); bool yeni = Ev.YeniOdaVar;
