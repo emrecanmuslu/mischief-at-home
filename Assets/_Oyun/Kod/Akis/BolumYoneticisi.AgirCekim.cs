@@ -37,19 +37,14 @@ namespace Yaramaz
             {
                 var f = cocuk.transform.position - izNokta; f.y = 0;
                 if (f.magnitude > izMesafe) return;
-                // öğretim (Seviye 1): oyuncu ilk sürüklemesini yapana dek çocuk burada durur, hedefine bakıp bekler (sayaç yok)
-                if (OgretimBekliyor)
-                {
-                    if (!ogretimDurdu)
-                    {
-                        ogretimDurdu = true; cocuk.Dur();
-                        var oh = Etkilesimli.Bul(izlenen.hedef); if (oh != null) cocuk.BakDon(oh.transform.position);
-                    }
-                    return;
-                }
                 AgirBasla();
+                // öğretim (Seviye 1): oyuncu ilk sürüklemesini yapana dek ağır çekim neredeyse donar, sayaç akmaz. Mobil test 2
+                // (2026-12-21): eskiden çocuk yarı yolda durup boşta bekliyor, sürükleyince yeniden koşup sonra ağır çekime giriyordu
+                // ("yarıda neden bekliyor?"). Şimdi bekleme ağır çekimin içinde: koşu pozunda donar, el öğreticisi gösterir.
+                if (OgretimBekliyor && agirAktif) { ogretimDurdu = true; cocuk.Yavasla(OgretimOlcek, 0.8f); }
                 return;
             }
+            if (ogretimDurdu) { KadrajDisi(); return; } // öğretim beklerken sayaç akmaz
             // ağır çekim sayacı (oyun zamanıyla: duraklatınca durur); son 5 sn balonda geri sayım
             kalanSaniye -= Time.deltaTime;
             int n = Mathf.CeilToInt(kalanSaniye);
@@ -415,9 +410,13 @@ namespace Yaramaz
             OgretimBitti?.Invoke();
             if (!ogretimDurdu) return;
             ogretimDurdu = false;
-            var d = durum; var h = d != null ? Etkilesimli.Bul(d.hedef) : null;
-            if (h != null) Yola(d, h);
+            // donmuş ağır çekim çözülür: kalan yol yine kalan sürede alınır (AgirBasla'daki oran)
+            if (agirAktif && izlenen != null)
+                cocuk.Yavasla(Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, kalanSaniye - 0.8f), 0.02f, 1f), 0.5f);
         }
+
+        /// Öğretimde ağır çekimin donma oranı: çocuk koşu pozunda neredeyse durur (dakikalarca beklese de hedefe varmaz).
+        const float OgretimOlcek = 0.003f;
 
         /// Şu anki adımın yazılı ipucu (ipucu kullanılmış sayılmaz; takılınca kendiliğinden gösterilir, 2026-12-15). Yoksa null.
         public string IpucuMetni()

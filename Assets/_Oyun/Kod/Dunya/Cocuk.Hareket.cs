@@ -25,6 +25,9 @@ namespace Yaramaz
         [Tooltip("Varışta duruş (fren) süresi (sn)")] public float frenSure = 0.42f;
         [Tooltip("Kısa yolda kalkış en çok toplam sürenin bu payı (kalkış+fren payı 0,4: tepe hız ortalamanın en çok 1,25 katı)")] [Range(0.05f, 0.45f)] public float kalkisPayi = 0.17f;
         [Tooltip("Kısa yolda fren en çok toplam sürenin bu payı")] [Range(0.05f, 0.45f)] public float frenPayi = 0.23f;
+        [Tooltip("Koşunun tepe hızı (m/sn): süre verilmeyen koşuda yol süresi tepe hız bunu aşmayacak biçimde hesaplanır. Mobil test 2 " +
+            "(2026-12-21): ortalama 2,3 m/sn'den kurulan süre kalkış/frende tepeyi 2,9 m/sn'ye çıkarıyordu; adım animasyonu 2,2 kat sınırına " +
+            "dayanıp çocuk 'normalden hızlı' koşuyor, ayak kayıyordu. 2,0 m/sn: koşu klibi ~1,75 katla, ayak kilitli")] public float kosuTepe = 2.0f;
 
         [Header("Dönüş")]
         [Tooltip("Yürürken köşe yayının yarıçapı (m)")] public float yayYaricapi = 0.32f;
@@ -242,6 +245,18 @@ namespace Yaramaz
             for (int i = 1; i < TabloH.Length; i++)
                 if (h <= TabloH[i]) return Mathf.Lerp(TabloF[i - 1], TabloF[i], (h - TabloH[i - 1]) / (TabloH[i] - TabloH[i - 1]));
             return TabloF[TabloF.Length - 1] * h / TabloH[TabloH.Length - 1];
+        }
+
+        /// Tepe hızı v olan yolun süresi: T = L / v + (kalkış + fren) / 2 (kalkış ve fren süresi T'ye bağlı: birkaç yinelemede oturur).
+        float TepeSure(float L, float v)
+        {
+            float T = L / Mathf.Max(0.1f, v);
+            for (int i = 0; i < 5; i++)
+            {
+                float ta = Mathf.Min(profil.kalkisSure, T * profil.kalkisPayi), td = Mathf.Min(profil.frenSure, T * profil.frenPayi);
+                T = L / Mathf.Max(0.1f, v) + 0.5f * (ta + td);
+            }
+            return T;
         }
 
         /// Kısa düz adım (eşyaya yaklaşma): yeri yumuşakça taşır, yürüyüş karışımını ve adım hızını her karede gerçek hıza eşler.

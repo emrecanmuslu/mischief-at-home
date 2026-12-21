@@ -788,10 +788,11 @@ namespace Yaramaz
             var bas = transform.position;
             float uzunluk = YolBulucu.Bul(bas, hedef, noktalar);
             bool sureVerildi = sure > 0f;
-            if (sure <= 0f) sure = Mathf.Max(0.2f, uzunluk / ((kosarak ? kosu : hiz) * hizCarpani));
+            // koşu (mobil test 2, 2026-12-21): süre tepe hızdan (kosuTepe) kurulur, ortalamadan değil (kalkış/frende tepe aşmasın)
+            if (sure <= 0f) sure = Mathf.Max(0.2f, kosarak ? TepeSure(uzunluk, profil.kosuTepe * hizCarpani) : uzunluk / (hiz * hizCarpani));
             hareket = Sequence.Create();
             if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
-            bool kos = uzunluk / sure > kosmaHizi;
+            bool kos = sureVerildi ? uzunluk / sure > kosmaHizi : (kosarak ? kosu : hiz) * hizCarpani > kosmaHizi; // koşu/yürüyüş seçimi eskisi gibi
             sinsi &= !kos;
             // ilk yön arkadaysa (2026-12-16; revize 3: yalnız pivot eşiğinin üstünde): önce yerinde adımlı dönüş, sonra yürüyüşe yumuşak
             // geçiş. Daha küçük sapmada yerinde dönmez: yola yay çizerek çıkar (YolKur). Süre verilmişse (planın zamanlaması) dönüş o
