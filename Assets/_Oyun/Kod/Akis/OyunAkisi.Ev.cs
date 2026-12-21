@@ -34,7 +34,7 @@ namespace Yaramaz
         bool KutuAcik => kutuAcilisi != null && kutuAcilisi.Acik;
         const int ReklamYildiz = 2, ReklamYildizGunluk = 3;
         // Evim kartı (ana sayfa)
-        RectTransform evKart, evKartRozet; TMP_Text evKartAlt, evKartRozetYazi; Tween evKartNabiz;
+        RectTransform evKart, evKartRozet; TMP_Text evKartAlt, evKartRozetYazi;
         Vector2 oynaAsilBoy, oynaAsilYer; bool oynaOkundu;
 
         /// Saat testi (editör/ekran görüntüsü): -1 cihaz saati, 0 gündüz, 1 akşam, 2 gece.
@@ -46,36 +46,47 @@ namespace Yaramaz
         static ArayuzAyarlari AyEv => ArayuzAyarlari.Ornek;
 
         // ===================================================== ana sayfa: Evim kartı =====================================================
-        /// Tur 9 · B: OYNA'nın sağında aynı yükseklikte Evim kartı. OYNA biraz daralır ve sola çekilir (çalışırken; sahne kurucuya
-        /// dokunulmaz, ev içeriği yoksa OYNA eski hâlinde kalır).
+        /// Tur 9 · B (anamenu_evim.html, kullanıcı seçimi): OYNA + Evim kartı ekran ortasında simetrik tek satır (taslakta 24 px kenar
+        /// payı, OYNA 198 px, ara 10 px, kart 104 px; 1080 birimde ×3). OYNA yuvarlatılmış dikdörtgene döner (taslak 26 px köşe), yazıları
+        /// taslak oranında; kart: ev simgesi, "Evim", etkin oda N/12, köşeden taşan kırmızı rozet. Kart nabız atmaz (taslakta yalnız OYNA
+        /// nabızlı). Çalışırken uygulanır (sahne kurucuya dokunulmaz); ev içeriği yoksa OYNA eski hâlinde kalır.
         void EvDugmeKur()
         {
             if (EvListesi.Ornek == null || EvListesi.Ornek.Sayi == 0 || oynaDugmesi == null) return;
             var oyna = (RectTransform)oynaDugmesi.transform;
             if (!oynaOkundu) { oynaAsilBoy = oyna.sizeDelta; oynaAsilYer = oyna.anchoredPosition; oynaOkundu = true; }
-            const float kartEn = 230f, ara = 26f;
-            float oynaEn = oynaAsilBoy.x - kartEn - ara - 40f;
-            oyna.sizeDelta = new Vector2(oynaEn, oynaAsilBoy.y);
-            oyna.anchoredPosition = oynaAsilYer + new Vector2(-(kartEn + ara) * 0.5f - 20f, 0f);
-            foreach (var t in oyna.GetComponentsInChildren<TMP_Text>(true)) { var r = t.rectTransform; r.sizeDelta = new Vector2(Mathf.Min(r.sizeDelta.x, oynaEn - 60f), r.sizeDelta.y); t.enableAutoSizing = true; t.fontSizeMin = 30f; }
-            var ok = oyna.GetComponent<Kece>(); if (ok != null) ok.Kur();
+            const float satirEn = 936f, kartEn = 312f, ara = 30f, oynaEn = satirEn - kartEn - ara; // 594
+            float boy = oynaAsilBoy.y, k = boy / 246f; // taslak satır yüksekliği 82 px = 246 birim
+            oyna.sizeDelta = new Vector2(oynaEn, boy);
+            oyna.anchoredPosition = new Vector2(oynaAsilYer.x - satirEn * 0.5f + oynaEn * oyna.pivot.x, oynaAsilYer.y);
+            foreach (var t in oyna.GetComponentsInChildren<TMP_Text>(true))
+            {
+                var r = t.rectTransform; bool alt = t.name == "Alt";
+                r.sizeDelta = new Vector2(oynaEn - 70f, alt ? 66f : 130f);
+                r.anchoredPosition = new Vector2(0f, (alt ? -51f : 19f) * k);
+                t.enableAutoSizing = true; t.fontSizeMax = (alt ? 45f : 96f) * k; t.fontSizeMin = alt ? 24f : 40f; t.fontSize = t.fontSizeMax;
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+            var ok = oyna.GetComponent<Kece>(); if (ok != null) { ok.yaricap = 78f * k; ok.Kur(); }
             var ay = AyEv;
-            evKart = Mekanik.Kece("EvimKarti", oyna.parent, new Vector2(kartEn, oynaAsilBoy.y), ay != null ? ay.camgobegi : Mekanik.KeceYesil, 60);
+            evKart = Mekanik.Kece("EvimKarti", oyna.parent, new Vector2(kartEn, boy), ay != null ? ay.camgobegi : Mekanik.KeceYesil, 72f * k);
             evKart.anchorMin = evKart.anchorMax = oyna.anchorMin; evKart.pivot = oyna.pivot;
-            evKart.anchoredPosition = new Vector2(oyna.anchoredPosition.x + oynaEn * (1f - oyna.pivot.x) + ara + kartEn * evKart.pivot.x, oyna.anchoredPosition.y);
+            evKart.anchoredPosition = new Vector2(oynaAsilYer.x + satirEn * 0.5f - kartEn * (1f - evKart.pivot.x), oynaAsilYer.y);
             var kg = evKart.GetComponent<Kece>(); if (kg != null && kg.Govde != null) kg.Govde.raycastTarget = true;
-            if (EvS != null && EvS.ev != null) EvSimgeKoy(evKart, EvS.ev, 84f, new Vector2(0f, 46f), Color.white);
-            var y = Mekanik.Yazi("Yazi", evKart, new Vector2(kartEn - 24f, 56f), new Vector2(0f, -22f), 46, Color.white, Dil.T("ev.dugme", "Evim"));
-            evKartAlt = Mekanik.Yazi("Alt", evKart, new Vector2(kartEn - 24f, 40f), new Vector2(0f, -70f), 32, new Color(1f, 1f, 1f, 0.9f), "");
-            evKartRozet = Mekanik.Kece("Rozet", evKart, new Vector2(66, 66), ay != null ? ay.kiremit : Mekanik.KeceKirmizi, 33, false);
-            evKartRozet.anchorMin = evKartRozet.anchorMax = new Vector2(1f, 1f); evKartRozet.anchoredPosition = new Vector2(-6f, -6f);
-            evKartRozetYazi = Mekanik.Yazi("Sayi", evKartRozet, new Vector2(60, 56), Vector2.zero, 36, Color.white, "");
+            // taslak: sütun ortalı, simge 28 px, "Evim" 16 px, ilerleme 11 px, aralar 2 px
+            if (EvS != null && EvS.ev != null) EvSimgeKoy(evKart, EvS.ev, 84f * k, new Vector2(0f, 42f * k), Color.white);
+            var y = Mekanik.Yazi("Yazi", evKart, new Vector2(kartEn - 36f, 70f), new Vector2(0f, -30f * k), 48f * k, Color.white, Dil.T("ev.dugme", "Evim"));
+            y.enableAutoSizing = true; y.fontSizeMax = 48f * k; y.fontSizeMin = 24f; y.textWrappingMode = TextWrappingModes.NoWrap;
+            evKartAlt = Mekanik.Yazi("Alt", evKart, new Vector2(kartEn - 36f, 40f), new Vector2(0f, -76f * k), 33f * k, new Color(1f, 1f, 1f, 0.9f), "");
+            evKartRozet = Mekanik.Kece("Rozet", evKart, new Vector2(60, 60), ay != null ? ay.kiremit : Mekanik.KeceKirmizi, 30, false);
+            evKartRozet.anchorMin = evKartRozet.anchorMax = new Vector2(1f, 1f); evKartRozet.anchoredPosition = new Vector2(-21f, -18f); // taslak: sağdan 3, üstten 4 px taşar
+            evKartRozetYazi = Mekanik.Yazi("Sayi", evKartRozet, new Vector2(56, 52), Vector2.zero, 34, Color.white, "");
             evKart.gameObject.AddComponent<Button>().onClick.AddListener(EvimAc);
             Ev.Degisti += EvKartYenile;
             EvKartYenile();
         }
 
-        /// Kart: aktif oda N/12, rozet (alınabilir eşya sayısı; yeni oda açıldıysa "!"), alınabilir varsa nabız.
+        /// Kart: aktif oda N/12, rozet (alınabilir eşya sayısı; yeni oda açıldıysa "!").
         void EvKartYenile()
         {
             if (evKart == null) return;
@@ -84,9 +95,6 @@ namespace Yaramaz
             int n = Ev.AlinabilirSayi(); bool yeni = Ev.YeniOdaVar;
             evKartRozet.gameObject.SetActive(n > 0 || yeni);
             evKartRozetYazi.text = yeni ? "!" : n > 9 ? "9+" : n.ToString();
-            bool nabiz = n > 0 || yeni;
-            if (nabiz && !evKartNabiz.isAlive) evKartNabiz = Tween.Scale(evKart, Vector3.one, Vector3.one * 1.045f, 0.7f, Ease.InOutSine, cycles: -1, cycleMode: CycleMode.Yoyo, startDelay: 1.2f, useUnscaledTime: true); // menü giriş animasyonu (Getir) bitince; başlangıç sabit (0'dan nabız atmasın)
-            else if (!nabiz && evKartNabiz.isAlive) { evKartNabiz.Stop(); evKart.localScale = Vector3.one; }
         }
 
         /// Ana sayfaya dönüşte: yeni açılan oda varsa bir kez haber verilir (kartta "!" rozeti Evim'e girilene dek kalır).
@@ -102,7 +110,6 @@ namespace Yaramaz
         {
             if (Mesgul()) return;
             Ses.Cal(Ses.Tur.Tik, 0.6f); Titresim.Cal(Titresim.Tur.Secim);
-            if (evKartNabiz.isAlive) { evKartNabiz.Stop(); if (evKart != null) evKart.localScale = Vector3.one; }
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
             // Meta Ev modelleri (Addressables) geçiş sürerken eşzamansız yüklenir; geçiş bitince hazırsa hemen, değilse bitince açılır
             // (yerel paket: genelde geçişten önce biter). 1,5 sn'de bitmezse eksikler kurulumda eşzamanlı tamamlanır (donma değil, yedek).
