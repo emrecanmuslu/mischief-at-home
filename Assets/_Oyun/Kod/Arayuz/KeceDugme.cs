@@ -19,7 +19,11 @@ namespace Yaramaz
 
         Tween nabizTw; Sequence dikkatSq; bool basili; Kece kece; float kayma;
 
-        void Awake() { kece = GetComponent<Kece>(); kayma = kece.golgeKayma; }
+        void Awake()
+        {
+            kece = GetComponent<Kece>(); kayma = kece.golgeKayma;
+            if (kece.Govde != null) kece.Govde.raycastTarget = true; // düğmenin gövdesi her zaman dokunuş alır (Kece listede süsleri kapatır)
+        }
         void OnEnable() { transform.localScale = Vector3.one; if (nabiz) NabizBaslat(); }
         void OnDisable() { NabizDur(); Tween.StopAll(transform); basili = false; }
 

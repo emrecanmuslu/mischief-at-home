@@ -81,41 +81,44 @@ namespace Yaramaz
             if (kod == "tr") return; // Türkçe koddaki metindir
             var dosya = Resources.Load<TextAsset>("Dil/Arayuz");
             if (dosya == null) return;
-            var satirlar = CsvOku(dosya.text);
-            if (satirlar.Count == 0) return;
-            int sutun = satirlar[0].IndexOf(kod);
-            for (int i = 1; i < satirlar.Count && sutun > 0; i++)
-            {
-                var r = satirlar[i];
-                if (r.Count > sutun && r[0].Length > 0) tablo[r[0]] = r[sutun];
-            }
+            SutunOku(dosya.text, kod, tablo);
             Resources.UnloadAsset(dosya);
         }
 
-        /// Basit CSV (tırnaklı alan, "" kaçışı, alan içinde satır sonu).
-        static List<List<string>> CsvOku(string metin)
+        /// Basit CSV (tırnaklı alan, "" kaçışı, alan içinde satır sonu) — yalnız anahtar ve seçili dilin sütunu okunur
+        /// (performans paketi 4, 2026-12-21): öbür 10 dilin metni için dize üretilmez; dil değişince tablo yeniden okunur.
+        static void SutunOku(string metin, string dil, Dictionary<string, string> hedef)
         {
-            var sonuc = new List<List<string>>(); var satir = new List<string>(); var alan = new StringBuilder();
-            bool tirnak = false;
+            var alan = new StringBuilder(); string anahtar = null;
+            int sutun = 0, istenen = -1; bool baslik = true, tirnak = false;
+            void AlanBitti()
+            {
+                if (baslik) { if (alan.ToString() == dil) istenen = sutun; }
+                else if (sutun == 0) anahtar = alan.ToString();
+                else if (sutun == istenen && !string.IsNullOrEmpty(anahtar)) hedef[anahtar] = alan.ToString();
+                alan.Clear(); sutun++;
+            }
+            void SatirBitti() { AlanBitti(); baslik = false; sutun = 0; anahtar = null; }
             for (int i = 0; i < metin.Length; i++)
             {
                 char c = metin[i];
+                bool topla = baslik || sutun == 0 || sutun == istenen;
                 if (tirnak)
                 {
-                    if (c == '"') { if (i + 1 < metin.Length && metin[i + 1] == '"') { alan.Append('"'); i++; } else tirnak = false; }
-                    else alan.Append(c);
+                    if (c == '"') { if (i + 1 < metin.Length && metin[i + 1] == '"') { if (topla) alan.Append('"'); i++; } else tirnak = false; }
+                    else if (topla) alan.Append(c);
                 }
                 else if (c == '"') tirnak = true;
-                else if (c == ',') { satir.Add(alan.ToString()); alan.Clear(); }
+                else if (c == ',') AlanBitti();
                 else if (c == '\n' || c == '\r')
                 {
                     if (c == '\r' && i + 1 < metin.Length && metin[i + 1] == '\n') i++;
-                    satir.Add(alan.ToString()); alan.Clear(); sonuc.Add(satir); satir = new List<string>();
+                    SatirBitti();
+                    if (istenen < 0) return; // seçili dilin sütunu yok
                 }
-                else if (c != '﻿') alan.Append(c);
+                else if (c != '\uFEFF' && topla) alan.Append(c);
             }
-            if (alan.Length > 0 || satir.Count > 0) { satir.Add(alan.ToString()); sonuc.Add(satir); }
-            return sonuc;
+            if (alan.Length > 0 || sutun > 0) SatirBitti();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

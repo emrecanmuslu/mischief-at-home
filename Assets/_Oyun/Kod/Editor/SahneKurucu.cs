@@ -52,7 +52,7 @@ namespace Yaramaz.Editor
             ay.izMalzemesi = IzMalzemesi();
             EditorUtility.SetDirty(ay);
             SpriteAyarla("Kece", 104, false, false); SpriteAyarla("Dikis", 104, false, false);
-            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Balon", 0, false, true, 1120); SpriteAyarla("Halka", 0, false, true, 512); SpriteAyarla("Kose", 0, false, true); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, true);
+            SpriteAyarla("Golge", 100, false, false); SpriteAyarla("Balon", 0, false, true, 1120); SpriteAyarla("Halka", 0, false, true, 512); SpriteAyarla("Kose", 0, false, false); DokuAyarla("Tarama"); SpriteAyarla("Puantiye", 0, true, false);
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Kok + "/Arayuz/Doku/Simgeler" }))
                 SpriteAyarlaYol(AssetDatabase.GUIDToAssetPath(g));
             DokuAyarla("Parazit");
@@ -283,6 +283,7 @@ namespace Yaramaz.Editor
             YakinBakisKur(tuval.transform, akis, isik, anaKam); // yakından bak (2026-12-14)
             var sd = sistem.AddComponent<Saydamlastirici>(); sd.kamera = anaKam; sd.hedefler = new[] { cocuk.bas };
             AltTuvallerKur(tuval.transform, akis, harita);
+            ArayuzDokunmaSadele();
 
 
             EditorSceneManager.SaveScene(sahne, SahneYolu);
@@ -391,7 +392,7 @@ namespace Yaramaz.Editor
             // Sıcak ton katmanı gündüz görünmez (yalnız gece görüşünde serin griye döner), tarama çizgisi yok.
             var ay = ArayuzAyarlari.Ornek;
             var tuval = TuvalKur("KameraFiltresi", RenderMode.ScreenSpaceOverlay, 5);
-            tuval.GetComponent<GraphicRaycaster>().enabled = false;
+            Object.DestroyImmediate(tuval.GetComponent<GraphicRaycaster>()); // süs tuvali dokunuş almaz (performans paketi 4)
             var ton = Resim(tuval.transform, "SicakTon", null, SicakTonRengi, Vector2.zero, Vector2.zero); Doldur(ton.rectTransform);
             var g = Bos2("Guvenli", tuval.transform); Doldur(g); g.gameObject.AddComponent<GuvenliAlan>();
             // 2026-12-15 simetri: dış kenar 36 (düğmelerle aynı hiza); üstte durdur sırasının, altta ipucu düğmesinin ~25 px dışında
@@ -487,7 +488,7 @@ namespace Yaramaz.Editor
             foreach (var ad in ekranlar) { var t = Bul(tuval, ad); if (t != null) AltTuval(t); else Debug.LogWarning("[Kurucu] alt tuval için yok: " + ad); }
             foreach (var d in tuval.GetComponentsInChildren<KeceDugme>(true)) if (d.nabiz) AltTuval(d.transform);
             foreach (var k in tuval.GetComponentsInChildren<KeceKonfeti>(true)) AltTuval(k.transform);
-            if (harita != null && harita.isaret != null) AltTuval(harita.isaret);
+            // harita işaretinin alt tuvali içerik prefabında (HaritaKur)
             if (akis.takvimHalka != null) foreach (var h in akis.takvimHalka) if (h != null) AltTuval(h.transform);
             if (akis.takvimKutu != null) foreach (var k in akis.takvimKutu) if (k != null) AltTuval(k);
             if (akis.teklifRozeti != null) AltTuval(akis.teklifRozeti);
@@ -539,7 +540,9 @@ namespace Yaramaz.Editor
 
         static KeceDugme DugmeYap(RectTransform kece, bool nabiz)
         {
-            var d = kece.gameObject.AddComponent<KeceDugme>(); d.nabiz = nabiz; return d;
+            var d = kece.gameObject.AddComponent<KeceDugme>(); d.nabiz = nabiz;
+            var k = kece.GetComponent<Kece>(); if (k != null && k.Govde != null) k.Govde.raycastTarget = true;
+            return d;
         }
 
         static KeceDugme YuvarlakDugme(Transform ust, string ad, Color renk, string simge, float cap, Vector2 capa, Vector2 yer)
@@ -630,7 +633,7 @@ namespace Yaramaz.Editor
             ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single;
             ti.spritePixelsPerUnit = ppu; ti.mipmapEnabled = mip; ti.alphaIsTransparency = true;
             ti.wrapMode = dose ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.textureCompression = TextureImporterCompression.Compressed; // varsayılan platform da sıkıştırılmış (performans paketi 3)
             MobilASTC(ti);
             var ayar = new TextureImporterSettings(); ti.ReadTextureSettings(ayar); ayar.spriteMeshType = SpriteMeshType.FullRect; ti.SetTextureSettings(ayar);
             ti.spriteBorder = new Vector4(kenar, kenar, kenar, kenar);

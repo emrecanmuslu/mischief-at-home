@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Yaramaz
@@ -22,17 +23,34 @@ namespace Yaramaz
         [Tooltip("Gölgenin aşağı kayması")]
         public float golgeKayma = 12f;
 
-        Image govde, dikisIm, golgeIm;
-        int imza; Vector2 sonBoyut;
+        // kurulu parçalar sahnede/prefabda kaydedilir (performans paketi 4, 2026-12-21): etkinleşince imza aynıysa yeniden kurulmaz
+        [SerializeField, HideInInspector] Image govde, dikisIm, golgeIm;
+        [SerializeField, HideInInspector] int imza; Vector2 sonBoyut;
 
         public Image Govde => govde;
 
-        void OnEnable() { Kur(); }
+        void OnEnable()
+        {
+            if (Application.isPlaying && govde != null && dikisIm != null && golgeIm != null && imza == Imza())
+            { if (((RectTransform)transform).rect.size != sonBoyut) Uygula(); return; } // zaten kurulu: yalnız boyut değiştiyse uydur
+            Kur();
+        }
         void OnRectTransformDimensionsChange() { if (isActiveAndEnabled) Uygula(); }
 #if UNITY_EDITOR
         void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); }
 #endif
-        int Imza() => System.HashCode.Combine(renk, yaricap, dikis, golge, golgeKayma);
+        // kalıcı imza: System.HashCode her açılışta başka tohum kullanır, kaydedilen imza tutmazdı
+        int Imza()
+        {
+            unchecked
+            {
+                int h = 17;
+                h = h * 31 + System.BitConverter.SingleToInt32Bits(renk.r); h = h * 31 + System.BitConverter.SingleToInt32Bits(renk.g);
+                h = h * 31 + System.BitConverter.SingleToInt32Bits(renk.b); h = h * 31 + System.BitConverter.SingleToInt32Bits(renk.a);
+                h = h * 31 + System.BitConverter.SingleToInt32Bits(yaricap); h = h * 31 + System.BitConverter.SingleToInt32Bits(golgeKayma);
+                return h * 31 + (dikis ? 1 : 0) + (golge ? 2 : 0);
+            }
+        }
 
         public void Kur()
         {
@@ -41,7 +59,7 @@ namespace Yaramaz
             golgeIm = Parca(transform, "Golge", ay.golgeSprite, Image.Type.Sliced, 0);
             govde = Parca(transform, "Govde", ay.keceSprite, Image.Type.Tiled, 1);
             dikisIm = Parca(transform, "Dikis", ay.dikisSprite, Image.Type.Tiled, 2);
-            govde.raycastTarget = true;
+            govde.raycastTarget = DokunmaGerek();
             Uygula();
         }
 
@@ -61,6 +79,25 @@ namespace Yaramaz
             var g = golgeIm.rectTransform; g.offsetMin = new Vector2(-14, -14 - golgeKayma); g.offsetMax = new Vector2(14, 14 - golgeKayma);
             sonBoyut = b;
         }
+
+        /// Gövde dokunuş yakalasın mı (performans paketi 4): kaydırılan listenin içindeki süs keçeler (yol noktası, yama, madalyon)
+        /// yakalamaz — kaydırma alanının kendi zemini sürüklemeyi alır; kendisinde ya da listeye kadar üstünde dokunuş alan bileşen
+        /// (KeceDugme, Button…) olan keçe yakalar. Liste dışında eski davranış: her keçe dokunuşu tutar (arkadaki dünyaya geçmez).
+        public void DokunmaYenile() { if (govde != null) govde.raycastTarget = DokunmaGerek(); }
+
+        bool DokunmaGerek()
+        {
+            var sr = GetComponentInParent<ScrollRect>(true);
+            if (sr == null || sr.transform == transform) return true;
+            for (var t = transform; t != null && t != sr.transform; t = t.parent)
+            {
+                t.GetComponents(tampon);
+                foreach (var c in tampon) if (c is IEventSystemHandler) { tampon.Clear(); return true; }
+            }
+            tampon.Clear();
+            return false;
+        }
+        static readonly System.Collections.Generic.List<MonoBehaviour> tampon = new();
 
         public void RenkAyarla(Color c) { renk = c; imza = Imza(); if (govde != null) govde.color = c; }
 

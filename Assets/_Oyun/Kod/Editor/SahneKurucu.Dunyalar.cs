@@ -33,9 +33,8 @@ namespace Yaramaz.Editor
             akis.harita = yeni; EditorUtility.SetDirty(akis);
             AltTuval(yeni.transform);
             foreach (var d in yeni.GetComponentsInChildren<KeceDugme>(true)) if (d.nabiz) AltTuval(d.transform);
-            if (yeni.isaret != null) AltTuval(yeni.isaret);
             EditorSceneManager.MarkSceneDirty(yeni.gameObject.scene);
-            return $"harita kuruldu: {yeni.dugmeler.Length} seviye, {yeni.dunyaIcerik.Length} dünya, taşınan {tasinan.Count}";
+            return $"harita kuruldu: {yeni.dunyaAdet.Length} dünya, içerik prefabı Resources/{HaritaIcerik.Yol}, taşınan {tasinan.Count}";
         }
     }
 }

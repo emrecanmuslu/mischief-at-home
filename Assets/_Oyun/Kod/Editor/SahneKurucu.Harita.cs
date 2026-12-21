@@ -124,9 +124,11 @@ namespace Yaramaz.Editor
             var sr = kay.gameObject.AddComponent<ScrollRect>();
             sr.horizontal = false; sr.vertical = true; sr.movementType = ScrollRect.MovementType.Elastic;
             sr.elasticity = 0.12f; sr.inertia = true; sr.decelerationRate = 0.12f; sr.scrollSensitivity = 30f;
+            // performans paketi 4 (2026-12-21): yolların hepsi tek kökte kurulur, sonunda prefab olarak kaydedilip sahneden çıkar
+            var icKok = Bos2("HaritaIcerik", kay); Doldur(icKok);
             RectTransform IcerikYap(string ad)
             {
-                var ic = Bos2(ad, kay);
+                var ic = Bos2(ad, icKok);
                 ic.anchorMin = new Vector2(0, 1); ic.anchorMax = new Vector2(1, 1); ic.pivot = new Vector2(0.5f, 1);
                 return ic;
             }
@@ -148,8 +150,8 @@ namespace Yaramaz.Editor
             RectTransform zemin = null, susK = null, yolK = null;
             string[] desenler = { "Yama_Ekose", "Yama_Puantiye", "Yama_Cizgi" };
             Color[] zeminRenk = { new(0.90f, 0.77f, 0.66f), new(0.80f, 0.86f, 0.82f), new(0.81f, 0.77f, 0.82f) };
-            foreach (var dn in desenler) SpriteAyarla(dn, 0, true, true);
-            SpriteAyarla("Yama_Kare", 0, true, true);
+            foreach (var dn in desenler) SpriteAyarla(dn, 0, true, false); // yalnız arayüzde: mip yok (performans paketi 3)
+            SpriteAyarla("Yama_Kare", 0, true, false);
             Color[] susRenk = { ay.kiremit, ay.camgobegi, ay.hardal, ay.mor, ay.turuncu };
             int susSira = 0;
             void Sus(Vector2 yer, float aci, bool soluk)
@@ -301,7 +303,19 @@ namespace Yaramaz.Editor
             Simge(onizKilit, "Simge", "kilit", 30, Vector2.zero, beyaz);
             foreach (var gg in oniz.GetComponentsInChildren<Graphic>()) gg.raycastTarget = false;
             oniz.gameObject.SetActive(false);
-            h.onizleme = oniz; h.onizlemeSimge = onizSimge;
+
+            // içerik prefabı: bağlantılar HaritaIcerik'te; harita ilk açılınca HaritaEkrani kurar
+            var hi = icKok.gameObject.AddComponent<HaritaIcerik>();
+            hi.dunyaIcerik = dunyaIcerik; hi.dugmeler = dugmeler; hi.numaralar = numaralar; hi.yildizlar = yildizlar;
+            hi.grupYildiz = grupYildiz; hi.grupBaslik = grupBaslik; hi.grupAd = grupAd;
+            hi.isaret = isaret; hi.onizleme = oniz; hi.onizlemeSimge = onizSimge;
+            AltTuval(isaret);
+            foreach (var kc in icKok.GetComponentsInChildren<Kece>(true)) kc.DokunmaYenile(); // listedeki süsler dokunuş almaz
+            var prefabYol = $"{Kok}/Resources/{HaritaIcerik.Yol}.prefab";
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(prefabYol));
+            PrefabUtility.SaveAsPrefabAsset(icKok.gameObject, prefabYol);
+            Object.DestroyImmediate(icKok.gameObject);
+            sr.content = null;
 
             // ---- üst çubuk
             var geri = YuvarlakDugme(kok, "GeriDugmesi", ay.mor, "ev", 120, UstSol, new Vector2(36 + 60, -90));
@@ -312,12 +326,10 @@ namespace Yaramaz.Editor
             Simge(top, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var topSayi = Yazi(top, "Sayi", null, "0", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
 
-            h.kaydirma = sr; h.icerik = icerik; h.geriDugmesi = geri; h.toplamYildiz = topSayi;
-            h.dugmeler = dugmeler; h.numaralar = numaralar; h.yildizlar = yildizlar;
-            h.grupYildiz = grupYildiz; h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.isaret = isaret;
-            h.grupBaslik = grupBaslik; h.grupAd = grupAd; h.gruplar = gruplar;
+            h.kaydirma = sr; h.geriDugmesi = geri; h.toplamYildiz = topSayi;
+            h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.gruplar = gruplar;
             DunyaSekmeleriKur(kok, h, dunyalar);
-            h.dunyaIcerik = dunyaIcerik; h.dunyaIlk = dunyaIlk; h.dunyaAdet = dunyaAdet;
+            h.dunyaIlk = dunyaIlk; h.dunyaAdet = dunyaAdet;
             return h;
         }
 
