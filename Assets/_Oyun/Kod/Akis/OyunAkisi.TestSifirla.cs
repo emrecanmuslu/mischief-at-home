@@ -7,10 +7,12 @@ namespace Yaramaz
 {
     // GEÇİCİ — TestFlight testi için (2026-12-16, kullanıcı isteği): "Her şeyi sıfırla" düğmesi. Uygulamayı ilk kurulmuş gibi
     // yapar (bütün kayıt + ayarlar + albüm dosyaları + bulut kaydı silinir) ve kapatır. Mağazaya (prod) çıkmadan önce bu dosya
-    // ve AyarlariAc içindeki TestSifirlaKur çağrısı kaldırılır (GDD notu).
+    // ve AyarlariAc içindeki TestSifirlaKur çağrısı kaldırılır; FPS düğmesiyle birlikte FpsGostergesi.cs de (GDD notu).
     public partial class OyunAkisi
     {
         RectTransform testSifirla; TMP_Text testSifirlaYazi; float testSifirlaOnay = -1f;
+        // GEÇİCİ (mobil test 2, 2026-12-21): FPS göstergesi aç/kapa, sıfırla düğmesinin altında; mağazadan önce kalkar (FpsGostergesi.cs)
+        RectTransform testFps; TMP_Text testFpsYazi;
 
         void TestSifirlaKur()
         {
@@ -27,7 +29,25 @@ namespace Yaramaz
                 testSifirlaYazi.font = surumYazisi.font;
             }
             testSifirlaOnay = -1f; TestSifirlaYaz();
+            if (testFps == null)
+            {
+                // sıfırla ile yan yana (alt alta panelin kenarından taşıyordu): ikisi de 380 px, ortanın iki yanında
+                testSifirla.sizeDelta = new Vector2(380f, 70f); testSifirlaYazi.rectTransform.sizeDelta = new Vector2(350f, 60f);
+                testSifirlaYazi.enableAutoSizing = true; testSifirlaYazi.fontSizeMin = 18f; testSifirlaYazi.fontSizeMax = 30f;
+                var y0 = testSifirla.anchoredPosition; testSifirla.anchoredPosition = y0 + new Vector2(-196f, 0f);
+                testFps = YeniKece("TestFps", testSifirla.parent, new Vector2(380f, 70f), new Color(0.33f, 0.42f, 0.52f), 22f);
+                testFps.anchorMin = testFps.anchorMax = testSifirla.anchorMin;
+                testFps.anchoredPosition = y0 + new Vector2(196f, 0f);
+                var d = testFps.gameObject.AddComponent<KeceDugme>(); d.tiklandi.AddListener(() => { FpsGostergesi.Degistir(); TestFpsYaz(); });
+                testFpsYazi = YeniYazi("Yazi", testFps, new Vector2(350f, 60f), new Vector2(0f, 2f), 30f, Color.white);
+                testFpsYazi.font = surumYazisi.font; testFpsYazi.enableAutoSizing = true; testFpsYazi.fontSizeMin = 18f; testFpsYazi.fontSizeMax = 30f;
+            }
+            TestFpsYaz();
         }
+
+        void TestFpsYaz() => testFpsYazi.text = FpsGostergesi.Acik
+            ? Dil.T("ayarlar.testFpsAcik", "Test: FPS göstergesi açık")
+            : Dil.T("ayarlar.testFpsKapali", "Test: FPS göstergesi kapalı");
 
         void TestSifirlaYaz() => testSifirlaYazi.text = testSifirlaOnay > 0f
             ? Dil.T("ayarlar.testSifirlaOnay", "Emin misin? Tekrar dokun")

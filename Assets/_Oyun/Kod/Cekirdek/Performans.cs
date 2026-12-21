@@ -10,7 +10,7 @@ namespace Yaramaz
     /// • Orta: projenin mevcut ayarları (çizim ölçeği 0,8, FXAA).
     /// • Yüksek: çizim ölçeği 1,0 ve 2x MSAA; MSAA açıkken kameranın FXAA'sı kapanır (ikisi birden çalışmaz).
     /// • Düşük: çizim ölçeği 0,65, gölge mesafesi 8 m / 512 piksel, kumlanma ve balık gözü kapalı.
-    /// Kare hızı (her kademe): menüde, haritada ve oyun içi panolar açıkken 30; oyunda ve Evim'de 60.
+    /// Kare hızı: oyunda ve Evim'de 60; menüde, haritada ve oyun içi panolar açıkken Orta/Yüksek'te 60, Düşük'te 30 (2026-12-21).
     /// İzleyici (her kademe): oyunda 3 sn ortalaması 19 ms'yi aşarsa sırayla Yüksek → Orta (kalıcı), çizim ölçeği 0,65 (oturum boyu),
     /// en son o seviye boyunca 30 kare. Ayarlar URP varlığının çalışma anı kopyasına yazılır; proje varlığı değişmez
     /// (editörde oyun bitince asıl varlık geri konur). Yeni kopya kurulunca eskisi yok edilir.
@@ -135,8 +135,10 @@ namespace Yaramaz
             if (izleyici != null) izleyici.Sifirla();
         }
 
-        /// Oyunda ve Evim'de 60, menüde / haritada / pano açıkken 30; izleyici indirdiyse o seviye boyunca 30.
-        static void KareHizi() => Application.targetFrameRate = evde || (oyunda && !panoAcik && !karIndi) ? 60 : 30;
+        /// Oyunda ve Evim'de 60; menüde / haritada / pano açıkken Orta ve Yüksek kademede de 60, Düşük kademede 30 (pil);
+        /// izleyici indirdiyse o seviye boyunca 30. Mobil test 2 (2026-12-21, iPhone 15 Pro): menü ve Ayarlar panosu 30 karede
+        /// açılış animasyonlarında takılıyor hissi veriyordu (120 Hz ekranda 30 kare dört yenilemede bir).
+        static void KareHizi() => Application.targetFrameRate = evde || (oyunda && !panoAcik && !karIndi) || (!Dusuk && !(oyunda && karIndi)) ? 60 : 30;
 
         /// Evim (meta ev) açık: etkileşimli 3B ekran, menü sayılmaz (60 kare).
         public static void EvDurumu(bool acik) { evde = acik; KareHizi(); }
@@ -154,15 +156,30 @@ namespace Yaramaz
             return false;
         }
 
+        /// Test göstergesi için kısa durum: kademe harfi (D/O/Y), hedef kare, çizim ölçeği (GEÇİCİ, FpsGostergesi).
+        public static string KisaDurum
+        {
+            get
+            {
+                var v = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+                return (Seviye == Kademe.Dusuk ? "D" : Seviye == Kademe.Orta ? "O" : "Y") + " " + Application.targetFrameRate
+                    + " x" + (v != null ? v.renderScale.ToString("0.00") : "?") + (v != null && v.msaaSampleCount > 1 ? " msaa" + v.msaaSampleCount : "");
+            }
+        }
+
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
         static void Log(string s) => Debug.Log("Performans izleyici: " + s);
 
         /// Oyunda kare süresini izler (her kademe). Ölçüm yalnız seviye oynanırken (pano kapalı, zaman akıyor) yapılır;
         /// pano durumu 4 Hz yoklanır. Her düşüşten sonra yeni 3 sn'lik pencere beklenir.
+        /// Mobil test 2 (2026-12-21, iPhone 15 Pro "3. bölümde yavaşlık"): tek tük takılma kareleri (ilk kez görünen eşyanın
+        /// gölgelendirici/boru hattı hazırlığı, yükleme sonrası) 3 sn'lik ortalamayı 19 ms'nin üstüne itip güçlü telefonu kalıcı
+        /// olarak Orta'ya, sonra 0,65 ölçeğe ve 30 kareye indirebiliyordu. Artık 50 ms'yi aşan takılma kareleri ortalamaya girmez,
+        /// düşüş için art arda iki ağır pencere gerekir, giriş/pano dönüşü payı 2,5 sn.
         class Izleyici : MonoBehaviour
         {
-            float toplam, yokla, bekle; int adet;
-            public void Sifirla() { toplam = 0f; adet = 0; bekle = 1f; }
+            float toplam, yokla, bekle, sure; int adet, agir;
+            public void Sifirla() { toplam = 0f; adet = 0; sure = 0f; agir = 0; bekle = 2.5f; }
             void Update()
             {
                 float dt = Time.unscaledDeltaTime;
@@ -181,10 +198,12 @@ namespace Yaramaz
                 if (!UnityEditor.EditorPrefs.GetBool("Yaramaz.PerfIzleyici", false)) return; // editör kare süresi cihazı yansıtmaz: yalnız istenince
 #endif
                 if (bekle > 0f) { bekle -= dt; return; } // seviye girişi / pano dönüşü takılmaları sayılmaz
-                toplam += Mathf.Min(dt, 0.1f); adet++;
-                if (toplam < 3f) return;
-                float ort = toplam / adet; toplam = 0f; adet = 0;
-                if (ort > 0.019f) { if (Dus()) bekle = 1f; }
+                sure += dt;
+                if (dt <= 0.05f) { toplam += dt; adet++; } // takılma karesi (tek seferlik hazırlık) sürekli yavaşlık sayılmaz
+                if (sure < 3f) return;
+                float ort = adet > 0 ? toplam / adet : 0f; toplam = 0f; adet = 0; sure = 0f;
+                agir = ort > 0.019f ? agir + 1 : 0;
+                if (agir >= 2) { agir = 0; if (Dus()) bekle = 1.5f; }
             }
         }
     }

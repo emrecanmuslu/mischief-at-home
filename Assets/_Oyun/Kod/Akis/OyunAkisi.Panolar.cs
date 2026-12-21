@@ -180,7 +180,7 @@ namespace Yaramaz
         void AyarlariAc()
         {
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
-            SatirlariEsitle();
+            // mobil test 2 (2026-12-21): satır boyları açılışta bir kez ölçülür (iki kez ölçmek ~2 ms'lik ek iş, takılma payı)
             TestSifirlaKur(); // GEÇİCİ: TestFlight testi; prod'dan önce kaldırılacak
             if (ayarReklamIzinDugmesi != null) ayarReklamIzinDugmesi.gameObject.SetActive(Reklam.GizlilikSecenegiVar);
             SatirlariDiz();
