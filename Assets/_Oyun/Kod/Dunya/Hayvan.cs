@@ -29,7 +29,17 @@ namespace Yaramaz
         Sequence hareket; readonly List<Vector3> noktalar = new();
         Vector3 govdeOlcek;
 
-        void Awake() { if (govde != null) govdeOlcek = govde.localScale; Oynat(Bosta, 1f); }
+        // ayak kayması denetimi (2026-12-21, "ayak yere tam basar"): klipte basan patinin gövdeye göre hızı (m/sn; ölçüldü, arka patiler).
+        // Yolda animasyon hızı her karede gerçek hıza eşlenir; kalan farkı ve dönüşleri pati kilidi (iki kemikli IK) alır.
+        const float KosDogalHiz = 0.77f, YuruDogalHiz = 0.345f;
+        PatiKilidi pati; int animDurum;
+
+        void Awake()
+        {
+            if (govde != null) govdeOlcek = govde.localScale;
+            if (animator != null) { pati = gameObject.AddComponent<PatiKilidi>(); pati.Kur(animator); }
+            Oynat(Bosta, 1f);
+        }
 
         // ---- ağır çekim (kullanıcı 2026-12-15: çocuk ağır çekimdeyken kedi normal hızda koşuyordu) ----
         // Ağır çekimde hayvanlar da yavaşlar: hareket dizisi ve animasyon aynı ölçekle (çocuğun ölçeği çok küçük olabildiği için sabit bir
@@ -60,9 +70,13 @@ namespace Yaramaz
         void Oynat(int durum, float hizCarpani)
         {
             if (animator == null) return;
-            animHiz = hizCarpani;
+            animHiz = hizCarpani; animDurum = durum;
             animator.speed = hizCarpani * zamanOlcek;
             animator.CrossFadeInFixedTime(durum, 0.15f, 0);
+            // pati kilidi yalnız ayakta (dururken, yürürken, koşarken, sıçrarken); oturma/yatma/uyku kliplerinde patiler klibe kalır.
+            // Bosta'da kilit bırakılırken patiler küçük adımlarla duruş pozuna yerleşir (kaymaz), sonra kilit kapanır.
+            if (pati != null) pati.Ac(durum == Yuru || durum == Kos || durum == Zipla || durum == Pati);
+            // (Bosta: Ac(false) → patiler yerleşme adımlarıyla duruş pozuna oturur, sonra kilit kapanır)
         }
 
         /// Uyuyor mu (2026-12-14): yerleşimde durum "uyuyor" verilir; ürkünce, kaçınca ya da oyuncak kovalayınca uyanır.
@@ -112,6 +126,7 @@ namespace Yaramaz
         public Sequence Kac(Vector3 nokta)
         {
             Uyuyor = false;
+            if (pati != null) pati.Ac(true);
             hareket.Stop(); yeme.Stop();
             Kabar();
             var bas = transform.position;
@@ -168,7 +183,8 @@ namespace Yaramaz
                 var kolay = ilk && sonParca ? Ease.InOutSine : ilk ? Ease.InSine : sonParca ? Ease.OutSine : Ease.Linear;
                 float sure = m / hiz * (kolay == Ease.Linear ? 1f : kolay == Ease.InOutSine ? 1.35f : 1.18f);
                 if (ilk) { var ilkHiz = m > 0.05f ? Kos : Yuru; hareket.ChainCallback(this, h => h.Oynat(ilkHiz, 1f)); }
-                hareket.Chain(Tween.Position(transform, n, sure, kolay));
+                var a0 = onceki; var b0 = n;
+                hareket.Chain(Tween.Custom(this, 0f, 1f, sure, (h, u) => h.YolKare(a0, b0, u), kolay));
                 if (ds > 0f)
                 {
                     hareket.Group(Tween.Rotation(transform, hedef, Mathf.Min(ds, sure * 0.8f), Ease.OutSine));
@@ -178,6 +194,23 @@ namespace Yaramaz
                 yolYonu = hedef; onceki = n; ilk = false;
             }
             return onceki;
+        }
+
+        /// Yol parçasında bir kare: yer + adım hızı gerçek hıza eşlenir (kalkışta hızlanır, varışta yavaşlar; ağır çekimde de).
+        void YolKare(Vector3 a, Vector3 b, float u)
+        {
+            var p = Vector3.LerpUnclamped(a, b, u);
+            float dt = Time.deltaTime;
+            if (animator != null && dt > 0f)
+            {
+                var d = p - transform.position; d.y = 0f; // yalnız yatay (ürküp zıplama sarsıntısı sayılmaz)
+                float v = d.magnitude / dt;
+                float dogal = animDurum == Yuru ? YuruDogalHiz : KosDogalHiz;
+                // kare süresi oynaşmasın diye hafif yumuşatılır (kalan farkı pati kilidi alır)
+                animator.speed = Mathf.Lerp(animator.speed, Mathf.Min(v / dogal, 4.5f), 1f - Mathf.Exp(-dt * 25f));
+                animHiz = zamanOlcek > 0.0001f ? animator.speed / zamanOlcek : 1f;
+            }
+            transform.position = p;
         }
 
         // Boşta canlılık: varınca birkaç saniye sonra ara sıra yalanır ya da oturur; hareket başlayınca biter (Update yok, tek tween dizisi).
@@ -198,7 +231,7 @@ namespace Yaramaz
         }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; etkinler.Add(this); }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; etkinler.Remove(this); hareket.Stop(); yeme.Stop(); BosAnDur(); olcekTw.Stop(); zamanOlcek = 1f; }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; etkinler.Remove(this); hareket.Stop(); yeme.Stop(); BosAnDur(); olcekTw.Stop(); zamanOlcek = 1f; if (pati != null) pati.Kapat(); }
 
         void OlayGeldi(Olay o)
         {
@@ -211,6 +244,7 @@ namespace Yaramaz
         public Sequence Kovala(Transform oyuncak, bool oyna = true)
         {
             Uyuyor = false;
+            if (pati != null) pati.Ac(true);
             hareket.Stop(); yeme.Stop();
             var o = oyuncak.position;
             var bas = transform.position;
