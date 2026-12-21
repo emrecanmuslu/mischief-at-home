@@ -37,7 +37,10 @@ namespace Yaramaz
             if (hedef == null || !hedef.gameObject.activeInHierarchy) return;
             var c = new Vector3[4]; hedef.GetWorldCorners(c);
             float sf = Mekanik.Katman.GetComponent<Canvas>().scaleFactor;
-            float y = (c[0].y - Screen.height * 0.5f) / Mathf.Max(0.01f, sf); // katman merkez çapalı; piksel → arayüz birimi
+            // kartın tam açık hâlinin altı (2026-12-21: kart yazıya göre uzuyor; küçükken yerleşen rozet açılan kartın altında kalmasın)
+            var hc = hedef.GetComponentInParent<Canvas>(); float hsf = hc != null ? hc.rootCanvas.scaleFactor : 1f;
+            float alt = oa != null ? Mathf.Min(c[0].y, c[1].y - oa.GorevTamBoy * hsf) : c[0].y;
+            float y = (alt - Screen.height * 0.5f) / Mathf.Max(0.01f, sf); // katman merkez çapalı; piksel → arayüz birimi
             kok.anchoredPosition = new Vector2(0f, y - (28f + 52f));
         }
 

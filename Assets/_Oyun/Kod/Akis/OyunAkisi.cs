@@ -357,15 +357,18 @@ namespace Yaramaz
 
         // ---- görev kartı (telefon testi 2026-12-13, kullanıcı kararı: balon kalır, üst yazı kısalır)
         // Kart bölüm başında açık görünür, sonra yalnız simgeye küçülür (çocuğun hedefini balon zaten gösteriyor); dokununca açılır.
-        float gorevGenis = GorevTamGenis, gorevSimgeX = GorevSimgeTamX; Sequence gorevTw;
-        public const float GorevTamGenis = 660f, GorevSimgeTamX = -250f;
+        float gorevGenis = GorevTamGenis, gorevBoy = GorevKucuk, gorevSimgeX = GorevSimgeTamX; Sequence gorevTw;
+        // Ölçüler (mobil test 2026-12-21: kart üstteki KAYIT/oda rozetlerine değiyordu, simetrik değildi, yazı ~27 pt'ye küçülüyordu):
+        // kart ekranın orta ekseninde, üst kenarı KAYIT ve oda rozetlerinin (güvenli alan üstünden 200..266) 24 birim altında;
+        // en geniş hâli o iki rozetin dış kenarlarıyla aynı hizada (64..1016). Kart yazıya göre daralır ve aşağı uzar; yazı en az 34 pt.
+        public const float GorevTamGenis = 952f, GorevSimgeTamX = -400f, GorevUst = 290f, GorevKucuk = 130f;
+        const float GorevKenar = 34f, GorevSimgeBoy = 84f, GorevAra = 22f, GorevDikey = 26f, GorevYazi = 42f, GorevYaziEnAz = 34f, GorevSatirArasi = -14f;
+        /// Görev kartının tam açık yüksekliği (kadraj dışı sayacı kartın altına bu ölçüyle yerleşir).
+        public float GorevTamBoy => gorevBoy;
         void GorevAc(float sure, bool hemen = false)
         {
             if (gorevKarti == null || gorevYazisi == null) return;
-            var k = (RectTransform)gorevKarti.transform;
-            // tam ölçüler sabit (SahneKurucu ile aynı): sahneden okumak, sahne küçülmüş hâliyle kaydedilince kartı kalıcı bozuyordu
-            // (telefon testi 2026-12-15: kart simge boyunda kaldı, yazı taşıp simgenin altında görünüyordu)
-            gorevGenis = GorevTamGenis; gorevSimgeX = GorevSimgeTamX;
+            GorevOlc();
             gorevTw.Stop();
             if (hemen) GorevDuzen(1f);
             if (gorevSimge == null || !gorevSimge.enabled) { GorevDuzen(1f); return; } // simgesiz görev küçülmez (boş kart kalmasın)
@@ -373,6 +376,54 @@ namespace Yaramaz
                 .Chain(Tween.Custom(this, hemen ? 1f : gorevOran, 1f, hemen ? 0.01f : 0.3f, (t, o) => t.GorevDuzen(o), Ease.OutBack, useUnscaledTime: true))
                 .ChainDelay(sure)
                 .Chain(Tween.Custom(this, 1f, 0f, 0.35f, (t, o) => t.GorevDuzen(o), Ease.InOutCubic, useUnscaledTime: true));
+        }
+
+        /// Kartın tam hâli yazıdan ölçülür (her açılışta; sahnedeki küçülmüş ölçü okunmaz): yazı önce 42 pt tek satır denenir,
+        /// sığmazsa kaydırılır; 3 satırı aşarsa 34 pt'ye dek küçülür, yine sığmazsa kart aşağı uzar (yazı kart dışına taşmaz).
+        void GorevOlc()
+        {
+            var k = (RectTransform)gorevKarti.transform;
+            k.anchorMin = k.anchorMax = new Vector2(0.5f, 1f); k.pivot = new Vector2(0.5f, 1f); // üstten asılı: uzayınca aşağı büyür
+            k.anchoredPosition = new Vector2(0f, -GorevUst);
+            bool simge = gorevSimge != null && gorevSimge.enabled;
+            var y = gorevYazisi; var yr = y.rectTransform;
+            y.enableAutoSizing = false; y.textWrappingMode = TextWrappingModes.Normal; y.overflowMode = TextOverflowModes.Overflow;
+            y.alignment = simge ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Midline; y.lineSpacing = GorevSatirArasi;
+            float solPay = simge ? GorevSimgeBoy + GorevAra : 0f;
+            float enFazla = GorevTamGenis - GorevKenar * 2f - solPay;
+            string m = y.text; float boy = GorevYazi; Vector2 olcu;
+            while (true)
+            {
+                y.fontSize = boy;
+                float tek = y.GetPreferredValues(m, 99999f, 0f).x;
+                float en = Mathf.Min(enFazla, tek + 2f);
+                olcu = new Vector2(en, y.GetPreferredValues(m, en, 0f).y);
+                if (olcu.y <= y.GetPreferredValues("A\nA\nA", en, 0f).y + 1f || boy <= GorevYaziEnAz) break;
+                boy -= 2f;
+            }
+            // satırları dengele: satır sayısı aynı kalırken en dar genişlik (son satırda tek sözcük kalmasın, kart gereksiz geniş olmasın)
+            if (olcu.x >= enFazla - 1f)
+            {
+                float yuk = olcu.y, alt = olcu.x * 0.4f, ust = olcu.x;
+                for (int i = 0; i < 9; i++)
+                {
+                    float orta = (alt + ust) * 0.5f;
+                    if (y.GetPreferredValues(m, orta, 0f).y <= yuk + 1f) ust = orta; else alt = orta;
+                }
+                olcu = new Vector2(Mathf.Min(enFazla, ust + 4f), yuk);
+            }
+            gorevGenis = GorevKenar * 2f + solPay + olcu.x;
+            gorevBoy = Mathf.Max(GorevKucuk, olcu.y + GorevDikey * 2f);
+            float sol = -gorevGenis * 0.5f + GorevKenar;
+            yr.anchorMin = yr.anchorMax = yr.pivot = new Vector2(0.5f, 0.5f);
+            yr.sizeDelta = new Vector2(olcu.x + 2f, olcu.y + 4f);
+            yr.anchoredPosition = new Vector2(sol + solPay + olcu.x * 0.5f, 0f);
+            if (gorevSimge != null)
+            {
+                var sr = gorevSimge.rectTransform; sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0.5f, 0.5f);
+                sr.sizeDelta = new Vector2(GorevSimgeBoy, GorevSimgeBoy); gorevSimge.preserveAspect = true;
+                gorevSimgeX = sol + GorevSimgeBoy * 0.5f;
+            }
         }
         float gorevOran = 1f;
 
@@ -387,14 +438,15 @@ namespace Yaramaz
             if (gorevKarti != null) Tween.PunchScale(gorevKarti.transform, Vector3.one * 0.08f, 0.35f, 6, useUnscaledTime: true);
             Ses.Cal(Ses.Tur.Tik, 0.6f);
         }
-        /// o = 1: tam kart (simge + yazı), o = 0: yalnız simge (yuvarlak küçük kart).
+        /// o = 1: tam kart (simge + yazı), o = 0: yalnız simge (yuvarlak küçük kart). Yazı kart neredeyse tam açılınca belirir
+        /// (daralırken kart dışına taşmış görünmesin).
         void GorevDuzen(float o)
         {
             gorevOran = o;
-            var k = (RectTransform)gorevKarti.transform; float kucuk = 130f;
-            k.sizeDelta = new Vector2(Mathf.LerpUnclamped(kucuk, gorevGenis, o), k.sizeDelta.y);
-            var c = gorevYazisi.color; c.a = Mathf.Clamp01(o * 1.6f - 0.6f); gorevYazisi.color = c;
-            if (gorevSimge != null) { var p = gorevSimge.rectTransform.anchoredPosition; p.x = Mathf.LerpUnclamped(0f, gorevSimgeX, o); gorevSimge.rectTransform.anchoredPosition = p; }
+            var k = (RectTransform)gorevKarti.transform;
+            k.sizeDelta = new Vector2(Mathf.LerpUnclamped(GorevKucuk, gorevGenis, o), Mathf.Max(GorevKucuk * 0.5f, Mathf.LerpUnclamped(GorevKucuk, gorevBoy, o)));
+            var c = gorevYazisi.color; c.a = Mathf.Clamp01((o - 0.7f) / 0.3f); gorevYazisi.color = c;
+            if (gorevSimge != null) { var p = gorevSimge.rectTransform.anchoredPosition; p.x = Mathf.LerpUnclamped(0f, gorevSimgeX, o); p.y = 0f; gorevSimge.rectTransform.anchoredPosition = p; }
         }
 
         /// Kısa bildirim balonu (ekranın altında; uzun yazı daha uzun kalır).
