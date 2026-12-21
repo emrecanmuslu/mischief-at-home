@@ -71,12 +71,65 @@ namespace Yaramaz.Editor
             for (int k = 0; k < kaynak.subMeshCount; k++) if (k == 0 || k == 1 || k == 11) tum.AddRange(kaynak.GetIndices(k)); // yalnız ten, giysi, saç (göz, diş, kaş, kirpik dışarıda)
             m.subMeshCount = 1; m.SetTriangles(tum, 0);
             m.bounds = kaynak.bounds;
+            m = Sadele(m, SadeLod, SadeSisir); // performans paketi 3 (2026-12-21): 13.108 → ~6.400 üçgen (saç tam kalır), sıkı tepe biçimi
             const string yol = "Assets/_Oyun/Resources/Karakter/CocukIzMesh.asset";
             var eski = AssetDatabase.LoadAssetAtPath<Mesh>(yol);
             if (eski != null) { EditorUtility.CopySerialized(m, eski); EditorUtility.SetDirty(eski); }
             else AssetDatabase.CreateAsset(m, yol);
             AssetDatabase.SaveAssets();
             Debug.Log("CocukIzMesh pişirildi: " + v.Length + " tepe, göz " + gozler.Count);
+        }
+
+        // Sadeleştirme (performans paketi 3, 2026-12-21): Unity'nin ağ LOD üreticisiyle (tepe seçen sadeleştirme, yeni tepe üretmez)
+        // istenen kademe alınır, kullanılmayan tepeler atılır. Sadeleşen yüzey çocuğun ağının biraz içine düşebildiği için tepeler
+        // normalleri yönünde hafifçe şişirilir (iz katmanı çocuğun üstünde kalır). Renk 8 bit, uv3 16 bit (görünüş aynı, bellek yarı).
+        public const int SadeLod = 4; public const float SadeSisir = 0.004f;
+        public static Mesh Sadele(Mesh kaynak, int lod, float sisir)
+        {
+            // saç (ince kartlar; renk.g > 0,5 olan tepeye değen üçgenler) sadeleşince delik kalıyordu: saç tam çözünürlükte kalır, yalnız ten+giysi sadeleşir
+            var kc = kaynak.colors; var tumIx = kaynak.GetTriangles(0);
+            var govde = new System.Collections.Generic.List<int>(); var sac = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < tumIx.Length; i += 3)
+            {
+                bool s = kc[tumIx[i]].g > 0.5f || kc[tumIx[i + 1]].g > 0.5f || kc[tumIx[i + 2]].g > 0.5f;
+                var l = s ? sac : govde; l.Add(tumIx[i]); l.Add(tumIx[i + 1]); l.Add(tumIx[i + 2]);
+            }
+            var gecici = Object.Instantiate(kaynak);
+            gecici.subMeshCount = 1; gecici.SetTriangles(govde, 0);
+            MeshLodUtility.GenerateMeshLods(gecici, lod + 1);
+            var aralik = gecici.GetLod(0, Mathf.Min(lod, gecici.lodCount - 1));
+            int[] ix;
+            using (var veri = Mesh.AcquireReadOnlyMeshData(gecici))
+            {
+                ix = new int[aralik.indexCount + sac.Count];
+                if (gecici.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16) { var d = veri[0].GetIndexData<ushort>(); for (int i = 0; i < aralik.indexCount; i++) ix[i] = d[(int)aralik.indexStart + i]; }
+                else { var d = veri[0].GetIndexData<int>(); for (int i = 0; i < aralik.indexCount; i++) ix[i] = d[(int)aralik.indexStart + i]; }
+            }
+            for (int i = 0; i < sac.Count; i++) ix[aralik.indexCount + i] = sac[i];
+            Object.DestroyImmediate(gecici);
+            var v = kaynak.vertices; var n = kaynak.normals; var c = kaynak.colors; var bw = kaynak.boneWeights;
+            var u3 = new System.Collections.Generic.List<Vector4>(); kaynak.GetUVs(2, u3);
+            var yeniNo = new int[v.Length]; for (int i = 0; i < yeniNo.Length; i++) yeniNo[i] = -1;
+            var nv = new System.Collections.Generic.List<Vector3>(); var nn = new System.Collections.Generic.List<Vector3>(); var nc = new System.Collections.Generic.List<Color>();
+            var nu = new System.Collections.Generic.List<Vector4>(); var nb = new System.Collections.Generic.List<BoneWeight>();
+            for (int i = 0; i < ix.Length; i++)
+            {
+                int k = ix[i];
+                if (yeniNo[k] < 0) { yeniNo[k] = nv.Count; nv.Add(v[k] + n[k] * sisir); nn.Add(n[k]); nc.Add(c[k]); nu.Add(u3[k]); nb.Add(bw[k]); }
+                ix[i] = yeniNo[k];
+            }
+            var m = new Mesh { name = kaynak.name, indexFormat = nv.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(nv); m.SetNormals(nn); m.SetColors(nc); m.SetUVs(2, nu); m.boneWeights = nb.ToArray(); m.bindposes = kaynak.bindposes;
+            m.SetTriangles(ix, 0);
+            m.SetVertexBufferParams(nv.Count,
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4, 1),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord2, UnityEngine.Rendering.VertexAttributeFormat.Float16, 4, 1),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.BlendWeight, UnityEngine.Rendering.VertexAttributeFormat.Float32, 4, 2),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.BlendIndices, UnityEngine.Rendering.VertexAttributeFormat.UInt32, 4, 2)); // deri: konum+normal akış 0, öbürleri 1, ağırlık 2 (GPU deri kuralı)
+            m.bounds = kaynak.bounds;
+            return m;
         }
 
         static string KemikAdi(Transform[] k, BoneWeight w)

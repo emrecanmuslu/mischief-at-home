@@ -509,7 +509,7 @@ namespace Yaramaz
         // ---- odanın durağan parçaları (performans denetimi 2026-12-14) ----
         // Yalnız Kutu3B duvar/zemin/süs parçaları birleştirilir: nesnede ve oda köküne kadar üstlerinde Transform, ağ, Kutu3B ve
         // çarpıştırıcıdan başka bileşen yoksa (eşya, yuva, kapı, akvaryum, su vb. hiçbir davranış bileşeni olan dal dahil edilmez).
-        // Kök oda nesnesidir: bölüm kökü sarsılınca birleşik parçalar da onunla birlikte sarsılır. Düşük kademede küçük süslerin gölgesi kapanır.
+        // Kök oda nesnesidir: bölüm kökü sarsılınca birleşik parçalar da onunla birlikte sarsılır. Küçük süslerin gölgesi her kademede kapanır.
         readonly List<Mesh> birlesikler = new();
         readonly List<GameObject> birlesecek = new();
         readonly List<Component> bilesenTampon = new();
@@ -526,19 +526,23 @@ namespace Yaramaz
             return false;
         }
 
+        // küçük durağan süs (en uzun kenarı 30 cm altı) gölge çizmez (performans paketi 3, 2026-12-21: önce yalnız Düşük kademede;
+        // artık her kademede — gölge geçişindeki çizim sayısı düşer, bu boydaki süsün gölgesi ekranda zor seçilir)
+        static void KucukGolgeKapat(MeshRenderer mr)
+        {
+            if (mr.shadowCastingMode == ShadowCastingMode.Off) return;
+            var b = mr.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.3f) mr.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
         void OdaBirlestir(GameObject oda)
         {
             birlesecek.Clear();
-            bool dusuk = Performans.Dusuk;
             foreach (var k in oda.GetComponentsInChildren<Kutu3B>())
             {
                 if (!k.TryGetComponent<MeshFilter>(out var mf) || !k.TryGetComponent<MeshRenderer>(out var mr)) continue;
                 if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mr.enabled || !Duragan(k.transform, oda.transform)) continue;
                 if (Veri != null && Veri.anneSure > 0f && (k.name == "Kapi" || k.name == "KapiKolu")) continue; // anne bu kapıyı açıp girecek (AnneGelisi)
-                if (dusuk && mr.shadowCastingMode != ShadowCastingMode.Off)
-                {
-                    var b = mr.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.3f) mr.shadowCastingMode = ShadowCastingMode.Off;
-                }
+                KucukGolgeKapat(mr);
                 k.enabled = false; // yeniden etkinleşirse ağı baştan kurup birleşik ağı bozmasın
                 birlesecek.Add(k.gameObject);
             }
@@ -547,7 +551,7 @@ namespace Yaramaz
             if (dekor != null)
                 foreach (var mf in dekor.GetComponentsInChildren<MeshFilter>())
                     if (mf.sharedMesh != null && mf.sharedMesh.isReadable && mf.TryGetComponent<MeshRenderer>(out var dr) && dr.enabled
-                        && Duragan(mf.transform, oda.transform)) birlesecek.Add(mf.gameObject);
+                        && Duragan(mf.transform, oda.transform)) { KucukGolgeKapat(dr); birlesecek.Add(mf.gameObject); }
             if (birlesecek.Count < 2) return;
             StaticBatchingUtility.Combine(birlesecek.ToArray(), oda);
             foreach (var g in birlesecek)

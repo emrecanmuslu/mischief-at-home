@@ -3,7 +3,7 @@
 **Tarih:** 2026-12-21  
 **Kapsam:** 182 çalışma zamanı C# dosyası (~30.251 satır), `Oyun_EvKamerasi.unity`, URP/Kalite/Fizik/Ses/Player ayarları, 271 doku, 309 FBX, 119 ses klibi, 104 malzeme, prefablar, `Resources` ve `Addressables`.  
 **Not:** Bu belge salt-okuma denetim bulguları ve somut uygulama önerilerini içerir; hiçbir kod, sahne veya varlık dosyasına müdahale edilmemiştir.
-**Uygulama durumu:** ✅ = yapıldı (paket ve tarih yanında). Kararlar: kullanıcı 2026-12-21 (paket 1 GPU/kademe, paket 2 sızıntı/GC/fizik).
+**Uygulama durumu:** ✅ = yapıldı (paket ve tarih yanında). Kararlar: kullanıcı 2026-12-21 (paket 1 GPU/kademe, paket 2 sızıntı/GC/fizik, paket 3 varlıklar, paket 4 arayüz mimarisi, paket 5 kullanılmayan paketler).
 
 ---
 
@@ -119,27 +119,27 @@
 ## 6. Öncelik 2 — Varlıklar, VRAM / RAM ve APK/IPA Boyutu
 
 ### 6.1. Dokular (VRAM'de en kolay %50–70 tasarruf)
-- **Android/iOS platform override eksik:** `Assets/_Oyun` içindeki **271 dokunun 0'ında** açık `ASTC` (`6x6` / `4x4`) platform ayarı tanımlı.
-- **89 UI dokusunda `enableMipMap: 1` açık:** `Arayuz/Doku/` ve `Simgeler/` altındaki 2B UI dokularında mipmap hem **+%33 boşa VRAM** harcar hem bulanıklık yapar → kapatılmalı.
-- **15 arayüz dokusu sıkıştırmasız (`textureCompression: 0`):** `Kece.png`, `Dikis.png`, `Golge.png`, `Balon.png`, `Halka.png`, `Kose.png`, `Puantiye.png`, `Yama_*.png`, `Ikon_1024.png` (1,94 MB), `Ikon_Arka.png` (1,08 MB), `Ikon_On.png`. Mağaza ikonlarının build'e girmediği doğrulanmalı; UI dokularına `ASTC 4x4/6x6` uygulanmalı.
-- **30 büyük doku `maxTextureSize >= 2048`:** `HaliDesen_Oval.png` (1,87 MB), `HaliDesen_Kare.png` (1,85 MB), `Plaj_Arka.png`, `Veranda_Arka.png`, `Balkon_Arka.png`, `Bahce_Arka.png`, `Tablo_Salon.png`, `Pencere_*.png`, `Cocuk_lambert10_BASE_COLOR.png`. Dikey mobil ekranda (`renderScale: 0.8`) bunların `1024` (tablo/pencere süslerinde `512`) yapılması VRAM'i 4× azaltır.
+- ✅ (paket 3, 2026-12-21: doğrulandı — Android varsayılanı ASTC (PlayerSettings), iOS da ASTC; geçersiz kılma olmayan dokuların otomatik biçimi iki platformda ASTC 6x6) **Android/iOS platform override eksik:** `Assets/_Oyun` içindeki **271 dokunun 0'ında** açık `ASTC` (`6x6` / `4x4`) platform ayarı tanımlı.
+- ✅ (paket 3: yalnız arayüzde kullanılan Kose, Puantiye, Yama_* dokularında mip kapandı. Balon ve Halka 3B dünyada da çizildiği (çocuğun balonu, yuva işareti SpriteRenderer) için mip açık kaldı; Simgeler kaynak dokuları oyuna atlas üzerinden girer, atlas da çocuğun 3B düşünce balonunu çizdiği için mip açık kaldı) **89 UI dokusunda `enableMipMap: 1` açık:** `Arayuz/Doku/` ve `Simgeler/` altındaki 2B UI dokularında mipmap hem **+%33 boşa VRAM** harcar hem bulanıklık yapar → kapatılmalı.
+- ✅ (paket 3: Android/iOS'ta bu dokular zaten ASTC 4x4 geçersiz kılmalıydı; varsayılan platform da sıkıştırıldı. Ikon_* yalnız uygulama simgesi kaynağı, oyunda yüklenmez) **15 arayüz dokusu sıkıştırmasız (`textureCompression: 0`):** `Kece.png`, `Dikis.png`, `Golge.png`, `Balon.png`, `Halka.png`, `Kose.png`, `Puantiye.png`, `Yama_*.png`, `Ikon_1024.png` (1,94 MB), `Ikon_Arka.png` (1,08 MB), `Ikon_On.png`. Mağaza ikonlarının build'e girmediği doğrulanmalı; UI dokularına `ASTC 4x4/6x6` uygulanmalı.
+- ✅ (paket 3: doğrulandı — kaynağı 1024'ten büyük her dokunun mobildeki etkin sınırı zaten 1024; halılar Android/iOS'ta 1024 ASTC 6x6, görüntü aynı) **30 büyük doku `maxTextureSize >= 2048`:** `HaliDesen_Oval.png` (1,87 MB), `HaliDesen_Kare.png` (1,85 MB), `Plaj_Arka.png`, `Veranda_Arka.png`, `Balkon_Arka.png`, `Bahce_Arka.png`, `Tablo_Salon.png`, `Pencere_*.png`, `Cocuk_lambert10_BASE_COLOR.png`. Dikey mobil ekranda (`renderScale: 0.8`) bunların `1024` (tablo/pencere süslerinde `512`) yapılması VRAM'i 4× azaltır.
 - **UI Sprite Atlası:** Şu an yalnızca `Simgeler_Atlas.spriteatlasv2` var; `Arayuz/Doku/` altındaki ana UI dokularının ikinci bir `UI_Ana_Atlas`'ta toplanması UI batch/draw call sayısını düşürür.
 
 ### 6.2. 3B Modeller, `CocukIzMesh.asset` ve Çok Parçalı Prefablar
-- **`Resources/Karakter/CocukIzMesh.asset` (`2,62 MB`):** `14.233 vertex`, `39.324 index` (**13.108 üçgen**). Tek bir kaza izi mesh'i için aşırı yoğun; ~1.500–2.500 üçgene sadeleştirilmesi (~6× tasarruf) önerilir.
+- ✅ (paket 3: Unity ağ LOD üreticisiyle ten+giysi sadeleşti, saç kartları tam kaldı (sadeleşince saçta delik açılıyordu), tepeler 4 mm şişirildi; renk 8 bit, uv3 16 bit. 13.108 → 6.409 üçgen, 14.233 → 5.625 tepe, dosya 2,75 → 0,93 MB; un/çamur/ruj/su/pudra izleri önce/sonra aynı) **`Resources/Karakter/CocukIzMesh.asset` (`2,62 MB`):** `14.233 vertex`, `39.324 index` (**13.108 üçgen**). Tek bir kaza izi mesh'i için aşırı yoğun; ~1.500–2.500 üçgene sadeleştirilmesi (~6× tasarruf) önerilir.
 - **FBX import ayarları (309 model):**
   - `306/309` modelde `meshCompression: Off (0)` → `Medium` açılmalı.
-  - `212/309` modelde `importBlendShapes: 1`, `195/309` modelde `importCameras/Lights: 1` → gereksiz olanlarda kapatılmalı.
-  - `50/309` modelde `isReadable: 1` (RAM'de CPU+GPU çift kopya). `StaticBatchingUtility.Combine` kapsamına girmeyen (hareketli eşya/dekor) modellerde `isReadable: 0` yapılmalı.
+  - ✅ (paket 3: 213 FBX'te kamera/ışık/blendshape içe aktarma kapandı; hiçbir FBX'te kamera, ışık ya da blendshape yoktu, çıktı aynı) `212/309` modelde `importBlendShapes: 1`, `195/309` modelde `importCameras/Lights: 1` → gereksiz olanlarda kapatılmalı.
+  - ❌ (paket 3: değiştirilmedi — 50 okunur modelin hepsi çalışma zamanı statik birleştirmesinde (OdaBirlestir: SekilDekor/OdaSekil, Evim: MetaEv ve KayKit mobilya, plaj avlusu D3 süsleri) okunuyor; okunmaz olursa birleşmez) `50/309` modelde `isReadable: 1` (RAM'de CPU+GPU çift kopya). `StaticBatchingUtility.Combine` kapsamına girmeyen (hareketli eşya/dekor) modellerde `isReadable: 0` yapılmalı.
   - Büyük karakter/animasyon FBX'leri (`KediOreo.fbx` 3,47 MB, `Anne@Kizgin.fbx` 1,61 MB, `Cocuk.fbx` 1,28 MB, `Cocuk@*.fbx` 0,7–1,1 MB): Animasyon FBX'lerinde mesh tekrarının kapalı olduğu ve `Animation Compression = Optimal` kullanıldığı doğrulanmalı.
 - **Ağır oda ve eşya prefabları:**
   - `Bahce*.prefab`: **335–356 GO / 303–321 `MeshRenderer`** · `Balkon`: `211 MR` · `PlajAvlu`: `202 MR` · `Veranda*`: `173–183 MR` · `BoyaIzleri.prefab`: `132 MR` · `PapatyaDemeti.prefab`: `51 MR`.
   - Çok parçalı süslerin (`BoyaIzleri`, `PapatyaDemeti`, bahçe çit/çalı kümeleri) tek birleşik mesh olarak dışa aktarılması `Instantiate` süresini ve draw call'ı belirgin düşürür.
-  - Toplam `1.413` `CastShadows=On` renderer'dan zemin/halı ve 30 cm altı küçük süslerde gölgeyi prefab seviyesinde kapatmak (yalnız `Dusuk` kademede değil) tüm cihazlarda shadow pass maliyetini hafifletir. Ayrıca `51/104` malzemede `GPU Instancing` kapalı (`Enable GPU Instancing` açılmalı).
+  - ✅ (paket 3: oda kurulumunda 30 cm altı durağan süslerin gölgesi artık her kademede kapanır (önce yalnız Düşük); oda şekli dekoru da dahil) Toplam `1.413` `CastShadows=On` renderer'dan zemin/halı ve 30 cm altı küçük süslerde gölgeyi prefab seviyesinde kapatmak (yalnız `Dusuk` kademede değil) tüm cihazlarda shadow pass maliyetini hafifletir. Ayrıca `51/104` malzemede `GPU Instancing` kapalı (`Enable GPU Instancing` açılmalı). ✅ (paket 3: URP/Lit malzemelerde açıldı — SRP Batcher dışında kalan MaterialPropertyBlock'lu çizimler örneklenir, Lit'in örnekleme çeşitlemesi zaten derlemedeydi; çalışma kopyasında ilgisiz değişikliği olan 15 malzemeye dokunulmadı; Unlit/Particles'a yeni çeşitleme eklememek için açılmadı)
 
 ### 6.3. `Resources/` (`20,08 MB`), Sesler, Fontlar ve Kullanılmayan Paketler
-- **`Resources/Kartpostal` (`4,53 MB`, 12 dosya):** Yalnız nadir gösterilen kartpostallar; `Addressables`'a taşınmalı veya gösterim sonrası `Resources.UnloadAsset` çağrılmalı.
-- **Sesler (`61/119` klip stereo / `forceToMono: 0`):** 3B dünya efektleri (`Fiskiye`, `SacKurutma`, `RobotSupurge`, `Camur`, `SuSicrama`, `Konfeti` vb.) `Force To Mono` yapılmalı (hem ses RAM'i yarıya iner hem 3B yönlendirme iyileşir).
+- ✅ (paket 3: `Assets/_Oyun/Kartpostal`, Addressables grubu "Kartpostal" (her kare ayrı paket), `Yaramaz/Entegrasyon/Kartpostal paketini kur`; gösterilirken yüklenir, kapanınca bırakılır) **`Resources/Kartpostal` (`4,53 MB`, 12 dosya):** Yalnız nadir gösterilen kartpostallar; `Addressables`'a taşınmalı veya gösterim sonrası `Resources.UnloadAsset` çağrılmalı.
+- ✅ (paket 3: doğrulandı — 3B çalınan bütün klipler zaten mono; stereo kalan yalnız 2 müzik) **Sesler (`61/119` klip stereo / `forceToMono: 0`):** 3B dünya efektleri (`Fiskiye`, `SacKurutma`, `RobotSupurge`, `Camur`, `SuSicrama`, `Konfeti` vb.) `Force To Mono` yapılmalı (hem ses RAM'i yarıya iner hem 3B yönlendirme iyileşir).
 - **Fontlar (`~15,6 MB` temel paket):**
   - `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF` (`2,80 MB`) oyunda kullanılmıyorsa `TMP Settings` varsayılanından çıkarılıp kaldırılabilir.
   - `Baloo_SDF.asset` (`6,74 MB`) ve `BalooOrta_SDF.asset` (`6,07 MB`) atlas boyutu/karakter seti yalnızca desteklenen Latin+TR/DE/FR/ES/PT/ID gliflerine daraltılırsa ~6–8 MB RAM ve paket boyutu kazanılır.

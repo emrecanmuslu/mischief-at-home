@@ -1,14 +1,16 @@
 using System;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 
 namespace Yaramaz
 {
     /// <summary>
     /// Bölüm geçişi mikro hikâyesi (kararlar 2026-12-16, madde 8): bir bölüm bitip yenisine geçerken 2–3 karelik yazısız keçe
-    /// kartpostal. Kareler oyunun kendi odalarından çekilmiş görüntüler (Resources/Kartpostal/b{grup}_{n}.png; yalnız gösterilirken
-    /// yüklenir, kapanınca bırakılır). Her kare beyaz fotoğraf kenarlı keçe kart olarak hafif eğik düşer; dokununca yana uçar,
+    /// kartpostal. Kareler oyunun kendi odalarından çekilmiş görüntüler (Assets/_Oyun/Kartpostal/b{grup}_{n}.png, Addressables grubu "Kartpostal",
+    /// adres "Kartpostal/b{grup}_{n}" — performans paketi 3, 2026-12-21: Resources'tan çıktı; yalnız gösterilirken yüklenir, kapanınca bırakılır). Her kare beyaz fotoğraf kenarlı keçe kart olarak hafif eğik düşer; dokununca yana uçar,
     /// sıradaki gelir. Altta kare noktaları. Her geçiş bir kez gösterilir (kayıt: kart.b{grup}).
     /// </summary>
     public class Kartpostal : MonoBehaviour
@@ -17,17 +19,30 @@ namespace Yaramaz
         Action bitince; Texture2D[] kareler; int sira = -1; RectTransform kart; Kece[] noktalar; CanvasGroup grup; bool gecis;
 
         static string Anahtar(int grup) => "kart.b" + grup;
+        public static string Adres(string dosya) => "Kartpostal/" + dosya;
+        System.Collections.Generic.List<AsyncOperationHandle<Texture2D>> tutamaklar;
 
         /// Grubun kareleri varsa ve daha önce gösterilmediyse kartpostalı açar; yoksa hemen bitince'yi çağırır.
         public static void Goster(int grup, Action bitince)
         {
             if (Acik || grup <= 0 || PlayerPrefs.GetInt(Anahtar(grup), 0) == 1) { bitince?.Invoke(); return; }
             var liste = new System.Collections.Generic.List<Texture2D>();
-            for (int i = 1; i <= 3; i++) { var t = Resources.Load<Texture2D>("Kartpostal/b" + grup + "_" + i); if (t != null) liste.Add(t); }
+            var tut = new System.Collections.Generic.List<AsyncOperationHandle<Texture2D>>();
+            for (int i = 1; i <= 3; i++)
+            {
+                string adres = Adres("b" + grup + "_" + i);
+                // olmayan adres hata yazmasın: önce konum aranır (katalogda, anında)
+                var yer = Addressables.LoadResourceLocationsAsync(adres, typeof(Texture2D)); yer.WaitForCompletion();
+                bool bulundu = yer.Status == AsyncOperationStatus.Succeeded && yer.Result != null && yer.Result.Count > 0;
+                Addressables.Release(yer);
+                if (!bulundu) continue;
+                var h = Addressables.LoadAssetAsync<Texture2D>(adres); var t = h.WaitForCompletion();
+                if (t != null) { liste.Add(t); tut.Add(h); } else Addressables.Release(h);
+            }
             if (liste.Count == 0) { bitince?.Invoke(); return; }
             PlayerPrefs.SetInt(Anahtar(grup), 1); PlayerPrefs.Save();
             var g = new GameObject("Kartpostal", typeof(RectTransform)); g.transform.SetParent(Mekanik.Katman, false);
-            var k = g.AddComponent<Kartpostal>(); k.bitince = bitince; k.kareler = liste.ToArray(); k.Kur();
+            var k = g.AddComponent<Kartpostal>(); k.bitince = bitince; k.kareler = liste.ToArray(); k.tutamaklar = tut; k.Kur();
         }
 
         void Kur()
@@ -83,11 +98,17 @@ namespace Yaramaz
             Tween.Alpha(grup, 0f, 0.3f, useUnscaledTime: true).OnComplete(this, s =>
             {
                 Acik = false; var b = s.bitince; Destroy(s.gameObject);
-                foreach (var t in s.kareler) Resources.UnloadAsset(t);
+                s.Birak();
                 b?.Invoke();
             });
         }
 
-        void OnDestroy() { if (Acik && kart == null) Acik = false; }
+        void Birak()
+        {
+            if (tutamaklar != null) foreach (var h in tutamaklar) if (h.IsValid()) Addressables.Release(h);
+            tutamaklar = null; kareler = null;
+        }
+
+        void OnDestroy() { if (Acik && kart == null) Acik = false; Birak(); }
     }
 }
