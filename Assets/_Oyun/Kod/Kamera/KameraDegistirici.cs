@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,8 +30,22 @@ namespace Yaramaz
             ad[1] = v.kamera2Adi != null && !string.IsNullOrEmpty(v.kamera2Adi.turkce) ? v.kamera2Adi.ToString() : ad[0];
             // açık hava odasının (veranda, plaj avlu) yan manzara resmi iki kameranın arasındaysa yan odanın kamerasını kapatır:
             // KAM 2'deyken gizlenir, KAM 1'e dönünce geri gelir (2026-12-19)
+            arayaGiren = ManzaraArada(kok, v)?.gameObject;
+        }
+
+        /// Açık hava odasının yan manzara resmi KAM 2'yi kapatıyor mu: iki kameranın arasında ya da KAM 2 ile odağının arasında
+        /// (veranda KAM 2'si x 4,7'de, manzara x 5'te, yan oda x 6'da: 2026-12-21 dış inceleme, 100/120 KAM 2 duvar görüyordu).
+        public static Transform ManzaraArada(Transform kok, BolumVerisi v)
+        {
+            if (v == null || v.kamera2Yeri == Vector3.zero) return null;
+            var k1 = v.kameraYeri; var k2 = v.kamera2Yeri; var od = v.kamera2Odak;
             foreach (var t in kok.GetComponentsInChildren<Transform>(true))
-                if (t.name == "Manzara_Sag" && (t.position.x - yer[0].x) * (t.position.x - yer[1].x) < 0f) { arayaGiren = t.gameObject; break; }
+            {
+                if (t.name != "Manzara_Sag") continue;
+                float x = t.position.x;
+                if ((x - k1.x) * (x - k2.x) < 0f || (od != Vector3.zero && (x - k2.x) * (x - od.x) < 0f)) return t;
+            }
+            return null;
         }
 
         IEnumerator Start()
