@@ -27,6 +27,7 @@ Dikey ekranlı, 3D, bölüm bazlı mobil bulmaca oyunu; oda tavan köşesindeki 
 - Problem ilk bakışta anlaşılır. Yazı az, anlatım görsel (düşünce balonu, ikon, yüz ifadesi).
 - Çocuğun kritik davranışları deterministiktir; yalnız süs hareketleri rastgeledir.
 - **Gerçek fizik** (kullanıcı kuralı 2026-12-13): her nesne katıdır, içinden geçilmez. Küçük eşya ve oyuncaklar gerçek fizikle (Rigidbody) hareket eder; büyük mobilya sabit ama katıdır. Yeni eşya eklerken fiziği de kurulur: kütle, çarpıştırıcı, sekme, kırılganlık, gerekirse özel davranış (balon süzülür).
+- **Ayak yere tam basar — EN ÖNEMLİ KURAL (kullanıcı kuralı 2026-12-21):** oyunda ayağı yere basan ve yürüyen her karakterin (çocuk, anne, baba, kedi ve öbür hayvanlar, ileride eklenecekler) ayakları zeminle gerçekçi temas kurar: basan ayak zeminde **kaymaz**, yerinde durur; adım boyu ve animasyon hızı gerçek hareket hızıyla örtüşür (yerinde yürüme/"moonwalk", buz üstünde kayma, ayağın zemine gömülmesi ya da havada kalması yok). Dönüş, kalkış, duruş, hızlanma/yavaşlama, ağır çekim ve oyun hızı değişince de geçerlidir. Yeni karakter, animasyon, hareket ya da hız değişikliği eklerken bu kural ölçülerek doğrulanır (basma anında ayak kemiğinin zemindeki kayması ölçülür).
 - Yanlış hamle komik ve sevimli bir kazadır. Şiddet yok, çocuk asla gerçekten incinmez.
 - Her mekanik planında şunlar ayrı ayrı düşünülür:
   - amaç ve oyuncu kararı
