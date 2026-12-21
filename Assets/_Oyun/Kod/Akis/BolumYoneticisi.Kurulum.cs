@@ -147,6 +147,9 @@ namespace Yaramaz
             foreach (var oh in odaHalilari.ToArray())
             {
                 var hb = oh.bounds; const float pay = 0.08f;
+                // tümüyle sınırın dışındaki halı başka bir mekânda durur (bahçeden açık kapıdan görünen hol halısı): gizlenmez.
+                // Mobil test 2 (2026-12-21, Seviye 9): bu kural (284f500) holdeki halıyı da gizliyordu ("paspasın önündeki halı kalktı").
+                if (hb.max.x < sinir.x || hb.min.x > sinir.y || hb.max.z < sinir.z || hb.min.z > sinir.w) continue;
                 if (hb.min.x < sinir.x - pay || hb.max.x > sinir.y + pay || hb.min.z < sinir.z - pay || hb.max.z > sinir.w + pay)
                 { oh.gameObject.SetActive(false); haliListe.Remove(oh); odaHalilari.Remove(oh); }
             }

@@ -43,6 +43,7 @@ namespace Yaramaz
         Transform sahne, doner, klonKok; Camera kam; RenderTexture rt;
         readonly List<GameObject> havuz = new();
         readonly List<Mesh> pisirilen = new();
+        readonly List<Renderer> parcalar = new();
         // dönen parça (2026-12-15): kurmalı arabanın kurma anahtarı yakından bakışta döner (kurulabildiği görülsün)
         readonly List<Transform> donenParca = new(); Vector3 donenMerkez, donenEksen;
         int kullanilan;
@@ -290,12 +291,18 @@ namespace Yaramaz
             donenParca.Clear();
             var donenKok = kok.TryGetComponent<KurmaliAraba>(out var ka) ? ka.anahtar : null;
             if (donenKok != null) { donenMerkez = tersM.MultiplyPoint3x4(donenKok.position); donenEksen = tersM.MultiplyVector(donenKok.forward).normalized; }
-            foreach (var r in kok.GetComponentsInChildren<Renderer>())
+            // mobil test 2 (2026-12-21, Seviye 9): takılı parça (kalıcı yuvaya oturmuş eşya: musluğa takılan vana) nesnenin parçasıdır,
+            // kopyada görünür; eskiden "çekmecedeki eşya" sayılıp atlanıyor, yakın görünüm vanasız musluk gösteriyordu.
+            parcalar.Clear(); parcalar.AddRange(kok.GetComponentsInChildren<Renderer>());
+            foreach (var y in kok.GetComponentsInChildren<Yuva>())
+                if (y.kalici && y.dolu != null && !y.dolu.transform.IsChildOf(kok)) parcalar.AddRange(y.dolu.GetComponentsInChildren<Renderer>());
+            foreach (var r in parcalar)
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy || r.isPartOfStaticBatch) continue;
                 if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
                 var ic = r.GetComponentInParent<SurukleEsya>();
-                if (ic != null && ic.transform != kok && ic.transform.IsChildOf(kok)) continue; // çekmecedeki eşya: o ayrı bir nesne
+                bool takili = ic != null && ic.Bulundugu != null && ic.Bulundugu.kalici && ic.Bulundugu.transform.IsChildOf(kok);
+                if (ic != null && ic.transform != kok && ic.transform.IsChildOf(kok) && !takili) continue; // çekmecedeki eşya: o ayrı bir nesne
                 Mesh m;
                 if (r is SkinnedMeshRenderer smr) { m = new Mesh(); smr.BakeMesh(m, true); pisirilen.Add(m); }
                 else { var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue; m = mf.sharedMesh; }
