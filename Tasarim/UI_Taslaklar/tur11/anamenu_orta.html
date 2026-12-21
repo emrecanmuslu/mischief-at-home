@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 11. tur · Ana menü orta alan alternatifleri</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  body{ min-width:1300px; }
+  .kutu{ max-width:1240px; background:#f6efe2; border-radius:18px; padding:14px 20px 12px; margin:0 0 30px; box-shadow:0 2px 0 rgba(70,40,20,.12); font-size:15px; line-height:1.45; }
+  .kutu h3{ font:800 17px 'Baloo'; margin-bottom:4px; }
+  .kutu ul{ padding-left:20px; } .kutu li{ margin-top:2px; }
+  .kutu.yesil h3{ color:var(--camgobegi); }
+  .bolum{ margin:0 0 56px; }
+  .bolum-bas{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .bolum-bas .harf{ width:46px; height:46px; flex:none; border-radius:50%; background:var(--koyu); color:#fff; font:800 26px/48px 'Baloo'; text-align:center; }
+  .bolum-bas h2{ font:800 26px 'Baloo'; }
+  .bolum-bas .oneri{ font:800 14px 'Baloo'; background:var(--camgobegi); color:#fff; border-radius:12px; padding:4px 12px 2px; }
+  .tekrar{ margin:0 0 0 6px; }
+  .duzen{ display:grid; grid-template-columns:380px 1fr; gap:34px; align-items:start; max-width:1260px; }
+  .notlar{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .notlar .aciklama{ margin-top:0; }
+  .notlar h3{ font:800 16px 'Baloo'; margin:0 0 4px; }
+  .notlar ul + h3, .notlar p + h3{ margin-top:10px; }
+  .zor{ display:inline-block; font:800 13px 'Baloo'; border-radius:10px; padding:2px 9px 0; color:#fff; }
+  .satir4{ display:grid; grid-template-columns:repeat(3,380px); gap:22px 30px; align-items:start; }
+  .kare{ display:flex; flex-direction:column; align-items:center; }
+  .kare-ad{ align-self:stretch; font:800 16px 'Baloo'; margin-bottom:8px; display:flex; gap:8px; align-items:center; }
+  .kare-ad i{ font-style:normal; background:#f6efe2; border-radius:10px; padding:2px 9px 0; font-size:13px; }
+  .onerim{ max-width:1240px; background:var(--koyu); color:#fff; border-radius:20px; padding:18px 22px; font-size:15.5px; line-height:1.5; margin-bottom:40px; }
+  .onerim b{ color:#ffd54a; }
+
+  .phone.kisa{ height:660px; } .phone.kisa .screen{ height:640px; }
+  .screen{ user-select:none; }
+  [lang=de]{ hyphens:auto; }
+
+  /* ===== ÜST ve ALT: oyundaki hâl (tur9 B uygulaması) — DEĞİŞMİYOR ===== */
+  .ust-bar{ position:absolute; left:12px; right:12px; top:46px; display:flex; justify-content:space-between; align-items:center; z-index:20; }
+  .ust-sag{ display:flex; gap:6px; }
+  .hap{ height:34px; border-radius:17px; padding:0 10px 0 8px; display:inline-flex; align-items:center; gap:4px; font:800 16px/1 'Baloo'; white-space:nowrap; }
+  .hap svg{ width:18px; height:18px; flex:none; }
+  .logo{ position:absolute; left:50%; top:84px; width:200px; transform:translateX(-50%); z-index:10; filter:drop-shadow(0 3px 2px rgba(70,40,20,.25)); }
+  .kisa .logo{ width:176px; top:80px; }
+  .oyna-satir{ position:absolute; left:20px; right:20px; bottom:118px; height:80px; display:flex; gap:10px; z-index:8; }
+  .kisa .oyna-satir{ bottom:108px; height:70px; }
+  .oyna{ flex:1; border:0; border-radius:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:4px; min-width:0; }
+  .oyna b{ font:800 34px/.95 'Baloo'; letter-spacing:.5px; } .oyna span{ font:800 14px/1.1 'Baloo'; opacity:.95; text-align:center; }
+  .kisa .oyna b{ font-size:30px; }
+  .evim{ width:100px; flex:none; border:0; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; position:relative; padding:3px 10px 0; }
+  .evim svg{ width:26px; height:26px; } .evim b{ font:800 14px/1.05 'Baloo'; text-align:center; overflow-wrap:anywhere; }
+  [lang=de] .evim b{ font-size:12.5px; } .evim small{ font:800 10.5px/1 'Baloo'; opacity:.9; }
+  .alt-bar{ position:absolute; left:12px; right:12px; bottom:22px; display:flex; justify-content:space-around; align-items:flex-start; z-index:8; }
+  .kisa .alt-bar{ bottom:14px; }
+  .alt-og{ display:flex; flex-direction:column; align-items:center; gap:5px; width:82px; }
+  .alt-btn{ width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .kisa .alt-btn{ width:52px; height:52px; }
+  .alt-btn svg{ width:26px; height:26px; }
+  .alt-ad{ font:800 12px/1.05 'Baloo'; color:var(--koyu); text-align:center; overflow-wrap:anywhere; }
+  .nok-kirmizi{ position:absolute; right:-4px; top:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--kiremit); color:#fff; font:800 11.5px/21px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.28); z-index:3; }
+  .nok-sari{ position:absolute; right:-10px; top:-7px; padding:1px 6px 0; border-radius:9px; background:var(--hardal); color:#fff; font:800 10.5px/17px 'Baloo'; box-shadow:0 2px 3px rgba(0,0,0,.24); z-index:3; white-space:nowrap; }
+
+  /* ===== ORTA ALAN (değişen tek yer) ===== */
+  .orta{ position:absolute; left:18px; right:18px; top:190px; bottom:214px; z-index:5; }
+  .kisa .orta{ top:170px; bottom:194px; }
+  .orta svg{ display:block; }
+  .etiket{ border-radius:13px; padding:4px 10px 2px; font:800 12px/1.15 'Baloo'; display:inline-flex; align-items:center; gap:5px; max-width:100%; }
+  @keyframes pat{ from{ opacity:0; transform:scale(.4); } to{ opacity:1; transform:none; } }
+  @keyframes sallan{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(3deg); } }
+  @keyframes zipla{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  .kol, .kavanoz, .kuyruk, .tabure, .unlem, .ev, .esya, .kedi, .kapak, .cocuk, .fener, .b5-top, .b5-ayi, .b5-kedi, .b6-kuyruk{ transform-box:fill-box; }
+
+  /* 1 — Keçe sahne (çerçeve korunur, içi illüstrasyon) */
+  .o1 .cerceve{ position:absolute; inset:0; border-radius:26px; padding:12px; }
+  .o1 .ic{ position:relative; width:100%; height:100%; border-radius:17px; overflow:hidden; background:#e7c79c; }
+  .o1 .ic::before{ content:""; position:absolute; inset:6px; border:2px dashed rgba(255,255,255,.75); border-radius:13px; z-index:3; pointer-events:none; }
+  .o1 .ic::after{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), radial-gradient(ellipse at center, transparent 62%, rgba(70,40,20,.25) 100%); }
+  .o1 .ic svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .o1 .etiket{ position:absolute; left:12px; bottom:12px; z-index:4; }
+  .o1 .kol{ animation:uzan 2.4s ease-in-out infinite; transform-origin:0% 100%; }
+  @keyframes uzan{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-12deg); } }
+  .o1 .kavanoz{ animation:sallan 1.2s ease-in-out infinite; transform-origin:50% 100%; }
+  .o1 .kuyruk{ animation:kuyruk 1.6s ease-in-out infinite; transform-origin:0% 100%; }
+  @keyframes kuyruk{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(22deg); } }
+  .o1 .tabure{ animation:tabure 2.4s ease-in-out infinite; transform-origin:50% 100%; }
+  @keyframes tabure{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-2.5deg); } }
+  .o1 .unlem{ animation:zipla 1s ease-in-out infinite; }
+  .giris .o1 .cerceve{ animation:pat .45s cubic-bezier(.3,1.5,.5,1) both; }
+
+  /* 2 — Dünya amblemi + ilerleme */
+  .o2{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .o2 .amblem{ position:relative; width:min(230px, 72%); aspect-ratio:1; flex:none; }
+  .kisa .o2 .amblem{ width:150px; }
+  .o2 .amblem svg{ width:100%; height:100%; }
+  .o2 .amblem .ev{ animation:sallan 4s ease-in-out infinite; transform-origin:50% 90%; }
+  .o2 .serit{ border-radius:14px; padding:5px 14px 3px; text-align:center; font:800 17px/1.1 'Baloo'; max-width:100%; }
+  .o2 .serit small{ display:block; font:800 12.5px/1.15 'Baloo'; opacity:.92; }
+  .o2 .dunyalar{ display:flex; gap:14px; justify-content:center; }
+  .o2 .dk{ display:flex; flex-direction:column; align-items:center; gap:3px; width:76px; }
+  .o2 .dk .m{ width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .o2 .dk .m svg{ width:22px; height:22px; }
+  .o2 .dk span{ font:800 10.5px/1.05 'Baloo'; text-align:center; color:var(--koyu); overflow-wrap:anywhere; }
+  .o2 .dk.kapali .m{ background-color:#b5a593; }
+  .o2 .dk.kapali span{ opacity:.6; }
+  .o2 .dk .tik{ position:absolute; right:-4px; bottom:-3px; width:18px; height:18px; border-radius:50%; background:var(--camgobegi); color:#fff; font:800 12px/19px 'Baloo'; text-align:center; }
+  .kisa .o2 .dunyalar{ display:none; }
+  .o2 .ilerle-yay{ stroke-dasharray:0 999; }
+  .giris .o2 .ilerle-yay{ animation:yay 1.2s ease-out .3s both; }
+  @keyframes yay{ from{ stroke-dasharray:0 999; } to{ stroke-dasharray:var(--yay) 999; } }
+  .o2 .ilerle-yay{ stroke-dasharray:var(--yay) 999; }
+  .giris .o2 .amblem{ animation:pat .5s cubic-bezier(.3,1.5,.5,1) both; }
+  .giris .o2 .dk{ animation:pat .35s cubic-bezier(.3,1.6,.5,1) both; }
+  .giris .o2 .dk:nth-child(1){ animation-delay:.5s; } .giris .o2 .dk:nth-child(2){ animation-delay:.6s; } .giris .o2 .dk:nth-child(3){ animation-delay:.7s; }
+
+  /* 3 — Oyuncak kutusu */
+  .o3 svg{ width:100%; height:100%; overflow:visible; }
+  .o3 .esya{ animation:zipla 2.6s ease-in-out infinite; }
+  .o3 .esya.e2{ animation-delay:-.6s; animation-duration:2.2s; } .o3 .esya.e3{ animation-delay:-1.2s; animation-duration:3s; }
+  .o3 .esya.e4{ animation-delay:-1.8s; } .o3 .esya.e5{ animation-delay:-.3s; animation-duration:2.9s; } .o3 .esya.e6{ animation-delay:-2.1s; }
+  .o3 .kedi{ animation:bakis 5s ease-in-out infinite; }
+  @keyframes bakis{ 0%,55%,100%{ transform:translateY(26px); } 65%,90%{ transform:translateY(0); } }
+  .o3 .kapak{ animation:kapak 5s ease-in-out infinite; transform-origin:100% 100%; }
+  @keyframes kapak{ 0%,55%,100%{ transform:rotate(4deg); } 65%,90%{ transform:rotate(12deg); } }
+  .giris .o3 .esya{ animation:firla .6s cubic-bezier(.3,1.5,.5,1) both, zipla 2.6s ease-in-out .8s infinite; }
+  .giris .o3 .esya.e2{ animation-delay:.08s, .9s; } .giris .o3 .esya.e3{ animation-delay:.16s, 1s; } .giris .o3 .esya.e4{ animation-delay:.24s, 1.1s; } .giris .o3 .esya.e5{ animation-delay:.32s, 1.2s; } .giris .o3 .esya.e6{ animation-delay:.4s, 1.3s; }
+  @keyframes firla{ from{ opacity:0; transform:translate(var(--fx,0), 120px) scale(.3); } to{ opacity:1; transform:none; } }
+
+  /* 4 — Bebek telsizi (kayıt temalı keçe cihaz) */
+  .o4{ display:flex; align-items:center; justify-content:center; }
+  .o4 .cihaz{ position:relative; width:100%; height:100%; border-radius:34px; padding:16px 14px 14px; display:flex; flex-direction:column; gap:10px; }
+  .o4 .anten{ position:absolute; right:42px; top:-26px; width:12px; height:34px; border-radius:6px 6px 0 0; background:#6b4a3a; z-index:-1; }
+  .o4 .anten::before{ content:""; position:absolute; left:50%; top:-9px; width:14px; height:14px; border-radius:50%; transform:translateX(-50%); background:var(--kiremit); animation:yanip 1.2s steps(2) infinite; }
+  .o4 .ekran{ position:relative; flex:1; border-radius:20px; overflow:hidden; background:#4d6b66; box-shadow:inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 30px rgba(20,40,35,.6); min-height:0; }
+  .o4 .ekran svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .o4 .ekran::after{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 4px); }
+  .o4 .ekran::before{ content:""; position:absolute; inset:6px; border:2px dashed rgba(255,255,255,.45); border-radius:15px; z-index:3; }
+  .o4 .kayit{ position:absolute; left:14px; top:12px; z-index:4; font:800 12px 'Baloo'; color:#fff; display:flex; gap:5px; align-items:center; }
+  .o4 .kayit i{ width:9px; height:9px; border-radius:50%; background:#e0664c; animation:yanip 1.2s steps(2) infinite; }
+  .o4 .kanal{ position:absolute; right:14px; top:12px; z-index:4; font:800 12px 'Baloo'; color:#fff; opacity:.9; }
+  .o4 .alt-serit{ display:flex; align-items:center; gap:10px; flex:none; }
+  .o4 .hoparlor{ display:grid; grid-template-columns:repeat(4,7px); gap:4px; flex:none; }
+  .o4 .hoparlor i{ width:7px; height:7px; border-radius:50%; background:rgba(74,56,44,.45); }
+  .o4 .ses{ display:flex; align-items:flex-end; gap:3px; height:24px; flex:none; }
+  .o4 .ses i{ width:6px; border-radius:3px; background:var(--hardal); animation:ses 1s ease-in-out infinite; }
+  .o4 .ses i:nth-child(2){ animation-delay:-.2s; background:var(--hardal); } .o4 .ses i:nth-child(3){ animation-delay:-.4s; background:var(--turuncu); } .o4 .ses i:nth-child(4){ animation-delay:-.6s; background:var(--kiremit); }
+  @keyframes ses{ 0%,100%{ height:6px; } 50%{ height:22px; } }
+  .o4 .durum-yazi{ flex:1; min-width:0; font:800 13px/1.15 'Baloo'; color:#6b4a3a; overflow-wrap:anywhere; }
+  .o4 .durum-yazi small{ display:block; font:600 11.5px/1.15 'Baloo'; opacity:.8; }
+  .o4 .cocuk{ animation:sin 3.2s ease-in-out infinite; }
+  @keyframes sin{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(26px); } }
+  .o4 .fener{ animation:fener 3.2s ease-in-out infinite; transform-origin:0% 50%; }
+  @keyframes fener{ 0%,100%{ transform:translateX(0) rotate(-4deg); } 50%{ transform:translateX(26px) rotate(6deg); } }
+  .giris .o4 .cihaz{ animation:pat .45s cubic-bezier(.3,1.5,.5,1) both; }
+  .giris .o4 .ekran svg{ animation:acil .7s ease-out .35s both; }
+  @keyframes acil{ 0%{ opacity:0; transform:scaleY(.02); } 50%{ opacity:1; transform:scaleY(.02); } 100%{ transform:none; } }
+  /* ===== BİRLEŞİK (5, 6): logonun altı tek sahne ===== */
+  .birlesik{ position:absolute; left:0; right:0; top:178px; bottom:0; z-index:5; container-type:size; overflow:hidden; }
+  .kisa .birlesik{ top:162px; }
+  .birlesik svg{ display:block; width:100%; height:auto; }
+  .nesne{ position:absolute; border:0; background:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; }
+  .nesne:active{ transform:scale(.95); }
+  .n-ad{ margin-top:-2px; outline:none !important; box-shadow:0 2px 0 rgba(70,40,20,.3); border-radius:11px; padding:3px 9px 1px; font:800 12.5px/1.1 'Baloo'; white-space:normal; max-width:100%; text-align:center; position:relative; z-index:2; }
+  .n-ad.krem{ background-color:var(--krem); color:#6b4a3a; }
+  .n-ad em{ font-style:normal; opacity:.85; font-size:10.5px; }
+  .nesne .nok-kirmizi{ right:2px; top:2px; }
+  /* 5 */
+  .b5-duvar{ position:absolute; inset:0 0 42% 0; background:#ead6b8; background-image:repeating-linear-gradient(90deg, rgba(200,150,100,.16) 0 14px, transparent 14px 40px); border-radius:28px 28px 0 0; }
+  .b5-duvar::after{ content:""; position:absolute; left:14px; right:14px; top:8px; border-top:2px dashed rgba(170,120,90,.45); }
+  .b5-pencere{ position:absolute; left:26px; top:7cqh; width:96px; height:20cqh; border-radius:10px; background:#a9c6c0; border:7px solid #f3e3c8; box-shadow:0 3px 0 rgba(70,40,20,.15); }
+  .b5-pencere::before{ content:""; position:absolute; left:50%; top:0; bottom:0; border-left:5px solid #f3e3c8; transform:translateX(-50%); }
+  .b5-zemin{ position:absolute; left:0; right:0; bottom:0; height:42%; background:#b07a52; background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 3px, transparent 3px 72px); box-shadow:0 -6px 0 #8a5a3c; }
+  .b5-hali{ position:absolute; left:30px; right:30px; bottom:12%; height:20%; border-radius:30px; background:#5f9488; outline:2px dashed rgba(255,255,255,.6); outline-offset:-7px; }
+  .b5-saat{ right:22px; top:5cqh; width:15cqh; max-width:66px; }
+  .b5-evim{ left:14px; bottom:49%; width:min(32%,20cqh); }
+  .b5-bolum{ right:14px; bottom:51%; width:min(31%,20cqh); }
+  .b5-kutu{ left:50%; bottom:15%; width:min(70%,44cqh); transform:translateX(-50%); }
+  .b5-kutu:active{ transform:translateX(-50%) scale(.96); }
+  .b5-oyna{ position:absolute; left:12%; right:12%; bottom:12%; border-radius:20px; padding:4px 6px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; animation:nabiz 1.8s ease-in-out infinite; }
+  .b5-oyna b{ font:800 min(34px,7.5cqh)/.95 'Baloo'; letter-spacing:.5px; } .b5-oyna small{ font:800 12.5px/1.1 'Baloo'; }
+  .b5-hediye{ left:22px; bottom:4%; width:21%; }
+  .b5-sandik{ right:22px; bottom:4%; width:22%; }
+  .b5-top{ animation:zipla 2.4s ease-in-out infinite; } .b5-ayi{ animation:zipla 2.9s ease-in-out -1s infinite; }
+  .b5-kedi{ animation:bakis 5s ease-in-out infinite; }
+  .giris .b5 .nesne{ animation:pat .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .giris .b5 .b5-kutu{ animation:kutuGel .5s cubic-bezier(.3,1.5,.5,1) .15s both; }
+  @keyframes kutuGel{ from{ opacity:0; transform:translate(-50%,40px) scale(.6); } to{ opacity:1; transform:translateX(-50%); } }
+  .giris .b5 .b5-evim{ animation-delay:.35s; } .giris .b5 .b5-bolum{ animation-delay:.45s; } .giris .b5 .b5-hediye{ animation-delay:.55s; } .giris .b5 .b5-sandik{ animation-delay:.62s; } .giris .b5 .b5-saat{ animation-delay:.7s; }
+  /* 6 */
+  .b6-duvar{ position:absolute; inset:0; background:#e9cfa6; background-image:radial-gradient(circle at 10px 10px, rgba(200,96,74,.18) 3px, transparent 3.5px); background-size:30px 30px; border-radius:28px 28px 0 0; }
+  .b6-pencere{ position:absolute; right:24px; top:5cqh; width:92px; height:19cqh; border-radius:10px; background:#a9c6c0; border:7px solid #f3e3c8; }
+  .b6-pencere::before{ content:""; position:absolute; left:-12px; right:-12px; top:-12px; height:12px; border-radius:6px; background:#c8604a; }
+  .b6-raf{ position:absolute; left:20px; top:14cqh; width:140px; height:10px; border-radius:4px; background:#8a5a3c; box-shadow:0 3px 0 rgba(70,40,20,.2); }
+  .b6-kedi{ position:absolute; left:40px; top:calc(14cqh - 46px); width:66px !important; }
+  .b6-kuyruk{ animation:kuyruk 1.6s ease-in-out infinite; transform-origin:0% 100%; }
+  .b6-el{ position:absolute; left:-8px; bottom:calc(38% + 30cqh); width:130px; z-index:4; animation:elUzan 2.6s ease-in-out infinite; }
+  @keyframes elUzan{ 0%,100%{ transform:translateX(-14px); } 50%{ transform:translateX(10px); } }
+  .b6-tezgah-ust{ position:absolute; left:-6px; right:-6px; bottom:38%; height:16px; border-radius:6px; background:#8a5a3c; z-index:3; box-shadow:0 4px 0 rgba(70,40,20,.25); }
+  .b6-tezgah{ position:absolute; left:0; right:0; bottom:0; height:38%; background:#c98b5c; }
+  .b6-defter{ left:14px; bottom:calc(38% + 14px); width:22%; z-index:4; }
+  .b6-kavanoz{ left:50%; bottom:calc(38% + 12px); width:46%; transform:translateX(-50%); z-index:4; }
+  .b6-kavanoz:active{ transform:translateX(-50%) scale(.96); }
+  .b6-kavanoz svg{ max-height:42cqh; width:auto !important; }
+  .b6-oyna{ position:absolute; left:-10%; right:-10%; top:46%; border-radius:18px; padding:4px 4px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; animation:nabiz 1.8s ease-in-out infinite; }
+  .b6-oyna b{ font:800 min(28px,7cqh)/.95 'Baloo'; } .b6-oyna small{ font:800 12px/1.1 'Baloo'; }
+  .b6-evim{ right:12px; bottom:calc(38% + 14px); width:24%; z-index:4; }
+  .b6-dolaplar{ position:absolute; left:14px; right:14px; bottom:5%; height:28%; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; z-index:4; }
+  .b6-kapak{ position:relative; border-radius:14px; background:#b8794e; box-shadow:inset 0 0 0 2px rgba(255,255,255,.15), 0 3px 0 rgba(70,40,20,.3); outline:2px dashed rgba(255,255,255,.55); outline-offset:-6px; justify-content:center; gap:4px; padding:10px 4px 6px; height:100%; width:100%; }
+  .b6-kapak .kulp{ position:absolute; top:8px; left:50%; width:26px; height:6px; border-radius:3px; background:#6b4a3a; transform:translateX(-50%); }
+  .b6-kapak .ik{ width:min(46px,11cqh); height:min(46px,11cqh); border-radius:50%; display:flex; align-items:center; justify-content:center; margin-top:8px; flex:none; }
+  .b6-kapak .ik svg{ width:55% !important; }
+  .b6-kapak .ad{ font:800 12px/1.05 'Baloo'; color:#fff; text-align:center; overflow-wrap:anywhere; text-shadow:0 1px 0 rgba(60,30,10,.4); }
+  .b6-kapak .nok-kirmizi{ right:6px; top:6px; } .b6-kapak .nok-sari{ right:4px; top:4px; }
+  .giris .b6 .b6-kavanoz{ animation:kutuGel .5s cubic-bezier(.3,1.5,.5,1) .15s both; }
+  .giris .b6 .b6-defter, .giris .b6 .b6-evim{ animation:pat .4s cubic-bezier(.3,1.6,.5,1) .4s both; }
+  .giris .b6 .b6-kapak{ animation:pat .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .giris .b6 .b6-kapak:nth-child(1){ animation-delay:.55s; } .giris .b6 .b6-kapak:nth-child(2){ animation-delay:.62s; } .giris .b6 .b6-kapak:nth-child(3){ animation-delay:.69s; }
+</style>
+</head>
+<body>
+<div class="sayfa-bas"><h1>11. tur · Ana menü: yalnız orta alan değişiyor</h1><a class="geri" href="anamenu.html">← 11. tur ilk çalışma</a></div>
+<p class="giris">Üst kısım (kupa, ipucu, yıldız, <b>yeni logo</b>) altı seçenekte de oyundaki hâliyle aynı. Oyun içinden arka plan yok; canlı oda kalkıyor. <b>1–4</b>: alt kısım (OYNA + Evim kartı, Bölümler / Günlük / Sandık / Ayarlar) aynen korunuyor, yalnız orta alan değişiyor. <b>5–6</b>: orta ve alt alan tek bir keçe sahne; düğmeler sahnedeki nesneler. Bütün işlevler erişilebilir, sık kullanılanlar başparmak bölgesinde. Her seçenek normal ekranda (360×780) gösteriliyor; en altta altısı birlikte <b>dar ekran 360×640 + Almanca</b> olarak yer alıyor.</p>
+
+<div class="kutu yesil">
+  <h3>Canlı odanın kalkmasının performansa etkisi (dört alternatifte de geçerli)</h3>
+  <ul>
+    <li>Menüde dünya kamerası hiç çizmez. Bugün her kare 640×~1100 px'lik bir RT (MSAA 2×, gölgeli) oluşturuluyor; bu yük tamamen kalkar. Menüde GPU yükü kabaca <b>%60–80 düşer</b>; ısınma ve pil tüketimi azalır.</li>
+    <li>RT belleği (~6–8 MB) ve kameranın gezinme kodu menüde boşa çıkar. Menü yalnız arayüz olduğu için <b>30 fps</b>'e indirilebilir; animasyonlar bunda yumuşak kalır.</li>
+    <li>Menü açılışı hızlanır: ilk karede oda sahnesinin ışık ve gölgesinin hazır olmasını beklemek gerekmez.</li>
+  </ul>
+</div>
+
+<div id="bolumler"></div>
+
+<div class="bolum" id="bolDar">
+  <div class="bolum-bas"><span class="harf">7</span><h2>Dar ekran (360×640) + Almanca: altı alternatif</h2><button class="tekrar" data-tekrar="dar">▶ Girişi tekrar oynat</button></div>
+  <div class="satir4" id="darSatir"></div>
+</div>
+
+<div class="onerim">
+  <b>Önerim: 1 · Keçe sahne.</b> Beğendiğin üst ve alt kısım birebir kalıyor; değişen tek şey pencerenin içi: oyun görüntüsü yerine el yapımı keçe bir resim. Konuyu (yaramaz çocuk, kurabiye kavanozu, kedi) tek bakışta anlatıyor ve yeni logoyla aynı keçe dilini konuşuyor. Her dünyaya bir sahne çizilir (Ev Macerası: mutfak, Büyük Kaçış: bahçe kapısı, Kumsal Firarı: kumsal), böylece menü bayatlamaz. Kodda yalnız pencerenin içeriği değişir; en düşük riskli yol bu.<br>
+  <b>Orta ve alt birleşsin istersen: 6 · Mutfak tezgâhı.</b> Seçenek 1'in çizimlerini paylaşıyor. Kavanoz = OYNA, oyunun özünü düğmenin kendisine çeviriyor. Günlük / Sandık / Ayarlar dolap kapağı olarak en altta, başparmağın tam altında ve bugünkü sırada kalıyor. 5 (Oyuncak odası) daha oyunsu ama nesnelerin düğme olduğu ilk bakışta daha az belli; üretimi de daha ağır.<br>
+  <b>Ucuz yedek: 2 · Dünya amblemi.</b> Yalnız <code>Kece</code> parçaları ve ikonlar yeterli, ilerlemeyi de en açık o gösteriyor; ama duygusu daha az.
+</div>
+
+<script>
+const IK={
+  kupa:'<svg viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zm0 2H3v2a3 3 0 0 0 3 3m12-5h3v2a3 3 0 0 1-3 3m-6 3v4m-4 3h8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ampul:'<svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  yildiz:'<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 9l6.6-.8z" fill="#ffd54a" stroke="#9a6418" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  harita:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zm6-2v14m6-12v14" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/></svg>',
+  takvim:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M4 10h16M8 3v4m8-4v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  sandik:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M3 13h18M10 11h4v4h-4z" fill="none" stroke="#fff" stroke-width="2"/></svg>',
+  cark:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  ev:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V20h13V9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  kilit:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+  agac:'<svg viewBox="0 0 24 24"><path d="M12 21v-6m0 0c-4 0-7-2-7-6a7 7 0 0 1 14 0c0 4-3 6-7 6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  dalga:'<svg viewBox="0 0 24 24"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M15 4a4 4 0 1 0 4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+const M={
+  tr:{ oyna:'OYNA', sev:'Seviye 33', evim:'Evim', bol:'Bölümler', gun:'Günlük', san:'Sandık', ayr:'Ayarlar',
+       siradaki:'Sıradaki: Kurabiye kavanozu', dunya:'Ev Macerası', ilerle:'32 / 40 seviye · ★ 88', d2:'Büyük Kaçış', d3:'Kumsal Firarı',
+       kayit:'KAYIT', kanal:'KAM 1', durum:'Mutfakta bir kıpırtı var…', durumAlt:'Seviye 33 seni bekliyor', kutu:'Yaramazlık kutusu' },
+  de:{ oyna:'SPIELEN', sev:'Level 33', evim:'Mein Zuhause', bol:'Kapitel', gun:'Täglich', san:'Schatztruhe', ayr:'Einstellungen',
+       siradaki:'Als Nächstes: Keksdosenverschwörung', dunya:'Hausabenteuer', ilerle:'32 / 40 Level · ★ 88', d2:'Große Flucht', d3:'Strandausbruch',
+       kayit:'AUFNAHME', kanal:'KAM 1', durum:'In der Küche bewegt sich etwas…', durumAlt:'Level 33 wartet auf dich', kutu:'Unfugkiste' },
+};
+
+/* Keçe dikiş yardımcısı: aynı yolu beyaz kesik çizgiyle içten */
+const DK='fill="none" stroke="rgba(255,255,255,.72)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"';
+const FILTRE='<defs><filter id="kece" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>';
+
+/* ---------- 1: Keçe sahne (mutfak, çocuk tabureden kavanoza uzanıyor, kedi izliyor) ---------- */
+function orta1(t){
+  return `<div class="cerceve kece krem"><div class="ic">
+  <svg class="anim" viewBox="0 0 320 360" preserveAspectRatio="xMidYMax slice">${FILTRE}
+   <g filter="url(#kece)">
+    <rect width="320" height="360" fill="#e7c79c"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*42+8}" y="0" width="16" height="270" fill="#dfbb8c" opacity=".55"/>`).join('')}
+    <!-- pencere -->
+    <rect x="26" y="34" width="92" height="84" rx="8" fill="#f3e3c8"/><rect x="34" y="42" width="76" height="68" rx="5" fill="#a9c6c0"/>
+    <path d="M72 42v68M34 76h76" stroke="#f3e3c8" stroke-width="5"/><circle cx="96" cy="58" r="8" fill="#f0c860"/>
+    <path d="M22 30h100" stroke="#c8604a" stroke-width="9" stroke-linecap="round"/><path d="M24 30q12 40 0 66M120 30q-12 40 0 66" fill="#c8604a" stroke="#c8604a" stroke-width="10" opacity=".9"/>
+    <!-- raf + kavanoz -->
+    <rect x="168" y="108" width="140" height="11" rx="3" fill="#8a5a3c"/><path d="M180 119l8 16M296 119l-8 16" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/>
+    <rect x="276" y="84" width="20" height="24" rx="4" fill="#7d6aa8"/><rect x="280" y="90" width="12" height="12" rx="2" ${DK}/>
+    <g class="kavanoz"><rect x="208" y="44" width="56" height="64" rx="14" fill="#b7d0cf"/><rect x="214" y="50" width="44" height="52" rx="10" ${DK}/>
+      <rect x="212" y="34" width="48" height="13" rx="5" fill="#c8604a"/><path d="M216 40h40" ${DK}/>
+      <circle cx="226" cy="80" r="10" fill="#d9a35a"/><circle cx="246" cy="88" r="10" fill="#cf9650"/><circle cx="236" cy="66" r="9" fill="#d9a35a"/>
+      <circle cx="223" cy="78" r="1.8" fill="#6b4a3a"/><circle cx="229" cy="83" r="1.6" fill="#6b4a3a"/><circle cx="247" cy="86" r="1.8" fill="#6b4a3a"/><circle cx="235" cy="64" r="1.6" fill="#6b4a3a"/></g>
+    <g transform="translate(30 -4)"><g class="unlem"><path d="M252 14l-4 16" stroke="#c8604a" stroke-width="5" stroke-linecap="round"/><circle cx="246" cy="38" r="3" fill="#c8604a"/></g></g>
+    <!-- tezgâh -->
+    <rect x="182" y="200" width="150" height="100" fill="#c98b5c"/><rect x="176" y="192" width="160" height="14" rx="4" fill="#8a5a3c"/>
+    <rect x="194" y="218" width="54" height="66" rx="6" ${DK}/><rect x="258" y="218" width="54" height="66" rx="6" ${DK}/>
+    <circle cx="240" cy="250" r="3" fill="#8a5a3c"/><circle cx="266" cy="250" r="3" fill="#8a5a3c"/>
+    <!-- kedi -->
+    <g transform="translate(238 150)">
+      <path class="kuyruk" d="M34 38q18-4 16-28" fill="none" stroke="#d98a4e" stroke-width="8" stroke-linecap="round"/>
+      <rect x="0" y="16" width="40" height="28" rx="14" fill="#e09a5c"/><path d="M8 24q12 6 26 0" ${DK}/>
+      <circle cx="8" cy="14" r="14" fill="#e09a5c"/><path d="M-4 6l2-14 9 9zM12 1l8-12 2 14z" fill="#e09a5c"/>
+      <circle cx="3" cy="13" r="2.2" fill="#4a382c"/><circle cx="12" cy="13" r="2.2" fill="#4a382c"/><path d="M6 19l2 2 2-2" stroke="#4a382c" stroke-width="1.5" fill="none"/>
+    </g>
+    <!-- zemin + halı -->
+    <rect x="0" y="290" width="320" height="70" fill="#a8744c"/>${[0,1,2,3,4].map(i=>`<path d="M${i*70} 290v70" stroke="#94643f" stroke-width="3"/>`).join('')}
+    <rect x="10" y="318" width="170" height="34" rx="12" fill="#5f9488"/><rect x="18" y="324" width="154" height="22" rx="8" ${DK}/>
+    <!-- tabure + çocuk -->
+    <g class="tabure">
+      <rect x="112" y="250" width="70" height="12" rx="5" fill="#d9704e"/><path d="M120 262l-6 66M174 262l6 66M126 300h42" stroke="#b8553d" stroke-width="7" stroke-linecap="round"/>
+      <!-- bacaklar --><rect x="128" y="204" width="15" height="48" rx="6" fill="#4f6a8f"/><rect x="150" y="204" width="15" height="48" rx="6" fill="#46607f"/>
+      <rect x="124" y="244" width="22" height="9" rx="4" fill="#6b4a3a"/><rect x="148" y="244" width="22" height="9" rx="4" fill="#6b4a3a"/>
+      <!-- gövde --><rect x="122" y="152" width="50" height="60" rx="16" fill="#c8604a"/><path d="M130 170h34M130 186h34" ${DK}/>
+      <!-- uzanan kol --><g class="kol"><rect x="160" y="112" width="13" height="52" rx="6.5" fill="#c8604a" transform="rotate(34 166 160)"/><circle cx="196" cy="118" r="8" fill="#f0c9a0"/></g>
+      <rect x="114" y="160" width="13" height="40" rx="6.5" fill="#bb5843" transform="rotate(14 120 160)"/>
+      <!-- baş --><circle cx="148" cy="130" r="26" fill="#f0c9a0"/>
+      <path d="M122 126q2-28 28-28q24 0 26 22q-10-8-22-6q-6-8-14 0q-8-4-18 12z" fill="#7a4a30"/>
+      <circle cx="156" cy="132" r="3" fill="#4a382c"/><circle cx="168" cy="130" r="3" fill="#4a382c"/><path d="M154 144q8 6 14-2" stroke="#8a3a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="140" r="4" fill="#e9a08a" opacity=".7"/>
+    </g>
+   </g>
+  </svg>
+  <span class="etiket kece ince k-camgobegi">${t.siradaki}</span>
+  </div></div>`;
+}
+
+/* ---------- 2: Dünya amblemi + ilerleme ---------- */
+function orta2(t){
+  const r=92, cevre=2*Math.PI*r, yay=(cevre*32/40).toFixed(1);
+  return `<div class="amblem"><svg class="anim" viewBox="0 0 230 230">${FILTRE}
+    <g filter="url(#kece)">
+      <circle cx="115" cy="115" r="110" fill="#8a6a55"/><circle cx="115" cy="115" r="103" ${DK}/>
+      <circle cx="115" cy="115" r="${r}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="13"/>
+      <circle class="ilerle-yay" cx="115" cy="115" r="${r}" fill="none" stroke="#e2a441" stroke-width="13" stroke-linecap="round" transform="rotate(-90 115 115)" style="--yay:${yay}"/>
+      <circle cx="115" cy="115" r="80" fill="#f1dcc8"/><circle cx="115" cy="115" r="74" ${DK} style="stroke:rgba(170,120,90,.6)"/>
+      <g class="ev">
+        <path d="M66 112l49-40 49 40" fill="#c8604a"/><path d="M74 108l41-32 41 32" ${DK}/>
+        <rect x="80" y="108" width="70" height="56" rx="5" fill="#e2a441"/><rect x="85" y="113" width="60" height="46" rx="3" ${DK}/>
+        <rect x="104" y="130" width="22" height="34" rx="9" fill="#8a5a3c"/><circle cx="121" cy="148" r="2" fill="#f1dcc8"/>
+        <rect x="87" y="118" width="13" height="13" rx="2" fill="#a9c6c0"/><rect x="130" y="118" width="13" height="13" rx="2" fill="#a9c6c0"/>
+        <rect x="136" y="78" width="11" height="20" fill="#8a5040"/>
+        <!-- pencereden bakan çocuk ve çatıdaki kedi -->
+        <circle cx="136.5" cy="126" r="4.5" fill="#f0c9a0"/><path d="M131.5 125q5-7 10 0" fill="#7a4a30"/>
+        <rect x="70" y="92" width="20" height="13" rx="6" fill="#e09a5c" transform="rotate(-38 80 98)"/><path d="M70 90l-2-8 7 4zM78 84l3-8 3 7z" fill="#e09a5c"/>
+      </g>
+      ${[0,1,2,3,4,5].map(i=>{const a=(-60+i*24)*Math.PI/180;return `<circle cx="${(115+101*Math.cos(a-Math.PI/2)).toFixed(1)}" cy="${(115+101*Math.sin(a-Math.PI/2)).toFixed(1)}" r="0"/>`}).join('')}
+    </g></svg></div>
+    <div class="serit kece k-turuncu">${t.dunya}<small>${t.ilerle}</small></div>
+    <div class="dunyalar">
+      <div class="dk"><div class="m kece ince k-turuncu">${IK.ev}<span class="tik">✓</span></div><span>${t.dunya}</span></div>
+      <div class="dk kapali"><div class="m kece ince">${IK.kilit}</div><span>${t.d2}</span></div>
+      <div class="dk kapali"><div class="m kece ince">${IK.kilit}</div><span>${t.d3}</span></div>
+    </div>`;
+}
+
+/* ---------- 3: Oyuncak kutusu (açık kapak, taşan eşyalar, kutudan bakan kedi) ---------- */
+function orta3(t){
+  return `<svg class="anim" viewBox="0 0 324 360" preserveAspectRatio="xMidYMid meet">${FILTRE}
+   <g filter="url(#kece)">
+    <!-- kutudan taşan eşyalar (kutunun arkasında başlar) -->
+    <g class="esya e1" style="--fx:30px"><circle cx="78" cy="96" r="30" fill="#c8604a"/><path d="M50 92q28 14 56 0" stroke="#fbf3e4" stroke-width="6" fill="none"/><circle cx="78" cy="96" r="24" ${DK}/></g>
+    <g class="esya e2" style="--fx:-10px"><g transform="rotate(-8 162 70)"><circle cx="146" cy="48" r="13" fill="#8a5a3c"/><circle cx="178" cy="48" r="13" fill="#8a5a3c"/><circle cx="162" cy="70" r="30" fill="#a0704c"/><circle cx="162" cy="78" r="13" fill="#e0c09c"/><circle cx="152" cy="64" r="3.5" fill="#3d2a20"/><circle cx="172" cy="64" r="3.5" fill="#3d2a20"/><circle cx="162" cy="74" r="4" fill="#3d2a20"/><path d="M140 96l44 0" stroke="#c8604a" stroke-width="7" stroke-linecap="round"/><circle cx="162" cy="70" r="24" ${DK}/></g></g>
+    <g class="esya e3" style="--fx:-40px"><g transform="rotate(10 250 92)"><path d="M224 100q-4-26 22-28q8-14 22-6q10 8 2 18q14 4 12 18q-4 20-34 18q-26-2-24-20z" fill="#e2a441"/><path d="M268 80l14-2-10 9z" fill="#d9704e"/><circle cx="262" cy="78" r="3" fill="#3d2a20"/><path d="M232 104q20 12 40-2" ${DK}/></g></g>
+    <g class="esya e4" style="--fx:40px"><g transform="rotate(-14 46 186)"><rect x="24" y="164" width="44" height="44" rx="9" fill="#5f9488"/><rect x="30" y="170" width="32" height="32" rx="6" ${DK}/><text x="46" y="196" font-family="Baloo" font-weight="800" font-size="24" fill="#fff" text-anchor="middle">M</text></g></g>
+    <g class="esya e5" style="--fx:-30px"><g transform="rotate(12 286 176)"><rect x="264" y="154" width="44" height="44" rx="9" fill="#7d6aa8"/><rect x="270" y="160" width="32" height="32" rx="6" ${DK}/><text x="286" y="186" font-family="Baloo" font-weight="800" font-size="24" fill="#fff" text-anchor="middle">H</text></g></g>
+    <g class="esya e6" style="--fx:0px"><g transform="rotate(-6 214 150)"><circle cx="214" cy="150" r="18" fill="#d9a35a"/><circle cx="208" cy="146" r="2.6" fill="#6b4a3a"/><circle cx="220" cy="154" r="2.6" fill="#6b4a3a"/><circle cx="216" cy="142" r="2.2" fill="#6b4a3a"/><circle cx="214" cy="150" r="13" ${DK}/></g></g>
+    <g class="esya e1" style="--fx:20px"><path d="M100 150l40-10-30 26z" fill="#fbf3e4"/><path d="M100 150l12 6 28-16" ${DK} style="stroke:rgba(170,120,90,.7)"/></g>
+    <!-- kedi (kutudan bakar) -->
+    <g transform="translate(-100 0)"><g class="kedi"><circle cx="196" cy="218" r="18" fill="#e09a5c"/><path d="M180 210l-2-16 12 9zM212 210l2-16-12 9z" fill="#e09a5c"/><circle cx="190" cy="216" r="2.6" fill="#4a382c"/><circle cx="202" cy="216" r="2.6" fill="#4a382c"/></g></g>
+    <!-- kutu kapağı (açık) -->
+    <g class="kapak"><rect x="40" y="198" width="244" height="26" rx="8" fill="#a8744c" transform="translate(0 0)"/><rect x="46" y="203" width="232" height="16" rx="5" ${DK}/></g>
+    <!-- kutu gövdesi -->
+    <rect x="44" y="222" width="236" height="124" rx="14" fill="#c98b5c"/><rect x="52" y="230" width="220" height="108" rx="10" ${DK}/>
+    <rect x="44" y="222" width="236" height="16" rx="6" fill="#8a5a3c"/>
+    <circle cx="80" cy="280" r="10" fill="#e2a441"/><circle cx="244" cy="280" r="10" fill="#5f9488"/><path d="M234 300l20 0M72 300l18-6" stroke="#fbf3e4" stroke-width="5" stroke-linecap="round"/>
+   </g>
+   <rect x="96" y="262" width="132" height="34" rx="12" fill="#fbf3e4"/><rect x="101" y="267" width="122" height="24" rx="8" fill="none" stroke="rgba(170,120,90,.6)" stroke-width="1.5" stroke-dasharray="4 3"/>
+   <text x="162" y="285" font-family="Baloo" font-weight="800" font-size="${t.kutu.length>12?13:15}" fill="#6b4a3a" text-anchor="middle">${t.kutu}</text>
+  </svg>`;
+}
+
+/* ---------- 4: Bebek telsizi (kayıt temalı keçe cihaz, ekranda gece görüşlü keçe çizim) ---------- */
+function orta4(t){
+  return `<div class="cihaz kece krem"><div class="anten"></div>
+    <div class="ekran"><span class="kayit"><i></i>${t.kayit}</span><span class="kanal">${t.kanal}</span>
+      <svg class="anim" viewBox="0 0 300 260" preserveAspectRatio="xMidYMax slice">${FILTRE}
+       <g filter="url(#kece)">
+        <rect width="300" height="260" fill="#4d6b66"/>
+        <rect x="0" y="196" width="300" height="64" fill="#3f5a55"/>
+        <rect x="176" y="70" width="110" height="10" rx="3" fill="#6d8c84"/>
+        <rect x="200" y="36" width="38" height="34" rx="9" fill="#89aba3"/><rect x="198" y="28" width="42" height="9" rx="4" fill="#9cbcb3"/><circle cx="212" cy="54" r="5" fill="#b9d2c9"/><circle cx="226" cy="58" r="5" fill="#b9d2c9"/>
+        <rect x="180" y="140" width="116" height="60" fill="#5d7c75"/><rect x="176" y="134" width="124" height="10" rx="3" fill="#6d8c84"/>
+        <!-- fener ışığı -->
+        <path class="fener" d="M112 150L250 70L262 120Z" fill="#e8e0b0" opacity=".28"/>
+        <!-- çocuk (sinsice yürüyor) -->
+        <g class="cocuk">
+          <rect x="70" y="170" width="13" height="30" rx="6" fill="#86a59d"/><rect x="88" y="170" width="13" height="30" rx="6" fill="#7b9a92" transform="rotate(-14 94 170)"/>
+          <rect x="66" y="122" width="42" height="54" rx="15" fill="#a3c2b9"/>
+          <rect x="98" y="134" width="24" height="11" rx="5.5" fill="#a3c2b9"/><rect x="118" y="132" width="14" height="14" rx="3" fill="#cfe0d6"/>
+          <circle cx="88" cy="104" r="22" fill="#c9ddd3"/><path d="M66 100q2-24 24-24q20 0 22 18q-12-6-24-2q-10-4-22 8z" fill="#86a59d"/>
+          <circle cx="94" cy="106" r="3.6" fill="#f2f5d8"/><circle cx="104" cy="104" r="3.6" fill="#f2f5d8"/><path d="M92 116q6 4 12-1" stroke="#5d7c75" stroke-width="2.2" fill="none"/>
+        </g>
+        <!-- kedi gözleri karanlıkta -->
+        <circle cx="30" cy="186" r="3.4" fill="#f2f5d8"/><circle cx="42" cy="186" r="3.4" fill="#f2f5d8"/>
+       </g>
+      </svg>
+    </div>
+    <div class="alt-serit"><div class="hoparlor">${'<i></i>'.repeat(8)}</div><div class="durum-yazi">${t.durum}<small>${t.durumAlt}</small></div><div class="ses"><i></i><i></i><i></i><i></i></div></div>
+  </div>`;
+}
+
+/* ===== BİRLEŞİK ALTERNATİFLER: orta + alt tek sahne, düğmeler sahnedeki nesneler ===== */
+function etiket(ad, ek, sinif){ return `<span class="n-ad kece ince ${sinif||'krem'}">${ad}${ek?` <em>${ek}</em>`:''}</span>`; }
+
+/* 5 — Oyuncak odası: kutu = OYNA, bebek evi = Evim, resimli kitap = Bölümler, hediye = Günlük, sandık = Sandık, duvar saati = Ayarlar */
+function birlesik5(t){
+  return `<div class="b5-duvar"></div><div class="b5-pencere"></div><div class="b5-zemin"></div><div class="b5-hali"></div>
+  <button class="nesne b5-saat"><svg viewBox="0 0 60 60">${FILTRE}<g filter="url(#kece)"><circle cx="30" cy="30" r="27" fill="#7d6aa8"/><circle cx="30" cy="30" r="21" fill="#fbf3e4"/><circle cx="30" cy="30" r="17" ${DK} style="stroke:rgba(125,106,168,.6)"/></g><g transform="translate(18 18)">${IK.cark.replace('<svg viewBox="0 0 24 24">','<svg viewBox="0 0 24 24" width="24" height="24">').replace(/#fff/g,'#7d6aa8')}</g></svg>${etiket(t.ayr)}</button>
+  <button class="nesne b5-evim"><svg viewBox="0 0 110 120">${FILTRE}<g filter="url(#kece)">
+      <path d="M4 52 55 6l51 46z" fill="#c8604a"/><path d="M16 48 55 14l39 34" ${DK}/>
+      <rect x="12" y="50" width="86" height="66" rx="6" fill="#e2a441"/><rect x="18" y="56" width="74" height="54" rx="4" ${DK}/>
+      <path d="M12 82h86" stroke="#c98b5c" stroke-width="4"/>
+      <rect x="20" y="58" width="30" height="20" rx="3" fill="#a9c6c0"/><rect x="60" y="58" width="30" height="20" rx="3" fill="#f1dcc8"/>
+      <rect x="20" y="88" width="30" height="22" rx="3" fill="#f1dcc8"/><rect x="60" y="88" width="30" height="22" rx="3" fill="#a9c6c0"/>
+      <circle cx="35" cy="70" r="5" fill="#f0c9a0"/><path d="M30 69q5-7 10 0" fill="#7a4a30"/>
+      <rect x="72" y="16" width="11" height="20" fill="#8a5040"/></g></svg>${etiket(t.evim,'7/13','k-camgobegi')}<span class="nok-kirmizi">6</span></button>
+  <button class="nesne b5-bolum"><svg viewBox="0 0 110 90">${FILTRE}<g filter="url(#kece)">
+      <path d="M55 14 8 6v70l47 8z" fill="#5f9488"/><path d="M55 14l47-8v70l-47 8z" fill="#4f8478"/>
+      <path d="M55 18 14 11v60l41 7z" fill="#fbf3e4"/><path d="M55 18l41-7v60l-41 7z" fill="#f3e6d0"/>
+      <path d="M20 60q10-22 22-10t24-8 22-14" fill="none" stroke="#c8604a" stroke-width="2.4" stroke-dasharray="4 3"/>
+      <circle cx="20" cy="60" r="4" fill="#e2a441"/><circle cx="42" cy="50" r="4" fill="#e2a441"/><circle cx="66" cy="42" r="4" fill="#e2a441"/><circle cx="88" cy="28" r="5" fill="#c8604a"/></g></svg>${etiket(t.bol,'','k-camgobegi')}</button>
+  <button class="nesne b5-kutu"><svg viewBox="0 0 220 170" style="overflow:visible">${FILTRE}<g filter="url(#kece)">
+      <rect x="14" y="30" width="196" height="18" rx="7" fill="#a8744c" transform="rotate(-9 14 66)"/><rect x="20" y="34" width="184" height="10" rx="4" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-dasharray="4 3" transform="rotate(-9 14 66)"/><g class="b5-top"><circle cx="58" cy="44" r="22" fill="#c8604a"/><path d="M37 42q21 10 42 0" stroke="#fbf3e4" stroke-width="5" fill="none"/></g>
+      <g class="b5-ayi"><circle cx="138" cy="18" r="10" fill="#8a5a3c"/><circle cx="164" cy="18" r="10" fill="#8a5a3c"/><circle cx="151" cy="36" r="24" fill="#a0704c"/><circle cx="151" cy="42" r="10" fill="#e0c09c"/><circle cx="143" cy="31" r="3" fill="#3d2a20"/><circle cx="159" cy="31" r="3" fill="#3d2a20"/><circle cx="151" cy="40" r="3.4" fill="#3d2a20"/></g>
+      <rect x="92" y="34" width="30" height="30" rx="6" fill="#7d6aa8" transform="rotate(-12 107 49)"/>
+      <g class="b5-kedi"><circle cx="190" cy="58" r="15" fill="#e09a5c"/><path d="M177 51l-2-14 10 8zM203 51l2-14-10 8z" fill="#e09a5c"/><circle cx="185" cy="57" r="2.4" fill="#4a382c"/><circle cx="195" cy="57" r="2.4" fill="#4a382c"/></g>
+      
+      <rect x="10" y="66" width="200" height="100" rx="14" fill="#c98b5c"/><rect x="17" y="73" width="186" height="86" rx="10" ${DK}/>
+      <rect x="10" y="66" width="200" height="13" rx="6" fill="#8a5a3c"/></g></svg>
+    <span class="b5-oyna kece k-kiremit"><b>${t.oyna}</b><small>${t.sev}</small></span></button>
+  <button class="nesne b5-hediye"><svg viewBox="0 0 80 76">${FILTRE}<g filter="url(#kece)"><rect x="8" y="26" width="64" height="46" rx="7" fill="#e2a441"/><rect x="4" y="16" width="72" height="16" rx="6" fill="#d9704e"/><rect x="34" y="16" width="12" height="56" fill="#c8604a"/><path d="M40 16q-20-20-24-4q2 6 24 4q22 2 24-4q-4-16-24 4" fill="#c8604a"/><rect x="13" y="36" width="54" height="31" rx="5" ${DK}/></g></svg>${etiket(t.gun,'','k-hardal')}<span class="nok-kirmizi">!</span></button>
+  <button class="nesne b5-sandik"><svg viewBox="0 0 84 76">${FILTRE}<g filter="url(#kece)"><path d="M6 32q0-24 36-24t36 24z" fill="#8a6a55"/><rect x="6" y="30" width="72" height="42" rx="6" fill="#9a7860"/><rect x="11" y="35" width="62" height="32" rx="4" ${DK}/><path d="M6 32h72" stroke="#6b4a3a" stroke-width="4"/><rect x="36" y="26" width="12" height="16" rx="3" fill="#e2a441"/></g></svg>${etiket(t.san,'9/15','k-kahve')}</button>`;
+}
+
+/* 6 — Mutfak tezgâhı: kavanoz = OYNA, ev biçimli kurabiye kutusu = Evim, tarif defteri = Bölümler, alt dolap kapakları = Günlük / Sandık / Ayarlar */
+function birlesik6(t){
+  return `<div class="b6-duvar"></div><div class="b6-pencere"></div><div class="b6-raf"></div>
+  <svg class="b6-kedi" viewBox="0 0 70 50">${FILTRE}<g filter="url(#kece)"><path class="b6-kuyruk" d="M54 40q16-2 12-24" fill="none" stroke="#d98a4e" stroke-width="7" stroke-linecap="round"/><rect x="18" y="20" width="40" height="26" rx="13" fill="#e09a5c"/><circle cx="20" cy="22" r="13" fill="#e09a5c"/><path d="M9 15l1-13 8 8zM24 10l7-11 2 13z" fill="#e09a5c"/><circle cx="16" cy="21" r="2.2" fill="#4a382c"/><circle cx="25" cy="21" r="2.2" fill="#4a382c"/></g></svg>
+  <div class="b6-el"><svg viewBox="0 0 150 40">${FILTRE}<g filter="url(#kece)"><rect x="0" y="10" width="120" height="20" rx="10" fill="#c8604a"/><path d="M8 20h100" ${DK}/><circle cx="128" cy="20" r="14" fill="#f0c9a0"/><rect x="134" y="8" width="7" height="13" rx="3.5" fill="#f0c9a0" transform="rotate(-20 137 14)"/></g></svg></div>
+  <div class="b6-tezgah-ust"></div><div class="b6-tezgah"></div>
+  <button class="nesne b6-defter"><svg viewBox="0 0 80 96">${FILTRE}<g filter="url(#kece)"><rect x="6" y="4" width="66" height="88" rx="7" fill="#5f9488" transform="rotate(-6 39 48)"/><rect x="14" y="10" width="54" height="76" rx="5" ${DK} transform="rotate(-6 39 48)"/><g transform="rotate(-6 39 48) translate(22 30)">${IK.harita.replace('<svg viewBox="0 0 24 24">','<svg viewBox="0 0 24 24" width="34" height="34">')}</g></g></svg>${etiket(t.bol,'','k-camgobegi')}</button>
+  <button class="nesne b6-kavanoz"><svg viewBox="0 0 150 190">${FILTRE}<g filter="url(#kece)">
+      <rect x="22" y="4" width="106" height="24" rx="9" fill="#c8604a"/><path d="M30 16h90" ${DK}/>
+      <rect x="10" y="24" width="130" height="162" rx="34" fill="#b7d0cf"/><rect x="18" y="32" width="114" height="146" rx="28" ${DK}/>
+      <circle cx="46" cy="150" r="20" fill="#d9a35a"/><circle cx="96" cy="156" r="20" fill="#cf9650"/><circle cx="72" cy="128" r="18" fill="#d9a35a"/><circle cx="108" cy="118" r="15" fill="#cf9650"/>
+      <circle cx="42" cy="146" r="2.6" fill="#6b4a3a"/><circle cx="52" cy="154" r="2.4" fill="#6b4a3a"/><circle cx="96" cy="152" r="2.6" fill="#6b4a3a"/><circle cx="72" cy="124" r="2.4" fill="#6b4a3a"/><circle cx="108" cy="116" r="2.2" fill="#6b4a3a"/></g></svg>
+    <span class="b6-oyna kece k-kiremit"><b>${t.oyna}</b><small>${t.sev}</small></span></button>
+  <button class="nesne b6-evim"><svg viewBox="0 0 90 92">${FILTRE}<g filter="url(#kece)"><path d="M2 40 45 4l43 36z" fill="#c8604a"/><path d="M12 37 45 10l33 27" ${DK}/><rect x="10" y="38" width="70" height="52" rx="6" fill="#e2a441"/><rect x="16" y="44" width="58" height="40" rx="4" ${DK}/><rect x="36" y="56" width="18" height="34" rx="8" fill="#8a5a3c"/><rect x="18" y="50" width="13" height="13" rx="2" fill="#a9c6c0"/><rect x="59" y="50" width="13" height="13" rx="2" fill="#a9c6c0"/></g></svg>${etiket(t.evim,'7/13','k-camgobegi')}<span class="nok-kirmizi">6</span></button>
+  <div class="b6-dolaplar">
+    <button class="nesne b6-kapak"><span class="kulp"></span><span class="ik k-hardal kece ince">${IK.takvim}</span><span class="ad">${t.gun}</span><span class="nok-kirmizi">!</span></button>
+    <button class="nesne b6-kapak"><span class="kulp"></span><span class="ik k-kahve kece ince">${IK.sandik}</span><span class="ad">${t.san}</span><span class="nok-sari">9/15</span></button>
+    <button class="nesne b6-kapak"><span class="kulp"></span><span class="ik k-mor kece ince">${IK.cark}</span><span class="ad">${t.ayr}</span></button>
+  </div>`;
+}
+
+const ORTA=[orta1,orta2,orta3,orta4];
+const BIRLESIK={5:birlesik5, 6:birlesik6};
+function ekran(el, no, de){
+  const t = de?M.de:M.tr;
+  const ust=`<div class="durum"><span>9:41</span><span>100%</span></div>
+  <div class="ust-bar"><div class="hap kece ince k-hardal">${IK.kupa}<span>#1</span></div>
+    <div class="ust-sag"><div class="hap kece ince k-hardal">${IK.ampul}<span>37</span></div><div class="hap kece ince k-camgobegi">${IK.yildiz}<span>360</span></div></div></div>
+  <img class="logo" src="../../../Assets/_Oyun/Arayuz/Doku/Logo_MischiefAtHome.png" alt="Mischief at Home">`;
+  if(BIRLESIK[no]){ el.innerHTML = ust + `<div class="birlesik b${no}">${BIRLESIK[no](t)}</div>`; el.classList.remove('giris'); void el.offsetWidth; el.classList.add('giris'); return; }
+  el.innerHTML=ust+`
+  <div class="orta o${no}">${ORTA[no-1](t)}</div>
+  <div class="oyna-satir"><button class="oyna kece k-kiremit"><b>${t.oyna}</b><span>${t.sev}</span></button>
+    <button class="evim kece k-camgobegi">${IK.ev}<b>${t.evim}</b><small>7/13</small><span class="nok-kirmizi">6</span></button></div>
+  <div class="alt-bar">
+    <div class="alt-og"><div class="alt-btn kece ince k-camgobegi">${IK.harita}</div><span class="alt-ad">${t.bol}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-hardal">${IK.takvim}<span class="nok-kirmizi">!</span></div><span class="alt-ad">${t.gun}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-kahve">${IK.sandik}<span class="nok-sari">9/15</span></div><span class="alt-ad">${t.san}</span></div>
+    <div class="alt-og"><div class="alt-btn kece ince k-mor">${IK.cark}</div><span class="alt-ad">${t.ayr}</span></div>
+  </div>`;
+  el.classList.remove('giris'); void el.offsetWidth; el.classList.add('giris');
+}
+
+const BOLUM=[
+ { ad:'Keçe sahne: mutfakta yaramazlık', oneri:true,
+   nasil:'Bugünkü krem çerçeve ve kesik çizgi aynen kalıyor; içindeki canlı oda yerine el yapımı keçe bir resim geliyor. Çocuk tabureye çıkmış, raftaki kurabiye kavanozuna uzanıyor; kedi tezgâhtan izliyor. Hafif döngüler: kol uzanıyor, tabure sallanıyor, kavanoz titriyor, kedinin kuyruğu oynuyor. Sol altta kamera rozeti yerine "Sıradaki: …" etiketi var. Her dünyanın kendi sahnesi olur.',
+   uretim:'Sahne 5–7 katmanlı PNG olarak çizilir (arka plan, raf+kavanoz, tezgâh, kedi, kedi kuyruğu, çocuk gövdesi, çocuk kolu); 1024 px, keçe dokusu ve dikişler resmin içinde. Ya Blender\'da keçe malzemesiyle bir kez çizdirilip PNG alınır (logonun yapıldığı yol) ya da elle boyanır. Unity\'de <code>Image</code> katmanları ve <code>Tween</code> ile dönme/sallanma eklenir; yeni Animator gerekmez.',
+   zor:['Orta','var(--hardal)'],
+   perf:'3B kamera yerine tek tuval üzerinde 5–7 <code>Image</code>: 1–2 çizim çağrısı (aynı atlasta). Dokular ~1–2 MB (ASTC). Canlı odaya göre GPU yükü çok düşer; menü 30 fps\'e inebilir.',
+   arti:['Oyunun konusunu (çocuk, kavanoz, kedi) tek bakışta anlatıyor; logonun keçe diliyle birebir uyumlu.','Çerçeve, oran ve yerleşim bugünkü menüyle aynı; kodda değişen tek şey pencerenin içeriği.','Dünyaya göre sahne değişince menü taze kalıyor.'],
+   risk:['Kaliteli illüstrasyon üretimi gerekiyor; taslak çizimle oyunda zayıf durur.','Dar ekranda sahne kırpılıyor; önemli öğeler (çocuk, kavanoz) ortada tutulmalı.'] },
+ { ad:'Dünya amblemi + ilerleme',
+   nasil:'Ortada büyük, dikişli keçe bir madalyon var: içinde dünyanın simgesi (Ev Macerası için pencereden bakan çocuk ve çatıdaki kedi), çevresinde hardal renkli dikişli ilerleme yayı (32/40). Altında dünya adı ve yıldız sayısı yazan şerit, onun altında üç dünya rozeti (biri tamam, ikisi kilitli). Yeni dünya açılınca madalyon değişir. Kısa ekranda dünya rozetleri gizlenir.',
+   uretim:'Neredeyse tamamı mevcut <code>Kece</code> / <code>KeceDugme</code> parçaları: daire keçe, <code>Image.fillAmount</code> (radial) ile ilerleme yayı, dünya başına bir simge PNG (512 px). Dünya simgeleri Bölümler ekranında da kullanılabilir (tur10 dünya geçişi).',
+   zor:['Düşük','var(--camgobegi)'],
+   perf:'En hafifi: birkaç <code>Image</code>, 1 çizim çağrısı. Yayın dolması açılışta bir kez oynar, sonra sabit kalır.',
+   arti:['İlerlemeyi en açık gösteren seçenek ("40\'ın 32\'si bitti").','Üretimi en ucuz; dünya geçişiyle (tur10) tutarlı.','Hiç kırpılmıyor; her ekranda temiz.'],
+   risk:['Duygusu az; bir "sahne" değil, gösterge gibi duruyor.','Bölümler ekranıyla bilgi tekrarı var.'] },
+ { ad:'Oyuncak kutusu: taşan eşyalar',
+   nasil:'Ortada kapağı aralık bir keçe oyuncak kutusu duruyor. İçinden top, ayıcık, ördek, harf küpleri (M·H), kurabiye ve kâğıt uçak taşıp havada hafifçe süzülüyor. Birkaç saniyede bir kapak kalkıyor ve kutudan kedi bakıyor. Kutunun ön etiketi "Yaramazlık kutusu". İsteğe bağlı: eşyaya dokununca küçük bir zıplama ve ses.',
+   uretim:'Kutu (gövde + kapak) ve 6–7 eşya ayrı keçe PNG\'ler; 512 px, tek atlas. Blender\'da keçe malzemesiyle kolay çizdirilebilir; eşyaların bir kısmı oyundaki 3B oyuncakların keçe görüntüsü olabilir. Hareketler <code>Tween</code> ile (yukarı-aşağı, dönme).',
+   zor:['Orta','var(--hardal)'],
+   perf:'7–9 <code>Image</code>, 1 çizim çağrısı. Süzülme hareketi her karede birkaç transform; ihmal edilebilir.',
+   arti:['Çocuksu ve oyuncaklı; ailelere ve çocuklara sıcak görünüyor.','Etkileşime açık (dokun, zıplasın); boş ekran hissi yok.'],
+   risk:['Oyunun konusunu (kaza önleme) doğrudan anlatmıyor.','Eşyalar logoyla yarışabilir; renkler ölçülü tutulmalı.'] },
+ { ad:'Bebek telsizi: kayıt temalı keçe cihaz',
+   nasil:'Ortada keçeden bir bebek telsizi (izleme cihazı) var: anten ışığı yanıp sönüyor, ekranda "● KAYIT · KAM 1" yazıyor. Ekranda gece görüşü tonunda keçe bir çizim: fenerli çocuk sinsice yürüyor, karanlıkta kedi gözleri parlıyor. Altta hoparlör delikleri, ses çubukları ve "Mutfakta bir kıpırtı var… Seviye 33 seni bekliyor" yazısı. Oyundaki "kamera" dilini canlı oda olmadan sürdürüyor.',
+   uretim:'Cihaz gövdesi <code>Kece</code> parçası (krem, dikişli) + anten; ekran içi 3–4 katmanlı keçe PNG (gece tonları) ve tarama çizgisi dokusu. Ses çubukları basit <code>Image</code> ölçekleme. İstenirse ekran içi her seviyenin kazasına göre değişen küçük çizimler.',
+   zor:['Orta','var(--hardal)'],
+   perf:'6–8 <code>Image</code>; tarama çizgisi tekrarlanan küçük doku. Canlı odaya göre çok hafif.',
+   arti:['Oyunun "izle ve önle" fikrine en sadık; KAM rozeti dilini koruyor.','Gece tonu, sıcak keçe arayüzün içinde güçlü bir odak oluşturuyor.'],
+   risk:['Koyu ekran, menünün sıcak ve aydınlık havasını biraz soğutabilir.','Durum yazısı uzun dillerde iki satıra iniyor (cihaz alt şeridi esnek tutulmalı).'] },
+ { ad:'Birleşik · Oyuncak odası: düğmeler sahnedeki nesneler', birlesik:true,
+   nasil:'Logonun altı baştan aşağı tek bir keçe çocuk odası. Her işlev bir nesne: <b>oyuncak kutusu = OYNA</b> (kutunun önündeki büyük keçe yama; kapak aralık, içinden top, ayıcık ve kedi bakıyor), <b>bebek evi = Evim</b> (6 rozeti, 7/13), <b>resimli yol kitabı = Bölümler</b>, <b>hediye paketi = Günlük</b> (! rozeti), <b>hazine sandığı = Sandık</b> (9/15), <b>duvar saati = Ayarlar</b>. Her nesnenin altında keçe ad etiketi var, yani ne olduğu tahmin edilmek zorunda değil. Sık kullanılanlar alt yarıda (başparmak bölgesi), Ayarlar en uzakta.',
+   uretim:'Arka plan (duvar, pencere, zemin, halı) tek bir 9-dilimli ya da dikey uzayan PNG. Altı nesne ayrı keçe PNG (512 px, tek atlas); <code>KeceDugme</code> davranışı (basınca ezilme, ses) nesnelere verilir, ad etiketleri mevcut <code>Kece</code> etiketi. Blender\'da keçe malzemesiyle tek oturumda çizilebilir. Nesneler yüzde ile çapalanır, dar ekranda ölçeklenir.',
+   zor:['Orta–yüksek','var(--kiremit)'],
+   perf:'~12 <code>Image</code>, 1–2 çizim çağrısı; boşta yalnız kedi ve oyuncaklar için birkaç tween. Canlı odaya göre çok hafif.',
+   arti:['Menü "oyunun bir odası" gibi; ekranı bütün olarak en sıcak ve en oyunsu kullanan seçenek.','OYNA ekranın tam ortasında, en büyük nesne; Günlük ve Sandık köşelerde başparmağa çok yakın.','Ayarlar duvar saatine kaçınca hiyerarşi kendiliğinden düzeliyor.'],
+   risk:['Düğmeler "düğme gibi" görünmediğinde ilk açılışta bulunmaları yavaşlar; etiketler ve basma tepkisi şart.','Yeni işlev eklemek (ör. etkinlik) sahneye yeni nesne çizmeyi gerektirir.'] },
+ { ad:'Birleşik · Mutfak tezgâhı: kavanoz OYNA, dolap kapakları alt menü', birlesik:true,
+   nasil:'Logonun altında mutfak. Tezgâhın üstünde <b>kurabiye kavanozu = OYNA</b>: çocuğun eli soldan kavanoza uzanıyor, kedi raftan izliyor; oyunun özü tek resimde. Kavanozun solunda <b>tarif defteri = Bölümler</b>, sağında <b>ev biçimli kurabiye kutusu = Evim</b>. Tezgâhın altındaki <b>üç dolap kapağı = Günlük / Sandık / Ayarlar</b>: ekranın en altında, başparmağın tam altında, tam genişlikte ve büyük dokunma alanlı.',
+   uretim:'Duvar, raf, tezgâh şeritleri basit keçe parçalar (<code>Kece</code> dokusuyla dikdörtgenler, kod tarafında). Yalnız kavanoz, defter, kurabiye kutusu, kedi ve el PNG (4–5 adet, 512 px). Dolap kapakları mevcut <code>KeceDugme</code> + ikon: bugünkü yuvarlak düğmelerin kod yapısı korunur, yalnız görünümü kapak olur.',
+   zor:['Orta','var(--hardal)'],
+   perf:'~14 <code>Image</code>, 1–2 çizim çağrısı; boşta yalnız el ve kuyruk tween\'i. Canlı odaya göre çok hafif.',
+   arti:['Oyunun konusunu (çocuk kavanoza uzanıyor, sen engelliyorsun) OYNA düğmesinin kendisine çeviriyor.','Alt menü bugünkü işlev sırasını koruyor ama kapaklar daha geniş ve okunaklı; uzun dillerde de rahat.','Seçenek 1 (Keçe sahne) ile aynı çizim dilinden üretilir, varlıklar paylaşılır.'],
+   risk:['Tezgâh altı kapaklar çok "düz" durursa sahne hissi zayıflar; kapak kulpları ve gölgeler önemli.','Kavanoz OYNA, düz bir OYNA düğmesinden daha az "bas bana" der; nabız ve etiket gerekir.'] },
+];
+
+const kok=document.getElementById('bolumler');
+BOLUM.forEach((b,i)=>{
+  const n=i+1;
+  kok.insertAdjacentHTML('beforeend',`<div class="bolum" id="bol${n}">
+    <div class="bolum-bas"><span class="harf">${n}</span><h2>${b.ad}</h2>${b.oneri?'<span class="oneri">Önerim</span>':''}<button class="tekrar" data-tekrar="${n}">▶ Girişi tekrar oynat</button></div>
+    <div class="duzen">
+      <div class="kare"><div class="kare-ad">Normal <i>360×780</i></div><div class="phone"><div class="screen duvar" data-no="${n}"></div></div></div>
+      <div class="notlar">
+        <div class="aciklama"><h3>Nasıl çalışır</h3><p>${b.nasil}</p><h3>Artıları</h3><ul>${b.arti.map(x=>`<li class="arti">${x}</li>`).join('')}</ul><h3>Riskleri</h3><ul>${b.risk.map(x=>`<li class="eksi">${x}</li>`).join('')}</ul></div>
+        <div class="aciklama"><h3>Oyunda nasıl üretilir <span class="zor" style="background:${b.zor[1]}">${b.zor[0]}</span></h3><p>${b.uretim}</p><h3>Performans</h3><p>${b.perf} Canlı 3B odanın kalkmasıyla gelen kazanç (yukarıdaki kutu) bunun üstüne eklenir.</p></div>
+      </div>
+    </div></div>`);
+});
+const dar=document.getElementById('darSatir');
+[1,2,3,4,5,6].forEach(n=>dar.insertAdjacentHTML('beforeend',`<div class="kare"><div class="kare-ad">${n} · ${BOLUM[n-1].ad.split(':')[0]} <i>360×640 · DE</i></div><div class="phone kisa"><div class="screen duvar" lang="de" data-dar="${n}"></div></div></div>`));
+
+function kur(hangi){
+  document.querySelectorAll('[data-no]').forEach(el=>{ if(hangi==null||hangi==el.dataset.no) ekran(el, +el.dataset.no, false); });
+  document.querySelectorAll('[data-dar]').forEach(el=>{ if(hangi==null||hangi==='dar') ekran(el, +el.dataset.dar, true); });
+}
+kur();
+document.querySelectorAll('[data-tekrar]').forEach(b=>b.onclick=()=>kur(b.dataset.tekrar));
+</script>
+</body>
+</html>
