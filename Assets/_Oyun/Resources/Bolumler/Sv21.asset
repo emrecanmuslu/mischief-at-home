@@ -169,6 +169,45 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: f6be0b5de9fcb95479d52d33d8ba0182
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: 
+    konum: {x: 0.4, y: 0.9, z: 2.77}
+    aci: 0
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: e7aa28e01b7046f4cacb29479e583e46
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: anahtar
+    konum: {x: 0.95, y: 0.81, z: 1.45}
+    aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 9a9e71bd9a29b444793e95b12b9d3572
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: corap
+    konum: {x: 0.95, y: 0.45, z: 1.75}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -0.35, y: 0, z: -1.2}
   sabitBaslangic: 0
   cocukAci: 15
@@ -192,8 +231,165 @@ MonoBehaviour:
   caliBoyu: 1
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
-  ilkDurum: terlik
+  ilkDurum: kilit
   durumlar:
+  - kimlik: kilit
+    niyetSimge: {fileID: 21300000, guid: 8bce50010e4eef3479f8237909d612b4, type: 3}
+    niyetRenk: {r: 0.8, g: 0.58, b: 0.46, a: 1}
+    hedef: disKapi
+    yaklasma: 0.45
+    kosar: 0
+    hizCarpani: 0.9
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: yalinayak
+    gecisler:
+    - olay: 2
+      esya: kapiKilidi
+      yer: kapali
+      sonuc: 0
+      sonraki: terlik
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: anahtar
+      yer: kapiKilidi
+      sonuc: 0
+      sonraki: terlik
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: kediTerlik
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: babaTerlik
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: babaTerlik
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: topuklu
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: topuklu
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: corap
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: sv21.bitis.corap
+        turkce: "Konsolun alt\u0131ndaki y\xFCn \xE7oraplar\u0131 verdin: \xE7oraplarla
+          koridorda kay\u0131yor, d\u0131\u015Far\u0131y\u0131 unuttu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: anahtar
+      yer: kapiKilidi
+      yazi:
+        anahtar: sv21.ipucu.kilit
+        turkce: "\xD6nce konsoldaki anahtar\u0131 d\u0131\u015F kap\u0131n\u0131n
+          kilidine tak: kap\u0131 a\xE7\u0131lmas\u0131n!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
   - kimlik: terlik
     niyetSimge: {fileID: 21300000, guid: 8bce50010e4eef3479f8237909d612b4, type: 3}
     niyetRenk: {r: 0.8, g: 0.58, b: 0.46, a: 1}
@@ -265,6 +461,25 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+    - olay: 0
+      esya: corap
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: sv21.bitis.corap
+        turkce: "Konsolun alt\u0131ndaki y\xFCn \xE7oraplar\u0131 verdin: \xE7oraplarla
+          koridorda kay\u0131yor, d\u0131\u015Far\u0131y\u0131 unuttu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -277,8 +492,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: 
-      turkce: 
+      anahtar: sv21.plan.terlik
+      turkce: "Kap\u0131 kilitli! Ama yal\u0131nayak kap\u0131y\u0131 zorluyor: hangi
+        terlik onun?"
     istek: []
     varincaAl: 
     bedel: 0

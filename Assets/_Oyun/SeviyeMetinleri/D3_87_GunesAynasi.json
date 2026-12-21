@@ -78,9 +78,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/Lamba.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": -2.0999999046325685,
+                    "x": -2.0999999046325684,
                     "y": 0.0,
-                    "z": 2.0999999046325685
+                    "z": 2.0999999046325684
                 },
                 "aci": 0.0,
                 "renk": {
@@ -101,7 +101,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/OvalHali.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": -0.20000000298023225,
+                    "x": -0.20000000298023224,
                     "y": 0.0,
                     "z": 0.0
                 },
@@ -126,7 +126,7 @@
                 "konum": {
                     "x": 0.3499999940395355,
                     "y": 0.0,
-                    "z": 1.2000000476837159
+                    "z": 1.2000000476837158
                 },
                 "aci": 0.0,
                 "renk": {
@@ -171,7 +171,7 @@
                 "kimlik": "yumak",
                 "konum": {
                     "x": 1.850000023841858,
-                    "y": 0.30000001192092898,
+                    "y": 0.30000001192092896,
                     "z": -0.6000000238418579
                 },
                 "aci": 0.0,
@@ -230,9 +230,32 @@
                 "kilitli": false,
                 "durum": "",
                 "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
+                    "x": 1.399999976158142,
+                    "y": 1.399999976158142,
+                    "z": 1.399999976158142
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/IsikDugmesi.prefab",
+                "kimlik": "isik",
+                "konum": {
+                    "x": 2.4700000286102295,
+                    "y": 1.100000023841858,
+                    "z": -1.15
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 1.5,
+                    "y": 1.5,
+                    "z": 1.5
                 }
             }
         ],
@@ -255,7 +278,7 @@
             },
             "duvarB": {
                 "r": 0.7599999904632568,
-                "g": 0.8600000143051148,
+                "g": 0.8600000143051147,
                 "b": 0.9200000166893005,
                 "a": 1.0
             },
@@ -278,7 +301,7 @@
                 "a": 0.0
             },
             "hali": {
-                "r": 0.36000001430511477,
+                "r": 0.36000001430511475,
                 "g": 0.6200000047683716,
                 "b": 0.7799999713897705,
                 "a": 1.0
@@ -298,8 +321,145 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "yun",
+        "ilkDurum": "lamba",
         "durumlar": [
+            {
+                "kimlik": "lamba",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/yumak.png#yumak:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "yumak",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 24.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "yun",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "isik",
+                        "yer": "kapali",
+                        "sonuc": 0,
+                        "sonraki": "yun",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "ayna",
+                        "yer": "yansidi",
+                        "sonuc": 0,
+                        "sonraki": "kovala",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "top",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_87.bitis.top",
+                            "turkce": "Topu verdin: kediyle top kovalamaca, yünler sepette kaldı!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "isik",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_87.ipucu.lamba",
+                            "turkce": "Önce salonun ışığını kapat: aynadaki güneş lekesi halıda iyice parlasın!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "kedi"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "yun",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/yumak.png#yumak:Sprite",
@@ -389,8 +549,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "d3_87.plan.yun",
+                    "turkce": "Işık söndü! Ama çocuk hâlâ yün sepetine gidiyor: aynayı çevir!"
                 },
                 "istek": [
                     "kedi"

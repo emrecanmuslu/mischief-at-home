@@ -280,6 +280,75 @@
                     "y": 0.0,
                     "z": 0.0
                 }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B3_KapiKilidi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 0.4000000059604645,
+                    "y": 0.8999999761581421,
+                    "z": 2.7699999809265138
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/Anahtar.prefab",
+                "kimlik": "anahtar",
+                "konum": {
+                    "x": 0.949999988079071,
+                    "y": 0.8100000023841858,
+                    "z": 1.4500000476837159
+                },
+                "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_Corap.prefab",
+                "kimlik": "corap",
+                "konum": {
+                    "x": 0.949999988079071,
+                    "y": 0.44999998807907107,
+                    "z": 1.75
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
             }
         ],
         "cocukYeri": {
@@ -344,8 +413,212 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "terlik",
+        "ilkDurum": "kilit",
         "durumlar": [
+            {
+                "kimlik": "kilit",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kapi.png#kapi:Sprite",
+                "niyetRenk": {
+                    "r": 0.800000011920929,
+                    "g": 0.5799999833106995,
+                    "b": 0.46000000834465029,
+                    "a": 1.0
+                },
+                "hedef": "disKapi",
+                "yaklasma": 0.44999998807907107,
+                "kosar": false,
+                "hizCarpani": 0.8999999761581421,
+                "varinca": 2,
+                "agirCekim": 20.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "yalinayak",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "kapiKilidi",
+                        "yer": "kapali",
+                        "sonuc": 0,
+                        "sonraki": "terlik",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "anahtar",
+                        "yer": "kapiKilidi",
+                        "sonuc": 0,
+                        "sonraki": "terlik",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "kediTerlik",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "babaTerlik",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "babaTerlik",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "topuklu",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "topuklu",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "corap",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "sv21.bitis.corap",
+                            "turkce": "Konsolun altındaki yün çorapları verdin: çoraplarla koridorda kayıyor, dışarıyı unuttu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "anahtar",
+                        "yer": "kapiKilidi",
+                        "yazi": {
+                            "anahtar": "sv21.ipucu.kilit",
+                            "turkce": "Önce konsoldaki anahtarı dış kapının kilidine tak: kapı açılmasın!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "terlik",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kapi.png#kapi:Sprite",
@@ -439,6 +712,29 @@
                             "instanceID": 0
                         },
                         "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "corap",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "sv21.bitis.corap",
+                            "turkce": "Konsolun altındaki yün çorapları verdin: çoraplarla koridorda kayıyor, dışarıyı unuttu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
                     }
                 ],
                 "ipucuEsya": "",
@@ -458,8 +754,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "sv21.plan.terlik",
+                    "turkce": "Kapı kilitli! Ama yalınayak kapıyı zorluyor: hangi terlik onun?"
                 },
                 "istek": [],
                 "varincaAl": "",

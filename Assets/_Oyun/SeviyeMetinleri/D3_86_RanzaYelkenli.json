@@ -79,8 +79,8 @@
                 "kimlik": "maket",
                 "konum": {
                     "x": -1.350000023841858,
-                    "y": 1.4800000190734864,
-                    "z": 1.2000000476837159
+                    "y": 1.4800000190734863,
+                    "z": 1.2000000476837158
                 },
                 "aci": 90.0,
                 "renk": {
@@ -103,7 +103,7 @@
                 "konum": {
                     "x": -1.350000023841858,
                     "y": 1.600000023841858,
-                    "z": 1.2000000476837159
+                    "z": 1.2000000476837158
                 },
                 "aci": 0.0,
                 "renk": {
@@ -149,7 +149,7 @@
                 "konum": {
                     "x": 0.9110912084579468,
                     "y": 0.0,
-                    "z": 1.2110912799835206
+                    "z": 1.2110912799835205
                 },
                 "aci": 0.0,
                 "renk": {
@@ -171,8 +171,8 @@
                 "kimlik": "sacKurutma",
                 "konum": {
                     "x": 0.9110912084579468,
-                    "y": 0.30000001192092898,
-                    "z": 1.2110912799835206
+                    "y": 0.30000001192092896,
+                    "z": 1.2110912799835205
                 },
                 "aci": 150.0,
                 "renk": {
@@ -240,7 +240,7 @@
                 "kimlik": "",
                 "konum": {
                     "x": 0.550000011920929,
-                    "y": 0.15000000596046449,
+                    "y": 0.15000000596046448,
                     "z": -0.550000011920929
                 },
                 "aci": 0.0,
@@ -259,14 +259,37 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_GunesSapkasi.prefab",
-                "kimlik": "gunesSapkasi",
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B5_OyuncakSandigi.prefab",
+                "kimlik": "",
                 "konum": {
-                    "x": 1.5,
+                    "x": 1.71,
                     "y": 0.0,
-                    "z": -1.2999999523162842
+                    "z": -0.25
                 },
-                "aci": 20.0,
+                "aci": 270.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_OyuncakYengec.prefab",
+                "kimlik": "oyuncakYengec",
+                "konum": {
+                    "x": 1.71,
+                    "y": 0.05999999865889549,
+                    "z": -0.25
+                },
+                "aci": 270.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -283,7 +306,7 @@
             }
         ],
         "cocukYeri": {
-            "x": 0.30000001192092898,
+            "x": 0.30000001192092896,
             "y": 0.0,
             "z": -1.2999999523162842
         },
@@ -314,7 +337,7 @@
             "supurgelik": {
                 "r": 0.6240000128746033,
                 "g": 0.5149999856948853,
-                "b": 0.38999998569488528,
+                "b": 0.38999998569488525,
                 "a": 1.0
             },
             "kapi": {
@@ -326,7 +349,7 @@
             "hali": {
                 "r": 0.8999999761581421,
                 "g": 0.5600000023841858,
-                "b": 0.46000000834465029,
+                "b": 0.46000000834465027,
                 "a": 1.0
             },
             "fayans": {
@@ -419,7 +442,7 @@
                     },
                     {
                         "olay": 0,
-                        "esya": "gunesSapkasi",
+                        "esya": "oyuncakYengec",
                         "yer": "cocuk",
                         "sonuc": 1,
                         "sonraki": "",
@@ -430,8 +453,8 @@
                         "alir": true,
                         "erken": false,
                         "bitis": {
-                            "anahtar": "d3_86.bitis.gunesSapkasi",
-                            "turkce": "Hasır şapkayı taktı: ranzada kaptan köşkü kurdu!"
+                            "anahtar": "d3_86.bitis.oyuncakYengec",
+                            "turkce": "Sandıktaki oyuncak yengeci buldun: ranzayı unuttu, leğende yengeç avında!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -462,8 +485,8 @@
                     "turkce": ""
                 },
                 "istek": [
-                    "sapka",
-                    "su"
+                    "su",
+                    "oyuncakHayvan"
                 ],
                 "varincaAl": "",
                 "bedel": false,
@@ -557,7 +580,7 @@
                     },
                     {
                         "olay": 0,
-                        "esya": "gunesSapkasi",
+                        "esya": "oyuncakYengec",
                         "yer": "cocuk",
                         "sonuc": 1,
                         "sonraki": "",
@@ -568,8 +591,8 @@
                         "alir": true,
                         "erken": false,
                         "bitis": {
-                            "anahtar": "d3_86.bitis.gunesSapkasi",
-                            "turkce": "Hasır şapkayı taktı: ranzada kaptan köşkü kurdu!"
+                            "anahtar": "d3_86.bitis.oyuncakYengec",
+                            "turkce": "Sandıktaki oyuncak yengeci buldun: ranzayı unuttu, leğende yengeç avında!"
                         },
                         "bedel": false,
                         "bedelEsya": "",

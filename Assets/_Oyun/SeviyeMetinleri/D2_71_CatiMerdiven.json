@@ -147,9 +147,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/Yumak.prefab",
                 "kimlik": "yumak",
                 "konum": {
-                    "x": -0.6000000238418579,
-                    "y": 0.07999999821186066,
-                    "z": -0.30000001192092898
+                    "x": 0.949999988079071,
+                    "y": 0.44999998807907107,
+                    "z": 1.75
                 },
                 "aci": 0.0,
                 "renk": {
@@ -214,7 +214,7 @@
             },
             {
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/BahceKova.prefab",
-                "kimlik": "",
+                "kimlik": "boyaKovasi",
                 "konum": {
                     "x": 6.900000095367432,
                     "y": 0.0,
@@ -244,6 +244,29 @@
                     "z": -1.9040000438690186
                 },
                 "aci": 180.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B5_OyuncakSandigi.prefab",
+                "kimlik": "",
+                "konum": {
+                    "x": 7.0,
+                    "y": 0.0,
+                    "z": -0.6000000238418579
+                },
+                "aci": 270.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -321,8 +344,145 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "merdiven",
+        "ilkDurum": "kova",
         "durumlar": [
+            {
+                "kimlik": "kova",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/tabure.png#tabure:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "tabure",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "boya",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "boyaKovasi",
+                        "yer": "sandikIci",
+                        "sonuc": 0,
+                        "sonraki": "merdiven",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "catiKapagi",
+                        "yer": "kapali",
+                        "sonuc": 0,
+                        "sonraki": "kedi",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_71.bitis.yumak",
+                            "turkce": "Yumağı verdin: kedinin peşinde koridor turu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "boyaKovasi",
+                        "yer": "sandikIci",
+                        "yazi": {
+                            "anahtar": "d2_71.ipucu.kova",
+                            "turkce": "KAM 2 ile çatıya geç, açık kapağın dibindeki boya kovasını oyuncak sandığına kaldır."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "kedi"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "merdiven",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/tabure.png#tabure:Sprite",
@@ -412,8 +572,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "d2_71.plan.merdiven",
+                    "turkce": "Kova sandıkta! Ama çocuk hâlâ tabureyle merdivene gidiyor: çatı kapağını kapat!"
                 },
                 "istek": [
                     "kedi"

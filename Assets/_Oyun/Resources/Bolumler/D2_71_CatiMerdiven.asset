@@ -100,7 +100,7 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: yumak
-    konum: {x: -0.6, y: 0.08, z: -0.3}
+    konum: {x: 0.95, y: 0.45, z: 1.75}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
@@ -138,7 +138,7 @@ MonoBehaviour:
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-    kimlik: 
+    kimlik: boyaKovasi
     konum: {x: 6.9, y: 0, z: 0.9}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
@@ -154,6 +154,19 @@ MonoBehaviour:
     kimlik: sekilYapi
     konum: {x: 0.7402002, y: 0, z: -1.904}
     aci: 180
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 5403a99a3483e6049b66731b298c2ebd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: 
+    konum: {x: 7, y: 0, z: -0.6}
+    aci: 270
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -181,8 +194,111 @@ MonoBehaviour:
   caliBoyu: 1
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
-  ilkDurum: merdiven
+  ilkDurum: kova
   durumlar:
+  - kimlik: kova
+    niyetSimge: {fileID: 21300000, guid: 31f099f76586bb94d85c22567ceb6ca5, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: tabure
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 22
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: boya
+    gecisler:
+    - olay: 0
+      esya: boyaKovasi
+      yer: sandikIci
+      sonuc: 0
+      sonraki: merdiven
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: catiKapagi
+      yer: kapali
+      sonuc: 0
+      sonraki: kedi
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d2_71.bitis.yumak
+        turkce: "Yuma\u011F\u0131 verdin: kedinin pe\u015Finde koridor turu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: boyaKovasi
+      yer: sandikIci
+      yazi:
+        anahtar: d2_71.ipucu.kova
+        turkce: "KAM 2 ile \xE7at\u0131ya ge\xE7, a\xE7\u0131k kapa\u011F\u0131n
+          dibindeki boya kovas\u0131n\u0131 oyuncak sand\u0131\u011F\u0131na kald\u0131r."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - kedi
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
   - kimlik: merdiven
     niyetSimge: {fileID: 21300000, guid: 31f099f76586bb94d85c22567ceb6ca5, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
@@ -249,8 +365,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: 
-      turkce: 
+      anahtar: d2_71.plan.merdiven
+      turkce: "Kova sand\u0131kta! Ama \xE7ocuk h\xE2l\xE2 tabureyle merdivene gidiyor:
+        \xE7at\u0131 kapa\u011F\u0131n\u0131 kapat!"
     istek:
     - kedi
     varincaAl: 

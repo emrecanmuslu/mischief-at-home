@@ -299,9 +299,9 @@
                 "kilitli": false,
                 "durum": "",
                 "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
+                    "x": 1.399999976158142,
+                    "y": 1.399999976158142,
+                    "z": 1.399999976158142
                 }
             },
             {
@@ -390,8 +390,192 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "yumurta",
+        "ilkDurum": "sogan",
         "durumlar": [
+            {
+                "kimlik": "sogan",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "yumurta",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 22.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "pasta",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "sogan",
+                        "yer": "dolapIci",
+                        "sonuc": 0,
+                        "sonraki": "yumurta",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "koku",
+                        "yer": "kokuCekti",
+                        "sonuc": 0,
+                        "sonraki": "kokuyaGit",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "koku",
+                        "yer": "kotuKoku",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "hapsu",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 3,
+                        "esya": "yumurta",
+                        "yer": "",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "kirildi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "elma",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.elma",
+                            "turkce": "Kıpkırmızı elmayı kemiriyor: pasta unutuldu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "sogan",
+                        "yer": "dolapIci",
+                        "yazi": {
+                            "anahtar": "d2_47.ipucu.sogan",
+                            "turkce": "Önce soğan sepetini kapaklı dolaba kaldır: kötü koku vantilatöre karışmasın!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "yiyecek",
+                    "koku"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "yumurta",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
@@ -527,8 +711,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "d2_47.plan.yumurta",
+                    "turkce": "Soğanlar dolapta! Ama çocuk hâlâ yumurtaya koşuyor."
                 },
                 "istek": [
                     "yiyecek",

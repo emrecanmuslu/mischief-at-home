@@ -321,8 +321,169 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "makine",
+        "ilkDurum": "kapak",
         "durumlar": [
+            {
+                "kimlik": "kapak",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
+                "niyetRenk": {
+                    "r": 0.8799999952316284,
+                    "g": 0.41999998688697817,
+                    "b": 0.5,
+                    "a": 1.0
+                },
+                "hedef": "camasirMakinesi",
+                "yaklasma": 0.550000011920929,
+                "kosar": false,
+                "hizCarpani": 0.8500000238418579,
+                "varinca": 2,
+                "agirCekim": 20.0,
+                "agirCekimMesafe": 2.0,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "pembe",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "makineKapagi",
+                        "yer": "kapali",
+                        "sonuc": 0,
+                        "sonraki": "makine",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "camasirMakinesi",
+                        "yer": "kilitlendi",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "suVanasi",
+                        "yer": "kapali",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "yn21.bitis.vana",
+                            "turkce": "Su kesildi: makine boş döndü, ama banyoda su da yok!"
+                        },
+                        "bedel": true,
+                        "bedelEsya": "suVanasi",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "kartonKutu",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "yn21.bitis.kutu",
+                            "turkce": "Kutuya oturdu: uzay gemisi kalkışa hazır, 3-2-1!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "makineKapagi",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "yn21.ipucu.kapak",
+                            "turkce": "Önce çamaşır makinesinin kapağına dokunup kapat."
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "uzay",
+                    "kutu"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "makine",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
@@ -422,14 +583,6 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "makineKapagi",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "yn21.ipucu.kapak",
-                            "turkce": "Önce çamaşır makinesinin kapağına dokunup kapat."
-                        }
-                    },
-                    {
                         "esya": "camasirMakinesi",
                         "yer": "",
                         "yazi": {
@@ -443,8 +596,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "yn21.plan.makine",
+                    "turkce": "Kapak kapandı! Ama çocuk düğmelere uzanıyor: kadranı kilitle!"
                 },
                 "istek": [
                     "uzay",

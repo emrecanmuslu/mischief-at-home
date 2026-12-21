@@ -253,9 +253,9 @@
                 "kilitli": false,
                 "durum": "",
                 "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
+                    "x": 1.2999999523162842,
+                    "y": 1.2999999523162842,
+                    "z": 1.2999999523162842
                 }
             },
             {
@@ -459,8 +459,214 @@
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "pasta",
+        "ilkDurum": "kurabiye",
         "durumlar": [
+            {
+                "kimlik": "kurabiye",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
+                "niyetRenk": {
+                    "r": 0.8600000143051148,
+                    "g": 0.6200000047683716,
+                    "b": 0.5199999809265137,
+                    "a": 1.0
+                },
+                "hedef": "buzdolabi",
+                "yaklasma": 0.6000000238418579,
+                "kosar": false,
+                "hizCarpani": 0.699999988079071,
+                "varinca": 2,
+                "agirCekim": 20.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "pasta",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "kurabiye",
+                        "yer": "dolapIci",
+                        "sonuc": 0,
+                        "sonraki": "pasta",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "kupa",
+                        "yer": "doldu",
+                        "sonuc": 0,
+                        "sonraki": "kupa",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "kupa",
+                        "yer": "tasti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "sutTasti",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "sut",
+                        "yer": "cocuk",
+                        "sonuc": 0,
+                        "sonraki": "sut",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "isik",
+                        "yer": "kapali",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "yn36.bitis.isik",
+                            "turkce": "Işık söndü, pasta karanlıkta kaldı: uyku vakti geldi!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "kurabiye",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "seker",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "kurabiye",
+                        "yer": "dolapIci",
+                        "yazi": {
+                            "anahtar": "yn36.ipucu.kurabiye",
+                            "turkce": "Önce tezgâhtaki kurabiyeyi kapaklı dolaba kaldır: şeker uykusunu kaçırmasın!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "istek": [
+                    "icecek"
+                ],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
             {
                 "kimlik": "pasta",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
@@ -559,17 +765,17 @@
                         "olay": 2,
                         "esya": "isik",
                         "yer": "kapali",
-                        "sonuc": 0,
-                        "sonraki": "uyku",
+                        "sonuc": 1,
+                        "sonraki": "",
                         "kaza": "",
-                        "gizli": false,
+                        "gizli": true,
                         "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
                         "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
+                            "anahtar": "yn36.bitis.isik",
+                            "turkce": "Işık söndü, pasta karanlıkta kaldı: uyku vakti geldi!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -619,8 +825,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
+                    "anahtar": "yn36.plan.pasta",
+                    "turkce": "Kurabiye dolapta! Ama çocuk hâlâ buzdolabındaki pastaya gidiyor."
                 },
                 "istek": [
                     "icecek"
@@ -693,62 +899,6 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "Sevinc",
-                "arama": [],
-                "aranan": "",
-                "saklanma": [],
-                "bulunca": "",
-                "buluncaYuksek": "",
-                "anneKaza": ""
-            },
-            {
-                "kimlik": "uyku",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/ay.png#ay:Sprite",
-                "niyetRenk": {
-                    "r": 0.41999998688697817,
-                    "g": 0.47999998927116396,
-                    "b": 0.7200000286102295,
-                    "a": 1.0
-                },
-                "hedef": "odaYolu",
-                "yaklasma": 0.30000001192092898,
-                "kosar": false,
-                "hizCarpani": 0.6000000238418579,
-                "varinca": 1,
-                "agirCekim": 0.0,
-                "agirCekimMesafe": 1.399999976158142,
-                "hayvan": "",
-                "hayvanHedef": "",
-                "hayvanKovalar": false,
-                "sanilan": {
-                    "instanceID": 0
-                },
-                "sure": 0.0,
-                "sureDolunca": "",
-                "gecisler": [],
-                "ipucuEsya": "",
-                "ipucuYer": "",
-                "ipucuAdimlari": [],
-                "ipucuYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "planYazisi": {
-                    "anahtar": "yn36.plan.uyku",
-                    "turkce": "Mutfak karardı: \"Uyku vakti!\" Esneyerek odasına gidiyor."
-                },
-                "istek": [],
-                "varincaAl": "",
-                "bedel": false,
-                "bedelEsya": "",
-                "bedelSimge": {
-                    "instanceID": 0
-                },
-                "bitis": {
-                    "anahtar": "yn36.bitis.isik",
-                    "turkce": "Işık söndü, pasta karanlıkta kaldı: uyku vakti geldi!"
-                },
-                "varincaTetik": "",
-                "varisHareketi": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],

@@ -180,8 +180,130 @@ MonoBehaviour:
   caliBoyu: 1
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
-  ilkDurum: makine
+  ilkDurum: kapak
   durumlar:
+  - kimlik: kapak
+    niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
+    niyetRenk: {r: 0.88, g: 0.42, b: 0.5, a: 1}
+    hedef: camasirMakinesi
+    yaklasma: 0.55
+    kosar: 0
+    hizCarpani: 0.85
+    varinca: 2
+    agirCekim: 20
+    agirCekimMesafe: 2
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: pembe
+    gecisler:
+    - olay: 2
+      esya: makineKapagi
+      yer: kapali
+      sonuc: 0
+      sonraki: makine
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: camasirMakinesi
+      yer: kilitlendi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: suVanasi
+      yer: kapali
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: yn21.bitis.vana
+        turkce: "Su kesildi: makine bo\u015F d\xF6nd\xFC, ama banyoda su da yok!"
+      bedel: 1
+      bedelEsya: suVanasi
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: kartonKutu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: yn21.bitis.kutu
+        turkce: "Kutuya oturdu: uzay gemisi kalk\u0131\u015Fa haz\u0131r, 3-2-1!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: makineKapagi
+      yer: 
+      yazi:
+        anahtar: yn21.ipucu.kapak
+        turkce: "\xD6nce \xE7ama\u015F\u0131r makinesinin kapa\u011F\u0131na dokunup
+          kapat."
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: 
+      turkce: 
+    istek:
+    - uzay
+    - kutu
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
   - kimlik: makine
     niyetSimge: {fileID: 21300000, guid: 9bd6847e18be1674397245b9d9c8d26c, type: 3}
     niyetRenk: {r: 0.88, g: 0.42, b: 0.5, a: 1}
@@ -256,12 +378,6 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: makineKapagi
-      yer: 
-      yazi:
-        anahtar: yn21.ipucu.kapak
-        turkce: "\xD6nce \xE7ama\u015F\u0131r makinesinin kapa\u011F\u0131na dokunup
-          kapat."
     - esya: camasirMakinesi
       yer: 
       yazi:
@@ -271,8 +387,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: 
-      turkce: 
+      anahtar: yn21.plan.makine
+      turkce: "Kapak kapand\u0131! Ama \xE7ocuk d\xFC\u011Fmelere uzan\u0131yor:
+        kadran\u0131 kilitle!"
     istek:
     - uzay
     - kutu
