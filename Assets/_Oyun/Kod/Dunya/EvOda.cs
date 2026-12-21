@@ -32,6 +32,8 @@ namespace Yaramaz
         /// Eşya asılabilen duvarlar (tam yükseklik): a → b oda yerelinde (m), n içeri bakan normal.
         public struct Duvar { public Vector2 a, b, n; public float uzun; public int hucre; }
         public readonly List<Duvar> Duvarlar = new();
+        /// İç duvar parçaları (duvar deseni boyaması için; asıl renk ve yan duvar mı).
+        readonly List<(Kutu3B k, Color renk, bool yan)> duvarKutulari = new();
 
         /// Kurulan eşyalar (kimlik → nesne).
         public readonly Dictionary<string, GameObject> nesneler = new();
@@ -89,7 +91,7 @@ namespace Yaramaz
             // duvarlar: kenar başına bir parça; kameraya bakan kenarlar alçak (Sims kesiti)
             float alcak = 0.3f, t = 0.12f;
             Color ic = Oda.duvar, icSol = Oda.duvar * 0.94f, dis = new(0.90f, 0.84f, 0.74f); ic.a = icSol.a = 1f;
-            Duvarlar.Clear();
+            Duvarlar.Clear(); duvarKutulari.Clear();
             for (int i = 0; i < n; i++)
             {
                 Vector2 a = cevre[i], b = cevre[(i + 1) % n], d = b - a; float uz = d.magnitude; if (uz < 0.01f) continue;
@@ -99,12 +101,29 @@ namespace Yaramaz
                 var orta = (a + b) * 0.5f + disN * (t * 0.5f);
                 float aci = Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg;
                 Color renk = AcikOda ? (Mathf.Abs(disN.x) > Mathf.Abs(disN.y) ? icSol : ic) : dis * (Mathf.Abs(disN.x) > Mathf.Abs(disN.y) ? 0.93f : 1f); renk.a = 1f;
-                Kutu(kameraya ? "DuvarOn" : "DuvarArka", new Vector3(orta.x, h * 0.5f, orta.y), new Vector3(uz + t * 2f, h, t), renk, null, 0.02f, -aci);
+                var dk = Kutu(kameraya ? "DuvarOn" : "DuvarArka", new Vector3(orta.x, h * 0.5f, orta.y), new Vector3(uz + t * 2f, h, t), renk, null, 0.02f, -aci);
+                if (AcikOda) duvarKutulari.Add((dk.GetComponent<Kutu3B>(), renk, Mathf.Abs(disN.x) > Mathf.Abs(disN.y)));
                 if (AcikOda && !kameraya) Duvarlar.Add(new Duvar { a = a, b = b, n = -disN, uzun = uz, hucre = Mathf.FloorToInt(uz / H + 0.01f) });
             }
             var sk = Oda.Sekil;
             if (sk?.yapilar != null) foreach (var y in sk.yapilar) if (y != null) YapiKur(y);
             if (!AcikOda) { Cati(); Kilit(); }
+            else DesenBoya(Oda.Desen);
+        }
+
+        /// Duvar deseni (2026-12-21): iç duvarlar desen malzemesine geçer (boş kimlik: odanın kendi rengi). Kâğıt sekmesinde
+        /// denerken oda yeniden kurulmaz, yalnız bu çağrılır. Kilitli odanın dış duvarı desensiz kalır.
+        public void DesenBoya(string kimlik)
+        {
+            if (!AcikOda) return;
+            var m = string.IsNullOrEmpty(kimlik) ? null : EvVarliklari.Desen(kimlik);
+            foreach (var (k, renk, yan) in duvarKutulari)
+            {
+                if (k == null) continue;
+                if (m != null) { k.malzeme = Kutu3B.Malzeme.Ozel; k.ozelMalzeme = m; k.renk = yan ? new Color(0.94f, 0.94f, 0.94f, 1f) : Color.white; }
+                else { k.malzeme = Kutu3B.Malzeme.Duz; k.ozelMalzeme = null; k.renk = renk; }
+                k.Kur();
+            }
         }
 
         /// Kilitli odanın çatısı: Ev_Kilitli_Cati modeli şeklin sınırına ölçeklenir; model yoksa basamaklı keçe çatı.

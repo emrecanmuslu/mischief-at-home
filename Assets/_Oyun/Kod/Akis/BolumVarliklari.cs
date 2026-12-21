@@ -22,6 +22,7 @@ namespace Yaramaz
         {
             public BolumVerisi v;
             public readonly Dictionary<string, AsyncOperationHandle<GameObject>> h = new();
+            public AsyncOperationHandle<Material> desen; // duvar deseni malzemesi (2026-12-21; boş kimlikte geçersiz)
             public int bekleyen, istek; public bool hazir, birak;
             public readonly List<Action> bitince = new();
         }
@@ -67,7 +68,30 @@ namespace Yaramaz
                     p.bekleyen--; Bitti(p);
                 };
             }
+            if (!string.IsNullOrEmpty(v.duvarDesen))
+            {
+                try
+                {
+                    p.desen = Addressables.LoadAssetAsync<Material>("Duvar/" + v.duvarDesen); p.bekleyen++;
+                    p.desen.Completed += o =>
+                    {
+                        if (o.Status != AsyncOperationStatus.Succeeded) Debug.LogError($"[BolumVarliklari] {v.name}: duvar deseni {v.duvarDesen} yüklenemedi");
+                        p.bekleyen--; Bitti(p);
+                    };
+                }
+                catch (Exception e) { Debug.LogError($"[BolumVarliklari] {v.name}: duvar deseni {v.duvarDesen} yüklenemedi ({e.Message})"); }
+            }
             p.bekleyen--; Bitti(p);
+        }
+
+        /// Bölümün duvar deseni malzemesi (yoksa null). Paket hazır değilse eşzamanlı tamamlanır (yedek yol).
+        public static Material Desen(BolumVerisi v)
+        {
+            if (v == null || string.IsNullOrEmpty(v.duvarDesen)) return null;
+            if (!paketler.TryGetValue(v, out var p)) { Hazirla(v); p = paketler[v]; }
+            if (!p.desen.IsValid()) return null;
+            if (!p.desen.IsDone) p.desen.WaitForCompletion();
+            return p.desen.Status == AsyncOperationStatus.Succeeded ? p.desen.Result : null;
         }
 
         static void Bitti(Paket p)
@@ -85,7 +109,11 @@ namespace Yaramaz
         {
             if (v == null) return;
             Hazirla(v);
-            if (paketler.TryGetValue(v, out var p)) foreach (var t in p.h.Values) if (t.IsValid() && !t.IsDone) t.WaitForCompletion();
+            if (paketler.TryGetValue(v, out var p))
+            {
+                foreach (var t in p.h.Values) if (t.IsValid() && !t.IsDone) t.WaitForCompletion();
+                if (p.desen.IsValid() && !p.desen.IsDone) p.desen.WaitForCompletion();
+            }
         }
 
         /// Bölümün yüklü prefabı (kurulumda). Paket hazır değilse eşzamanlı tamamlanır (yedek yol).
@@ -124,12 +152,17 @@ namespace Yaramaz
             paketler.Remove(v);
             foreach (var t in p.h.Values) if (t.IsValid()) Addressables.Release(t);
             p.h.Clear();
+            if (p.desen.IsValid()) Addressables.Release(p.desen);
         }
 
         /// Hepsini bırakır (oyundan çıkış / test).
         public static void HepsiniBirak()
         {
-            foreach (var p in paketler.Values) foreach (var t in p.h.Values) if (t.IsValid()) Addressables.Release(t);
+            foreach (var p in paketler.Values)
+            {
+                foreach (var t in p.h.Values) if (t.IsValid()) Addressables.Release(t);
+                if (p.desen.IsValid()) Addressables.Release(p.desen);
+            }
             paketler.Clear();
         }
     }

@@ -43,7 +43,7 @@
 
 - **Tur 9 arayüz (Evim C / Düzenle A, 2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): `ev.kilitliIlerleme`, `ev.seviyeAlt`, `ev.yerlestirNot`, `ev.yerlestirNotDuvar`.
 - **Dünya geçişi C (Bölümler alt raf kartları, 2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni anahtarlar `harita.dunyaNo`, `harita.dunyaYeni`, `harita.hadiGit`, `harita.kartKilit`, `harita.siradakine`, `harita.tabelaAlt`, `harita.tabelaKalan`, `harita.tamam`, `harita.yeniDunya`, `harita.yeniDunyaAlt` (de, fr, es, pt-BR, id, ru, ja, ko, zh-Hans boş). Kart/tabela/pankart yazıları otomatik boyutlu; uzun dillerde kart dışına taşmamalı.
-- **Duvar renk/desenleri (2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): iş bitince desen adları ve Evim metinleri buraya yazılacak.
+- **Duvar renk/desenleri (2026-12-21) — 9 dil çevirisi bekliyor** (tr+en hazır): `Assets/_Oyun/Resources/Dil/Arayuz.csv` içinde 15 yeni anahtarın 9 dili boş: `ev.sekmeKagit` (Kâğıt / Wallpaper), `ev.desenKlasik` (Odanın rengi), `ev.desenZatenSecili` (Duvarlar zaten bu desende), `ev.desen.duzKrem`, `ev.desen.duzAdacayi`, `ev.desen.duzGulKurusu`, `ev.desen.cizgili`, `ev.desen.puantiye`, `ev.desen.kareli`, `ev.desen.cicekli`, `ev.desen.ekose`, `ev.desen.zikzak`, `ev.desen.dalga`, `ev.desen.yildizli`, `ev.desen.lambri`. Desen adları kart altında tek satır (en çok ~260 px, otomatik küçülür); kısa tutulmalı.
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

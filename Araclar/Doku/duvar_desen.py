@@ -1,8 +1,11 @@
-"""Duvar renk ve desenleri (duvar kâğıdı) — ADAY SET (2026-12-21, onay bekliyor; oyuna konmadı).
+"""Duvar renk ve desenleri (duvar kâğıdı) — 12 desen (2026-12-21; kullanıcı onaylı, oyunda).
 Keçe/kumaş hissi: döşenebilir (tileable) keçe lifi gürültüsü + yumuşak kenarlı motifler + yer yer dikiş.
 Kontrast bilerek düşük (duvar eşyaları — raf, saat, pencere, düğme, interkom — desende kaybolmasın).
 Her doku dikişsiz döşenir; dünya ölçüsü desenler.json'daki 'karo_m' (U, V metre) ile verilir.
-Çıktı: Araclar/Doku/duvar_desen/DD##_<kimlik>.png (256–512 px) + desenler.json + ornekler.png (yan yana önizleme).
+Çıktı: Araclar/Doku/duvar_desen/DD##_<kimlik>.png (256–512 px) + desenler.json + ornekler.png (yan yana önizleme);
+oyun kopyaları: Assets/_Oyun/Malzemeler/DuvarDesen/DD##_<kimlik>.png (AÇIKLAŞTIRILMIŞ: oyun ışığı duvarı ~%12 koyulttuğu için
+PARLAK kadar beyaza çekilir, kart rengiyle oyun içi renk eşleşsin), Kart/DK##_<kimlik>.png (Evim Kâğıt kartı, açıklaştırılmamış
+asıl tasarım rengi) ve sekme simgesi Assets/_Oyun/Arayuz/Doku/Simgeler/ev_kagit.png (beyaz çizgi, boyanır).
 Kullanım: python -I Araclar/Doku/duvar_desen.py <proje_kok>"""
 import sys, os, json, math
 import numpy as np
@@ -267,14 +270,59 @@ DESENLER = [
 ]
 
 
+PARLAK = 0.13  # oyun ışığında grileşmeyi karşılar (2026-12-21 kart/oyun karşılaştırması)
+
+
+def acik(im):
+    a = np.asarray(im.convert("RGB"), np.float32)
+    a = a * 1.03 + (255.0 - a * 1.03) * PARLAK
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def kart(im, karo, boy=192):
+    u, v = karo
+    if v > 1.4: kh = boy; kw = max(1, int(round(boy * u / v)))
+    else: kw = kh = boy // 2
+    k = im.resize((kw, kh), Image.LANCZOS); s = Image.new("RGB", (boy, boy))
+    for x in range(0, boy, kw):
+        for y in range(0, boy, kh): s.paste(k, (x, y))
+    return s
+
+
+def simge():
+    """Kâğıt sekmesi: rulo duvar kâğıdı (üstte rulo, aşağı sarkan dalgalı uçlu tabaka, üstünde iki nokta). Beyaz çizgi."""
+    S = 4; N = 256 * S; w = 22 * S
+    im = Image.new("L", (N, N), 0); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([40 * S, 40 * S, 216 * S, 100 * S], radius=30 * S, outline=255, width=w)
+    d.ellipse([170 * S, 52 * S, 206 * S, 88 * S], outline=255, width=w // 2)
+    pts = [(64 * S, 100 * S), (64 * S, 200 * S)]
+    for i in range(0, 9):
+        x = 64 + i * 12; y = 200 + (10 if i % 2 else 0)
+        pts.append((x * S, y * S))
+    pts += [(160 * S, 100 * S)]
+    d.line(pts, fill=255, width=w, joint="curve")
+    for (x, y) in [(94, 140), (130, 165)]: d.ellipse([(x - 11) * S, (y - 11) * S, (x + 11) * S, (y + 11) * S], fill=255)
+    a = im.resize((256, 256), Image.LANCZOS)
+    out = Image.new("RGBA", (256, 256), (255, 255, 255, 0)); out.putalpha(a)
+    return out
+
+
 def main():
     meta = []
+    oyun = os.path.join(kok, "Assets", "_Oyun", "Malzemeler", "DuvarDesen"); os.makedirs(os.path.join(oyun, "Kart"), exist_ok=True)
     for no, kim, ad, en, oda, fiyat, karo, f in DESENLER:
         im = f()
         dosya = f"DD{no:02d}_{kim}.png"
         im.save(os.path.join(CIKTI, dosya), optimize=True)
-        meta.append({"no": no, "kimlik": kim, "adTr": ad, "adEn": en, "oda": oda, "fiyat": fiyat, "karo_m": list(karo), "dosya": dosya, "px": list(im.size)})
-        print(dosya, im.size)
+        acik(im).save(os.path.join(oyun, dosya), optimize=True)
+        kart(im, karo).save(os.path.join(oyun, "Kart", f"DK{no:02d}_{kim}.png"), optimize=True)
+        a = np.asarray(im.convert("RGB"), np.float32); lum = a @ np.array([0.299, 0.587, 0.114])
+        ort = (a.reshape(-1, 3).mean(0) / 255.0).round(4).tolist()
+        kontrast = float(np.percentile(lum, 95) - np.percentile(lum, 5)) / 255.0
+        meta.append({"no": no, "kimlik": kim, "adTr": ad, "adEn": en, "oda": oda, "fiyat": fiyat, "karo_m": list(karo), "dosya": dosya, "px": list(im.size),
+                     "ortalama": ort, "kontrast": round(kontrast, 4)})
+        print(dosya, im.size, ort, round(kontrast, 3))
+    simge().save(os.path.join(kok, "Assets", "_Oyun", "Arayuz", "Doku", "Simgeler", "ev_kagit.png"))
     with open(os.path.join(CIKTI, "desenler.json"), "w", encoding="utf-8") as fp:
         json.dump(meta, fp, ensure_ascii=False, indent=1)
     # yan yana önizleme: her desen 1 m x 1,35 m'lik duvar parçası (dünya ölçüsünde döşenmiş)

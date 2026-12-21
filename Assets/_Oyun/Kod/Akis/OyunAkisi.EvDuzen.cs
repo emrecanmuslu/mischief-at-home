@@ -17,14 +17,19 @@ namespace Yaramaz
     ///   eşyanın hemen üstünde konuşma balonu gibi kuyruklu tek satır hap: ✕ kiremit · ↻ hardal · kutu mor (odadaysa) · ✓ Al N★
     ///   çamgöbeği (geçersiz yerde soluk kiremit). Bitince çekmece geri gelir.
     /// - Şekil sekmesi: Tip A (ücretsiz) / B 10★ / C 15★ / D 20★ kat planları; önce oda o şekilde gösterilir, altta Al/Vazgeç.
+    /// - Kâğıt sekmesi (duvar desenleri, 2026-12-21): "Odanın rengi" + 12 desen (0–12★); kart desenin küçük resmi. Dokununca duvarlar
+    ///   o desenle boyanır (oda yeniden kurulmaz), altta aynı Al/Vazgeç barı. Bir kez alınan desen bütün odalarda seçilebilir.
     /// - Oda bitince (bütün eşyalar alınınca): kutu açılışıyla +2 ipucu, sonra oda kartpostalı (fotoğraf, paylaş).
     public partial class OyunAkisi
     {
         EvDuzenle duzen; bool evDuzenModu, cekmeceBuyuk; int sekilDeneme = -1, sekilEski;
         RectTransform evDuzenKok, evCekmece, katalogIcerik, evHap, evSekilBar, evBaslikCubuk, evBaslikDolgu;
         TMP_Text evBaslikAlt, evHapAlYazi, evSekilAlYazi; Image evHapYildiz, evSekilYildiz; RectTransform evHapAl, evHapKutu; ScrollRect katalogKaydir;
-        EvKategori? evSekme = EvKategori.Mobilya; // null: Şekil sekmesi
-        readonly List<(RectTransform kart, EvKategori? tur)> evSekmeler = new();
+        int evSekme; // 0–3: EvKategori (Mobilya, Süs, Duvar, Zemin), 4: Şekil, 5: Kâğıt (duvar deseni)
+        const int SekmeSekil = 4, SekmeKagit = 5;
+        string desenDeneme, desenEski; // Kâğıt sekmesinde denenen desen (null: deneme yok; "" = odanın rengi)
+        bool Deneniyor => sekilDeneme >= 0 || desenDeneme != null;
+        readonly List<(RectTransform kart, int tur)> evSekmeler = new();
         readonly List<Texture2D> evPlanDokulari = new();
         const float CekmeceKucuk = 580f, CekmeceBuyuk = 1100f, CekmeceAlt = 90f; // görünen yükseklikler; çekmece ekran altının CekmeceAlt kadar altına uzar (alt köşeler görünmez)
         const float CekmeceAcikY = -CekmeceAlt;
@@ -37,7 +42,7 @@ namespace Yaramaz
         void EvDuzenleAc()
         {
             var o = OdakOda; if (o == null || !o.AcikOda || evDuzenModu) return;
-            evDuzenModu = true; cekmeceBuyuk = false; sekilDeneme = -1;
+            evDuzenModu = true; cekmeceBuyuk = false; sekilDeneme = -1; desenDeneme = null;
             Ses.Cal(Ses.Tur.Kapak, 0.5f, 1.1f);
             Gotur(evPano, () => { if (evPano != null && evDuzenModu) evPano.gameObject.SetActive(false); });
             evDuzenKok = Tam("Duzen", evEkran); evDuzenKok.SetSiblingIndex(evUst.GetSiblingIndex()); // üst barın altında
@@ -52,7 +57,7 @@ namespace Yaramaz
         void EvPanoyaDon()
         {
             if (!evDuzenModu) return;
-            if (sekilDeneme >= 0) SekilVazgec();
+            if (Deneniyor) SekilVazgec();
             if (duzen != null) { if (duzen.Oturum) duzen.Vazgec(); Destroy(duzen); duzen = null; }
             if (evDuzenKok != null) { Destroy(evDuzenKok.gameObject); evDuzenKok = null; }
             evCekmece = null; katalogIcerik = null; evHap = null; evSekilBar = null; evYerNot = null; evHapKuyruk = null;
@@ -188,8 +193,8 @@ namespace Yaramaz
             evSekmeler.Clear(); evSekmeIcerik.Clear();
             var sekRow = new GameObject("Sekmeler", typeof(RectTransform)).GetComponent<RectTransform>(); sekRow.SetParent(evCekmece, false);
             sekRow.anchorMin = sekRow.anchorMax = new Vector2(0.5f, 1f); sekRow.pivot = new Vector2(0.5f, 1f); sekRow.anchoredPosition = new Vector2(0f, -84f);
-            var turler = new EvKategori?[] { EvKategori.Mobilya, EvKategori.Sus, EvKategori.Duvar, EvKategori.Zemin, null };
-            var simgeler = EvS != null ? new[] { EvS.sekmeMobilya, EvS.sekmeSus, EvS.sekmeDuvar, EvS.sekmeZemin, EvS.sekmeSekil } : new Sprite[5];
+            var turler = new[] { 0, 1, 2, 3, SekmeSekil, SekmeKagit };
+            var simgeler = EvS != null ? new[] { EvS.sekmeMobilya, EvS.sekmeSus, EvS.sekmeDuvar, EvS.sekmeZemin, EvS.sekmeSekil, EvS.sekmeKagit } : new Sprite[6];
             float x = 0f; var kartlar = new List<RectTransform>();
             for (int i = 0; i < turler.Length; i++)
             {
@@ -224,12 +229,13 @@ namespace Yaramaz
             katalogKaydir.scrollSensitivity = 30f;
         }
 
-        static string SekmeAd(EvKategori? t) => t switch
+        static string SekmeAd(int t) => t switch
         {
-            EvKategori.Mobilya => Dil.T("ev.sekmeMobilya", "Mobilya"),
-            EvKategori.Sus => Dil.T("ev.sekmeSus", "Süs"),
-            EvKategori.Duvar => Dil.T("ev.sekmeDuvar", "Duvar"),
-            EvKategori.Zemin => Dil.T("ev.sekmeZemin", "Zemin"),
+            0 => Dil.T("ev.sekmeMobilya", "Mobilya"),
+            1 => Dil.T("ev.sekmeSus", "Süs"),
+            2 => Dil.T("ev.sekmeDuvar", "Duvar"),
+            3 => Dil.T("ev.sekmeZemin", "Zemin"),
+            SekmeKagit => Dil.T("ev.sekmeKagit", "Kâğıt"),
             _ => Dil.T("ev.sekmeSekil", "Şekil"),
         };
 
@@ -258,9 +264,10 @@ namespace Yaramaz
             }
             var o = OdakOda; if (o == null) return;
             var kartlar = new List<RectTransform>();
-            if (evSekme == null) SekilKartlari(o, kartlar);
+            if (evSekme == SekmeSekil) SekilKartlari(o, kartlar);
+            else if (evSekme == SekmeKagit) KagitKartlari(o, kartlar);
             else if (o.Oda.esyalar != null)
-                foreach (var e in o.Oda.esyalar) if (e != null && e.kategori == evSekme.Value) kartlar.Add(EsyaKarti(o, e));
+                foreach (var e in o.Oda.esyalar) if (e != null && (int)e.kategori == evSekme) kartlar.Add(EsyaKarti(o, e));
             // dizilim: küçük çekmecede tek sıra yatay kaydırma, büyükte ızgara dikey kaydırma
             var vp = (RectTransform)katalogIcerik.parent; float vpEn = vp.rect.width;
             if (kartlar.Count == 0)
@@ -507,6 +514,86 @@ namespace Yaramaz
             }
         }
 
+        // ===================================================== duvar deseni (Kâğıt) =====================================================
+        void KagitKartlari(EvOda o, List<RectTransform> kartlar)
+        {
+            var l = DuvarDesenListesi.Ornek;
+            kartlar.Add(DesenKarti(o, null));
+            if (l != null && l.desenler != null) foreach (var d in l.desenler) if (d != null) kartlar.Add(DesenKarti(o, d));
+        }
+
+        /// Desen kartı (Şekil kartının kalıbı): küçük resim, tek satır ad, alt hap (Seçili / Seç / n★). d == null: odanın kendi rengi.
+        RectTransform DesenKarti(EvOda o, DuvarDesen d)
+        {
+            var ay = AyEv; string k = d != null ? d.kimlik : "";
+            bool alindi = Ev.DesenAlindi(k), secili = (o.Oda.Desen ?? "") == k && desenDeneme == null;
+            var kart = KartKur("Desen_" + (d != null ? d.kimlik : "oda"), secili ? KartOdada : KartRenk, out _);
+            // resim: dikişli keçe çerçeve içinde desen (ya da odanın düz rengi)
+            var cer = Mekanik.Kece("Cerceve", kart, new Vector2(176, 150), new Color(0.86f, 0.80f, 0.70f), 22, false, false);
+            cer.anchoredPosition = new Vector2(0f, 54f);
+            var res = new GameObject("Resim", typeof(RectTransform), typeof(Image)).GetComponent<Image>(); res.transform.SetParent(cer, false);
+            res.rectTransform.sizeDelta = new Vector2(160, 134); res.raycastTarget = false;
+            if (d != null && d.kart != null) res.sprite = d.kart; else res.color = new Color(o.Oda.duvar.r, o.Oda.duvar.g, o.Oda.duvar.b, 1f);
+            var sad = Mekanik.Yazi("Ad", kart, new Vector2(KartEn - 24f, 46), new Vector2(0, -46), 37, ay != null ? ay.yaziKahve : Mekanik.KeceKahve, DuvarDesenListesi.Ad(k));
+            sad.textWrappingMode = TextWrappingModes.NoWrap; sad.fontSizeMin = 24; sad.overflowMode = TextOverflowModes.Ellipsis;
+            int f = d != null ? d.fiyat : 0;
+            if (secili || alindi) KartHap(kart, secili ? (ay != null ? ay.camgobegi : Mekanik.KeceYesil) : (ay != null ? ay.hardal : Mekanik.KeceSari), Color.white,
+                secili ? Dil.T("ev.sekilSecili", "Seçili") : Dil.T("ev.sekilSec", "Seç"), null, Color.white, false);
+            else KartHap(kart, Ev.Harcanabilir >= f ? FiyatZemin : PahaliZemin, Ev.Harcanabilir >= f ? FiyatYazi : (ay != null ? ay.kiremit : Mekanik.KeceKirmizi),
+                f.ToString(), EvS != null ? EvS.yildiz : null, ay != null ? ay.yildizSari : Mekanik.KeceSari, false);
+            var kartT = kart;
+            var b = kart.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => { Tween.PunchScale(kartT, Vector3.one * -0.06f, 0.2f, 4, useUnscaledTime: true); DesenDene(k); });
+            return kart;
+        }
+
+        /// Deseni dene: duvarlar o desenle boyanır (kayıt değişmez); çekmece iner, altta Al/Vazgeç.
+        void DesenDene(string k)
+        {
+            var o = OdakOda; if (o == null || duzen == null || duzen.Oturum || sekilDeneme >= 0) return;
+            if (desenDeneme == null && k == (o.Oda.Desen ?? "")) { EvBildir(Dil.T("ev.desenZatenSecili", "Duvarlar zaten bu desende")); return; }
+            if (desenDeneme == null) desenEski = o.Oda.Desen ?? "";
+            desenDeneme = k;
+            o.DesenBoya(k);
+            Tween.PunchScale(o.transform, new Vector3(0.03f, 0.05f, 0.03f), 0.3f, 4, useUnscaledTime: true);
+            Tween.StopAll(evCekmece);
+            Tween.UIAnchoredPositionY(evCekmece, CekmeceGizliY, 0.3f, Ease.InBack, useUnscaledTime: true);
+            var d = DuvarDesenListesi.Bul(k); bool alindi = Ev.DesenAlindi(k);
+            evSekilAlYazi.text = alindi ? Dil.T("ev.sekilSec", "Seç") : Dil.F("ev.alFiyat", "Al {0}", d != null ? d.fiyat : 0);
+            if (evSekilYildiz != null) evSekilYildiz.gameObject.SetActive(!alindi);
+            evSekilAlYazi.rectTransform.anchoredPosition = new Vector2(alindi ? 0f : -24f, 0f);
+            if (!evSekilBar.gameObject.activeSelf) { evSekilBar.gameObject.SetActive(true); evSekilBar.localScale = Vector3.zero; Tween.Scale(evSekilBar, Vector3.one, 0.3f, Ease.OutBack, startDelay: 0.15f, useUnscaledTime: true); }
+            Ses.Cal(Ses.Tur.Kapak, 0.45f, 1.3f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f);
+            EvBildir(DuvarDesenListesi.Ad(k));
+        }
+
+        void DesenOnay()
+        {
+            var o = OdakOda; if (o == null || desenDeneme == null) return;
+            string k = desenDeneme;
+            if (!Ev.DesenAlindi(k))
+            {
+                var d = DuvarDesenListesi.Bul(k); int f = d != null ? d.fiyat : 0;
+                if (Ev.Harcanabilir < f) { EvBildir(Dil.F("ev.yetmez", "{0} yıldız daha gerek", f - Ev.Harcanabilir)); YildizSalla(); Salla(evSekilBar); return; }
+                if (!Ev.DesenAl(k)) return;
+                Ses.Cal(Ses.Tur.Odul, 0.55f, 1.0f);
+            }
+            desenDeneme = null;
+            Ev.DesenSec(o.Oda, k);
+            o.DesenBoya(k);
+            Titresim.Cal(Titresim.Tur.Secim);
+            SekilBarKapat(); KatalogYenile();
+        }
+
+        void DesenVazgec()
+        {
+            var o = OdakOda; if (desenDeneme == null) return;
+            desenDeneme = null;
+            if (o != null) o.DesenBoya(o.Oda.Desen);
+            Ses.Cal(Ses.Tur.Tik, 0.4f, 0.8f);
+            SekilBarKapat();
+        }
+
         /// Kat planı küçük resmi: şeklin zemin hücreleri (keçe), yapılar koyu.
         Texture2D PlanDoku(EvOdasi o, int sekil)
         {
@@ -550,7 +637,7 @@ namespace Yaramaz
         /// Şekli dene: oda o şekilde (kayıt değişmeden) yeniden kurulur; çekmece iner, altta Al/Vazgeç.
         void SekilDene(int i)
         {
-            var o = OdakOda; if (o == null || duzen == null || duzen.Oturum) return;
+            var o = OdakOda; if (o == null || duzen == null || duzen.Oturum || desenDeneme != null) return;
             if (i == o.Oda.SekilNo) { EvBildir(Dil.T("ev.sekilZatenSecili", "Oda zaten bu şekilde")); return; }
             sekilEski = o.Oda.SekilNo; sekilDeneme = i;
             o.Oda.SekilNo = i;
@@ -568,6 +655,7 @@ namespace Yaramaz
 
         void SekilOnay()
         {
+            if (desenDeneme != null) { DesenOnay(); return; }
             var o = OdakOda; if (o == null || sekilDeneme < 0) return;
             int i = sekilDeneme;
             if (!Ev.SekilAlindi(o.Oda, i))
@@ -587,6 +675,7 @@ namespace Yaramaz
 
         void SekilVazgec()
         {
+            if (desenDeneme != null) { DesenVazgec(); return; }
             var o = OdakOda; if (o == null || sekilDeneme < 0) return;
             sekilDeneme = -1; o.Oda.SekilNo = sekilEski;
             EvOdaYenidenKur(false);

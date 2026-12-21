@@ -157,7 +157,7 @@ namespace Yaramaz
             if (evEkran == null) return false;
             if (Dokunma.Kilitli || KutuAcik) return true;
             if (evKartpostal != null) { EvKartpostalKapat(); return true; }
-            if (sekilDeneme >= 0) { SekilVazgec(); return true; }
+            if (Deneniyor) { SekilVazgec(); return true; }
             if (duzen != null && duzen.Oturum) { duzen.Vazgec(); return true; }
             if (evDuzenModu) { EvPanoyaDon(); return true; }
             EvimKapat(); return true;
@@ -243,7 +243,7 @@ namespace Yaramaz
             float py = 0.56f, dolum = 0.70f;
             if (evDuzenModu)
             {
-                bool gizli = duzen != null && duzen.Oturum || sekilDeneme >= 0;
+                bool gizli = duzen != null && duzen.Oturum || Deneniyor;
                 py = gizli ? 0.50f : cekmeceBuyuk ? 0.80f : 0.64f; dolum = gizli ? 0.98f : cekmeceBuyuk ? 0.55f : 0.86f;
             }
             float k = evIlk ? 1f : 1f - Mathf.Exp(-dt * 5f); evIlk = false;
@@ -564,7 +564,8 @@ namespace Yaramaz
             if (evBuyukNabiz.isAlive) evBuyukNabiz.Stop();
             if (duzen != null) { Destroy(duzen); duzen = null; }
             if (evEkran != null) { Destroy(evEkran.gameObject); evEkran = null; }
-            evDuzenModu = false; sekilDeneme = -1; katalogIcerik = null; evCekmece = null; evHap = null;
+            if (desenDeneme != null) { var od = OdakOda; if (od != null) od.DesenBoya(od.Oda.Desen); } // denenen desen kalıcı görünmesin
+            evDuzenModu = false; sekilDeneme = -1; desenDeneme = null; katalogIcerik = null; evCekmece = null; evHap = null;
             if (evGokDoku != null) { Destroy(evGokDoku); evGokDoku = null; }
         }
 

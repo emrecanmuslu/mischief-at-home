@@ -54,6 +54,8 @@ namespace Yaramaz
         public bool gece;
         [Tooltip("Renk teması (yeniden tasarım 2026-12-14): odanın duvar/zemin/süpürgelik/kapı/halı renkleri; kullan kapalıysa oda prefab renginde")]
         public RenkTemasi tema = new();
+        [Tooltip("Duvar deseni (2026-12-21): DuvarDesenListesi kimliği; boş = temanın düz duvar rengi. Editör bağlar (Yaramaz/Entegrasyon/Duvar desenlerini kur)")]
+        public string duvarDesen;
         [Tooltip("Odanın kendi başlangıç durumu (IBaslangicDurumu olan oda bileşenlerine verilir; ör. bahçe \"temiz\": çocuk çamursuz başlar)")]
         public string odaDurumu;
         [Tooltip("Bahçe (2026-12-16): kamera köşesindeki sol ve ön çalıların boy çarpanı (1: şablon). Kamera kapıya/eve dönünce çalılar kadrajı örtüyorsa küçültülür, kenara itilir; şablon öbür bahçe seviyelerinde değişmez")]

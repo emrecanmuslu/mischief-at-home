@@ -89,7 +89,7 @@ namespace Yaramaz
             if (Ayni(m, ay.duzRenk)) return ay.duzSaydam;
             if (Ayni(m, ay.ahsap)) return ay.ahsapSaydam;
             // dokulu model malzemesi (KayKit vb.): saydam eşi bir kez üretilir, önbellekte durur
-            if (m.shader != null && m.shader.name == "Universal Render Pipeline/Lit" && m.GetFloat("_Surface") < 0.5f)
+            if (m.shader != null && (m.shader.name == "Universal Render Pipeline/Lit" || m.shader.name == "Yaramaz/DuvarDesen") && m.GetFloat("_Surface") < 0.5f) // duvar deseni (2026-12-21): desen saydamken de görünür
             {
                 if (!ekler.TryGetValue(m, out var e))
                 {

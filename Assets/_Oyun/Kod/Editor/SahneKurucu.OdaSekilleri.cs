@@ -77,6 +77,7 @@ namespace Yaramaz.Editor
             OdaVaryantlariniKur(sb);
             sb.AppendLine();
             BolumSekilleriniBagla(sb);
+            sb.AppendLine("Duvar desenleri: " + DuvarDesenKurucu.BolumleriBagla()); // oda değişince okunurluk denetimi yeniden (2026-12-21)
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Loglar");
             File.WriteAllText("Loglar/OdaSekilleri.txt", sb.ToString());

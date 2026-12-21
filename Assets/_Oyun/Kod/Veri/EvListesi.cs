@@ -21,7 +21,7 @@ namespace Yaramaz
         {
             if (string.IsNullOrEmpty(ad)) return null;
             var o = Resources.Load<EvOdasi>("Ev/Odalar/" + ad);
-            if (o != null) o.SekilNo = Ev.SekilOku(ad);
+            if (o != null) { o.SekilNo = Ev.SekilOku(ad); o.Desen = Ev.DesenOku(ad); }
             return o;
         }
     }

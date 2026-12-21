@@ -9,7 +9,7 @@ namespace Yaramaz
         public Sprite ev, yildiz, kilit, oynat, tik, kapat, dondur, kutu, ok, kamera, el;
         [Header("Tur 9 taslak simgeleri (2026-12-21)")]
         public Sprite kalem, geri, oyna, iptal, dondurInce, onay, kaldir, kuyruk;
-        public Sprite sekmeMobilya, sekmeSus, sekmeDuvar, sekmeZemin, sekmeSekil;
+        public Sprite sekmeMobilya, sekmeSus, sekmeDuvar, sekmeZemin, sekmeSekil, sekmeKagit;
         static EvArayuz ornek;
         public static EvArayuz Ornek => ornek != null ? ornek : ornek = Resources.Load<EvArayuz>("Ev/EvArayuz");
     }

@@ -106,6 +106,10 @@ EN = {
 "oyun.gorev.uyku": "Bedtime! But the kid has three plans...",
 "oyun.gorev.vazo": "The kid has an eye on the vase!",
 "oyun.seviye": "Level {0}", "oyun.zoom": "{0}x",
+"ev.sekmeKagit": "Wallpaper", "ev.desenKlasik": "Room color", "ev.desenZatenSecili": "The walls already have this pattern",
+"ev.desen.duzKrem": "Plain cream", "ev.desen.duzAdacayi": "Plain sage", "ev.desen.duzGulKurusu": "Plain dusty rose", "ev.desen.cizgili": "Pinstripe",
+"ev.desen.puantiye": "Polka dots", "ev.desen.kareli": "Gingham", "ev.desen.cicekli": "Little flowers", "ev.desen.ekose": "Tartan",
+"ev.desen.zikzak": "Zigzag", "ev.desen.dalga": "Waves", "ev.desen.yildizli": "Little stars", "ev.desen.lambri": "Wainscot + paper",
 }
 satir = list(csv.DictReader(open(CSV, encoding="utf-8-sig", newline="")))
 eksik = []

@@ -50,6 +50,8 @@ namespace Yaramaz
         /// Seçili şekil (Ev kaydından; oyun içinde Ev.SekilSec değiştirir).
         public int SekilNo { get => Mathf.Clamp(sekilNo, 0, Mathf.Max(0, SekilSayi - 1)); set { if (sekilNo != value) { sekilNo = value; maske = null; } } }
         [NonSerialized] int sekilNo;
+        /// Seçili duvar deseni kimliği (Ev kaydından; boş = odanın kendi rengi). Oyun içinde Ev.DesenSec değiştirir.
+        [NonSerialized] public string Desen = "";
         public int SekilSayi => sekiller != null ? sekiller.Length : 0;
         public EvSekil Sekil => SekilSayi > 0 ? sekiller[SekilNo] : null;
 

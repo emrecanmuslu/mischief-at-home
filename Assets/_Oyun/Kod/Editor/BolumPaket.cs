@@ -65,7 +65,7 @@ namespace Yaramaz.Editor
             return $"{GrupOda}: {n1} oda, {GrupEsya}: {n2} prefab{ek}";
         }
 
-        static AddressableAssetGroup Grup(AddressableAssetSettings s, string ad)
+        internal static AddressableAssetGroup Grup(AddressableAssetSettings s, string ad)
         {
             var g = s.FindGroup(ad);
             if (g == null) g = s.CreateGroup(ad, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));

@@ -62,7 +62,7 @@ namespace Yaramaz
             }
             Etkilesimli.KayitOnar(bolumKok);
             HaliOturt(odaG, yerlesenler, v.odaSiniri); // birleştirmeden önce (oda halısı statik)
-            if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); OdaBirlestir(odaG); }
+            if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); DesenUygula(odaG.transform, v, bolmeler); OdaBirlestir(odaG); }
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
@@ -249,6 +249,26 @@ namespace Yaramaz
                 }
             }
             foreach (var b in bolmeler) Boya(b, t.duvarB);
+        }
+
+        /// Duvar deseni (2026-12-21): bölümün deseni varsa odanın duvarları (DuvarArka/On/Sag/Sol; oda şekli parçaları da bu adla) ve
+        /// bölmeler tek paylaşılan desen malzemesine geçer (Yaramaz/DuvarDesen, dünya uzayında döşenir); yan duvarlar %94 tonda
+        /// (Parca.Boya renk eşi: bölüm başına en çok iki eş). Fayans, süpürgelik, kapı tema renginde kalır. Birleştirmeden önce.
+        void DesenUygula(Transform oda, BolumVerisi v, List<Kutu3B> bolmeler)
+        {
+            var m = BolumVarliklari.Desen(v); if (m == null) return;
+            static void Desenle(Kutu3B k, Material m, bool yan)
+            {
+                if (k == null) return;
+                k.malzeme = Kutu3B.Malzeme.Ozel; k.ozelMalzeme = m; k.renk = yan ? new Color(0.94f, 0.94f, 0.94f, 1f) : Color.white; k.Kur();
+            }
+            foreach (Transform c in oda)
+            {
+                var ad = c.name; if (!c.TryGetComponent<Kutu3B>(out var k)) continue;
+                if (ad == "DuvarArka" || ad == "DuvarOn") Desenle(k, m, false);
+                else if (ad == "DuvarSag" || ad == "DuvarSol") Desenle(k, m, true);
+            }
+            foreach (var b in bolmeler) Desenle(b, m, true);
         }
 
         /// Ara duvarın (Bölme) iki yüzüne odanın duvarlarındaki gibi süpürgelik (2026-12-16, Seviye 4): bölme yan duvar renginde, süpürgelik

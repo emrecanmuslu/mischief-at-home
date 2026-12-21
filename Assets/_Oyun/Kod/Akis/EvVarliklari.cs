@@ -18,6 +18,7 @@ namespace Yaramaz
     public static class EvVarliklari
     {
         static readonly Dictionary<string, AsyncOperationHandle<GameObject>> h = new();
+        static readonly Dictionary<string, AsyncOperationHandle<Material>> hm = new(); // duvar desenleri (2026-12-21, "Duvar/<kimlik>")
         static readonly List<Action> bitince = new();
         static int bekleyen, nesil;
 
@@ -26,7 +27,7 @@ namespace Yaramaz
         public static readonly string[] Kilitli = { "Ev_Kilitli_Cati", "Ev_Asma_Kilit" };
 
         /// Bellekte tutulan Meta Ev varlık sayısı (test/ölçüm).
-        public static int YukluSayi => h.Count;
+        public static int YukluSayi => h.Count + hm.Count;
         public static bool Hazir => bekleyen == 0;
 
         static void Baslat(string anahtar, object key)
@@ -78,6 +79,7 @@ namespace Yaramaz
                     if (!acik) kilitli = true;
                     var s = o.Sekil;
                     if (s?.yapilar != null) foreach (var y in s.yapilar) if (y != null) Yukle(y.model);
+                    if (acik) DesenYukle(o.Desen);
                     if (!acik || o.esyalar == null) continue;
                     foreach (var y in Ev.Esyalar(o))
                     {
@@ -110,11 +112,29 @@ namespace Yaramaz
         /// Ada dekoru / kilit modeli (ad: "Ev_Bulut" …).
         public static GameObject Model(string ad) => string.IsNullOrEmpty(ad) ? null : Sonuc("Ev/" + ad, "Ev/" + ad);
 
+        /// Duvar deseni malzemesini eşzamansız yüklemeye başlar (Evim açılışı / Kâğıt sekmesi).
+        public static void DesenYukle(string kimlik)
+        {
+            if (string.IsNullOrEmpty(kimlik) || hm.ContainsKey(kimlik)) return;
+            try { hm[kimlik] = Addressables.LoadAssetAsync<Material>("Duvar/" + kimlik); }
+            catch (Exception e) { Debug.LogError($"[EvVarliklari] desen {kimlik} yüklenemedi ({e.Message})"); }
+        }
+
+        /// Duvar deseni malzemesi (yüklü değilse eşzamanlı tamamlanır; yerel paket, küçük doku).
+        public static Material Desen(string kimlik)
+        {
+            if (string.IsNullOrEmpty(kimlik)) return null;
+            DesenYukle(kimlik);
+            if (!hm.TryGetValue(kimlik, out var t) || !t.IsValid()) return null;
+            if (!t.IsDone) t.WaitForCompletion();
+            return t.Status == AsyncOperationStatus.Succeeded ? t.Result : null;
+        }
+
         static int nesilBirak = -1;
         /// Evim kapandı: nesneler bu kare yok edilir, varlıklar bir an sonra bırakılır (bu arada Evim yeniden açılırsa iptal).
         public static void Birak(Action sonra = null)
         {
-            if (h.Count == 0) { sonra?.Invoke(); return; }
+            if (h.Count == 0 && hm.Count == 0) { sonra?.Invoke(); return; }
             int n = nesil; nesilBirak = n;
             Tween.Delay(0.25f, () =>
             {
@@ -135,6 +155,13 @@ namespace Yaramaz
                 else { var k = t; k.Completed += o => Addressables.Release(o); }
             }
             h.Clear(); bekleyen = 0; bitince.Clear();
+            foreach (var t in hm.Values)
+            {
+                if (!t.IsValid()) continue;
+                if (t.IsDone) Addressables.Release(t);
+                else { var k = t; k.Completed += o => Addressables.Release(o); }
+            }
+            hm.Clear();
         }
     }
 }

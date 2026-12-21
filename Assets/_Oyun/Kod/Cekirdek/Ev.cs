@@ -219,6 +219,36 @@ namespace Yaramaz
             return true;
         }
 
+        // ---- duvar desenleri (2026-12-21): bir kez alınan desen bütün odalarda kullanılır; seçim oda başına ----
+        const string KDesen = "ev.desen.", KDesenAl = "ev.desenAl.";
+        public static string DesenOku(string oda) => Kayit.GetString(KDesen + oda, "");
+        /// Boş kimlik (odanın rengi) ve ücretsiz desen her zaman alınmış sayılır.
+        public static bool DesenAlindi(string kimlik)
+        {
+            if (string.IsNullOrEmpty(kimlik)) return true;
+            var d = DuvarDesenListesi.Bul(kimlik); if (d == null) return false;
+            return d.fiyat <= 0 || Kayit.GetInt(KDesenAl + kimlik, 0) == 1;
+        }
+
+        public static bool DesenAl(string kimlik)
+        {
+            var d = DuvarDesenListesi.Bul(kimlik);
+            if (d == null || DesenAlindi(kimlik) || Harcanabilir < d.fiyat) return false;
+            Kayit.SetInt(KHarcanan, Harcanan + d.fiyat);
+            Kayit.SetInt(KDesenAl + kimlik, 1);
+            Analiz.Olay("star_spend", ("adet", d.fiyat), ("desen", kimlik));
+            Analiz.Olay("wallpaper_buy", ("desen", kimlik), ("fiyat", d.fiyat));
+            Kayit.Save(); Degisti?.Invoke();
+            return true;
+        }
+
+        public static void DesenSec(EvOdasi o, string kimlik)
+        {
+            if (o == null || !DesenAlindi(kimlik)) return;
+            o.Desen = kimlik ?? "";
+            Kayit.SetString(KDesen + o.kimlik, o.Desen); Kayit.SetString(KSonOda, o.kimlik); Kayit.Save(); Degisti?.Invoke();
+        }
+
         /// Şekli seç (alınmış olmalı). Yeni şekle sığmayan eşyalar odayı kuran (EvOda.Dogrula) tarafından envantere alınır.
         public static void SekilSec(EvOdasi o, int i)
         {
