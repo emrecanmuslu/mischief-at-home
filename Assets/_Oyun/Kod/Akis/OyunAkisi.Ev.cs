@@ -7,22 +7,28 @@ using UnityEngine.UI;
 
 namespace Yaramaz
 {
-    /// OyunAkisi parçası — Meta Ev (Entegrasyon Aşama 5, 2026-12-19; tasarım Tasarim/Meta_Ev_Plani.md, tur 9 taslakları):
-    /// - Ana sayfa (tur 9 · B): OYNA hafif sola çekilir, sağında çamgöbeği keçe **Evim** kartı (ev simgesi, aktif oda N/12,
-    ///   alınabilir eşya sayısı / yeni oda rozeti, alınabilir eşya varsa hafif nabız).
-    /// - Evim (tur 9 · A "Bahçe adası panoraması"): bütün ev tek çimenli adada (altında toprak), odalar hafif zikzak; aralarında
-    ///   ağaç, çalı, taş patika (Blender keçe modelleri, Prefablar/Ev; Addressables "Ev/<ad>"). Kaydırınca / oklarla kamera odadan odaya geçer.
-    ///   Ortadaki odanın altında keçe etiket (ad + N/12 çubuğu, bitmişse "Tamamlandı" mührü), altında Düzenle (kilitliyse
-    ///   "OYNA · Seviye X"), sayfa noktaları. Kilitli oda çatılı + sallanan asma kilit + "Seviye N'de açılır".
+    /// OyunAkisi parçası — Meta Ev (Entegrasyon Aşama 5, 2026-12-19; tasarım Tasarim/Meta_Ev_Plani.md; tur 9 taslakları
+    /// Tasarim/UI_Taslaklar/tur9, kullanıcı seçimi 2026-12-21: ana menü B, Evim C, Düzenle A):
+    /// - Ana sayfa (anamenu_evim · B "OYNA'nın yanında ikili aksiyon"): OYNA + çamgöbeği keçe Evim kartı tek simetrik satır.
+    /// - Evim (evim · C "Yüzen oda adacıkları"): her oda kendi küçük yüzen adasında (çimen, toprak kenar, altında sivri toprak
+    ///   külahı, ağaç/çalı, açık odada taş basamak). Karusel: ortadaki ada tam boy, komşular ekran kenarında küçük (0,56) ve soluk;
+    ///   uzaktakiler kapalı (çizilmez). Adalar hafifçe süzülür. Arkada gökyüzü + üç kat tepe + güneş/ay (tek doku, ekranı kaplar).
+    ///   Altta keçe etiket (ad + çubuk + N/12; kilitliyse kilit, sarı seviye çubuğu, "Seviye N'de açılır · şu an X/N"), altında
+    ///   Düzenle (turuncu, nabızlı; bitmişse çamgöbeği; kilitliyse kiremit "OYNA · Seviye X"), sayfa noktaları.
     ///   Gök ve oda lambaları cihaz saatine göre gündüz / akşam / gece.
     /// - Düzenle ekranı: OyunAkisi.EvDuzen.cs.
     /// Performans: Evim açılınca yalnız gereken modeller Addressables'tan yüklenir (EvVarliklari), kapanınca her şey yok edilir, paketler bırakılır, Resources.UnloadUnusedAssets çağrılır; kendi
-    /// kamerası çizer (gölge/son işlem yok), gerçek ışık eklenmez (lambalar keçe parıltı).
+    /// kamerası çizer (gölge/son işlem yok), gerçek ışık eklenmez (lambalar keçe parıltı). Karusel güncellemesi yalnız Evim açıkken
+    /// (EvMenuGuncelle), soluk boya yalnız odak değişince.
     public partial class OyunAkisi
     {
         Transform menuEvKok; readonly List<EvOda> evOdalari = new(); EvOda menuEv;
         Camera evKam; Transform evCocuk, evGok; float evNefes;
-        readonly List<Transform> evBulutlar = new();
+        // tur 9 · C: odalar ayrı yüzen adalarda (ada kökü: oda + süs), karusel
+        readonly List<Transform> evAdalar = new(); readonly List<Vector3> evAdaYer = new(); readonly List<List<Renderer>> evAdaSoluk = new();
+        float evAdaAra = 6f, evAdaAsagi = 0.3f, evSuzul = 1f; Color evPus = new(0.84f, 0.93f, 0.95f); bool evAdaIlk;
+        MaterialPropertyBlock evMpb; readonly List<Renderer> evRTampon = new(); readonly List<Material> evMTampon = new();
+        static readonly int EvBaseRenk = Shader.PropertyToID("_BaseColor");
         int evOdak; Vector3 evHedef; float evYaricap, evPy = 0.6f; bool evIlk;
         float evSurukBas = -1f, evSurukX, evSurukY; // kaydırma
         RectTransform evEkran, evUst, evPano; TMP_Text evBaslikYazi;
@@ -181,21 +187,26 @@ namespace Yaramaz
             return true;
         }
 
-        /// Bütün evi kurar: açılış seviyesine ulaşılan odalar açık, öbürleri kilitli (çatılı, asma kilitli).
+        /// Bütün evi kurar: açılış seviyesine ulaşılan odalar açık, öbürleri kilitli (çatılı, asma kilitli). Her oda kendi yüzen
+        /// adasına (ada kökü) oturur; adalar karusel dizilir (EvAdaGuncelle).
         void EvKur()
         {
             var l = EvListesi.Ornek; var menuOda = Ev.MenuOdasi;
             menuEvKok = new GameObject("MetaEv").transform; menuEvKok.position = EvOda.Kok;
-            evOdalari.Clear(); evOdak = 0;
+            evOdalari.Clear(); evAdalar.Clear(); evAdaYer.Clear(); evAdaSoluk.Clear(); evOdak = 0;
             for (int i = 0; i < l.Sayi; i++)
             {
                 var o = EvListesi.Oda(l.odalar[i]); if (o == null) continue;
+                var ada = new GameObject("Ada_" + o.kimlik).transform; ada.SetParent(menuEvKok, false);
+                evAdalar.Add(ada); evAdaYer.Add(Vector3.zero); evAdaSoluk.Add(null);
                 var e = EvOda.Kur(o, menuEvKok, Ev.OdaAcik(o) || i == 0);
                 evOdalari.Add(e);
+                EvAdaYerlestir(e, evOdalari.Count - 1);
                 if (menuOda != null && o.kimlik == menuOda.kimlik) { menuEv = e; evOdak = evOdalari.Count - 1; }
             }
             if (menuEv == null && evOdalari.Count > 0) menuEv = evOdalari[0];
             EvCocukKur(); EvDekorKur();
+            evAdaIlk = true;
         }
 
         void FiltreGoster(bool ac)
@@ -210,7 +221,7 @@ namespace Yaramaz
             EvAtmosferGeri();
             if (evKam != null) { evKam.enabled = false; evKam.ResetProjectionMatrix(); }
             if (menuEvKok != null) { Destroy(menuEvKok.gameObject); menuEvKok = null; }
-            evOdalari.Clear(); menuEv = null; evCocuk = null; evBulutlar.Clear(); evSurukBas = -1f;
+            evOdalari.Clear(); evAdalar.Clear(); evAdaYer.Clear(); evAdaSoluk.Clear(); menuEv = null; evCocuk = null; evSurukBas = -1f;
             if (evGok != null) evGok.gameObject.SetActive(false);
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(kameraMenude);
             FiltreGoster(true);
@@ -219,38 +230,44 @@ namespace Yaramaz
         EvOda OdakOda => evOdalari.Count > 0 ? evOdalari[Mathf.Clamp(evOdak, 0, evOdalari.Count - 1)] : null;
 
         // ===================================================== kamera =====================================================
-        /// Kamera odaktaki odaya aynı izometrik açıdan bakar (yaw −45°, ~34° yukarıdan), hafif nefes alır. Genel görünümde oda
-        /// daha uzakta (komşu odalar kenarda görünür); Düzenle'de yaklaşır, oda üst bar ile çekmece arasına oturur.
+        /// Kamera karuselin orta yuvasına (odaktaki ada) aynı izometrik açıdan bakar (yaw −45°, ~34° yukarıdan), hafif nefes alır.
+        /// Genel görünümde ada tam görünür (altındaki külahla); Düzenle'de yaklaşır, oda üst bar ile çekmece arasına oturur.
+        /// Komşu adaların uzaklığı buradan çıkar (taslak: komşu adanın ortası ekran kenarının biraz dışında).
         void EvKameraUygula(float dt)
         {
             if (evKam == null || evOdalari.Count == 0) return;
             var oda = OdakOda;
-            var hedef = oda.Merkez + new Vector3(0f, 0.55f, 0f);
+            var hedef = EvOda.Kok + new Vector3(0f, evDuzenModu ? 0.55f : -0.25f, 0f); // genel görünümde külah da görünsün diye biraz aşağı
             float ae = oda.En + 1.6f, ad = oda.Derin + 1.6f;
             float r = Mathf.Sqrt(ae * ae + ad * ad) * 0.5f * 0.85f;
-            float py = 0.55f, dolum = 0.76f;
+            float py = 0.56f, dolum = 0.70f;
             if (evDuzenModu)
             {
                 bool gizli = duzen != null && duzen.Oturum || sekilDeneme >= 0;
-                py = gizli ? 0.50f : cekmeceBuyuk ? 0.78f : 0.62f; dolum = gizli ? 0.98f : cekmeceBuyuk ? 0.55f : 0.86f;
+                py = gizli ? 0.50f : cekmeceBuyuk ? 0.80f : 0.64f; dolum = gizli ? 0.98f : cekmeceBuyuk ? 0.55f : 0.86f;
             }
             float k = evIlk ? 1f : 1f - Mathf.Exp(-dt * 5f); evIlk = false;
             evHedef = Vector3.Lerp(evHedef, hedef, k); evYaricap = Mathf.Lerp(evYaricap, r / dolum, k); evPy = Mathf.Lerp(evPy, py, k);
-            float yaw = -45f + Mathf.Sin(evNefes * 0.3f) * (evDuzenModu ? 0.8f : 3f), pitch = 34f + Mathf.Sin(evNefes * 0.21f + 1f) * (evDuzenModu ? 0.3f : 1f);
+            float yaw = -45f + Mathf.Sin(evNefes * 0.3f) * (evDuzenModu ? 0.8f : 2f), pitch = 34f + Mathf.Sin(evNefes * 0.21f + 1f) * (evDuzenModu ? 0.3f : 0.8f);
             var yon = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
             var sag = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             float yarim = evKam.fieldOfView * 0.5f * Mathf.Deg2Rad * 0.42f;
-            float yatay = Mathf.Atan(Mathf.Tan(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad) * evKam.aspect) * 0.95f;
+            float tanV = Mathf.Tan(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float yatay = Mathf.Atan(tanV * evKam.aspect) * 0.95f;
             float d = evYaricap / Mathf.Sin(Mathf.Min(yarim, yatay));
-            float surukle = evSurukBas >= 0f && !evDuzenModu ? -(evSurukX - evSurukBas) / Mathf.Max(1f, Screen.width) * evYaricap * 1.2f : 0f;
+            if (!evDuzenModu) { evAdaAra = 1.21f * d * tanV * evKam.aspect; evAdaAsagi = 0.052f * d * tanV; } // taslak: ±218/360 px, 20/780 px aşağı
+            float surukle = evSurukBas >= 0f && !evDuzenModu ? -(evSurukX - evSurukBas) / Mathf.Max(1f, Screen.width) * evAdaAra * 0.8f : 0f;
             evKam.transform.SetPositionAndRotation(evHedef + sag * surukle - yon * d, Quaternion.LookRotation(yon));
             evKam.ResetProjectionMatrix();
             var m = evKam.projectionMatrix; m[1, 2] = -(2f * evPy - 1f); evKam.projectionMatrix = m; // odayı ekranda py yüksekliğine kaydır
             if (evGok != null)
             {
-                float uz = evKam.farClipPlane * 0.9f, yuk = 2f * uz * Mathf.Tan(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 2.2f;
-                evGok.SetPositionAndRotation(evKam.transform.position + evKam.transform.forward * uz, evKam.transform.rotation);
-                evGok.localScale = new Vector3(yuk * evKam.aspect, yuk, 1f);
+                // gök + tepeler dokusu ekranı tam kaplar (doku koordinatı = ekran koordinatı; tepeler taslaktaki yüksekliklerde)
+                float uz = evKam.farClipPlane * 0.9f;
+                var a0 = evKam.ViewportToWorldPoint(new Vector3(0f, 0f, uz)); var a1 = evKam.ViewportToWorldPoint(new Vector3(1f, 0f, uz));
+                var a2 = evKam.ViewportToWorldPoint(new Vector3(0f, 1f, uz)); var a3 = evKam.ViewportToWorldPoint(new Vector3(1f, 1f, uz));
+                evGok.SetPositionAndRotation((a0 + a3) * 0.5f, evKam.transform.rotation);
+                evGok.localScale = new Vector3(Vector3.Distance(a0, a1) * 1.02f, Vector3.Distance(a0, a2) * 1.02f, 1f);
             }
         }
 
@@ -261,23 +278,16 @@ namespace Yaramaz
             evNefes += dt;
             EvKaydir();
             EvKameraUygula(dt);
+            EvAdaGuncelle(dt);
             EvHapGuncelle();
-            foreach (var b in evBulutlar)
-            {
-                if (b == null) continue;
-                var p = b.localPosition; float h = dt * 0.12f * (0.7f + (b.GetSiblingIndex() % 3) * 0.2f);
-                p.x += h; p.z += h;
-                if (p.x > evBulutSinir) { p.x -= 60f; p.z -= 60f; }
-                b.localPosition = p;
-            }
-            // kilitli odaların asma kilidi hafifçe sallanır
+            // kilitli odaların asma kilidi hafifçe sallanır (yalnız görünen adalarda)
             for (int i = 0; i < evOdalari.Count; i++)
             {
+                if (Mathf.Abs(i - evOdak) > 1) continue;
                 var kt = evOdalari[i].KilitT; if (kt == null) continue;
                 kt.localRotation = Quaternion.Euler(0f, -45f, Mathf.Sin(evNefes * 1.7f + i) * 7f);
             }
         }
-        float evBulutSinir;
 
         /// Genel görünümde sağa-sola kaydırma (arayüze değmeyen dokunuş); kıpırdamadan dokunuş odaya: açıksa Düzenle, kilitliyse
         /// kilit sallanır ve koşul söylenir.
@@ -300,8 +310,135 @@ namespace Yaramaz
         {
             yeni = Mathf.Clamp(yeni, 0, evOdalari.Count - 1);
             if (yeni == evOdak) { Ses.Cal(Ses.Tur.Tik, 0.3f, 0.7f); return; }
-            evOdak = yeni; EvPanoYaz(); EvCocukTasi();
+            evOdak = yeni; EvPanoYaz(); EvCocukTasi(); EvSolukYenile();
             Ses.Cal(Ses.Tur.Tik, 0.4f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.3f);
+        }
+
+        // ===================================================== yüzen adalar (tur 9 · C) =====================================================
+        /// Odayı adasına oturtur (oda ortası ada kökünde) ve adanın süsünü kurar: çimen tabla (oda + kenar payı), toprak kenar,
+        /// altında sivri toprak külahı (üstünde taşlar), arka köşede ağaç, yanlarda çalı, açık odanın önünde taş basamaklar.
+        /// Şekil değişince (EvOdaYenidenKur) yeniden çağrılır.
+        void EvAdaYerlestir(EvOda e, int i)
+        {
+            if (i < 0 || i >= evAdalar.Count || e == null) return;
+            var ada = evAdalar[i];
+            e.transform.SetParent(ada, false);
+            var c = e.Sinir2.center; e.transform.localPosition = new Vector3(-c.x, 0f, -c.y);
+            var eski = ada.Find("AdaSus");
+            if (eski != null)
+            {
+                var km = eski.Find("Kulah"); var mf = km != null ? km.GetComponent<MeshFilter>() : null; if (mf != null && mf.sharedMesh != null) Destroy(mf.sharedMesh);
+                eski.gameObject.SetActive(false); Destroy(eski.gameObject);
+            }
+            evAdaSoluk[i] = null;
+            var kok = new GameObject("AdaSus").transform; kok.SetParent(ada, false);
+            float en = e.En, de = e.Derin, M = Mathf.Clamp((en + de) * 0.09f, 0.45f, 0.9f);
+            float x0 = -en * 0.5f, x1 = en * 0.5f, z0 = -de * 0.5f, z1 = de * 0.5f; // kamera +x,−z yönünde: arka köşe (x0,z1), ön köşe (x1,z0)
+            Color cim = new(0.66f, 0.82f, 0.54f), cimIc = new(0.70f, 0.84f, 0.58f), kenar = new(0.61f, 0.44f, 0.30f), kulah = new(0.62f, 0.42f, 0.28f);
+            float ust = -0.05f;
+            DekorKutu(kok, new Vector3(0f, ust - 0.12f, 0f), new Vector3(en + 2f * M, 0.24f, de + 2f * M), cim, 0.12f);
+            DekorKutu(kok, new Vector3(0f, ust - 0.115f, 0f), new Vector3(en + 1.1f * M, 0.24f, de + 1.1f * M), cimIc, 0.12f);
+            float kAlt = ust - 0.24f - 0.34f;
+            DekorKutu(kok, new Vector3(0f, ust - 0.24f - 0.17f, 0f), new Vector3(en + 2f * M - 0.08f, 0.36f, de + 2f * M - 0.08f), kenar, 0.08f);
+            // külah: üst halka tabla köşeleri, orta halka daralır, sivri uç öne-sağa kayık (taslak)
+            float gx = en * 0.5f + M - 0.06f, gz = de * 0.5f + M - 0.06f, derin = Mathf.Clamp((en + de) * 0.62f, 2.6f, 6.4f); // taslak: külah adanın eni kadar derin
+            var uc = new Vector3(gx * 0.22f, kAlt - derin, -gz * 0.18f);
+            var ustH = new[] { new Vector3(-gx, kAlt, -gz), new Vector3(0f, kAlt, -gz), new Vector3(gx, kAlt, -gz), new Vector3(gx, kAlt, 0f), new Vector3(gx, kAlt, gz), new Vector3(0f, kAlt, gz), new Vector3(-gx, kAlt, gz), new Vector3(-gx, kAlt, 0f) };
+            var rs = new System.Random(31 + i); var ortaH = new Vector3[ustH.Length];
+            for (int k = 0; k < ustH.Length; k++)
+            {
+                float t = 0.45f + (float)rs.NextDouble() * 0.08f;
+                var q = Vector3.Lerp(ustH[k], new Vector3(uc.x, ustH[k].y, uc.z), t); q.y = kAlt - derin * (0.42f + (float)rs.NextDouble() * 0.1f); ortaH[k] = q;
+            }
+            var ay = AyEv;
+            Parca.Mesh(kok, "Kulah", KulahMesh(ustH, ortaH, uc), ay != null ? ay.duzRenk : null, kulah);
+            // külahın görünen (ön ve sağ) yüzlerinde taşlar
+            for (int k = 0; k < 5; k++)
+            {
+                int yuz = k % 2 == 0 ? 1 : 3; float u = 0.25f + (float)rs.NextDouble() * 0.5f, t = 0.2f + (float)rs.NextDouble() * 0.45f;
+                var a = Vector3.Lerp(ustH[yuz - 1], ustH[yuz + 1], u); var p = Vector3.Lerp(Vector3.Lerp(a, ortaH[yuz], t * 1.6f), uc, Mathf.Max(0f, t * 1.6f - 1f));
+                var dis = new Vector3(p.x, 0f, p.z).normalized * 0.06f;
+                DekorKutu(kok, p + dis, new Vector3(0.22f, 0.12f, 0.16f), new Color(0.66f, 0.63f, 0.56f), 0.5f, Quaternion.Euler(0f, k * 47f, 0f));
+            }
+            // süs: arka köşede ağaç, arka-sağda ve ön-sağda çalı, açık odanın önünde taş basamak
+            DekorModel(kok, "Ev_Agac_Yuvarlak", new Vector3(x0 - 0.45f * M, ust, z1 + 0.1f * M), 1.0f, 20f + i * 40f);
+            DekorModel(kok, "Ev_Cali_Cicekli", new Vector3(x1 + 0.35f * M, ust, z1 + 0.5f * M), 0.85f, i * 70f);
+            DekorModel(kok, "Ev_Cali_Cicekli", new Vector3(x1 + 0.55f * M, ust, z0 - 0.45f * M), 0.95f, 40f + i * 50f);
+            if (e.AcikOda) DekorModel(kok, "Ev_Tas_Patika", new Vector3(0f, ust, z0 - 0.55f * M), 0.8f, 45f);
+        }
+
+        /// Ters külah ağı: üst halka → orta halka → uç; köşeli (yüz başına ayrı köşe) keçe görünüm.
+        static Mesh KulahMesh(Vector3[] ust, Vector3[] orta, Vector3 uc)
+        {
+            var v = new List<Vector3>(); var tr = new List<int>();
+            void Ucgen(Vector3 a, Vector3 b, Vector3 c) { int n = v.Count; v.Add(a); v.Add(b); v.Add(c); tr.Add(n); tr.Add(n + 1); tr.Add(n + 2); }
+            int N = ust.Length;
+            for (int k = 0; k < N; k++)
+            {
+                int j = (k + 1) % N;
+                Ucgen(ust[k], orta[j], orta[k]); Ucgen(ust[k], ust[j], orta[j]);
+                Ucgen(orta[k], orta[j], uc);
+            }
+            var m = new Mesh { name = "EvKulah" }; m.SetVertices(v); m.SetTriangles(tr, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
+        }
+
+        /// Karusel: odaktaki ada orta yuvada tam boy; komşular kenarda küçük ve aşağıda; uzaktakiler kapanır. Adalar süzülür
+        /// (Düzenle'de durur). İlk karede yerine atlar.
+        void EvAdaGuncelle(float dt)
+        {
+            if (evAdalar.Count == 0) return;
+            float k = evAdaIlk ? 1f : 1f - Mathf.Exp(-dt * 7f);
+            if (evAdaIlk) { evAdaIlk = false; EvSolukYenile(); }
+            evSuzul = Mathf.MoveTowards(evSuzul, evDuzenModu ? 0f : 1f, dt * 2f);
+            var sag = new Vector3(0.7071f, 0f, 0.7071f);
+            for (int i = 0; i < evAdalar.Count; i++)
+            {
+                var a = evAdalar[i]; if (a == null) continue;
+                int o = i - evOdak; bool gorunur = o == 0 || Mathf.Abs(o) == 1 && !evDuzenModu;
+                var hedef = sag * (o * evAdaAra) + Vector3.down * (o == 0 ? 0f : evAdaAsagi);
+                float olcek = o == 0 ? 1f : 0.56f;
+                var lp = Vector3.Lerp(evAdaYer[i], hedef, k); evAdaYer[i] = lp;
+                bool hareket = (lp - hedef).sqrMagnitude > 0.004f;
+                bool aktif = gorunur || hareket && Mathf.Abs(o) <= 2 && !evDuzenModu;
+                if (a.gameObject.activeSelf != aktif) a.gameObject.SetActive(aktif);
+                if (!aktif) continue;
+                float sz = Mathf.Sin(evNefes * 1.396f + i * 1.1f) * 0.07f * evSuzul; // taslak: 4,5 sn'lik yavaş süzülme
+                a.localPosition = lp + Vector3.up * sz;
+                a.localScale = Vector3.one * Mathf.Lerp(a.localScale.x, olcek, k);
+            }
+        }
+
+        /// Komşu adalar soluk (taslakta %70 saydam): renkleri gök pusuna doğru açılır (MaterialPropertyBlock; yalnız odak değişince).
+        /// Kendi property bloğu olan (canlı boyalı) parçalara dokunulmaz.
+        void EvSolukYenile()
+        {
+            evMpb ??= new MaterialPropertyBlock();
+            for (int i = 0; i < evAdalar.Count; i++)
+            {
+                bool iste = i != evOdak; var l = evAdaSoluk[i];
+                if (iste == (l != null)) continue;
+                if (!iste)
+                {
+                    foreach (var r in l) if (r != null) { r.GetSharedMaterials(evMTampon); for (int m = 0; m < evMTampon.Count; m++) r.SetPropertyBlock(null, m); }
+                    evAdaSoluk[i] = null; continue;
+                }
+                l = new List<Renderer>(); evAdaSoluk[i] = l;
+                evAdalar[i].GetComponentsInChildren(true, evRTampon);
+                foreach (var r in evRTampon)
+                {
+                    if (!(r is MeshRenderer || r is SkinnedMeshRenderer) || r.HasPropertyBlock()) continue;
+                    r.GetSharedMaterials(evMTampon); bool oldu = false;
+                    for (int m = 0; m < evMTampon.Count; m++)
+                    {
+                        var mat = evMTampon[m]; if (mat == null || !mat.HasProperty(EvBaseRenk)) continue;
+                        var c = mat.GetColor(EvBaseRenk); var sc = Color.Lerp(c, evPus, 0.4f); sc.a = c.a;
+                        evMpb.Clear(); evMpb.SetColor(EvBaseRenk, sc); r.SetPropertyBlock(evMpb, m); oldu = true;
+                    }
+                    if (oldu) l.Add(r);
+                }
+                evRTampon.Clear();
+            }
         }
 
         void EvOdayaDokun(Vector2 ekran)
@@ -309,8 +446,9 @@ namespace Yaramaz
             var isin = evKam.ScreenPointToRay(ekran);
             for (int i = 0; i < evOdalari.Count; i++)
             {
-                var o = evOdalari[i];
-                var b = new Bounds(o.Merkez + Vector3.up * o.Yuksek * 0.5f, new Vector3(o.En, o.Yuksek + 1f, o.Derin));
+                var o = evOdalari[i]; if (!o.gameObject.activeInHierarchy) continue;
+                float sc = o.transform.lossyScale.x;
+                var b = new Bounds(o.Merkez + Vector3.up * o.Yuksek * 0.5f * sc, new Vector3(o.En, o.Yuksek + 1f, o.Derin) * sc);
                 if (!b.IntersectRay(isin)) continue;
                 if (i != evOdak) { EvOdakDegis(i); return; }
                 if (o.AcikOda) EvDuzenleAc();
@@ -327,73 +465,90 @@ namespace Yaramaz
         }
 
         // ===================================================== arayüz: ortak =====================================================
-        /// Evim ekranı: üst bar (Geri, başlık, yıldız sayacı + reklam hapı), genel görünüm öğeleri; Düzenle arayüzü ayrı kökte.
+        RectTransform evBaslik, evBuyukIcerik; Image evEtiketKilit, evBuyukSimge; TMP_Text evMuhurYazi; Tween evBuyukNabiz;
+
+        /// Evim ekranı (taslak evim.html, ölçüler 360 px telefonda → 1080 birimde ×3): üst bar (kahve yuvarlak Geri, küçük "Evim"
+        /// hapı, krem yıldız sayacı + "+2★ ▶" reklam hapı), yan oklar, altta etiket + büyük düğme + sayfa noktaları. Düzenle ayrı kökte.
         void EvEkranKur()
         {
-            var ay = AyEv;
+            var ay = AyEv; Color koyu = ay != null ? ay.yaziKahve : Mekanik.KeceKahve, krem = ay != null ? ay.krem : Mekanik.KeceKrem;
             var g = new GameObject("EvEkrani", typeof(RectTransform)); g.transform.SetParent(Mekanik.Katman, false);
             evEkran = (RectTransform)g.transform; evEkran.anchorMin = Vector2.zero; evEkran.anchorMax = Vector2.one; evEkran.offsetMin = evEkran.offsetMax = Vector2.zero;
             if (g.GetComponent<GuvenliAlan>() == null) g.AddComponent<GuvenliAlan>();
             // ---- üst bar
             evUst = Tam("Ust", evEkran);
-            var geri = EvDugme("Geri", evUst, new Vector2(120, 120), Mekanik.KeceKrem, new Vector2(0f, 1f), new Vector2(36f, -110f), 60f, () => { if (!EvGeri()) EvimKapat(); });
-            if (EvS != null && EvS.ok != null) { var s = EvSimgeKoy(geri, EvS.ok, 50f, Vector2.zero, ay != null ? ay.yaziKahve : Mekanik.KeceKahve); s.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f); }
-            else Mekanik.Yazi("Yazi", geri, new Vector2(100, 90), Vector2.zero, 60, Mekanik.KeceKahve, "<");
-            var bas = EvKece("Baslik", evUst, new Vector2(420, 120), Mekanik.KeceKrem, new Vector2(0.5f, 1f), new Vector2(0f, -110f), 50f);
-            evBaslikYazi = Mekanik.Yazi("Yazi", bas, new Vector2(390, 64), new Vector2(0f, 0f), 50, ay != null ? ay.yaziKahve : Mekanik.KeceKahve, Dil.T("ev.baslik", "Evim"));
-            evBaslikCubuk = EvCubuk(bas, new Vector2(300, 14), new Vector2(0f, -6f), out evBaslikDolgu);
-            evBaslikAlt = Mekanik.Yazi("Alt", bas, new Vector2(390, 40), new Vector2(0f, -34f), 26, ay != null ? ay.yaziKahve * 0.85f : Mekanik.KeceKahve, "");
+            var geri = EvDugme("Geri", evUst, new Vector2(150, 150), ay != null ? ay.kahve : Mekanik.KeceKahve, new Vector2(0f, 1f), new Vector2(42f, -100f), 75f, () => { if (!EvGeri()) EvimKapat(); });
+            if (EvS != null && EvS.geri != null) EvSimgeKoy(geri, EvS.geri, 72f, new Vector2(-3f, 0f), Color.white);
+            else Mekanik.Yazi("Yazi", geri, new Vector2(100, 90), Vector2.zero, 60, Color.white, "<");
+            evBaslik = EvKece("Baslik", evUst, new Vector2(230, 108), krem, new Vector2(0.5f, 1f), new Vector2(0f, -118f), 42f);
+            evBaslikYazi = Mekanik.Yazi("Yazi", evBaslik, new Vector2(390, 64), new Vector2(0f, 0f), 54, koyu, Dil.T("ev.baslik", "Evim"));
+            evBaslikYazi.textWrappingMode = TextWrappingModes.NoWrap;
+            evBaslikCubuk = EvCubuk(evBaslik, new Vector2(258, 21), new Vector2(0f, -9f), out evBaslikDolgu);
+            evBaslikAlt = Mekanik.Yazi("Alt", evBaslik, new Vector2(300, 40), new Vector2(0f, -42f), 33, koyu * 0.85f, "");
             EvBaslikModu(false);
             // yıldız sayacı ve reklam hapı (sağ üst)
-            var yb = EvKece("Yildiz", evUst, new Vector2(210, 110), Mekanik.KeceKrem, new Vector2(1f, 1f), new Vector2(-36f, -115f), 50f);
-            if (EvS != null && EvS.yildiz != null) EvSimgeKoy(yb, EvS.yildiz, 64f, new Vector2(-55f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);
-            evYildizYazi = Mekanik.Yazi("Sayi", yb, new Vector2(120, 80), new Vector2(34f, 0f), 54, ay != null ? ay.yaziKahve : Mekanik.KeceKahve, "");
+            var yb = EvKece("Yildiz", evUst, new Vector2(234, 108), krem, new Vector2(1f, 1f), new Vector2(-42f, -100f), 42f);
+            if (EvS != null && EvS.yildiz != null) EvSimgeKoy(yb, EvS.yildiz, 72f, new Vector2(-56f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);
+            evYildizYazi = Mekanik.Yazi("Sayi", yb, new Vector2(124, 80), new Vector2(36f, 0f), 60, koyu, "");
             // yıldız paketi (2026-12-20): sayaca dokununca dükkân yıldız kipinde açılır; köşedeki "+" düğme olduğunu söyler
             var ybk = yb.GetComponent<Kece>(); if (ybk != null && ybk.Govde != null) ybk.Govde.raycastTarget = true;
             yb.gameObject.AddComponent<Button>().onClick.AddListener(() => { Ses.Cal(Ses.Tur.Tik, 0.5f, 1.1f); Tween.PunchScale(yb, Vector3.one * 0.08f, 0.25f, 6, useUnscaledTime: true); YildizDukkanAc(); });
-            evYildizArti = Mekanik.Kece("Arti", yb, new Vector2(54, 54), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, 27, false);
-            evYildizArti.anchorMin = evYildizArti.anchorMax = new Vector2(0f, 0f); evYildizArti.anchoredPosition = new Vector2(4f, 6f);
-            Mekanik.Yazi("Yazi", evYildizArti, new Vector2(50, 50), new Vector2(0f, 2f), 42, Color.white, "+");
-            evReklam = EvDugme("ReklamYildiz", evUst, new Vector2(230, 78), ay != null ? ay.camgobegi : Mekanik.KeceYesil, new Vector2(1f, 1f), new Vector2(-36f, -240f), 39f, ReklamYildizAl);
-            Mekanik.Yazi("Arti", evReklam, new Vector2(70, 60), new Vector2(-75f, 2f), 34, Color.white, Dil.F("ev.reklamArti", "+{0}", ReklamYildiz));
-            if (EvS != null && EvS.yildiz != null) EvSimgeKoy(evReklam, EvS.yildiz, 36f, new Vector2(-34f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);
-            if (EvS != null && EvS.oynat != null) EvSimgeKoy(evReklam, EvS.oynat, 38f, new Vector2(6f, 1f), Color.white);
+            evYildizArti = Mekanik.Kece("Arti", yb, new Vector2(48, 48), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, 24, false);
+            evYildizArti.anchorMin = evYildizArti.anchorMax = new Vector2(0f, 0f); evYildizArti.anchoredPosition = new Vector2(6f, 8f);
+            Mekanik.Yazi("Yazi", evYildizArti, new Vector2(44, 44), new Vector2(0f, 2f), 38, Color.white, "+");
+            evReklam = EvDugme("ReklamYildiz", evUst, new Vector2(234, 84), ay != null ? ay.camgobegi : Mekanik.KeceYesil, new Vector2(1f, 1f), new Vector2(-42f, -232f), 42f, ReklamYildizAl);
+            Mekanik.Yazi("Arti", evReklam, new Vector2(70, 60), new Vector2(-76f, 2f), 40, Color.white, Dil.F("ev.reklamArti", "+{0}", ReklamYildiz));
+            if (EvS != null && EvS.yildiz != null) EvSimgeKoy(evReklam, EvS.yildiz, 42f, new Vector2(-36f, 2f), ay != null ? ay.yildizSari : Mekanik.KeceSari);
+            if (EvS != null && EvS.oynat != null) { var ob = Mekanik.Kece("Oynat", evReklam, new Vector2(54, 54), Color.white, 27, false, false); ob.anchoredPosition = new Vector2(8f, 1f); EvSimgeKoy(ob, EvS.oynat, 26f, new Vector2(2f, 0f), ay != null ? ay.camgobegi : Mekanik.KeceYesil); }
             evReklamNokta = new Image[ReklamYildizGunluk];
             for (int i = 0; i < ReklamYildizGunluk; i++)
             {
-                var n = Mekanik.Duz("Nokta" + i, evReklam, new Vector2(14, 14), Color.white); n.anchoredPosition = new Vector2(46f + i * 22f, 1f);
+                var n = Mekanik.Duz("Nokta" + i, evReklam, new Vector2(18, 18), Color.white); n.anchoredPosition = new Vector2(54f + i * 25f, 1f);
                 evReklamNokta[i] = n.GetComponent<Image>(); if (ay != null && ay.keceSprite != null) { evReklamNokta[i].sprite = ay.keceSprite; }
             }
             // ---- genel görünüm öğeleri
             evPano = Tam("Pano", evEkran);
-            evSolOk = EvDugme("SolOk", evPano, new Vector2(110, 110), Mekanik.KeceKrem, new Vector2(0f, 0.5f), new Vector2(30f, 260f), 55f, () => EvOdakDegis(evOdak - 1));
-            evSagOk = EvDugme("SagOk", evPano, new Vector2(110, 110), Mekanik.KeceKrem, new Vector2(1f, 0.5f), new Vector2(-30f, 260f), 55f, () => EvOdakDegis(evOdak + 1));
-            if (EvS != null && EvS.ok != null)
+            // yan oklar: 40 px krem yuvarlak, adanın hizasında (taslak üstten 360/780)
+            evSolOk = EvDugme("SolOk", evPano, new Vector2(120, 120), krem, new Vector2(0f, 0.54f), new Vector2(30f, 0f), 60f, () => EvOdakDegis(evOdak - 1));
+            evSagOk = EvDugme("SagOk", evPano, new Vector2(120, 120), krem, new Vector2(1f, 0.54f), new Vector2(-30f, 0f), 60f, () => EvOdakDegis(evOdak + 1));
+            if (EvS != null && EvS.geri != null)
             {
-                EvSimgeKoy(evSolOk, EvS.ok, 46f, Vector2.zero, ay != null ? ay.yaziKahve : Mekanik.KeceKahve).rectTransform.localEulerAngles = new Vector3(0, 0, -90f);
-                EvSimgeKoy(evSagOk, EvS.ok, 46f, Vector2.zero, ay != null ? ay.yaziKahve : Mekanik.KeceKahve).rectTransform.localEulerAngles = new Vector3(0, 0, 90f);
+                EvSimgeKoy(evSolOk, EvS.geri, 60f, new Vector2(-3f, 0f), koyu);
+                EvSimgeKoy(evSagOk, EvS.geri, 60f, new Vector2(3f, 0f), koyu).rectTransform.localEulerAngles = new Vector3(0, 0, 180f);
             }
-            evEtiket = EvKece("Etiket", evPano, new Vector2(640, 170), Mekanik.KeceKrem, new Vector2(0.5f, 0f), new Vector2(0f, 400f), 40f);
-            evEtiketAd = Mekanik.Yazi("Ad", evEtiket, new Vector2(600, 64), new Vector2(0f, 38f), 52, ay != null ? ay.yaziKahve : Mekanik.KeceKahve, "");
-            EvCubuk(evEtiket, new Vector2(520, 24), new Vector2(0f, -16f), out evEtiketDolgu);
-            evEtiketAlt = Mekanik.Yazi("Alt", evEtiket, new Vector2(600, 40), new Vector2(0f, -52f), 32, ay != null ? ay.yaziKahve * 0.85f : Mekanik.KeceKahve, "");
-            evMuhur = EvKece("Muhur", evEtiket, new Vector2(270, 74), ay != null ? ay.camgobegi : Mekanik.KeceYesil, new Vector2(1f, 1f), new Vector2(40f, 30f), 37f);
-            evMuhur.localEulerAngles = new Vector3(0, 0, -8f);
-            Mekanik.Yazi("Yazi", evMuhur, new Vector2(196, 60), new Vector2(-22f, 0f), 32, Color.white, Dil.T("ev.tamamlandi", "Tamamlandı"));
-            if (EvS != null && EvS.tik != null) EvSimgeKoy(evMuhur, EvS.tik, 34f, new Vector2(98f, 0f), Color.white); // font ✓ içermiyor
+            // etiket: 280 px krem keçe (ad 22 px, 12 px çubuk, 13 px alt yazı)
+            evEtiket = EvKece("Etiket", evPano, new Vector2(840, 240), krem, new Vector2(0.5f, 0f), new Vector2(0f, 324f), 60f);
+            evEtiketAd = Mekanik.Yazi("Ad", evEtiket, new Vector2(600, 72), new Vector2(0f, 55f), 66, koyu, "");
+            evEtiketAd.textWrappingMode = TextWrappingModes.NoWrap; evEtiketAd.fontSizeMin = 36;
+            evEtiketKilit = EvSimgeKoy(evEtiket, EvS != null ? EvS.kilit : null, 54f, new Vector2(-150f, 57f), ay != null ? ay.hardal : Mekanik.KeceSari);
+            EvCubuk(evEtiket, new Vector2(744, 36), new Vector2(0f, -16f), out evEtiketDolgu);
+            evEtiketAlt = Mekanik.Yazi("Alt", evEtiket, new Vector2(760, 46), new Vector2(0f, -70f), 39, koyu * 0.85f, "");
+            evEtiketAlt.textWrappingMode = TextWrappingModes.NoWrap; evEtiketAlt.fontSizeMin = 22;
+            // "Tamamlandı ✓" mührü: adın sağında küçük eğik çamgöbeği hap (dokununca kartpostal)
+            evMuhur = EvKece("Muhur", evEtiket, new Vector2(230, 54), ay != null ? ay.camgobegi : Mekanik.KeceYesil, new Vector2(0.5f, 0.5f), new Vector2(200f, 55f), 24f);
+            var mk = evMuhur.GetComponent<Kece>(); if (mk != null) { mk.dikis = false; mk.Kur(); }
+            evMuhur.localEulerAngles = new Vector3(0, 0, -4f);
+            evMuhurYazi = Mekanik.Yazi("Yazi", evMuhur, new Vector2(180, 46), new Vector2(-14f, 0f), 36, Color.white, Dil.T("ev.tamamlandi", "Tamamlandı"));
+            evMuhurYazi.textWrappingMode = TextWrappingModes.NoWrap; evMuhurYazi.margin = Vector4.zero;
+            if (EvS != null && EvS.onay != null) EvSimgeKoy(evMuhur, EvS.onay, 34f, new Vector2(88f, 0f), Color.white).name = "Tik";
             var mg = evMuhur.GetComponent<Kece>(); if (mg != null && mg.Govde != null) mg.Govde.raycastTarget = true;
             evMuhur.gameObject.AddComponent<Button>().onClick.AddListener(() => { var o = OdakOda; if (o != null && Ev.Tamam(o.Oda)) EvKartpostalAc(o.Oda, false); });
-            evBuyukDugme = EvDugme("BuyukDugme", evPano, new Vector2(560, 160), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, new Vector2(0.5f, 0f), new Vector2(0f, 190f), 60f, EvBuyukTik);
-            evBuyukYazi = Mekanik.Yazi("Yazi", evBuyukDugme, new Vector2(500, 110), Vector2.zero, 66, Color.white, "");
-            evRozet = Mekanik.Kece("Rozet", evBuyukDugme, new Vector2(70, 70), ay != null ? ay.kiremit : Mekanik.KeceKirmizi, 35, false);
-            evRozet.anchorMin = evRozet.anchorMax = new Vector2(1f, 1f); evRozet.anchoredPosition = new Vector2(-10f, -10f);
-            evRozetYazi = Mekanik.Yazi("Sayi", evRozet, new Vector2(64, 60), Vector2.zero, 38, Color.white, "");
+            // büyük düğme: 230 px (kalem + "Düzenle" 28 px; kilitliyse ▶ "OYNA · Seviye X"), köşede kırmızı rozet
+            evBuyukDugme = EvDugme("BuyukDugme", evPano, new Vector2(690, 162), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, new Vector2(0.5f, 0f), new Vector2(0f, 126f), 78f, EvBuyukTik);
+            evBuyukIcerik = new GameObject("Icerik", typeof(RectTransform)).GetComponent<RectTransform>(); evBuyukIcerik.SetParent(evBuyukDugme, false);
+            evBuyukSimge = EvSimgeKoy(evBuyukIcerik, EvS != null ? EvS.kalem : null, 78f, Vector2.zero, Color.white);
+            evBuyukYazi = Mekanik.Yazi("Yazi", evBuyukIcerik, new Vector2(480, 110), Vector2.zero, 84, Color.white, "");
+            evBuyukYazi.textWrappingMode = TextWrappingModes.NoWrap; evBuyukYazi.fontSizeMin = 36; evBuyukYazi.margin = Vector4.zero;
+            evRozet = Mekanik.Kece("Rozet", evBuyukDugme, new Vector2(78, 78), ay != null ? ay.kiremit : Mekanik.KeceKirmizi, 39, false);
+            evRozet.anchorMin = evRozet.anchorMax = new Vector2(1f, 1f); evRozet.anchoredPosition = new Vector2(-21f, -15f);
+            evRozetYazi = Mekanik.Yazi("Sayi", evRozet, new Vector2(72, 64), Vector2.zero, 42, Color.white, "");
+            // sayfa noktaları: 8 px, seçili 22 px koyu hap, kilitli oda soluk
             evNoktalar.Clear();
             var nk = Tam("Noktalar", evPano);
             for (int i = 0; i < evOdalari.Count; i++)
             {
-                var n = Mekanik.Kece("Nokta" + i, nk, new Vector2(26, 26), Mekanik.KeceKrem, 13, false, false);
-                n.anchorMin = n.anchorMax = new Vector2(0.5f, 0f); n.anchoredPosition = new Vector2((i - (evOdalari.Count - 1) * 0.5f) * 44f, 120f);
+                var n = Mekanik.Kece("Nokta" + i, nk, new Vector2(24, 24), koyu, 12, false, false);
+                n.anchorMin = n.anchorMax = new Vector2(0.5f, 0f);
                 evNoktalar.Add(n.GetComponent<Kece>());
             }
             EvPanoYaz();
@@ -406,40 +561,93 @@ namespace Yaramaz
         {
             Ev.Degisti -= EvYildizYaz;
             EvKartpostalKapat();
+            if (evBuyukNabiz.isAlive) evBuyukNabiz.Stop();
             if (duzen != null) { Destroy(duzen); duzen = null; }
             if (evEkran != null) { Destroy(evEkran.gameObject); evEkran = null; }
             evDuzenModu = false; sekilDeneme = -1; katalogIcerik = null; evCekmece = null; evHap = null;
             if (evGokDoku != null) { Destroy(evGokDoku); evGokDoku = null; }
         }
 
-        /// Genel görünüm yazıları: odanın adı, ilerleme, mühür, büyük düğme (Düzenle / OYNA · Seviye X), oklar, noktalar.
+        /// Genel görünüm yazıları: odanın adı (kilitliyse kilit simgesiyle), ilerleme (açık: N/12 eşya; kilitli: seviye ilerlemesi),
+        /// mühür, büyük düğme (Düzenle turuncu + nabız / bitmişse çamgöbeği / kilitliyse kiremit OYNA · Seviye X), oklar, noktalar.
         void EvPanoYaz()
         {
             if (evEtiket == null || evOdalari.Count == 0) return;
             var o = OdakOda; var ay = AyEv;
-            evEtiketAd.text = o.Oda.Ad;
+            Color koyu = ay != null ? ay.yaziKahve : Mekanik.KeceKahve;
+            evEtiketAd.text = o.Oda.Ad; evEtiketAd.ForceMeshUpdate();
+            float adEn = Mathf.Min(MetinEn(evEtiketAd), 600f);
             int al = Ev.AlinanSayi(o.Oda), top = o.Oda.EsyaSayi;
-            bool tamam = Ev.Tamam(o.Oda);
-            evMuhur.gameObject.SetActive(o.AcikOda && tamam);
-            evEtiketDolgu.parent.gameObject.SetActive(o.AcikOda && top > 0);
-            if (o.AcikOda) { EvCubukYaz(evEtiketDolgu, top > 0 ? al / (float)top : 0f); evEtiketAlt.text = top > 0 ? Dil.F("ev.esyaSayi", "{0}/{1} eşya", al, top) : Dil.T("ev.yakinda", "Bu odanın eşyaları yakında!"); }
-            else evEtiketAlt.text = Dil.F("ev.kilitliKosul", "Seviye {0}'de açılır", o.Oda.acilisSeviye);
-            evEtiketAlt.rectTransform.anchoredPosition = new Vector2(0f, o.AcikOda && top > 0 ? -52f : -22f);
+            bool tamam = o.AcikOda && Ev.Tamam(o.Oda);
+            // ad satırı: [kilit] Ad [Tamamlandı ✓] ortalı grup
+            float muhurEn = 0f;
+            evMuhur.gameObject.SetActive(tamam);
+            if (tamam)
+            {
+                float mt = Mathf.Min(MetinEn(evMuhurYazi), 260f);
+                muhurEn = mt + 34f + 48f; evMuhur.sizeDelta = new Vector2(muhurEn, 54f);
+                evMuhurYazi.rectTransform.sizeDelta = new Vector2(mt + 4f, 46f); evMuhurYazi.rectTransform.anchoredPosition = new Vector2(-17f - 2f, 0f);
+                var tik = evMuhur.Find("Tik") as RectTransform; if (tik != null) tik.anchoredPosition = new Vector2(muhurEn * 0.5f - 34f, 0f);
+                var mk = evMuhur.GetComponent<Kece>(); if (mk != null) mk.Kur();
+            }
+            bool kilit = !o.AcikOda && evEtiketKilit != null && evEtiketKilit.sprite != null;
+            evEtiketKilit.gameObject.SetActive(kilit);
+            float grup = adEn + (kilit ? 54f + 18f : 0f) + (tamam ? muhurEn + 18f : 0f), x = -grup * 0.5f;
+            if (kilit) { evEtiketKilit.rectTransform.anchoredPosition = new Vector2(x + 27f, 57f); x += 72f; }
+            evEtiketAd.rectTransform.anchoredPosition = new Vector2(x + adEn * 0.5f, 55f); x += adEn + 18f;
+            if (tamam) evMuhur.anchoredPosition = new Vector2(x + muhurEn * 0.5f, 57f);
+            // çubuk + alt yazı
+            evEtiketDolgu.parent.gameObject.SetActive(!o.AcikOda || top > 0);
             if (o.AcikOda)
             {
-                evBuyukYazi.text = Dil.T("ev.duzenle", "Düzenle");
-                int n = EvOdaAlinabilir(o.Oda);
-                evRozet.gameObject.SetActive(n > 0); evRozetYazi.text = n > 9 ? "9+" : n.ToString();
-                EvRenk(evBuyukDugme, ay != null ? ay.turuncu : Mekanik.KeceKirmizi);
+                EvRenk(evEtiketDolgu, ay != null ? ay.camgobegi : Mekanik.KeceYesil);
+                EvCubukYaz(evEtiketDolgu, top > 0 ? al / (float)top : 0f);
+                evEtiketAlt.text = top > 0 ? Dil.F("ev.esyaSayi", "{0}/{1} eşya", al, top) : Dil.T("ev.yakinda", "Bu odanın eşyaları yakında!");
             }
             else
             {
-                evBuyukYazi.text = HepsiBitti ? Dil.T("ev.oyna", "OYNA") : Dil.F("ev.oynaSeviye", "OYNA · Seviye {0}", OynanacakSeviye + 1);
-                evRozet.gameObject.SetActive(false);
-                EvRenk(evBuyukDugme, ay != null ? ay.camgobegi : Mekanik.KeceYesil);
+                int sv = Mathf.Max(1, o.Oda.acilisSeviye), simdi = Mathf.Clamp(OynanacakSeviye, 0, sv);
+                EvRenk(evEtiketDolgu, ay != null ? ay.hardal : Mekanik.KeceSari);
+                EvCubukYaz(evEtiketDolgu, simdi / (float)sv);
+                evEtiketAlt.text = Dil.F("ev.kilitliIlerleme", "{0}. seviyede açılır · şu an {1}/{0}", sv, simdi);
             }
+            evEtiketAlt.rectTransform.anchoredPosition = new Vector2(0f, !o.AcikOda || top > 0 ? -70f : -30f);
+            // büyük düğme
+            Color renk; bool nabiz = false;
+            if (o.AcikOda)
+            {
+                evBuyukYazi.text = Dil.T("ev.duzenle", "Düzenle");
+                evBuyukSimge.sprite = EvS != null ? EvS.kalem : null;
+                int n = EvOdaAlinabilir(o.Oda);
+                evRozet.gameObject.SetActive(n > 0); evRozetYazi.text = n > 9 ? "9+" : n.ToString();
+                renk = tamam ? (ay != null ? ay.camgobegi : Mekanik.KeceYesil) : (ay != null ? ay.turuncu : Mekanik.KeceKirmizi); nabiz = !tamam;
+            }
+            else
+            {
+                evBuyukYazi.text = HepsiBitti ? Dil.T("ev.oyna", "OYNA") : Dil.T("ev.oyna", "OYNA") + " <size=57%>" + Dil.F("ev.seviyeAlt", "· Seviye {0}", OynanacakSeviye + 1) + "</size>";
+                evBuyukSimge.sprite = EvS != null ? EvS.oyna : null;
+                evRozet.gameObject.SetActive(false);
+                renk = ay != null ? ay.kiremit : Mekanik.KeceKirmizi;
+            }
+            EvRenk(evBuyukDugme, renk);
+            evBuyukSimge.gameObject.SetActive(evBuyukSimge.sprite != null);
+            float yEn = Mathf.Min(MetinEn(evBuyukYazi), 480f);
+            float simgeEn = evBuyukSimge.sprite != null ? 78f + 24f : 0f, gx = -(simgeEn + yEn) * 0.5f;
+            evBuyukSimge.rectTransform.anchoredPosition = new Vector2(gx + 39f, 2f);
+            evBuyukYazi.rectTransform.anchoredPosition = new Vector2(gx + simgeEn + yEn * 0.5f, 0f);
+            if (nabiz && !evBuyukNabiz.isAlive) evBuyukNabiz = Tween.Scale(evBuyukDugme, Vector3.one, Vector3.one * 1.04f, 0.7f, Ease.InOutSine, cycles: -1, cycleMode: CycleMode.Yoyo, startDelay: 0.4f, useUnscaledTime: true);
+            else if (!nabiz && evBuyukNabiz.isAlive) { evBuyukNabiz.Stop(); evBuyukDugme.localScale = Vector3.one; }
+            // oklar ve noktalar
             evSolOk.gameObject.SetActive(evOdak > 0); evSagOk.gameObject.SetActive(evOdak < evOdalari.Count - 1);
-            for (int i = 0; i < evNoktalar.Count; i++) if (evNoktalar[i] != null) evNoktalar[i].RenkAyarla(i == evOdak ? (ay != null ? ay.turuncu : Mekanik.KeceSari) : new Color(0.96f, 0.91f, 0.80f, 0.7f));
+            bool gece = EvSaatFaz != 0; Color nc = gece ? Color.white : koyu;
+            float toplam = 0f; for (int i = 0; i < evNoktalar.Count; i++) toplam += (i == evOdak ? 66f : 24f) + (i > 0 ? 21f : 0f);
+            float nx = -toplam * 0.5f;
+            for (int i = 0; i < evNoktalar.Count; i++)
+            {
+                var kn = evNoktalar[i]; if (kn == null) continue; var r = (RectTransform)kn.transform;
+                float en = i == evOdak ? 66f : 24f; r.sizeDelta = new Vector2(en, 24f); r.anchoredPosition = new Vector2(nx + en * 0.5f, 78f); nx += en + 21f;
+                var c = nc; c.a = i == evOdak ? 1f : evOdalari[i].AcikOda ? 0.4f : 0.2f; kn.RenkAyarla(c);
+            }
             Tween.PunchScale(evEtiket, Vector3.one * 0.05f, 0.25f, 5, useUnscaledTime: true);
         }
 
@@ -610,56 +818,11 @@ namespace Yaramaz
             Tween.LocalPositionY(evCocuk, 0f, 0.18f, 0.22f, Ease.OutQuad, cycles: 2, cycleMode: CycleMode.Yoyo, startDelay: 0.3f, useUnscaledTime: true);
         }
 
-        // ===================================================== doğa (bahçe adası) =====================================================
-        /// Tek çimenli bahçe adası (altında toprak katmanları), odalar arası ağaç, çalı ve taş patika, ada kenarında kayalar; arkada
-        /// tepeler; gökte kayan bulutlar. Modeller Prefablar/Ev (Blender keçe; Addressables, yalnız Evim açıkken yüklü); yoksa keçe kutu.
+        // ===================================================== gök (tur 9 · C) =====================================================
+        /// Gökyüzü düzlemi: ekranı tam kaplar; gök, güneş/ay, bulutlar, kuşlar ve üç kat tepe tek dokuda (EvGokCiz, taslaktaki gibi
+        /// düz ve ekranda sabit; 3B bulut yok). Ada süsleri EvAdaYerlestir'de.
         void EvDekorKur()
         {
-            var kok = new GameObject("Dekor").transform; kok.SetParent(menuEvKok, false);
-            var bulutKok = new GameObject("Bulutlar").transform; bulutKok.SetParent(menuEvKok, false);
-            Color cim = new(0.56f, 0.72f, 0.44f), toprak = new(0.55f, 0.40f, 0.29f);
-            var ileri = new Vector3(-0.7071f, 0f, 0.7071f); var yan = new Vector3(0.7071f, 0f, 0.7071f);
-            // odaların ekran doğrultusundaki (yan) kapsamı
-            float yMin = float.MaxValue, yMax = float.MinValue, iMin = float.MaxValue, iMax = float.MinValue; var orta = Vector3.zero;
-            foreach (var o in evOdalari)
-            {
-                var m = menuEvKok.InverseTransformPoint(o.Merkez); orta += m;
-                float r = Mathf.Sqrt(o.En * o.En + o.Derin * o.Derin) * 0.5f;
-                float py = Vector3.Dot(m, yan), pi = Vector3.Dot(m, ileri);
-                yMin = Mathf.Min(yMin, py - r); yMax = Mathf.Max(yMax, py + r); iMin = Mathf.Min(iMin, pi - r); iMax = Mathf.Max(iMax, pi + r);
-            }
-            orta /= Mathf.Max(1, evOdalari.Count);
-            float boyY = yMax - yMin + 3.5f, boyI = iMax - iMin + 3.2f;
-            var adaMerkez = yan * ((yMin + yMax) * 0.5f) + ileri * ((iMin + iMax) * 0.5f);
-            var adaDon = Quaternion.Euler(0f, -45f, 0f); // kutunun x ekseni "yan" doğrultusunda
-            DekorKutu(kok, adaMerkez + new Vector3(0f, -0.36f, 0f), new Vector3(boyY, 0.32f, boyI), cim, 0.12f, adaDon);
-            DekorKutu(kok, adaMerkez + new Vector3(0f, -0.85f, 0f), new Vector3(boyY - 0.3f, 0.7f, boyI - 0.3f), toprak, 0.10f, adaDon);
-            DekorKutu(kok, adaMerkez + new Vector3(0f, -1.35f, 0f), new Vector3(boyY - 1.2f, 0.45f, boyI - 1.2f), toprak * 0.85f, 0.25f, adaDon);
-            // odalar arası: ağaç (arkada), çalı (önde), taş patika
-            EvOda onceki = null; int sira = 0;
-            foreach (var o in evOdalari)
-            {
-                var m = menuEvKok.InverseTransformPoint(o.Merkez);
-                float r = Mathf.Sqrt(o.En * o.En + o.Derin * o.Derin) * 0.5f;
-                DekorModel(kok, (sira % 2 == 0) ? "Ev_Cali_Cicekli" : "Ev_Tas_Kaya", m - ileri * (r + 0.4f) - yan * (r * 0.55f), 1.1f, sira * 70f);
-                if (onceki != null)
-                {
-                    var a = menuEvKok.InverseTransformPoint(onceki.Merkez); var ara = (a + m) * 0.5f;
-                    DekorModel(kok, sira % 2 == 0 ? "Ev_Agac_Yuvarlak" : "Ev_Agac_Cam", ara + ileri * 1.4f, 1.05f, sira * 40f);
-                    DekorModel(kok, "Ev_Cali_Cicekli", ara - ileri * 1.3f + yan * 0.3f, 0.9f, sira * 90f);
-                    DekorModel(kok, "Ev_Tas_Patika", ara - ileri * 0.4f, 1.0f, -45f);
-                }
-                onceki = o; sira++;
-            }
-            // ada uçları ve arka kenar
-            DekorModel(kok, "Ev_Agac_Cam", adaMerkez - yan * (boyY * 0.5f - 1.0f) + ileri * (boyI * 0.25f), 1.15f, 10f);
-            DekorModel(kok, "Ev_Agac_Yuvarlak", adaMerkez + yan * (boyY * 0.5f - 1.0f) + ileri * (boyI * 0.2f), 1.1f, 80f);
-            DekorModel(kok, "Ev_Tas_Kaya", adaMerkez - yan * (boyY * 0.5f - 0.7f) - ileri * (boyI * 0.3f), 1.0f, 30f);
-            DekorModel(kok, "Ev_Tas_Kaya", adaMerkez + yan * (boyY * 0.5f - 0.6f) - ileri * (boyI * 0.35f), 0.9f, 120f);
-            // arka kenar: ağaç sırası (tepeler adanın arkasında havada asılı görünüyordu, kaldırıldı)
-            for (int i = -4; i <= 4; i++)
-                DekorModel(kok, (i & 1) == 0 ? "Ev_Agac_Yuvarlak" : "Ev_Agac_Cam", adaMerkez + ileri * (boyI * 0.5f - 0.9f - (i & 1) * 0.5f) + yan * (i * Mathf.Min(3.6f, boyY / 9f)) + new Vector3(0f, -0.2f, 0f), 1.0f + (i & 1) * 0.2f, i * 37f);
-            // gökyüzü düzlemi (kamera önünde, en uzakta)
             if (evGok == null)
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>()); q.name = "EvGok";
@@ -667,18 +830,6 @@ namespace Yaramaz
                 q.GetComponent<MeshRenderer>().sharedMaterial = mat; q.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 evGok = q.transform;
             }
-            // bulutlar: arkada, yukarıda; kamera yönüne dik kayar
-            evBulutSinir = Vector3.Dot(adaMerkez, Vector3.right) + 30f;
-            for (int i = 0; i < 7; i++)
-            {
-                var b = new GameObject("Bulut").transform; b.SetParent(bulutKok, false);
-                b.localPosition = adaMerkez + ileri * (boyI * 0.5f + 11f + (i % 3) * 3f) + yan * (-24f + i * 7f) + new Vector3(0f, 6.5f + (i % 2) * 1.8f, 0f);
-                b.localRotation = Quaternion.Euler(0f, -45f, 0f);
-                DekorModel(b, "Ev_Bulut", Vector3.zero, 1.0f + (i % 3) * 0.3f, 0f);
-                evBulutlar.Add(b);
-            }
-            // statik birleştirme: doğa tek seferde çizilsin (bulutlar hareketli, dışarıda)
-            StaticBatchingUtility.Combine(kok.gameObject);
         }
 
         void DekorModel(Transform ust, string ad, Vector3 yer, float olcek, float aci, float ton = 1f)
@@ -718,42 +869,116 @@ namespace Yaramaz
                 evIsikSaklandi = true; evAmbient = RenderSettings.ambientSkyColor; evAmbientEkvator = RenderSettings.ambientEquatorColor; evAmbientYer = RenderSettings.ambientGroundColor;
                 if (evGunes != null) { evGunesRenk = evGunes.color; evGunesGuc = evGunes.intensity; }
             }
-            Color alt, ust; Color gunesRenk; float guc; Color amb;
+            Color gunesRenk; float guc; Color amb;
             switch (f)
             {
-                case 1: alt = new Color(0.98f, 0.74f, 0.52f); ust = new Color(0.52f, 0.46f, 0.66f); gunesRenk = new Color(1f, 0.74f, 0.52f); guc = 0.95f; amb = new Color(0.80f, 0.68f, 0.70f); break;
-                case 2: alt = new Color(0.28f, 0.30f, 0.50f); ust = new Color(0.10f, 0.12f, 0.27f); gunesRenk = new Color(0.62f, 0.68f, 0.95f); guc = 0.55f; amb = new Color(0.42f, 0.44f, 0.62f); break;
-                default: alt = new Color(0.96f, 0.90f, 0.80f); ust = new Color(0.62f, 0.80f, 0.92f); gunesRenk = evIsikSaklandi && evGunes != null ? evGunesRenk : Color.white; guc = evGunesGuc > 0f ? evGunesGuc : 1.2f; amb = evAmbient; break;
+                case 1: gunesRenk = new Color(1f, 0.74f, 0.52f); guc = 0.95f; amb = new Color(0.80f, 0.68f, 0.70f); break;
+                case 2: gunesRenk = new Color(0.62f, 0.68f, 0.95f); guc = 0.55f; amb = new Color(0.42f, 0.44f, 0.62f); break;
+                default: gunesRenk = evIsikSaklandi && evGunes != null ? evGunesRenk : Color.white; guc = evGunesGuc > 0f ? evGunesGuc : 1.2f; amb = evAmbient; break;
             }
             if (evGunes != null) { evGunes.color = gunesRenk; evGunes.intensity = guc; }
             if (f != 0) { RenderSettings.ambientSkyColor = amb; RenderSettings.ambientEquatorColor = amb * 0.9f; RenderSettings.ambientGroundColor = amb * 0.7f; }
             else { RenderSettings.ambientSkyColor = evAmbient; RenderSettings.ambientEquatorColor = evAmbientEkvator; RenderSettings.ambientGroundColor = evAmbientYer; }
-            if (evKam != null) evKam.backgroundColor = alt;
-            // gök dokusu (gecede yıldızlar)
-            // 256x512, SetPixels32 ile tek seferde; yıldızlar 1–2 tekselli küçük ışık (bilinear süzgeçte iri kare olmasın)
-            const int GW = 256, GH = 512;
+            EvGokCiz(f);
+            // ışıklı eşyalar
+            foreach (var o in evOdalari) o.Isiklar(f != 0, evKam != null ? evKam.transform.rotation * Quaternion.identity : Quaternion.identity);
+        }
+
+        /// Yazının tek satırdaki genişliği (nesne henüz etkin/çizilmemiş olsa da çalışır; uzunluğu çağıran kıstırır).
+        static float MetinEn(TMP_Text t)
+        {
+            if (t == null || string.IsNullOrEmpty(t.text)) return 0f;
+            float x = t.GetPreferredValues(t.text, 100000f, 100000f).x;
+            return float.IsNaN(x) || x < 0f || x > 100000f ? 0f : x;
+        }
+
+        static Color Hex(int h) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f);
+
+        /// Gök dokusu (tur 9 · C, evim.html gokyuzu()): taslağın 360×780 ekran ölçüsünde çizilir, düzlem ekranı tam kaplar.
+        /// Üç duraklı gök geçişi; gündüz güneş (sağ üst), akşam batan güneş (sol, tepelerin üstünde), gece ay + yıldızlar;
+        /// 360/420/500 px yüksekliklerde üç kat dalgalı tepe (ortadakinde koyu çalı tümsekleri). Evim açılırken bir kez.
+        void EvGokCiz(int f)
+        {
+            const int GW = 360, GH = 780;
+            int[][] gokR = { new[] { 0x9fd3ea, 0xd6eef1, 0xfbefd6 }, new[] { 0x6f5fa0, 0xe98f7c, 0xfbd3a0 }, new[] { 0x131b3e, 0x25336a, 0x3d4d84 } };
+            int[][] tepeR = { new[] { 0xc3dfa6, 0xa7d08b, 0x8fc274 }, new[] { 0xc9a18f, 0xad8589, 0x8c6d7e }, new[] { 0x33496b, 0x293c5c, 0x20304d } };
+            var g = gokR[f]; Color g0 = Hex(g[0]), g1 = Hex(g[1]), g2 = Hex(g[2]);
+            evPus = g1;
+            if (evKam != null) evKam.backgroundColor = g2;
             if (evGokDoku == null) evGokDoku = new Texture2D(GW, GH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "EvGokDoku" };
             var gp = new Color32[GW * GH];
+            // satır y (alttan) ↔ taslak yT = GH-1-y (üstten)
             for (int y = 0; y < GH; y++)
             {
-                Color32 c = Color.Lerp(alt, ust, Mathf.SmoothStep(0f, 1f, y / (GH - 1f)));
+                float t = (GH - 1 - y) / (GH - 1f);
+                Color32 c = t < 0.5f ? Color.Lerp(g0, g1, t * 2f) : Color.Lerp(g1, g2, t * 2f - 1f);
                 for (int x = 0; x < GW; x++) gp[y * GW + x] = c;
             }
+            void Daire(float cx, float cy, float r, Color renk, float opak)
+            {
+                int x0 = Mathf.Max(0, (int)(cx - r - 1)), x1 = Mathf.Min(GW - 1, (int)(cx + r + 1)), y0 = Mathf.Max(0, (int)(cy - r - 1)), y1 = Mathf.Min(GH - 1, (int)(cy + r + 1));
+                for (int yT = y0; yT <= y1; yT++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (yT + 0.5f - cy) * (yT + 0.5f - cy));
+                        float a = Mathf.Clamp01(r + 0.5f - d) * opak; if (a <= 0f) continue;
+                        int i = (GH - 1 - yT) * GW + x; gp[i] = Color32.Lerp(gp[i], renk, a);
+                    }
+            }
+            var rnd = new System.Random(11);
+            int[] hy = { 360, 420, 500 };
             if (f == 2)
             {
-                var rnd = new System.Random(7);
-                for (int i = 0; i < 110; i++)
+                for (int i = 0; i < 55; i++) Daire(-150 + (float)rnd.NextDouble() * 660, (float)rnd.NextDouble() * 380, 0.6f + (float)rnd.NextDouble() * 1.3f, Color.white, 0.9f);
+                Daire(282, 118, 42, Hex(0xf4eccd), 0.12f); Daire(282, 118, 21, Hex(0xf4eccd), 1f);
+                Daire(276, 113, 4, Hex(0xe2d8b4), 1f); Daire(288, 125, 3, Hex(0xe2d8b4), 1f);
+            }
+            else if (f == 1) { Daire(86, hy[0] - 6, 60, Hex(0xffb27a), 0.35f); Daire(86, hy[0] - 6, 34, Hex(0xff9a64), 1f); }
+            else { Daire(286, 118, 44, Hex(0xffe08a), 0.35f); Daire(286, 118, 26, Hex(0xffd36b), 1f); }
+            // bulutlar (taslak: biri güneşin altında küçük, biri ortada büyük) ve üç kuş
+            Color bulut = f == 0 ? Color.white : f == 1 ? Hex(0xffe3d6) : Hex(0x56648f); float bo = f == 2 ? 0.7f : 0.95f;
+            float[] bx = { 270, 286, 300, 287, 192, 212, 234, 222, 200 }, by = { 181, 170, 182, 184, 252, 236, 250, 257, 258 }, br = { 11, 14, 10, 9, 16, 21, 15, 13, 13 };
+            for (int i = 0; i < bx.Length; i++) Daire(bx[i], by[i], br[i], bulut, bo);
+            if (f != 2)
+            {
+                Color kus = new(0.35f, 0.3f, 0.3f, 1f); float[] kx = { 194, 70, 108 }, ky = { 90, 140, 156 };
+                for (int i = 0; i < 3; i++) for (int d = -6; d <= 6; d++) { float yy = ky[i] - (6 - Mathf.Abs(d)) * 0.35f; Daire(kx[i] + d, yy, 0.8f, kus, 0.8f); }
+            }
+            // tepeler: taslağın yolu (C + iki S eğrisi), k. kat 70 px sola kayık; her sütunda üst kenar
+            var tp = tepeR[f]; var ust = new float[GW];
+            for (int k = 0; k < 3; k++)
+            {
+                float y0 = hy[k], dx = -70f * k;
+                Vector2[] P = { new(-320, y0), new(-200, y0 - 46), new(-90, y0 - 46), new(20, y0), new(130, y0 + 46), new(230, y0 + 26), new(330, y0 - 14), new(430, y0 - 54), new(520, y0 - 40), new(680, y0) };
+                for (int x = 0; x < GW; x++) ust[x] = y0;
+                for (int sgm = 0; sgm < 3; sgm++)
                 {
-                    int x = 1 + rnd.Next(GW - 2), y = GH / 3 + rnd.Next(GH * 2 / 3 - 1); float g = 0.45f + (i % 4) * 0.15f;
-                    gp[y * GW + x] = Color32.Lerp(gp[y * GW + x], new Color32(255, 250, 230, 255), g);
-                    if (i % 5 == 0) { gp[y * GW + x + 1] = Color32.Lerp(gp[y * GW + x + 1], new Color32(255, 250, 230, 255), g * 0.5f); gp[(y + 1) * GW + x] = Color32.Lerp(gp[(y + 1) * GW + x], new Color32(255, 250, 230, 255), g * 0.5f); }
+                    Vector2 a0 = P[sgm * 3], a1 = P[sgm * 3 + 1], a2 = P[sgm * 3 + 2], a3 = P[sgm * 3 + 3]; Vector2 onc = a0;
+                    for (int n = 1; n <= 48; n++)
+                    {
+                        float t = n / 48f, u = 1f - t;
+                        var q = u * u * u * a0 + 3f * u * u * t * a1 + 3f * u * t * t * a2 + t * t * t * a3;
+                        for (int x = Mathf.Max(0, Mathf.CeilToInt(onc.x + dx)); x <= Mathf.Min(GW - 1, Mathf.FloorToInt(q.x + dx)); x++)
+                            ust[x] = Mathf.Lerp(onc.y, q.y, Mathf.InverseLerp(onc.x + dx, q.x + dx, x));
+                        onc = q;
+                    }
+                }
+                Color32 hc = Hex(tp[k]);
+                for (int x = 0; x < GW; x++)
+                    for (int yT = Mathf.Max(0, (int)ust[x] - 1); yT < GH; yT++)
+                    {
+                        float a = Mathf.Clamp01(yT + 1f - ust[x]); int i = (GH - 1 - yT) * GW + x;
+                        gp[i] = a >= 1f ? hc : Color32.Lerp(gp[i], hc, a);
+                    }
+                if (k == 1)
+                {
+                    var rr = new System.Random(4); var koyu = Hex(tp[k]) * 0.82f; koyu.a = 1f;
+                    for (int i = 0; i < 9; i++) { float x = -250 + i * 100 + (float)rr.NextDouble() * 40, y = y0 + 6 + (float)rr.NextDouble() * 10; Daire(x + dx, y - 7, 6 + (float)rr.NextDouble() * 3, koyu, 1f); }
                 }
             }
             evGokDoku.SetPixels32(gp);
             evGokDoku.Apply(false, false);
             if (evGok != null) evGok.GetComponent<MeshRenderer>().sharedMaterial.SetTexture("_BaseMap", evGokDoku);
-            // ışıklı eşyalar
-            foreach (var o in evOdalari) o.Isiklar(f != 0, evKam != null ? evKam.transform.rotation * Quaternion.identity : Quaternion.identity);
         }
 
         void EvAtmosferGeri()

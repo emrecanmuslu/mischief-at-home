@@ -388,6 +388,10 @@ namespace Yaramaz.Editor
             Sprite S(string ad) => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Oyun/Arayuz/Doku/Simgeler/" + ad + ".png");
             a.ev = S("ev"); a.yildiz = S("yildiz3B") ?? S("yildiz"); a.kilit = S("kilit"); a.oynat = S("oynat"); a.tik = S("tik"); a.kapat = S("kapat");
             a.dondur = S("tekrar"); a.kutu = S("kutu_sandikGovde"); a.ok = S("asagi"); a.kamera = S("kamera"); a.el = S("el"); // ok: aşağı ok, döndürülerek sol/sağ
+            // tur 9 taslaklarının (anamenu_evim B, evim C, duzenle A) çizgi simgeleri
+            a.kalem = S("ev_kalem"); a.geri = S("ev_geri"); a.oyna = S("ev_oyna"); a.iptal = S("ev_iptal"); a.dondurInce = S("ev_dondur"); a.onay = S("ev_onay");
+            a.kaldir = S("ev_kaldir"); a.kuyruk = S("ev_kuyruk");
+            a.sekmeMobilya = S("ev_mobilya"); a.sekmeSus = S("ev_sus"); a.sekmeDuvar = S("ev_duvar"); a.sekmeZemin = S("ev_zemin"); a.sekmeSekil = S("ev_sekil");
             EditorUtility.SetDirty(a);
         }
 
