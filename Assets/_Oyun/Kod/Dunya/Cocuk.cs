@@ -531,6 +531,18 @@ namespace Yaramaz
 
         /// Elindekini bırakır: yere düşer (hemen: siler).
         GameObject basindaki;
+        Transform basTepe;
+
+        static Transform TepeBul(Transform kok)
+        {
+            for (int i = 0; i < kok.childCount; i++)
+            {
+                var c = kok.GetChild(i);
+                if (c.name == "HeadEnd_M") return c;
+                var d = TepeBul(c); if (d != null) return d;
+            }
+            return null;
+        }
 
         /// Elindeki eşyayı (şapka) başına giyer (2026-12-16, Seviye 17: şapka elde kalınca "almadı" sanılıyordu): eller serbest kalır,
         /// eşya başın üstüne kayıp oturur, başla birlikte hareket eder; yeni seviyede silinir.
@@ -550,7 +562,13 @@ namespace Yaramaz
             var t = g.transform;
             Tween.StopAll(t);
             t.SetParent(bas, true);
-            var hedefYer = bas.InverseTransformPoint(bas.position + Vector3.up * 0.1f);
+            // Baş kemiği boyun hizasında (saç tepesi ~25 cm yukarıda): şapka tabanı başın tepe kemiğinin (HeadEnd_M) 1 cm
+            // üstüne oturur; eskiden kemiğin 10 cm üstüne konup kafanın içine gömülüyordu (2026-12-21).
+            if (basTepe == null) basTepe = TepeBul(bas);
+            Vector3 tepe = basTepe != null
+                ? basTepe.position + (basTepe.position - bas.position).normalized * 0.01f * transform.lossyScale.y
+                : bas.position + Vector3.up * 0.21f * transform.lossyScale.y;
+            var hedefYer = bas.InverseTransformPoint(tepe);
             var hedefAci = Quaternion.Inverse(bas.rotation) * Quaternion.LookRotation(transform.forward, Vector3.up);
             var hedefOlcek = t.localScale * olcek;
             Tween.LocalPosition(t, hedefYer + Vector3.up * 0.25f, 0.2f, Ease.OutQuad)
