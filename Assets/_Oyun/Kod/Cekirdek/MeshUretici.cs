@@ -11,6 +11,28 @@ namespace Yaramaz
     public static class MeshUretici
     {
         static readonly Dictionary<string, Mesh> onbellek = new();
+        // en sık istenen biçim (Kutu3B her OnEnable'da ister): sayı anahtarlı, çağrıda metin/kapanış tahsisi yok (performans paketi 2)
+        static readonly Dictionary<(int, int, int, int, int), Mesh> kutular = new();
+        static int Q(float f) => Mathf.RoundToInt(f * 1000f);
+
+        /// Önbellek büyüdüyse (bölüm geçişinde, yükleme örtüsü altında) sahnede hiçbir çizici/çarpıştırıcının kullanmadığı
+        /// üretilmiş ağları yok eder. Kullananlar (Kutu3B, Canak3B, Sekil3B, EvOda) ağı OnEnable/kurulumda yeniden ister.
+        public static void Temizle(int esik = 256)
+        {
+            if (onbellek.Count + kutular.Count < esik) return;
+            var kullanilan = new HashSet<Mesh>();
+            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (mf.sharedMesh != null) kullanilan.Add(mf.sharedMesh);
+            foreach (var mc in Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (mc.sharedMesh != null) kullanilan.Add(mc.sharedMesh);
+            foreach (var sm in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (sm.sharedMesh != null) kullanilan.Add(sm.sharedMesh);
+            Sil(onbellek, kullanilan); Sil(kutular, kullanilan);
+        }
+
+        static void Sil<T>(Dictionary<T, Mesh> d, HashSet<Mesh> kullanilan)
+        {
+            var silinecek = new List<T>();
+            foreach (var kv in d) if (kv.Value == null || !kullanilan.Contains(kv.Value)) silinecek.Add(kv.Key);
+            foreach (var k in silinecek) { var m = d[k]; d.Remove(k); if (m != null) Object.Destroy(m); }
+        }
 
         static Mesh Al(string anahtar, System.Func<Mesh> uret)
         {
@@ -26,8 +48,13 @@ namespace Yaramaz
         public static Mesh YuvarlakKutu(Vector3 boyut, float yaricap, int kose = 4)
         {
             float r = Mathf.Max(0.0001f, Mathf.Min(yaricap, Mathf.Min(boyut.x, Mathf.Min(boyut.y, boyut.z)) * 0.5f - 0.0001f));
-            string a = $"kutu_{boyut.x:F3}_{boyut.y:F3}_{boyut.z:F3}_{r:F3}_{kose}";
-            return Al(a, () => KutuUret(boyut, r, kose));
+            var a = (Q(boyut.x), Q(boyut.y), Q(boyut.z), Q(r), kose);
+            if (kutular.TryGetValue(a, out var m) && m != null) return m;
+            m = KutuUret(boyut, r, kose);
+            m.name = $"kutu_{boyut.x:F3}_{boyut.y:F3}_{boyut.z:F3}_{r:F3}_{kose}";
+            m.hideFlags = HideFlags.DontSave;
+            kutular[a] = m;
+            return m;
         }
 
         static List<float> Eksen(float L, float r, int k)

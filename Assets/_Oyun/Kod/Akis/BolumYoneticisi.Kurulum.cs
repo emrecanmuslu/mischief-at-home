@@ -17,6 +17,8 @@ namespace Yaramaz
         {
             Durdur();
             Temizle();
+            // bırakılan bölüm paketlerinden kalan üretilmiş malzeme/ağ önbellekleri (performans paketi 2; örtü altında)
+            Parca.OnbellekTemizle(); Saydamlastirici.OnbellekTemizle(); MeshUretici.Temizle();
             IsigiAc();
             // gece görüşü (Revize 4b, madde 1): kurulumun sonunda, yükleme örtüsü altında anında açılır (plan anından önce);
             // gece bölümünden gece bölümüne (kaza sonrası Yeniden dene) kapanıp açılmaz, renkli kare görünmez
@@ -75,7 +77,7 @@ namespace Yaramaz
                 }
             }
             SermeleriSabitle(v);
-            YolHaritasiKur();
+            YolHaritasiKur(v, yanOdalar);
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
             var basYer = BaslangicSec(v, out float basAci);
             cocuk.Yerles(basYer, basAci);
@@ -273,13 +275,13 @@ namespace Yaramaz
         }
 
         static NavMeshBuildSettings? ajanAyari;
-        NavMeshDataInstance yolVerisi; NavMeshData eskiYolVerisi;
+        NavMeshDataInstance yolVerisi; NavMeshData eskiYolVerisi; int yolImza;
         readonly List<NavMeshBuildSource> yolKaynaklari = new();
         readonly List<NavMeshBuildMarkup> yolIsaretleri = new();
 
         /// Çocuk boyunda yol haritası: büyük mobilya engel, serbest eşyalar sayılmaz (çocuk onları iter).
         /// Ayar (yarıçap 0,28 m, boy 1,2 m) doğrudan kurulur: NavMeshSurface kayıtlı ajan ayarını okur, CreateSettings ile verilen değerleri görmez.
-        void YolHaritasiKur()
+        void YolHaritasiKur(BolumVerisi v, List<Vector3> yanOdalar)
         {
             if (yolHaritasi == null) return;
             if (ajanAyari == null)
@@ -295,13 +297,37 @@ namespace Yaramaz
             foreach (var m in bolumKok.GetComponentsInChildren<NavMeshModifier>())
                 if (m.ignoreFromBuild) yolIsaretleri.Add(new NavMeshBuildMarkup { root = m.transform, ignoreFromBuild = true });
             NavMeshBuilder.CollectSources(bolumKok, yolHaritasi.layerMask, NavMeshCollectGeometry.PhysicsColliders, 0, yolIsaretleri, yolKaynaklari);
-            // yalnız döşeme katı (tavanın üstü yol sayılmaz)
-            var sinir = new Bounds(new Vector3(0, 0.9f, 0), new Vector3(14f, 2.2f, 14f));
+            // yalnız döşeme katı (tavanın üstü yol sayılmaz). Sınır (performans paketi 2): odanın iç duvarları (odaSiniri) + yan oda
+            // kutuları + çocuğun verilen başlangıç yeri, 0,6 m payla; eski sabit 14x14 m kutunun dışına çıkmaz (voksel ~5x az)
+            var s = v.odaSiniri;
+            float x0 = s.x, x1 = s.y, z0 = s.z, z1 = s.w;
+            foreach (var k in yanOdalar) { x0 = Mathf.Min(x0, k.x - 1.6f); x1 = Mathf.Max(x1, k.x + 1.6f); z0 = Mathf.Min(z0, k.z - 1.6f); z1 = Mathf.Max(z1, k.z + 1.6f); }
+            x0 = Mathf.Min(x0, v.cocukYeri.x); x1 = Mathf.Max(x1, v.cocukYeri.x); z0 = Mathf.Min(z0, v.cocukYeri.z); z1 = Mathf.Max(z1, v.cocukYeri.z);
+            const float pay = 0.6f;
+            x0 = Mathf.Max(-7f, x0 - pay); x1 = Mathf.Min(7f, x1 + pay); z0 = Mathf.Max(-7f, z0 - pay); z1 = Mathf.Min(7f, z1 + pay);
+            if (x1 - x0 < 1f || z1 - z0 < 1f) { x0 = z0 = -7f; x1 = z1 = 7f; } // bozuk sınır: eski kutu
+            var sinir = new Bounds(new Vector3((x0 + x1) * 0.5f, 0.9f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 2.2f, z1 - z0));
+            // aynı geometri (Yeniden dene, Tekrar, menü penceresinden aynı bölüme giriş): yol haritası yeniden fırınlanmaz
+            int imza = YolImzasi(sinir);
+            if (eskiYolVerisi != null && yolVerisi.valid && imza == yolImza) return;
+            yolImza = imza;
             var veri = NavMeshBuilder.BuildNavMeshData(ayar, yolKaynaklari, sinir, Vector3.zero, Quaternion.identity);
             yolVerisi.Remove();
             if (eskiYolVerisi != null) Destroy(eskiYolVerisi); // her seviyede yeni veri: eskisi bellekte birikmesin
             eskiYolVerisi = veri;
             yolVerisi = NavMesh.AddNavMeshData(veri);
+        }
+
+        /// Toplanan yol kaynaklarının (biçim, dünya dönüşümü, boyut, alan, ağ) ve sınırın özeti: değişmediyse fırınlama atlanır.
+        int YolImzasi(Bounds sinir)
+        {
+            var h = new HashCode(); h.Add(sinir); h.Add(yolKaynaklari.Count);
+            foreach (var k in yolKaynaklari)
+            {
+                h.Add(k.shape); h.Add(k.transform); h.Add(k.size); h.Add(k.area);
+                if (k.sourceObject != null) h.Add(k.sourceObject.GetInstanceID());
+            }
+            return h.ToHashCode();
         }
 
         /// Çocuğun başlangıç yeri (2026-12-15, kullanıcı): ilk hedefe yürüme yolu en uzun olan döşeme noktası (en çok ~5 m); kameranın

@@ -288,7 +288,20 @@ namespace Yaramaz
         static bool EsyaUyar(string beklenen, string gelen)
         {
             if (string.IsNullOrEmpty(beklenen)) return false; // "herhangi eşya" geçişi bırakma önceliğini değiştirmez
-            foreach (var b in beklenen.Split('|')) if (b == gelen) return true;
+            return ListedeVar(beklenen, gelen);
+        }
+
+        /// "a|b|c" listesinde k var mı (Split'in sonucuyla aynı; dizi/metin tahsisi yok — sürüklerken her kare çağrılır, paket 2).
+        static bool ListedeVar(string liste, string k)
+        {
+            if (liste == null || k == null) return false;
+            int bas = 0, n = liste.Length, kl = k.Length;
+            while (bas <= n)
+            {
+                int son = liste.IndexOf('|', bas); if (son < 0) son = n;
+                if (son - bas == kl && string.CompareOrdinal(liste, bas, k, 0, kl) == 0) return true;
+                bas = son + 1;
+            }
             return false;
         }
 

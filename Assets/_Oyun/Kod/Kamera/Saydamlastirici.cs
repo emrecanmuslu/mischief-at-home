@@ -106,6 +106,15 @@ namespace Yaramaz
         }
         static readonly System.Collections.Generic.Dictionary<Material, Material> ekler = new();
 
+        /// Asıl malzemesi yok olmuş (bırakılan Addressables paketinden gelen) saydam eşleri yok eder (bölüm geçişinde; performans paketi 2).
+        public static void OnbellekTemizle()
+        {
+            System.Collections.Generic.List<Material> sil = null;
+            foreach (var kv in ekler) if (kv.Key == null || kv.Value == null) (sil ??= new()).Add(kv.Key);
+            if (sil == null) return;
+            foreach (var k in sil) { var e = ekler[k]; ekler.Remove(k); if (e != null) Object.Destroy(e); }
+        }
+
         static void Uygula(Durum d) { var c = d.renk; c.a = d.a; Boya(d.r, c); }
 
         static void Boya(Renderer r, Color c)

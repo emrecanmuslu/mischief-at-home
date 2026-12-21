@@ -198,6 +198,8 @@ namespace Yaramaz
         public string[] istek;
         [Tooltip("Varınca başarıysa: bu eşyayı gidip alır (kucaklar), başarı alınca gelir (boş = almaz)")]
         public string varincaAl;
+        /// Tek adımlı ipucunun çalışma anı dizisi (BolumYoneticisi.Adimlar; kaydedilmez, performans paketi 2).
+        [NonSerialized] public IpucuAdim[] tekAdim;
         [Tooltip("Varınca başarıysa: yarı doğru çözüm, Temiz ev yıldızı gider (ör. ruj kâğıda harcandı)")]
         public bool bedel;
         [Tooltip("Bedelin harcanan eşyası (kimlik) ve simgesi: bitiş panosunda \"X harcandı\" satırı ve sönük yıldızda rozet (2026-12-15)")]

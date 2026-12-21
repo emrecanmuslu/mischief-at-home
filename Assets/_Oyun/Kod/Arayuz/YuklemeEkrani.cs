@@ -133,6 +133,7 @@ namespace Yaramaz
             int no = ++istek;
             Acik = true;
             gameObject.SetActive(true); transform.SetAsLastSibling();
+            if (!ShaderIsitma.Bitti) StartCoroutine(Isit()); // gölgelendirici ısıtma örtü altında (performans paketi 2)
             seviyeYazi.text = Dil.F("oyun.seviye", "Seviye {0}", seviye);
             bolumYazi.text = bolumAdi ?? "";
             bolumYazi.gameObject.SetActive(!string.IsNullOrEmpty(bolumAdi));
@@ -161,6 +162,12 @@ namespace Yaramaz
                 Tween.Scale(n, Vector3.one * 1.3f, 0.36f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: i * 0.12f, useUnscaledTime: true);
             }
             Ses.Cal(Ses.Tur.Kapak, 0.25f, 1.25f); // keçe kart yumuşakça kapanır
+        }
+
+        System.Collections.IEnumerator Isit()
+        {
+            yield return null;
+            while (Acik && !ShaderIsitma.Bitti) { ShaderIsitma.Adim(); yield return null; }
         }
 
         void Gizle(Action bitti)

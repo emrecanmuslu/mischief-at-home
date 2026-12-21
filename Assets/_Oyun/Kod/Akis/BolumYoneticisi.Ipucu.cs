@@ -67,8 +67,7 @@ namespace Yaramaz
         static bool Iceriyor(string liste, string k)
         {
             if (string.IsNullOrEmpty(liste)) return false;
-            foreach (var x in liste.Split('|')) if (x == k) return true;
-            return false;
+            return ListedeVar(liste, k);
         }
 
         /// Bu durumda nesneye dokunmanın beklenen sonucu (kaza dışı geçişin durumu); yoksa null.
@@ -80,8 +79,15 @@ namespace Yaramaz
             return null;
         }
 
-        static IpucuAdim[] Adimlar(Durum d) =>
-            d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari : new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer, d.ipucuYazisi) };
+        static IpucuAdim[] Adimlar(Durum d)
+        {
+            if (d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0) return d.ipucuAdimlari;
+            // tek adımlı ipucu: dizi bir kez kurulur (sürüklerken her kare soruluyordu; paket 2)
+            var t = d.tekAdim;
+            if (t == null || t[0].esya != d.ipucuEsya || t[0].yer != d.ipucuYer || t[0].yazi != d.ipucuYazisi)
+                d.tekAdim = t = new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer, d.ipucuYazisi) };
+            return t;
+        }
 
         /// Son verilen ipucunun yazısı (seviyeye özel; yoksa null → genel yazı).
         public string IpucuYazisi { get; private set; }

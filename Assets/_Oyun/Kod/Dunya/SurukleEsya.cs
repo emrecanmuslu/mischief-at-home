@@ -121,11 +121,16 @@ namespace Yaramaz
 
         void OnDestroy() { if (iz != null) Destroy(iz.gameObject); }
 
+        static Mesh izAgi;
+        /// Unity'nin yerleşik dörtgen ağı (CreatePrimitive'in kullandığı aynı ağ), tek kez alınır.
+        static Mesh IzAgi => izAgi != null ? izAgi : izAgi = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+
         void IzKur()
         {
             var ay = ArayuzAyarlari.Ornek; if (ay == null || ay.izMalzemesi == null) return;
-            var g = GameObject.CreatePrimitive(PrimitiveType.Quad); g.name = name + "_Iz";
-            DestroyImmediate(g.GetComponent<Collider>()); // hemen: iz eşyayı itmesin, ışınları kesmesin
+            // paylaşılan tek dörtgen ağ; çarpıştırıcısız (primitif + DestroyImmediate yok, performans paketi 2)
+            var g = new GameObject(name + "_Iz", typeof(MeshFilter), typeof(MeshRenderer));
+            g.GetComponent<MeshFilter>().sharedMesh = IzAgi;
             iz = g.transform; iz.SetParent(transform.parent, false); iz.rotation = Quaternion.Euler(90, 0, 0);
             izOlcek = Vector3.one * izBoyu; iz.localScale = izOlcek;
             var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = ay.izMalzemesi;

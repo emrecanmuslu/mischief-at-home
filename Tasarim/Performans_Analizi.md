@@ -80,10 +80,10 @@
   2. `BaslangicSec()` (`sabitBaslangic == false` olan bölümlerde) `0.15 m` ızgarayla (**5×5 m odada ~840 aday nokta**) `NavMesh.SamplePosition` + `Physics.Linecast` + `NavMesh.CalculatePath` döngüsü çalıştırıyor; ilk taramada uygun yer bulunmazsa [L406](file:///c:/Users/User/Desktop/development/MischiefAtHome/Assets/_Oyun/Kod/Akis/BolumYoneticisi.Kurulum.cs#L406)'da bu tarama adım adım tekrarlanıyor.
   3. Aynı yükleme karesinde `HaliOturt()` içinde `Physics.SyncTransforms()`, yerleşim başına `GetComponentsInChildren<Renderer>()` + 5 `Collider.Raycast` ve `OdaBirlestir()` içinde `StaticBatchingUtility.Combine` ardışık koşuyor.
 - **Öneri:**
-  - **Aynı bölüm tekrarında (`Veri == v`):** Oda ve statik mobilyalar değişmediyse `eskiYolVerisi` yeniden kullanılsın, `BuildNavMeshData` atlanılsın.
-  - **`YolHaritasiKur()` sınırını daralt:** Sabit `14×14 m` yerine bölümün gerçek `odaSiniri` (+ varsa `yanOdalar` kutusu) + `0.5 m` pay kullan (~5–7× daha az voksel). Gerekirse `voxelSize = 0.06–0.07` veya `UpdateNavMeshDataAsync` değerlendir.
-  - **`BaslangicSec()`'i editörde fırınla:** Seçilen başlangıç koordinatını ve açısını editör aracıyla 120 `BolumVerisi` asset'ine önceden yaz → çalışma zamanındaki 840 noktalık `Linecast + CalculatePath` taraması `0 ms`'ye iner.
-  - `HaliOturt()` içinde yeniden kullanılabilir `List<Renderer>` tamponu kullan (`GetComponentsInChildren(tampon)`).
+  - ✅ (paket 2, 2026-12-21: toplanan yol kaynaklarının + sınırın özeti aynıysa fırınlama atlanır; Yeniden dene, Tekrar ve menü penceresinden aynı bölüme giriş) **Aynı bölüm tekrarında (`Veri == v`):** Oda ve statik mobilyalar değişmediyse `eskiYolVerisi` yeniden kullanılsın, `BuildNavMeshData` atlanılsın.
+  - ✅ (paket 2: odaSiniri + yan oda kutuları + çocuğun verilen yeri, 0,6 m pay, eski 14x14 kutuyla sınırlı) **`YolHaritasiKur()` sınırını daralt:** Sabit `14×14 m` yerine bölümün gerçek `odaSiniri` (+ varsa `yanOdalar` kutusu) + `0.5 m` pay kullan (~5–7× daha az voksel). Gerekirse `voxelSize = 0.06–0.07` veya `UpdateNavMeshDataAsync` değerlendir.
+  - ❌ (kullanıcı kararı: yapılmayacak, başlangıçtaki değişkenlik bilinçli) **`BaslangicSec()`'i editörde fırınla:** Seçilen başlangıç koordinatını ve açısını editör aracıyla 120 `BolumVerisi` asset'ine önceden yaz → çalışma zamanındaki 840 noktalık `Linecast + CalculatePath` taraması `0 ms`'ye iner.
+  - (yapılmadı: paket kapsamı dışı) `HaliOturt()` içinde yeniden kullanılabilir `List<Renderer>` tamponu kullan (`GetComponentsInChildren(tampon)`).
 
 ---
 
@@ -96,23 +96,23 @@
   - `ProjectSettings/TimeManager.asset` (`Maximum Allowed Timestep: 0.1`)
 - **Tespit:** `m_LayerCollisionMatrix` tüm 32 katmanda tamamen açık (`ffff...ffff`); `UI`, `Arayuz`, `Yakindan`, `Ignore Raycast` katmanları bile fizik motorunda çarpışma çifti olarak değerlendiriliyor. `bakeCollisionMeshes: 0` olduğu için 29 `MeshCollider` çalışma zamanında CPU'da pişiriliyor.
 - **Öneri:**
-  - Çarpışma matrisinde `UI`, `Arayuz`, `Yakindan` katmanlarının tüm çarpışmalarını kapat; statik oda parçaları için ayrı katman tanımlayıp statik↔statik çarpışmasını kapat.
-  - `PlayerSettings → Prebake Collision Meshes` (`bakeCollisionMeshes = 1`) aç.
-  - `Maximum Allowed Timestep: 0.1 → 0.05` (düşük FPS'te fizik döngüsü sarmalını önlemek için); `Performans.Dusuk` cihazlarda `Physics.defaultSolverIterations = 4` değerlendirilebilir.
+  - ✅ (paket 2: yalnız Default, TransparentFX, Ignore Raycast, Water ve gece balon katmanı (10) kendi aralarında çarpışır; UI, Arayuz, Yakindan ve boş katmanlar hiçbir şeyle) Çarpışma matrisinde `UI`, `Arayuz`, `Yakindan` katmanlarının tüm çarpışmalarını kapat; statik oda parçaları için ayrı katman tanımlayıp statik↔statik çarpışmasını kapat.
+  - ✅ (paket 2) `PlayerSettings → Prebake Collision Meshes` (`bakeCollisionMeshes = 1`) aç.
+  - ✅ (paket 2: MaxTimestep 0,05; çözücü yinelemesi değişmedi) `Maximum Allowed Timestep: 0.1 → 0.05` (düşük FPS'te fizik döngüsü sarmalını önlemek için); `Performans.Dusuk` cihazlarda `Physics.defaultSolverIterations = 4` değerlendirilebilir.
 
 ### 5.2. Sıcak yol GC tahsisleri ve çalışma zamanı malzeme/mesh sızıntıları
-- **`EsyaUyar` her sürükleme karesinde `string[]` tahsis ediyor (`BolumYoneticisi.AgirCekim.cs:288-293`):**
+- ✅ (paket 2: `ListedeVar` IndexOf ile, `Iceriyor` da; tek adımlı ipucu dizisi `Durum.tekAdim`da bir kez kurulur) **`EsyaUyar` her sürükleme karesinde `string[]` tahsis ediyor (`BolumYoneticisi.AgirCekim.cs:288-293`):**
   - `SurukleEsya.CocugaCek` → `YereKonmaliVerilmemeli` / `BeklenenYuvaIsinda` → `beklenen.Split('|')` eşya sürüklenirken her kare çağrılıyor. `IndexOf('|')` ile sıfır-GC indeks karşılaştırmasına çevrilmeli.
-- **`SurukleEsya.IzKur()` primitif + `DestroyImmediate` (`SurukleEsya.cs:122-132`):**
+- ✅ (paket 2: yerleşik Quad ağı paylaşılır, çarpıştırıcı hiç eklenmez) **`SurukleEsya.IzKur()` primitif + `DestroyImmediate` (`SurukleEsya.cs:122-132`):**
   - Her sürüklenir eşya `Awake()`'inde `GameObject.CreatePrimitive(PrimitiveType.Quad)` + `DestroyImmediate(Collider)` çağırıyor. Paylaşımlı tek bir `Quad` mesh referansıyla `new GameObject(..., typeof(MeshFilter), typeof(MeshRenderer))` yapılmalı.
-- **`RobotSupurge.cs` malzeme klonlaması (`RobotSupurge.cs:41, 211`):**
+- ✅ (paket 2: `Parca.CanliBoya`) **`RobotSupurge.cs` malzeme klonlaması (`RobotSupurge.cs:41, 211`):**
   - `isik.material.color = ...` çalışma zamanında `Material` klonu üretip sızdırıyor → `Parca.CanliBoya` (`MaterialPropertyBlock`) kullanılmalı.
 - **Sınırsız büyüyen statik önbellekler:**
-  - `Parca.cs` (satır 43–67): `varyantlar` sözlüğü `new Material(esas)` kopyalarını oturum boyunca tutuyor; Addressables paketleri bırakılınca eski `esas` referansları birikebilir.
-  - `Saydamlastirici.cs` (satır 96–107): `ekler` sözlüğü `new Material(m)` saydam kopyalarını hiç `Destroy` etmiyor.
-  - `MeshUretici.cs` (satır 13–29): `onbellek` sözlüğü `HideFlags.DontSave` mesh'lerini oturum boyunca saklıyor ve `$"kutu_{...}"` string anahtarı tahsis ediyor → `ValueTuple` anahtarı + bellek sınırı / dünya geçişinde temizlik eklenmeli.
+  - ✅ (paket 2: `Parca.OnbellekTemizle`, bölüm kurulumunda asıl malzemesi yok olan renk eşleri yok edilir) `Parca.cs` (satır 43–67): `varyantlar` sözlüğü `new Material(esas)` kopyalarını oturum boyunca tutuyor; Addressables paketleri bırakılınca eski `esas` referansları birikebilir.
+  - ✅ (paket 2: `Saydamlastirici.OnbellekTemizle`) `Saydamlastirici.cs` (satır 96–107): `ekler` sözlüğü `new Material(m)` saydam kopyalarını hiç `Destroy` etmiyor.
+  - ✅ (paket 2: kutu ağı sayı anahtarlı (tahsissiz), önbellek 256 ağı aşınca bölüm kurulumunda kullanılmayan ağlar yok edilir — `MeshUretici.Temizle`) `MeshUretici.cs` (satır 13–29): `onbellek` sözlüğü `HideFlags.DontSave` mesh'lerini oturum boyunca saklıyor ve `$"kutu_{...}"` string anahtarı tahsis ediyor → `ValueTuple` anahtarı + bellek sınırı / dünya geçişinde temizlik eklenmeli.
 - **`Resources.UnloadUnusedAssets()` eksikliği:** Yalnız `StudyoAcilisi` ve Meta-Ev çıkışında çağrılıyor; `Kartpostal`, `Popup`, `CocukIzi` gibi `Resources.Load` kullanımlarından sonra uzun oturumlarda temizlenmiyor.
-- **39 çalışma zamanı `Debug.Log`:** Release build'de string birleştirme + stack trace maliyeti üretir; `[Conditional("UNITY_EDITOR")]` sarmalayıcısı veya `Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None)` eklenmeli.
+- ✅ (paket 1 commit'inde: sürüm derlemesinde `Debug.unityLogger.filterLogType = Warning` + Log yığın izi yok; editör ve geliştirici derlemesi etkilenmez) **39 çalışma zamanı `Debug.Log`:** Release build'de string birleştirme + stack trace maliyeti üretir; `[Conditional("UNITY_EDITOR")]` sarmalayıcısı veya `Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None)` eklenmeli.
 
 ---
 
@@ -146,6 +146,8 @@
 - **Kullanılmayan paketler ve Build ayarları (`Packages/manifest.json` & `ProjectSettings.asset`):**
   - Kullanılmıyorsa `com.unity.visualscripting`, `com.unity.timeline`, `com.unity.multiplayer.center` ve kullanılmayan dahili modüller (`physics2d`, `terrain`, `tilemap`, `cloth`, `vehicles`, `vr`, `xr`, `wind`, `video`) kaldırılabilir.
   - `managedStrippingLevel`: Android/iOS'ta `Low (1)` → `Medium (2)` (gerekli tipler `link.xml` ile korunarak) APK/IPA boyutunu ve IL2CPP derleme süresini azaltır.
+
+- ✅ **Gölgelendirici ısıtma (paket 2):** `ShaderIsitma` yükleme örtüsü altında `Resources/Performans/ShaderIsitma.shadervariants` listesini kare kare ısıtır; liste editörde `Yaramaz/Performans` menüsüyle (Mobile kalite, 1–120 regresyon) kaydedilir.
 
 ---
 

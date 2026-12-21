@@ -66,6 +66,22 @@ namespace Yaramaz
         static readonly System.Collections.Generic.Dictionary<(Material, Color32), Material> varyantlar = new();
         static readonly System.Collections.Generic.Dictionary<Material, Material> esaslar = new();
 
+        /// Asıl malzemesi yok olmuş (bırakılan Addressables paketinden gelen) renk eşlerini yok eder (bölüm geçişinde; performans paketi 2).
+        public static void OnbellekTemizle()
+        {
+            System.Collections.Generic.List<(Material, Color32)> sil = null;
+            foreach (var kv in varyantlar) if (kv.Key.Item1 == null || kv.Value == null) (sil ??= new()).Add(kv.Key);
+            if (sil != null)
+                foreach (var k in sil)
+                {
+                    var v = varyantlar[k]; varyantlar.Remove(k);
+                    if (v != null) { esaslar.Remove(v); Object.Destroy(v); }
+                }
+            System.Collections.Generic.List<Material> bos = null;
+            foreach (var kv in esaslar) if (kv.Key == null || kv.Value == null) (bos ??= new()).Add(kv.Key);
+            if (bos != null) foreach (var k in bos) { if (k != null) Object.Destroy(k); esaslar.Remove(k); }
+        }
+
         public static void Sil(Transform ust, string ad)
         {
             var t = ust.Find(ad);
