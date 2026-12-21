@@ -1,0 +1,41 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Yaramaz.Editor
+{
+    /// <summary>
+    /// Yıldız sayaçları dükkân düğmesi (mobil test 2026-12-21): ana ekran ve Bölümler (harita) üstündeki yıldız sayacına dokununca
+    /// yıldız dükkânı açılır; köşedeki turuncu "+" (Evim sayacıyla aynı) düğme olduğunu söyler. "2 · Sahneyi Kur" da aynısını kurar;
+    /// açık sahneye yalnız bu parçayı eklemek için menü.
+    /// </summary>
+    public static partial class SahneKurucu
+    {
+        [MenuItem("Yaramaz/Yıldız sayaçlarını dükkân düğmesi yap")]
+        public static void YildizSayaclariniDugmeYap()
+        {
+            var akis = Object.FindFirstObjectByType<OyunAkisi>(FindObjectsInactive.Include);
+            if (akis == null || akis.yildizSayisi == null) { Debug.LogWarning("[Kurucu] OyunAkisi/yıldız sayacı yok"); return; }
+            akis.anaYildizDugmesi = YildizSayacDugmesi((RectTransform)akis.yildizSayisi.transform.parent);
+            EditorUtility.SetDirty(akis);
+            var h = Object.FindFirstObjectByType<HaritaEkrani>(FindObjectsInactive.Include);
+            if (h != null && h.toplamYildiz != null) { h.yildizDugmesi = YildizSayacDugmesi((RectTransform)h.toplamYildiz.transform.parent); EditorUtility.SetDirty(h); }
+            EditorSceneManager.MarkSceneDirty(akis.gameObject.scene); EditorSceneManager.SaveScene(akis.gameObject.scene);
+            Debug.Log("[Kurucu] Yıldız sayaçları dükkân düğmesi yapıldı.");
+        }
+
+        /// Sayaç keçesini düğme yapar ve sol alt köşesine turuncu "+" rozeti koyar (Evim sayacıyla aynı ölçü ve yer).
+        static KeceDugme YildizSayacDugmesi(RectTransform kutu)
+        {
+            var eski = kutu.Find("Arti"); if (eski != null) Object.DestroyImmediate(eski.gameObject);
+            var d = kutu.GetComponent<KeceDugme>(); if (d == null) d = DugmeYap(kutu, false);
+            var ay = ArayuzAyarlari.Ornek;
+            var arti = Kece(kutu, "Arti", ay.turuncu, new Vector2(48, 48), AltSol, new Vector2(6, 8), 24);
+            var ak = arti.GetComponent<Kece>(); if (ak != null) { ak.dikis = false; ak.golgeKayma = 3; ak.Kur(); }
+            Yazi(arti, "Yazi", null, "+", 38, Color.white, true, new Vector2(0, 2), new Vector2(44, 44));
+            foreach (var g in arti.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            return d;
+        }
+    }
+}

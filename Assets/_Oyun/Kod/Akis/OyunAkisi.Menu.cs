@@ -89,7 +89,7 @@ namespace Yaramaz
             MenuGoster(true);
             PencereCanli(true);
             OynaYazisi();
-            yildizSayisi.text = yildiz.ToString(); AnaIpucuYaz();
+            YildizSayaclariYaz(); AnaIpucuYaz();
             KalpleriGoster();
             GunlukMenuYenile();
             EvYeniOdaKontrol(); // seviye ilerleyince açılan oda: bir kez bildirim, kartta rozet
@@ -165,6 +165,7 @@ namespace Yaramaz
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => { if (harita.gameObject.activeSelf) anaEkran.gameObject.SetActive(false); });
             AlbumRozetYenile();
             harita.Goster(acik, YildizOku, OnizlemeSimgesi);
+            YildizSayaclariYaz(); // üst sayaç seviye toplamı değil harcanabilir yıldız (ana ekran ve Evim ile aynı)
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
             if (puanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);

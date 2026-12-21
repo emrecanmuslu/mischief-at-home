@@ -25,6 +25,8 @@ namespace Yaramaz
         public KeceDugme oynaDugmesi;
         public TMP_Text oynaAltYazi;
         public TMP_Text yildizSayisi;
+        [Tooltip("Ana ekranın sağ üstündeki yıldız sayacı (harcanabilir yıldız); dokununca yıldız dükkânı açılır (2026-12-21)")]
+        public KeceDugme anaYildizDugmesi;
         [Tooltip("Ana ekranda yıldızın solundaki ipucu sayacı; dokununca ipucu dükkânı açılır (2026-12-15)")]
         public TMP_Text anaIpucuSayisi; public KeceDugme anaIpucuDugmesi;
         public Image[] kalpler;
@@ -164,6 +166,10 @@ namespace Yaramaz
             BulutKayit.Baslat();
             oynaDugmesi.tiklandi.AddListener(Oyna);
             if (anaIpucuDugmesi != null) anaIpucuDugmesi.tiklandi.AddListener(DukkanAc);
+            // yıldız sayaçları (ana ekran, Bölümler, Evim) aynı yıldız dükkânını açar ve aynı bakiyeyi gösterir (2026-12-21)
+            if (anaYildizDugmesi != null) anaYildizDugmesi.tiklandi.AddListener(YildizDukkanAc);
+            if (harita != null && harita.yildizDugmesi != null) harita.yildizDugmesi.tiklandi.AddListener(YildizDukkanAc);
+            Ev.Degisti += YildizSayaclariYaz;
             bolumlerDugmesi.tiklandi.AddListener(HaritayaGec);
             if (harita != null)
             {
@@ -219,6 +225,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.ZoomDegisti -= ZoomGoster;
             Ayarlar.Degisti -= AyarYazilari; Dil.Degisti -= DilDegisti; Magaza.Degisti -= AyarYazilari;
             Magaza.Degisti -= GunlukMenuYenile; Magaza.IpucuGeldi -= MagazaIpucu; Magaza.YildizGeldi -= MagazaYildiz; Reklam.OdulluYuklendi -= OdulluReklamGeldi;
+            Magaza.Degisti -= DukkanMagazaDegisti; Ev.Degisti -= YildizSayaclariYaz;
             Time.timeScale = 1f;
         }
 

@@ -60,11 +60,17 @@ namespace Yaramaz
         /// Fiyat (mağazanın yerel yazımıyla, ör. "₺49,99"); hazır değilse boş.
         public static string Fiyat { get; private set; } = "";
         public static bool Hazir => rc != null && paket != null;
+        /// Teklif (ürün ve fiyat listesi) durumu (2026-12-21, dükkânda yükleniyor/hata gösterimi): Kapali = mağaza yok (editör ya da
+        /// anahtar yok), Yukleniyor = istek sürüyor, Hata = alınamadı (dükkân açılınca yeniden istenir).
+        public enum Durum { Kapali, Yukleniyor, Hazir, Hata }
+        public static Durum TeklifDurumu { get; private set; }
+        /// Son UrunAl sonucu kullanıcı iptali miydi (iptalde hata yazısı gösterilmez).
+        public static bool SonIptal { get; private set; }
         /// Reklamsız durumu ya da fiyat değişti (Ayarlar yazıları yenilensin).
         public static event Action Degisti;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; IpucuGeldi = null; YildizGeldi = null; urunler.Clear(); }
+        static void Sifirla() { rc = null; paket = null; Fiyat = ""; Degisti = null; IpucuGeldi = null; YildizGeldi = null; urunler.Clear(); TeklifDurumu = Durum.Kapali; SonIptal = false; }
 
         static string Anahtar =>
 #if UNITY_IOS
@@ -80,31 +86,48 @@ namespace Yaramaz
             UnityEngine.Object.DontDestroyOnLoad(go);
             rc = go.AddComponent<Purchases>();
             rc.useRuntimeSetup = true;
+            TeklifDurumu = Durum.Yukleniyor;
             // Purchases kendi Start'ında mağaza köprüsünü kurar; yapılandırma ondan sonra
             Tween.Delay(0.1f, () =>
             {
                 rc.Configure(Purchases.PurchasesConfiguration.Builder.Init(Anahtar).Build());
                 rc.GetCustomerInfo((bilgi, hata) => { if (hata == null) Isle(bilgi); });
-                rc.GetOfferings((teklifler, hata) =>
-                {
-                    if (hata != null) { Debug.LogWarning("[Mağaza] teklifler alınamadı: " + hata.Message); return; }
-                    var t = teklifler?.Current;
-                    paket = t?.Lifetime;
-                    urunler.Clear();
-                    if (t != null)
-                        foreach (var p in t.AvailablePackages)
-                            foreach (Urun u in Enum.GetValues(typeof(Urun)))
-                            {
-                                string ad = UrunAdi(u);
-                                if (p.Identifier == ad || (p.StoreProduct?.Identifier ?? "").EndsWith("." + ad)) urunler[u] = p;
-                            }
-                    if (paket == null && t != null)
-                        foreach (var p in t.AvailablePackages)
-                            if ((p.StoreProduct?.Identifier ?? "") == ReklamsizUrun) paket = p;
-                    Fiyat = paket?.StoreProduct.PriceString ?? "";
-                    Degisti?.Invoke();
-                });
+                TeklifleriAl();
             }, useUnscaledTime: true);
+        }
+
+        /// Teklifleri (ürünler ve yerel fiyatlar) ister; sonuç Degisti ile bildirilir.
+        static void TeklifleriAl()
+        {
+            if (rc == null) return;
+            TeklifDurumu = Durum.Yukleniyor;
+            rc.GetOfferings((teklifler, hata) =>
+            {
+                if (hata != null) { Debug.LogWarning("[Mağaza] teklifler alınamadı: " + hata.Message); TeklifDurumu = Durum.Hata; Degisti?.Invoke(); return; }
+                var t = teklifler?.Current;
+                paket = t?.Lifetime;
+                urunler.Clear();
+                if (t != null)
+                    foreach (var p in t.AvailablePackages)
+                        foreach (Urun u in Enum.GetValues(typeof(Urun)))
+                        {
+                            string ad = UrunAdi(u);
+                            if (p.Identifier == ad || (p.StoreProduct?.Identifier ?? "").EndsWith("." + ad)) urunler[u] = p;
+                        }
+                if (paket == null && t != null)
+                    foreach (var p in t.AvailablePackages)
+                        if ((p.StoreProduct?.Identifier ?? "") == ReklamsizUrun) paket = p;
+                Fiyat = paket?.StoreProduct.PriceString ?? "";
+                TeklifDurumu = Durum.Hazir;
+                Degisti?.Invoke();
+            });
+        }
+
+        /// Teklifler alınamadıysa yeniden ister (dükkân açılınca ve alım bağlantı yüzünden olmayınca).
+        public static void TeklifleriYenile()
+        {
+            if (rc == null || TeklifDurumu != Durum.Hata) return;
+            TeklifleriAl(); Degisti?.Invoke();
         }
 
         /// Mağaza ürün kimliği hangi ürün (yoksa null).
@@ -181,6 +204,7 @@ namespace Yaramaz
         /// yıldızı bu sınıf ekler (alım ekranı kapansa da kaybolmasın).
         public static void UrunAl(Urun u, Action<bool> sonuc)
         {
+            SonIptal = false;
             if (!UrunHazir(u)) { sonuc?.Invoke(false); return; }
             if (rc == null && Application.isEditor) // editörde mağaza yok: sahte başarı (yalnız deneme)
             {
@@ -196,6 +220,7 @@ namespace Yaramaz
             rc.PurchasePackage(urunler[u], s =>
             {
                 bool tamam = s.Error == null && !s.UserCancelled;
+                SonIptal = s.UserCancelled;
                 Analiz.SatinAlmaBitti(UrunAdi(u), tamam);
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
                 if (tamam)

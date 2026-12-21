@@ -366,7 +366,7 @@ namespace Yaramaz.Editor
             Simge(top, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var topSayi = Yazi(top, "Sayi", null, "0", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
 
-            h.kaydirma = sr; h.geriDugmesi = geri; h.toplamYildiz = topSayi;
+            h.kaydirma = sr; h.geriDugmesi = geri; h.toplamYildiz = topSayi; h.yildizDugmesi = YildizSayacDugmesi(top); // dokununca yıldız dükkânı (2026-12-21)
             h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.gruplar = gruplar;
             h.dunyaIlk = dunyaIlk; h.dunyaAdet = dunyaAdet;
             DunyaRafiKur(kok, kay, h, dunyalar, dunyaAdet);

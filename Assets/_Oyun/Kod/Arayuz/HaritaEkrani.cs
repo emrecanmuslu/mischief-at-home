@@ -19,7 +19,9 @@ namespace Yaramaz
         public ScrollRect kaydirma;
         [System.NonSerialized] public RectTransform icerik;
         public KeceDugme geriDugmesi;
+        [UnityEngine.Tooltip("Sağ üstteki yıldız sayacı: harcanabilir yıldızı gösterir (OyunAkisi yazar), dokununca yıldız dükkânı açılır (2026-12-21)")]
         public TMP_Text toplamYildiz;
+        public KeceDugme yildizDugmesi;
         // içerikten (HaritaIcerik prefabı) gelen bağlantılar: harita ilk açılınca dolar
         [System.NonSerialized] public KeceDugme[] dugmeler;
         [System.NonSerialized] public TMP_Text[] numaralar;

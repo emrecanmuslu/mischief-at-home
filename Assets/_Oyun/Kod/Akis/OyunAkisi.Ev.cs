@@ -672,7 +672,7 @@ namespace Yaramaz
 
         void EvYildizYaz()
         {
-            if (evYildizYazi != null) evYildizYazi.text = Ev.Harcanabilir.ToString();
+            if (evYildizYazi != null && yildizUcan == 0) evYildizYazi.text = Ev.Harcanabilir.ToString(); // uçuş sürerken sayı uçuşla artar
             if (evReklam != null)
             {
                 int kalan = ReklamYildizKalan;
@@ -698,7 +698,7 @@ namespace Yaramaz
                 Kayit.SetInt("ev.reklamSayi", Kayit.GetInt("ev.reklamSayi", 0) + 1);
                 Ev.YildizEkle(ReklamYildiz, "reklam");
                 Ses.Cal(Ses.Tur.Yildiz, 0.6f, 1.1f); Titresim.Cal(Titresim.Tur.Secim);
-                if (evYildizYazi != null) Tween.PunchScale(evYildizYazi.transform.parent, Vector3.one * 0.2f, 0.35f, 8, useUnscaledTime: true);
+                YildizUcur(ReklamYildiz); // ana ekran/Bölümler/Evim: görünen sayaca uçar (2026-12-21)
             });
         }
 

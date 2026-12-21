@@ -132,13 +132,13 @@ namespace Yaramaz
             if (dukkanKapat != null) dukkanKapat.tiklandi.AddListener(DukkanKapat);
             if (dukkanReklam != null) dukkanReklam.tiklandi.AddListener(DukkanReklam);
             if (dukkanPaket != null)
-                for (int i = 0; i < dukkanPaket.Length; i++) { int k = i; dukkanPaket[i].tiklandi.AddListener(() => PaketAl(DukkanPaketi(k))); }
+                for (int i = 0; i < dukkanPaket.Length; i++) { int k = i; dukkanPaket[i].tiklandi.AddListener(() => PaketAl(DukkanPaketi(k), k)); }
             if (teklifAl != null) teklifAl.tiklandi.AddListener(() => PaketAl(Magaza.Urun.Baslangic));
             if (teklifKapat != null) teklifKapat.tiklandi.AddListener(() => PanoKapat(teklifPano));
             if (teklifRozeti != null) { var d = teklifRozeti.GetComponent<KeceDugme>(); if (d != null) d.tiklandi.AddListener(TeklifAc); }
             if (puanEvet != null) puanEvet.tiklandi.AddListener(() => PuanCevap(true));
             if (puanHayir != null) puanHayir.tiklandi.AddListener(() => PuanCevap(false));
-            Magaza.Degisti += GunlukMenuYenile;
+            Magaza.Degisti += GunlukMenuYenile; Magaza.Degisti += DukkanMagazaDegisti;
             Magaza.IpucuGeldi += MagazaIpucu; Magaza.YildizGeldi += MagazaYildiz;
             Reklam.OdulluYuklendi += OdulluReklamGeldi;
             InvokeRepeating(nameof(TeklifSaati), 1f, 1f);
@@ -536,8 +536,7 @@ namespace Yaramaz
         {
             var p = dukkanPano.panel;
             DilYaziAyarla(p.Find("Serit/Yazi"), dukkanYildiz ? new Metin("dukkan.yildizBaslik", "Yıldız") : new Metin("dukkan.baslik", "İpucu"));
-            DilYaziAyarla(p.Find("Bilgi"), dukkanYildiz ? new Metin("dukkan.yildizBilgi", "Yıldızlarla Evim'e eşya ve oda şekli alırsın.")
-                : new Metin("dukkan.bilgiIlk", "İpucu kullanmadan ilk kez bitirdiğin her seviye +1 ipucu verir."));
+            DukkanBilgiYaz();
             var yildizS = EvS != null ? EvS.yildiz : null;
             if (dukkanAmpul != null)
             {
@@ -596,14 +595,13 @@ namespace Yaramaz
                     : reklam ? Dil.F("dukkan.yildizReklam", "Reklam izle: +{0} yıldız", ReklamYildiz) : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
             else
             dukkanReklamYazi.text = reklam ? Dil.T("dukkan.reklam", "Reklam izle: +1 ipucu") : Dil.T("takvim.reklamYok", "Reklam şu an yok, sonra dene");
-            for (int i = 0; i < DukkanUrun.Length; i++)
-            {
-                string f = Magaza.UrunFiyati(DukkanPaketi(i));
-                dukkanFiyat[i].text = string.IsNullOrEmpty(f) ? "—" : f;
-            }
+            dukkanAlim = -1;
+            Magaza.TeklifleriYenile(); // teklifler alınamadıysa yeniden istenir (fiyatlar "…" olur, gelince yazılır)
+            DukkanFiyatYaz();
             PanoAc(dukkanPano);
             DukkanKatman();
-            Analiz.DukkanAcildi(dukkanYildiz ? "ev" : bolumEkrani.gameObject.activeSelf ? "seviye" : "menu");
+            Analiz.DukkanAcildi(dukkanYildiz ? (evEkran != null && evEkran.gameObject.activeInHierarchy ? "ev" : harita != null && harita.gameObject.activeInHierarchy ? "yildiz_harita" : "yildiz_menu")
+                : bolumEkrani.gameObject.activeSelf ? "seviye" : "menu");
             DukkanCanli();
         }
 
@@ -622,7 +620,9 @@ namespace Yaramaz
         {
             if (dukkanYildiz)
             {
-                if (ReklamYildizKalan <= 0) { Salla(dukkanReklam.transform); Bildir(Dil.T("ev.reklamYarin", "Yarın yine gel")); return; }
+                if (ReklamYildizKalan <= 0) { Salla(dukkanReklam.transform); DukkanUyari(new Metin("ev.reklamYarin", "Yarın yine gel")); return; }
+                // reklam hazır değilse pano kapanıp sessizce bir şey olmaması yerine panoda uyarı (2026-12-21)
+                if (!Reklam.OdulluHazir) { Salla(dukkanReklam.transform); DukkanUyari(new Metin("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
                 DukkanKapat(); ReklamYildizAl(); return;
             }
             if (!Reklam.OdulluHazir) { Salla(dukkanReklam.transform); Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
@@ -635,12 +635,33 @@ namespace Yaramaz
             });
         }
 
-        void PaketAl(Magaza.Urun u)
+        /// sira: dükkân panosundaki paket satırı (başlangıç paketinde -1). Alım sürerken satırın fiyatı "…" olur, ikinci dokunuş
+        /// yok sayılır; olmazsa (iptal dışında) panoda uyarı çıkar ve satır sallanır (2026-12-21).
+        void PaketAl(Magaza.Urun u, int sira = -1)
         {
-            if (!Magaza.UrunHazir(u)) { Bildir(Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et.")); return; }
+            if (alimSuruyor) return;
+            if (!Magaza.UrunHazir(u))
+            {
+                Magaza.TeklifleriYenile();
+                if (sira >= 0 && dukkanPano.Acik) { DukkanUyari(new Metin("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et.")); Salla(dukkanPaket[sira].transform); }
+                else Bildir(Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et."));
+                return;
+            }
+            alimSuruyor = true; dukkanAlim = sira; if (sira >= 0) DukkanFiyatYaz();
             Magaza.UrunAl(u, tamam =>
             {
-                if (!tamam) return;
+                alimSuruyor = false; dukkanAlim = -1;
+                if (!this) return;
+                if (!tamam)
+                {
+                    if (dukkanPano.Acik)
+                    {
+                        DukkanFiyatYaz();
+                        if (!Magaza.SonIptal && sira >= 0) { DukkanUyari(new Metin("magaza.alimOlmadi", "Satın alma tamamlanamadı. Biraz sonra yeniden dene.")); Salla(dukkanPaket[sira].transform); }
+                    }
+                    else if (!Magaza.SonIptal) Bildir(Dil.T("magaza.alimOlmadi", "Satın alma tamamlanamadı. Biraz sonra yeniden dene."));
+                    return;
+                }
                 if (Magaza.YildizUrunu(u)) { DukkanKapat(); YildizAlindi(Magaza.YildizAdedi(u), true); return; } // yıldızı Magaza ekledi
                 int n = Magaza.IpucuAdedi(u);
                 if (u == Magaza.Urun.Baslangic) PanoKapat(teklifPano); else DukkanKapat();
@@ -658,7 +679,7 @@ namespace Yaramaz
             string yazi = Dil.F("magaza.yildizGeldi", "+{0} yıldız!", n);
             if (evEkran != null && evEkran.gameObject.activeInHierarchy) EvBildir(yazi); else Bildir(yazi);
             Ses.Cal(Ses.Tur.Odul); Titresim.Cal(alim ? Titresim.Tur.Orta : Titresim.Tur.Secim);
-            if (evYildizYazi != null) Tween.PunchScale(evYildizYazi.transform.parent, Vector3.one * 0.3f, 0.5f, 8, useUnscaledTime: true);
+            YildizUcur(n); // görünen yıldız sayacına (ana ekran, Bölümler ya da Evim) uçan yıldızlar; sayı adım adım artar
         }
 
         void MagazaYildiz(Magaza.Urun u, int n) => YildizAlindi(n, false);

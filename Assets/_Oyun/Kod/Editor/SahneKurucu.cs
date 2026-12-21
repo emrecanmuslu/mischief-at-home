@@ -129,6 +129,7 @@ namespace Yaramaz.Editor
             var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
             Simge(yildizR, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
             var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            var anaYildizD = YildizSayacDugmesi(yildizR); // dokununca yıldız dükkânı (2026-12-21)
             // ipucu sayacı (2026-12-15, kullanıcı): yıldızın solunda; dokununca ipucu dükkânı açılır
             var ipucuR = Kece(anaEkran, "Ipucular", ay.hardal, new Vector2(210, 100), UstSag, new Vector2(-36 - 210 - 24 - 105, -80), 50);
             Simge(ipucuR, "Ampul", "ampul", 60, new Vector2(-48, 2), beyaz);
@@ -263,7 +264,7 @@ namespace Yaramaz.Editor
             var akis = sistem.AddComponent<OyunAkisi>();
             akis.yonetici = yon; akis.evKamerasi = evKam; akis.kameraFiltresi = FiltreKur(); yon.kameraFiltresi = akis.kameraFiltresi;
             akis.pencereResim = pencereResim; akis.pencereKamYazi = pencereKam;
-            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.anaIpucuSayisi = anaIpucuSayi; akis.anaIpucuDugmesi = anaIpucuD; akis.kalpler = kalpResim;
+            akis.anaEkran = anaEkran; akis.oynaDugmesi = oynaD; akis.oynaAltYazi = oynaAlt; akis.yildizSayisi = yildizSayi; akis.anaYildizDugmesi = anaYildizD; akis.anaIpucuSayisi = anaIpucuSayi; akis.anaIpucuDugmesi = anaIpucuD; akis.kalpler = kalpResim;
             akis.bolumEkrani = bolumEkrani; akis.durdurDugmesi = durdur; akis.bolumYazisi = bolumYazi; akis.canSayisi = canSayi;
             akis.gorevKarti = DugmeYap(hedef, false); // dokununca görev yazısı yeniden açılır
             akis.gorevYazisi = gorevYazi; akis.gorevSimge = gorevSimge; akis.ipucuDugmesi = ipucu; akis.ipucuSayisi = ipucuSayi;
