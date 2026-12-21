@@ -76,6 +76,7 @@ namespace Yaramaz
             Tween.Delay(this, 0.05f, t => t.SatirlariEsitle(), useUnscaledTime: true); // DilYazi'lı satırlar da yeni dile geçtikten sonra
             if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             OynaYazisi();
+            if (anaEkran != null && anaEkran.gameObject.activeSelf) AnaFlamaGoster(false); // dünya adı şeridi yeni dilde
             ZoomGoster(evKamerasi != null ? evKamerasi.Zoom : 1f);
             if (Acik(emekEkrani) && emekYazi != null) emekYazi.text = EmekMetni();
         }

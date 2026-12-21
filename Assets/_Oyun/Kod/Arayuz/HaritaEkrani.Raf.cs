@@ -38,6 +38,9 @@ namespace Yaramaz
         Tween gecis, sisTw, tabelaTw, siradakiTw, siradakiBekle, pankartTw;
         Coroutine kutlamaRutin;
         bool rafBagli, siradakiAcik; int kutlamaDunya = -1;
+        /// Bir sonraki Goster'de açılacak dünya (ana menüde flamaya dokunuş, 2026-12-21); -1: kaldığın dünya. Kilitliyse yok sayılır;
+        /// bekleyen dünya kutlaması varsa kutlama önce gelir (sonunda zaten yeni dünyada durur).
+        [System.NonSerialized] public int istenenDunya = -1;
         RectTransform gecisEski;
 
         void RafBagla()
@@ -70,6 +73,7 @@ namespace Yaramaz
         {
             RafDur();
             int w = DunyaBul(acik);
+            int iste = istenenDunya; istenenDunya = -1;
             KartlariDoldur();
             int kutlanan = Kayit.GetInt(KKutlanan, 0);
             seciliDunya = -1;
@@ -83,8 +87,9 @@ namespace Yaramaz
                 kutlamaRutin = StartCoroutine(Kutlama(w));
                 return;
             }
+            if (iste >= 0 && iste < DunyaSayisi && !DunyaKilitli(iste)) w = iste;
             if (raf != null) raf.Git(w, false, false);
-            DunyaSec(w, acik);
+            DunyaSec(w, w == DunyaBul(acik) ? acik : -1);
             SisAyarla(DunyaKilitli(w) ? w : -1, false);
             SiradakiSonra();
         }

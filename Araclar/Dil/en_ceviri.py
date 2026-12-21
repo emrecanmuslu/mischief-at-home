@@ -14,7 +14,7 @@ EN = {
     "magaza.reklamsizFiyat": "Remove ads · {0}",
     "magaza.reklamsizVar": "Ad-free: thank you!",
     "magaza.tesekkur": "Thank you! No more ads between levels.",
-"ana.ayarlar": "Settings", "ana.bolumler": "Levels", "ana.cikisOnay": "Press again to exit", "ana.oyna": "PLAY", "ana.seviye": "Level {0}",
+"ana.ayarlar": "Settings", "ana.bolumler": "Levels", "ana.cikisOnay": "Press again to exit", "ana.flamaYeni": "NEW", "ana.oyna": "PLAY", "ana.seviye": "Level {0}",
 "ayarlar.baslik": "Settings", "ayarlar.efektAz": "Camera effects: Low", "ayarlar.efektTam": "Camera effects: Full", "ayarlar.titresimAcik": "Vibration: On", "ayarlar.titresimKapali": "Vibration: Off",
 "ayarlar.emek": "Credits", "ayarlar.gizlilik": "Privacy policy", "ayarlar.sesAcik": "Sound: On", "ayarlar.sesKapali": "Sound: Off",
 "ayarlar.sifirla": "Reset progress", "ayarlar.sifirlaOnay": "Sure? Tap again", "ayarlar.sifirlandi": "Progress reset.", "ayarlar.surum": "Version {0}",

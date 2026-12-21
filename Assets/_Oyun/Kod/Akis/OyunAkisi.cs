@@ -89,8 +89,8 @@ namespace Yaramaz
         public KeceDugme devamEtDugmesi, bastanDugmesi, haritaDugmesi, durSesDugmesi, durAnaMenuDugmesi;
         [Tooltip("Mola: Ayarlar kısa yolu, müzik anahtarı ve anahtarların yol/top parçaları")]
         public KeceDugme durAyarlarDugmesi, durMuzikDugmesi, ayarMuzikDugmesi; public TMP_Text ayarMuzikYazi;
-        [Tooltip("Ana menü penceresi: kaldığın seviyenin odası canlı (ev kamerası küçük dokuya çizer, kendi kendine gezinir)")]
-        public RawImage pencereResim; public TMP_Text pencereKamYazi;
+        [Tooltip("Ana menü orta alanı (V2 Bayraklı yay, 2026-12-21): dünya flamaları ve dikilen ilerleme yayı")]
+        public AnaMenuFlamalar anaFlamalar;
         public Image durSesYol, durMuzikYol; public RectTransform durSesTop, durMuzikTop;
         public Image durSesSimge;
 
@@ -171,6 +171,7 @@ namespace Yaramaz
             if (harita != null && harita.yildizDugmesi != null) harita.yildizDugmesi.tiklandi.AddListener(YildizDukkanAc);
             Ev.Degisti += YildizSayaclariYaz;
             bolumlerDugmesi.tiklandi.AddListener(HaritayaGec);
+            if (anaFlamalar != null) { anaFlamalar.DunyaSecildi += HaritayaGec; anaFlamalar.Bildir += Bildir; }
             if (harita != null)
             {
                 harita.Secildi += SeviyeSec;

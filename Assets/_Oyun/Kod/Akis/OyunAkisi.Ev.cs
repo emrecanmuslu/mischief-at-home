@@ -123,7 +123,6 @@ namespace Yaramaz
             void Ac(bool zorla)
             {
                 if (acildi || !gecti || !zorla && !EvVarliklari.Hazir) return; acildi = true;
-                PencereCanli(false);
                 if (!EvSahneAc()) { AnaEkranaDon(); return; }
                 EvEkranKur(); KilidiAc(0.4f);
                 Ev.YeniOdaGoruldu();

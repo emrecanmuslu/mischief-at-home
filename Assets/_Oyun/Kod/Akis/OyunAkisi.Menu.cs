@@ -12,43 +12,25 @@ namespace Yaramaz
     {
         // ---------------- Ana ekran ----------------
         /// Menü (ana ekran, harita) açıkken arkada 3B oda yerine duvar kâğıdı; dünya kamerası çizmez (pil/ısı).
-        // ---- ana menü penceresi: canlı oda (kullanıcı kararı 2026-12-14: simge yerine oyunun kendi odası)
-        // Menüde kaldığın seviyenin odası kurulur (çocuk durur, kimse oynamaz), ev kamerası pencere boyunda küçük bir dokuya
-        // çizer ve kendi kendine gezinir; son işlem kapalı. Menüden çıkınca doku bırakılır, kamera ekrana döner.
-        RenderTexture pencereDoku; bool pencereAcik; BolumVerisi pencereVeri;
-        void PencereCanli(bool ac)
+        // ---- ana menü orta alanı (V2 "Bayraklı yay", kullanıcı kararı 2026-12-21): canlı 3B oda penceresi kalktı.
+        // Menüde dünya kamerası hiçbir şey çizmez; bölümden menüye dönülünce oda da (geçiş bittikten sonra) kaldırılır ve
+        // bölüm paketleri bırakılır: menüde ne oda çizilir ne bellekte durur. Bölüm her girişte zaten yükleme örtüsü altında kurulur.
+        int menuNo;
+        void MenuOdasiBosalt()
         {
-            if (pencereResim == null || dunyaKamera == null) return;
-            if (!ac)
+            int no = ++menuNo;
+            Tween.Delay(this, 0.6f, a =>
             {
-                if (!pencereAcik) return;
-                pencereAcik = false; dunyaKamera.targetTexture = null;
-                if (kameraMenude) { dunyaKamera.cullingMask = 0; var ek0 = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek0 != null) ek0.renderShadows = false; }
-                return;
-            }
-            var l = BolumListesi.Ornek; if (l == null || l.bolumler.Length == 0) return;
-            var v = l.bolumler[Mathf.Clamp(acik, 0, l.bolumler.Length - 1)];
-            // oynanmış (dağınık) oda değil, temiz kurulum; odanın varlıkları Addressables'tan yüklenince (Revize 4; açılışta stüdyo
-            // logosunun altında biter). Bu arada menüden bölüme geçildiyse pencere odası kurulmaz.
-            if (pencereVeri != v || yonetici.Veri != v)
-            {
-                pencereVeri = v;
-                BolumVarliklari.Hazirla(v, () => { if (pencereAcik && pencereVeri == v && !yonetici.Oynaniyor) yonetici.Kur(v, onizleme: true); });
-            }
-            var rr = pencereResim.rectTransform.rect;
-            int w = Performans.Dusuk ? 480 : 640, h = Mathf.Clamp(Mathf.RoundToInt(w * Mathf.Max(0.3f, rr.height / Mathf.Max(1f, rr.width))), w / 2, w * 2);
-            if (pencereDoku == null || pencereDoku.height != h || pencereDoku.width != w)
-            {
-                if (pencereDoku != null) { pencereDoku.Release(); Destroy(pencereDoku); }
-                pencereDoku = new RenderTexture(w, h, 24, RenderTextureFormat.Default) { name = "PencereDoku", antiAliasing = Performans.Dusuk ? 1 : 2 }; // düşük kademe: 480 px, MSAA yok, gölge yok
-            }
-            pencereAcik = true;
-            if (pencereKamYazi != null && evKamerasi != null) pencereKamYazi.text = evKamerasi.kameraAdi; // kamera adları zaten büyük harf, çevrili
-            pencereResim.texture = pencereDoku; pencereResim.color = Color.white;
-            dunyaKamera.targetTexture = pencereDoku;
-            if (asilMaske != 0) dunyaKamera.cullingMask = asilMaske;
-            var ek = dunyaKamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (ek != null) ek.renderShadows = asilGolge && !Performans.Dusuk;
-            if (evKamerasi != null) { evKamerasi.kontrol = false; evKamerasi.gezin = true; }
+                if (no != a.menuNo || !a.kameraMenude || YuklemeEkrani.Acik || a.yonetici == null || a.yonetici.Aktif) return;
+                a.yonetici.Bosalt();
+            }, useUnscaledTime: true);
+        }
+
+        /// Ana menünün flamaları ve yayı (ana ekran görünür olduktan sonra).
+        void AnaFlamaGoster(bool ilk)
+        {
+            if (anaFlamalar == null) return;
+            anaFlamalar.Goster(acik, YildizOku, ilk);
         }
 
         void MenuGoster(bool menu)
@@ -57,8 +39,8 @@ namespace Yaramaz
             if (menuArkaPlan != null) menuArkaPlan.gameObject.SetActive(menu);
             Muzik.Menu(menu);
             Performans.OyunDurumu(!menu);
-            if (!menu) PencereCanli(false);
             DunyaKameraMenu(menu);
+            if (menu) MenuOdasiBosalt(); else menuNo++;
             if (evKamerasi != null) { evKamerasi.kontrol = !menu; if (menu) evKamerasi.gezin = false; }
         }
 
@@ -87,16 +69,18 @@ namespace Yaramaz
         {
             if (!ilk) TerkOlc();
             MenuGoster(true);
-            PencereCanli(true);
             OynaYazisi();
             YildizSayaclariYaz(); AnaIpucuYaz();
             KalpleriGoster();
             GunlukMenuYenile();
             EvYeniOdaKontrol(); // seviye ilerleyince açılan oda: bir kez bildirim, kartta rozet
             anaEkran.gameObject.SetActive(true);
+            AnaFlamaGoster(ilk);
             Getir(anaEkran, ilk ? 0.25f : 0.45f);
             KilidiAc(0.4f);
-            Tween.Delay(this, ilk ? 1.0f : 0.8f, a => { if (a.anaEkran.gameObject.activeSelf && !YuklemeEkrani.Acik && !Dokunma.Kilitli) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true); // bölüme geçiliyorsa (yükleme ekranı) pano açılmaz
+            // flamanın açılış anı (tik dikilir / kilit düşer) sürerken kendiliğinden açılan pano biraz bekler
+            float panoGecikme = (ilk ? 1.0f : 0.8f) + (anaFlamalar != null && anaFlamalar.KutlamaBekliyor ? 1.6f : 0f);
+            Tween.Delay(this, panoGecikme, a => { if (a.anaEkran.gameObject.activeSelf && !YuklemeEkrani.Acik && !Dokunma.Kilitli) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true); // bölüme geçiliyorsa (yükleme ekranı) pano açılmaz
         }
 
         /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.
@@ -138,12 +122,15 @@ namespace Yaramaz
         void OynaYazisi() { if (oynaAltYazi != null) oynaAltYazi.text = HepsiBitti ? Dil.T("ana.hepsiBitti", "Hepsi bitti!") : Dil.F("ana.seviye", "Seviye {0}", OynanacakSeviye + 1); }
 
         // ---------------- Dünya haritası ----------------
-        void HaritayaGec()
+        /// dunya ≥ 0: Bölümler o dünyanın yoluyla açılır (ana menüde flamaya dokunuş).
+        void HaritayaGec() => HaritayaGec(-1);
+        void HaritayaGec(int dunya)
         {
             if (Mesgul()) return;
+            if (harita != null) harita.istenenDunya = dunya;
             if (harita == null) { Dokunma.Kilitli = false; SeviyeSec(acik); return; }
             if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
-            Tween.Delay(this, 0.2f, t => { t.PencereCanli(false); t.HaritaAc(); }, useUnscaledTime: true);
+            Tween.Delay(this, 0.2f, t => t.HaritaAc(), useUnscaledTime: true);
         }
 
         /// Seviyeden (Ev / durdur / son seviye) haritaya dönüş.

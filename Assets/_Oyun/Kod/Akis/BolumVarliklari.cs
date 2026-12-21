@@ -155,6 +155,15 @@ namespace Yaramaz
             if (p.desen.IsValid()) Addressables.Release(p.desen);
         }
 
+        /// Menüde (2026-12-21): kurulu bölüm dahil hepsi bırakılır; yüklenmekte olan paket bitince bırakılır (yeniden istenmezse).
+        public static void MenudeBirak()
+        {
+            Kurulu = null;
+            silinecek.Clear(); silinecek.AddRange(paketler.Keys);
+            foreach (var v in silinecek) Birak(v);
+            silinecek.Clear();
+        }
+
         /// Hepsini bırakır (oyundan çıkış / test).
         public static void HepsiniBirak()
         {

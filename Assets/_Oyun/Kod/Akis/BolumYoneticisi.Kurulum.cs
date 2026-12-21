@@ -12,8 +12,7 @@ namespace Yaramaz
     public partial class BolumYoneticisi
     {
         // ---------------- kurulum ----------------
-        /// onizleme: ana menü penceresinin canlı odası (gece görüşü açılmaz, renkli kalır).
-        public void Kur(BolumVerisi v, bool onizleme = false)
+        public void Kur(BolumVerisi v)
         {
             Durdur();
             Temizle();
@@ -22,8 +21,7 @@ namespace Yaramaz
             IsigiAc();
             // gece görüşü (Revize 4b, madde 1): kurulumun sonunda, yükleme örtüsü altında anında açılır (plan anından önce);
             // gece bölümünden gece bölümüne (kaza sonrası Yeniden dene) kapanıp açılmaz, renkli kare görünmez
-            bool gece = v.gece && !onizleme;
-            if (!gece) GeceGorusu.Kapat(true);
+            if (!v.gece) GeceGorusu.Kapat(true);
             Veri = v;
             if (v.gece) GeceYap();
             if (evKamerasi != null)
@@ -103,7 +101,7 @@ namespace Yaramaz
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
             BolumVarliklari.YalnizBunuTut(v); // önceki bölümün odası/eşyaları bırakılır (ortaklar yeni pakette kalır)
-            if (gece) GeceGorusu.Ac(KaranlikBolum, hemen: true);
+            if (v.gece) GeceGorusu.Ac(KaranlikBolum, hemen: true);
         }
 
         /// Yerleşim ölçeği (Kutu3B olmayan eşya): model, çarpıştırıcı ve dokunma alanı birlikte büyür; eşyaların "ilk ölçek"
@@ -508,6 +506,17 @@ namespace Yaramaz
                 boyaBlok.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f));
                 r.SetPropertyBlock(boyaBlok);
             }
+        }
+
+        /// Menüde (2026-12-21, V2 ana menü): oda kaldırılır, bölüm paketleri bırakılır. Menüde oda ne çizilir ne bellekte durur;
+        /// bölüme girişte (Kur) yükleme örtüsü altında yeniden kurulur.
+        public void Bosalt()
+        {
+            Durdur();
+            if (bolumKok == null || bolumKok.childCount == 0) { BolumVarliklari.MenudeBirak(); return; }
+            Temizle();
+            Parca.OnbellekTemizle(); Saydamlastirici.OnbellekTemizle(); MeshUretici.Temizle();
+            BolumVarliklari.MenudeBirak();
         }
 
         void Temizle()

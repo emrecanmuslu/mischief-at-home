@@ -63,9 +63,9 @@ namespace Yaramaz
                 () =>
                 {
                     ortuldu = true;
-                    // örtü tam kapandı (opak): arkadaki eski oda / menü penceresi boşuna çizilmesin; yeni bölüm kurulunca (Dene → MenuGoster)
+                    // örtü tam kapandı (opak): arkadaki eski oda boşuna çizilmesin; yeni bölüm kurulunca (Dene → MenuGoster)
                     // kamera döner ve örtü kalkana dek yeni odayı çizer (gölgelendiriciler o arada ısınır)
-                    if (no == girisNo && !hazir) { PencereCanli(false); DunyaKameraMenu(true); }
+                    if (no == girisNo && !hazir) DunyaKameraMenu(true);
                     Dene();
                 });
             BolumVarliklari.Hazirla(v, () => { hazir = true; Dene(); }); // önyüklendiyse hemen
@@ -86,7 +86,6 @@ namespace Yaramaz
             if (evKamerasi != null) { evKamerasi.gezin = false; evKamerasi.kontrol = true; }
             if (yeniDeneme) { yonetici.kazaSayisi = 0; seviyeKaza = 0; bedavaIpucuVerildi = false; }
             YakinSifirla();
-            pencereVeri = null;
             IpucuSeriBaslat();
             bolumSure = 0f; // haftalık sıralamanın hız payı için
             Analiz.SeviyeBasladi(bolumNo + 1); Analiz.Iz($"sv{bolumNo + 1:00} basladi");

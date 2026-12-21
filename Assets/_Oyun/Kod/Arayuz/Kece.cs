@@ -22,6 +22,8 @@ namespace Yaramaz
         public bool golge = true;
         [Tooltip("Gölgenin aşağı kayması")]
         public float golgeKayma = 12f;
+        [Tooltip("Süs keçe: gövde hiç dokunuş yakalamaz (2026-12-21, ana menü flamaları); yeniden kurulumda da kapalı kalır")]
+        public bool dokunmaz;
 
         // kurulu parçalar sahnede/prefabda kaydedilir (performans paketi 4, 2026-12-21): etkinleşince imza aynıysa yeniden kurulmaz
         [SerializeField, HideInInspector] Image govde, dikisIm, golgeIm;
@@ -87,6 +89,7 @@ namespace Yaramaz
 
         bool DokunmaGerek()
         {
+            if (dokunmaz) return false;
             var sr = GetComponentInParent<ScrollRect>(true);
             if (sr == null || sr.transform == transform) return true;
             for (var t = transform; t != null && t != sr.transform; t = t.parent)
