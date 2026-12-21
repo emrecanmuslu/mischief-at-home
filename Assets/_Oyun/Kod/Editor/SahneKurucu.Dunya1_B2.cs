@@ -328,8 +328,8 @@ namespace Yaramaz.Editor
                 new() { prefab = Prefab("Esya/Sabun"), konum = new Vector3(1.36f, 0.822f, -0.17f), aci = 105 },
                 new() { prefab = Prefab("Esya/B2_Radyo"), konum = new Vector3(-1.12f, 0.83f, 1.375f) },
                 // küvette ballı şampuan (ikinci plan) ve lastik ördek (fizik oyuncağı)
-                new() { prefab = Prefab("Esya/B2_Sampuan"), konum = new Vector3(0.05f, 0.105f, 1.2f), aci = 110 },
-                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.105f, 1.08f), aci = 220 },
+                new() { prefab = Prefab("Esya/B2_Sampuan"), konum = new Vector3(0.05f, 0.472f, 1.2f), aci = 110 }, // küvetin iç tabanı (model) 0,46 m (mobil test 2)
+                new() { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.472f, 1.08f), aci = 220 },
                 // çamaşır sepetinin üstünde yün çorap (gizli)
                 new() { prefab = Prefab("Esya/B2_Corap"), konum = new Vector3(-1.22f, 0.47f, 0.55f), aci = 20 },
                 new() { prefab = Prefab("Esya/BanyoPaspasi"), konum = new Vector3(0.5f, 0.012f, 0.42f), aci = 90 },

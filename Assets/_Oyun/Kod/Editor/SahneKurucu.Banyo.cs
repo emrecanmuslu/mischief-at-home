@@ -439,7 +439,7 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo2", konum = new Vector3(-0.5f, 0.062f, 1.22f) },
                 new Yerlesim { prefab = Prefab("Esya/TuvaletKagidi"), kimlik = "rulo3", konum = new Vector3(-0.3f, 0.062f, 1.24f), aci = 30 },
                 new Yerlesim { prefab = Prefab("Esya/TuvaletKagidi"), konum = new Vector3(-1.12f, 0.832f, 1.375f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.105f, 0.05f), aci = 220 },
+                new Yerlesim { prefab = Prefab("Oyuncak/LastikOrdek"), konum = new Vector3(1.1f, 0.472f, 0.05f), aci = 220 }, // küvetin iç tabanı (model) 0,46 m: suda yüzer (mobil test 2)
             };
             b.cocukYeri = new Vector3(0.9f, 0, -0.7f); b.cocukAci = 331f; // kapıdan girmiş, gözü lavabodaki köpükte
             b.ilkDurum = "kopuk";

@@ -458,7 +458,7 @@ namespace Yaramaz.Editor
                 B4Yer("Mobilya/BahceBanki", new Vector3(2.15f, 0, 1.05f), 90f),
                 B4Yer("Oyuncak/Yumak", new Vector3(2.12f, 0.5f, 1.25f)),
                 B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
-                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.115f, -1.55f)),
+                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.23f, -1.55f)), // kum tümseğinin üstünde (mobil test 2: kum artık model ağından çarpışır)
                 B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
                 B4Yer("Esya/B4_Bahce", Vector3.zero),
             };
@@ -679,7 +679,7 @@ namespace Yaramaz.Editor
                 // sulama kabı kulübenin önünde; oyuncak kova kum havuzunda
                 B4Yer("Oyuncak/B4_SulamaKabi", new Vector3(-1.4f, 0, 1.35f), 30f),
                 B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
-                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.115f, -1.55f)),
+                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.23f, -1.55f)), // kum tümseğinin üstünde (mobil test 2: kum artık model ağından çarpışır)
                 // tarh ve fıskiyenin yanındaki dolum yeri
                 B4Yer("Esya/B4_TarhYeri", new Vector3(1.4f, 0.13f, 2.25f)),
                 B4Yer("Esya/B4_DolumYeri", new Vector3(0.92f, 0, 0.6f)),
@@ -768,7 +768,7 @@ namespace Yaramaz.Editor
                 B4Yer("Esya/Sv8Isaret", BhcCamurYeri, kimlik: "camur"),
                 B4Yer("Esya/B4_TarhYeri", new Vector3(1.4f, 0.13f, 2.25f)),
                 B4Yer("Mobilya/BahceKumHavuzu", new Vector3(0.75f, 0, -1.65f)),
-                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.115f, -1.55f)),
+                B4Yer("Oyuncak/B4_Kova", new Vector3(0.48f, 0.23f, -1.55f)), // kum tümseğinin üstünde (mobil test 2: kum artık model ağından çarpışır)
                 B4Yer("Esya/B4_BahceYagmur", Vector3.zero),
             };
             b.cocukYeri = new Vector3(-0.6f, 0, -0.3f); b.cocukAci = 90f;

@@ -656,12 +656,15 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirIpi"), konum = new Vector3(2.2f, 0, -0.85f) },
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirSepeti"), konum = new Vector3(1.6f, 0, -0.45f), aci = -15 },
                 // musluk kolu sepetin içinde, havlunun altında (yeniden tasarım 2026-12-14)
-                new Yerlesim { prefab = Prefab("Esya/BahceMuslukKolu"), konum = new Vector3(1.6f, 0.24f, -0.45f), aci = 20 },
-                new Yerlesim { prefab = Prefab("Esya/BahceHavlu"), konum = new Vector3(1.6f, 0.31f, -0.45f), aci = -15 },
+                // mobil test 2 (2026-12-21): vana çamaşırların içinde doğup sepetin dibine düşüyor, havlu kalkınca da görünmüyordu
+                // (model çamaşırları 0,29 m'ye dek dolu); vana çamaşırların üstünde, havlu onun üstünde
+                new Yerlesim { prefab = Prefab("Esya/BahceMuslukKolu"), konum = new Vector3(1.6f, 0.34f, -0.45f), aci = 20 },
+                new Yerlesim { prefab = Prefab("Esya/BahceHavlu"), konum = new Vector3(1.6f, 0.38f, -0.45f), aci = -15 },
                 // kum havuzu, kova, kürek, top: çözümü değiştirmeyen oyuncaklar
                 new Yerlesim { prefab = Prefab("Mobilya/BahceKumHavuzu"), konum = new Vector3(0.75f, 0, -1.65f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(0.48f, 0.115f, -1.55f) },
-                new Yerlesim { prefab = Prefab("Oyuncak/BahceKurek"), konum = new Vector3(0.98f, 0.115f, -1.8f), aci = 35 },
+                // kova ve kürek kumun tümseklerinin üstünde (kum artık modelin ağından çarpışır; eskiden 0,115'te kuma gömülüydü)
+                new Yerlesim { prefab = Prefab("Oyuncak/BahceKova"), konum = new Vector3(0.48f, 0.23f, -1.55f) },
+                new Yerlesim { prefab = Prefab("Oyuncak/BahceKurek"), konum = new Vector3(0.98f, 0.2f, -1.8f), aci = 35 },
                 new Yerlesim { prefab = Prefab("Oyuncak/BahceTopu"), konum = new Vector3(-0.8f, 0.005f, 0.62f) },
                 // pencere denizliğinde iki saksı (süs)
                 new Yerlesim { prefab = Prefab("Esya/BahceSaksi1"), kimlik = "saksi1", konum = new Vector3(1.08f, BhcDenizlikUst + 0.002f, 2.37f), aci = 20 },
