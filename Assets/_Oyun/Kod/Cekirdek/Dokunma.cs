@@ -268,7 +268,7 @@ namespace Yaramaz
         static Vector2 ParmakPayi()
         {
             if (!(Pointer.current is Touchscreen)) return Vector2.zero;
-            float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            float dpi = Performans.Dpi; // Düşük kademede ekran küçülünce de aynı fiziksel boy
             return new Vector2(0f, Mathf.Max(dpi * 0.2f, Screen.height * 0.015f));
         }
 
@@ -302,7 +302,7 @@ namespace Yaramaz
         void KucukHedefSec(Vector2 yer, ref ISuruklenir s, ref IDokunulur dokunulacak)
         {
             if (dunyaKamera == null) return;
-            float olcek = Screen.height / 1920f, dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            float olcek = Screen.height / 1920f, dpi = Performans.Dpi;
             float kucukEsik = 48f * olcek, enAzYaricap = Mathf.Max(30f * olcek, dpi * 0.14f);
             var by = BolumYoneticisi.Etkin;
             Component vurulan = s is Component sc0 && s.Suruklenebilir ? sc0 : dokunulacak as Component;
@@ -347,7 +347,7 @@ namespace Yaramaz
         /// Parmağın ~9 mm çevresindeki en yakın sürüklenebilir eşya (ekran uzaklığıyla); yoksa null.
         SurukleEsya EnYakinEsya(Vector2 yer)
         {
-            float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            float dpi = Performans.Dpi; // Düşük kademede ekran küçülünce de aynı fiziksel boy
             float yaricap = Mathf.Max(dpi * 0.35f, Screen.height * 0.025f), enIyi = yaricap * yaricap;
             SurukleEsya sec = null;
             foreach (var e in SurukleEsya.Etkinler)

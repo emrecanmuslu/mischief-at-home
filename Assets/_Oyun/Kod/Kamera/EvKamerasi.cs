@@ -113,7 +113,7 @@ namespace Yaramaz
             donTw.Stop(); // oyuncu kamerayı aldı: kendiliğinden dönüş biter
             tutuluyor = true; sonElle = Time.unscaledTime;
             float k = UnityEngine.InputSystem.Pointer.current is UnityEngine.InputSystem.Touchscreen && Screen.dpi > 1f
-                ? cmBasinaDerece * 2.54f / Screen.dpi : hassasiyet / Mathf.Max(1, Screen.width);
+                ? cmBasinaDerece * 2.54f / Performans.Dpi : hassasiyet / Mathf.Max(1, Screen.width); // Dpi: küçültülmüş ekranda da aynı cm/derece
             float dy = -deltaPiksel.x * k, dp = deltaPiksel.y * k;
             // sınır dışında dirençli (lastik bant)
             dy *= Direnc(yaw - merkezYaw, yawAralik, dy);

@@ -179,7 +179,9 @@ namespace Yaramaz
             int no = ++istek;
             Acik = true;
             gameObject.SetActive(true); transform.SetAsLastSibling();
-            if (!ShaderIsitma.Bitti) StartCoroutine(Isit()); // gölgelendirici ısıtma örtü altında (performans paketi 2)
+            // gölgelendirici ısıtma örtü altında (performans paketi 2); bölüm paketi örtü kapandıktan sonra yüklendiği için
+            // liste boş görünse de örtü açık kaldıkça bakılır (paket kopyaları, A3 9)
+            if (isit == null) isit = StartCoroutine(Isit());
             seviyeYazi.text = Dil.F("oyun.seviye", "Seviye {0}", seviye);
             bolumYazi.text = bolumAdi ?? "";
             bolumYazi.gameObject.SetActive(!string.IsNullOrEmpty(bolumAdi));
@@ -213,11 +215,15 @@ namespace Yaramaz
             Ses.Cal(Ses.Tur.Kapak, 0.25f, 1.25f); // keçe kart yumuşakça kapanır
         }
 
+        Coroutine isit;
         System.Collections.IEnumerator Isit()
         {
             yield return null;
-            while (Acik && !ShaderIsitma.Bitti) { ShaderIsitma.Adim(); yield return null; }
+            while (Acik) { if (!ShaderIsitma.Bitti) ShaderIsitma.Adim(); yield return null; }
+            isit = null;
         }
+
+        void OnDisable() { isit = null; } // nesne kapanınca eşyordam da durur
 
         void Gizle(Action bitti)
         {

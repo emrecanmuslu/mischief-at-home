@@ -41,9 +41,9 @@ namespace Yaramaz
             // güvenli alan: çentik / Dynamic Island altına
             var alan = new GameObject("Alan", typeof(RectTransform)).GetComponent<RectTransform>();
             alan.SetParent(g.transform, false);
-            var sa = Screen.safeArea;
-            alan.anchorMin = new Vector2(sa.xMin / Screen.width, sa.yMin / Screen.height);
-            alan.anchorMax = new Vector2(sa.xMax / Screen.width, sa.yMax / Screen.height);
+            var sa = Performans.GuvenliOran();
+            alan.anchorMin = new Vector2(sa.xMin, sa.yMin);
+            alan.anchorMax = new Vector2(sa.xMax, sa.yMax);
             alan.offsetMin = alan.offsetMax = Vector2.zero;
             var zemin = new GameObject("Zemin", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
             zemin.rectTransform.SetParent(alan, false); zemin.color = new Color(0f, 0f, 0f, 0.55f); zemin.raycastTarget = false;
