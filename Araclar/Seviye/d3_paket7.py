@@ -157,7 +157,7 @@ def s105():
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
           Y('D2_KurabiyeTepsi', -0.1, 0.95, 2.0, 0, 'turta'),
           Y('Masa', 0.4, 0, 0.1), Y('D3_FincanKulesi', 0.4, 0.72, 0.1, 0, 'kavanoz', 'sure=3.6;salinim=1.2'),
-          Y('D2_MasaVantilator', 1.5, 0, -1.2, 230, 'vantilator', 'iyi=turta'),
+          Y('D2_MasaVantilator', 1.5, 0, -1.2, 77, 'vantilator', 'iyi=turta'),
           Y('MtfElma', -1.4, 0, -1.3, 0, 'elma'))
     s.cocuk(-0.9, -0.9, 40)
     giz = GIZLI('elma', 'Elmayı verdin: reçeli unutup çıtır çıtır!')

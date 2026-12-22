@@ -537,10 +537,10 @@ namespace Yaramaz.Editor
             b.yerlesimler = new[]
             {
                 new Yerlesim { prefab = Prefab("Esya/B5_ElektrikKesik"), konum = Vector3.zero },
-                // sağ duvar, uzakta: konsol (üst çekmecede fener, alt çekmecede pil)
+                // sağ duvar, uzakta: konsol (fener konsolun üstünde, pil çekmecede; D1-01, A3b)
                 new Yerlesim { prefab = Prefab("Mobilya/KrdKonsol"), konum = new Vector3(0.94f, 0, 1.75f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/B5_Fener"), konum = new Vector3(0.955f, 0.632f, 1.7f), aci = 0 },
-                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(0.955f, 0.49f, 1.95f), aci = 30 },
+                new Yerlesim { prefab = Prefab("Esya/B5_Fener"), konum = new Vector3(0.94f, 0.83f, 1.95f), aci = 0 },
+                new Yerlesim { prefab = Prefab("Esya/Pil"), konum = new Vector3(0.92f, 0.699f, 1.53f), aci = 0 },
                 // sağ duvar, yakında: ayakkabılık, üstünde (1,55 m) sigorta kutusu (şalter aşağıda)
                 new Yerlesim { prefab = Prefab("Mobilya/KrdAyakkabilik"), konum = new Vector3(1.0f, 0, -1.75f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/B5_SigortaKutusu"), konum = new Vector3(1.14f, 1.55f, -1.75f), aci = 90 },
@@ -567,7 +567,7 @@ namespace Yaramaz.Editor
                     },
                     ipucuAdimlari = new[]
                     {
-                        new IpucuAdim("pil", "fenerPil", new Metin("sv39.ipucu.pil", "Konsolun alt çekmecesindeki pili üst çekmecedeki fenere tak.")),
+                        new IpucuAdim("pil", "fenerPil", new Metin("sv39.ipucu.pil", "Konsolun çekmecesindeki pili, konsolun üstündeki fenere tak.")),
                         new IpucuAdim("fener", null, new Metin("sv39.ipucu.fener", "Fenere dokun: karanlıkta sigorta kutusunu bul!")),
                     },
                 },

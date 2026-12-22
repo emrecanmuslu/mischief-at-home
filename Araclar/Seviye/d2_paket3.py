@@ -9,7 +9,7 @@ def s61():
                'Simler süpürüldü, lavanta kokusu yayıldı: çocuk ayıcığına sarılıp uyukluyor!', 'parilti')
     s.yer(Y('D2_CiftYatak', -1.2, 0, 1.35), Y('KucukDolap', 0.1, 0, 2.2),
           Y('D2_LavantaKesesi', 0.1, 0.46, 2.2, 20, 'lavanta'),
-          Y('D2_MasaVantilator', 1.0, 0, 1.4, 200, 'vantilator'),
+          Y('D2_MasaVantilator', 1.0, 0, 1.4, 38, 'vantilator'),
           Y('Ayi', -1.0, 0.58, 1.0, 200, 'ayi'),
           Y('D2_UykuMaskesi', -1.7, 0.58, 0.8, 20, 'uykuMaskesi'),
           Y('YnKirinti', 0.35, 0, 0.55, 0, 'sim1'), Y('YnKirinti', -0.35, 0, 0.0, 50, 'sim2'),
@@ -135,9 +135,9 @@ def s65():
     s.yer(Y('D2_CiftYatak', -1.2, 0, 1.35), Y('KucukDolap', 0.1, 0, 2.2),
           Y('D2_LavantaKesesi', 0.1, 0.46, 2.2, 20, 'lavanta'),
           Y('D2_MakyajMasasi', 2.2, 0, 1.55, 90), Y('D2_MakyajCantasi', 2.05, 0.79, 1.55, 90, 'makyajCantasi', 'ac=0'),
-          Y('D2_MasaVantilator', 1.0, 0, -0.2, 200, 'vantilator'),
+          Y('D2_MasaVantilator', 1.0, 0, -0.2, 58, 'vantilator'),
           Y('BaloncukSisesi', 0.5, 0, -0.9, 0, 'sise'),
-          Y('Gardirop', 2.2, 0, -1.9, 270))
+          Y('Gardirop', 2.2, 0, -1.9, 90))
     s.cocuk(-0.8, -1.2, 40)
     s.durum('koku', 'd2Parfum', hedef='makyajCantasi', varinca=2, sureDolunca='parfum', agir=22, istek=('baloncuk',),
             sanilan='baloncuk',
@@ -224,7 +224,7 @@ def s68():
                'Vantilatörün fişi çekildi: çizimler yerinde, çocuk kendi resmini çiziyor!', 'd2Vantilator')
     s.yer(Y('Kanepe', -0.55, 0, 1.9), Y('Lamba', -2.1, 0, 2.1),
           Y('Masa', -0.2, 0, -0.5), Y('KrdResimDefteri', -0.2, 0.73, -0.5, 20, 'defter'),
-          Y('D2_MasaVantilator', 0.8, 0, 0.8, 220, 'vantilator'),
+          Y('D2_MasaVantilator', 0.8, 0, 0.8, 45, 'vantilator'),
           Y('D2_UcluPriz', 0.6, 0, 1.95, 0, 'priz', 'dogru=0;simge=cark,ampul,muzik;tohum=68;onKosulEsya=prizKapak;onKosulYer=vidaAcildi'),
           Y('D2_Tornavida', -0.4, 0, 0.9, 70, 'tornavida', 'olayEsya=prizKapak'),
           Y('KrdBoyaKalemi', -1.2, 0, -0.2, 40, 'boyaKalemi'))

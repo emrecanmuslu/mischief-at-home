@@ -102,7 +102,7 @@ def s54():
           Y('YnKoliBandi', 1.6, 0, -1.2, 30, 'koliBandi', 'olayEsya=recel;olayYer=bantlandi'),
           Y('Masa', -0.7, 0, -0.4), Y('Sandalye', -0.7, 0, -0.98, 180),
           Y('D2_YanOda', 6.0, 0, 0),
-          Y('D2_MasaVantilator', 6.5, 0, 0.9, 200, 'vantilator'),
+          Y('D2_MasaVantilator', 6.5, 0, 0.9, 39, 'vantilator'),
           Y('D2_KurabiyeTepsi', 5.4, 0, -0.2, 0, 'kurabiyeTepsi'),
           Y('D2_SoganSepeti', 6.9, 0, -0.5, 0, 'sogan'))
     s.cocuk(-0.9, -1.5, 30)
@@ -249,7 +249,7 @@ def s59():
     s.ozellik(yeniMekanik=True)
     s.yer(Y('Yatak', 1.38, 0, 0.88),
           Y('D2_KaraTahta', 0.3, 1.0, 1.97, 0, 'tahta', 'hedefler=sandik,pencere,dolap;okEski=2;olayYer=okSandik'),
-          Y('KapakliDolap', -1.6, 0, 1.0, 90), Y('Sv8KurabiyeKutusu', -1.6, 0.95, 1.0, 15, 'kurabiye'),
+          Y('KapakliDolap', -1.6, 0, 1.0, 270), Y('Sv8KurabiyeKutusu', -1.6, 0.95, 1.0, 15, 'kurabiye'),
           Y('OyuncakKutusu', 0.75, 0, -0.95, 35, 'oyuncakKutusu'),
           Y('MtfTabure', -0.9, 0, 0.4, 20, 'tabure'),
           Y('B3_SihirSapkasi', 1.4, 0.58, 0.4, 20, 'sapka'),

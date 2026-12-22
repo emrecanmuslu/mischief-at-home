@@ -70,7 +70,7 @@ def s93():
           Y('MtfKurabiye', -0.1, 0.95, 2.0, 0, 'kurabiye'),
           Y('Kedi', 1.5, 0.01, -1.2, 300, 'kedi'))
     s.yanOda('veranda')
-    s.yer(Y('D2_MasaVantilator', 6.4, 0, 0.9, 200, 'vantilator', 'iyi=kurabiyeTepsi'),
+    s.yer(Y('D2_MasaVantilator', 6.4, 0, 0.9, 38, 'vantilator', 'iyi=kurabiyeTepsi'),
           Y('D2_KurabiyeTepsi', 5.5, 0, -0.3, 0, 'kurabiyeTepsi'))
     s.cocuk(-1.0, -1.2, 40)
     giz = GIZLI('kurabiye', 'Kurabiyeyi verdin: börek tepsisini unutup kıtır kıtır!')

@@ -56,7 +56,7 @@ def s43():
     s.yer(Y('D2_CiftYatak', -1.2, 0, 1.35), Y('KucukDolap', 0.1, 0, 2.2),
           Y('Anahtar', 0.1, 0.46, 2.15, 30, 'anahtar'),
           Y('D2_TatilValizi', 0.55, 0, 0.35, -15, 'valiz', 'ac=0;olayEsya=valiz'),
-          Y('Gardirop', 2.2, 0, -1.9, 270),
+          Y('Gardirop', 2.2, 0, -1.9, 90),
           Y('D2_GunesGozlugu', 1.3, 0, -1.35, 40, 'gozluk'),
           Y('YatakYastigi', -1.2, 0, -0.5, 20, 'yastik'))
     s.cocuk(-1.0, -1.4, 30)
@@ -170,7 +170,7 @@ def s47():
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
           Y('MtfTezgahCekmeceli', 1.95, 0, 0.75, 90),
           Y('D2_KurabiyeTepsi', -1.1, 0.98, 1.85, 0, 'kurabiyeTepsi'),
-          Y('D2_MasaVantilator', 1.6, 0, -0.9, 200, 'vantilator'),
+          Y('D2_MasaVantilator', 1.6, 0, -0.9, 73, 'vantilator'),
           Y('Masa', -0.5, 0, -0.2), Y('Sandalye', -0.5, 0, -0.8, 180),
           Y('D2_Yumurta', -0.5, 0.72, -0.1, 0, 'yumurta'),  # sapma tamamlandı (2026-12-20): vazo yerine yumurtalıkta yumurta
           Y('D2_SoganSepeti', 1.85, 0.9, 1.15, 0, 'sogan'),
@@ -197,7 +197,7 @@ def s48():
     s.yer(Y('D2_CiftYatak', -1.2, 0, 1.35), Y('KucukDolap', 0.1, 0, 2.2),
           Y('D2_MakyajMasasi', 2.2, 0, 1.55, 90), Y('D2_MakyajCantasi', 2.06, 0.79, 1.55, 90, 'makyajCantasi', 'ac=0'),
           Y('D2_TatilValizi', 0.55, 0, 0.45, -15, 'tatilValizi', 'olayEsya=valizDekor'),
-          Y('Gardirop', 2.2, 0, -1.9, 270),
+          Y('Gardirop', 2.2, 0, -1.9, 90),
           Y('D2_SismeMinder', -0.6, 0, -0.5, 10, 'minder'),
           Y('D2_ElPompasi', -1.3, 0, -0.9, 160, 'pompa', 'olayEsya=minder;etkiKimlik=minder'),
           Y('D2_MekanikRobot', 0.1, 0.46, 2.15, 180, 'robot', 'olayEsya=robotKapak'),

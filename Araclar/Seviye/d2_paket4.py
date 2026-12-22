@@ -131,7 +131,7 @@ def s75():
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93),
           Y('Masa', -0.4, 0, -0.3), Y('YnTermos', -0.55, 0.73, -0.25, 180),
           Y('YnKupa', 0.9, 0, -0.2, 0, 'kupa'),
-          Y('D2_MasaVantilator', 1.3, 0, -1.0, 200, 'vantilator', 'iyi=kupa,lavanta'),
+          Y('D2_MasaVantilator', 1.3, 0, -1.0, 73, 'vantilator', 'iyi=kupa,lavanta'),
           Y('MtfElma', -0.2, 0.73, -0.5, 0, 'elma'))
     s.cocuk(0.6, -1.5, 330)
     giz = GIZLI('elma', 'Elmayı verdin: pastayı unuttu, kıtır kıtır!')
@@ -286,7 +286,7 @@ def s80():
           Y('KucukDolap', 0.1, 0, 2.2), Y('D2_LavantaKesesi', 0.24, 0.46, 2.2, 20, 'lavanta'),
           Y('D2_ProjeksiyonSaati', -0.05, 0.46, 2.22, 0, 'saat'), Y('Pil', -0.5, 0, 0.45, 60, 'pil'),  # sapma tamamlandı (2026-12-20): pil + projeksiyon saati gizlisi
           Y('D2_TatilValizi', 1.5, 0, 0.9, 250, 'valiz', 'ac=0;sessiz=1;olayEsya=valiz'),
-          Y('D2_MasaVantilator', 1.0, 0, -0.2, 200, 'vantilator'),
+          Y('D2_MasaVantilator', 1.0, 0, -0.2, 58, 'vantilator'),
           Y('D2_SismeMinder', -0.2, 0, -0.4, 10, 'minder'),
           Y('D2_ElPompasi', 0.7, 0, -1.2, 20, 'pompa', 'olayEsya=minder;etkiKimlik=minder'),
           Y('YnSariCizme', 1.6, 0, -1.4, 200),

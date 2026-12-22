@@ -243,7 +243,7 @@ def s118():
           Y('D3_EskiRadyo', -0.1, 0.95, 2.0, 0, 'radyo', 'hedef=0.3;tuzak=0.8'),
           Y('B3_KapiKilidi', 1.0, 0.9, 2.22),
           Y('Masa', -0.4, 0, -0.3), Y('YnKupa', -0.3, 0.73, -0.2, 0, 'kupa'),
-          Y('D2_MasaVantilator', 1.3, 0, -1.0, 200, 'vantilator', 'iyi=kupa'))
+          Y('D2_MasaVantilator', 1.3, 0, -1.0, 73, 'vantilator', 'iyi=kupa'))
     s.yanOda('veranda')
     s.yer(Y('D3_SuKovasiDerin', 6.3, 0, 1.2, 0, 'suKovasi'),
           Y('B2_SuVanasi', 6.3, 0.68, 1.47, 0, 'musluk', 'acik=0'),
