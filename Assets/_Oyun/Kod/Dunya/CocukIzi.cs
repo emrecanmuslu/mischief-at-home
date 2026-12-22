@@ -358,7 +358,7 @@ namespace Yaramaz
         }
 
         /// URP Lit kopyasını yarı saydam yapar (buhar).
-        static void Saydam(Material m, float alfa)
+        internal static void Saydam(Material m, float alfa)
         {
             if (m == null) return;
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
