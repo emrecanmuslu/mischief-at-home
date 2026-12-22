@@ -551,7 +551,7 @@ namespace Yaramaz.Editor
                         simdiki = s; basmalar.Clear(); kareMeta.Clear(); ayakGunluk.Clear();
                         foreach (var k in kemikler) { k.basiyor = false; k.ilk = true; k.taban = float.MaxValue; k.vVar = false; k.refY = k.t.position.y - c.transform.position.y; if (k.cizgi != null) k.cizgi.SetActive(false); }
                         gomulme = havada = sicrama = gergin = yol = vMax = yawMax = 0f; gerginKare = olcumKare = 0; kokIlk = true;
-                        kareNo = 0; kareSay = 0; kapaliKare = 0;
+                        kareNo = 0; kareSay = 0; kapaliKare = 0; kapaliSay = 0; kapatan = null;
                         if (kareCek)
                         {
                             var kl = Klasor + "/" + s.ad;
@@ -643,11 +643,22 @@ namespace Yaramaz.Editor
             // görüş kapanırsa (araya mobilya girdi) öbür yana geçer: ayaklar hep görünsün
             var yer = YanYer(s);
             if (!Kapali(yer)) kapaliKare = 0;
-            else if (++kapaliKare >= 4)
+            else
             {
-                s.yanYon = -s.yanYon; var obur = YanYer(s);
-                if (Kapali(obur)) s.yanYon = -s.yanYon; else yer = obur;
-                kapaliKare = 0;
+                kapaliSay++;
+                if (++kapaliKare >= 3 || kareSay == 0)
+                {
+                    // sırayla öbür yan, çaprazlar, ön ve arka: ilk açık görüş
+                    var eski = s.yanYon; bool bulundu = false;
+                    foreach (float a in YanAdaylar)
+                    {
+                        s.yanYon = Quaternion.Euler(0f, a, 0f) * eski; var aday = YanYer(s);
+                        if (Kapali(aday)) continue;
+                        yer = aday; bulundu = true; break;
+                    }
+                    if (!bulundu) s.yanYon = eski;
+                    kapaliKare = 0;
+                }
             }
             var ky = Yatay(yer - yanOdak);
             float aci = Mathf.Atan2(ky.x, ky.z) * Mathf.Rad2Deg, uz = ky.magnitude;
@@ -662,16 +673,20 @@ namespace Yaramaz.Editor
             kareSay++;
         }
 
-        static int kapaliKare;
-        /// Yan kameranın yerinden çocuğa (gövde ve ayak hizası) bakış kapalı mı: çocuğun kendisi ve dibindeki şeyler sayılmaz.
+        static int kapaliKare, kapaliSay; static string kapatan;
+        static readonly float[] YanAdaylar = { 180f, 60f, -60f, 120f, -120f, 90f, -90f, 30f, -30f, 150f, -150f };
+        /// Yan kameranın yerinden çocuğa (baş, gövde, ayak hizası) bakış kapalı mı: kalın ışın (masa ayağı gibi ince engeller de sayılır);
+        /// çocuğun kendisi ve dibindeki şeyler (elindeki eşya, ayağının yanındaki top) sayılmaz.
         static bool Kapali(Vector3 yer)
         {
             var goz = yer + Vector3.up * 0.1f;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
-                var hedef = yanOdak + Vector3.down * (i * 0.35f);
-                if (Physics.Linecast(goz, hedef, out var h, ~0, QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(c.transform)
-                    && Vector3.Distance(h.point, hedef) > 0.4f) return true;
+                var hedef = yanOdak + Vector3.up * (0.4f - i * 0.375f);
+                var d = hedef - goz; float m = d.magnitude - 0.45f;
+                if (m <= 0.05f) continue;
+                if (Physics.SphereCast(goz, 0.09f, d.normalized, out var h, m, ~0, QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(c.transform))
+                { kapatan = h.collider.name; return true; }
             }
             return false;
         }
@@ -768,9 +783,10 @@ namespace Yaramaz.Editor
               .Append(",\"gomulme\":").Append(F(gomulme * 100f)).Append(",\"havada\":").Append(F(havada * 100f)).Append(",\"sicrama\":").Append(F(sicrama))
               .Append(",\"gergin\":").Append(F(gergin)).Append(",\"gerginKare\":").Append(gerginKare).Append(",\"kare\":").Append(olcumKare)
               .Append(",\"sure\":").Append(F(t)).Append(",\"yol\":").Append(F(yol)).Append(",\"vMax\":").Append(F(vMax)).Append(",\"yawMax\":").Append(F(yawMax))
-              .Append(",\"zamanAsimi\":").Append(zamanAsimi ? "true" : "false").Append(",\"gif\":").Append(kareSay)
+              .Append(",\"zamanAsimi\":").Append(zamanAsimi ? "true" : "false").Append(",\"gif\":").Append(kareSay).Append(",\"yanKapali\":").Append(kapaliSay)
               .Append(",\"enKotu\":\"").Append(string.Join(" | ", enKotu)).Append("\"}\n");
             System.IO.File.AppendAllText(Klasor + "/olcum.jsonl", sb.ToString());
+            if (kapaliSay > 0) olaylar.Add($"{s.ad}: yan görüş {kapaliSay} karede kapalı (son kapatan: {kapatan})");
             if (kareCek) System.IO.File.WriteAllText($"{Klasor}/{s.ad}/kare.tsv", kareMeta.ToString());
             if (kareCek) System.IO.File.WriteAllText($"{Klasor}/{s.ad}/ayak.tsv", ayakGunluk.ToString());
             simdiki = null;
