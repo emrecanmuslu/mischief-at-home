@@ -33,6 +33,9 @@ namespace Yaramaz
         /// Oyuncu eşya tutuyor: çocuk takibi kamerayı döndürmez (eşya parmağın altından kaymasın).
         [System.NonSerialized] public bool esyaTutuluyor;
         public float anaFov = 74f, bolumFov = 66f;
+        /// Bölümün oda sınırı (iç duvar yüzeyleri x0,x1,z0,z1; sıfır: yok). Bölüm başı kadrajı kameranın asılı olduğu köşenin
+        /// yakın duvarına bakmasın diye (DuvarPayi).
+        [System.NonSerialized] public Vector4 duvarSiniri;
         [Tooltip("Motor gecikmesi: kamera istenen açıya bu sürede yumuşakça yetişir (sn). Gerçek ev kamerası hissi.")]
         public float gecikme = 0.3f;
         [Tooltip("Hareket ederken hafif yatma (derece/hız); durunca düzelir")]
@@ -235,9 +238,65 @@ namespace Yaramaz
                     merkezPitch = Mathf.Clamp(merkezPitch - ty, pitchAralik.x + 4f, pitchAralik.y - 6f);
                 }
             }
+            DuvarPayi(noktalar);
             yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0;
             ZoomAyarla(1f); zoomG = 1f;
             Uygula();
+        }
+
+        /// Yakın duvar payı (mobil test 3, Seviye 11: "sol duvar kadrajın solunu kaplıyor"). Kamera bir köşeye asılı; köşenin iki
+        /// duvarı kameraya birkaç santim uzakta, bakış ona paralel yaklaşınca duvar ekranın bir kenarını boydan boya kaplar. Açılış
+        /// bakışı, noktalar (çocuk, hedef, araç) kadrajdan kaçmadan (kenar payları 3°'nin ya da şimdikinin altına inmeden) yakın
+        /// duvarın en az göründüğü yana çevrilir. Yalnız bölüm başında, 61 bakış × 171 ışın, fizik yok (duvarlar düzlem).
+        void DuvarPayi(Vector3[] noktalar)
+        {
+            if (duvarSiniri == Vector4.zero || noktalar == null) return;
+            float c0 = DuvarKaplama(merkezYaw, merkezPitch);
+            if (c0 < 0.05f) return;
+            var k = transform.position;
+            var sinir = new float[noktalar.Length];
+            for (int i = 0; i < noktalar.Length; i++) sinir[i] = Mathf.Min(3f, Marj(k, merkezYaw, merkezPitch, noktalar[i])) - 0.01f;
+            float enIyi = c0, enYaw = merkezYaw, enPitch = merkezPitch;
+            foreach (float dp in new[] { 0f, 4f, -4f })
+                for (int o = -30; o <= 30; o++)
+                {
+                    float yw = merkezYaw + o, pt = Mathf.Clamp(merkezPitch + dp, pitchAralik.x + 4f, pitchAralik.y - 6f);
+                    bool olur = true;
+                    for (int i = 0; i < noktalar.Length && olur; i++) if (Marj(k, yw, pt, noktalar[i]) < sinir[i]) olur = false;
+                    if (!olur) continue;
+                    float c = DuvarKaplama(yw, pt) + (Mathf.Abs(o) + Mathf.Abs(dp)) * 0.002f; // az kaplama, az dönüş
+                    if (c < enIyi) { enIyi = c; enYaw = yw; enPitch = pt; }
+                }
+            merkezYaw = enYaw; merkezPitch = enPitch;
+        }
+
+        /// Dikey telefon kadrajında (9:19,5, zoom 1) kameraya 0,7 m'den yakın duvar düzlemlerinin kapladığı oran (0-1).
+        public float DuvarKaplama(float yw, float pt)
+        {
+            if (duvarSiniri == Vector4.zero) return 0f;
+            var k = transform.position; var q = Quaternion.Euler(pt, yw, 0f);
+            float tv = Mathf.Tan(bolumFov * 0.5f * Mathf.Deg2Rad), th = tv * (9f / 19.5f);
+            var s = duvarSiniri; int say = 0;
+            for (int i = 0; i < 9; i++)
+                for (int j = 0; j < 19; j++)
+                {
+                    var d = q * new Vector3(((i + 0.5f) / 9f * 2f - 1f) * th, ((j + 0.5f) / 19f * 2f - 1f) * tv, 1f);
+                    float tz = d.y < -1e-4f ? k.y / -d.y : float.MaxValue, tw = float.MaxValue;
+                    Duvar(k.x, d.x, s.x, k, d, s.z, s.w, true, ref tw); Duvar(k.x, d.x, s.y, k, d, s.z, s.w, true, ref tw);
+                    Duvar(k.z, d.z, s.z, k, d, s.x, s.y, false, ref tw); Duvar(k.z, d.z, s.w, k, d, s.x, s.y, false, ref tw);
+                    if (tw < tz) say++;
+                }
+            return say / 171f;
+        }
+
+        static void Duvar(float kb, float db, float duz, Vector3 k, Vector3 d, float a0, float a1, bool xDuvar, ref float tw)
+        {
+            if (Mathf.Abs(kb - duz) > 0.7f || Mathf.Abs(db) < 1e-4f) return;
+            float t = (duz - kb) / db; if (t <= 0f || t >= tw) return;
+            var p = k + d * t;
+            if (p.y < 0f || p.y > 3f) return;
+            float yan = xDuvar ? p.z : p.x; if (yan < a0 - 0.1f || yan > a1 + 0.1f) return;
+            tw = t;
         }
 
         /// Noktaların açı aralığının ortası (yatay: en soldaki ile en sağdakinin ortası; dikey: en üst ile en altın ortası).
@@ -312,6 +371,8 @@ namespace Yaramaz
                 yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; Uygula();
                 break;
             }
+            if (KaredeMi(k, merkezYaw, merkezPitch, arac, 0f)) DuvarPayi(new[] { cocuk, hedef, arac }); // araca kayınca duvar yeniden girmesin
+            yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; Uygula();
             return KaredeMi(k, merkezYaw, merkezPitch, arac, 0f);
         }
 

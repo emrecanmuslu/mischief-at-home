@@ -44,6 +44,7 @@ namespace Yaramaz
             if (evKamerasi != null)
             {
                 evKamerasi.transform.position = v.kameraYeri;
+                evKamerasi.duvarSiniri = v.odaSiniri; // bölüm başı kadrajı köşenin yakın duvarına bakmasın (mobil test 3, S11)
                 if (v.kameraAdi != null && !string.IsNullOrEmpty(v.kameraAdi.turkce)) evKamerasi.kameraAdi = v.kameraAdi.ToString();
                 if (kameraFiltresi != null) kameraFiltresi.AdAyarla(evKamerasi.kameraAdi);
             }
