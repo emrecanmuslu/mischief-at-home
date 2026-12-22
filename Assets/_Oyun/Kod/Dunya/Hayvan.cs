@@ -288,7 +288,8 @@ namespace Yaramaz
             onceki = YolEkle(bas);
             if (yuksek)
             {
-                // çok yüksekse önce ara basamağa
+                // çok yüksekse önce ara basamağa (mobil test 3: kulede sağdaki orta kat; en yüksek erişilebilen basamak seçilir,
+                // eşitse hedefe en yakını)
                 if (dur.y - onceki.y > sicrama)
                 {
                     KediBasamagi ara = null; float enIyi = float.MaxValue;
@@ -296,7 +297,8 @@ namespace Yaramaz
                     {
                         var bp = b.transform.position; var y = bp - o; y.y = 0;
                         if (bp.y - onceki.y > sicrama || dur.y - bp.y > sicrama || y.magnitude > 0.9f) continue;
-                        if (y.magnitude < enIyi) { enIyi = y.magnitude; ara = b; }
+                        float puan = -bp.y * 4f + y.magnitude;
+                        if (puan < enIyi) { enIyi = puan; ara = b; }
                     }
                     if (ara != null) { Sicra(onceki, ara.transform.position); onceki = ara.transform.position; }
                 }
@@ -378,7 +380,9 @@ namespace Yaramaz
         void Sicra(Vector3 a, Vector3 b)
         {
             var d = b - a; d.y = 0;
-            float yuk = Mathf.Max(a.y, b.y) + 0.22f;
+            // tepe: inişin ~16 cm üstü (yukarı sıçrayışta kedi hedefin biraz üstüne çıkıp patileriyle iner; mobil test 3 iki aşamalı
+            // tırmanış: orta kattan tepeye çıkarken tepe tahtasının kenarını sıyırmaz), öbür sıçrayışlarda eskisi gibi 22 cm
+            float yuk = Mathf.Max(a.y, b.y) + (b.y - a.y > 0.3f ? 0.16f : 0.22f);
             float sure = 0.3f + Mathf.Abs(b.y - a.y) * 0.25f;
             if (d.sqrMagnitude > 0.0001f) hareket.Chain(Tween.Rotation(transform, Quaternion.LookRotation(d), 0.12f, Ease.OutQuad));
             if (govde != null)

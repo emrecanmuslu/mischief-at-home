@@ -9,8 +9,8 @@ namespace Yaramaz
     /// açıkken her şey durur (oyun zamanı 0: çocuk, ağır çekim sayacı, fizik; molanın yolu), kapanınca kaldığı yerden sürer.
     /// Çalışan bir nesneye (dolap, vana, düğme) bu seviyede bir kez bakıldıysa sonraki kısa dokunuş onu doğrudan çalıştırır
     /// (önce bak, sonra kullan; saat/şalter gibi art arda dokunulan nesnelerde akış bozulmaz). Sürüklenen eşyalar her dokunuşta açılır.
-    /// Öğretici: 2. ve 3. seviyede (1. seviye yalnız sürüklemeyi öğretir, 2026-12-15), oyuncu yakın bakışı hiç açmadıysa bir eşyanın
-    /// üstünde "Bir eşyaya dokun: yakından bak" balonu.
+    /// Öğretici: 2. ve 3. seviyede (1. seviye yalnız sürüklemeyi öğretir, 2026-12-15), oyuncu yakın bakışı hiç açmadıysa çözümde
+    /// işe yarayan bir eşyanın dibinde halka + "Bir eşyaya dokun: yakından bak" bildirimi (mobil test 3: süs eşyası seçilmez).
     /// </summary>
     public partial class OyunAkisi
     {
@@ -75,27 +75,54 @@ namespace Yaramaz
             Tween.Delay(this, 2.4f, a => a.YakinIpucuGoster()); // oyun zamanıyla: mola/yakın bakış sırasında beklemez
         }
 
-        void YakinIpucuGoster()
+        void YakinIpucuGoster() => YakinIpucuDene(3);
+
+        /// Öğretici yalnız bölümün çözümünde gerçekten işe yarayan bir eşyada açılır (mobil test 3, 2026-12-22): eskiden ekranın
+        /// ortasına en yakın eşya seçiliyordu; Seviye 2'de bu yerdeki resim defteriydi ve oyuncu onu kullanması gerektiğini sandı.
+        /// İşe yarar = bölüm verisinde ipucu adımlarında ya da kazasız (çözen) geçişlerde adı geçen eşya (ör. kedi bölümünde yumak/fare).
+        /// O an ekranda işe yarar eşya yoksa birkaç saniye sonra yeniden bakılır; yine yoksa bu bölümde öğretici çıkmaz (sayılmaz).
+        void YakinIpucuDene(int kalan)
         {
-            if (VerRozeti.Ornek == null || yonetici == null || !yonetici.Aktif || yakinAcik || duraklatildi || Kayit.GetInt(KYakinOgrendi, 0) != 0) return;
+            if (VerRozeti.Ornek == null || yonetici == null || !yonetici.Aktif || Kayit.GetInt(KYakinOgrendi, 0) != 0) return;
+            if (yakinAcik || duraklatildi) { if (kalan > 0) Tween.Delay(this, 3f, a => a.YakinIpucuDene(kalan - 1)); return; }
             var kam = dunyaKamera != null ? dunyaKamera : Camera.main; if (kam == null) return;
-            // ekranın ortasına en yakın, görünen, tutulabilir eşya (çocuğun hedefi değil: ona dikkat dağılmasın)
+            YarayanlariTopla(Veri, yarayanlar);
             SurukleEsya sec = null; float enIyi = float.MaxValue;
             foreach (var e in SurukleEsya.Etkinler)
             {
-                if (e == null || !e.Suruklenebilir || e.Tutuluyor) continue;
+                if (e == null || !e.Suruklenebilir || e.Tutuluyor || !yarayanlar.Contains(e.kimlik)) continue;
                 var v = kam.WorldToViewportPoint(e.TutmaNoktasi);
-                if (v.z <= 0f || v.x < 0.15f || v.x > 0.85f || v.y < 0.2f || v.y > 0.75f) continue;
+                if (v.z <= 0f || v.x < 0.1f || v.x > 0.9f || v.y < 0.15f || v.y > 0.8f) continue;
                 float d = (v.x - 0.5f) * (v.x - 0.5f) + (v.y - 0.45f) * (v.y - 0.45f);
                 if (d < enIyi) { enIyi = d; sec = e; }
             }
-            if (sec == null) return;
+            if (sec == null) { if (kalan > 0) Tween.Delay(this, 3f, a => a.YakinIpucuDene(kalan - 1)); return; }
             Kayit.SetInt(KYakinIpucu, Kayit.GetInt(KYakinIpucu, 0) + 1); Kayit.Save();
             // öğretici (2026-12-21): balon yok; eşyanın dibinde halka, yazı alttaki bildirimde
             VerRozeti.Ornek.Ipucu(sec.transform, Mathf.Clamp(sec.yaricap * 1.4f, 0.1f, 0.35f));
             Bildir(Dil.T("yakin.ipucu", "Bir eşyaya dokun: yakından bak"));
             Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f);
             Tween.Delay(this, 6f, a => { if (VerRozeti.Ornek != null && VerRozeti.Ornek.IpucuAcik) VerRozeti.Ornek.Gizle(); });
+        }
+
+        readonly HashSet<string> yarayanlar = new();
+
+        /// Bölümün çözümünde adı geçen eşya kimlikleri: ipucu adımları ve kazasız geçişler ('|' seçenekleri ayrı ayrı).
+        public static void YarayanlariTopla(BolumVerisi v, HashSet<string> sonuc)
+        {
+            sonuc.Clear();
+            if (v == null || v.durumlar == null) return;
+            foreach (var d in v.durumlar)
+            {
+                if (d == null) continue;
+                if (d.ipucuAdimlari != null) foreach (var a in d.ipucuAdimlari) if (a != null) Ekle(a.esya);
+                if (d.gecisler != null) foreach (var g in d.gecisler) if (g != null && g.sonuc != Sonuc.Kaza && string.IsNullOrEmpty(g.kaza)) Ekle(g.esya);
+            }
+            void Ekle(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return;
+                foreach (var p in s.Split('|')) if (p.Length > 0) sonuc.Add(p);
+            }
         }
     }
 }
