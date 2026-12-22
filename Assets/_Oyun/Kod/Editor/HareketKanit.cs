@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -23,7 +23,7 @@ namespace Yaramaz.Editor
     /// (Araclar/Hareket/kanit_gif.py). Yalnız editörde; oyun bu kodu kullanmaz.
     /// </summary>
     [InitializeOnLoad]
-    public static class HareketKanit
+    public static partial class HareketKanit
     {
         const string A_Bekle = "HareketKanit.Bekle", A_Etiket = "HareketKanit.Etiket", A_Seviye = "HareketKanit.Seviye", A_Grup = "HareketKanit.Grup",
             A_Sadece = "HareketKanit.Sadece", A_Kare = "HareketKanit.Kare";
@@ -169,7 +169,7 @@ namespace Yaramaz.Editor
             mGecit = grup == "kapi" ? typeof(BolumYoneticisi).GetMethod("GecitGuncelle", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public) : null;
             eskiKip = an.cullingMode; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (EvKamerasi.Etkin != null) EvKamerasi.Etkin.SonucOdak(true); // oyun kamerası çocuğu kadrajda tutar (sonuç anındaki gibi)
-            liste = grup == "kapi" ? KosullarKapi(y) : grup == "esya" ? KosullarEsya(y) : KosullarGenel(y);
+            liste = grup == "kapi" ? KosullarKapi(y) : grup == "esya" ? KosullarEsya(y) : grup == "fener" ? KosullarFener(y) : grup == "tutus" ? KosullarTutus(y) : KosullarGenel(y);
             var sadece = SessionState.GetString(A_Sadece, "");
             if (!string.IsNullOrEmpty(sadece)) { var ad = new HashSet<string>(sadece.Split(',')); liste.RemoveAll(x => !ad.Contains(x.ad)); }
             if (kareCek) KameraKur();
@@ -471,6 +471,57 @@ namespace Yaramaz.Editor
                     }, false));
                 }, bitti: () => alBitti, enCok: 16f, sonBekle: 1.5f));
             return l;
+        }
+
+        /// Yanan fener çocuğa verilir (A4, 2026-12-22: Sv36/Sv39'da fener ters tutuluyordu): seviyenin kendi feneri (yoksa B5_Fener) yakılır,
+        /// huzmesi oyundaki gibi başka bir noktaya çevrilir (B5_Karanlik/B5_DuvarAyi Yonelt), çocuk alır, doğrulur, yürür ve döner.
+        /// Fener camı (huzme) her karede çocuğun önüne bakmalı; olcum.jsonl'a huzme ile çocuğun önü arasındaki en büyük açı yazılır.
+        static List<Kosul> KosullarFener(BolumYoneticisi y)
+        {
+            var l = new List<Kosul>();
+            MerkezBul(y);
+            bool alBitti = false, yuruBitti = false; SurukleEsya e = null; B5_FenerIsigi fi = null;
+            void Hazirla(bool sapmis)
+            {
+                alBitti = false; yuruBitti = false;
+                e = null;
+                if (sapmis) { try { e = Etkilesimli.Bul("fener") as SurukleEsya; } catch (System.Exception) { e = null; } } // seviyenin kendi feneri
+                if (e == null) e = Uret("Assets/_Oyun/Prefablar/Esya/B5_Fener.prefab", C); // ikinci koşul: yeni fener (öncekini çocuk aldı)
+                var p = C + yan * 0.6f + Vector3.up * 0.06f;
+                e.transform.SetParent(Y.bolumKok, true);
+                e.transform.SetPositionAndRotation(p, Quaternion.LookRotation(-ileri));
+                if (e.TryGetComponent<Rigidbody>(out var rb)) { rb.position = p; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+                fi = e.GetComponent<B5_FenerIsigi>();
+                if (fi != null)
+                {
+                    typeof(B5_FenerIsigi).GetMethod("Yak", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(fi, null);
+                    if (sapmis) fi.Yonelt(C - ileri * 2f - yan * 1.5f + Vector3.up * 1.8f); // sigorta kutusu / duvardaki ay gibi
+                }
+                c.Yerles(C - yan * 0.7f, A(yan));
+            }
+            void Basla()
+            {
+                var n = e.Yaklasma(c.transform.position, e.yaricap + 0.2f);
+                c.Yuru(n, 0f, true).ChainCallback(c, u => u.Al(e, () =>
+                {
+                    alBitti = true;
+                    u.Yuru(solUc, 0f).ChainCallback(u, v => v.Yuru(C + ileri * Li, 0f).ChainCallback(v, w => yuruBitti = true));
+                }));
+            }
+            l.Add(S("fener_sapmis_huzme", () => Hazirla(true), Basla, bitti: () => yuruBitti && Durdu(), zaman: _ => FenerOlc(fi, alBitti), enCok: 18f, sonBekle: 1.2f));
+            l.Add(S("fener_duz", () => Hazirla(false), Basla, bitti: () => yuruBitti && Durdu(), zaman: _ => FenerOlc(fi, alBitti), enCok: 18f, sonBekle: 1.2f));
+            return l;
+        }
+
+        static float fenerEnKotu;
+        /// Elde fener: huzme ekseni (gövde) ile çocuğun önü (hafif aşağı) arasındaki açı; alma bittikten sonra en kötüsü olaylara yazılır.
+        static void FenerOlc(B5_FenerIsigi fi, bool elde)
+        {
+            if (fi == null || !elde) { fenerEnKotu = 0f; return; }
+            var eksen = fi.transform.forward; // B5_Fener huzmesi kurulumda gövdenin +Z ekseninde (SahneKurucu.B5FenerKur)
+            var on = (-c.transform.forward - Vector3.up * 0.25f).normalized; // yüz = kökün -z'si
+            float a = Vector3.Angle(eksen, on);
+            if (a > fenerEnKotu + 4f) { fenerEnKotu = a; olaylar.Add($"fener açı en kötü {a:0} derece (t={Time.time:0.00})"); }
         }
 
         /// İki odalı seviye: ana odadan yan odaya kapıdan geçer (yürüyerek gidiş, koşarak dönüş).

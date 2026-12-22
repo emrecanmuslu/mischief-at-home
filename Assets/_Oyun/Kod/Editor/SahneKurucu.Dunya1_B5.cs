@@ -155,6 +155,8 @@ namespace Yaramaz.Editor
             var ky = Ekle<Yuva>(k, "KapakYeri", new Vector3(0, 0.0325f, 0.125f));
             ky.kimlik = "fenerKapak"; ky.yaricap = 0.16f; ky.kalici = true; ky.kabul = new[] { "ayKapagi" }; ky.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             ky.isaret = Kutu(ky.transform, "Isaret", new Vector3(0.08f, 0.08f, 0.004f), 0.5f, KM.Plastik, B5Isaret, new Vector3(0, 0, 0.01f)).transform;
+            // el feneri tek elde tutulur (A4 2026-12-22): otomatik tutuş boyundan Kucak seçiyordu, çocuk feneri göğsüne bastırıp camı kendine çeviriyordu
+            if (k.TryGetComponent<SurukleEsya>(out var fenerEsya)) fenerEsya.tutus = SurukleEsya.TutusTuru.TekEl;
             var fi = k.gameObject.AddComponent<B5_FenerIsigi>();
             fi.isik = L; fi.kapakYuva = ky; fi.kapak = "ayKapagi"; fi.kapakGorunum = kg.gameObject;
             Kaydet(k, "Esya/B5_Fener");

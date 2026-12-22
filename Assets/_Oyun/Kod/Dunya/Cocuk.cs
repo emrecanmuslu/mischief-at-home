@@ -299,6 +299,7 @@ namespace Yaramaz
             if (planda && !hareket.isAlive && !ekSur.isAlive && !donus.isAlive) PlandanCik(); // sürücüsü dışarıdan kesilen plan
             if (ayak != null) ayak.KareSonu();
             EgilmeUygula();
+            ElEsyaTut(); // yalnız tek elde dünya eşyası varken iş yapar (A4 tutuş)
             if (basOnculuk > 0f && bas != null)
             {
                 basOnculuk -= Time.deltaTime;

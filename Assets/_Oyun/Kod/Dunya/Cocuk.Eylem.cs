@@ -176,6 +176,8 @@ namespace Yaramaz
             bool buyuk = e.Tutus == SurukleEsya.TutusTuru.Kucak;
             kucakta = buyuk;
             elindeki = e.gameObject;
+            elEsya = null;
+            if (e.TryGetComponent<B5_FenerIsigi>(out var fenerIsigi)) fenerIsigi.Duzelt(); // ışığa çevrilmiş huzme gövdenin önüne döner
             var ik = animator != null ? eller : null;
             if (ik != null) ik.Hedefle(t, buyuk ? CocukElleri.Tur.Kucak : CocukElleri.Tur.TekEl, yon); // ağırlıklar 0: henüz etkisiz
 
@@ -236,12 +238,15 @@ namespace Yaramaz
                     var hedefP = c.tutmaVar ? c.tutmaKonum : Vector3.zero;
                     var hedefR = c.tutmaVar ? c.tutmaAci : Quaternion.identity;
                     // ışık tutan eşya (fener): huzmesi çocuğun baktığı yöne döner (telefon testi 2026-12-16: fener ters tutuluyordu)
-                    if (HuzmeYonu(e, out var huzme))
+                    var tutamak = t.Find("Tutamak");
+                    bool isikli = HuzmeYonu(e, out var huzme);
+                    if (isikli)
                     {
-                        var istenen = Quaternion.Inverse(ust.rotation) * (c.transform.forward - Vector3.up * 0.25f).normalized;
+                        var istenen = Quaternion.Inverse(ust.rotation) * (-c.transform.forward - Vector3.up * 0.25f).normalized; // yüz = kökün -z'si (model kökte 180 derece dönük; eskiden +z: huzme sırta bakıyordu)
                         hedefR = Quaternion.FromToRotation(hedefR * huzme, istenen) * hedefR;
                     }
-                    var tutamak = t.Find("Tutamak");
+                    // kavrama eğik pozda bir kez hizalanır; doğrulup yürürken el döner: LateUpdate eşyayı düzgün tutar (ElEsyaTut)
+                    c.elEsya = t; c.elIsikli = isikli; c.elIsikEksen = huzme; c.elEsyaSap = tutamak; c.elEsyaBas = Time.time + 0.22f;
                     if (tutamak != null) hedefP -= hedefR * Vector3.Scale(tutamak.localPosition, t.localScale); // sap avucun ortasından geçer
                     Tween.LocalPosition(t, hedefP, 0.2f, Ease.OutQuad);
                     Tween.LocalRotation(t, hedefR, 0.2f, Ease.OutQuad);
@@ -261,6 +266,8 @@ namespace Yaramaz
                     float derinlik = sinir.size.z * t.lossyScale.z * 0.5f;
                     float yukseklik = sinir.size.y * t.lossyScale.y;
                     var hedefR = Quaternion.LookRotation(-yon, Vector3.up);
+                    // ışıklı eşya kucaktaysa huzme dışarı (çocuğun önüne) bakar; eskiden cam göğse dönüyordu (A4 fener ters tutuluyordu)
+                    if (HuzmeYonu(e, out var kucakHuzme)) hedefR = Quaternion.LookRotation(yon, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(kucakHuzme, Vector3.up));
                     var hedefMerkez = c.transform.position + Vector3.up * (c.kucakBoyu - yukseklik * 0.15f) + yon * (0.03f + derinlik);
                     var hedefP = hedefMerkez - hedefR * Vector3.Scale(sinir.center, t.lossyScale);
                     var ust = t.parent;
@@ -533,10 +540,47 @@ namespace Yaramaz
             Tween.Delay(beden, 0.7f, b => b.Zipla(0.25f));
         }
 
-        /// Eşyanın ışık yönü (kendi yerel ekseninde): spot ışığı varsa onun yönü, yoksa kimliği "fener" ise +Z (cam önde).
+        // ---------------- elde eşya duruşu (A4, 2026-12-22) ----------------
+        // Kullanıcı: "çocuğa verilen ya da eğilip aldığı her eşyayı elinde düzgün tutsun". Dünya eşyası ele tutma soketinin açısıyla
+        // bağlanır; soket (avuç) ayakta ~40 derece yatık olduğundan bardak, şişe, tencere, kar küresi ağzı/yüzü yana devrik duruyordu.
+        Transform elEsya, elEsyaSap; Vector3 elIsikEksen; bool elIsikli; float elEsyaBas;
+        /// Tek elde tutulan eşyanın dikten en çok sapması (derece): biraz doğal eğim kalır, devrilme olmaz.
+        const float ElDikPay = 15f;
+
+        /// Tek elle tutulan dünya eşyası (Cocuk.Al) eldeyken her kare (animasyondan sonra): ışıklı eşyada (fener) huzme çocuğun önüne,
+        /// hafif aşağı bakar; öbürlerinde eşyanın üstü (yerel +Y) dikten ElDikPay'dan çok sapmaz. Dönüş avuç (Tutamak ya da tutma
+        /// noktası) çevresinde: eşya elden kopmaz. Yumuşak yaklaşır (sarsıntısız). Yalnız böyle bir eşya eldeyken iş yapar.
+        void ElEsyaTut()
+        {
+            if (elEsya == null) return;
+            if (elindeki != elEsya.gameObject || elEsya.parent == null || elEsya.parent != el) { elEsya = null; return; }
+            if (Time.time < elEsyaBas) return; // kavrama tween'i sürüyor
+            Quaternion fark;
+            if (elIsikli)
+            {
+                var su = elEsya.rotation * elIsikEksen;
+                var istenen = (-transform.forward - Vector3.up * 0.25f).normalized; // yüz = kökün -z'si
+                fark = Quaternion.FromToRotation(su, istenen);
+            }
+            else
+            {
+                var ust = elEsya.up;
+                if (Vector3.Angle(ust, Vector3.up) <= ElDikPay) return;
+                fark = Quaternion.FromToRotation(ust, Vector3.RotateTowards(Vector3.up, ust, ElDikPay * Mathf.Deg2Rad, 0f));
+            }
+            float k = 1f - Mathf.Exp(-14f * Time.deltaTime);
+            var don = Quaternion.Slerp(Quaternion.identity, fark, k);
+            var pivot = elEsyaSap != null ? elEsyaSap.position : (tutmaVar ? el.TransformPoint(tutmaKonum) : elEsya.position);
+            elEsya.rotation = don * elEsya.rotation;
+            elEsya.position = pivot + don * (elEsya.position - pivot);
+        }
+
+        /// Eşyanın ışık yönü (kendi yerel ekseninde): fener bileşeninin gövde ekseni (Yonelt'le sapmış huzme değil), yoksa spot ışığının
+        /// yönü, yoksa kimliği "fener" ise +Z (cam önde).
         static bool HuzmeYonu(Etkilesimli e, out Vector3 yon)
         {
             yon = Vector3.forward;
+            if (e.TryGetComponent<B5_FenerIsigi>(out var fi) && fi.isik != null) { yon = fi.GovdeEkseni; return true; }
             foreach (var l in e.GetComponentsInChildren<Light>(true))
                 if (l.type == LightType.Spot) { yon = Quaternion.Inverse(e.transform.rotation) * l.transform.forward; return true; }
             return e.kimlik != null && e.kimlik.Contains("fener");

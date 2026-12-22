@@ -87,12 +87,25 @@ namespace Yaramaz
         public void Yonelt(Vector3 nokta)
         {
             if (isik == null) return;
+            if (GetComponentInParent<Cocuk>() != null) return; // çocuğun elindeyken huzme fenerin önünde kalır (A4 fener ters tutuluyordu)
             var y = nokta - isik.transform.position;
             if (y.sqrMagnitude < 0.0001f) return;
             Tween.Rotation(isik.transform, Quaternion.LookRotation(y.normalized), 0.4f, Ease.OutQuad);
         }
 
-        /// Huzme yeniden fenerin önüne döner (fener taşınınca).
-        public void Duzelt() { if (isik != null) isik.transform.localRotation = ilkAci; }
+        /// Huzme yeniden fenerin önüne döner (fener taşınınca; çocuk alırken Cocuk.Al çağırır): sürmekte olan Yonelt dönüşü de durur.
+        public void Duzelt() { if (isik == null) return; Tween.StopAll(isik.transform); isik.transform.localRotation = ilkAci; }
+
+        /// Fener gövdesinin ışık ekseni, fenerin kendi yerel uzayında: huzmenin kurulumdaki açısı (Yonelt ile sapmış o anki açısı değil).
+        /// Çocuk feneri tutarken gövdeyi bu eksene göre çevirir (A4, 2026-12-22: Sv39'da sapmış huzme gövdeyi ters çeviriyordu).
+        public Vector3 GovdeEkseni
+        {
+            get
+            {
+                if (isik == null) return Vector3.forward;
+                var ust = isik.transform.parent != null ? isik.transform.parent : transform;
+                return transform.InverseTransformDirection(ust.rotation * (ilkAci * Vector3.forward));
+            }
+        }
     }
 }
