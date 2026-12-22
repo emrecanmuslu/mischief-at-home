@@ -201,7 +201,7 @@ namespace Yaramaz
 
         // ---- bitiş panosu düzeni (2026-12-15): bedel satırı uzun (iki-üç satır), okunur puntoda; pano o kadar uzar, satırın
         // üstündekiler yukarı, altındakiler aşağı yarı yarıya kayar (simetrik). Normal bitişte ilk düzene döner.
-        Vector2[] bitisIlk; float bitisIlkBoy, faturaIlkBoy, faturaIlkPunto;
+        Vector2[] bitisIlk; float bitisIlkBoy, faturaIlkBoy, faturaIlkPunto, bitisYaziIlkBoy;
         const float BedelEk = 64f;
 
         void BitisDuzen(bool uzun)
@@ -214,6 +214,7 @@ namespace Yaramaz
                 bitisIlk = new Vector2[n];
                 for (int i = 0; i < n; i++) bitisIlk[i] = ((RectTransform)bitisPaneli.GetChild(i)).anchoredPosition;
                 bitisIlkBoy = bitisPaneli.sizeDelta.y; faturaIlkBoy = fr.sizeDelta.y; faturaIlkPunto = faturaYazisi.fontSizeMax;
+                bitisYaziIlkBoy = bitisYazisi != null ? bitisYazisi.rectTransform.sizeDelta.y : 0f;
             }
             float d = uzun ? BedelEk : 0f, fy = bitisIlk[fr.GetSiblingIndex()].y;
             for (int i = 0; i < n && i < bitisIlk.Length; i++)
@@ -223,6 +224,14 @@ namespace Yaramaz
                 c.anchoredPosition = bitisIlk[i] + new Vector2(0f, bitisIlk[i].y > fy ? d * 0.5f : -d * 0.5f);
             }
             bitisPaneli.sizeDelta = new Vector2(bitisPaneli.sizeDelta.x, bitisIlkBoy + d);
+            // A4 yazı taşması taraması (2026-12-22, 11 dil): uzun bitiş yazısı en küçük puntoda da sığmazsa yazı kutusu uzar (en çok
+            // 160; üç noktayla kesilmez); pano ve satırlar BitisYerlestir'de yeni boya göre dizilir
+            if (bitisYazisi != null)
+            {
+                var br = bitisYazisi.rectTransform;
+                float e = Mathf.Max(0f, Mathf.Ceil(Mathf.Min(MetinBoyu(bitisYazisi, br.rect.width), bitisYaziIlkBoy + 160f) - bitisYaziIlkBoy));
+                br.sizeDelta = new Vector2(br.sizeDelta.x, bitisYaziIlkBoy + e);
+            }
             fr.sizeDelta = new Vector2(fr.sizeDelta.x, faturaIlkBoy + d);
             faturaYazisi.enableAutoSizing = true;
             faturaYazisi.fontSizeMin = 28f;

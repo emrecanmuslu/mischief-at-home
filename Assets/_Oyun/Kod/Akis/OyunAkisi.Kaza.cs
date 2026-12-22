@@ -20,11 +20,11 @@ namespace Yaramaz
             seviyeKaza++;
             if (kazaFoto == null) KazaFotoKur(); // düzen fotoğrafı da yerleştirsin (ilk kazada)
             // takılma yardımı (2026-12-15): öğretim bölgesinde ilk kazadan sonra bir kez bedava ipucu (zaten ödenmişse gerekmez)
+            kazaYazisi.text = k.yazi.ToString(); // düzenden önce: uzun yazıda pano uzar (KazaYaziEk)
             KazaDuzen(OgretimBolgesi && seviyeKaza == 1 && !bedavaIpucuVerildi && !ipucuOdendi);
             if (canSistemi && can > 0) can--;
             KalpleriGoster();
             if (canSayisi != null) Tween.PunchScale(canSayisi.transform.parent, Vector3.one * 0.3f, 0.4f, 8);
-            kazaYazisi.text = k.yazi.ToString();
             KazaFotografi(k);
             kazaEkrani.gameObject.SetActive(true);
             // fotoğraf flaşı (2026-12-15): ekran bir an beyazlar, karartmaya döner
@@ -37,6 +37,29 @@ namespace Yaramaz
                 .ChainCallback(() => Dokunma.Kilitli = false);
             KazaHissi.PanoSesi(yonetici.SonKazaTuru); // kazanın türüne uyan ses (cam, pat, tıslama, köpük...)
             Titresim.Cal(Titresim.Tur.Hata);
+        }
+
+        float kazaYaziIlkBoy = -1f;
+        /// Kaza yazısı en küçük puntoda kutusuna sığmıyorsa gereken ek boy (en çok 240; kutu boyu da ayarlanır).
+        float KazaYaziEk()
+        {
+            var r = kazaYazisi.rectTransform;
+            if (kazaYaziIlkBoy < 0f) kazaYaziIlkBoy = r.sizeDelta.y;
+            float gerek = Mathf.Min(MetinBoyu(kazaYazisi, r.rect.width), kazaYaziIlkBoy + 240f);
+            float ek = Mathf.Max(0f, Mathf.Ceil(gerek - kazaYaziIlkBoy));
+            r.sizeDelta = new Vector2(r.sizeDelta.x, kazaYaziIlkBoy + ek);
+            return ek;
+        }
+
+        /// Yazının en küçük puntosunda (oto boyut kapalıysa kendi puntosunda) verilen genişlikte kapladığı yükseklik.
+        static float MetinBoyu(TMP_Text t, float genislik)
+        {
+            if (t == null || string.IsNullOrEmpty(t.text)) return 0f;
+            bool oto = t.enableAutoSizing; float punto = t.fontSize;
+            t.enableAutoSizing = false; t.fontSize = oto ? t.fontSizeMin : punto;
+            float y = t.GetPreferredValues(t.text, genislik - t.margin.x - t.margin.z, 0f).y;
+            t.fontSize = punto; t.enableAutoSizing = oto;
+            return y + t.margin.y + t.margin.w;
         }
 
         /// Kaza panosu düzeni: bedava ipucu satırı varken pano uzar (simetrik: hepsi ortada, aynı aralıklar).
@@ -52,14 +75,17 @@ namespace Yaramaz
             kazaIpucuDugmesi.gameObject.SetActive(ipucuVar && !atlaVar);
             // kaza fotoğrafı (2026-12-15) şeridin altında: pano fotoğraf boyu (F) kadar uzar, öbürleri aynı aralıklarla aşağı kayar
             const float F = 400f;
-            float h = (ipucuVar ? 880f : 720f) + F, ust = h * 0.5f;
+            // A4 yazı taşması taraması (2026-12-22, 11 dil): uzun kaza yazısı (de/fr/ru…) en küçük puntoda da sığmazsa yazı kutusu ve
+            // pano aşağı doğru uzar (üç noktayla kesilmez); yazının altındaki düğmeler aynı aralıkla iner
+            float ek = KazaYaziEk();
+            float h = (ipucuVar ? 880f : 720f) + F + ek, ust = h * 0.5f;
             kazaPaneli.sizeDelta = new Vector2(kazaPaneli.sizeDelta.x, h);
             if (kazaSerit != null) kazaSerit.anchoredPosition = new Vector2(0f, ust);
             if (kazaFoto != null) kazaFoto.anchoredPosition = new Vector2(0f, ust - 100f - F * 0.5f);
-            kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f - F);
-            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f);
-            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f);
-            if (kazaAtlaDugmesi != null) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f);
+            kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f - F - ek * 0.5f);
+            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f - ek * 0.5f);
+            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f);
+            if (kazaAtlaDugmesi != null) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f);
             ((RectTransform)kazaEvDugmesi.transform).anchoredPosition = new Vector2(0f, -ust + 30f);
         }
 

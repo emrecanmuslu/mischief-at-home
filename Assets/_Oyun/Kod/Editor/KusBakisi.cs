@@ -66,7 +66,8 @@ namespace Yaramaz.Editor
             if (!Application.isPlaying) return "Play değil";
             Application.runInBackground = true;
             System.IO.Directory.CreateDirectory(Klasor);
-            liste = nos; sira = 0; acildi = false; hazir = BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.Veri != null; // bölüm açıksa menü beklenmez menuZamani = 0; Suruyor = true; topHata = topUyari = 0;
+            liste = nos; sira = 0; acildi = false; hazir = BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.Veri != null; // bölüm açıksa menü beklenmez
+            menuZamani = 0; Suruyor = true; topHata = topUyari = 0;
             log = new StringBuilder();
             EditorApplication.update -= Adim; EditorApplication.update += Adim;
             return "başladı " + nos.Length;
@@ -245,6 +246,8 @@ namespace Yaramaz.Editor
                 return Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg) <= hfov * 0.5f && Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg) <= vfov * 0.5f;
             }
             bool IlkKarede(Vector3 p) => IlkKaredeK(p, kamPos, mRot);
+            // A4 kadraj taraması (2026-12-22): açılış bakışında kameranın asılı olduğu köşenin yakın duvarı (EvKamerasi.DuvarPayi'nin ölçüsü)
+            if (ek != null) { float dk = ek.DuvarKaplama(mYaw, mPitch); if (dk >= 0.1f) U.Add($"açılış kadrajını yakın duvar kaplıyor (%{dk * 100f:F0})"); }
             // ikinci kamera (KAM 2): merkez bakışı odağına (oyundaki gibi: KameraDegistirici odak yoksa çocuğa bakar); aynı çevirme sınırları
             bool k2 = v.kamera2Yeri != Vector3.zero; var kam2 = v.kamera2Yeri;
             var odak2 = K2Odak(v, y);
@@ -452,7 +455,8 @@ namespace Yaramaz.Editor
 
             // --- çocuk başlangıcı ---
             var anim = y.cocuk.GetComponentInChildren<Animator>();
-            var cocukIleri = anim != null ? anim.transform.forward : cocukT.forward; cocukIleri.y = 0f; cocukIleri.Normalize();
+            // A4 (2026-12-22): yüz yönü = kökün ileri yönü (yeni hareket sisteminde Model 180° dönük: Animator'ün ileri yönü sırtıdır, CocukAyak)
+            var cocukIleri = cocukT.forward; cocukIleri.y = 0f; cocukIleri.Normalize();
             var ust = cp + Vector3.up * 0.95f;
             foreach (var c in Physics.OverlapCapsule(cp + Vector3.up * 0.35f, ust, 0.17f, ~0, QueryTriggerInteraction.Ignore))
             {

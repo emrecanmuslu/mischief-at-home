@@ -47,7 +47,7 @@ namespace Yaramaz
                 if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             }
             if (emekEkrani != null) emekKapatDugmesi.tiklandi.AddListener(EmekKapat);
-            Ayarlar.Degisti += AyarYazilari; Dil.Degisti += DilDegisti; AyarYazilari();
+            Ayarlar.Degisti += AyarYazilari; Dil.Degisti += DilDegisti; AyarYazilari(); YaziSigdir();
         }
 
         void AyarYazilari()
@@ -70,9 +70,20 @@ namespace Yaramaz
         }
 
         /// Dil değişti: kodla yazılan ekran metinleri yenilenir (sabit yazılar DilYazi ile kendini yeniler).
+        /// A4 yazı taşması taraması (2026-12-22, 11 dil): sahnedeki dar etiketler uzun dillerde üç noktayla kesiliyordu. Duraklatma
+        /// "Ana menü" (fr/es/pt-BR/ru/ja) iki satıra kayar (kutu iki satır boyu); kaza panosu "Tekrar dene" (ru) daha küçük puntoya
+        /// inebilir. Ayarlar satırları (ru "Gizlilik politikası") SatirlariEsitle'de 24 puntoya dek iner.
+        void YaziSigdir()
+        {
+            TMP_Text Bul(Component k, string ad) { var t = k != null ? k.transform.Find(ad) : null; return t != null ? t.GetComponent<TMP_Text>() : null; }
+            var am = Bul(durAnaMenuDugmesi, "Ad");
+            if (am != null) { am.textWrappingMode = TextWrappingModes.Normal; am.rectTransform.sizeDelta = new Vector2(am.rectTransform.sizeDelta.x, Mathf.Max(am.rectTransform.sizeDelta.y, 72f)); }
+            var kt = Bul(kazaTekrarDugmesi, "Yazi"); if (kt != null && kt.enableAutoSizing) kt.fontSizeMin = Mathf.Min(kt.fontSizeMin, 34f);
+        }
+
         void DilDegisti()
         {
-            AyarYazilari(); SatirlariEsitle();
+            AyarYazilari(); SatirlariEsitle(); YaziSigdir();
             Tween.Delay(this, 0.05f, t => t.SatirlariEsitle(), useUnscaledTime: true); // DilYazi'lı satırlar da yeni dile geçtikten sonra
             if (surumYazisi != null) surumYazisi.text = Dil.F("ayarlar.surum", "Sürüm {0}", Application.version);
             OynaYazisi(); EvKartYenile();
@@ -241,7 +252,7 @@ namespace Yaramaz
             {
                 if (!satir.name.EndsWith("Satiri")) continue;
                 var y = satir.Find("Yazi")?.GetComponent<TMP_Text>(); if (y == null) continue;
-                y.enableAutoSizing = true; y.ForceMeshUpdate();
+                y.enableAutoSizing = true; y.fontSizeMin = Mathf.Min(y.fontSizeMin, 24f); y.ForceMeshUpdate(); // A4: ru "Gizlilik politikası" 30'da kesiliyordu
                 enKucuk = Mathf.Min(enKucuk, y.fontSize); liste.Add(y);
             }
             if (liste.Count == 0) return;
