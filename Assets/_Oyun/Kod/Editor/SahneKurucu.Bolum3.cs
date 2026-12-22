@@ -155,7 +155,8 @@ namespace Yaramaz.Editor
             b.tema = T1;
             b.anneSure = 25f; b.anneYeri = new Vector3(2.4f, 0f, -0.36f); // salon kapısı (sağ duvar)
             // ikinci kamera (2026-12-15 kullanıcı kararı): yemek odasının arka köşesinden; kapaklı dolap, elma ve kurabiye bu odada
-            b.kamera2Yeri = new Vector3(2.3f, 2.45f, 2.3f); b.kamera2Odak = new Vector3(-0.6f, 0.5f, 1.4f); b.kamera2Adi = new Metin("kam.yemek", "YEMEK ODASI · KAM 2");
+            // mobil test 3: köşe pahlı Salon_D'de (2.3, 2.45, 2.3) pah duvarının 1 m dışında kalıyordu; pahın iç tarafına, sandalyenin üstüne düşmeden
+            b.kamera2Yeri = new Vector3(1.8f, 2.45f, 1.05f); b.kamera2Odak = new Vector3(-0.6f, 0.6f, 1.5f); b.kamera2Adi = new Metin("kam.yemek", "YEMEK ODASI · KAM 2");
             b.yerlesimler = new[]
             {
                 // iki oda: bölmenin ortasında 1 m kapı aralığı
@@ -169,16 +170,17 @@ namespace Yaramaz.Editor
                 B3Y("Mobilya/Lamba", new Vector3(-2.1f, 0, 2.1f)),
                 B3Y("Mobilya/Tablo", new Vector3(-0.6f, 1.45f, 2.45f)),
                 // salon: kanepe sırtı bölmeye dayalı, yüzü kameraya (2026-12-16 mobil test: sol duvardayken kameranın dibinde kalıp
-                // kadrajın yarısını kapatıyordu); oyuncak sepeti halıda
-                B3Y("Mobilya/Kanepe", new Vector3(-1.5f, 0, 0.08f), 180),
-                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.5f, 0, 0.08f), 180f),
-                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.5f, 0, 0.08f), 180f, 0.035f),
+                // kadrajın yarısını kapatıyordu); oyuncak sepeti halıda. Mobil test 3: açı 0 (önü -z, kameraya); 180 yüzünü bölmeye çeviriyordu
+                B3Y("Mobilya/Kanepe", new Vector3(-1.5f, 0, 0.08f), 0),
+                Minder("KanepeMinderiSol", "yastik1", new Vector3(-1.5f, 0, 0.08f), 0f),
+                Minder("KanepeMinderiSag", "yastik2", new Vector3(-1.5f, 0, 0.08f), 0f, 0.035f),
                 B3Y("Mobilya/B5_OyuncakSepeti", new Vector3(-0.45f, 0, -1.55f), -15),
                 B3Y("Oyuncak/Kup", new Vector3(-0.5f, 0.11f, -1.55f), 15, "kup1"),
                 // yemek odasının sol duvarında kapaklı dolap (2026-12-15: öbür oda da kullanılsın; ikinci kameradan görünür)
                 B3Y("Mobilya/KapakliDolap", new Vector3(-2.27f, 0, 1.3f), 270),
-                B3Y("Esya/MtfElma", new Vector3(-2.27f, 0.95f, 1.62f)), // elma ile kurabiye arası 64 cm: dokunuş yanlış eşyayı seçmesin
-                B3Y("Esya/MtfKurabiye", new Vector3(-2.27f, 0.955f, 0.98f), 20),
+                // elma ile kurabiye arası 44 cm (dokunuş yanlış eşyayı seçmesin); mobil test 3: dolap üstünün tam kenarındaydılar, içeri alındı
+                B3Y("Esya/MtfElma", new Vector3(-2.27f, 0.95f, 1.5f)),
+                B3Y("Esya/MtfKurabiye", new Vector3(-2.27f, 0.955f, 1.06f), 20),
             };
             b.cocukYeri = new Vector3(-1.0f, 0, -1.6f); b.cocukAci = 40f;
             b.ilkDurum = "pasta";
