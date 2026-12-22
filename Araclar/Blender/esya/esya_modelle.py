@@ -965,14 +965,37 @@ def klozet_vanasi():
     birlestir('Orgu')
 
 def dugme_kapagi():
-    # ocak düğmesi çocuk kilidi kapağı 50 x 9 cm: kubbeli şeffaf plastik kapak, sarı mandal, kilitli çocuk yüzü etiketi
-    kutu('Kapak', (0.5, 0.045, 0.09), (0, -0.025, 0), 0.6, 3)
-    for x in (-0.12, 0.0, 0.12): kutu('Kabartma', (0.07, 0.004, 0.05), (x, -0.048, 0.0), 0.6, 2)
-    kutu('Mandal', (0.06, 0.02, 0.025), (0.18, -0.05, 0.035), 0.5, 2)
-    elips('Etiket', 0.019, (-0.18, -0.0485, 0), (1, 0.15, 1), 8, 18, 1)
-    for x in (-0.187, -0.173): elips('Yuz', 0.0025, (x, -0.051, 0.004), (1, 0.5, 1), 6, 8, 0)
-    boru('Yuz', [(-0.188, -0.0512, -0.005), (-0.18, -0.0515, -0.009), (-0.172, -0.0512, -0.005)], 0.0012, 5)
-    for ad in ('Kabartma', 'Yuz'): birlestir(ad)
+    # ocak düğme koruyucusu (2026-12-22 yeniden, gerçek ürün): ocağın ön paneline yapışan taban çerçeve, üstte menteşe pimi,
+    # menteşeden sarkan kubbeli şeffaf kapak (arkası açık, 2 mm kabuk), her düğmenin önünde kubbe + çevre kaburgası (4 düğme yeri),
+    # sağ altta tabana kancalanan sarı çocuk kilidi mandalı, solda yeşil etiket ve kilitli çocuk yüzü. 50 x 9 x ~5 cm.
+    # Kök arka yüzün ortası (ocağa yaslanan yüz, y=0), ön -Y.
+    kutu('Taban', (0.5, 0.006, 0.014), (0, -0.003, 0.038), 0.5, 2)
+    kutu('Taban', (0.5, 0.006, 0.012), (0, -0.003, -0.039), 0.5, 2)
+    for sx in (-1, 1): kutu('Taban', (0.012, 0.006, 0.09), (sx * 0.244, -0.003, 0), 0.5, 2)
+    kutu('Taban', (0.05, 0.01, 0.006), (0.19, -0.008, -0.041), 0.5, 1)  # mandal karşılığı (tırnak yuvası)
+    # şeffaf kubbe kapak: y -0.006..-0.044, z -0.044..0.032; üst kenar menteşe boğumlarına oturur
+    yf = -0.044
+    _tepsi('Kapak', (0.48, 0.076, 0.076), (0, -0.006, -0.006), 0.03, 4, 0.002, kes_y=0.0)
+    for x in (-0.12, -0.04, 0.04, 0.12):
+        elips('Kabartma', 0.026, (x, yf + 0.002, -0.006), (1, 0.32, 1), 8, 20, 0)
+        h = halka('Kabartma', 0.0285, 0.0016, 24, 4); donustur(h, (x, yf - 0.0005, -0.006), (90, 0, 0))
+    for x in (-0.16, -0.08, 0.0, 0.08, 0.16): kutu('Kabartma', (0.003, 0.003, 0.03), (x, yf - 0.0008, -0.006), 0.5, 1)
+    # menteşe: pim + kapağa/tabana sırayla bağlı boğumlar
+    boru('Mentese', [(-0.235, -0.009, 0.039), (0.235, -0.009, 0.039)], 0.0022, 8)
+    for x in (-0.2, -0.12, -0.04, 0.04, 0.12, 0.2): boru('Mentese', [(x - 0.016, -0.009, 0.039), (x + 0.016, -0.009, 0.039)], 0.0042, 10)
+    # çocuk kilidi mandalı: basmalı sarı düğme, tutunma çizgileri, alttan tabandaki yuvaya giren tırnak
+    kutu('Mandal', (0.042, 0.01, 0.024), (0.19, yf - 0.003, -0.019), 0.6, 2)
+    for dx in (-0.01, 0.0, 0.01): kutu('Mandal', (0.003, 0.0025, 0.016), (0.19 + dx, yf - 0.0085, -0.019), 0.5, 1)
+    kutu('Mandal', (0.03, 0.004, 0.016), (0.19, yf + 0.002, -0.036), 0.4, 1)
+    kutu('Mandal', (0.03, 0.032, 0.003), (0.19, -0.026, -0.0445), 0.4, 1)
+    # yeşil etiket, kilitli çocuk yüzü ve üstünde küçük asma kilit simgesi
+    elips('Etiket', 0.019, (-0.195, yf + 0.0005, -0.003), (1, 0.15, 1), 6, 20, 0)
+    h = halka('Yuz', 0.0135, 0.0008, 24, 4); donustur(h, (-0.195, yf - 0.0022, -0.004), (90, 0, 0))
+    for x in (-0.2, -0.19): elips('Yuz', 0.0018, (x, yf - 0.0024, 0.0), (1, 0.4, 1), 6, 8, 0)
+    boru('Yuz', [(-0.2015, yf - 0.0026, -0.0085), (-0.195, yf - 0.0028, -0.0105), (-0.1885, yf - 0.0026, -0.0085)], 0.001, 5)
+    h = halka('Yuz', 0.003, 0.0008, 12, 4); donustur(h, (-0.195, yf - 0.0024, 0.0125), (90, 0, 0))
+    kutu('Yuz', (0.008, 0.0015, 0.0055), (-0.195, yf - 0.0026, 0.0095), 0.3, 1)
+    for ad in ('Taban', 'Kabartma', 'Mentese', 'Mandal', 'Yuz'): birlestir(ad)
 
 def kapi_kilidi():
     # kapı üstü kilit kasası: demir gövde, vidalar, pirinç anahtar deliği plakası, topuz, karşılık
@@ -1243,53 +1266,138 @@ def seker_sepeti():
         h = halka('Serit2', 0.013 - i * 0.006, 0.0022, 12, 4); donustur(h, (-0.03, 0.0, H + 0.09), (90, 0, 20))
     for ad in ('Cubuk', 'Serit', 'Kulp', 'KulpBag', 'Seker1', 'Seker2', 'Seker3', 'Seker4', 'Serit2'): birlestir(ad)
 
-# ---- sigorta kutusu (2026-12-15, Seviye 8: şalter modeli yenilendi). Kök kutunun ortası (z=0 orta), arka +Y (duvar), ön -Y.
+# ---- sigorta kutusu (2026-12-15, Seviye 8; 2026-12-22 yeniden: gerçek sigorta kutusu — iç pano kapağı, DIN rayında altı otomat,
+# yazılı etiket şeritleri, üstten kablo rakorları, alttan kanal; ana şalter yük ayırıcı gövdesi; katlanmış sac kapak, panjur, döner mandal).
+# Kök kutunun ortası (z=0 orta), arka +Y (duvar), ön -Y. Dış ölçü 0.30 x 0.10 x 0.40 değişmez (Unity SahneKurucu.Kesif buna göre).
+def _tepsi(ad, boyut, yer, r, kesim, kal, kes_y=None):
+    """Arkası (+Y) açık, kenarları yuvarlatılmış sac tepsi (katlanmış sac kapak / şeffaf kubbe). kes_y verilirse kutu o düzlemden
+    kesilir (arka yarısı atılır); kal: içe doğru sac kalınlığı."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts: v.co = Vector((v.co.x * boyut[0], v.co.y * boyut[1], v.co.z * boyut[2]))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=kesim, profile=0.5, affect='EDGES', clamp_overlap=True)
+    if kes_y is None:
+        bm.normal_update(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.99], context='FACES')
+    else:
+        g = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        bmesh.ops.bisect_plane(bm, geom=g, plane_co=(0, kes_y, 0), plane_no=(0, 1, 0), clear_outer=True)
+    ob = nesne(ad, bm, True, 0, aci=50)
+    m = ob.modifiers.new('S', 'SOLIDIFY'); m.thickness = kal; m.offset = -1; m.use_even_offset = True
+    return donustur(ob, yer)
+
 def sigorta_kasa():
-    w, h, d = 0.3, 0.4, 0.1
-    kutu('Govde', (w, 0.012, h), (0, d / 2 - 0.006, 0), 0.3, 2)
-    for sz in (-1, 1): kutu('Govde', (w, d, 0.012), (0, 0, sz * (h / 2 - 0.006)), 0.3, 2)
-    for sx in (-1, 1): kutu('Govde', (0.012, d, h), (sx * (w / 2 - 0.006), 0, 0), 0.3, 2)
-    # ön çerçeve dudağı
-    for sz in (-1, 1): kutu('Govde', (w, 0.008, 0.018), (0, -d / 2 + 0.004, sz * (h / 2 - 0.009)), 0.4, 2)
-    for sx in (-1, 1): kutu('Govde', (0.018, 0.008, h), (sx * (w / 2 - 0.009), -d / 2 + 0.004, 0), 0.4, 2)
-    kutu('Ray', (0.25, 0.012, 0.035), (0, 0.035, 0.1), 0.2, 1)
-    for i in range(4):
-        x = -0.09 + i * 0.06
-        kutu('Sigorta', (0.05, 0.05, 0.085), (x, 0.012, 0.1), 0.25, 2)
-        kutu('Sigorta', (0.042, 0.02, 0.04), (x, -0.02, 0.1), 0.3, 2)
-        kutu('SigortaKol', (0.014, 0.018, 0.022), (x, -0.034, 0.11 + (0.006 if i != 2 else -0.006)), 0.45, 2)
-        kutu('Etiket', (0.04, 0.003, 0.012), (x, -0.031, 0.072), 0.2, 1)
-    # kablo kanalı ve kablolar (alt)
-    kutu('Kanal', (0.26, 0.03, 0.03), (0, 0.025, -0.165), 0.3, 2)
-    for i, x in enumerate((-0.08, 0.0, 0.08)):
-        boru('Kablo%d' % (i % 3 + 1), [(x, 0.03, -0.15), (x, 0.025, -0.12), (x * 0.4, 0.02, -0.09)], 0.005, 8)
-    for ad in ('Govde', 'Sigorta', 'SigortaKol', 'Etiket'): birlestir(ad)
+    w, h, d, t = 0.3, 0.4, 0.1, 0.01
+    # sac kasa: arka duvar, üst/alt, yanlar ve önde içe katlanmış dudak
+    kutu('Govde', (w, t, h), (0, d / 2 - t / 2, 0), 0.3, 2)
+    for sz in (-1, 1): kutu('Govde', (w, d, t), (0, 0, sz * (h / 2 - t / 2)), 0.3, 2)
+    for sx in (-1, 1): kutu('Govde', (t, d, h), (sx * (w / 2 - t / 2), 0, 0), 0.3, 2)
+    for sz in (-1, 1): kutu('Govde', (w, 0.008, 0.02), (0, -d / 2 + 0.004, sz * (h / 2 - 0.01)), 0.4, 2)
+    for sx in (-1, 1): kutu('Govde', (0.02, 0.008, h - 0.02), (sx * (w / 2 - 0.01), -d / 2 + 0.004, 0), 0.4, 2)
+    # iç pano kapağı (otomatların boyunu dışarı veren pencereli sac, kenarları arkaya katlı): pencere z 0.078..0.122, x ±0.108
+    yp, zc = -0.024, 0.1
+    for zz, hh in ((0.146, 0.048), (0.054, 0.048)): kutu('Govde', (0.27, 0.003, hh), (0, yp, zz), 0.5, 1)
+    for sx in (-1, 1): kutu('Govde', (0.027, 0.003, 0.046), (sx * 0.1215, yp, zc), 0.5, 1)
+    for zz in (0.1685, 0.0315): kutu('Govde', (0.27, 0.018, 0.003), (0, yp + 0.009, zz), 0.5, 1)
+    # DIN rayı (şapka profil) ve pano kapağı vidaları
+    kutu('Ray', (0.27, 0.006, 0.035), (0, 0.037, zc), 0.3, 1)
+    for sz in (-1, 1): kutu('Ray', (0.27, 0.008, 0.005), (0, 0.031, zc + sz * 0.016), 0.3, 1)
+    for sx in (-1, 1):
+        for zz in (0.05, 0.15):
+            o = torna('Ray', [(0, 0), (0.0045, 0), (0.0045, 0.0012), (0.003, 0.0024), (0, 0.0026)], 10); _one(o, yp - 0.0015); donustur(o, (sx * 0.122, 0, zz))
+    # altı otomat sigorta: arka gövde rayda, önde pencereden çıkan boyun, mandal kolu (biri aşağıda = atmış), boyunda ve panoda yazı etiketi
+    for i in range(6):
+        x = -0.09 + i * 0.036
+        kutu('Sigorta', (0.034, 0.048, 0.085), (x, 0.003, zc), 0.2, 1)
+        kutu('Sigorta', (0.031, 0.018, 0.044), (x, -0.028, zc), 0.3, 1)
+        s = -1 if i == 4 else 1
+        o = kutu('SigortaKol', (0.011, 0.016, 0.014), (0, 0, 0), 0.5, 1); donustur(o, (x, -0.039, zc + 0.006 * s), (-25 * s, 0, 0))
+        kutu('SigortaKol', (0.013, 0.004, 0.022), (x, -0.0375, zc), 0.4, 1)       # kol yuvası
+        kutu('Etiket', (0.024, 0.0015, 0.007), (x, -0.0375, zc - 0.0145), 0.2, 1)  # boyunda değer etiketi
+        kutu('SigortaKol', (0.012, 0.0008, 0.0016), (x, -0.0384, zc - 0.0145), 0, 1)
+        kutu('Etiket', (0.03, 0.0015, 0.013), (x, yp - 0.0022, 0.137), 0.2, 1)     # panoda devre adı etiketi
+        for dz, ln in ((0.0025, 0.022), (-0.0022, 0.014 + 0.003 * (i % 3))):
+            kutu('SigortaKol', (ln, 0.0008, 0.0014), (x - (0.022 - ln) / 2, yp - 0.0032, 0.137 + dz), 0, 1)
+    # kablo kanalı (kapaklı) ve kablolar: alttan şaltere, şalterden otomatlara, üstteki rakorlardan otomatlara
+    kutu('Kanal', (0.26, 0.03, 0.026), (0, 0.028, -0.172), 0.3, 2)
+    kutu('Kanal', (0.264, 0.007, 0.03), (0, 0.0115, -0.171), 0.3, 2)
+    for sx in (-1, 1):
+        o = torna('Kanal', [(0.011, 0), (0.011, 0.004), (0.0095, 0.004), (0.0095, 0.008), (0.0075, 0.011), (0.0045, 0.011), (0.0045, 0.0)], 14)
+        donustur(o, (sx * 0.1, 0.015, h / 2 - t), (180, 0, 0))
+    for k, x in enumerate((-0.04, 0.0, 0.04)):
+        boru('Kablo%d' % (k + 1), [(x, 0.02, -0.16), (x, 0.019, -0.15), (x * 0.75, 0.018, -0.138), (x * 0.75, 0.018, -0.12)], 0.0045, 8)
+    for k, (x0, x1) in enumerate(((-0.03, -0.09), (0.0, -0.018), (0.03, 0.054))):
+        boru('Kablo%d' % (k + 1), [(x0, 0.014, -0.01), (x0, 0.014, 0.012), ((x0 + x1) / 2, 0.012, 0.03), (x1, 0.01, 0.046), (x1, 0.01, 0.065)], 0.0035, 8)
+    for k, sx in ((0, -1), (1, 1)):
+        x = sx * 0.1
+        boru('Kablo%d' % (k + 1), [(x, 0.015, 0.2), (x, 0.015, 0.175), (x * 0.92, 0.013, 0.16), (x * 0.9, 0.01, 0.145), (x * 0.9, 0.01, 0.13)], 0.004, 8)
+    for ad in ('Govde', 'Ray', 'Sigorta', 'SigortaKol', 'Etiket', 'Kanal', 'Kablo1', 'Kablo2', 'Kablo3'): birlestir(ad)
 
 def salter_govde():
-    kutu('Govde', (0.12, 0.06, 0.14), (0, 0, 0), 0.25, 3)
-    kutu('Yuva', (0.06, 0.012, 0.1), (0, -0.031, 0), 0.4, 2)
-    kutu('Etiket', (0.08, 0.003, 0.018), (0, -0.031, 0.058), 0.3, 1)
-    for sx in (-1, 1): torna('Vida', [(0, 0), (0.006, 0), (0.006, 0.003), (0, 0.004)], 12).data.transform(Matrix.Translation((sx * 0.045, -0.03, -0.055)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
-    birlestir('Vida')
+    # ana şalter (dört kutuplu yük ayırıcı), orijin ortada, 0.12 x 0.06 x 0.14. Gövde + önde basamaklı boyun; koyu kol yuvası
+    # (kol pivotu yerel (0, -0.035, ±0.012) yuvanın içinde); I / O etiketleri, üstte etiket şeridi, köşe vidaları, klemens delikleri.
+    kutu('Govde', (0.12, 0.042, 0.14), (0, 0.009, 0), 0.25, 2)
+    kutu('Govde', (0.106, 0.02, 0.092), (0, -0.02, 0), 0.3, 2)
+    # yuva: boyundan çıkan ince çerçeve (y -0.03..-0.036) ve koyu taban; yarık x ±0.018, z ±0.05
+    for sz in (-1, 1): kutu('Yuva', (0.062, 0.006, 0.01), (0, -0.033, sz * 0.055), 0.4, 1)
+    for sx in (-1, 1): kutu('Yuva', (0.012, 0.006, 0.12), (sx * 0.025, -0.033, 0), 0.4, 1)
+    kutu('Yuva', (0.04, 0.002, 0.104), (0, -0.031, 0), 0.3, 1)
+    # etiketler: boyunda yuvanın sağında üstte "I", altta "O"; gövdenin üst ön yüzünde yazılı şerit
+    for sz in (-1, 1): kutu('Etiket', (0.016, 0.0015, 0.018), (0.043, -0.0305, sz * 0.03), 0.2, 1)
+    kutu('Yuva', (0.0022, 0.0008, 0.011), (0.043, -0.0317, 0.03), 0, 1)
+    h = halka('Yuva', 0.0042, 0.0011, 14, 4); donustur(h, (0.043, -0.0315, -0.03), (90, 0, 0))
+    kutu('Etiket', (0.088, 0.0015, 0.014), (0, -0.0125, 0.058), 0.2, 1)
+    for dx, ln in ((-0.028, 0.022), (0.004, 0.03), (0.032, 0.014)): kutu('Yuva', (ln, 0.0008, 0.003), (dx, -0.0135, 0.058), 0, 1)
+    # klemens delikleri (üst ve alt yüz) — kablolar buradan girer
+    for sz in (-1, 1):
+        for x in (-0.045, -0.015, 0.015, 0.045): kutu('Yuva', (0.012, 0.012, 0.002), (x, 0.004, sz * 0.0702), 0.3, 1)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            o = torna('Vida', [(0, 0), (0.0048, 0), (0.0048, 0.0012), (0.0032, 0.0026), (0, 0.003)], 10); _one(o, -0.012); donustur(o, (sx * 0.052, 0, sz * 0.06))
+    for ad in ('Govde', 'Yuva', 'Etiket', 'Vida'): birlestir(ad)
 
 def salter_kol():
-    # orijin pivotta; kol önde (-Y) ve yukarı; ucunda kabarık tutamak
-    kutu('Kol', (0.03, 0.03, 0.06), (0, -0.01, 0.0), 0.4, 3)
-    kutu('Tutamak', (0.05, 0.035, 0.024), (0, -0.016, 0.03), 0.5, 3)
+    # orijin pivotta (yuvanın içinde, Unity'de iki kopya: biri 180° Z dönük = aşağı). Göbek X ekseninde döner; kol 15° öne eğik yukarı,
+    # ucunda enine kabarık tutamak. Ön (-Y) en çok 2.2 cm: kapak kapalıyken kapağa değmez.
+    boru('Kol', [(-0.013, 0, 0), (0.013, 0, 0)], 0.0085, 14)
+    o = kutu('Kol', (0.02, 0.011, 0.046), (0, 0, 0), 0.5, 2); donustur(o, (0, -0.023 * math.sin(math.radians(15)), 0.023 * math.cos(math.radians(15))), (15, 0, 0))
+    o = kutu('Tutamak', (0.032, 0.017, 0.016), (0, 0, 0), 0.85, 2); a = math.radians(15); donustur(o, (0, -0.048 * math.sin(a) - 0.002, 0.048 * math.cos(a)), (15, 0, 0))
+    birlestir('Kol'); birlestir('Tutamak')
 
 def sigorta_kapak():
-    # orijin sol menteşede; kapak +X yönünde 31 cm, 41 cm yüksek; önünde sarı uyarı levhası (şimşek), sağda mandal, iki menteşe
-    w, h = 0.31, 0.41
-    kutu('Kapak', (w, 0.012, h), (w / 2, 0, 0), 0.3, 2)
-    kutu('Kapak', (w - 0.04, 0.004, h - 0.04), (w / 2, -0.007, 0), 0.4, 2)
-    for i in range(5): kutu('Panjur', (0.12, 0.004, 0.006), (w / 2, -0.009, -0.13 + i * 0.016), 0.5, 1)
-    o = kalip('Levha', [(-0.04, 0), (0, 0.04), (0.04, 0), (0, -0.04)], -0.002, 0.002, 1); donustur(o, (w / 2, -0.011, 0.07), (90, 0, 0))
-    o = kalip('Simsek', [(-0.006, 0.026), (0.01, 0.026), (0.002, 0.004), (0.012, 0.004), (-0.008, -0.028), (-0.002, -0.004), (-0.012, -0.004)], -0.002, 0.002, 0)
-    donustur(o, (w / 2, -0.0135, 0.07), (90, 0, 0))
-    kutu('Mandal', (0.022, 0.018, 0.05), (w - 0.025, -0.012, 0), 0.5, 2)
+    # orijin sol menteşe ekseni; kapak +X yönünde 31 cm, 41 cm yüksek, 1.2 cm kalın: kenarları arkaya katlı sac tepsi (arkası açık),
+    # önde preslenmiş kabarık panel, altta panjur, sarı üçgen yıldırım levhası, sağda döner mandal (arkada kilit dili), iki menteşe
+    w, h, t = 0.31, 0.41, 0.012
+    x0 = 0.004; cx = (x0 + w) / 2
+    _tepsi('Kapak', (w - x0, t, h), (cx, 0, 0), 0.004, 3, 0.002)
+    kutu('Kapak', (w - x0 - 0.05, 0.003, h - 0.05), (cx, -t / 2 - 0.001, 0), 0.6, 2)
+    yf = -t / 2 - 0.0025  # kabarık panelin ön yüzü
+    for i in range(7):
+        o = kutu('Panjur', (0.13, 0.0028, 0.011), (0, 0, 0), 0.4, 1); donustur(o, (cx, yf - 0.0022, -0.155 + i * 0.015), (-32, 0, 0))
+    tri = [(0, 0.05), (-0.0433, -0.025), (0.0433, -0.025)]
+    yuv = []
+    for i in range(3):
+        p, q, r_ = (Vector(tri[i - 1] + (0,)), Vector(tri[i] + (0,)), Vector(tri[(i + 1) % 3] + (0,)))
+        for k in range(4):
+            u = k / 3; a_ = q + (p - q).normalized() * 0.008 * (1 - u); b_ = q + (r_ - q).normalized() * 0.008 * u
+            yuv.append(((a_ + b_) / 2).to_2d())
+    o = kalip('Levha', [tuple(v) for v in yuv], 0.0, 0.0016, 1); donustur(o, (cx, yf, 0.075), (90, 0, 0))
+    ic = [(Vector(p) * 0.8) for p in tri]
+    yol = [(cx + v.x, yf - 0.0018, 0.075 + v.y - 0.002) for v in ic + ic[:1]]
+    o = boru('Simsek', yol, 0.0017, 6); donustur(o)
+    o = kalip('Simsek', [(-0.006, 0.026), (0.01, 0.026), (0.002, 0.006), (0.011, 0.006), (-0.008, -0.026), (-0.002, -0.002), (-0.011, -0.002)], 0.0, 0.0012, 0)
+    donustur(o, (cx, yf - 0.0015, 0.07), (90, 0, 0)); donustur(o, olcek=(0.75, 1, 0.75)); donustur(o, (cx * 0.25, 0, 0.0175))
+    # döner mandal: kabartma göbek + kanatlı tutamak; arkada kilit dili (kapalıyken kasanın ön dudağının arkasına girer)
+    mx = w - 0.04
+    o = torna('Mandal', [(0, 0), (0.0145, 0), (0.0145, 0.0025), (0.012, 0.0055), (0, 0.006)], 18); _one(o, -t / 2); donustur(o, (mx, 0, 0))
+    o = kutu('Mandal', (0.009, 0.011, 0.036), (0, 0, 0), 0.6, 2); donustur(o, (mx, -t / 2 - 0.0105, 0))
+    o = torna('Mandal', [(0, 0), (0.0045, 0), (0.0045, 0.012), (0, 0.012)], 10); _one(o, t / 2 + 0.012); donustur(o, (mx, 0, 0))
+    kutu('Mandal', (0.017, 0.003, 0.018), (mx + 0.0105, t / 2 + 0.0095, 0), 0.4, 1)
     for sz in (-1, 1):
-        o = torna('Mentese', [(0, -0.025), (0.007, -0.025), (0.007, 0.025), (0, 0.025)], 12); donustur(o, (0, -0.002, sz * 0.15))
-    birlestir('Mentese'); birlestir('Kapak'); birlestir('Panjur')
+        o = torna('Mentese', [(0, -0.026), (0.0055, -0.026), (0.006, -0.024), (0.006, -0.009), (0.0052, -0.008), (0.0052, -0.007), (0.006, -0.006),
+                              (0.006, 0.006), (0.0052, 0.007), (0.0052, 0.008), (0.006, 0.009), (0.006, 0.024), (0.0055, 0.026), (0, 0.026)], 10)
+        donustur(o, (0, 0, sz * 0.15))
+        o = torna('Mentese', [(0, 0), (0.002, 0), (0.002, 0.004), (0, 0.0045)], 8); donustur(o, (0, 0, sz * 0.15 + 0.026))
+        kutu('Mentese', (0.016, 0.0025, 0.046), (0.011, -t / 2 - 0.0012, sz * 0.15), 0.4, 1)
+    for ad in ('Kapak', 'Panjur', 'Simsek', 'Mandal', 'Mentese'): birlestir(ad)
 
 def z_harfi():
     # horlama "Z" harfi (kabarık keçe), XZ düzleminde, kalınlık Y
@@ -1505,6 +1613,79 @@ def makine_kadran():
     kutu('Tutamak', (0.016, 0.022, 0.07), (0, -0.036, 0), 0.6, 3)
     kutu('Ibre', (0.006, 0.006, 0.022), (0, -0.048, 0.022), 0.5, 2)
 
+# ---- 2026-12-22 yeni küçük eşyalar
+def cekmece_kilidi():
+    # çekmece kilit göbeği (2026-12-22): pirinç oval rozet (2.8 x 3.0 cm, kubbeli kenar), ortada 1.6 cm silindir göbek (rozetten 4 mm çıkık),
+    # göbekte gerçek anahtar yarığı (delinmiş; koyu iç dolgu 'Delik' yarığın duvarlarını ve dibini kaplar). Orijin arka yüzün ortası
+    # (çekmeceye değen yüz, y=0), ön -Y; toplam derinlik 6.5 mm.
+    o = torna('Rozet', [(0, 0), (0.014, 0), (0.014, 0.0007), (0.0128, 0.0019), (0.0105, 0.0025), (0, 0.0025)], 32); _one(o); donustur(o, olcek=(1, 1, 1.08))
+    g = torna('Gobek', [(0, 0.002), (0.0082, 0.002), (0.0082, 0.0056), (0.0077, 0.0063), (0.007, 0.0065), (0.0066, 0.0062), (0.0062, 0.0065), (0, 0.0065)], 28); _one(g)
+    # anahtar deliği: üstte yuvarlak, altta aşağı doğru hafif genişleyen yarık (klasik mobilya kilidi)
+    a0 = math.degrees(math.acos(0.0009 / 0.0022))
+    yarik = [(-0.0012, -0.0052), (0.0012, -0.0052)] + \
+            [(0.0022 * math.cos(math.radians(-a0 + k * (180 + 2 * a0) / 14)), 0.0032 + 0.0022 * math.sin(math.radians(-a0 + k * (180 + 2 * a0) / 14))) for k in range(15)]
+    kes = kalip('_kes', yarik, 0.0035, 0.008, 0); donustur(kes, (0, 0, 0), (90, 0, 0))
+    birlestir('Gobek'); _oy(bpy.data.objects['Gobek'], kes)
+    # Delik: yarığın içini kaplayan koyu astar (dip + duvarlar, ön yüzü AÇIK; içe bakan yüzlerle oyuk görünür)
+    bm = bmesh.new(); n = len(yarik); y0, y1 = -0.0034, -0.0064
+    dip = [bm.verts.new((x * 0.97, y0, z * 0.97 + 0.00005)) for x, z in yarik]; agiz = [bm.verts.new((x * 0.97, y1, z * 0.97 + 0.00005)) for x, z in yarik]
+    f = bm.faces.new(dip); bmesh.ops.triangulate(bm, faces=[f])
+    for i in range(n): bm.faces.new((dip[i], dip[(i + 1) % n], agiz[(i + 1) % n], agiz[i]))
+    d = nesne('Delik', bm, False, 0)
+    me = d.data; me.update()
+    if next(p for p in me.polygons if abs(p.normal.y) > 0.9).normal.y > 0: me.flip_normals()  # dip öne (-Y) baksın
+
+def ortu_kancasi():
+    # örtü askısı kancası (2026-12-22): oval ahşap plaka (6 x 9 cm, 1.5 cm, kenarı yuvarlak pervazlı), plakadan çıkan dökme J-kanca
+    # (6 mm, duvardan 6 cm, ucu yukarı kıvrık, ucunda top), kancanın plakaya oturduğu kubbeli dökme taban, iki pirinç vida.
+    # Orijin plakanın arka yüzü ortası (duvara değen, y=0), ön -Y, yukarı +Z. Asma noktası: ASMA_NOKTASI (çalışınca yazdırılır).
+    o = torna('Plaka', [(0, 0), (0.03, 0), (0.03, 0.007), (0.0292, 0.0105), (0.027, 0.0128), (0.0235, 0.0142), (0.021, 0.015), (0, 0.015)], 36)
+    _one(o); donustur(o, olcek=(1, 1, 1.5))
+    zt = 0.006  # kanca tabanının yüksekliği
+    o = torna('Kanca', [(0, 0), (0.0095, 0), (0.009, 0.0025), (0.0065, 0.0045), (0.0045, 0.0058), (0, 0.006)], 18); _one(o, -0.0148); donustur(o, (0, 0, zt))
+    # merkez çizgisi: plakadan öne-aşağı inen kol, alt kıvrım, yukarı kalkan uç (Chaikin ile yumuşatılır)
+    P = [Vector(p) for p in ((0, -0.014, zt), (0, -0.024, zt - 0.003), (0, -0.034, zt - 0.010), (0, -0.042, zt - 0.019), (0, -0.050, zt - 0.024),
+                             (0, -0.0565, zt - 0.019), (0, -0.0585, zt - 0.009), (0, -0.0575, zt + 0.001))]
+    for _ in range(3):
+        Q = [P[0]]
+        for a, b in zip(P, P[1:]): Q += [a * 0.75 + b * 0.25, a * 0.25 + b * 0.75]
+        Q.append(P[-1]); P = Q
+    r = 0.003
+    boru('Kanca', [tuple(p) for p in P], r, 10)
+    elips('Kanca', 0.0052, tuple(P[-1] + Vector((0, 0.0004, 0.0018))), (1, 1, 1), 8, 12, 0)
+    # asma noktası: kıvrımın iç (üst) yüzeyinin en alçak noktası
+    global ASMA_NOKTASI
+    enalt = None
+    for i in range(1, len(P) - 1):
+        t = (P[i + 1] - P[i - 1]).normalized(); nrm = Vector((0, -t.z, t.y))  # YZ düzleminde dik
+        if nrm.z < 0: nrm = -nrm
+        q = P[i] + nrm * r
+        if q.y < -0.03 and (enalt is None or q.z < enalt.z): enalt = q
+    ASMA_NOKTASI = enalt
+    print('[asma] OrtuKancasi asma noktasi (Blender x,y,z):', tuple(round(c, 4) for c in enalt))
+    for zz in (0.034, -0.034):
+        o = torna('Vida', [(0, 0), (0.0042, 0), (0.0042, 0.0008), (0.003, 0.0019), (0, 0.0022)], 12); _one(o, -0.0148); donustur(o, (0, 0, zz))
+        k = kutu('_kes', (0.0075, 0.004, 0.0009), (0, -0.0172, zz), 0, 1); _oy(o, k)
+    for ad in ('Kanca', 'Vida'): birlestir(ad)
+
+def sac_kurutma_tutucu():
+    # saç kurutma makinesi tutucusu (2026-12-22): yuvarlak köşeli duvar plakası (7 x 10 cm, 1.2 cm), öne çıkan iki kollu taşıyıcı ve
+    # yatay halka (iç çap 6 cm, merkez duvardan 7 cm; makinenin ağzı halkadan aşağı geçer, gövde halkaya oturur), halkanın içinde
+    # iki vida. Orijin plakanın arka yüzü ortası (duvara değen, y=0), ön -Y, yukarı +Z.
+    kutu('Plaka', (0.07, 0.012, 0.10), (0, -0.006, 0), 0.9, 3)
+    kutu('Plaka', (0.056, 0.003, 0.086), (0, -0.0125, 0), 0.6, 2)  # önde hafif kabarık yüz
+    zr = -0.018; cy = -0.07; R = 0.0355; r = 0.0055
+    h = halka('Halka', R, r, 40, 10); donustur(h, (0, cy, zr), (0, 0, 0), (1, 1, 1.25))
+    # taşıyıcı kollar: plakanın önünden halkanın arka yayına, alttan destek payandası ile
+    for sx in (-1, 1):
+        a = math.radians(32); hx, hy = sx * R * math.sin(a), cy + R * math.cos(a)
+        boru('Halka', [(sx * 0.02, -0.012, zr + 0.016), (sx * 0.02, -0.022, zr + 0.012), (hx, hy + 0.004, zr + 0.002), (hx, hy, zr)], 0.0045, 10)
+        boru('Halka', [(sx * 0.016, -0.012, zr - 0.024), (sx * 0.018, -0.024, zr - 0.016), (hx * 0.95, hy + 0.002, zr - 0.004)], 0.0035, 8)
+    for zz in (0.034, -0.036):
+        o = torna('Vida', [(0, 0), (0.004, 0), (0.004, 0.0008), (0.0028, 0.0018), (0, 0.002)], 12); _one(o, -0.0152); donustur(o, (0, 0, zz))
+        k = kutu('_kes', (0.007, 0.004, 0.0009), (0, -0.0175, zz), 0, 1); _oy(o, k)
+    for ad in ('Plaka', 'Halka', 'Vida'): birlestir(ad)
+
 if __name__ == '__main__':
     os.makedirs(CIKIS, exist_ok=True)
     for ad, f in (('SacKurutma', sac_kurutma), ('Tencere', tencere), ('TirasKopugu', tiras_kopugu), ('BaloncukSisesi', baloncuk_sisesi),
@@ -1525,6 +1706,7 @@ if __name__ == '__main__':
                   ('MamaPaketi', mama_paketi), ('GeceLambasi', gece_lambasi), ('KurabiyeKutusu', kurabiye_kutusu), ('PencereKolu', pencere_kolu), ('DuvarSaati', duvar_saati),
                   ('PlajTopu', plaj_topu), ('Agac', agac), ('UyuyanBaba', uyuyan_baba), ('ZHarfi', z_harfi), ('SekerSepeti', seker_sepeti), ('SigortaKasa', sigorta_kasa), ('SalterGovde', salter_govde), ('SalterKol', salter_kol), ('SigortaKapak', sigorta_kapak),
                   ('Akvaryum', akvaryum), ('AkvaryumIsik', akvaryum_isik), ('Balik', balik), ('CamasirMakinesi', camasir_makinesi),
-                  ('MakineTambur', makine_tambur), ('MakineKapagi', makine_kapagi), ('MakineKadran', makine_kadran)):
+                  ('MakineTambur', makine_tambur), ('MakineKapagi', makine_kapagi), ('MakineKadran', makine_kadran),
+                  ('CekmeceKilidi', cekmece_kilidi), ('OrtuKancasi', ortu_kancasi), ('SacKurutmaTutucu', sac_kurutma_tutucu)):
         if SECILI and ad not in SECILI: continue
         temizle(); f(); disa_aktar(ad)
