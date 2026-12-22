@@ -43,7 +43,25 @@ namespace Yaramaz
 
         void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); }
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; GurultuGostergesi.Gizle(); }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; GurultuGostergesi.Gizle(); horlaTw.Stop(); }
+
+        // ---------------- horlama (ses entegrasyonu 2026-12-22) ----------------
+        // Uyuyan ara ara horlar (baba; büyükanne aynı kayıtla daha ince ve kısık, karar 2026-12-22); gürültü arttıkça huzursuzlanır
+        // (nefes atlar, perde oynar), gürültü gelince horlama kesilir ve biraz sonra sürer, uyanınca susar. Update eklenmez: Tween.Delay zinciri.
+        Tween horlaTw;
+        bool Horlar => kimlik == "baba" || kimlik == "buyukanne";
+        void Start() { if (Horlar) HorlaPlanla(Random.Range(0.8f, 2f)); }
+        void HorlaPlanla(float sn) { horlaTw.Stop(); horlaTw = Tween.Delay(this, sn, g => g.Horla()); }
+        void Horla()
+        {
+            if (uyandi || !isActiveAndEnabled) return;
+            float t = deger / 100f;
+            bool nine = kimlik == "buyukanne";
+            if (Random.value > 0.35f * t) // gürültü arttıkça bazı nefesler atlanır (huzursuz uyku)
+                Ses.Cal3B(Ses.Tur.Horlama, BasYeri, nine ? 0.45f : 0.6f, (nine ? 1.25f : 1f) * (Random.Range(0.97f, 1.03f) - 0.06f * t), 10f);
+            HorlaPlanla(Random.Range(3.4f, 4.6f) - 0.8f * t);
+        }
+        Vector3 BasYeri => (dolgu != null && dolgu.parent != null ? dolgu.parent.position : transform.position) + Vector3.down * 0.35f; // gürültü barının altı: uyuyanın başı
 
         void Duy(Olay o)
         {
@@ -80,6 +98,7 @@ namespace Yaramaz
             GurultuGostergesi.Salla(ek);
             Ciz();
             if (deger >= 100f) Uyan();
+            else if (Horlar) HorlaPlanla(Random.Range(1.6f, 2.4f)); // gürültüde horlama kesilir, biraz sonra sürer
         }
 
         /// Gürültünün uyuyana ulaşan payı: 'yakin' m içinde 1, 'uzak' m ve ötesinde 'uzakOran', arası smoothstep (yatay uzaklık).
@@ -93,6 +112,7 @@ namespace Yaramaz
 
         void Uyan()
         {
+            horlaTw.Stop();
             uyandi = true;
             Ses.Cal3B(Ses.Tur.Kaza, transform.position, 0.9f, 0.8f);
             Titresim.Cal(Titresim.Tur.Orta);

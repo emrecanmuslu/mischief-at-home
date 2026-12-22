@@ -29,6 +29,7 @@ namespace Yaramaz
         public string bolmeOnEki = "bolme", dogruBolme = "bolmeYesil", isik = "akvaryumIsigi";
 
         Sequence[] yuzme; Vector3[] basYer; Vector3[] taneYer; bool uyudu; Tween renkTw;
+        DonguSesi fokurtu; // pompa fokurtusu (ses entegrasyonu 2026-12-22; ışık kapanınca da sürer)
 
         void Start()
         {
@@ -42,6 +43,7 @@ namespace Yaramaz
             }
             if (su != null) su.RenkAyarla(suRengi);
             for (int i = 0; i < n; i++) Yuz(i, true);
+            fokurtu = new DonguSesi(transform, "Sesler/Akvaryum", 1f, 1.5f, 6f); fokurtu.Ac(1.2f, false);
         }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
@@ -49,7 +51,7 @@ namespace Yaramaz
         {
             base.OnDisable(); Olaylar.Oldu -= OlayGeldi;
             if (yuzme != null) foreach (var s in yuzme) s.Stop();
-            renkTw.Stop();
+            renkTw.Stop(); fokurtu?.Durdur();
         }
 
         void OlayGeldi(Olay o)

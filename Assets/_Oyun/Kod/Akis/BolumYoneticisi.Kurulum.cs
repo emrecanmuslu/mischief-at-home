@@ -100,6 +100,7 @@ namespace Yaramaz
             SermeleriSabitle(v);
             YolHaritasiKur(v, yanOdalar);
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
+            OrtamSesi.Kur(bolumKok, odaG, v.gece); // ortam: gündüz bahçe/balkon/veranda kuşları, plaj/veranda dalgaları (bölüm köküyle silinir)
             var basYer = BaslangicSec(v, out float basAci);
             cocuk.Yerles(basYer, basAci);
             GecitKur(v, odaG); // iki oda: çocuk kapıdan yan odaya yürüyebilir (A3b; başlangıç yeri seçildikten sonra)

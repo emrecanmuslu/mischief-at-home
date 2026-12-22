@@ -6,7 +6,7 @@ namespace Yaramaz
     /// <summary>
     /// Sesler. Klipler Resources/Sesler/&lt;Tur&gt;/ klasöründe (birden çok çeşit: her çalışta rastgele biri, art arda aynısı değil).
     /// Cal: arayüz sesi (2B). Cal3B: dünya sesi, kaynağın konumundan (yön ve mesafeyle sönümlenir); havuzlu kaynaklar, çöp yok.
-    /// Kaynaklar: Kenney Impact Sounds + Interface Sounds (CC0).
+    /// Kaynaklar: Kenney Impact Sounds + Interface Sounds (CC0) + Freesound/OpenGameArt CC0 (Tasarim/Ses_Kaynaklari.md).
     /// </summary>
     public static partial class Ses
     {
@@ -24,7 +24,11 @@ namespace Yaramaz
             AdimKum,
             // koli bandı (mobil test 3, bantlama A): rulodan açılan "cırrt", kapağa yapışma "tap", kısa kalan bandın geri sarılması "fırrt"
             // (Araclar/Ses/bant_ses_uret.py sentezi; yalnız bantlama penceresinde yüklenir)
-            BantCirt, BantYapis, BantGeri }
+            BantCirt, BantYapis, BantGeri,
+            // ses entegrasyonu (2026-12-22, kullanıcı seçimi; sona eklendi, kayıtlı sıra numaraları kaymasın):
+            // kaza türlerinin kendi sesleri, kapı/dolap/anahtar/kurma/TV, geri sarma (2B), baba horlaması, plaj dalgası
+            Kirilma, UnPof, Kopuk, Buhar, Cizim, IslakPat, Kagit, KitapDusme, KumDokulme, BantCekme,
+            TvKapanma, IsikAnahtari, KapiAcilis, KapiKapanma, DolapKapanma, Kurma, GeriSarma, Horlama, Dalga }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
@@ -49,6 +53,8 @@ namespace Yaramaz
 
         /// Son çalınan dünya sesinin klibi (geliştirici günlüğü için; ayak sesi doğrulaması).
         public static AudioClip SonKlip { get; private set; }
+        /// Son çalınan arayüz (2B) sesinin klibi (doğrulama günlüğü).
+        public static AudioClip SonArayuzKlip { get; private set; }
 
         // ayak sesi sönümü (2026-12-16): logaritmik sönüm tavandaki kameraya (3-6 m) varınca sesi kısıyordu; oda ölçeğinde düz başlayıp
         // yumuşakça inen özel eğri (erişime göre ölçeklenir): yakın tam, oda karşısı ~yarım, erişimde sıfır
@@ -88,6 +94,7 @@ namespace Yaramaz
                 arayuz.outputAudioMixerGroup = Grup("Arayuz");
             }
             arayuz.pitch = perde * Random.Range(0.96f, 1.04f);
+            SonArayuzKlip = k; // doğrulama günlüğü (2B çağrı doğrulaması)
             arayuz.PlayOneShot(k, ses);
         }
 

@@ -90,7 +90,7 @@ namespace Yaramaz
         public void CocukVardi()
         {
             tw.Stop();
-            Ses.Cal3B(Ses.Tur.Kapak, transform.position, 0.7f, 0.65f, 14f);
+            Ses.Cal3B(Ses.Tur.KapiAcilis, transform.position, 0.8f, 1f, 14f);
             tw = Tween.LocalRotation(transform, kapali * Quaternion.Euler(0f, acik, 0f), 0.9f, Ease.OutBack);
         }
 
@@ -102,7 +102,7 @@ namespace Yaramaz
             tw = Tween.LocalRotation(transform, kapali, 0.7f, Ease.InQuad, startDelay: 0.6f);
             kapanis = Tween.Delay(this, 1.3f, k =>
             {
-                Ses.Cal3B(Ses.Tur.Kapak, k.transform.position, 1f, 0.8f, 16f);
+                Ses.Cal3B(Ses.Tur.KapiKapanma, k.transform.position, 1f, 1f, 16f);
                 Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
             });
         }

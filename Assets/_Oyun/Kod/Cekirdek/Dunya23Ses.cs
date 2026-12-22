@@ -6,7 +6,8 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 namespace Yaramaz
 {
     /// <summary>
-    /// Dünya 2/3 ses efektleri (Aşama 6, 2026-12-19): 14 mono ogg `Assets/_Oyun/Dunya23/Sesler/` içinde, Resources dışında; Addressables
+    /// Dünya 2/3 ses efektleri (Aşama 6, 2026-12-19): 14 mono ogg `Assets/_Oyun/Dunya23/Sesler/` içinde (pompa_bas ve fermuar_cek
+    /// 2026-12-22'den beri gerçek kayıt: Freesound CC0, Tasarim/Ses_Kaynaklari.md), Resources dışında; Addressables
     /// grubu "Dunya23" (etiket "dunya23", adres = dosya adı, ör. "sfx_pompa_bas"). Dünya 1 oynanırken hiç yüklenmez: yeni mekanik
     /// bileşenleri ve pencereleri açılırken Hazirla() bir kez çağrılır (eşzamansız). Klip henüz gelmediyse yedek ortak ses çalar.
     /// Update yok; tek yükleme tutamağı, Birak() ile bellekten çıkar.

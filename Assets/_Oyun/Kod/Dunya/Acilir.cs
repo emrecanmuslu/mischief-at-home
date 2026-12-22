@@ -81,7 +81,9 @@ namespace Yaramaz
             if (!acik) IceriAl();
             else if (tur == Tur.Kapak) MenteseSec();
             Yerlestir(acik, false);
-            Ses.Cal3B(Ses.Tur.Kapak, parca.position, 0.75f, tur == Tur.Cekmece ? 0.85f : 1f, 10f);
+            // açılış: eski menteşe/kayma sesi; kapanış: tok dolap kapanması (çekmecede biraz ince)
+            if (acik) Ses.Cal3B(Ses.Tur.Kapak, parca.position, 0.75f, tur == Tur.Cekmece ? 0.85f : 1f, 10f);
+            else Ses.Cal3B(Ses.Tur.DolapKapanma, parca.position, 0.75f, tur == Tur.Cekmece ? 1.1f : 1f, 10f);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
         }
 

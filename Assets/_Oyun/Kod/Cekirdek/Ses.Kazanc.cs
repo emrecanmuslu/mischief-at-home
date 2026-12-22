@@ -26,6 +26,10 @@ namespace Yaramaz
             Tur.Bas => 0.8f, Tur.Tik => 1.5f, Tur.Yildiz => 1.25f, Tur.Odul => 0.83f, Tur.Basari => 0.85f,
             Tur.AgirCekim => 0.5f, Tur.GeriSayim => 2f, Tur.Ret => 0.78f, Tur.Isilti => 1.6f, Tur.Kapak => 1.1f,
             Tur.Zipla => 1.25f, Tur.Sur => 1.25f, Tur.Tepki => 0.6f, Tur.BantCirt => 1.2f, Tur.BantYapis => 0.85f,
+            // ses entegrasyonu (2026-12-22): kaza panosu yerine geçtiği eski pano sesinin 1–3 dB altında (eski Kaza panosuyla kırılma eşit),
+            // dinleyicide ölçülüp düzeltildi (S1, 4,5 m): pano sesleri −21…−26, geri sarma ≈ −24
+            Tur.Kirilma => 1.3f, Tur.UnPof => 1.2f, Tur.Kopuk => 0.75f, Tur.Buhar => 0.9f, Tur.Cizim => 1.1f, Tur.IslakPat => 1.05f,
+            Tur.Kagit => 1.5f, Tur.KitapDusme => 0.85f, Tur.KumDokulme => 1.15f, Tur.BantCekme => 1.4f, Tur.GeriSarma => 0.85f,
             _ => 1f,
         };
 
@@ -38,6 +42,13 @@ namespace Yaramaz
             Tur.Tik => 2f, Tur.Ret => 0.85f, Tur.Zipla => 1.6f,
             // ayak sesleri zemine göre eşitlenir (dosyalar arasında 10 dB fark vardı) ve kazanın 12–14 dB altına iner
             Tur.Adim => 0.56f, Tur.AdimAhsap => 0.4f, Tur.AdimFayans => 0.62f, Tur.AdimCim => 0.85f, Tur.AdimKum => 0.38f,
+            // ses entegrasyonu (2026-12-22): gerçek kayıtlar, dinleyicide ölçülüp düzeltildi: kırılma ≈ −23, kaza efektleri −23…−25,
+            // kapı/dolap/anahtar/TV −25…−27, horlama ≈ −27, dalga ≈ −28; anne sesleri konuşma çapası (≈ −22)
+            Tur.Kirilma => 3.1f, Tur.UnPof => 1.8f, Tur.Kopuk => 1.8f, Tur.Buhar => 1.8f, Tur.Cizim => 2.35f, Tur.IslakPat => 2.1f,
+            Tur.Kagit => 2.4f, Tur.KitapDusme => 1.5f, Tur.KumDokulme => 2f, Tur.BantCekme => 2.2f,
+            Tur.TvKapanma => 1.4f, Tur.IsikAnahtari => 3.3f, Tur.KapiAcilis => 2.5f, Tur.KapiKapanma => 2.4f, Tur.DolapKapanma => 2.4f,
+            Tur.Kurma => 3.3f, Tur.Horlama => 1.65f, Tur.Dalga => 2.5f,
+            Tur.AnneMirilti => 1.8f, Tur.AnneKizgin => 2.6f, Tur.AnneMutlu => 1.8f,
             _ => 1f,
         };
 

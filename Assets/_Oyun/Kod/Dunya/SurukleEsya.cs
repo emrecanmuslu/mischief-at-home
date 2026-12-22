@@ -859,7 +859,7 @@ namespace Yaramaz
             if (iz != null) iz.gameObject.SetActive(false);
             if (Saydamlastirici.Tutulan == transform) Saydamlastirici.Tutulan = null;
             Parcacik.Sac(transform.position + Vector3.up * boy * 0.4f, parcaRengi, 14);
-            Ses.Cal3B(Ses.Tur.Kaza, transform.position, 1f, 1f, 22f);
+            Ses.Cal3B(KazaHissi.KirilmaSesi(this), transform.position, 1f, 1f, 22f); // cam kırılması / pof / ıslak / kâğıt / tok pat
             Titresim.Cal(Titresim.Tur.Sert);
             gameObject.SetActive(false);
             var k = kirilinca; kirilinca = null;

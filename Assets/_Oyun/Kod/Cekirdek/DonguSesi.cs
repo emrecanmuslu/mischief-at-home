@@ -18,7 +18,8 @@ namespace Yaramaz
 
         public bool Caliyor => kaynak != null && kaynak.isPlaying;
 
-        public void Ac(float surec = 0.35f)
+        /// perdeKalkis: motor gibi perde 0,7→1 kalkışı (ortam/akvaryum/saat döngülerinde kapalı: yalnız gürlük yükselir).
+        public void Ac(float surec = 0.35f, bool perdeKalkis = true)
         {
             if (!Ayarlar.Ses || sahip == null) return;
             if (kaynak == null)
@@ -33,11 +34,12 @@ namespace Yaramaz
             tw.Stop();
             // önce döngü başlar (Play'den sonra rastgele noktaya atlar), sonra açılış sesi üstüne çalınır: PlayOneShot önce çalınırsa
             // isPlaying doğru döner ve döngü hiç başlamaz (2026-12-15 hata: ses 2 sn'de kesiliyordu)
-            kaynak.volume = 0f; kaynak.pitch = 0.7f;
+            float p0 = perdeKalkis ? 0.7f : 1f;
+            kaynak.volume = 0f; kaynak.pitch = p0 * perdeCarpan;
             if (!kaynak.isPlaying || kaynak.clip != dongu) { kaynak.clip = dongu; kaynak.loop = true; kaynak.Play(); kaynak.time = Random.Range(0f, dongu.length * 0.9f); }
             if (ac != null) kaynak.PlayOneShot(ac, 0.8f);
             var k = kaynak; float g0 = gurluk;
-            tw = Tween.Custom(0f, 1f, surec, x => { if (k == null) return; k.volume = g0 * x; k.pitch = Mathf.Lerp(0.7f, 1f, x) * perdeCarpan; }, Ease.OutQuad);
+            tw = Tween.Custom(0f, 1f, surec, x => { if (k == null) return; k.volume = g0 * x; k.pitch = Mathf.Lerp(p0, 1f, x) * perdeCarpan; }, Ease.OutQuad);
         }
 
         public void Kapa(float surec = 0.4f)

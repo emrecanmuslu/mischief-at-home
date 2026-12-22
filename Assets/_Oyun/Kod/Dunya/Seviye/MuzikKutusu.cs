@@ -7,7 +7,7 @@ namespace Yaramaz
     /// Tahta müzik kutusu (Seviye 7 gizli çözümü, yeniden tasarım 2026-12-14). Kısa dokunuşla (Yakından bak → Çevir) kurma kolu
     /// yarım tur döner; iki kurmada kapak açılır, içindeki ay döner ve kısık bir ninni çalar (12 sn), sonra kapak kapanır.
     /// Kurulunca "Dokunuldu muzikKutusu → kuruldu" yayınlanır (bölüm verisi çocuğu ninniye yöneltir).
-    /// Ses: bölüm müziği kısık ve kalın perdeyle kutunun yerinden 3B çalar, mesafeyle söner (kısa erişim); müzik ayarı kapalıysa
+    /// Ses: müzik kutusu ezgisi (Resources/Sesler/MuzikKutusu/Ezgi, 2026-12-22) kutunun yerinden 3B çalar, mesafeyle söner (kısa erişim); müzik ayarı kapalıysa
     /// yalnız görüntü. Update yok: tween ve gecikmeler.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
@@ -17,7 +17,9 @@ namespace Yaramaz
         [Tooltip("Arka kenarından menteşeli kapak (yerel x ekseninde açılır)")] public Transform kapak;
         [Tooltip("Kutunun içinde dönen ay")] public Transform ay;
         [Tooltip("Kaç kurmada çalar")] public int gerekenKurma = 2;
-        public float ninniSuresi = 12f, duzey = 0.35f, erisim = 6f, perde = 0.82f;
+        public float ninniSuresi = 12f, duzey = 0.35f, erisim = 6f;
+        [Tooltip("Ezginin perdesi (1 = kaydın kendi perdesi). Eski 'perde' alanı (0,82, bölüm müziğini kalınlaştırıyordu) 2026-12-22'de\nbu yeni alana geçti; prefabdaki eski değer okunmaz.")]
+        public float ezgiPerde = 1f;
 
         SurukleEsya esya; AudioSource kaynak; int kurma; bool caliyor;
         Tween ayTw, sesTw; Quaternion kapakKapali;
@@ -40,7 +42,7 @@ namespace Yaramaz
             if (caliyor) { Tween.PunchScale(transform, transform.localScale * 0.05f, 0.25f, 6); return; }
             kurma++;
             if (kol != null) Tween.LocalRotation(kol, kol.localRotation * Quaternion.Euler(180f, 0f, 0f), 0.35f, Ease.OutBack);
-            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.75f + kurma * 0.1f, 6f); // tahta dişlinin tıkırtısı
+            Ses.Cal3B(Ses.Tur.Kurma, transform.position, 0.8f, 0.95f + kurma * 0.06f, 6f); // yay kurma tıkırtısı
             Tween.PunchScale(transform, transform.localScale * 0.06f, 0.25f, 6);
             if (kurma >= gerekenKurma) Tween.Delay(this, 0.4f, m => m.Cal());
         }
@@ -55,11 +57,11 @@ namespace Yaramaz
             {
                 if (kaynak == null)
                 {
-                    var k = Resources.Load<AudioClip>("Muzik/Oyun");
+                    var k = Resources.Load<AudioClip>("Sesler/MuzikKutusu/Ezgi");
                     if (k != null)
                     {
                         kaynak = gameObject.AddComponent<AudioSource>();
-                        kaynak.clip = k; kaynak.loop = true; kaynak.playOnAwake = false; kaynak.pitch = perde;
+                        kaynak.clip = k; kaynak.loop = true; kaynak.playOnAwake = false; kaynak.pitch = ezgiPerde;
                         kaynak.spatialBlend = 1f; kaynak.rolloffMode = AudioRolloffMode.Logarithmic;
                         kaynak.outputAudioMixerGroup = Ses.Grup("Dunya");
                         kaynak.minDistance = 0.5f; kaynak.maxDistance = erisim; kaynak.dopplerLevel = 0f;

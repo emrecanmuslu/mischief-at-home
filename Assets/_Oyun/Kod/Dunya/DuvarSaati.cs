@@ -21,6 +21,8 @@ namespace Yaramaz
         public int calma = 9;
 
         Tween saniyeTw; Sequence ayar; Vector3 olcek;
+        DonguSesi tikTak; // pilliyken tik-tak döngüsü (ses entegrasyonu 2026-12-22)
+        void TikTakAc() { tikTak ??= new DonguSesi(transform, "Sesler/Saat", 0.85f, 1.2f, 6f); tikTak.Ac(0.2f, false); }
 
         void Awake()
         {
@@ -30,7 +32,7 @@ namespace Yaramaz
         }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; saniyeTw.Stop(); ayar.Stop(); }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; saniyeTw.Stop(); ayar.Stop(); tikTak?.Durdur(); }
 
         void OlayGeldi(Olay o)
         {
@@ -50,6 +52,7 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.Kapak, transform.position, 0.7f, 1.5f, 8f);
             Parcacik.Sac(transform.position, new Color(1f, 0.86f, 0.45f), 4, 0.15f);
             if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
+            TikTakAc();
         }
 
         /// Başlangıç durumu "pilli" (Seviye 34, 2026-12-14: pil adımı kalktı): saat pilli başlar, saniye kolu döner.
@@ -59,6 +62,7 @@ namespace Yaramaz
             pilli = true;
             if (pilYuva != null) pilYuva.gameObject.SetActive(false);
             if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
+            TikTakAc();
         }
 
         public void Dokun()

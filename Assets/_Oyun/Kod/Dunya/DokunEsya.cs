@@ -94,7 +94,7 @@ namespace Yaramaz
             if (acik && icindekiler != null) Bosalt();
             Tween.StopAll(transform); transform.localScale = olcek;
             Tween.PunchScale(transform, olcek * 0.15f, 0.3f, 6);
-            Ses.Cal3B(icindekiler != null && icindekiler.Length > 0 ? Ses.Tur.Kapak : Ses.Tur.Tik, transform.position, 0.8f); // düğme/anahtar/kapak: dünyadaki yerinden
+            Ses.Cal3B(DokunSesi(), transform.position, 0.8f); // düğme/anahtar/kapak/kapı: dünyadaki yerinden
             Titresim.Cal(Titresim.Tur.Hafif, 0.8f);
             degisti?.Invoke(acik);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
@@ -105,6 +105,14 @@ namespace Yaramaz
 
         /// Açılınca içindekiler kutudan havaya fırlar ve kutunun üstünde, kameraya doğru yan yana süzülüp parlar
         /// (kullanıcı kararı 2026-12-13): geri düşmez, kutuya girmez; oyuncu havadayken tutar.
+        /// Dokunuşun sesi (ses entegrasyonu 2026-12-22): ışık anahtarı/şalter "tık-klak", kapı gıcırtısı/kapanışı, içi dolu kutu kapağı, öbürleri tık.
+        Ses.Tur DokunSesi() => kimlik switch
+        {
+            "salter" or "isik" or "akvaryumIsigi" => Ses.Tur.IsikAnahtari,
+            "kapi" => acik ? Ses.Tur.KapiAcilis : Ses.Tur.KapiKapanma,
+            _ => icindekiler != null && icindekiler.Length > 0 ? Ses.Tur.Kapak : Ses.Tur.Tik,
+        };
+
         void Bosalt()
         {
             var kam = Camera.main;

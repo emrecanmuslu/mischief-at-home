@@ -102,7 +102,7 @@ namespace Yaramaz
                 {
                     var o = t.localScale; o.x = 0.001f; t.localScale = o;
                     t.gameObject.SetActive(true);
-                    if (ses) Ses.Cal3B(Ses.Tur.Sur, t.position, 0.45f, 1.35f, 8f); // ruj/kalem sürtmesi, duvardan
+                    if (ses) Ses.Cal3B(Ses.Tur.Cizim, t.position, 0.45f, 1f, 8f); // boya kalemi karalaması, duvardan
                 });
                 s.Chain(Tween.ScaleX(c, 1f, cizgiSuresi, Ease.OutQuad));
             }

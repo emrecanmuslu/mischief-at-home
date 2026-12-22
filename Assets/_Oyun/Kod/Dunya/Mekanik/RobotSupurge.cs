@@ -43,7 +43,7 @@ namespace Yaramaz
             if (v != null) sinir = v.odaSiniri;
             Dokunma.Yakalayici = this;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.7f);
-            motor ??= new DonguSesi(transform, "Sesler/RobotSupurge", 0.5f, 0.8f, 9f); motor.Ac(0.5f);
+            motor ??= new DonguSesi(transform, "Sesler/RobotSupurge", 0.62f, 0.8f, 9f); motor.Ac(0.5f);
             Tween.PunchScale(transform, Vector3.one * 0.12f, 0.3f, 6);
             if (isik != null) Parca.CanliBoya(isik, new Color(0.4f, 0.95f, 0.5f)); // malzeme kopyası üretmez (paket 2)
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "calisti");

@@ -178,7 +178,7 @@ namespace Yaramaz
                 if (pompaKurulu && ky < KolAlt + 20f)
                 {
                     pompaKurulu = false; basinc += 0.18f;
-                    Dunya23Ses.Cal("pompa_bas", Ses.Tur.Sur, 0.8f, 0.7f + basinc * 0.6f);
+                    Dunya23Ses.Cal("pompa_bas", Ses.Tur.Sur, 1f, 0.9f + basinc * 0.3f); // gerçek pompa kaydı: perde aralığı dar
                     Titresim.Cal(Titresim.Tur.Hafif, Mathf.Clamp01(0.3f + basinc * 0.6f));
                     Tween.PunchScale(sismeNesne, Vector3.one * 0.05f, 0.25f, 6, useUnscaledTime: true);
                 }
@@ -285,7 +285,8 @@ namespace Yaramaz
             if (Mathf.FloorToInt(ilerleme / 25f) != Mathf.FloorToInt(onceki / 25f))
             {
                 float t = Time.unscaledTime;
-                if (t - sonSes > 0.07f) { sonSes = t; Dunya23Ses.Cal("fermuar_cek", Ses.Tur.Tik, ayar.sessiz ? 0.35f : 0.6f, 1.4f + (ilerleme - Sol) / (Sag - Sol) * 0.5f); }
+                // gerçek fermuar kaydı 0,66 sn: üst üste binmesin diye 0,4 sn'de bir, perde sürükleme hızına bağlı (titreşim her dişte)
+                if (t - sonSes > 0.4f) { sonSes = t; Dunya23Ses.Cal("fermuar_cek", Ses.Tur.Tik, ayar.sessiz ? 0.3f : 0.55f, Mathf.Clamp(0.9f + hiz / 4000f, 0.9f, 1.2f)); }
                 Titresim.Cal(Titresim.Tur.Hafif, 0.35f);
             }
             FermuarCiz();

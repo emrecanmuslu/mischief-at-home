@@ -45,6 +45,21 @@ namespace Yaramaz
             return string.IsNullOrEmpty(k.kirilan) ? Tur.Toz : Tur.Kirilma;
         }
 
+        /// Son kazada kırılan eşya (pano sesi için; BolumYoneticisi.KazaAni atar).
+        public static SurukleEsya SonKirilan;
+
+        /// Kırılan eşyanın sesi (ses entegrasyonu 2026-12-22): cam/seramik → cam kırılması; un → pof; hamur/yumurta/boya → ıslak şapırtı;
+        /// rulo → kâğıt; kırılgan olmayan (şampuan, deterjan, yastık…) → eski tok "pat" (Kaza). Eşya yoksa (bölüm verisinde açık "Kirilma") cam.
+        public static Ses.Tur KirilmaSesi(SurukleEsya e)
+        {
+            if (e == null) return Ses.Tur.Kirilma;
+            var k = e.kimlik ?? "";
+            if (k == "un") return Ses.Tur.UnPof;
+            if (k.StartsWith("kek") || k == "kurabiye" || k == "yumurta" || k == "boyaKutusu" || k == "dondurma" || k == "pasta" || k == "recel") return Ses.Tur.IslakPat;
+            if (k.StartsWith("rulo")) return Ses.Tur.Kagit;
+            return e.kirilgan ? Ses.Tur.Kirilma : Ses.Tur.Kaza;
+        }
+
         /// Dünya 2/3 eşyalarından tür (yalnız yeni dünyaların kimlikleri; Dünya 1 kazalarını etkilemez).
         static Tur? Dunya23Tur(Kaza k)
         {
@@ -61,17 +76,30 @@ namespace Yaramaz
             return null;
         }
 
-        /// Kaza panosu açılırken çalan arayüz sesi: kazanın türüne uyan (cam/seramik, yumuşak pat, tıslama, köpük patırtısı).
+        /// Kaza panosu açılırken çalan arayüz sesi: kazanın türüne uyan gerçek kayıt (cam kırılması, pof, köpük, tıslama, karalama,
+        /// ıslak şapırtı, kâğıt, kitap, kum, koli bandı; ses entegrasyonu 2026-12-22).
         public static void PanoSesi(Tur t)
         {
             switch (t)
             {
-                case Tur.Kirilma: Ses.Cal(Ses.Tur.Kaza, 0.8f); break;
+                case Tur.Kirilma: Ses.Cal(KirilmaSesi(SonKirilan), 0.8f); break;
+                case Tur.Abajur: Ses.Cal(Ses.Tur.Kirilma, 0.6f, 1.1f); break; // abajurun camı
                 case Tur.Kedi: Ses.Cal(Ses.Tur.KediTisla, 0.7f); break;
                 case Tur.Sigorta: Ses.Cal(Ses.Tur.Sigorta, 0.7f); break;
-                case Tur.Kopuk: case Tur.Su: Ses.Cal(Ses.Tur.Tepki, 0.7f, 1.3f); break;
-                case Tur.Buhar: Ses.Cal(Ses.Tur.Kapak, 0.7f, 1.2f); break;
-                case Tur.Cizim: Ses.Cal(Ses.Tur.Kapak, 0.6f, 1.1f); break;
+                case Tur.Kopuk: Ses.Cal(Ses.Tur.Kopuk, 0.8f); break;
+                case Tur.Su: Ses.Cal(Ses.Tur.Tepki, 0.7f, 1.3f); break;
+                case Tur.Un: Ses.Cal(Ses.Tur.UnPof, 0.9f, 0.92f); break;
+                case Tur.Pudra: Ses.Cal(Ses.Tur.UnPof, 0.8f, 1.15f); break;
+                case Tur.Toz: Ses.Cal(Ses.Tur.UnPof, 0.8f, 0.85f); break;
+                case Tur.Buhar: Ses.Cal(Ses.Tur.Buhar, 0.7f); break;
+                case Tur.Cizim: Ses.Cal(Ses.Tur.Cizim, 0.7f); break;
+                case Tur.Camur: case Tur.Krema: Ses.Cal(Ses.Tur.IslakPat, 0.9f); break;
+                case Tur.BoyaKovasi: Ses.Cal(Ses.Tur.IslakPat, 0.9f, 0.9f); break;
+                case Tur.Dondurma: Ses.Cal(Ses.Tur.IslakPat, 0.8f, 1.12f); break;
+                case Tur.Rulo: case Tur.Hediye: Ses.Cal(Ses.Tur.Kagit, 0.8f); break;
+                case Tur.Kitap: Ses.Cal(Ses.Tur.KitapDusme, 0.9f); break;
+                case Tur.KumKovasi: Ses.Cal(Ses.Tur.KumDokulme, 0.8f); break;
+                case Tur.Bant: Ses.Cal(Ses.Tur.BantCekme, 0.8f); break;
                 case Tur.PatlakSimit: Dunya23Ses.Cal("pompa_patla", Ses.Tur.Kaza, 0.7f); break;
                 case Tur.Kablo: Dunya23Ses.Cal("kablo_kivilcim", Ses.Tur.Sigorta, 0.7f); break;
                 case Tur.Fincan: Ses.Cal(Ses.Tur.CarpmaSeramik, 0.8f); break;
@@ -110,19 +138,18 @@ namespace Yaramaz
                     return true;
                 case Tur.Un:
                     Parcacik.Tutam(cocuk + Vector3.up * 0.9f, new Color(0.96f, 0.95f, 0.92f), 22, 0.7f, 0.8f, 0.12f, 1.6f);
-                    Ses.Cal3B(Ses.Tur.Tepki, cocuk + Vector3.up, 0.9f, 0.6f, 12f); // pof!
-                    Ses.Cal3B(Ses.Tur.Firlat, cocuk, 0.8f, 0.7f, 12f);
+                    Ses.Cal3B(Ses.Tur.UnPof, cocuk + Vector3.up, 0.9f, 0.92f, 12f); // pof!
                     return true;
                 case Tur.Pudra:
                     Parcacik.Tutam(hedef + Vector3.up * 0.3f, new Color(0.93f, 0.74f, 0.74f), 20, 0.8f, 0.7f, 0.11f, 1.7f);
-                    Ses.Cal3B(Ses.Tur.Tepki, hedef + Vector3.up * 0.3f, 0.9f, 0.55f, 12f);
+                    Ses.Cal3B(Ses.Tur.UnPof, hedef + Vector3.up * 0.3f, 0.8f, 1.15f, 12f);
                     return true;
                 case Tur.Kopuk:
                     {
                         Parcacik.Tutam(cocuk + Vector3.up * 0.7f, new Color(0.93f, 0.96f, 0.98f), 18, 0.5f, 0.6f, 0.09f, 1.5f);
-                        // köpük: art arda küçük baloncuk patırtıları
+                        // köpük: baloncuk patırtısı (gerçek kayıt)
                         var p = cocuk + Vector3.up * 0.8f;
-                        for (int i = 0; i < 5; i++) { float pr = 1.35f + i * 0.08f; Tween.Delay(sahip, i * 0.11f, _ => Ses.Cal3B(Ses.Tur.Tepki, p, 0.5f, pr, 10f)); }
+                        Ses.Cal3B(Ses.Tur.Kopuk, p, 0.8f, 1f, 10f);
                         return true;
                     }
                 case Tur.Buhar:
@@ -137,13 +164,14 @@ namespace Yaramaz
                         {
                             Parcacik.Tutam(bp + Vector3.up * 0.2f, new Color(0.90f, 0.91f, 0.92f), 14, 0.9f, 0.25f, 0.08f, 1.8f);
                             Ses.Cal3B(Ses.Tur.Kapak, bp, 0.8f, 1.5f, 12f);
+                            Ses.Cal3B(Ses.Tur.Buhar, bp + Vector3.up * 0.2f, 0.8f, 1f, 12f); // buhar tıslaması
                             if (tencere != null) Tween.PunchLocalPosition(tencere, Vector3.up * 0.06f, 0.5f, 6);
                         });
                         return true;
                     }
                 case Tur.Camur:
                     Parcacik.Sac(cocuk + Vector3.up * 0.1f, new Color(0.42f, 0.31f, 0.21f), 10, 0.45f);
-                    Ses.Cal3B(Ses.Tur.Firlat, cocuk, 0.9f, 0.6f, 12f);
+                    Ses.Cal3B(Ses.Tur.IslakPat, cocuk, 0.9f, 0.85f, 12f);
                     return true;
                 case Tur.Su:
                     Parcacik.Sac(cocuk + Vector3.up * 0.2f, new Color(0.60f, 0.74f, 0.86f), 10, 0.4f);
@@ -151,7 +179,7 @@ namespace Yaramaz
                     return true;
                 case Tur.BoyaKovasi: // kırmızı boya sıçraması
                     Parcacik.Sac(cocuk + Vector3.up * 0.9f, new Color(0.80f, 0.16f, 0.14f), 14, 0.6f);
-                    Ses.Cal3B(Ses.Tur.Kapak, cocuk + Vector3.up, 0.9f, 0.7f, 12f);
+                    Ses.Cal3B(Ses.Tur.IslakPat, cocuk + Vector3.up, 0.9f, 0.9f, 12f);
                     return true;
                 case Tur.PatlakSimit: // GÜM: şişme parçaları ve hava
                     Parcacik.Tutam(hedef + Vector3.up * 0.3f, new Color(0.40f, 0.66f, 0.80f), 12, 0.6f, 0.6f, 0.06f, 1.0f);
@@ -163,17 +191,28 @@ namespace Yaramaz
                     return true;
                 case Tur.Dondurma: // yapışkan tatlı sıçraması
                     Parcacik.Sac(cocuk + Vector3.up * 1.0f, new Color(0.98f, 0.80f, 0.86f), 10, 0.5f);
-                    Ses.Cal3B(Ses.Tur.Camur, cocuk + Vector3.up, 0.8f, 1.2f, 12f);
+                    Ses.Cal3B(Ses.Tur.IslakPat, cocuk + Vector3.up, 0.8f, 1.12f, 12f);
                     return true;
                 case Tur.KumKovasi: case Tur.YosunYengec: // kum savrulur
                     Parcacik.Tutam(cocuk + Vector3.up * 0.8f, new Color(0.93f, 0.83f, 0.60f), 16, 0.6f, 0.6f, 0.08f, 1.3f);
-                    Ses.Cal3B(Ses.Tur.Firlat, cocuk, 0.8f, 0.8f, 12f);
+                    Ses.Cal3B(Ses.Tur.KumDokulme, cocuk, 0.8f, 1f, 12f);
+                    return true;
+                case Tur.Kitap: // kitaplar yere döküldü: tok kitap sesi, hafif toz
+                    Parcacik.Sac(hedef + Vector3.up * 0.3f, new Color(0.86f, 0.80f, 0.70f), 8, 0.4f);
+                    Ses.Cal3B(Ses.Tur.KitapDusme, hedef + Vector3.up * 0.3f, 0.9f, 1f, 12f);
+                    return true;
+                case Tur.Hediye: // paket kâğıdı yırtıldı
+                    Parcacik.Sac(hedef + Vector3.up * 0.3f, new Color(0.90f, 0.80f, 0.52f), 8, 0.4f);
+                    Ses.Cal3B(Ses.Tur.Kagit, hedef + Vector3.up * 0.3f, 0.8f, 1f, 12f);
+                    return true;
+                case Tur.Bant: // koli bandı cırrt diye söküldü
+                    Ses.Cal3B(Ses.Tur.BantCekme, hedef + Vector3.up * 0.3f, 0.8f, 1f, 12f);
                     return true;
                 case Tur.Fincan:
                     Parcacik.Sac(hedef + Vector3.up * 0.3f, new Color(0.96f, 0.94f, 0.88f), 10, 0.5f);
                     return false; // kırılma tozu da çıksın
             }
-            return t == Tur.Cizim || t == Tur.Sigorta || t == Tur.Kirilma || t == Tur.Bant;
+            return t == Tur.Cizim || t == Tur.Sigorta || t == Tur.Kirilma;
         }
 
         // ---------------- kaza fotoğrafı ----------------
@@ -267,7 +306,7 @@ namespace Yaramaz
                     return 2.4f;
                 case "Yn10_Araba": // kurmalı arabayı kucağında çevirir, heyecanla
                     c.Hareket("Heyecan", 0.2f);
-                    Tekrar(sahip, 3, 0.6f, i => Ses.Cal3B(Ses.Tur.Tik, ep, 0.4f, 1.4f, 8f));
+                    Tekrar(sahip, 3, 0.6f, i => Ses.Cal3B(Ses.Tur.Kurma, ep, 0.35f, 1.1f, 8f)); // yay kurma
                     return 2.4f;
             }
             return 0f;

@@ -206,6 +206,7 @@ namespace Yaramaz
                 cocuk.Zipla(0.5f);
                 KazaEfektiYap(k, hedef);
                 SonKazaTuru = KazaHissi.TurBul(k);
+                KazaHissi.SonKirilan = kirilan; // pano sesi kırılan eşyaya göre (cam, un, ıslak, kâğıt)
                 // yazıda ne oluyorsa görünür (2026-12-15): minder uçar, kedi sıçrar, pudra/un bulutu, buhar, köpük...
                 bool ozelEfekt = KazaHissi.Oynat(SonKazaTuru, bolumKok, c.position, hedef != null ? hedef.transform.position : c.position, this);
                 Tepki(k.tetik)?.CocukVardi();
@@ -228,7 +229,7 @@ namespace Yaramaz
                     else
                     {
                         // kırılacak eşya yoksa toz kalkar; eşya zaten kırıldıysa yalnız kıkırdar
-                        if (string.IsNullOrEmpty(k.kirilan) && k.efekt == KazaEfekti.Yok && !ozelEfekt) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); }
+                        if (string.IsNullOrEmpty(k.kirilan) && k.efekt == KazaEfekti.Yok && !ozelEfekt) { Parcacik.Sac(c.position + Vector3.up * 0.3f, t.tozRengi, 12, 0.8f); Ses.Cal3B(Ses.Tur.Kaza, c.position, 1f, 1f, 22f); Ses.Cal3B(Ses.Tur.UnPof, c.position + Vector3.up * 0.3f, 0.7f, 0.85f, 22f); }
                         t.KazaSonu(k);
                     }
                 });

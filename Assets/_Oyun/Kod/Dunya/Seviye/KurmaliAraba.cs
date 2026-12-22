@@ -41,7 +41,7 @@ namespace Yaramaz
             if (esya == null || esya.kirikMi || suruyor || hopluyor) return;
             if (kurma < enCokTur) kurma++;
             if (anahtar != null) Tween.LocalRotation(anahtar, anahtar.localRotation * Quaternion.Euler(0f, 0f, 120f), 0.3f, Ease.OutBack);
-            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.8f + kurma * 0.12f, 6f); // yay gerilirken tıkırtı
+            Ses.Cal3B(Ses.Tur.Kurma, transform.position, 0.8f, 0.95f + kurma * 0.06f, 6f); // yay gerilirken kurma tıkırtısı
             Tween.PunchScale(transform, transform.localScale * 0.05f, 0.2f, 6);
             Bekle(1.0f);
         }

@@ -32,7 +32,7 @@ namespace Yaramaz
             acik = false;
             dongu.Stop();
             var yer = ekran != null ? ekran.transform.position : ekranR != null ? ekranR.transform.position : transform.position + Vector3.up * 0.5f;
-            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.7f, 10f);
+            Ses.Cal3B(Ses.Tur.TvKapanma, transform.position, 0.9f, 1f, 10f); // tüplü televizyon kapanma tıkı
             Boya(Color.white);
             Tween.Custom(this, 0f, 1f, 0.35f, (t, x) => t.Boya(Color.Lerp(Color.white, t.kapaliRenk, x)), Ease.OutQuad);
             Parcacik.Sac(yer, new Color(0.85f, 0.9f, 1f), 3, 0.15f);

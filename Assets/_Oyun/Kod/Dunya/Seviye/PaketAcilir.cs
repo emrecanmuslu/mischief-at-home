@@ -27,7 +27,7 @@ namespace Yaramaz
             var p = transform.position + Vector3.up * 0.2f;
             if (kurdele != null) foreach (var k in kurdele) if (k != null) k.SetActive(false);
             if (icerik != null) icerik.SetActive(true);
-            Ses.Cal3B(Ses.Tur.Kapak, p, 0.8f, 1.1f, 12f);
+            Ses.Cal3B(Ses.Tur.Kagit, p, 0.8f, 1f, 12f); // paket kâğıdı / kurdele yırtılır
             Parcacik.Sac(p, kirpintiRengi, 9, 0.45f);
             if (kapak == null) return;
             // kapak menteşesiz kalkar: yukarı fırlar, yana döner, paketin yanına iner

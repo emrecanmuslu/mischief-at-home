@@ -148,7 +148,7 @@ namespace Yaramaz
             oynuyor = true; acikOlan = this;
             onceZaman = Time.timeScale; onceKilit = Dokunma.Kilitli;
             Time.timeScale = 0f; Dokunma.Kilitli = true;
-            Ses.Cal(Ses.Tur.Sur, 0.9f, 0.5f); // bant sarma hışırtısı
+            Ses.Cal(Ses.Tur.GeriSarma, 0.9f); // kaset geri sarma "vızzt"
             ArayuzKur();
             // geçmişte çocuk orada değildi: kayıt boyunca çocuk ve düşünce balonu görünmez (kaydı örtmesin)
             var cocuk = BolumYoneticisi.Etkin.cocuk != null ? BolumYoneticisi.Etkin.cocuk : FindFirstObjectByType<Cocuk>();

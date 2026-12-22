@@ -226,7 +226,7 @@ namespace Yaramaz
             if (mentese != null)
             {
                 karanlik.SetActive(true); if (koridor != null) koridor.SetActive(true);
-                Ses.Cal3B(Ses.Tur.Kapak, mentese.position + Vector3.up, 1f, 0.75f, 18f);
+                Ses.Cal3B(Ses.Tur.KapiAcilis, mentese.position + Vector3.up, 1f, 0.95f, 18f);
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
                 {
                     float e = 1f - (1f - t) * (1f - t) * (1f - t);
@@ -261,9 +261,17 @@ namespace Yaramaz
             anne.rotation = son_;
             // tepki duruşunda baş hareketiyle (çocuğun zıplak klipleri yetişkine yakışmıyor): memnunsa onaylar, kızgınsa iki yana sallar
             tepki = kizgin ? 2 : 1; tepkiT = 0f;
-            // tepki mırıltısı: kızgınsa "hımmf / tıss", memnunsa "ohhh / hahaha"
+            // tepki: kızgınsa bıkkın iç çekiş, bitince kısık kalın "hımm" (ikisi de kayıt; kullanıcı kararı 2026-12-22, azar mırıltısı yok);
+            // memnunsa "ohhh / hahaha". Tepki süresi iki dalda da 2,2 sn.
             Ses.Cal3B(kizgin ? Ses.Tur.AnneKizgin : Ses.Tur.AnneMutlu, anne.position + Vector3.up * 1.55f, 0.95f, 1f, 12f);
-            if (kizgin) { yield return new WaitForSeconds(1.3f); Ses.Cal3B(Ses.Tur.AnneKizgin, anne.position + Vector3.up * 1.55f, 0.8f, 1f, 12f); yield return new WaitForSeconds(0.9f); }
+            if (kizgin)
+            {
+                var ic = Ses.SonKlip; // az önce çalan iç çekiş (0,77 / 1,68 sn); "hımm" onun bitişine denk gelir, üst üste binmez
+                float bekle = Mathf.Clamp(ic != null ? ic.length + 0.1f : 1.3f, 1f, 1.6f);
+                yield return new WaitForSeconds(bekle);
+                Ses.Cal3B(Ses.Tur.AnneMirilti, anne.position + Vector3.up * 1.55f, 0.75f, 0.9f, 12f); // kayıtlı "hımm", biraz kalın: hoşnutsuz
+                yield return new WaitForSeconds(2.2f - bekle);
+            }
             else yield return new WaitForSeconds(2.2f);
             tepki = 0;
         }

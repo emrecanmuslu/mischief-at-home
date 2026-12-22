@@ -33,7 +33,8 @@ def lp(x, cutoff=0.12):
 t = np.linspace(0, 0.28, int(SR*0.28))
 noise = lp(rng.normal(0, 1, len(t)), 0.18) * np.sin(np.pi * t / 0.28)**1.2
 thump = np.sin(2*np.pi*(120 - 50*t/0.28)*t) * np.exp(-t/0.05) * 0.6
-kaydet("sfx_pompa_bas", noise*0.55 + thump)
+# 2026-12-22: gercek kayitla degistirildi (Freesound CC0, Tasarim/Ses_Kaynaklari.md); betik yeniden calisirsa ezmesin diye kapali
+# kaydet("sfx_pompa_bas", noise*0.55 + thump)
 
 # 2. sfx_pompa_patla: sevimli cizgi film balon/minder patlamasi
 t = np.linspace(0, 0.35, int(SR*0.35))
@@ -50,7 +51,8 @@ for k in range(22):
     dt = np.linspace(0, 0.012, int(SR*0.012))
     tick = np.sin(2*np.pi*freq*dt) * np.exp(-dt/0.003)
     sig[t0:t0+len(tick)] += tick * 0.7
-kaydet("sfx_fermuar_cek", sig)
+# 2026-12-22: gercek kayitla degistirildi (Freesound CC0, Tasarim/Ses_Kaynaklari.md); betik yeniden calisirsa ezmesin diye kapali
+# kaydet("sfx_fermuar_cek", sig)
 
 # 4. sfx_vida_tik: metalik tornavida mandal tiki
 t = np.linspace(0, 0.10, int(SR*0.10))
