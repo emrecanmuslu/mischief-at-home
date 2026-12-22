@@ -50,7 +50,8 @@ namespace Yaramaz
         bool Icinde(Vector3 dunya)
         {
             var y = IcUzay.InverseTransformPoint(dunya) - icMerkez;
-            return Mathf.Abs(y.x) <= icBoyut.x * 0.5f && Mathf.Abs(y.y) <= icBoyut.y * 0.5f && Mathf.Abs(y.z) <= icBoyut.z * 0.5f;
+            // üst sınır 1 cm içeride (D1-02, A3b): dolabın tablası üstünde duran eşya (y = üst sınır) içeride sayılıp kilitlenmesin
+            return Mathf.Abs(y.x) <= icBoyut.x * 0.5f && y.y >= -icBoyut.y * 0.5f && y.y <= icBoyut.y * 0.5f - 0.01f && Mathf.Abs(y.z) <= icBoyut.z * 0.5f;
         }
 
         /// Kapanırken: iç hacimdeki eşyalar kilitlenir, kinematik olur; çekmecedeyse çekmeceye bağlanır (birlikte kayar).

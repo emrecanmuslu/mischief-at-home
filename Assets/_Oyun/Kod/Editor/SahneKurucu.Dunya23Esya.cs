@@ -311,7 +311,7 @@ namespace Yaramaz.Editor
             var k = YpKok("D2_KusYemligi"); var m = D23Model(k, "D2_KusYemligi");
             var b = D23SabitCarpisma(k, m);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "kusYemligi";
-            D23Yuva(k, "YemYeri", "yemlik", new Vector3(0, b.max.y + 0.02f, 0), 0.2f, "kusYemi");
+            D23Yuva(k, "YemYeri", "yemlik", new Vector3(0, b.max.y + 0.02f, 0), 0.2f, "kusYemi", "yem"); // D2-1: S45 yerleşimi "yem"
             D23Kaydet(k, "Esya/D2_KusYemligi");
         }
 
@@ -609,20 +609,31 @@ namespace Yaramaz.Editor
                 float a = acilar[i] * Mathf.Deg2Rad;
                 iy.lekeYerleri[i] = new Vector3(Mathf.Sin(a) * uzak[i], 0.006f, -Mathf.Cos(a) * uzak[i]);
             }
+            // gökkuşağı (D3-10, A3b): kapalı Quad; bölüm verisi "gokkusagi=1" ise doğru yansımada arkadaki duvarda/çitte açılır
+            var gk = new GameObject("Gokkusagi").transform; gk.SetParent(k, false);
+            gk.localPosition = new Vector3(0, 0.8f, -1.5f); gk.localScale = new Vector3(1.3f, 0.69f, 1f);
+            gk.gameObject.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var gr = gk.gameObject.AddComponent<MeshRenderer>(); gr.sharedMaterial = D23GolgeMalzemesi(D23GokkusagiMalzemeYolu, "Gokkusagi", 1f);
+            gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; gr.receiveShadows = false;
+            gk.gameObject.SetActive(false);
+            iy.gokkusagi = gr;
             D23Kaydet(k, "Esya/D3_ElAynasi");
         }
 
         const string D23GolgeMalzemeYolu = "Assets/_Oyun/Malzemeler/D3_GolgePerde.mat";
+        const string D23GokkusagiMalzemeYolu = "Assets/_Oyun/Malzemeler/D3_Gokkusagi.mat";
 
         /// Gölge perdesi malzemesi: URP Unlit, saydam, iki yüzlü; _BaseMap gölge görseli (IsikYansima oyunda değiştirir).
-        static Material D23GolgeMalzemesi()
+        static Material D23GolgeMalzemesi() => D23GolgeMalzemesi(D23GolgeMalzemeYolu, "Golge_Tavsan", 0.85f);
+
+        static Material D23GolgeMalzemesi(string yol, string gorsel, float alfa)
         {
-            var m = AssetDatabase.LoadAssetAtPath<Material>(D23GolgeMalzemeYolu);
+            var m = AssetDatabase.LoadAssetAtPath<Material>(yol);
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
-            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, D23GolgeMalzemeYolu); }
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, yol); }
             else if (m.shader != sh) m.shader = sh;
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Resources/Golgeler/Golge_Tavsan.png"));
-            m.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.85f));
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Kok}/Resources/Golgeler/{gorsel}.png"));
+            m.SetColor("_BaseColor", new Color(1f, 1f, 1f, alfa));
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_Cull", 0); m.SetOverrideTag("RenderType", "Transparent");
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
@@ -691,8 +702,20 @@ namespace Yaramaz.Editor
         static void D3Hamak()
         {
             var k = YpKok("D3_Hamak"); var m = D23Model(k, "D3_Hamak");
-            D23Kutu(k, "Kumas", D23Sinir(k, m, "Kumas"));
-            var y = Ekle<Yuva>(k, "HamakIci", D23Sinir(k, m, "Kumas").center + Vector3.up * 0.12f); y.kimlik = "hamak"; y.serbest = true; y.alan = new Vector2(0.5f, 0.2f);
+            // kumaşın çukur yüzeyi (D3-11, A3b): tek kutu yerine kumaş ağının kendisi çarpıştırıcı (statik, dışbükey değil);
+            // yuva çukurun dibinde (eşyalar ve çocuk havada durmasın)
+            var kb = D23Sinir(k, m, "Kumas"); float dip = kb.max.y;
+            foreach (var mf in m.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.name.StartsWith("Kumas")) continue;
+                var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; mc.convex = false;
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    var w = k.InverseTransformPoint(mf.transform.TransformPoint(v));
+                    if (Mathf.Abs(w.x) < 0.06f && Mathf.Abs(w.z) < 0.1f) dip = Mathf.Min(dip, w.y);
+                }
+            }
+            var y = Ekle<Yuva>(k, "HamakIci", new Vector3(kb.center.x, dip + 0.015f, kb.center.z)); y.kimlik = "hamak"; y.serbest = true; y.alan = new Vector2(0.5f, 0.2f);
             D23Kaydet(k, "Mobilya/D3_Hamak");
         }
     }

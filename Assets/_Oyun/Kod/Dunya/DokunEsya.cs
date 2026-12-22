@@ -24,6 +24,9 @@ namespace Yaramaz
         [Tooltip("Çevirerek açılınca dünyada dönen parça (boş: kilidin anahtarı, ör. takılan musluk kolu)")]
         public Transform donenParca;
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
+        /// Bölüm verisi (D3-8, A3b): "kilit=kimlik" başka bir eşyanın kilidine bağlı (ör. vana dolabının kilidi açılmadan vana dönmez;
+        /// kilit açılınca kendiliğinden dönmez, oyuncu dokunur). "fiskiye=x,z" açıkken o noktada fıskiye su saçar.
+        string bagliKilit; Vector2? fiskiyeYeri; FiskiyeSuyu fiskiye;
         /// Bölüm kurulumunda yerleşim ölçeği verildi: vurgu sonrası dönülen ölçek budur.
         public void OlcekYenile() => olcek = transform.localScale;
 
@@ -39,6 +42,25 @@ namespace Yaramaz
         {
             var d = DurumMetni.Ayir(durum);
             if (d.TryGetValue("acik", out var v)) { acik = v == "1"; ilkAcik = acik; Gorunum(); }
+            if (d.TryGetValue("kilit", out var k)) bagliKilit = k;
+            if (d.TryGetValue("fiskiye", out var f))
+            {
+                var p = f.Split(',');
+                if (p.Length == 2 && float.TryParse(p[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var fx)
+                    && float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var fz)) fiskiyeYeri = new Vector2(fx, fz);
+            }
+        }
+
+        void Start()
+        {
+            if (kilit == null && !string.IsNullOrEmpty(bagliKilit) && Bul(bagliKilit) is Etkilesimli ke) kilit = ke.GetComponentInChildren<Kilit>();
+            if (fiskiyeYeri.HasValue)
+            {
+                var r = GetComponentInChildren<Renderer>();
+                fiskiye = FiskiyeSuyu.Kur(transform.parent, new Vector3(fiskiyeYeri.Value.x, 0f, fiskiyeYeri.Value.y), r != null ? r.sharedMaterial : null);
+                fiskiye.Ayarla(acik);
+                degisti.AddListener(fiskiye.Ayarla);
+            }
         }
 
         public void Dokun()

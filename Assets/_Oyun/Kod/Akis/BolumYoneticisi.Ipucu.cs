@@ -75,7 +75,8 @@ namespace Yaramaz
         {
             if (durum == null) return null;
             foreach (var g in durum.gecisler)
-                if (g.olay == OlayTuru.Dokunuldu && g.sonuc != Sonuc.Kaza && g.esya == esya && !string.IsNullOrEmpty(g.yer)) return g.yer;
+                // gizli geçiş (ör. S55/S76 süpürge → kaptanKedi) ipucunun beklediği sonuç değildir (D2-6, A3b)
+                if (g.olay == OlayTuru.Dokunuldu && g.sonuc != Sonuc.Kaza && !g.gizli && g.esya == esya && !string.IsNullOrEmpty(g.yer)) return g.yer;
             return null;
         }
 

@@ -29,16 +29,62 @@ namespace Yaramaz
         [Tooltip("İyi gölge veren eşya kimlikleri ve görsel adları (Resources/Golgeler/Golge_<ad>)")] public string[] iyiler = { "tavsan", "balina", "dinozor" };
         public string[] kotuler = { "kaktus", "tirmik" };
         [Tooltip("Karşı duvardaki gölge görseli (Quad)")] public Renderer golgePerde;
+        [Tooltip("Doğru yansımada hedefin arkasındaki duvarda/çitte açılan gökkuşağı (Quad; bölüm verisi \"gokkusagi=1\")")] public Renderer gokkusagi;
+        /// Bölüm verisi "hedef=kimlik": doğru açının lekesi o eşyanın üstüne düşer (D3-10, A3b); öbür açılar aynı yönde sıralanır.
+        string hedefKimlik; bool gokkusagiAcik;
         static readonly float[] Acilar = { -45f, -15f, 15f, 45f };
-        int aci, dokunus; bool bitti; MaterialPropertyBlock mpb; Vector3 perdeOlcek;
+        int aci, dokunus; bool bitti, perdeOturdu; MaterialPropertyBlock mpb; Vector3 perdeOlcek;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; }
 
         void Start()
         {
-            if (kip == Kip.Ayna) Ayarla(Mathf.Clamp(basAci, 0, 3), true);
+            if (kip == Kip.Ayna) { HedefeYonelt(); Ayarla(Mathf.Clamp(basAci, 0, 3), true); }
+            if (gokkusagi != null) gokkusagi.gameObject.SetActive(false);
             if (golgePerde != null) { perdeOlcek = golgePerde.transform.localScale; golgePerde.transform.localScale = Vector3.zero; golgePerde.gameObject.SetActive(false); }
+        }
+
+        /// Hedef verildiyse leke noktaları hedefe göre yeniden kurulur: doğru açı hedefin yüzeyine, öbürleri aynayla aynı açı
+        /// farkıyla o yöne (en çok bugünkü uzaklıkta). Bölüm başında bir kez; ışın yalnız hedefin yüzeyini bulmak için.
+        void HedefeYonelt()
+        {
+            if (string.IsNullOrEmpty(hedefKimlik) || lekeYerleri == null || lekeYerleri.Length < 4) return;
+            var h = Etkilesimli.Bul(hedefKimlik);
+            if (h == null) { Debug.LogWarning($"[IsikYansima] hedef '{hedefKimlik}' bulunamadı"); return; }
+            var hp = h.transform.position;
+            float yuzey = hp.y;
+            var isin = Physics.RaycastAll(hp + Vector3.up * 1.5f, Vector3.down, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            foreach (var x in isin) if (x.collider.transform.IsChildOf(h.transform) && x.point.y > yuzey) yuzey = x.point.y;
+            var hy = transform.InverseTransformPoint(new Vector3(hp.x, yuzey + 0.006f, hp.z));
+            float r = new Vector2(hy.x, hy.z).magnitude, th = Mathf.Atan2(hy.x, -hy.z);
+            int d = Mathf.Clamp(dogruAci, 0, 3);
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == d) { lekeYerleri[i] = hy; continue; }
+                var eski = lekeYerleri[i]; float u = Mathf.Min(r, new Vector2(eski.x, eski.z).magnitude);
+                float a = th + (Acilar[i] - Acilar[d]) * Mathf.Deg2Rad;
+                lekeYerleri[i] = new Vector3(Mathf.Sin(a) * u, eski.y, -Mathf.Cos(a) * u);
+            }
+        }
+
+        /// Görseli verilen noktadan verilen yönde ilk duvara/çite oturtur (D3-5, A3b): kendi parçaları, serbest eşyalar ve
+        /// tetikler sayılmaz. Bulamazsa yerinde kalır. Yalnız gölge/gökkuşağı açılırken bir kez çağrılır.
+        bool DuvaraOturt(Transform t, Vector3 bas, Vector3 yon, float enCok)
+        {
+            yon.y = 0f; if (yon.sqrMagnitude < 1e-6f) return false; yon.Normalize();
+            var isin = Physics.RaycastAll(bas, yon, enCok, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float en = float.MaxValue; RaycastHit sec = default;
+            foreach (var x in isin)
+            {
+                if (x.collider.transform.IsChildOf(transform) || x.collider.attachedRigidbody != null) continue;
+                if (x.distance < en) { en = x.distance; sec = x; }
+            }
+            if (en == float.MaxValue) return false;
+            var n = sec.normal; n.y = 0f; if (n.sqrMagnitude < 1e-6f) n = -yon; n.Normalize();
+            t.position = sec.point + n * 0.03f;
+            t.rotation = Quaternion.LookRotation(n);
+            return true;
         }
 
         Vector3 LekeYeri(int i) => transform.TransformPoint(lekeYerleri != null && i < lekeYerleri.Length ? lekeYerleri[i] : Vector3.forward);
@@ -83,7 +129,22 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.Isilti, p, 0.8f, 1f, 12f); Titresim.Cal(Titresim.Tur.Orta);
             var kedi = FindFirstObjectByType<Hayvan>();
             if (kedi != null && leke != null) kedi.Kovala(leke);
+            if (gokkusagiAcik) Gokkusagi(p);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "yansidi");
+        }
+
+        /// Gökkuşağı (D3-10, A3b): ışığın düştüğü noktanın arkasındaki duvarda/çitte (kameranın baktığı yönde) yavaşça belirir.
+        void Gokkusagi(Vector3 p)
+        {
+            if (gokkusagi == null) return;
+            var t = gokkusagi.transform; var olcek = t.localScale;
+            var kam = Camera.main != null ? Camera.main.transform.forward : Vector3.forward;
+            if (!DuvaraOturt(t, new Vector3(p.x, p.y + 0.7f, p.z), kam, 3f))
+            { var y = kam; y.y = 0f; t.position = p + y.normalized * 0.6f + Vector3.up * 0.7f; t.rotation = Quaternion.LookRotation(-y.normalized); }
+            else t.position = new Vector3(t.position.x, p.y + 0.55f, t.position.z);
+            t.gameObject.SetActive(true);
+            Tween.Scale(t, new Vector3(olcek.x * 0.2f, 0f, olcek.z), olcek, 0.9f, Ease.OutBack);
+            Parcacik.Tutam(t.position, new Color(0.95f, 0.88f, 0.70f), 8, 0.5f, 0.2f, 0.05f, 1f);
         }
 
         void Dinle(Olay o)
@@ -103,7 +164,16 @@ namespace Yaramaz
             if (tex != null) mpb.SetTexture("_BaseMap", tex);
             golgePerde.SetPropertyBlock(mpb);
             var t = golgePerde.transform;
-            t.gameObject.SetActive(true); Tween.StopAll(t);
+            Tween.StopAll(t);
+            if (!perdeOturdu)
+            {
+                // perde lambanın baktığı yöndeki ilk duvara oturur (D3-5: S120'de duvarın arkasında kalıyordu; 106, 115)
+                perdeOturdu = true;
+                var bas = transform.position + Vector3.up * (t.position.y - transform.position.y);
+                var yon = t.position - transform.position;
+                DuvaraOturt(t, bas, yon, 4f);
+            }
+            t.gameObject.SetActive(true);
             Tween.Scale(t, Vector3.zero, perdeOlcek, 0.6f, Ease.OutBack);
             // sonsuz salınım dizide olamaz (PrimeTween hatası): açılış bitince ayrı tween olarak başlar
             Tween.LocalEulerAngles(t, t.localEulerAngles + new Vector3(0, 0, -3f), t.localEulerAngles + new Vector3(0, 0, 3f), 1.4f, Ease.InOutSine, -1, CycleMode.Yoyo, startDelay: 0.6f);
@@ -122,6 +192,8 @@ namespace Yaramaz
                 if (kv[0] == "tuzak" && int.TryParse(kv[1], out var z)) tuzakAci = z;
                 if (kv[0] == "bas" && int.TryParse(kv[1], out var b)) basAci = Mathf.Clamp(b, 0, 3);
                 if (kv[0] == "kip") kip = kv[1] == "golge" ? Kip.Golge : Kip.Ayna;
+                if (kv[0] == "hedef") hedefKimlik = kv[1];
+                if (kv[0] == "gokkusagi") gokkusagiAcik = kv[1] == "1";
             }
         }
 
