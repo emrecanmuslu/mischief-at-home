@@ -368,9 +368,13 @@ namespace Yaramaz.Editor
         {
             var k = new GameObject("MtfDugmeKapagi").transform;
             Color renk = new(0.82f, 0.92f, 0.96f);
-            // Blender modeli (esya_modelle.py: DugmeKapagi): kubbeli plastik kapak, düğme kabartmaları, sarı mandal, kilitli çocuk yüzü etiketi (2026-12-15)
-            ModelEkle(k, "DugmeKapagi", Vector3.zero, 0f, 1f, MP("Kapak", renk), MP("Kabartma", renk * 0.95f), MP("Mandal", MtfSari), MD("Etiket", new Color(0.45f, 0.70f, 0.48f)), MD("Yuz", new Color(0.2f, 0.2f, 0.22f)));
-            var s = KucukEsya(k, "dugmeKapagi", new Vector3(0, 0, -0.025f), new Vector3(0.5f, 0.09f, 0.045f), 0.16f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
+            // Blender modeli (esya_modelle.py: DugmeKapagi): kubbeli plastik kapak, düğme kabartmaları, sarı mandal, kilitli çocuk yüzü etiketi (2026-12-15).
+            // Mobil test 3 (2026-12-22, kullanıcı: "gerçek ocak düğmesi koruyucusu olsun"): ocağa yapışan taban çerçevesi + mandal yuvası,
+            // menteşeden sarkan arkası açık kubbe, boğumlu menteşe pimi, basmalı mandal (kök arka yüz, önü -z; 50 x 9 x 5,4 cm)
+            Color taban = new(0.93f, 0.93f, 0.90f);
+            ModelEkle(k, "DugmeKapagi", Vector3.zero, 0f, 1f, MP("Kapak", renk), MP("Kabartma", renk * 0.95f), MP("Mandal", MtfSari), MD("Etiket", new Color(0.45f, 0.70f, 0.48f)), MD("Yuz", new Color(0.2f, 0.2f, 0.22f)),
+                MP("Taban", taban), MP("Mentese", taban * 0.92f));
+            var s = KucukEsya(k, "dugmeKapagi", new Vector3(0, 0, -0.027f), new Vector3(0.5f, 0.09f, 0.054f), 0.16f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
             s.izBoyu = 0.5f; s.hoplama = 1.6f;
             Kaydet(k, "Esya/MtfDugmeKapagi");
         }

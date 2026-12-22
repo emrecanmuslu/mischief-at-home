@@ -27,7 +27,7 @@ namespace Yaramaz.Editor
         {
             ["Bolum01"] = 'A', ["Bolum03"] = 'C', ["Yp03_Sepet"] = 'A', ["Sv02"] = 'C', ["Sv10"] = 'A',
             ["Yp06_Supurge"] = 'B', ["Bolum04"] = 'A', ["Bolum02"] = 'A', ["Bolum07"] = 'A', ["Yp10_Kurutma"] = 'B',
-            ["Yn10_Araba"] = 'D', ["Yp12_SepetBonus"] = 'A', ["Yn13_Kapi"] = 'D', ["Yn12_Hediye"] = 'A', ["Yp15_Deliller"] = 'A',
+            ["Yn10_Araba"] = 'A' /* mobil test 3: kahvaltı barı buzdolabının önünü kapatıyordu */, ["Yp12_SepetBonus"] = 'A', ["Yn13_Kapi"] = 'D', ["Yn12_Hediye"] = 'A', ["Yp15_Deliller"] = 'A',
             ["Yp16_Bant"] = 'C', ["Sv18"] = 'A', ["Yp18_Anahtar"] = 'A', ["Sv12"] = 'B', ["Bolum08"] = 'A',
             ["Yp21_Camasir"] = 'C', ["Sv21"] = 'C', ["Sv23"] = 'D', ["Sv24"] = 'D', ["Sv26"] = 'B',
             ["Yp26_Kopuk"] = 'B', ["Yp27_Hortum"] = 'C', ["Yn28_Ucurtma"] = 'B', ["Yp29_Sebil"] = 'D', ["Yn30_Izler"] = 'C',
