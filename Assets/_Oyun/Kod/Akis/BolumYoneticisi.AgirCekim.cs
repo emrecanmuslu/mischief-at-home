@@ -31,6 +31,7 @@ namespace Yaramaz
         {
             if (ekSureBekliyor) return; // "+10 sn" teklifi açık
             if (anneAktif) AnneGuncelle();
+            if (dusenHedef != null) DusenYokla();
             if (!izle) return;
             if (!aktif || durum != izlenen) { AgirBitir(); return; }
             if (!agirAktif)
@@ -187,6 +188,7 @@ namespace Yaramaz
         {
             if (!aktif) return;
             Hatirla(o);
+            DusenKonuldu(o);
             if (OgretimBekliyor && o.tur == OlayTuru.Alindi) OgretimBit();
             IpucuAdimiBittiMi();
             if (durum != null)

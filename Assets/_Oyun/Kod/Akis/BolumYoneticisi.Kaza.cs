@@ -59,13 +59,15 @@ namespace Yaramaz
         }
 
         // ---------------- komik kaza ----------------
-        void KazaYap(string id)
+        /// 'yerdeki' (düşen hedef, mobil test 3): kazanın eşyası çocuğun önüne düştü; tabure/tırmanma olmadan ona koşar.
+        void KazaYap(string id, SurukleEsya yerdeki = null)
         {
             AgirBitir(hemen: true);
             aktif = false; durum = null; Kilitle(); IpucuKapat();
             if (evKamerasi != null) evKamerasi.SonucOdak(true); // kaza kadrajda olsun
             var k = Veri.KazaBul(id);
             if (k == null) { Debug.LogError($"[Bölüm] kaza yok: {id}"); return; }
+            k = YerdeKaza(k, yerdeki); // hedef yerdeyse tırmanmaz (eskiden yerdeki kavanoza da tabure taşıyıp tırmanıyordu)
             kazaSayisi++;
             var kirilan = Etkilesimli.Bul(k.kirilan) as SurukleEsya;
             var hedef = Etkilesimli.Bul(string.IsNullOrEmpty(k.nereye) ? k.kirilan : k.nereye);

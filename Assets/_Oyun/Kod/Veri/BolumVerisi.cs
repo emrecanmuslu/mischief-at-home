@@ -311,5 +311,7 @@ namespace Yaramaz
         public Vector3 tirmanYeri;
         [Tooltip("Çocuk izi / kaza hissi türü (KazaHissi.Tur adı, ör. \"BoyaKovasi\"); boş: kimlik/eşyadan çıkarılır (Dünya 2/3, 2026-12-19)")]
         public string iz;
+        /// Çalışma anı kopyası (düşen hedef: tırmanmasız sürüm; varlık değişmez).
+        public Kaza Kopya() => (Kaza)MemberwiseClone();
     }
 }
