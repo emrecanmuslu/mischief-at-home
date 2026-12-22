@@ -121,9 +121,9 @@ def s54():
 
 def s55():
     s = Seviye(55, 'D2_55_RecelPanik', 'Mutfak', 'A', 'T14',
-               'Delilleri karart! Reçelli kırıntılar, camda el izi, ağzı reçel: anne 20 saniyede burada!',
+               'Delilleri karart! Reçelli kırıntılar, camda el izi, ağzı reçel: anne 35 saniyede burada!',
                'Yerler süpürüldü, yüz silindi, cam parlıyor: anne hiçbir şey anlamadı!', 'kurabiye')
-    s.anne(20, 2.15, -1.72)
+    s.anne(35, 2.15, -1.72)  # A4 zorluk 2026-12-22: 30 → 35
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
           Y('MtfTezgahCekmeceli', 1.95, 0, 0.75, 90),
           Y('D2_BuharliCam', -0.1, 1.12, 2.22, 0, 'firinCami', 'olayEsya=firinCami'),
@@ -178,7 +178,7 @@ def s56():
             gecis=[G('Dokunuldu', 'buharliAyna', 'buharSilindi', 'Sonraki', 'merdiven'),
                    G('Dokunuldu', 'buharliAyna', 'buharTamSilindi', 'Sonraki', 'merdiven'), giz],
             ipucu=[('buharliAyna', '', 'Tezgâhtaki tozlu camı sil: çocuk kendi yansımasına dalsın.')])
-    s.durum('merdiven', 'd2Minder', hedef='minder', varinca=2, sureDolunca='atladi', agir=16,
+    s.durum('merdiven', 'd2Minder', hedef='minder', varinca=2, sureDolunca='atladi', agir=12,  # A4: final tepesi 16 → 12
             plan='Yansımasına güldü, şimdi çatı merdiveninden atlayacak!',
             gecis=[G('Dokunuldu', 'minder', 'sisirildi', 'Sonraki', 'zipla'),
                    G('Dokunuldu', 'minder', 'patladi', 'Kaza', 'patladi', hemen=True), giz],

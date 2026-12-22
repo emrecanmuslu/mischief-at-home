@@ -60,6 +60,8 @@ namespace Yaramaz
         public string odaDurumu;
         [Tooltip("Bahçe (2026-12-16): kamera köşesindeki sol ve ön çalıların boy çarpanı (1: şablon). Kamera kapıya/eve dönünce çalılar kadrajı örtüyorsa küçültülür, kenara itilir; şablon öbür bahçe seviyelerinde değişmez")]
         [Range(0.3f, 1f)] public float caliBoyu = 1f;
+        [Tooltip("Dedektörde tuzaklı tepecik açmanın süre cezası (sn; 0: varsayılan DedektorNokta.CezaSaniye = 3). A4 zorluk kararı 2026-12-22: finallerde (S104, S120) 1,5")]
+        public float dedektorCeza;
         [Tooltip("Anne geliyor sayacı (sistem 8, 2026-12-14): >0 ise bölüm başında bu kadar saniyelik sayaç başlar; bitince kapıda anne sesi, kaza yoksa başarı")]
         public float anneSure;
         [Tooltip("Annenin geldiği kapının yeri (ayak sesi ve kapı sesi buradan çalar)")]
@@ -79,7 +81,7 @@ namespace Yaramaz
         public string ogretEsya;
         [Tooltip("... bu yere (kimlik) sürükleyen el animasyonu. Oyuncunun ilk sürüklemesine dek çocuğun ağır çekim sayacı başlamaz")]
         public string ogretYer;
-        [Tooltip("Yeni mekaniğin ilk gösterimi (Dünya 2/3, 2026-12-19): seviye ilk kez oynanırken görev kartından sonra şu anki adımın yazılı ipucu kendiliğinden çıkar (ipucu hakkı düşmez)")]
+        [Tooltip("Yeni mekaniğin ilk gösterimi (Dünya 2/3, 2026-12-19; A4 2026-12-22: Dünya 1 mekanik girişleri de): seviye ilk kez oynanırken görev kartından sonra şu anki adımın yazılı ipucu kendiliğinden çıkar (ipucu hakkı düşmez)")]
         public bool yeniMekanik;
 
         /// Hız hedefi: elle verilmediyse çözümdeki oyuncu hamlesi sayısından (ipucu adımları) — kolay bölüm kısa, uzun zincir uzun.

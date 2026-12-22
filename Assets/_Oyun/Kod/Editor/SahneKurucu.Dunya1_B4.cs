@@ -826,7 +826,8 @@ namespace Yaramaz.Editor
                 {
                     planYazisi = new Metin("sv32.plan.kedi", "Ayaklar temiz. Ama kedi yağmurda: onu kovalayıp çamura dalacak!"),
                     kimlik = "kedi", niyetSimge = kedi, niyetRenk = kediRenk, hedef = "kedi", yaklasma = 0.45f, kosar = true,
-                    agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kediCamur",
+                    agirCekim = 16f, // A4 zorluk 2026-12-22: final grubun tepesi (son durumdan önce süre kısıldı, 20 → 16)
+                    agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kediCamur",
                     gecisler = g3.ToArray(),
                     ipucuEsya = "yumak", ipucuYer = "evIci", ipucuYazisi = new Metin("sv32.ipucu.yumak", "Banktaki yumağı açık kapıdan içeri, hole at: kedi peşinden girer."),
                 },

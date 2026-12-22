@@ -21,7 +21,7 @@ def s101():
           Y('BanyoPaspasi', -0.1, 0, 0.1, 0))
     s.cocuk(-0.6, -1.0, 40)
     giz = GIZLI('ordek', 'Ördeği verdin: tuzlar unutuldu, küvette ördek yarışı!')
-    s.durum('ayna', 'd2Firilak', hedef='kilit', varinca=2, sureDolunca='tuz', agir=24, istek=('su', 'oyuncak'),
+    s.durum('ayna', 'd2Firilak', hedef='kilit', varinca=2, sureDolunca='tuz', agir=22, istek=('su', 'oyuncak'),  # A4: D3 orta 24 → 22
             gecis=[G('Dokunuldu', 'buharliAyna', 'buharSilindi', 'Sonraki', 'kova'), giz],
             ipucu=[('buharliAyna', '', 'Lavabonun üstündeki buğulu aynayı parmağınla sil: arkasındaki raftan tıpa düşecek.')])
     s.durum('kova', 'd3Kova', hedef='kilit', varinca=2, sureDolunca='tuz', agir=20,
@@ -88,7 +88,8 @@ def s103():
           Y('OvalHali', -0.3, 0, 0.1))
     s.cocuk(-0.3, -1.6, 20)
     giz = GIZLI('gemi', 'Maket gemiyi verdin: uçağı unutup halıda deniz savaşı!')
-    s.durum('kutu', 'd3Dedektor', hedef='pencereKilidi', varinca=2, sureDolunca='ucak', agir=24, istek=('oyuncak',),
+    s.durum('kutu', 'd3Dedektor', hedef='pencereKilidi', varinca=2, sureDolunca='ucak', agir=22,  # A4: D3 orta 24 → 22
+            istek=('oyuncak',),
             gecis=[G('Dokunuldu', 'kutu2', 'bulundu', 'Sonraki', 'labirent'), giz],
             ipucu=[('dedektor', '', 'Dedektörü dört kutunun üstünde gezdir; en hızlı bip sesi gelen kutuya dokun!')])
     s.durum('labirent', 'd3Kumbara', hedef='pencereKilidi', varinca=2, sureDolunca='ucak', agir=20,
@@ -138,7 +139,8 @@ def s104():
             plan='Anahtar yüzdü! Sandığı tekmelemeye başladı bile.',
             gecis=[G('Dokunuldu', 'oyuncakKutusu', 'acik', 'Sonraki', 'duduk'), giz],
             ipucu=[('anahtar', 'sandikKilit', 'Anahtarla oyuncak sandığının kilidini aç.')])
-    s.durum('duduk', 'd3DenizKabugu', hedef='sus', varinca=2, sureDolunca='krem', agir=14,
+    s.durum('duduk', 'd3DenizKabugu', hedef='sus', varinca=2, sureDolunca='krem', agir=20,  # A4: dar süre 14 → 20
+           
             plan='Sandık açık! Son plan: güneş kremiyle duvara resim!',
             gecis=[G('Konuldu', 'kabuk', 'cocuk', 'Basari', alir=True), giz],
             ipucu=[('dedektor', '', 'Dedektörü kum tepeciklerinde gezdir, düdüklü deniz kabuğunu bul.'),
@@ -147,6 +149,7 @@ def s104():
     s.kaza('kamasti', 'Işık gözüne geldi: çocuk kum havuzuna yuvarlandı!', nereye='ayna', iz='KumKovasi')
     s.kaza('sandik', 'Sandığı tekmeledi: kapak fırladı, kum oyuncakları avluya saçıldı!', nereye='oyuncakKutusu', iz='KumKovasi')
     s.kaza('krem', 'Güneş kremini duvara sıktı: beyaz duvarda dev kremli güneş!', nereye='sus', iz='KumKovasi')
+    s.j['dedektorCeza'] = 1.5  # A4 zorluk 2026-12-22: finalde yanlış tepecik cezası 1,5 sn (öbür bölümlerde 3)
     return s
 
 
@@ -248,7 +251,8 @@ def s108():
           Y('D3_Dedektor', 5.9, 0, -1.1, 30, 'dedektor'))
     s.cocuk(0.0, -1.2, 0)
     giz = GIZLI('gozluk', 'Güneş gözlüğünü taktı: kumsal yerine antrede defile!')
-    s.durum('anahtar', 'kapi', hedef='plajCantasi', varinca=2, sureDolunca='kacti', agir=24, istek=('sapka',),
+    s.durum('anahtar', 'kapi', hedef='plajCantasi', varinca=2, sureDolunca='kacti', agir=22,  # A4: D3 orta 24 → 22
+            istek=('sapka',),
             gecis=[G('Dokunuldu', 'tepe3', 'bulundu', 'Sonraki', 'kilit'), giz],
             ipucu=[('dedektor', '', 'KAM 2 ile verandaya geç, dedektörü saksı toprağında gezdir; en hızlı bip eden yere dokun.')])
     s.durum('kilit', 'kilit', hedef='plajCantasi', varinca=2, sureDolunca='kacti', agir=18,
@@ -299,10 +303,9 @@ def s109():
 
 def s110():
     s = Seviye(110, 'D3_110_BuyukannePasta', 'BuyukMutfak', 'A', 'T19',
-               'Ters gün! Büyükanneye doğum günü sürprizi: krema taşmak üzere, pasta sallanıyor, radyoda şarkı yok!',
-               'Krema dolu, pasta dengede, radyoda "İyi ki doğdun": büyükanne gözyaşları içinde!', 'kek', ozel=1)
+               'Ters gün! Büyükanneye doğum günü sürprizi: krema taşmak üzere, pasta sallanıyor!',
+               'Krema dolu, pasta dengede: büyükanne gözyaşları içinde!', 'kek', ozel=1)  # A4 zorluk 2026-12-22: Frekans (radyo) adımı çıktı
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
-          Y('D3_EskiRadyo', -0.1, 0.95, 2.0, 0, 'radyo', 'hedef=0.4;tuzak=0.75'),
           Y('Masa', -0.5, 0, -0.4), Y('YnSebil', -0.5, 0.72, -0.3, 180, 'sebil'),
           Y('YnBardak', -1.6, 0, -0.9, 0, 'bardak'),
           Y('Masa', 1.0, 0, 0.5), Y('D3_FincanKulesi', 1.0, 0.72, 0.5, 0, 'pasta', 'sure=3.4;salinim=1.1'),
@@ -316,19 +319,12 @@ def s110():
                    ('sebil', '', 'Makineye dokun, kremayı taşırmadan çizgiye kadar doldur.')])
     s.durum('pasta', 'd3FincanKulesi', hedef='pasta', varinca=2, sureDolunca='devrildi', agir=16,
             plan='Krema hazır! Pastayı süslemeye koşuyor ama katlar sallanıyor!',
-            gecis=[G('Dokunuldu', 'pasta', 'dengelendi', 'Sonraki', 'muzik'),
+            gecis=[G('Dokunuldu', 'pasta', 'dengelendi', 'Basari'),
                    G('Dokunuldu', 'pasta', 'devrildi', 'Kaza', 'devrildi', hemen=True), giz],
             ipucu=[('pasta', '', 'Pastaya dokun, üç katı yeşil ortada dengede tut.')])
-    s.durum('muzik', 'muzik', hedef='radyo', varinca=2, sureDolunca='sessiz', agir=14,
-            plan='Pasta dimdik! Şimdi doğum günü şarkısı lazım.',
-            gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari'),
-                   G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True), giz],
-            ipucu=[('radyo', '', 'Radyoda doğum günü şarkısını yakala: dalgaları üst üste oturt.')])
     s.kaza('krema', 'Kremayı kendisi sıktı: tavana kadar dondurma gibi krema!', nereye='sebil', iz='Dondurma')
     s.kaza('tasti', 'Krema taştı: tezgâh, yer, kedi… her yer krema!', nereye='bardak', iz='Dondurma')
     s.kaza('devrildi', 'Pasta devrildi: üç kat çilekli pasta yerde!', nereye='pasta', iz='Dondurma')
-    s.kaza('sessiz', 'Şarkıyı yetiştiremedi: büyükanne kapıda, sürpriz kaçtı!', nereye='radyo', iz='Dondurma')
-    s.kaza('cizirti', 'Cızırtılı rock kanalı: pasta titredi, krema büyükannenin gözlüğüne!', nereye='radyo', iz='Dondurma')
     return s
 
 

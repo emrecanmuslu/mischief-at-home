@@ -354,7 +354,7 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     planYazisi = new Metin("sv24.plan.kapi", "Kâğıda kocaman bir 'Hoş geldiniz' yazdı! Şimdi kapıyı açmaya koşuyor."), kimlik = "kapi", niyetSimge = kapi, niyetRenk = misafir,
-                    hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.8f, agirCekim = 20f, agirCekimMesafe = 1.5f, varinca = Varis.Kaza, sureDolunca = "kapiActi", // koşmaz, nefes payı (2026-12-16)
+                    hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.8f, agirCekim = 16f, agirCekimMesafe = 1.5f, varinca = Varis.Kaza, sureDolunca = "kapiActi", // koşmaz, nefes payı (2026-12-16); A4 zorluk 2026-12-22: final tepesi 20 → 16
                     gecisler = new[] { B3Dokun("interkom", "acik", Sonuc.SonrakiDurum, sonraki: "interkom"), canta },
                     ipucuAdimlari = new[] { new IpucuAdim("interkom", null, new Metin("sv24.ipucu.interkom", "Kapının yanındaki interkoma bas: misafirle oradan konuşsun.")) },
                 },

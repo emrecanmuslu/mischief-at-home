@@ -37,6 +37,8 @@ namespace Yaramaz
         /// Yanlış (tuzaklı) tepeciği açmanın bedeli: çocuğun sayacından düşen süre (sn). Kullanıcı kararı 2026-12-22 (D3-7):
         /// açmak serbest kalır ama her tepeciğe sırayla dokunup dedektörü atlamak pahalıya patlar.
         public const float CezaSaniye = 3f;
+        /// Bu bölümdeki ceza (A4 zorluk kararı 2026-12-22): bölüm verisi verirse o (finallerde 1,5 sn), yoksa CezaSaniye.
+        public static float BolumCezasi { get { var y = BolumYoneticisi.Etkin; return y != null && y.Veri != null && y.Veri.dedektorCeza > 0f ? y.Veri.dedektorCeza : CezaSaniye; } }
 
         public void Dokun()
         {
@@ -47,13 +49,14 @@ namespace Yaramaz
         }
 
         /// Oyuncu tuzaklı tepeciği açtı: süreden CezaSaniye düşer (oyuncu öbür odadayken de), sayacın yanında kısa kırmızı
-        /// "-3 sn" belirir, kamera kısaca sarsılır (Ayarlar → efekt azalt açıksa sarsıntı yok; EvKamerasi.Sars uyar).
+        /// "-3 sn" (finallerde "-1,5 sn") belirir, kamera kısaca sarsılır (Ayarlar → efekt azalt açıksa sarsıntı yok; EvKamerasi.Sars uyar).
         /// Yalnız oyuncunun dokunuşunda: Ac()'ı doğrudan çağıran test/kurulum yolları ceza almaz.
         void Ceza()
         {
             var y = BolumYoneticisi.Etkin;
             if (y == null || !y.Oynaniyor) return;
-            if (y.SureCezasi(CezaSaniye, this)) SureCezaYazisi.Goster(Mathf.RoundToInt(CezaSaniye));
+            float sn = BolumCezasi;
+            if (y.SureCezasi(sn, this)) SureCezaYazisi.Goster(sn);
             if (EvKamerasi.Etkin != null) EvKamerasi.Etkin.Sars(0.6f);
         }
 

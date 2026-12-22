@@ -377,17 +377,19 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(2.35f, 1.4f, 0.5f) },
                 new Yerlesim { prefab = Prefab("Esya/Vazo"), konum = new Vector3(2.35f, 1.46f, 0.33f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.3f, 0, -0.5f) },
-                // sağ cep: kanepe arka duvarda (minderleri; anahtar sol minderin altında), yanında oyuncak sepeti (tencere)
+                // sağ cep: kanepe arka duvarda (minderleri; anahtar SAĞ minderin altında), yanında oyuncak sepeti (tencere)
+                // A4 (2026-12-22): anahtar sol minderden sağ mindere taşındı: solda minder kalkınca bile kanepenin kolu ve bölme
+                // anahtarı açılış kamerasından tamamen örtüyordu (kuşbakışı HATA); 1,35 kat (telefonda 44 px idi)
                 new Yerlesim { prefab = Prefab("Mobilya/Kanepe"), konum = kanepe },
-                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = kanepe + new Vector3(-0.64f, 0.37f, -0.04f), aci = 30 },
-                Minder("KanepeMinderiSol", "yastik1", kanepe, 0f, 0.03f),
-                Minder("KanepeMinderiSag", "yastik2", kanepe),
+                new Yerlesim { prefab = Prefab("Esya/Anahtar"), konum = kanepe + new Vector3(0.62f, 0.37f, -0.04f), aci = 30, olcek = Vector3.one * 1.35f },
+                Minder("KanepeMinderiSol", "yastik1", kanepe),
+                Minder("KanepeMinderiSag", "yastik2", kanepe, 0f, 0.03f),
                 new Yerlesim { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(2.15f, 0, 1.0f), aci = 90 },
                 new Yerlesim { prefab = Prefab("Esya/MtfTencere"), konum = new Vector3(2.15f, 0.025f, 1.0f), aci = 90 },
                 // sol cep: çekmeceli dolap arka duvarda (üst çekmece kilitli: priz kapakları), üstünde duvarda sigorta kutusu
                 new Yerlesim { prefab = Prefab("Mobilya/CekmeceliDolap"), konum = new Vector3(-1.0f, 0, 2.27f) },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(-1.1f, 0.6f, 2.27f) },
-                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(-0.9f, 0.6f, 2.27f) },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak1", konum = new Vector3(-1.1f, 0.6f, 2.27f), olcek = Vector3.one * 1.7f },
+                new Yerlesim { prefab = Prefab("Esya/PrizKapagi"), kimlik = "kapak2", konum = new Vector3(-0.9f, 0.6f, 2.27f), olcek = Vector3.one * 1.7f },
                 // sigorta kutusu kadrajın kenarında, sol köşede (2026-12-15: ters köşe çözüm göze batmasın)
                 new Yerlesim { prefab = Prefab("Esya/SigortaKutusu"), konum = new Vector3(-2.2f, 1.75f, 2.44f) },
                 new Yerlesim { prefab = Prefab("Mobilya/Lamba"), konum = new Vector3(-2.12f, 0, 2.12f) },
@@ -395,8 +397,9 @@ namespace Yaramaz.Editor
                 new Yerlesim { prefab = Prefab("Mobilya/Koltuk"), konum = koltuk, aci = -90 },
                 Minder("KoltukMinderi", "yastik3", koltuk, -90f),
                 // prizler: sağ duvarda rafın altı; bölmenin sol yüzünde (çocuk bölmenin ucundan dolanır)
-                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizA", konum = new Vector3(2.49f, 0.3f, 0.3f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.233f, 0.3f, 1.75f), aci = 90 },
+                // A4 (2026-12-22): prizler ve kapakları 1,7 kat (telefonda 27–30 px idi; küçük hedef)
+                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizA", konum = new Vector3(2.49f, 0.3f, 0.3f), aci = 90, olcek = Vector3.one * 1.7f },
+                new Yerlesim { prefab = Prefab("Esya/Priz"), kimlik = "prizB", konum = new Vector3(0.233f, 0.3f, 1.75f), aci = 90, olcek = Vector3.one * 1.7f },
             };
             b.cocukYeri = new Vector3(-0.7f, 0, 0.7f); b.cocukAci = 110f;
             b.cocukElinde = Prefab("Esya/Catal");

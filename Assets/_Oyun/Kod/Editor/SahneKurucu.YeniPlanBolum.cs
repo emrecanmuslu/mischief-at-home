@@ -172,6 +172,8 @@ namespace Yaramaz.Editor
                 d.ipucuAdimlari = new[] { new IpucuAdim("sacKurutma", "baloncukHalkasi", new Metin("yn10k.ipucu2", "Saç kurutma makinesini tut ve baloncuk halkasına yaklaştır; ağzını kendisi halkaya çevirir!")) };
             }
             b.gorev = new Metin("yn10k.gorev", "Babanın tıraş köpüğü çocuğa göz kırpıyor!");
+            // A4 zorluk 2026-12-22 (eğri düzeltmesi): dikkat dağıtıcı 10 → 5 (baloncuk çubuğu, paspas, iki yedek rulo, ördek kalkar)
+            DagiticiAzalt(b, new[] { "BaloncukCubugu", "BanyoPaspasi", "LastikOrdek" }, new[] { "rulo2", "rulo3" }, null);
             KazaEkle(b, new Kaza { kimlik = "tirmandi", yazi = new Metin("yn10k.kaza.tirmandi", "Lavabonun kenarına tırmandı, raftan köpüğü kaptı: fışşş, köpük sakal!"), kirilan = "kopuk", nereye = "kopukYeri", yaklasma = 0.45f });
         }
 
@@ -219,7 +221,7 @@ namespace Yaramaz.Editor
             b.kazalar = new[] { new Kaza { kimlik = "dustu", yazi = new Metin("yn12b.kaza", "Eyvah, yere düştü! Çat!"), yaklasma = 0.5f } };
         }
 
-        // ================================================================== Seviye 15: Delilleri Karart! (Salon A · T1 · anne 18 sn)
+        // ================================================================== Seviye 15: Delilleri Karart! (Salon A · T1 · anne 25 sn; Dünya 1 +%20 ile 30 sn; A4 zorluk 2026-12-22)
         static void Yn15Deliller(BolumVerisi b)
         {
             Temizle(b);
@@ -227,7 +229,7 @@ namespace Yaramaz.Editor
             b.gorev = new Metin("yn15.gorev", "Kavanoz çoktan kırıldı ve anne geliyor! Delilleri karart!"); b.gorevSimge = kurabiye;
             b.bitisYazisi = new Metin("yn15.bitis", "Anne kapıda: \"Aferin benim uslu çocuğuma!\"");
             b.oda = Prefab("Oda/Salon"); b.kameraYeri = SalonKamera; b.kameraAdi = new Metin("kam.salon", "SALON · KAM 1"); b.odaSiniri = OdaSiniri; b.tema = T1;
-            b.anneSure = 18f; b.anneYeri = new Vector3(2.4f, 0, -0.36f); // salon kapısı (anne buradan girer)
+            b.anneSure = 25f; b.anneYeri = new Vector3(2.4f, 0, -0.36f); // salon kapısı (anne buradan girer)
             b.yerlesimler = new[]
             {
                 YpY("Mobilya/Kanepe", new Vector3(-0.6f, 0, 1.9f)),
@@ -506,6 +508,31 @@ namespace Yaramaz.Editor
             YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(-1.1f, 0f, -0.2f), 120), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.35f, 0, -0.55f), 20));
             foreach (var d in b.durumlar)
                 GecisEkle(d, YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.Basari).BitisIle("yn26.bitis.hava", "Baloncuk fırtınası! Kedi de çocuk da baloncuk kovalıyor."));
+            // A4 zorluk 2026-12-22 (Bonus nefes olsun): dikkat dağıtıcı 7 → 4 (paspas, yumak tuzağı, sabun tuzağı kalkar; geçişleri ve kazaları da)
+            DagiticiAzalt(b, new[] { "BanyoPaspasi", "Yumak", "Sabun" }, null, new[] { "yakalandi", "islakKedi", "kopukKedi" });
+        }
+
+        /// Dikkat dağıtıcı azaltma (A4 zorluk, 2026-12-22): prefab adı ya da kimliği verilen yerleşimler kalkar; o eşyalara bağlı geçişler
+        /// (esya kimliği) ve verilen kazalar da silinir. Başka eşyaya/duruma dokunmaz.
+        public static void DagiticiAzalt(BolumVerisi b, string[] prefablar, string[] kimlikler, string[] kazalar)
+        {
+            var silinen = new System.Collections.Generic.HashSet<string>();
+            b.yerlesimler = b.yerlesimler.Where(y =>
+            {
+                var g = y.prefab != null ? y.prefab.editorAsset as GameObject : null;
+                bool sil = (g != null && prefablar != null && System.Array.IndexOf(prefablar, g.name) >= 0) || (kimlikler != null && System.Array.IndexOf(kimlikler, y.kimlik) >= 0);
+                if (sil)
+                {
+                    string k = y.kimlik;
+                    if (string.IsNullOrEmpty(k) && g != null) { var e = g.GetComponentInChildren<Etkilesimli>(true); if (e != null) k = e.kimlik; }
+                    if (!string.IsNullOrEmpty(k)) silinen.Add(k);
+                }
+                return !sil;
+            }).ToArray();
+            foreach (var d in b.durumlar)
+                if (d.gecisler != null) d.gecisler = d.gecisler.Where(g => g == null || !silinen.Contains(g.esya)).ToArray();
+            if (kazalar != null && b.kazalar != null) b.kazalar = b.kazalar.Where(z => System.Array.IndexOf(kazalar, z.kimlik) < 0).ToArray();
+            EditorUtility.SetDirty(b);
         }
 
         static void Yn37Sut(BolumVerisi b)
@@ -565,6 +592,10 @@ namespace Yaramaz.Editor
         }
 
         // ================================================================== yeni sıra (40)
+        /// Dünya 1'de bir mekaniği ilk kez getiren bölümler: S6 robot, S8 kilit, S10 üfleyici, S15 anne sayacı, S16 bant, S19 KAM 2 +
+        /// yanıltıcı, S21 kadran, S26 hayvan yönlendirme, S27 hortum, S29 dolum, S33 topla, S35 fener (zorluk raporu madde 8).
+        public static readonly string[] D1YeniMekanik = { "Yp06_Supurge", "Bolum02", "Yp10_Kurutma", "Yp15_Deliller", "Yp16_Bant", "Sv12", "Yp21_Camasir", "Yp26_Kopuk", "Yp27_Hortum", "Yp29_Sebil", "Sv33", "Sv34" };
+
         static void YeniPlanListesi()
         {
             var liste = Varlik<BolumListesi>(Kok + "/Resources/BolumListesi.asset");
@@ -592,6 +623,8 @@ namespace Yaramaz.Editor
                 if (b == null) { Debug.LogError("[Kurucu] Yeni plan listesinde eksik seviye!"); continue; }
                 b.ozel = b.name is "Yn30_Izler" ? BolumOzel.TersGun : b.name is "Yp12_SepetBonus" or "Yp26_Kopuk" ? BolumOzel.Bonus : BolumOzel.Normal;
                 if (System.Array.IndexOf(liste.bolumler, b) >= 32) b.gece = true; // Bölüm 5: gece görüşü
+                // A4 zorluk 2026-12-22 (kullanıcı kararı): Dünya 1 mekanik girişlerinde ilk oynayış otomatik ipucu (yeniMekanik)
+                if (System.Array.IndexOf(D1YeniMekanik, b.name) >= 0) b.yeniMekanik = true;
                 EditorUtility.SetDirty(b);
             }
             liste.gruplar = VarsayilanGruplar(); EditorUtility.SetDirty(liste);

@@ -8,12 +8,12 @@
         "ozel": 1,
         "gorev": {
             "anahtar": "d3_110.gorev",
-            "turkce": "Ters gün! Büyükanneye doğum günü sürprizi: krema taşmak üzere, pasta sallanıyor, radyoda şarkı yok!"
+            "turkce": "Ters gün! Büyükanneye doğum günü sürprizi: krema taşmak üzere, pasta sallanıyor!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_110.bitis",
-            "turkce": "Krema dolu, pasta dengede, radyoda \"İyi ki doğdun\": büyükanne gözyaşları içinde!"
+            "turkce": "Krema dolu, pasta dengede: büyükanne gözyaşları içinde!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak.prefab",
         "kameraYeri": {
@@ -114,29 +114,6 @@
                 },
                 "kilitli": false,
                 "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_EskiRadyo.prefab",
-                "kimlik": "radyo",
-                "konum": {
-                    "x": -0.10000000149011612,
-                    "y": 0.949999988079071,
-                    "z": 2.0
-                },
-                "aci": 0.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "hedef=0.4;tuzak=0.75",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -336,8 +313,10 @@
                 "a": 1.0
             }
         },
+        "duvarDesen": "",
         "odaDurumu": "",
         "caliBoyu": 1.0,
+        "dedektorCeza": 0.0,
         "anneSure": 0.0,
         "anneYeri": {
             "x": 0.0,
@@ -520,8 +499,8 @@
                         "olay": 2,
                         "esya": "pasta",
                         "yer": "dengelendi",
-                        "sonuc": 0,
-                        "sonraki": "muzik",
+                        "sonuc": 1,
+                        "sonraki": "",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -625,141 +604,6 @@
                 "bulunca": "",
                 "buluncaYuksek": "",
                 "anneKaza": ""
-            },
-            {
-                "kimlik": "muzik",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/muzik.png#muzik:Sprite",
-                "niyetRenk": {
-                    "r": 0.8500000238418579,
-                    "g": 0.4399999976158142,
-                    "b": 0.3100000023841858,
-                    "a": 1.0
-                },
-                "hedef": "radyo",
-                "yaklasma": 0.75,
-                "kosar": false,
-                "hizCarpani": 1.0,
-                "varinca": 2,
-                "agirCekim": 14.0,
-                "agirCekimMesafe": 2.5,
-                "hayvan": "",
-                "hayvanHedef": "",
-                "hayvanKovalar": false,
-                "sanilan": {
-                    "instanceID": 0
-                },
-                "sure": 0.0,
-                "sureDolunca": "sessiz",
-                "gecisler": [
-                    {
-                        "olay": 2,
-                        "esya": "radyo",
-                        "yer": "frekansTuttu",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "radyo",
-                        "yer": "yanlisFrekans",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "cizirti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 0,
-                        "esya": "kurabiye",
-                        "yer": "cocuk",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": true,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d3_110.bitis.kurabiye",
-                            "turkce": "Kurabiyeyi pastanın yanına koydu: büyükanneye iki kat sürpriz!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    }
-                ],
-                "ipucuEsya": "",
-                "ipucuYer": "",
-                "ipucuAdimlari": [
-                    {
-                        "esya": "radyo",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d3_110.ipucu.muzik.1",
-                            "turkce": "Radyoda doğum günü şarkısını yakala: dalgaları üst üste oturt."
-                        }
-                    }
-                ],
-                "ipucuYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "planYazisi": {
-                    "anahtar": "d3_110.plan.muzik",
-                    "turkce": "Pasta dimdik! Şimdi doğum günü şarkısı lazım."
-                },
-                "istek": [],
-                "varincaAl": "",
-                "bedel": false,
-                "bedelEsya": "",
-                "bedelSimge": {
-                    "instanceID": 0
-                },
-                "bitis": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "varincaTetik": "",
-                "varisHareketi": "",
-                "arama": [],
-                "aranan": "",
-                "saklanma": [],
-                "bulunca": "",
-                "buluncaYuksek": "",
-                "anneKaza": ""
             }
         ],
         "kazalar": [
@@ -815,50 +659,6 @@
                 },
                 "kirilan": "",
                 "nereye": "pasta",
-                "yaklasma": 0.550000011920929,
-                "efekt": 0,
-                "tasi": "",
-                "alip": "",
-                "once": "",
-                "basina": false,
-                "tetik": "",
-                "tirmanYeri": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                },
-                "iz": "Dondurma"
-            },
-            {
-                "kimlik": "sessiz",
-                "yazi": {
-                    "anahtar": "d3_110.kaza.sessiz",
-                    "turkce": "Şarkıyı yetiştiremedi: büyükanne kapıda, sürpriz kaçtı!"
-                },
-                "kirilan": "",
-                "nereye": "radyo",
-                "yaklasma": 0.550000011920929,
-                "efekt": 0,
-                "tasi": "",
-                "alip": "",
-                "once": "",
-                "basina": false,
-                "tetik": "",
-                "tirmanYeri": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                },
-                "iz": "Dondurma"
-            },
-            {
-                "kimlik": "cizirti",
-                "yazi": {
-                    "anahtar": "d3_110.kaza.cizirti",
-                    "turkce": "Cızırtılı rock kanalı: pasta titredi, krema büyükannenin gözlüğüne!"
-                },
-                "kirilan": "",
-                "nereye": "radyo",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",

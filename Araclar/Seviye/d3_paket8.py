@@ -95,7 +95,8 @@ def s113():
           Y('D3_DenizKabugu', 1.2, 0, -1.2, 30, 'kabuk'))
     s.cocuk(-0.6, -0.4, 60)
     giz = GIZLI('kabuk', 'Deniz kabuğunu kulağına verdin: dalga sesini dinleyerek uyudu!')
-    s.durum('labirent', 'd3Kumbara', hedef='pencereKilidi', varinca=2, sureDolunca='balkon', agir=24, istek=('uyku',),
+    s.durum('labirent', 'd3Kumbara', hedef='pencereKilidi', varinca=2, sureDolunca='balkon', agir=22,  # A4: D3 orta 24 → 22
+            istek=('uyku',),
             gecis=[G('Dokunuldu', 'kumbara', 'labirentBitti', 'Sonraki', 'pil'), giz],
             ipucu=[('kumbara', '', 'Dolabın üstündeki şeffaf kumbaraya dokun, eğerek pili labirentten çıkar. Gürültülü bilyeye dikkat!')])
     s.durum('pil', 'b5Fener', hedef='pencereKilidi', varinca=2, sureDolunca='balkon', agir=18,
@@ -199,9 +200,9 @@ def s116():
 
 def s117():
     s = Seviye(117, 'D3_117_GeceDondurma', 'YazlikSalon', 'A', 'T24',
-               'Delilleri karart! Gece dondurma kaşıklanmış: kırıntılar halıda, tepsi sallanıyor, yüz çikolata; büyükanne 22 saniyede merdivende!',
+               'Delilleri karart! Gece dondurma kaşıklanmış: kırıntılar halıda, tepsi sallanıyor, yüz çikolata; büyükanne 34 saniyede merdivende!',
                'Tepsi dengede, halı temiz, yüz pırıl pırıl: büyükanne "Uslu torunum!" dedi!', 'd3FincanKulesi', gece=True)
-    s.anne(22, 2.15, -1.72)
+    s.anne(34, 2.15, -1.72)  # A4 zorluk 2026-12-22: 26 → 34
     s.yer(Y('Kanepe', -0.6, 0, 1.9), Y('Lamba', -2.1, 0, 2.1), Y('OvalHali', -0.2, 0, 0.3),
           Y('Masa', -0.6, 0, -0.4), Y('D3_FincanKulesi', -0.6, 0.72, -0.4, 0, 'tepsi', 'sure=3.4;salinim=1.0'),
           Y('YnPecete', -0.85, 0.73, -0.55, 20, 'pecete'),
@@ -251,7 +252,8 @@ def s118():
           Y('D3_LastikTipa', 5.6, 0, -0.3, 30, 'tipa'))
     s.cocuk(-0.9, -1.2, 40)
     giz = G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari', gizli=True, bitis='Radyoda ninni: çocuk kurabiyeyi unutup tezgâhın dibinde uyuyakaldı!', bitisAnahtar='ninni')
-    s.durum('kova', 'd3Kova', hedef='dolap', varinca=2, sureDolunca='kurabiye', agir=24, istek=('icecek',),
+    s.durum('kova', 'd3Kova', hedef='dolap', varinca=2, sureDolunca='kurabiye', agir=22,  # A4: D3 orta 24 → 22
+            istek=('icecek',),
             gecis=[G('Dokunuldu', 'suKovasi', 'yuzdu', 'Sonraki', 'kilit'), giz],
             ipucu=[('tipa', 'gider', 'KAM 2 ile verandaya geç, tıpayı derin kovanın giderine tak.'),
                    ('musluk', '', 'Musluğu aç: anahtar suyla yüzsün.')])
@@ -281,7 +283,7 @@ def s119():
           Y('B2_SuVanasi', -1.2, 0.68, 1.47, 0, 'musluk', 'acik=0'),
           Y('D3_PlastikTekne', -1.2, 0.06, 1.2, 0, 'tekne', kilitli=True),
           Y('D3_LastikTipa', 0.7, 0, -0.5, 30, 'tipa'),
-          Y('BahceHavlu', 0.1, 0, -0.9, 20, 'havlu'))
+          Y('BahceHavlu', 0.1, 0.06, -0.9, 20, 'havlu'))  # A4: zeminin 6 cm altındaydı
     s.cocuk(-0.2, -0.6, 20)
     giz = GIZLI('havlu', 'Havluyu verdin: bornoz gibi sarındı, kâğıt gemiyi unuttu!')
     s.durum('ayna', 'kopuk', hedef='camasirMakinesi', varinca=2, sureDolunca='makas', agir=22, istek=('yumusak',),
@@ -338,7 +340,8 @@ def s120():
             gecis=[G('Dokunuldu', 'kavanoz', 'dengelendi', 'Sonraki', 'kapi'),
                    G('Dokunuldu', 'kavanoz', 'devrildi', 'Kaza', 'kavanoz', hemen=True)] + uyan,
             ipucu=[('kavanoz', '', 'Hatıra kavanozlarına dokun, yeşil ortada dengede tut.')])
-    s.durum('kapi', 'd3Kova', hedef='tepe3', varinca=2, sureDolunca='kumsal', agir=16,
+    s.durum('kapi', 'd3Kova', hedef='tepe3', varinca=2, sureDolunca='kumsal', agir=24,  # A4: dar süre 16 → 24
+           
             plan='Kavanozlar dengede! Şimdi kumsal kapısına yürüyor.',
             gecis=[G('Dokunuldu', 'suKovasi', 'yuzdu', 'Sonraki', 'kilit')] + uyan,
             ipucu=[('dedektor', '', 'Dedektörü tepeciklerde gezdir, kumdaki tıpayı bul.'),
@@ -362,6 +365,7 @@ def s120():
     s.kaza('firar', 'Büyükannenin dizine tırmandı: büyükanne uyandı, tatilin son gecesi bitti!', nereye='buyukanne', iz='KumKovasi')
     s.kaza('uyandi', 'Büyükanne uyandı: "Bu saatte ne arıyorsunuz?" Final bitti!', nereye='buyukanne', iz='KumKovasi')
     s.kaza('cizirti', 'Cızırtılı kanal: büyükanne yerinden sıçradı!', nereye='radyo', iz='KumKovasi')
+    s.j['dedektorCeza'] = 1.5  # A4 zorluk 2026-12-22: finalde yanlış tepecik cezası 1,5 sn (öbür bölümlerde 3)
     return s
 
 

@@ -127,9 +127,9 @@ def s94():
 
 def s95():
     s = Seviye(95, 'D3_95_HamurPanik', 'BuyukMutfak', 'A', 'T19',
-               'Delilleri karart! Her yer hamur kırıntısı, camda reçelli el izi, yüzü reçel: büyükanne 20 saniyede burada!',
+               'Delilleri karart! Her yer hamur kırıntısı, camda reçelli el izi, yüzü reçel: büyükanne 34 saniyede burada!',
                'Yerler süpürüldü, yüz silindi, cam parlıyor: büyükanne "Ne uslu torun!" dedi!', 'un')
-    s.anne(20, 2.15, -1.72)
+    s.anne(34, 2.15, -1.72)  # A4 zorluk 2026-12-22: 26 → 34
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
           Y('MtfTezgahCekmeceli', 1.95, 0, 0.75, 90),
           Y('D2_BuharliCam', -0.1, 1.12, 2.22, 0, 'pencereCami', 'olayEsya=pencereCami'),
@@ -179,12 +179,12 @@ def s96():
             gecis=[G('Dokunuldu', 'fincanKulesi', 'dengelendi', 'Sonraki', 'yun'),
                    G('Dokunuldu', 'fincanKulesi', 'devrildi', 'Kaza', 'devrildi', hemen=True), giz],
             ipucu=[('fincanKulesi', '', 'Kurabiye kulesine dokun, yeşil ortada dengede tut.')])
-    s.durum('yun', 'yumak', hedef='yumak', varinca=2, sureDolunca='yun', agir=16,
+    s.durum('yun', 'yumak', hedef='yumak', varinca=2, sureDolunca='yun', agir=14,  # A4: final tepesi 16 → 14
             plan='Kule dengede! Şimdi yün sepetine gidiyor.',
             gecis=[G('Dokunuldu', 'ayna', 'yansidi', 'Sonraki', 'radyo'),
                    G('Dokunuldu', 'ayna', 'yanlisAci', 'Kaza', 'kamasti', hemen=True), giz],
             ipucu=[('ayna', '', 'Aynayı çevir: ışık halıya düşsün, kedi peşine takılsın.')])
-    s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='gramofon', agir=14,
+    s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='gramofon', agir=10,  # A4: final tepesi 14 → 10
             plan='Kediyle ışık kovaladı, şimdi gramofona tırmanacak!',
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Sonraki', 'son'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),

@@ -101,7 +101,16 @@ namespace Yaramaz
     {
         static RectTransform kok; static TMP_Text yazi; static CanvasGroup grup; static Sequence anim; static OyunAkisi akis;
 
-        public static void Goster(int sn)
+        /// Ondalık süre (1,5) oyun diline göre yazılır: virgüllü dillerde "1,5", öbürlerinde "1.5"; tam sayı ondalıksız.
+        static string SayiYaz(float sn)
+        {
+            if (Mathf.Abs(sn - Mathf.Round(sn)) < 0.05f) return Mathf.RoundToInt(sn).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string s = sn.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+            string k = Dil.Kod;
+            return k is "en" or "ja" or "ko" or "zh-Hans" ? s : s.Replace('.', ',');
+        }
+
+        public static void Goster(float sn)
         {
             if (kok == null)
             {
@@ -109,7 +118,7 @@ namespace Yaramaz
                 yazi = Mekanik.Yazi("Yazi", kok, new Vector2(176, 72), Vector2.zero, 46, Color.white, "");
                 grup = kok.gameObject.AddComponent<CanvasGroup>(); grup.blocksRaycasts = false; grup.interactable = false;
             }
-            yazi.text = Dil.F("mekanik.sureCeza", "-{0} sn", sn);
+            yazi.text = Dil.F("mekanik.sureCeza", "-{0} sn", SayiYaz(sn));
             var yer = Yer();
             anim.Stop(); Tween.StopAll(kok); Tween.StopAll(grup);
             kok.SetAsLastSibling();

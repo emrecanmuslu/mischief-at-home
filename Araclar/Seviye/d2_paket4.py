@@ -153,9 +153,9 @@ def s75():
 
 def s76():
     s = Seviye(76, 'D2_76_GeceMisir', 'Salon', 'A', 'T16',
-               'Delilleri karart! Gece yarısı çizgi film açık, mısır dökülmüş, çocuk uyanık: anne 22 saniyede salonda!',
+               'Delilleri karart! Gece yarısı çizgi film açık, mısır dökülmüş, çocuk uyanık: anne 28 saniyede salonda!',
                'TV kapandı, mısırlar süpürüldü, minder battaniyeli: çocuk kıvrılıp uyudu, anne melek gibi bir çocuk buldu!', 'kurabiye', gece=True)
-    s.anne(22, 2.15, -1.72)
+    s.anne(28, 2.15, -1.72)  # A4 zorluk 2026-12-22: 22 → 28
     # sapma tamamlandı (2026-12-20): açık TV + pilli kumanda ve Koşul Birleştir (üç iş, sıra serbest)
     s.yer(Y('Kanepe', -0.55, 0, 1.9), Y('Televizyon', 1.6, 0, 2.2, 0, '', 'tvAcik'), Y('Lamba', -2.1, 0, 2.1),
           Y('OvalHali', -0.2, 0, 0.3),
@@ -306,7 +306,7 @@ def s80():
     s.durum('valiz', 'd2Valiz', hedef='valiz', varinca=2, sureDolunca='pelerin', agir=18, istek=('uyku',),
             gecis=[G('Dokunuldu', 'valiz', 'fermuarKapali', 'Sonraki', 'balkon')] + uyan,
             ipucu=[('valiz', '', 'Valizi sessizce fermuarla kapat.')])
-    s.durum('balkon', 'kapi', hedef='valiz', varinca=2, sureDolunca='balkonKacis', agir=16,
+    s.durum('balkon', 'kapi', hedef='valiz', varinca=2, sureDolunca='balkonKacis', agir=24,  # A4: dar süre 16 → 24
             plan='Valiz kapandı! Şimdi balkona kaçacak: anahtar nerede?',
             gecis=[G('Dokunuldu', 'kapiKilidi', 'kapali', 'Sonraki', 'yatak')] + uyan,
             ipucu=[('cizme', '', 'Kayıtta kedi balkon anahtarını sarı çizmeye düşürdü: çizmeye dokun.'),
