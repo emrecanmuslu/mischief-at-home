@@ -159,7 +159,7 @@ namespace Yaramaz
             havaTw.Stop();
             if (transform.parent != ilkEbeveyn) { transform.SetParent(ilkEbeveyn, true); rb.position = transform.position; rb.interpolation = RigidbodyInterpolation.Interpolate; } // çekmeceden çıkar
             Vurgu(false); oturma.Stop();
-            tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f; retSira++;
+            tutuluyor = true; yerlesmeBekle = false; birakmaGecikme = 0f; retSira++; verildi = false;
             if (ilkDonmeSonumu < 0f) ilkDonmeSonumu = rb.angularDamping;
             rb.angularDamping = ilkDonmeSonumu;
             rb.isKinematic = false; rb.useGravity = false; rb.WakeUp(); Hizli(true);
@@ -438,6 +438,7 @@ namespace Yaramaz
                 // ve eşyayı sağa ya da sola fırlatır (telefon testi 3: almadığı eşyada da "Aldı!" yazıyordu)
                 int tepki = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.CocukTepkisi(kimlik) : 0;
                 if (VerRozeti.Ornek != null) { if (tepki > 0) VerRozeti.Ornek.Aldi(); else if (tepki < 0) VerRozeti.Ornek.Reddetti(); }
+                verildi = tepki == 1; // karar bırakma anında: halka "Aldı!" dediyse eşya durduğunda çocuk uzaklaşmış olsa da verilmiş sayılır
                 KollariIndir();
                 hedef = verNokta + Vector3.up * kaldirma; birakmaGecikme = 0.15f;
                 if (tepki < 0 && cocukRef != null) Reddedildi(cocukRef);
@@ -582,6 +583,13 @@ namespace Yaramaz
         void Yerlesti()
         {
             if (kirik) return;
+            // çocuğa verildi (mobil test 3, S17): eskiden karar eşya durunca, çocuğun O ANKİ yerine göre (±0,4 m) veriliyordu; yürüyen
+            // çocuk 0,6-0,9 sn'de uzaklaştığından halka "Aldı!" dediği hâlde eşya "alcak" sayılıyor, çocuk birkaç denemeden sonra alıyordu
+            if (verildi)
+            {
+                verildi = false;
+                if (Etkilesimli.Bul("cocuk") is Yuva vy && (vy.transform.position - rb.position).sqrMagnitude < 3f * 3f) { Oturt(vy, rb.position); return; }
+            }
             // eşyayı alıp aynı yerine geri bırakmak hamle değildir (kullanıcı 2026-12-13): olay yayınlanmaz
             bool yerinde = (rb.position - ilkKonum).sqrMagnitude < YerindePayi * YerindePayi;
             var y = Yuva.Bul(this, rb.position, out var oturmaNoktasi);
@@ -602,6 +610,8 @@ namespace Yaramaz
             }
             Oturt(y, oturmaNoktasi, !yerinde);
         }
+
+        bool verildi;
 
         /// Bölüm başındaki yeri (bu kadar yakına geri bırakılırsa hamle sayılmaz).
         Vector3 ilkKonum; const float YerindePayi = 0.3f; Transform ilkEbeveyn;
