@@ -187,7 +187,7 @@ namespace Yaramaz
                 if (et != null) { et.position = etYer; AnahtarGorunsun(sakliAcildi); } // çizme açılmadıysa anahtar içinde, görünmez
             };
             // zaman çizelgesi: kedi gelir (yürü) → pati → anahtar çizmeye uçar → kedi gider
-            varis = Vector3.MoveTowards(kediGeldi, new Vector3(esyaEskiYer.x, kediGeldi.y, esyaEskiYer.z), Vector3.Distance(kediGeldi, esyaEskiYer) - 0.35f);
+            varis = Varis();
             tA = kt != null ? Vector3.Distance(kediGeldi, varis) / YuruHiz : 0f;
             tP = kt != null ? pati : 0f;
             tK = tA + tP * 0.45f;                    // patinin vuruş anında anahtar kalkar
@@ -206,6 +206,47 @@ namespace Yaramaz
             }
         }
         EvKamerasi.Bakis kayitOnceBakis; bool kayitKamera;
+        static readonly Collider[] engelTampon = new Collider[16];
+
+        /// Kedinin pati atmak için durduğu yer (mobil test 3, D1-28 Seviye 18: kedi konsolun içine ~10 cm giriyordu; D1-11 Seviye 40:
+        /// kulenin içine yürüyordu). Uzaklık yatay düzlemde ölçülür (eskiden yükseklik de sayılıyor, yüksekteki eşyada kedi mobilyanın
+        /// içine kadar yürüyordu). Kedinin gövde kutusu (eşyaya dönük) bir mobilyaya ya da eşyaya giriyorsa eşyanın çevresinde, geliş
+        /// yönüne yakın (±60°) ve eşyaya en yakın boş yer aranır (0,35-1,3 m; oda sınırı içinde). Kayıt başında bir kez, fizik sorgusu
+        /// en çok ~170 kutu.
+        Vector3 Varis()
+        {
+            var hedef = new Vector3(esyaEskiYer.x, kediGeldi.y, esyaEskiYer.z);
+            float uz = Vector3.Distance(kediGeldi, hedef);
+            var duz = Vector3.MoveTowards(kediGeldi, hedef, Mathf.Max(0f, uz - 0.35f));
+            var bc = kt != null ? kt.GetComponent<BoxCollider>() : null;
+            if (bc == null || uz < 0.4f) return duz;
+            var olcek = kt.lossyScale; var yari = Vector3.Scale(bc.size, olcek) * 0.5f; var orta = Vector3.Scale(bc.center, olcek);
+            yari.y -= 0.01f; orta.y += 0.01f; // kutunun altı 2 cm yukarıda: zemine ve halıya değmez, 5 cm'lik kule tabanı sayılır
+            var v = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.Veri : null;
+            var sinir = v != null ? v.odaSiniri : Vector4.zero;
+            var gelis = (kediGeldi - hedef) / uz;
+            for (float r = 0.35f; r <= Mathf.Min(1.3f, uz) + 0.001f; r += 0.05f)
+                for (int i = 0; i < 9; i++)
+                {
+                    float aci = ((i + 1) / 2) * 15f * (i % 2 == 0 ? 1f : -1f); // 0, -15, 15, -30, 30 … ±60
+                    var yon = Quaternion.Euler(0f, aci, 0f) * gelis; var p = hedef + yon * r;
+                    if (sinir != Vector4.zero && (p.x < sinir.x + 0.2f || p.x > sinir.y - 0.2f || p.z < sinir.z + 0.2f || p.z > sinir.w - 0.2f)) continue;
+                    if (Bos(p, Quaternion.LookRotation(-yon), orta, yari)) return p;
+                }
+            return duz;
+        }
+
+        bool Bos(Vector3 p, Quaternion don, Vector3 orta, Vector3 yari)
+        {
+            int n = Physics.OverlapBoxNonAlloc(p + don * orta, yari, engelTampon, don, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = engelTampon[i].transform;
+                if (c.IsChildOf(kt) || (et != null && c.IsChildOf(et))) continue;
+                return false;
+            }
+            return true;
+        }
 
         /// Bant zamanı (sn) → sahne. Oynatırken ileri geçilen anlarda sesler çalar; sararken çalmaz.
         void Kare(float t)
