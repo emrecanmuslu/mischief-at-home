@@ -7,32 +7,43 @@ namespace Yaramaz
 {
     /// <summary>
     /// Cihaz kademesi ve kare hızı (performans denetimi 2026-12-14, paket 1 2026-12-21, eski cihaz işleri A3 6–10 2026-12-22).
-    /// İlk açılışta cihaz Düşük / Orta / Yüksek kademeye ayrılır (bellek, çekirdek sayısı ve zayıf GPU listesi), PlayerPrefs'te
-    /// saklanır (KademeAyarla ile değiştirilebilir). Eski kurulumlar bir kez zayıf GPU listesine göre yeniden bakılır (yalnız aşağı).
+    /// Her açılışta cihazın TABAN kademesi ölçülür (bellek, çekirdek sayısı, zayıf GPU listesi; aynı cihazda hep aynı sonuç):
+    /// otomatik hiçbir şey tabanın üstüne çıkmaz, GPU listesinin "Düşük" kararı böylece kalıcıdır. KademeAyarla elle taban koyar.
     /// • Yüksek: çizim ölçeği 1,0 ve 2x MSAA; MSAA açıkken kameranın FXAA'sı kapanır (ikisi birden çalışmaz).
     /// • Orta: projenin mevcut ayarları (çizim ölçeği 0,8, FXAA).
     /// • Düşük: ekran (arayüz dahil) kısa kenarı ~720 piksele iner, 3B çizim ~0,65 yerel çözünürlük, gölge 8 m / 512, Bloom kapalı
     ///   (gündüz ve gece), kumlanma ve balık gözü kapalı, her yerde 30 kare.
-    /// İzleyici (her kademe): oyunda iki ardışık 3 sn'lik pencere ağır gelirse bir basamak iner; inilen basamak KALICIDIR
-    /// (sonraki açılışta oradan başlar): Yüksek → Orta → Orta + ölçek 0,65 → Orta + oyunda 30 kare → Düşük → Düşük + gölge
-    /// 5 m / 256 → Düşük + gölge kapalı → Düşük + 3B ölçeği ×0,8. Ayarlar URP varlığının çalışma anı kopyasına yazılır; proje
+    /// İzleyici (her kademe): oyunda iki ardışık 3 sn'lik pencere ağır gelirse bir basamak iner: Yüksek → Orta → Orta + ölçek 0,65
+    /// → Orta + oyunda 30 kare → Düşük → Düşük + gölge 5 m / 256 → Düşük + gölge kapalı → Düşük + 3B ölçeği ×0,8 (merdiven sırası 0–7).
+    /// Isınma koruması (2026-12-22): oturum içindeki iniş yalnız o oturumda geçerlidir; aynı (ya da daha derin) basamağa son 10 açılış
+    /// içindeki AYRI bir oturumda da inilmişse kalıcı olur. Kalıcı inmiş cihaz her 5 açılışta bir basamak yukarı denenir (gerekirse
+    /// izleyici yeniden indirir; önceki iniş hatırlandığı için o iniş hemen kalıcı olur). Ayarlar URP varlığının çalışma anı kopyasına yazılır; proje
     /// varlığı değişmez (editörde oyun bitince asıl varlık geri konur). Yeni kopya kurulunca eskisi yok edilir.
     /// </summary>
     public static class Performans
     {
         public enum Kademe { Dusuk = 0, Orta = 1, Yuksek = 2 }
-        const string Anahtar = "perf.kademe", BasamakAnahtar = "perf.basamak", OlcumAnahtar = "perf.olcum", EkranYokAnahtar = "perf.ekranKucultmeYok";
-        /// Ölçüm sürümü: 2 = zayıf GPU listesi (2026-12-22). Daha eski kayıtlı kademe bir kez listeye göre (yalnız aşağı) düzeltilir.
-        const int OlcumSurumu = 2;
+        // perf.kademe + perf.basamak: KALICI merdiven yeri (eski sürümlerle aynı anahtarlar). perf.oturum: açılış sayacı.
+        // perf.inisSira / perf.inisOturum: son oturumlarda inilen en derin merdiven sırası ve o oturum. perf.deneme: son yukarı deneme.
+        // perf.elle: KademeAyarla'nın koyduğu taban (-1 yok).
+        const string Anahtar = "perf.kademe", BasamakAnahtar = "perf.basamak", EkranYokAnahtar = "perf.ekranKucultmeYok",
+            OturumAnahtar = "perf.oturum", InisSiraAnahtar = "perf.inisSira", InisOturumAnahtar = "perf.inisOturum",
+            DenemeAnahtar = "perf.deneme", ElleAnahtar = "perf.elle";
+        /// Merdivenin en alt sırası (Düşük + 3B ölçeği ×0,8).
+        const int EnAltSira = 7;
+        /// İki inişin "ayrı oturum" sayılacağı en uzak açılış farkı; kalıcı inmiş cihazın yukarı denenme aralığı.
+        const int InisHafiza = 10, DenemeAraligi = 5;
         /// Düşük kademede ekranın kısa kenarı (piksel); arayüz dahil her şey bu çözünürlükte çizilir, sistem büyütür.
         const int HedefKisaKenar = 720;
 
         public static Kademe Seviye { get; private set; } = Kademe.Orta;
         public static bool Dusuk => Seviye == Kademe.Dusuk;
-        /// Kademe içindeki kalıcı basamak (izleyici indirdi). Orta: 1 = ölçek 0,65, 2 = + oyunda 30 kare.
+        /// Kademe içindeki basamak (izleyici indirdi). Orta: 1 = ölçek 0,65, 2 = + oyunda 30 kare.
         /// Düşük: 1 = gölge 5 m / 256, 2 = gölge kapalı, 3 = 3B ölçeği ×0,8. Yüksek: hep 0.
         public static int Basamak { get; private set; }
-        /// Kare süresi yüzünden Orta kademede çizim ölçeği 0,65'e indirildi (kalıcı).
+        // merdiven sırası: etkin (bu oturum), kalici (kayıtlı), taban (cihaz ölçüsü / elle; otomatik yukarı sınır)
+        static int etkin, kalici, taban, oturum, oncekiInis = -1, buOturumDerin = -1;
+        /// Kare süresi yüzünden Orta kademede çizim ölçeği 0,65'e indirildi.
         public static bool OlcekIndi => Seviye == Kademe.Orta && Basamak >= 1;
         /// Kademe ya da basamak değişti (kumlanma/balık gözü gibi kademeye bağlı süsler yeniden kurulsun).
         public static event System.Action KademeDegisti;
@@ -55,18 +66,22 @@ namespace Yaramaz
             Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
 #endif
             yerelGen = Screen.width; yerelYuk = Screen.height; yerelDpi = Screen.dpi;
+            oturum = PlayerPrefs.GetInt(OturumAnahtar, 0) + 1; PlayerPrefs.SetInt(OturumAnahtar, oturum);
+            int elle = PlayerPrefs.GetInt(ElleAnahtar, -1);
+            taban = elle >= 0 ? Mathf.Clamp(elle, 0, EnAltSira) : Sira(Olc(), 0); // GPU listesi Düşük dediyse taban 4: hiç yukarı çıkılmaz
             int kayit = PlayerPrefs.GetInt(Anahtar, -1);
-            if (kayit < 0 || kayit > 2) { Seviye = Olc(); Basamak = 0; }
-            else
-            {
-                Seviye = (Kademe)kayit;
-                Basamak = Mathf.Clamp(PlayerPrefs.GetInt(BasamakAnahtar, 0), 0, EnCokBasamak(Seviye));
-                // eski kurulum: kademe yalnız belleğe göre seçilmişti; zayıf GPU'lu cihaz bir kez Düşük'e alınır (yukarı çıkarılmaz)
-                if (PlayerPrefs.GetInt(OlcumAnahtar, 1) < OlcumSurumu && Seviye != Kademe.Dusuk && ZayifGpu(SystemInfo.graphicsDeviceName))
-                { Seviye = Kademe.Dusuk; Basamak = 0; }
-            }
-            PlayerPrefs.SetInt(Anahtar, (int)Seviye); PlayerPrefs.SetInt(BasamakAnahtar, Basamak); PlayerPrefs.SetInt(OlcumAnahtar, OlcumSurumu);
-            PlayerPrefs.Save();
+            kalici = kayit >= 0 && kayit <= 2 ? Sira((Kademe)kayit, PlayerPrefs.GetInt(BasamakAnahtar, 0)) : taban;
+            kalici = Mathf.Max(kalici, taban);
+            // son 10 açılış içindeki başka bir oturumun inişi hatırlanır (iki ayrı oturum kuralı)
+            int inisOturum = PlayerPrefs.GetInt(InisOturumAnahtar, 0);
+            oncekiInis = oturum - inisOturum <= InisHafiza ? PlayerPrefs.GetInt(InisSiraAnahtar, -1) : -1;
+            if (oncekiInis < 0) PlayerPrefs.DeleteKey(InisSiraAnahtar);
+            // kalıcı inmiş cihaz ~5 açılışta bir basamak yukarı denenir (ısınma geçtiyse geri kazanır; değilse izleyici yeniden indirir)
+            if (kalici > taban && oturum - PlayerPrefs.GetInt(DenemeAnahtar, 0) >= DenemeAraligi)
+            { kalici--; PlayerPrefs.SetInt(DenemeAnahtar, oturum); }
+            buOturumDerin = -1;
+            KaliciYaz();
+            SiraAyarla(kalici);
             Uygula();
         }
 
@@ -124,14 +139,35 @@ namespace Yaramaz
 
         static int EnCokBasamak(Kademe k) => k == Kademe.Orta ? 2 : k == Kademe.Dusuk ? 3 : 0;
 
-        /// Kademeyi elle değiştirir (sonraki açılışlarda da geçerli; izleyici basamağı sıfırlanır).
-        public static void KademeAyarla(Kademe k) => Kaydet(k, 0);
-
-        static void Kaydet(Kademe k, int basamak)
+        /// Merdiven sırası: Yüksek 0, Orta 1–3, Düşük 4–7.
+        static int Sira(Kademe k, int basamak)
         {
-            Seviye = k; Basamak = Mathf.Clamp(basamak, 0, EnCokBasamak(k));
-            PlayerPrefs.SetInt(Anahtar, (int)Seviye); PlayerPrefs.SetInt(BasamakAnahtar, Basamak); PlayerPrefs.Save();
-            Uygula();
+            int b = Mathf.Clamp(basamak, 0, EnCokBasamak(k));
+            return k == Kademe.Yuksek ? 0 : k == Kademe.Orta ? 1 + b : 4 + b;
+        }
+
+        static void SiraAyarla(int sira)
+        {
+            etkin = Mathf.Clamp(sira, 0, EnAltSira);
+            if (etkin == 0) { Seviye = Kademe.Yuksek; Basamak = 0; }
+            else if (etkin <= 3) { Seviye = Kademe.Orta; Basamak = etkin - 1; }
+            else { Seviye = Kademe.Dusuk; Basamak = etkin - 4; }
+        }
+
+        static void KaliciYaz()
+        {
+            int k = kalici; Kademe kd = k == 0 ? Kademe.Yuksek : k <= 3 ? Kademe.Orta : Kademe.Dusuk;
+            int b = kd == Kademe.Orta ? k - 1 : kd == Kademe.Dusuk ? k - 4 : 0;
+            PlayerPrefs.SetInt(Anahtar, (int)kd); PlayerPrefs.SetInt(BasamakAnahtar, b); PlayerPrefs.Save();
+        }
+
+        /// Kademeyi elle değiştirir: sonraki açılışlarda da geçerli, otomatik yukarı deneme bu kademenin üstüne çıkmaz.
+        public static void KademeAyarla(Kademe k)
+        {
+            taban = kalici = Sira(k, 0); PlayerPrefs.SetInt(ElleAnahtar, taban);
+            PlayerPrefs.DeleteKey(InisSiraAnahtar); oncekiInis = buOturumDerin = -1;
+            KaliciYaz();
+            SiraAyarla(kalici); Uygula();
         }
 
         /// Dünya (ana) kamerası: MSAA açıkken FXAA kapatılır, değilse FXAA (OyunAkisi açılışta kaydeder).
@@ -279,7 +315,7 @@ namespace Yaramaz
         {
             if (degisti) { QualitySettings.renderPipeline = asilVarlik; degisti = false; }
             asilVarlik = null; kopya = null; izleyici = null; oyunda = evde = panoAcik = false; anaKamera = null; PanoSorgu = null;
-            bloomHacmi = null; ekranKucuk = false; ekranHata = 0; KademeDegisti = null;
+            bloomHacmi = null; ekranKucuk = false; ekranHata = 0; KademeDegisti = null; oncekiInis = buOturumDerin = -1;
         }
 #endif
 
@@ -299,13 +335,25 @@ namespace Yaramaz
         /// Evim (meta ev) açık: etkileşimli 3B ekran, menü sayılmaz.
         public static void EvDurumu(bool acik) { evde = acik; KareHizi(); }
 
-        /// İzleyicinin bir basamak düşmesi (kalıcı). Düşecek yer kalmadıysa false.
+        /// Bu oturumda bir basamak iner (merdiven sırası +1). Kalıcı olması için aynı ya da daha derin sıraya ayrı bir oturumda
+        /// (son 10 açılış) da inilmiş olmalı (ısınan güçlü telefon tek oturumda kalıcı düşmesin). Düşecek yer kalmadıysa false.
         static bool Dus()
         {
-            if (Seviye == Kademe.Yuksek) { Kaydet(Kademe.Orta, 0); Log("Yüksek → Orta"); return true; }
-            if (Basamak < EnCokBasamak(Seviye)) { Kaydet(Seviye, Basamak + 1); Log(Seviye + " basamak " + Basamak); return true; }
-            if (Seviye == Kademe.Orta) { Kaydet(Kademe.Dusuk, 0); Log("Orta → Düşük"); return true; }
-            return false;
+            if (etkin >= EnAltSira) return false;
+            SiraAyarla(etkin + 1);
+            buOturumDerin = Mathf.Max(buOturumDerin, etkin);
+            bool kalicilasti = false;
+            if (oncekiInis >= etkin && etkin > kalici)
+            {
+                kalici = etkin; KaliciYaz(); kalicilasti = true;
+                PlayerPrefs.SetInt(DenemeAnahtar, oturum); // yukarı deneme bundan ~5 açılış sonra
+            }
+            // sonraki oturumlar için iniş hafızası: önceki hatırlanan ile bu oturumun en derini
+            PlayerPrefs.SetInt(InisSiraAnahtar, Mathf.Max(oncekiInis, buOturumDerin)); PlayerPrefs.SetInt(InisOturumAnahtar, oturum);
+            PlayerPrefs.Save();
+            Uygula();
+            Log("sıra " + etkin + " (" + Seviye + " basamak " + Basamak + ")" + (kalicilasti ? " — kalıcı" : " — yalnız bu oturum"));
+            return true;
         }
 
         /// Test göstergesi için kısa durum: kademe harfi + basamak (D/O/Y), hedef kare, çizim ölçeği, küçültülmüş ekran genişliği (GEÇİCİ, FpsGostergesi).
