@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mischief at Home — 13. tur · Ana menü Günlük düğmesi: animasyon seçenekleri</title>
+<link rel="stylesheet" href="../tur4/ortak.css">
+<style>
+  body{ min-width:1180px; }
+  .bolum{ margin:0 0 44px; }
+  .bolum-bas{ display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+  .bolum-bas .harf{ width:46px; height:46px; flex:none; border-radius:50%; background:var(--koyu); color:#fff; font:800 22px/48px 'Baloo'; text-align:center; }
+  .bolum-bas h2{ font:800 26px 'Baloo'; }
+  .bolum-bas .slogan{ font:600 15px 'Baloo'; opacity:.75; }
+  .bolum-bas .oneri{ font:800 14px 'Baloo'; background:var(--camgobegi); color:#fff; border-radius:12px; padding:4px 12px 2px; }
+  .duzen{ display:grid; grid-template-columns:560px 440px; gap:28px; align-items:start; }
+  .onerim{ max-width:1030px; background:var(--koyu); color:#fff; border-radius:20px; padding:18px 22px; font-size:15.5px; line-height:1.5; margin:0 0 40px; }
+  .onerim b{ color:#ffd54a; } .onerim ul{ margin:6px 0 0 18px; }
+  .simdi{ max-width:1030px; display:grid; grid-template-columns:1fr 200px 200px; gap:18px; align-items:start; margin-bottom:40px; }
+  .simdi .aciklama{ margin-top:0; }
+  .aciklama h3{ font:800 15.5px 'Baloo'; margin:8px 0 3px; } .aciklama h3:first-child{ margin-top:0; }
+  .aciklama code{ font:600 12.5px/1.35 Consolas,monospace; background:#ebe1cf; border-radius:6px; padding:1px 5px; }
+  .aciklama pre{ font:600 12px/1.4 Consolas,monospace; background:#ebe1cf; border-radius:10px; padding:8px 10px; white-space:pre-wrap; margin-top:4px; }
+
+  /* ===== alt şerit: oyundaki ana menü alt sırası (1080 genişlik → ×0,5) ===== */
+  .serit{ position:relative; width:540px; height:176px; border-radius:22px; overflow:hidden; box-shadow:0 3px 0 rgba(70,40,20,.12); }
+  .serit .og{ position:absolute; top:28px; }
+  .kontrol{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .kontrol button{ font:800 14px 'Baloo'; background:#f6efe2; color:var(--koyu); border:2px solid #d9c9ae; border-radius:12px; padding:5px 12px 3px; cursor:pointer; }
+  .kontrol button.etkin{ background:var(--koyu); color:#fff; border-color:var(--koyu); }
+  .kontrol small{ align-self:center; font-size:12.5px; opacity:.65; }
+
+  .og{ width:84px; display:flex; flex-direction:column; align-items:center; }
+  .gb{ width:84px; height:84px; border-radius:50%; flex:none; cursor:pointer; }
+  .gb.kece.ince{ outline-offset:-6px; outline-width:2px; }
+  .gb.yok-dikis{ outline:none; }
+  .ad{ margin-top:7px; font:800 19px/1 'Baloo'; color:var(--koyu); white-space:nowrap; }
+  .gb > svg.ikon{ position:absolute; left:50%; top:50%; width:48px; height:48px; margin:-24px 0 0 -24px; overflow:visible; }
+  .gb > svg.dz{ position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; }
+  .rozet-s{ position:absolute; right:-16px; top:-6px; height:27px; padding:0 8px; border-radius:14px; background:var(--hardal); color:#fff; font:800 15px/28px 'Baloo'; box-shadow:0 2px 3px rgba(0,0,0,.24); }
+  .sandik-ikon{ width:58px; height:58px; margin:-29px 0 0 -29px !important; }
+
+  /* ortak parçalar */
+  .nok{ position:absolute; left:58px; top:-2px; width:28px; height:28px; border-radius:50%; background:var(--kiremit); color:#fff; font:800 20px/30px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.28); z-index:4; }
+  .hap{ position:absolute; left:44px; top:-8px; height:24px; padding:0 7px 0 5px; border-radius:12px; background:var(--kahve); color:#fff; display:flex; align-items:center; gap:3px; font:800 14px/1 'Baloo'; box-shadow:0 2px 3px rgba(0,0,0,.26); white-space:nowrap; transform:scale(0); z-index:4; }
+  .hap svg{ width:12px; height:12px; flex:none; }
+  .hap b{ padding-top:2px; }
+  .tik{ position:absolute; left:52px; top:52px; width:24px; height:24px; border-radius:50%; background:var(--camgobegi); box-shadow:0 2px 2px rgba(0,0,0,.25); transform:scale(0); z-index:3; display:flex; align-items:center; justify-content:center; }
+  .tik svg{ width:14px; height:14px; }
+  .hale{ position:absolute; inset:0; border-radius:50%; border:3px solid rgba(255,246,222,.9); opacity:0; pointer-events:none; }
+  .yil{ position:absolute; width:15px; height:15px; margin:-7.5px 0 0 -7.5px; opacity:0; z-index:5; pointer-events:none; }
+  .kv{ position:absolute; left:42px; top:42px; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; opacity:0; z-index:5; pointer-events:none; }
+  .z{ position:absolute; font:800 17px/1 'Baloo'; color:#6b4a3a; opacity:0; z-index:5; pointer-events:none; }
+  /* SVG parçaları kendi kutusuna göre döner */
+  .ikon g, .ikon path, .ikon rect{ transform-box:fill-box; transform-origin:50% 50%; }
+  .ikon .alt-kok{ transform-origin:50% 100%; }
+  .ikon .ust-kok{ transform-origin:50% 0%; }
+  .ikon{ transform-origin:50% 50%; }
+  .ikon.taban-kok{ transform-origin:50% 92%; }
+  /* hâl başlangıçları (hazır görünüm) */
+  .A .tk{ opacity:0; }
+  .B .yaprak2{ opacity:0; }
+  .C .ilerle{ stroke-dasharray:0 100; }
+  .C .kuyruk, .C .altin, .C .cizgi, .C .igne{ opacity:0; }
+  .C .halka{ position:absolute; inset:0; width:84px; height:84px; overflow:visible; pointer-events:none; }
+  .C .halka .igne, .C .halka .cizgi{ transform-box:view-box; transform-origin:42px 42px; }
+  .D .gU, .D .gM{ opacity:0; } .D .esne{ transform:scaleY(0); }
+  .E .nok, .E .hap{ display:none; }
+  .E .civi{ position:absolute; left:74px; top:3px; width:9px; height:9px; border-radius:50%; background:#4f3a2e; box-shadow:0 1px 1px rgba(0,0,0,.35); z-index:6; }
+  .E .etiket{ position:absolute; left:48px; top:7px; width:60px; height:44px; transform-origin:30px 0; z-index:5; pointer-events:none; }
+  .E .etiket svg.ip{ position:absolute; left:0; top:0; width:60px; height:16px; }
+  .E .on, .E .arka{ position:absolute; top:12px; height:25px; border-radius:8px; color:#fff; font:800 18px/27px 'Baloo'; text-align:center; box-shadow:0 2px 3px rgba(0,0,0,.28); outline:1.5px dashed rgba(255,255,255,.75); outline-offset:-4px; }
+  .E .on{ left:15px; width:30px; background-color:var(--kiremit); }
+  .E .arka{ left:1px; width:58px; background-color:var(--kahve); font-size:14px; display:flex; align-items:center; justify-content:center; gap:3px; transform:scaleX(0); }
+  .E .arka svg{ width:11px; height:11px; }
+
+  /* demo hücreleri */
+  .hucreler{ display:grid; grid-template-columns:repeat(2,212px); gap:14px 16px; }
+  .hucre{ width:212px; height:200px; border-radius:18px; position:relative; overflow:hidden; box-shadow:0 3px 0 rgba(70,40,20,.12); }
+  .hucre .etk{ position:absolute; left:10px; top:9px; right:10px; font:800 13px/1.15 'Baloo'; color:var(--koyu); z-index:2; }
+  .hucre .etk i{ font-style:normal; font-weight:600; opacity:.7; display:block; font-size:11.5px; }
+  .hucre .sahne{ position:absolute; left:50%; top:60%; width:84px; height:110px; margin:-55px 0 0 -42px; transform:scale(1.22); }
+  .hucre .sahne .og{ position:absolute; left:0; top:0; }
+
+  /* ana kareler (onay kolajı) */
+  #kareler{ display:inline-block; background:#e4dccf; padding:16px 18px 18px; border-radius:20px; }
+  #kareler h2{ font:800 24px 'Baloo'; margin:0 0 10px; }
+  .kare-satir{ display:flex; gap:12px; align-items:center; margin-top:10px; }
+  .kare-harf{ width:150px; font:800 19px/1.1 'Baloo'; }
+  .kare-harf small{ display:block; font:600 13px/1.2 'Baloo'; opacity:.7; }
+  .kare{ width:170px; height:186px; border-radius:16px; position:relative; overflow:hidden; }
+  .kare .etk{ position:absolute; left:8px; right:8px; bottom:7px; font:800 12.5px/1.1 'Baloo'; color:var(--koyu); text-align:center; }
+  .kare .sahne{ position:absolute; left:50%; top:50%; width:84px; height:110px; margin:-64px 0 0 -42px; transform:scale(1.12); }
+  .kare .sahne .og{ position:absolute; left:0; top:0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="kc" x="-20%" y="-20%" width="140%" height="150%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="1" seed="9" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.22" result="tuy"/>
+    <feComposite in="tuy" in2="d" operator="in" result="tuy2"/>
+    <feMerge result="m"><feMergeNode in="d"/><feMergeNode in="tuy2"/></feMerge>
+    <feDropShadow in="m" dx="0" dy="2.5" stdDeviation="1.6" flood-color="#46280f" flood-opacity=".3"/>
+  </filter>
+  <filter id="kcd" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+  </filter>
+  <mask id="dikisMaske" maskUnits="userSpaceOnUse" x="0" y="0" width="84" height="84">
+    <circle cx="42" cy="42" r="36" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4.2 3" stroke-linecap="round"/>
+  </mask>
+ </defs>
+</svg>
+
+<div class="sayfa-bas"><h1>13. tur · Günlük düğmesi: animasyon seçenekleri</h1><a class="geri" href="../tur11/anamenu_orta2.html">← ana menü V2</a></div>
+<p class="giris">Ana menünün alt sırasındaki <b>Günlük</b> (günlük hediye) yuvarlak keçe düğmesi için beş animasyon seçeneği. Şerit, oyundaki gerçek oranda (1080 genişlik ×0,5: düğme 168 → 84 px, aralık 230 → 115 px). Her seçenekte dört hâl canlı oynuyor: <b>hediye hazır</b> (4–4,5 sn'de bir kısa vurgu, arada tamamen durgun), <b>dokunma</b> (bas, bırak, açılış), <b>alındı → bekliyor</b> (sakin, geri sayım) ve <b>yeni gün</b> (bir kerelik uyanma). Şeritteki Günlük düğmesine tıklayınca dokunma oynar; alttaki düğmelerle hâl değiştirilir. Yanıp sönme yok; parlama yalnız bir kez yumuşak yayılan halka.</p>
+
+<div class="simdi" id="simdi"></div>
+<div id="secenekler"></div>
+<div class="onerim" id="onerim"></div>
+<div id="kareler"><h2>Ana kareler: her seçenekten dört an</h2></div>
+
+<script>
+/* ===== yardımcılar ===== */
+const OE=(()=>{ const n=60, c4=2*Math.PI/3, y=[]; for(let i=0;i<=n;i++){ const x=i/n; y.push(x===0?0:x===1?1:(Math.pow(2,-10*x)*Math.sin((x*10-.75)*c4)+1).toFixed(4)); } return `linear(${y.join(',')})`; })();
+const E={ oq:'cubic-bezier(.5,1,.89,1)', iq:'cubic-bezier(.11,0,.5,0)', s:'cubic-bezier(.37,0,.63,1)', ob:'cubic-bezier(.34,1.56,.64,1)', ib:'cubic-bezier(.36,0,.66,-.56)', el:OE };
+/* t(x,y,dönüş,ölçekX,ölçekY,eğim) → transform */
+const t=(x=0,y=0,r=0,sx=1,sy=sx,k=0)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})${k?` skewX(${k}deg)`:''}`;
+const S=s=>({transform:`scale(${s})`});
+const R=d=>({transform:`rotate(${d}deg)`});
+const T=(...a)=>({transform:t(...a)});
+const SH0='0 4px 0 rgba(70,40,20,.28), 0 9px 14px rgba(70,40,20,.2)', SH1='0 1px 0 rgba(70,40,20,.3), 0 3px 5px rgba(70,40,20,.22)';
+/* [ms, özellikler, bu noktaya varırken easing] listesi → WAAPI anahtar kareleri */
+function K(d,pts){
+  const a=pts.map(p=>({...p[1],offset:Math.min(1,p[0]/d)}));
+  for(let i=1;i<pts.length;i++) a[i-1].easing=pts[i][2]||'linear';
+  if(a[0].offset>0) a.unshift({...pts[0][1],offset:0});
+  if(a[a.length-1].offset<1){ const s={...pts[pts.length-1][1],offset:1}; a.push(s); }
+  return a;
+}
+/* ortak izler */
+const basma=(a=400)=>[[0,{transform:t(),boxShadow:SH0}],[a,{transform:t(),boxShadow:SH0}],[a+80,{transform:t(0,0,0,1.05,.9),boxShadow:SH1},E.oq],[a+300,{transform:t(0,0,0,1.05,.9),boxShadow:SH1}],[a+750,{transform:t(),boxShadow:SH0},E.el]];
+const hale=t0=>[[0,{transform:'scale(.95)',opacity:0}],[t0,{transform:'scale(.95)',opacity:0}],[t0+40,{transform:'scale(1)',opacity:.85}],[t0+560,{transform:'scale(1.6)',opacity:0},E.oq]];
+const patla=t0=>(i)=>{ const a=(i*60-75)*Math.PI/180, dx=Math.cos(a)*50, dy=Math.sin(a)*50;
+  return [[0,{transform:t(0,0,0,0),opacity:0}],[t0,{transform:t(0,0,0,0),opacity:0}],[t0+70,{transform:t(dx*.3,dy*.3,0,1),opacity:1},E.oq],[t0+560,{transform:t(dx,dy,120,.5),opacity:0},E.oq]]; };
+const parilti=(t0,n=3)=>(i)=> i>=n ? [[0,{transform:'scale(0)',opacity:0}]] :
+  [[0,{transform:'scale(0) rotate(0deg)',opacity:0}],[t0+i*110,{transform:'scale(0) rotate(0deg)',opacity:0}],[t0+i*110+160,{transform:'scale(1.1) rotate(35deg)',opacity:1},E.oq],[t0+i*110+520,{transform:'scale(0) rotate(90deg)',opacity:0},E.iq]];
+const nokSek=t0=>[[0,T()],[t0,T()],[t0+80,T(0,-7),E.oq],[t0+170,T(),E.iq],[t0+220,T(0,-2),E.oq],[t0+270,T(),E.iq]];
+const nokGizle=(t0,geri)=>{ const p=[[0,S(1)],[t0,S(1)],[t0+120,S(1.2),E.oq],[t0+250,S(0),E.iq]]; if(geri) p.push([geri,S(0)],[geri+300,S(1),E.ob]); return p; };
+const nokGoster=t0=>[[0,S(0)],[t0,S(0)],[t0+200,S(1.3),E.oq],[t0+320,S(1),E.s]];
+const hapGoster=t0=>[[0,S(0)],[t0,S(0)],[t0+220,S(1.12),E.oq],[t0+340,S(1),E.s]];
+const hapGizle=t0=>[[0,S(1)],[t0,S(1)],[t0+100,S(1.12),E.oq],[t0+260,S(0),E.iq]];
+const tikGoster=t0=>[[0,S(0)],[t0,S(0)],[t0+200,S(1.25),E.oq],[t0+330,S(1),E.s]];
+const tikGizle=t0=>[[0,S(1)],[t0,S(1)],[t0+180,S(0),E.ib]];
+const gbPop=(t0,s=1.08)=>[[0,T()],[t0,T()],[t0+150,T(0,0,0,s),E.oq],[t0+450,T(),E.ob]];
+const op=(liste)=>liste.map(([ms,o,e])=>[ms,{opacity:o},e]);
+
+/* ===== SVG parçaları ===== */
+const DKk='fill="none" stroke="rgba(150,105,75,.6)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"';
+const DKb='fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"';
+const YIL='<svg viewBox="-10 -10 20 20"><path d="M0-9.5 2.3-2.3 9.5 0 2.3 2.3 0 9.5-2.3 2.3-9.5 0-2.3-2.3z" fill="#ffd76a" stroke="#9a6418" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+const KV=['#c8604a','#fbf3e4','#5f9488','#ffd76a','#7d6aa8','#fbf3e4'];
+const SAAT='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+const TIK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* oyundaki takvim simgesi (Simgeler/takvim.png) keçe hâli */
+const TAKVIM=`<g filter="url(#kc)">
+  <rect x="14" y="20" width="72" height="68" rx="11" fill="#fffaf1"/>
+  <path d="M14 31a11 11 0 0 1 11-11h50a11 11 0 0 1 11 11v8H14z" fill="#d9d2c8"/>
+  <rect x="29" y="9" width="8" height="20" rx="4" fill="#9d958b"/><rect x="63" y="9" width="8" height="20" rx="4" fill="#9d958b"/>
+  <g fill="#ddd6cc"><rect x="24" y="45" width="14" height="10" rx="3"/><rect x="43" y="45" width="14" height="10" rx="3"/><rect x="62" y="45" width="14" height="10" rx="3"/>
+  <rect x="24" y="60" width="14" height="10" rx="3"/><rect x="62" y="60" width="14" height="10" rx="3"/>
+  <rect x="24" y="75" width="14" height="8" rx="3"/><rect x="43" y="75" width="14" height="8" rx="3"/><rect x="62" y="75" width="14" height="8" rx="3"/></g>
+  <rect x="43" y="60" width="14" height="10" rx="3" fill="#8b8278"/>
+  <rect x="19" y="42" width="62" height="41" rx="6" ${DKk} stroke-width="1.6" opacity=".7"/></g>`;
+const HEDIYE=`<g class="hd alt-kok">
+   <g class="govde alt-kok" filter="url(#kc)"><rect x="19" y="50" width="62" height="40" rx="7" fill="#fbf3e4"/><rect x="45" y="50" width="10" height="40" fill="#c8604a"/>
+     <rect x="24" y="55" width="52" height="30" rx="4" ${DKk}/></g>
+   <g class="kapak alt-kok"><g filter="url(#kc)"><rect x="13" y="37" width="74" height="16" rx="6" fill="#f0e2c8"/><rect x="45" y="37" width="10" height="16" fill="#b3503d"/>
+     <path d="M18 45h64" ${DKk} stroke-width="1.6"/></g>
+     <g class="fiyonk alt-kok" filter="url(#kc)"><ellipse cx="38" cy="28" rx="12" ry="8" transform="rotate(-28 38 28)" fill="#c8604a"/><ellipse cx="62" cy="28" rx="12" ry="8" transform="rotate(28 62 28)" fill="#c8604a"/>
+       <ellipse cx="39" cy="29" rx="5.5" ry="3.4" transform="rotate(-28 39 29)" fill="#9e4636"/><ellipse cx="61" cy="29" rx="5.5" ry="3.4" transform="rotate(28 61 29)" fill="#9e4636"/>
+       <circle cx="50" cy="34" r="6" fill="#b3503d"/></g></g></g>`;
+
+/* ===== seçenekler ===== */
+const O={};
+/* --- A · Fiyonklu kutu --- */
+O.A={ ad:'Fiyonklu kutu', slogan:'Hazırken simge takvim değil hediye kutusu; kapak 4 sn\'de bir hoplar, fiyonk sallanır.',
+  ikon:()=>`<svg class="ikon" viewBox="0 0 100 100"><g class="tk">${TAKVIM}</g>${HEDIYE}</svg>`,
+  yil:[[16,16],[72,8],[12,60]],
+  tl:{
+   hazir:{d:4000,t:[
+    ['.kapak',[[0,T()],[120,T(0,-13,-8),E.oq],[260,T(0,0,3),E.iq],[340,T(0,-5,-2),E.oq],[440,T(),E.iq]]],
+    ['.fiyonk',[[0,T()],[160,T(0,0,-16),E.s],[300,T(0,0,13),E.s],[430,T(0,0,-8),E.s],[560,T(0,0,4),E.s],[680,T(),E.s]]],
+    ['.govde',[[0,T()],[250,T()],[300,T(0,0,0,1.07,.9),E.oq],[380,T(0,0,0,.97,1.04),E.s],[480,T(),E.s]]],
+    ['.nok',nokSek(250)],
+    [':gb',[[0,T()],[260,T()],[340,T(0,0,0,1.035),E.oq],[520,T(),E.s]]],
+    ['.yil',parilti(140,2)]]},
+   dokun:{d:2600,t:[
+    [':gb',basma(400)],
+    ['.govde',[[0,T()],[700,T()],[790,T(0,0,0,1.1,.88),E.oq],[1000,T(),E.ob]]],
+    ['.kapak',[[0,{transform:t(),opacity:1}],[700,{transform:t(),opacity:1}],[900,{transform:t(5,-32,-22),opacity:1},E.oq],[1150,{transform:t(9,-44,-36),opacity:0},E.iq],[2200,{transform:t(0,0,0,.4),opacity:0}],[2500,{transform:t(),opacity:1},E.ob]]],
+    ['.fiyonk',[[0,T()],[700,T()],[1000,T(0,0,25),E.oq],[1300,T(),E.s]]],
+    ['.nok',nokGizle(720,2250)],['.hale',hale(720)],['.kv',patla(760)],['.yil',parilti(820)]]},
+   alindi:{d:3600,t:[
+    ['.hd',[[0,{transform:t(),opacity:1}],[500,{transform:t(),opacity:1}],[850,{transform:t(0,4,18,0),opacity:0},E.ib]]],
+    ['.tk',[[0,{transform:t(0,0,0,0),opacity:0}],[780,{transform:t(0,0,0,.2),opacity:0}],[800,{transform:t(0,0,0,.2),opacity:1}],[1050,{transform:t(0,0,0,1.12),opacity:1},E.oq],[1250,{transform:t(),opacity:1},E.s]]],
+    ['.tik',tikGoster(1150)],['.nok',nokGizle(500)],['.hap',hapGoster(1300)],[':gb',gbPop(800,1.06)]]},
+   uyan:{d:3400,t:[
+    ['.tk',[[0,{transform:t(),opacity:1}],[600,{transform:t(),opacity:1}],[680,{transform:t(0,-3,-10),opacity:1},E.oq],[760,{transform:t(0,-3,9),opacity:1},E.s],[840,{transform:t(0,-3,-8),opacity:1},E.s],[920,{transform:t(0,-3,6),opacity:1},E.s],[1000,{transform:t(),opacity:1},E.s],[1150,{transform:t(0,0,0,0),opacity:0},E.ib]]],
+    ['.tik',tikGizle(650)],['.hap',hapGizle(900)],
+    ['.hd',[[0,{transform:t(0,10,0,0),opacity:0}],[1150,{transform:t(0,10,0,.2),opacity:0}],[1170,{transform:t(0,10,0,.2),opacity:1}],[1420,{transform:t(0,-6,0,1.15,1.1),opacity:1},E.oq],[1600,{transform:t(),opacity:1},E.ob]]],
+    ['.kapak',[[0,T()],[1600,T()],[1720,T(0,-13,-8),E.oq],[1860,T(0,0,3),E.iq],[1940,T(0,-5,-2),E.oq],[2040,T(),E.iq]]],
+    ['.fiyonk',[[0,T()],[1620,T()],[1780,T(0,0,-16),E.s],[1920,T(0,0,13),E.s],[2050,T(0,0,-6),E.s],[2200,T(),E.s]]],
+    ['.nok',nokGoster(1500)],['.hale',hale(1420)],['.yil',parilti(1500)],[':gb',gbPop(1150,1.1)]]} },
+  kare:[['hazir',300,'Hazır · kapak hoplar'],['dokun',930,'Dokun · kapak uçar'],['alindi',3500,'Bekliyor · ✓ + sayaç'],['uyan',1720,'Yeni gün · kutu çıkar']],
+  not:`<h3>Süre ve easing</h3><p>Vurgu 0,7 sn: kapak 0,12 sn <code>OutQuad</code> yukarı (Unity 18 birim) + 0,14 sn <code>InQuad</code> iniş + 0,18 sn küçük ikinci sekme; fiyonk 0,68 sn sönümlü sallanma (±16°); gövde inişte 0,1 sn ezilir (1,07×0,9), <code>OutBack</code> toparlanır; nokta inişte 7 birim seker.</p>
+   <h3>Döngü</h3><p>4 sn (0,7 vurgu + 3,3 tam durgunluk). Dokunma: KeceDugme'nin ortak basışı (0,08 sn 1,05×0,9, gölge kısalır; 0,45 sn <code>OutElastic</code>) + kapak 0,45 sn'de uçar, 6 keçe kırıntısı, bir halka.</p>
+   <h3>Parçalar</h3><p>Kapak (+ Fiyonk çocuğu), Gövde, Nokta, 2 Parıltı. Bekliyor: hediye küçülüp kaybolur, takvim simgesi döner, ✓ rozeti ve geri sayım hapı çıkar; hiçbir şey kıpırdamaz.</p>
+   <h3>Unity (PrimeTween)</h3><pre>dikkatSq = Sequence.Create(-1, useUnscaledTime:true)
+ .ChainDelay(3.3f)
+ .Chain(Tween.UIAnchoredPositionY(kapak, y0+18, .12f, Ease.OutQuad))
+ .Group(Tween.PunchLocalRotation(fiyonk, new(0,0,16), .68f, 6))
+ .Chain(Tween.UIAnchoredPositionY(kapak, y0, .14f, Ease.InQuad))
+ .Group(Tween.PunchScale(govde, new(.07f,-.1f), .2f, 4))
+ .Group(Tween.PunchLocalPosition(nokta, new(0,14), .27f, 3));</pre>
+   <p>Kutu: mevcut <code>kutu_hediyeGovde/Kapak</code> + <code>fiyonk</code> sprite'larının krem gövdeli küçük sürümü (KutuAcilisi'ndeki kutuyla aynı aile → panoda açılan kutuya devam eder).</p>
+   <h3>Performans</h3><p>Tek Sequence; KeceDugme gibi OnEnable'da başlar, OnDisable'da durur (menü kapalıyken düğme pasif → sıfır yük). Update yok; parçacık sistemi yok (5 Image).</p>` };
+
+/* --- B · Takvim yaprağı --- */
+const SAYFA=(sinif,ic)=>`<g class="${sinif} ust-kok"><g filter="url(#kc)"><rect x="20" y="40" width="60" height="44" rx="5" fill="#fffaf1"/><rect x="24.5" y="44.5" width="51" height="35" rx="3" ${DKk} stroke-width="1.5" opacity=".75"/>${ic}</g></g>`;
+O.B={ ad:'Takvim yaprağı', slogan:'Takvimin bugünkü yaprağı rüzgârda kalkar gibi havalanır; altında hediye görünür.',
+  ikon:()=>`<svg class="ikon" viewBox="0 0 100 100">
+    <g filter="url(#kc)"><rect x="14" y="22" width="72" height="66" rx="10" fill="#efe0c4"/><path d="M14 32a10 10 0 0 1 10-10h52a10 10 0 0 1 10 10v6H14z" fill="#c8604a"/></g>
+    <g class="altHediye"><g filter="url(#kc)"><rect x="38" y="58" width="24" height="18" rx="3" fill="#c8604a"/><rect x="36" y="53" width="28" height="7" rx="2.5" fill="#d9704e"/><rect x="48" y="53" width="4" height="23" fill="#ffd76a"/>
+      <ellipse cx="45" cy="50" rx="5" ry="3.4" transform="rotate(-25 45 50)" fill="#ffd76a"/><ellipse cx="55" cy="50" rx="5" ry="3.4" transform="rotate(25 55 50)" fill="#ffd76a"/></g></g>
+    ${SAYFA('yaprak',`<text class="sayi" x="50" y="75" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="32" fill="#4a382c">3</text>`)}
+    ${SAYFA('yaprak2',`<path class="tikIz" d="M36 62l10 9 18-19" pathLength="100" fill="none" stroke="#5f9488" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="0"/>`)}
+    <g class="halkalar" filter="url(#kc)"><rect x="29" y="12" width="8" height="18" rx="4" fill="#6b4a3a"/><rect x="63" y="12" width="8" height="18" rx="4" fill="#6b4a3a"/></g></svg>`,
+  yil:[[74,18],[14,30],[70,70]],
+  tl:{
+   hazir:{d:4500,t:[
+    ['.yaprak',[[0,T()],[260,T(0,-1,0,1,.5,-8),E.oq],[520,T(0,0,0,1,1.04),E.iq],[640,T(0,0,0,1,.8,-3),E.oq],[780,T(),E.iq]]],
+    ['.altHediye',[[0,T(0,0,0,.85)],[120,T(0,0,0,.85)],[300,T(0,-3,0,1.1),E.oq],[560,T(0,0,0,.85),E.s]]],
+    ['.halkalar',[[0,T()],[60,T(0,-4),E.oq],[200,T(),E.iq],[260,T(0,-2),E.oq],[340,T(),E.iq]]],
+    ['.nok',nokSek(520)],['.yil',parilti(250,1)]]},
+   dokun:{d:2600,t:[
+    [':gb',basma(400)],
+    ['.yaprak',[[0,{transform:t(),opacity:1}],[700,{transform:t(),opacity:1}],[830,{transform:t(0,0,0,1,.4,-10),opacity:1},E.oq],[1150,{transform:t(16,-28,26,1,.15),opacity:0},E.iq],[2250,{transform:t(0,0,0,1,0),opacity:0}],[2550,{transform:t(),opacity:1},E.ob]]],
+    ['.altHediye',[[0,T(0,0,0,.85)],[780,T(0,0,0,.85)],[1000,T(0,-6,0,1.35),E.oq],[1300,T(0,0,0,1.1),E.ob],[2200,T(0,0,0,1.1)],[2500,T(0,0,0,.85),E.s]]],
+    ['.nok',nokGizle(760,2250)],['.hale',hale(760)],['.kv',patla(800)],['.yil',parilti(900)]]},
+   alindi:{d:3600,t:[
+    ['.yaprak2',[[0,{transform:t(0,0,0,1,0),opacity:0}],[600,{transform:t(0,0,0,1,0),opacity:0}],[610,{transform:t(0,0,0,1,0),opacity:1}],[880,{transform:t(0,0,0,1,1.08),opacity:1},E.oq],[1000,{transform:t(0,0,0,1,.95),opacity:1},E.s],[1100,{transform:t(),opacity:1},E.s]]],
+    ['.tikIz',[[0,{strokeDashoffset:100}],[1100,{strokeDashoffset:100}],[1450,{strokeDashoffset:0},E.oq]]],
+    ['.nok',nokGizle(500)],['.hap',hapGoster(1350)],[':gb',gbPop(900,1.05)]]},
+   uyan:{d:3400,t:[
+    ['.yaprak2',[[0,{transform:t(),opacity:1}],[600,{transform:t(),opacity:1}],[700,{transform:t(0,0,-3),opacity:1},E.s],[800,{transform:t(0,0,3),opacity:1},E.s],[900,{transform:t(),opacity:1},E.s],[1050,{transform:t(0,0,0,1,.45,-10),opacity:1},E.oq],[1400,{transform:t(18,-30,28,1,.15),opacity:0},E.iq]]],
+    ['.yaprak',[[0,T()],[1400,T()],[1560,T(0,-1,0,1,.55,-8),E.oq],[1760,T(0,0,0,1,1.04),E.iq],[1860,T(),E.s]]],
+    ['.altHediye',[[0,T(0,0,0,.85)],[1420,T(0,0,0,.85)],[1600,T(0,-3,0,1.1),E.oq],[1850,T(0,0,0,.85),E.s]]],
+    ['.hap',hapGizle(900)],['.nok',nokGoster(1450)],['.hale',hale(1400)],['.yil',parilti(1450)],[':gb',gbPop(1300,1.08)]]} },
+  uyanHazirla:gb=>{ gb.querySelector('.sayi').textContent='4'; },
+  kare:[['hazir',270,'Hazır · yaprak kalkar'],['dokun',1000,'Dokun · yaprak kopar'],['alindi',3500,'Bekliyor · ✓ yaprak'],['uyan',1150,'Yeni gün · ✓ yaprak uçar']],
+  not:`<h3>Süre ve easing</h3><p>Vurgu 0,78 sn: yaprak üst kenarından 0,26 sn <code>OutQuad</code> ile yarıya kalkar (ölçekY 0,5 + hafif eğim), 0,26 sn <code>InQuad</code> düşer, küçük ikinci kalkış; altta mini hediye 0,3 sn'de 1,1'e büyür; halkalar 4 birim zıplar.</p>
+   <h3>Döngü</h3><p>4,5 sn. Dokunma: yaprak kopar, dönerek uçar (0,45 sn), alttaki hediye <code>OutBack</code> ile 1,35'e çıkar.</p>
+   <h3>Parçalar</h3><p>Yaprak, Yaprak2 (✓), AltHediye, Halkalar, Nokta. Bekliyor: ✓ yazılı yeni yaprak yukarıdan iner, ✓ dikilir gibi çizilir (Image fillAmount), sayaç çıkar. Yeni gün: ✓ yaprağı titreyip kopar, altından günün sayısı çıkar.</p>
+   <h3>Unity (PrimeTween)</h3><pre>// pivot (0.5, 1): yaprak üst kenardan kalkar
+.Chain(Tween.ScaleY(yaprak, .5f, .26f, Ease.OutQuad))
+.Group(Tween.LocalEulerAngles(yaprak, z0, new(0,0,-4), .26f))
+.Chain(Tween.ScaleY(yaprak, 1f, .26f, Ease.InQuad))
+// ✓: Image.Type.Filled → Tween.UIFillAmount(tikImg, 1, .35f)</pre>
+   <p>Ekran uzayı tuvalinde perspektif olmadığı için "kalkma" ölçekY + eğimle yapılır (taslaktaki de öyle). Gün sayısı takvimdeki sıra (1–7).</p>
+   <h3>Performans</h3><p>Tek Sequence, OnEnable/OnDisable'a bağlı; Update yok; 4 Image + 1 TMP (sayı yalnız gün değişince yazılır).</p>` };
+
+/* --- C · Altın iplik --- */
+O.C={ ad:'İğne iplik', slogan:'Düğmenin dikişinde kırmızı iplikli bir iğne tur atar; bekliyorken dikiş, günün ilerleyişini gösterir.',
+  sinif:'yok-dikis',
+  ikon:()=>`<svg class="halka" viewBox="0 0 84 84">
+     <circle class="taban" cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="4.2 3" stroke-linecap="round"/>
+     <g mask="url(#dikisMaske)">
+       <circle class="ilerle" cx="42" cy="42" r="36" fill="none" stroke="#fff" stroke-width="6" pathLength="100" transform="rotate(-90 42 42)"/>
+       <circle class="altin" cx="42" cy="42" r="36" fill="none" stroke="#c8604a" stroke-width="6"/>
+       <circle class="kuyruk" cx="42" cy="42" r="36" fill="none" stroke="#c8604a" stroke-width="6" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="20" transform="rotate(-90 42 42)"/>
+     </g>
+     <circle class="cizgi" cx="42" cy="42" r="36" fill="none" stroke="#c8604a" stroke-width="3.2" stroke-dasharray="0 100" pathLength="100" stroke-linecap="round"/>
+     <g class="igne"><path d="M35 6.2h11.5l5 0-5 1.6H35a1 1 0 0 1 0-1.6z" fill="#d9dedf" stroke="#6f7c7c" stroke-width=".7"/><ellipse cx="37.2" cy="7" rx="1.6" ry=".55" fill="#6f7c7c"/></g>
+   </svg><svg class="ikon" viewBox="0 0 100 100"><g class="tk">${TAKVIM}</g></svg>`,
+  yil:[[76,14],[8,30],[74,72]],
+  tl:{
+   hazir:{d:4000,t:[
+    ['.kuyruk',[[0,{strokeDashoffset:20,opacity:0}],[80,{strokeDashoffset:16,opacity:1}],[950,{strokeDashoffset:-76,opacity:1},E.s],[1100,{strokeDashoffset:-80,opacity:0}]]],
+    ['.igne',[[0,{transform:'rotate(7deg)',opacity:0}],[80,{transform:'rotate(22deg)',opacity:1}],[950,{transform:'rotate(353deg)',opacity:1},E.s],[1100,{transform:'rotate(367deg)',opacity:0}]]],
+    ['.altin',op([[0,0],[900,0],[1150,.9,E.oq],[1700,0,E.s]])],
+    ['.ikon',[[0,T()],[950,T()],[1080,T(0,-3,-7,1.06),E.oq],[1250,T(0,0,4),E.s],[1400,T(),E.s]]],
+    ['.nok',nokSek(1000)],['.yil',parilti(1050)]]},
+   dokun:{d:2600,t:[
+    [':gb',basma(400)],
+    ['.cizgi',[[0,{strokeDasharray:'0 100',opacity:1,transform:'scale(1)'}],[700,{strokeDasharray:'0 100',opacity:1,transform:'scale(1)'}],[1000,{strokeDasharray:'100 0',opacity:1,transform:'scale(1)'},E.oq],[1350,{strokeDasharray:'100 0',opacity:0,transform:'scale(1.3)'},E.oq]]],
+    ['.ikon',[[0,T()],[1000,T()],[1150,T(0,0,0,1.15),E.oq],[1450,T(),E.ob]]],
+    ['.nok',nokGizle(980,2250)],['.kv',patla(1000)],['.yil',parilti(1050)]]},
+   alindi:{d:3800,t:[
+    ['.nok',nokGizle(500)],
+    ['.taban',op([[0,1],[600,1],[900,.35,E.s]])],
+    ['.ilerle',[[0,{strokeDasharray:'0 100'}],[800,{strokeDasharray:'0 100'}],[1700,{strokeDasharray:'64 36'},E.oq]]],
+    ['.tik',tikGoster(1100)],['.hap',hapGoster(1700)]]},
+   uyan:{d:3600,t:[
+    ['.taban',op([[0,.35],[1100,.35],[1500,1]])],
+    ['.ilerle',[[0,{strokeDasharray:'94 6',stroke:'#ffffff',opacity:1}],[600,{strokeDasharray:'94 6',stroke:'#ffffff',opacity:1}],[1100,{strokeDasharray:'100 0',stroke:'#ffffff',opacity:1},E.s],[1350,{strokeDasharray:'100 0',stroke:'#c8604a',opacity:1},E.oq],[2300,{strokeDasharray:'100 0',stroke:'#c8604a',opacity:1}],[2800,{strokeDasharray:'100 0',stroke:'#c8604a',opacity:0},E.s]]],
+    ['.igne',[[0,{transform:'rotate(0deg)',opacity:0}],[1000,{transform:'rotate(-8deg)',opacity:0}],[1100,{transform:'rotate(-4deg)',opacity:1}],[1250,{transform:'rotate(6deg)',opacity:1},E.s],[1400,{transform:'rotate(-3deg)',opacity:1},E.s],[1700,{transform:'rotate(0deg)',opacity:0},E.s]]],
+    ['.tik',tikGizle(1100)],['.hap',hapGizle(1100)],['.ikon',[[0,T()],[1250,T()],[1400,T(0,-3,-7,1.08),E.oq],[1600,T(0,0,4),E.s],[1800,T(),E.s]]],
+    [':gb',gbPop(1250,1.1)],['.nok',nokGoster(1450)],['.hale',hale(1300)],['.yil',parilti(1400)]]} },
+  kare:[['hazir',600,'Hazır · iğne tur atar'],['dokun',1080,'Dokun · iplik sarar'],['alindi',3700,'Bekliyor · dikiş = gün'],['uyan',1500,'Yeni gün · dikiş tamam']],
+  not:`<h3>Süre ve easing</h3><p>Vurgu 1,1 sn: iğne ve kırmızı iplik (halkanın %22'si) dikiş halkasında 0,87 sn <code>InOutSine</code> ile tam tur; bitişte bütün dikiş 0,25 sn'de kırmızıya döner, 0,55 sn'de söner (tek sefer, yanıp sönme değil); simge 0,13 sn baş sallar; 3 parıltı.</p>
+   <h3>Döngü</h3><p>4 sn. Dokunma: kırmızı iplik 0,3 sn'de halkayı doldurur, halka 1,3'e açılıp söner, kırıntılar.</p>
+   <h3>Parçalar</h3><p>Dikiş halkası (taban + ilerleme + renkli + kuyruk), İğne, Simge, Nokta. Bekliyor: taban dikiş solar; beyaz dikiş, gece yarısına kalan süreye göre dolar (gün ilerledikçe halka tamamlanır) + ✓ + sayaç. Yeni gün: son dikişler atılır, halka kırmızıya döner, iğne düğüm atar.</p>
+   <h3>Unity (PrimeTween)</h3><pre>// halkalar: Image.Type.Filled, Radial360, origin Top
+.Chain(Tween.LocalEulerAngles(igneKok, 0, -360, .87f, Ease.InOutSine))
+.Group(Tween.Custom(0f, 1f, .87f, v => { kuyruk.fillAmount=.22f;
+   kuyruk.rectTransform.localEulerAngles=new(0,0,-360*v); }))
+.Chain(Tween.Alpha(altinHalka, .9f, .25f)).Chain(Tween.Alpha(altinHalka, 0, .55f));
+// bekliyor: ilerleme.fillAmount = günün geçen oranı (dakikada bir)</pre>
+   <p>Dikiş deseni: Kece'nin mevcut dikiş sprite'ı halka olarak; kırmızı sürüm aynı sprite'ın kiremit tonu (hardal üstünde altın iplik seçilmiyordu).</p>
+   <h3>Performans</h3><p>Tek Sequence + 3 Image; fillAmount dakikada bir mevcut 1 sn'lik sayaçtan (TeklifSaati) yazılır. Update yok.</p>` };
+
+/* --- D · Uykucu takvim --- */
+O.D={ ad:'Uykucu takvim', slogan:'Takvim bir karakter: hediye varken uyanık, hoplar ve göz kırpar; alındıktan sonra uyur.',
+  ikon:()=>`<svg class="ikon taban-kok" viewBox="0 0 100 100"><g filter="url(#kc)">
+    <rect x="14" y="20" width="72" height="68" rx="13" fill="#fffaf1"/><path d="M14 33a13 13 0 0 1 13-13h46a13 13 0 0 1 13 13v6H14z" fill="#c8604a"/>
+    <rect x="29" y="9" width="8" height="20" rx="4" fill="#6b4a3a"/><rect x="63" y="9" width="8" height="20" rx="4" fill="#6b4a3a"/>
+    <rect x="19" y="43" width="62" height="40" rx="8" ${DKk} stroke-width="1.6" opacity=".7"/>
+    <circle cx="28" cy="70" r="5.5" fill="#e9a08a" opacity=".65"/><circle cx="72" cy="70" r="5.5" fill="#e9a08a" opacity=".65"/></g>
+    <g class="gA"><ellipse cx="38" cy="58" rx="5" ry="6.5" fill="#3b2a1f"/><ellipse cx="62" cy="58" rx="5" ry="6.5" fill="#3b2a1f"/><circle cx="39.6" cy="55.5" r="1.8" fill="#fff"/><circle cx="63.6" cy="55.5" r="1.8" fill="#fff"/></g>
+    <g class="gU"><path d="M32 58q6 5 12 0M56 58q6 5 12 0" fill="none" stroke="#3b2a1f" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="gM"><path d="M32 60q6-7 12 0M56 60q6-7 12 0" fill="none" stroke="#3b2a1f" stroke-width="3" stroke-linecap="round"/></g>
+    <path class="agiz" d="M45 70q5 4 10 0" fill="none" stroke="#3b2a1f" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse class="esne" cx="50" cy="72" rx="4.5" ry="5.5" fill="#6b3226"/></svg>
+    <span class="z" style="left:8px;top:4px">z</span><span class="z" style="left:0px;top:-4px;font-size:13px">z</span>`,
+  yil:[[10,22],[76,26],[14,62]],
+  tl:{
+   hazir:{d:4000,t:[
+    ['.ikon',[[0,T()],[100,T(0,0,0,1.08,.9),E.oq],[330,T(0,-12,0,.94,1.08),E.oq],[470,T(0,0,0,1.1,.9),E.iq],[620,T(0,0,0,.98,1.02),E.oq],[760,T(),E.s]]],
+    ['.gA',[[0,T()],[1000,T()],[1060,T(0,0,0,1,.1),E.iq],[1140,T(),E.oq]]],
+    ['.nok',nokSek(470)],['.yil',parilti(380,2)]]},
+   dokun:{d:2600,t:[
+    [':gb',basma(400)],
+    ['.gA',op([[0,1],[420,1],[440,0],[2200,0],[2220,1]])],['.gM',op([[0,0],[420,0],[440,1],[2200,1],[2220,0]])],
+    ['.ikon',[[0,T()],[700,T()],[880,T(0,-10,8,1.05),E.oq],[1080,T(0,0,-4),E.iq],[1250,T(),E.s]]],
+    ['.nok',nokGizle(800,2250)],['.hale',hale(720)],['.kv',patla(760)],['.yil',parilti(850)]]},
+   alindi:{d:4800,t:[
+    ['.nok',nokGizle(500)],
+    ['.gA',op([[0,1],[590,1],[600,0]])],['.gM',op([[0,0],[590,0],[600,1],[1440,1],[1450,0]])],['.gU',op([[0,0],[1440,0],[1450,1]])],
+    ['.esne',[[0,T(0,0,0,1,0)],[1000,T(0,0,0,1,0)],[1150,T(0,0,0,1,1),E.oq],[1400,T(0,0,0,1,1)],[1500,T(0,0,0,1,0),E.iq]]],
+    ['.agiz',op([[0,1],[990,1],[1000,0],[1500,0],[1510,1]])],
+    ['.ikon',[[0,T()],[1000,T()],[1200,T(0,-2,0,.97,1.08),E.oq],[1450,T(),E.s],[1750,T(0,2,-5),E.s]]],
+    ['.hap',hapGoster(1700)],
+    ['.z',(i)=>{ const a=2000+i*700; return [[0,{transform:t(0,0,0,.6),opacity:0}],[a,{transform:t(0,0,0,.6),opacity:0}],[a+300,{transform:t(3,-6,0,.9),opacity:.85},E.oq],[a+1400,{transform:t(8,-22,10,1.1),opacity:0},E.s]]; }]]},
+   bekle:{d:6000,t:[
+    ['.nok',[[0,S(0)]]],['.gA',op([[0,0]])],['.gU',op([[0,1]])],['.ikon',[[0,T(0,2,-5)]]],['.hap',[[0,S(1)]]],
+    ['.z',(i)=>{ const a=600+i*700; return [[0,{transform:t(0,0,0,.6),opacity:0}],[a,{transform:t(0,0,0,.6),opacity:0}],[a+300,{transform:t(3,-6,0,.9),opacity:.85},E.oq],[a+1400,{transform:t(8,-22,10,1.1),opacity:0},E.s]]; }]]},
+   uyan:{d:3400,t:[
+    ['.gU',op([[0,1],[690,1],[700,0]])],
+    ['.gA',[[0,{transform:t(0,0,0,0),opacity:0}],[700,{transform:t(0,0,0,.3),opacity:1}],[820,{transform:t(0,0,0,1.35),opacity:1},E.oq],[950,{transform:t(),opacity:1},E.s],[1700,{transform:t(),opacity:1}],[1760,{transform:t(0,0,0,1,.1),opacity:1},E.iq],[1840,{transform:t(),opacity:1},E.oq]]],
+    ['.ikon',[[0,T(0,2,-5)],[700,T(0,2,-5)],[820,T(0,-9,0,.95,1.1),E.oq],[960,T(0,0,0,1.06,.94),E.iq],[1150,T(0,-2,0,.94,1.14),E.oq],[1300,T(0,0,-7),E.s],[1420,T(0,0,6),E.s],[1540,T(0,0,-3),E.s],[1650,T(),E.s]]],
+    ['.hap',hapGizle(900)],['.nok',nokGoster(1400)],['.hale',hale(820)],['.yil',parilti(1300)]]} },
+  kare:[['hazir',330,'Hazır · hoplar'],['dokun',900,'Dokun · kıkırdar'],['alindi',3000,'Bekliyor · uyur (z)'],['uyan',1200,'Yeni gün · uyanır']],
+  not:`<h3>Süre ve easing</h3><p>Vurgu 0,76 sn: 0,1 sn hazırlık ezilmesi (1,08×0,9), 0,23 sn <code>OutQuad</code> hop (24 birim, 0,94×1,08 uzama), 0,14 sn <code>InQuad</code> iniş + ezilme, <code>InOutSine</code> toparlanma; 0,5 sn sonra göz kırpma (gözler ölçekY 0,1, 0,14 sn). Nokta inişte seker.</p>
+   <h3>Döngü</h3><p>4 sn. Bekliyor: uyuyan yüz durgun; 6 sn'de bir iki küçük "z" yavaşça süzülür (1,4 sn, düşük kontrast). İstenirse z'ler de kapatılır.</p>
+   <h3>Parçalar</h3><p>Simge kökü (pivot alt), Gözler (açık / uykulu / mutlu: 3 küçük sprite, yalnız biri açık), Ağız, Esneme, 2 z, Nokta. Dokunurken gözler mutlu (^ ^).</p>
+   <h3>Unity (PrimeTween)</h3><pre>.ChainDelay(3.24f)
+.Chain(Tween.Scale(kok, new(1.08f,.9f), .1f, Ease.OutQuad))
+.Chain(Tween.UIAnchoredPositionY(kok, y0+24, .23f, Ease.OutQuad))
+.Group(Tween.Scale(kok, new(.94f,1.08f), .23f))
+.Chain(Tween.UIAnchoredPositionY(kok, y0, .14f, Ease.InQuad))
+.Chain(Tween.Scale(kok, 1f, .29f, Ease.OutBack))
+.ChainDelay(.24f).Chain(Tween.ScaleY(gozler, .1f, .06f)).Chain(Tween.ScaleY(gozler, 1f, .08f));</pre>
+   <h3>Performans</h3><p>Hazırken tek Sequence; bekliyorken yalnız z Sequence'i (6 sn döngü, 2 Image). Menü kapanınca ikisi de durur. Update yok.</p>` };
+
+/* --- E · Asılı etiket --- */
+O.E={ ad:'Asılı etiket', slogan:'Kırmızı nokta yerine çiviye iple asılı keçe etiket (Teklif rozetinin akrabası); hazırken sallanır, alınınca döner, sayacı gösterir.',
+  ikon:()=>`<svg class="ikon" viewBox="0 0 100 100"><g class="tk">${TAKVIM}</g></svg>
+    <span class="civi"></span><div class="etiket"><svg class="ip" viewBox="0 0 60 16"><path d="M30 0 20 13M30 0l10 13" stroke="#6b4a3a" stroke-width="1.6" fill="none"/></svg>
+    <div class="on kece-yok">!</div><div class="arka">${SAAT}<b class="sure">8:42</b></div></div>`,
+  yil:[[86,40],[66,4],[12,40]],
+  tl:{
+   hazir:{d:4000,t:[
+    [':gb',[[0,T()],[80,T(0,0,-3),E.oq],[260,T(),E.s]]],
+    ['.etiket',[[0,R(0)],[120,R(18),E.oq],[400,R(-13),E.s],[650,R(8),E.s],[880,R(-4),E.s],[1080,R(2),E.s],[1260,R(0),E.s]]],
+    ['.on',[[0,T()],[120,T(0,0,0,1.12),E.oq],[350,T(),E.s]]],
+    ['.yil',parilti(150,1)]]},
+   dokun:{d:2600,t:[
+    [':gb',basma(400)],
+    ['.etiket',[[0,R(0)],[700,R(0)],[820,R(-26),E.oq],[1080,R(20),E.s],[1300,R(-11),E.s],[1500,R(5),E.s],[1700,R(0),E.s]]],
+    ['.on',[[0,T()],[750,T()],[880,T(0,0,0,.05,1.1),E.iq],[1010,T(),E.oq],[1140,T(0,0,0,.05,1.1),E.iq],[1270,T(),E.oq]]],
+    ['.hale',hale(720)],['.kv',patla(760)],['.yil',parilti(850)]]},
+   alindi:{d:3600,t:[
+    ['.on',[[0,T()],[500,T()],[700,T(0,0,0,0,1),E.iq]]],
+    ['.arka',[[0,T(0,0,0,0,1)],[700,T(0,0,0,0,1)],[900,T(0,0,0,1.1,1),E.oq],[1000,T(),E.s]]],
+    ['.etiket',[[0,R(0)],[900,R(0)],[1050,R(10),E.oq],[1300,R(-7),E.s],[1550,R(3),E.s],[1800,R(0),E.s]]],
+    ['.tik',tikGoster(700)]]},
+   uyan:{d:3400,t:[
+    ['.etiket',[[0,R(0)],[600,R(0)],[680,R(-9),E.s],[760,R(9),E.s],[840,R(-8),E.s],[920,R(7),E.s],[1000,R(0),E.s],[1250,R(0)],[1380,R(22),E.oq],[1640,R(-15),E.s],[1880,R(9),E.s],[2100,R(-4),E.s],[2300,R(0),E.s]]],
+    ['.arka',[[0,T()],[1000,T()],[1150,T(0,0,0,0,1),E.iq]]],
+    ['.on',[[0,T(0,0,0,0,1)],[1150,T(0,0,0,0,1)],[1300,T(0,0,0,1.2,1.2),E.oq],[1420,T(),E.s]]],
+    ['.tik',tikGizle(900)],[':gb',gbPop(1150)],['.hale',hale(1200)],['.yil',parilti(1300)]]} },
+  kare:[['hazir',130,'Hazır · etiket sallanır'],['dokun',830,'Dokun · etiket savrulur'],['alindi',3500,'Bekliyor · sayaç arkada'],['uyan',1400,'Yeni gün · "!" döner']],
+  not:`<h3>Süre ve easing</h3><p>Vurgu 1,26 sn: düğme 0,08 sn −3° dürtülür; etiket çividen sarkaç gibi sönümlü sallanır (18° → −13° → 8° → −4° → 2° → 0°, her biri <code>InOutSine</code>); etiket 0,12 sn 1,12'ye şişer; 1 parıltı.</p>
+   <h3>Döngü</h3><p>4 sn. Dokunma: etiket ters yöne savrulur, kendi ekseninde iki kez döner (ölçekX 1 → 0 → 1).</p>
+   <h3>Parçalar</h3><p>Çivi, Etiket kökü (pivot çivide), Ön yüz (kiremit "!"), Arka yüz (kahve, saat + sayaç), ✓. Kırmızı nokta ayrıca yok: etiket onun yerini alır. Bekliyor: etiket döner, arka yüzde geri sayım durur, sallanma biter.</p>
+   <h3>Unity (PrimeTween)</h3><pre>// TeklifRozeti'nin ip + çivi kalıbı; pivot (0.5,1)
+.ChainDelay(2.74f)
+.Chain(Tween.PunchLocalRotation(dugme, new(0,0,-3), .26f, 2))
+.Group(Tween.PunchLocalRotation(etiket, new(0,0,18), 1.26f, 5))
+.Group(Tween.PunchScale(on, Vector3.one*.12f, .35f, 2));
+// dönüş: Tween.ScaleX(on,0,.2f,InQuad).Chain(Tween.ScaleX(arka,1,.3f,OutBack))</pre>
+   <p>Etiket düğmenin sağ üstünden 9 px dışarı taşar (Sandık düğmesine 22 px pay kalır).</p>
+   <h3>Performans</h3><p>Tek Sequence, OnEnable/OnDisable'a bağlı; Update yok; 4 Image + 1 TMP.</p>` };
+
+/* --- Şu anki (oyundaki KeceDugme.dikkat) --- */
+O.S={ ad:'Şu anki', sinif:'', ikon:()=>`<svg class="ikon" viewBox="0 0 100 100"><g class="tk">${TAKVIM}</g></svg>`, yil:[],
+  tl:{ hazir:{d:2350,t:[[':gb',[[0,T()],[1400,T()],[1480,T(0,0,7,1.08),E.oq],[1560,T(0,0,-6,1.14),E.oq],[1650,T(0,0,5,1.14)],[1750,T(0,0,-3.5,1.14)],[1850,T(0,0,2,1.14)],[1950,T(0,0,0,1.14)],[2350,T(),E.ob]]]]},
+       alindi:{d:2000,t:[['.nok',[[0,S(0)]]]]} } };
+
+/* ===== düğme kurulumu ===== */
+function gunlukHTML(k){
+  const o=O[k];
+  const yil=(o.yil||[]).map(([x,y])=>`<span class="yil" style="left:${x}px;top:${y}px">${YIL}</span>`).join('');
+  const kv=KV.map(c=>`<span class="kv"><svg viewBox="-10 -10 20 20"><path d="M-7-5q7-6 14 0q4 7-3 11q-7 3-10-3q-3-4-1-8z" fill="${c}" filter="url(#kcd)"/></svg></span>`).join('');
+  return `<div class="og"><div class="gb kece ince k-hardal ${k} ${o.sinif||''}" data-k="${k}">
+    <span class="hale"></span>${o.ikon()}
+    <span class="tik">${TIK}</span><span class="nok">!</span><span class="hap">${SAAT}<b class="sure">8:42</b></span>${yil}${kv}
+  </div><span class="ad">Günlük</span></div>`;
+}
+const ICON={
+  harita:'<svg class="dz" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zm6-2v14m6-12v14" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/></svg>',
+  cark:'<svg class="dz" viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#7d6aa8"/></svg>',
+  sandik:`<svg class="dz sandik-ikon" viewBox="0 0 100 100"><g filter="url(#kc)"><path d="M16 44q0-22 34-22t34 22z" fill="#b86b3e"/><rect x="16" y="44" width="68" height="40" rx="7" fill="#9a5a34"/><path d="M16 56h68M16 70h68" stroke="#7d4628" stroke-width="2"/>
+     <rect x="27" y="26" width="7" height="58" fill="#e8b23a"/><rect x="66" y="26" width="7" height="58" fill="#e8b23a"/><rect x="43" y="46" width="14" height="16" rx="3" fill="#e8b23a"/><circle cx="50" cy="53" r="2.4" fill="#6b3a22"/></g></svg>`,
+};
+const sabitOg=(renk,ic,ad,ek='')=>`<div class="og"><div class="gb kece ince ${renk}">${ic}${ek}</div><span class="ad">${ad}</span></div>`;
+
+/* oynatıcı */
+function oynat(gb,tl,tekrar){
+  const an=[];
+  for(const [sel,pts] of tl.t){
+    const els = sel===':gb' ? [gb] : [...gb.querySelectorAll(sel)];
+    els.forEach((el,i)=>{ const p=typeof pts==='function'?pts(i,el):pts; an.push(el.animate(K(tl.d,p),{duration:tl.d,iterations:tekrar,fill:'both'})); });
+  }
+  return an;
+}
+const durdur=gb=>gb.getAnimations({subtree:true}).forEach(a=>a.cancel());
+
+/* geri sayım: gece yarısına (yerel saat) */
+function sureYazi(){ const n=new Date(), y=new Date(n); y.setHours(24,0,0,0); let s=Math.max(0,Math.floor((y-n)/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sn=s%60;
+  return h>=1 ? `${h}:${String(m).padStart(2,'0')}` : `${m}:${String(sn).padStart(2,'0')}`; }
+function sureleriYaz(){ const y=sureYazi(); document.querySelectorAll('.sure').forEach(e=>{ if(e.textContent!==y) e.textContent=y; }); }
+
+/* ===== sayfa ===== */
+const HAL={hazir:'Hediye hazır',dokun:'Dokunma',alindi:'Alındı → bekliyor',uyan:'Yeni gün'};
+const HALALT={hazir:'döngü',dokun:'bas · bırak · açılış',alindi:'sakin hâl + geri sayım',uyan:'bir kerelik uyanma'};
+function hucre(k,hal,kok){
+  const o=O[k];
+  kok.insertAdjacentHTML('beforeend',`<div class="hucre duvar"><div class="etk">${HAL[hal]}<i>${HALALT[hal]} · ${(o.tl[hal].d/1000).toLocaleString('tr')} sn ${hal==='hazir'?'döngü':'tekrar'}</i></div><div class="sahne">${gunlukHTML(k)}</div></div>`);
+  const gb=kok.lastElementChild.querySelector('.gb');
+  if(hal==='uyan' && o.uyanHazirla) o.uyanHazirla(gb);
+  oynat(gb,o.tl[hal],Infinity);
+}
+function serit(k,kok){
+  const xs=[270-172.5,270-57.5,270+57.5,270+172.5].map(x=>x-42);
+  kok.insertAdjacentHTML('beforeend',`<div class="serit duvar">
+     <div style="position:absolute;left:${xs[0]}px;top:28px">${sabitOg('k-camgobegi',ICON.harita,'Bölümler')}</div>
+     <div style="position:absolute;left:${xs[1]}px;top:28px">${gunlukHTML(k)}</div>
+     <div style="position:absolute;left:${xs[2]}px;top:28px">${sabitOg('k-kahve',ICON.sandik,'Sandık','<span class="rozet-s">9/15</span>')}</div>
+     <div style="position:absolute;left:${xs[3]}px;top:28px">${sabitOg('k-mor',ICON.cark,'Ayarlar')}</div></div>
+   <div class="kontrol"><button data-h="hazir" class="etkin">Hazır</button><button data-h="dokun">Dokun</button><button data-h="alindi">Al → bekliyor</button><button data-h="uyan">Yeni gün</button><small>ya da Günlük'e tıkla</small></div>`);
+}
+function bagla(k,kok){
+  const o=O[k], gb=kok.querySelector('.serit .gb[data-k]'), btn=[...kok.querySelectorAll('.kontrol button')];
+  let zaman=null;
+  const isaretle=h=>btn.forEach(b=>b.classList.toggle('etkin',b.dataset.h===h));
+  const git=h=>{
+    clearTimeout(zaman); durdur(gb); isaretle(h);
+    if(h==='hazir'){ if(k==='B') gb.querySelector('.sayi').textContent='3'; oynat(gb,o.tl.hazir,Infinity); return; }
+    if(h==='dokun'){ oynat(gb,o.tl.dokun,1); zaman=setTimeout(()=>{ durdur(gb); oynat(gb,o.tl.hazir,Infinity); isaretle('hazir'); },o.tl.dokun.d); return; }
+    if(h==='alindi'){ oynat(gb,o.tl.alindi,1); if(o.tl.bekle) zaman=setTimeout(()=>{ durdur(gb); oynat(gb,o.tl.bekle,Infinity); },o.tl.alindi.d); return; }
+    if(h==='uyan'){ if(o.uyanHazirla) o.uyanHazirla(gb); oynat(gb,o.tl.uyan,1); zaman=setTimeout(()=>{ durdur(gb); oynat(gb,o.tl.hazir,Infinity); isaretle('hazir'); },o.tl.uyan.d); }
+  };
+  btn.forEach(b=>b.onclick=()=>git(b.dataset.h));
+  gb.onclick=()=>git('dokun');
+  git('hazir');
+}
+
+/* şu anki hâl */
+document.getElementById('simdi').innerHTML=`<div class="aciklama"><h3>Oyunda şu anki hâl (okunan kod)</h3><ul>
+ <li class="eksi"><b>Hazır</b> (bugünkü kutu alınmamış ya da reklamla alınacak kaçırılan gün var): kırmızı "!" nokta sabit; <code>KeceDugme.dikkat</code> = 1,4 sn bekle → 0,16 sn 1,14'e büyü + 0,55 sn 9° punch dönüş → 0,4 sn <code>OutBack</code> geri. Yaklaşık <b>2,35 sn'de bir</b>, yani sık ve titrek.</li>
+ <li class="eksi"><b>Alındı / bekliyor</b>: nokta gizlenir, hareket durur. Geri sayım hiçbir yerde yok (takvim panosunda yalnız "Yarın … seni bekliyor").</li>
+ <li class="eksi"><b>Yeni gün</b>: ayrı bir an yok. Günün ilk sakin menüsünde takvim ~0,8 sn sonra kendiliğinden açılır; kapatılırsa düğme yine dikkat döngüsüne girer.</li>
+ <li><b>Dokunma</b>: bütün keçe düğmelerde ortak (0,08 sn 1,05×0,9 ezilme + gölge kısalır; bırakınca 0,45 sn <code>OutElastic</code>), sonra takvim panosu açılır.</li>
+ <li>Saat geri alındıysa hiçbir şey alınamaz → bekliyor görünümü.</li></ul></div>`;
+const sh=document.getElementById('simdi');
+[['hazir','Şimdi · hazır','2,35 sn döngü'],['alindi','Şimdi · bekliyor','hareket yok, sayaç yok']].forEach(([h,a,b])=>{
+  sh.insertAdjacentHTML('beforeend',`<div class="hucre duvar"><div class="etk">${a}<i>${b}</i></div><div class="sahne">${gunlukHTML('S')}</div></div>`);
+  const gb=sh.lastElementChild.querySelector('.gb'); oynat(gb,O.S.tl[h],Infinity);
+});
+
+/* seçenek bölümleri */
+const kok=document.getElementById('secenekler');
+['A','B','C','D','E'].forEach(k=>{
+  const o=O[k];
+  kok.insertAdjacentHTML('beforeend',`<div class="bolum" id="bol${k}"><div class="bolum-bas"><span class="harf">${k}</span><h2>${o.ad}</h2>${k==='A'?'<span class="oneri">Önerim</span>':''}<span class="slogan">${o.slogan}</span></div>
+    <div class="duzen"><div class="sol"></div><div class="hucreler"></div></div></div>`);
+  const b=kok.lastElementChild, sol=b.querySelector('.sol');
+  serit(k,sol); bagla(k,sol);
+  sol.insertAdjacentHTML('beforeend',`<div class="aciklama">${o.not}</div>`);
+  const hc=b.querySelector('.hucreler'); ['hazir','dokun','alindi','uyan'].forEach(h=>hucre(k,h,hc));
+});
+
+document.getElementById('onerim').innerHTML=`<b>Önerim: A · Fiyonklu kutu.</b>
+ <ul><li>Okuma bilmeyen çocuk da anlar: hediye varken simge <b>gerçekten hediye kutusu</b>, alınınca takvime ve ✓'ye döner. Hâl, kırmızı noktaya bakmadan da belli.</li>
+ <li>Takvim panosundaki kutu açılışıyla (KutuAcilisi: aynı gövde, kapak, fiyonk) aynı aile: düğmede hoplayan kapak, panoda açılan kapağa devam eder. Varlıklar zaten var.</li>
+ <li>Vurgu 0,7 sn, ardından 3,3 sn tam durgunluk: bugünkü 2,35 sn'lik büyü-titre döngüsünden çok daha sakin, ama yine fark edilir.</li>
+ <li>Bekliyor hâli tamamen durgun; sayaç kahve hapta, Sandık rozetiyle aynı dilde.</li></ul>
+ İsteğe bağlı birleşim: A'nın bekliyor hâline <b>C'nin dikiş halkası</b> (gün ilerledikçe dolan dikiş) eklenebilir; yeni gün anında halkanın tamamlanması uyanmayı da güzel hazırlar. Çocuk sevimliliği öne çıksın istenirse <b>D · Uykucu takvim</b> ikinci aday.
+ <br><br><b>Tüm seçeneklerde ortak:</b> uyanma, <code>GunlukVurgu</code>'da hâl "bekliyor"dan "hazır"a geçince bir kez oynar (menü açıkken gece yarısı geçerse mevcut 1 sn'lik <code>TeklifSaati</code> sayacı <code>Bugun</code> değişimini görüp tetikler). Günün ilk menüsünde takvim zaten ~0,8 sn sonra açıldığı için uyanma (~0,9–1 sn) bu bekleyişin içine sığar. Sayaç da aynı sayaçtan, yalnız yazı değişince (dakikada bir; son saatte saniyede bir) yazılır. Yeni Update yok.`;
+
+/* ana kareler */
+const kk=document.getElementById('kareler');
+['A','B','C','D','E'].forEach(k=>{
+  const o=O[k];
+  kk.insertAdjacentHTML('beforeend',`<div class="kare-satir"><div class="kare-harf">${k} · ${o.ad}<small>${o.slogan.split(';')[0].split(':')[0]}</small></div></div>`);
+  const satir=kk.lastElementChild;
+  o.kare.forEach(([h,ms,et])=>{
+    satir.insertAdjacentHTML('beforeend',`<div class="kare duvar"><div class="sahne">${gunlukHTML(k)}</div><div class="etk">${et}</div></div>`);
+    const gb=satir.lastElementChild.querySelector('.gb');
+    if(h==='uyan' && o.uyanHazirla) o.uyanHazirla(gb);
+    oynat(gb,o.tl[h],1).forEach(a=>{ a.pause(); a.currentTime=ms; });
+  });
+});
+sureleriYaz(); setInterval(sureleriYaz,1000);
+</script>
+</body>
+</html>
