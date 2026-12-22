@@ -505,7 +505,8 @@ namespace Yaramaz
             if (!bulundu && yedekUz > 0f) { sec = yedek; bulundu = true; } // önüne koyda yandan yer bulunamadı: eski kural
             if (!bulundu) return p0;
             var yon = tn - sec; yon.y = 0f;
-            if (yon.sqrMagnitude > 0.01f) aci = Quaternion.LookRotation(yon).eulerAngles.y;
+            // çocuğun yüzü kökün -z'si (Cocuk: ileri = -transform.forward): hedefe dönük başlasın (A4 bulgusu, kullanıcı onayı 2026-12-23)
+            if (yon.sqrMagnitude > 0.01f) aci = Quaternion.LookRotation(-yon).eulerAngles.y;
             return sec;
         }
 
