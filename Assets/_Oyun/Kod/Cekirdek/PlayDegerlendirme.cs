@@ -3,14 +3,16 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Google Play uygulama içi değerlendirme (2026-12-15): puan isteğinde "Evet" denince oyundan çıkmadan Play'in değerlendirme
+    /// Google Play uygulama içi değerlendirme (2026-12-15; 2026-12-22'den beri ara soru yok, puan isteğinde doğrudan): oyundan çıkmadan Play'in değerlendirme
     /// penceresi açılır (com.google.android.play:review, JNI ile; ağır Unity paketi yok). ReviewManager.requestReviewFlow →
     /// başarılıysa launchReviewFlow. Google kotası yüzünden pencere hiç görünmeyebilir: oyun sonucu beklemez, sonuca bağlı
     /// hiçbir şey yapmaz. Yalnız istek kurulamazsa (kitaplık yok, Play Store yok) mağaza sayfası açılır.
     /// </summary>
     public static class PlayDegerlendirme
     {
-        public static void Ac()
+        /// 'magazaYedek': pencere kurulamazsa mağaza sayfası açılsın mı (oyuncu kendisi istediyse evet; kendiliğinden açılan
+        /// puan isteğinde hayır: oyuncu oyundan atılmaz, A3 2026-12-22).
+        public static void Ac(bool magazaYedek = true)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             string kimlik = Application.identifier; // Java iş parçacığında Unity API'sine dokunulmasın
@@ -24,7 +26,7 @@ namespace Yaramaz
                 var istek = yonetici.Call<AndroidJavaObject>("requestReviewFlow");
                 istek.Call<AndroidJavaObject>("addOnCompleteListener", new Dinleyici(gorev =>
                 {
-                    if (!gorev.Call<bool>("isSuccessful")) { Magaza(etkinlik, kimlik); return; }
+                    if (!gorev.Call<bool>("isSuccessful")) { if (magazaYedek) Magaza(etkinlik, kimlik); return; }
                     var bilgi = gorev.Call<AndroidJavaObject>("getResult");
                     // pencere kapanınca (ya da kota yüzünden hiç açılmazsa) tamamlanır; oyun bunu beklemez
                     yonetici.Call<AndroidJavaObject>("launchReviewFlow", etkinlik, bilgi);
@@ -33,7 +35,7 @@ namespace Yaramaz
             catch (System.Exception e)
             {
                 Debug.LogWarning("[Puan] uygulama içi değerlendirme açılamadı: " + e.Message);
-                Magaza(etkinlik, kimlik);
+                if (magazaYedek) Magaza(etkinlik, kimlik);
             }
 #elif UNITY_IOS && !UNITY_EDITOR
             UnityEngine.iOS.Device.RequestStoreReview();

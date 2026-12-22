@@ -771,7 +771,10 @@ namespace Yaramaz
             // burada yalnız yedek (çift açılmaz)
             if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);
             // anne geliyor sayacı (sistem 8)
-            anneAktif = Veri.anneSure > 0f; anneKalan = Veri.anneSure; anneSon = -1;
+            // D1-22 (kullanıcı kararı 2026-12-22): Dünya 1'in +%20'si anne sayacına da uygulanır (S15 23→27,6; S30 20→24).
+            // S23 hariç: orada sayaç pastaya varış için beklenen süredir (uzarsa çocuk erken varır, sayaç anlamını yitirir).
+            anneToplam = Veri.anneSure * (Veri.name == AnneUzatmasiz ? 1f : 1f + sureUzatma);
+            anneAktif = anneToplam > 0f; anneKalan = anneToplam; anneSon = -1;
             ekSureSoruldu = ekSureBekliyor = false;
         }
 

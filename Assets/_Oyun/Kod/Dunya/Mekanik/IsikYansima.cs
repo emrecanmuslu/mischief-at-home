@@ -7,6 +7,9 @@ namespace Yaramaz
     /// Işık yansıması ve dev gölge tiyatrosu (Dünya 3, M3-4, 2026-12-19). Gerçek zamanlı gölge/ışın izleme yok: hazır görseller.
     /// Ayna: dokundukça ayna 4 açıda (-45, -15, +15, +45) tık diye döner; yansıyan ışık lekesi yerde o açının noktasına kayar.
     /// Doğru açıda leke güvenli alana düşer, kedi ışığa sıçrar ("yansidi"); tuzak açıda göz kamaşır ("yanlisAci").
+    /// D3-25 (kullanıcı kararı 2026-12-22): dokunuşlar ayna bir açıda DURUNCA değerlendirilir. Döndürme sırasında tuzak açısı doğru
+    /// açıdan önce gelir (bölüm verisi: "dogru=2;tuzak=1", gerekirse "bas=" başlangıç açısı); tuzakta leke kızarıp titrer (uyarı),
+    /// ayna orada <see cref="TuzakBekle"/> sn kalırsa göz kamaşır. Karar: oyuncu lekenin nereye düştüğüne bakıp tuzakta durmaz.
     /// Gölge: lambanın önündeki yuvaya oyuncak konunca karşı duvardaki görselde o oyuncağın dev, yumuşak kenarlı gölgesi açılır,
     /// hafifçe sallanır ("golgeAcik"); dikenli eşya ürkütücü gölge verir ("kotuGolge"). Update yok.
     /// </summary>
@@ -18,21 +21,23 @@ namespace Yaramaz
         [Tooltip("Dönen ayna parçası")] public Transform ayna;
         [Tooltip("Yerdeki/duvardaki ışık lekesi")] public Transform leke;
         [Tooltip("Her açıda lekenin dünya noktası (4 tane; ayna nesnesine göre yerel)")] public Vector3[] lekeYerleri = new Vector3[4];
-        public int dogruAci = 2, tuzakAci = -1;
+        public int dogruAci = 2, tuzakAci = -1, basAci;
+        /// Tuzak açısında bu kadar durursa göz kamaşır (sn); daha önce dokunulursa geçilir.
+        const float TuzakBekle = 0.9f;
         [Header("Gölge")]
         public string lambaOnu = "lambaOnu";
         [Tooltip("İyi gölge veren eşya kimlikleri ve görsel adları (Resources/Golgeler/Golge_<ad>)")] public string[] iyiler = { "tavsan", "balina", "dinozor" };
         public string[] kotuler = { "kaktus", "tirmik" };
         [Tooltip("Karşı duvardaki gölge görseli (Quad)")] public Renderer golgePerde;
         static readonly float[] Acilar = { -45f, -15f, 15f, 45f };
-        int aci; bool bitti; MaterialPropertyBlock mpb; Vector3 perdeOlcek;
+        int aci, dokunus; bool bitti; MaterialPropertyBlock mpb; Vector3 perdeOlcek;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; }
 
         void Start()
         {
-            if (kip == Kip.Ayna) Ayarla(0, true);
+            if (kip == Kip.Ayna) Ayarla(Mathf.Clamp(basAci, 0, 3), true);
             if (golgePerde != null) { perdeOlcek = golgePerde.transform.localScale; golgePerde.transform.localScale = Vector3.zero; golgePerde.gameObject.SetActive(false); }
         }
 
@@ -49,15 +54,24 @@ namespace Yaramaz
         {
             if (kip != Kip.Ayna || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
             Ayarla((aci + 1) % 4, false);
+            int no = ++dokunus;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 1.2f, 8f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
-            if (aci == dogruAci) Tween.Delay(this, 0.3f, k => k.Yansidi());
+            // değerlendirme ayna durunca: araya dokunuş girerse eski açının sonucu düşer
+            if (aci == dogruAci) Tween.Delay(this, 0.3f, k => { if (k.dokunus == no && !k.bitti) k.Yansidi(); });
             else if (aci == tuzakAci)
             {
-                // göz kamaşması: leke parlayıp titrer
-                if (leke != null) Tween.PunchScale(leke, leke.localScale * 0.6f, 0.4f, 10);
-                Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.7f, 1.2f, 10f); Titresim.Cal(Titresim.Tur.Uyari);
-                Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "yanlisAci");
+                // uyarı: leke parlar ve titrer (göz hizasına gidiyor); oyuncu yine dokunursa geçer
+                if (leke != null) Tween.PunchScale(leke, leke.localScale * 0.35f, TuzakBekle * 0.8f, 14);
+                Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.6f, 8f);
+                Tween.Delay(this, TuzakBekle, k => { if (k.dokunus == no && !k.bitti) k.Kamasti(); });
             }
+        }
+
+        void Kamasti()
+        {
+            if (leke != null) Tween.PunchScale(leke, leke.localScale * 0.6f, 0.4f, 10);
+            Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.7f, 1.2f, 10f); Titresim.Cal(Titresim.Tur.Uyari);
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "yanlisAci");
         }
 
         void Yansidi()
@@ -106,6 +120,7 @@ namespace Yaramaz
                 var kv = parca.Split('='); if (kv.Length != 2) continue;
                 if (kv[0] == "dogru" && int.TryParse(kv[1], out var d)) dogruAci = Mathf.Clamp(d, 0, 3);
                 if (kv[0] == "tuzak" && int.TryParse(kv[1], out var z)) tuzakAci = z;
+                if (kv[0] == "bas" && int.TryParse(kv[1], out var b)) basAci = Mathf.Clamp(b, 0, 3);
                 if (kv[0] == "kip") kip = kv[1] == "golge" ? Kip.Golge : Kip.Ayna;
             }
         }

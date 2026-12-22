@@ -116,7 +116,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: dogru=2;tuzak=-1
+    durum: dogru=2;tuzak=1
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 65acd8e09328a234cab93a587939bc0a
@@ -176,6 +176,7 @@ MonoBehaviour:
     kapi: {r: 0, g: 0, b: 0, a: 0}
     hali: {r: 0.34, g: 0.64, b: 0.8, a: 1}
     fayans: {r: 0, g: 0, b: 0, a: 0}
+  duvarDesen: 
   odaDurumu: 
   caliBoyu: 1
   anneSure: 0
@@ -225,6 +226,24 @@ MonoBehaviour:
       kaza: 
       gizli: 0
       hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: ayna
+      yer: yanlisAci
+      sonuc: 2
+      sonraki: 
+      kaza: kamasti
+      gizli: 0
+      hemen: 1
       karartir: 0
       alir: 0
       erken: 0
@@ -337,6 +356,24 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+    - olay: 2
+      esya: ayna
+      yer: yanlisAci
+      sonuc: 2
+      sonraki: 
+      kaza: kamasti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 0
       esya: yem
       yer: cocuk
@@ -361,9 +398,9 @@ MonoBehaviour:
     - esya: ayna
       yer: 
       yazi:
-        anahtar: d3_109.ipucu.ayna.1
+        anahtar: d3_109.ipucu.aynaTuzak
         turkce: "Aynay\u0131 \xE7evir: \u0131\u015F\u0131k suya d\xFC\u015Fs\xFCn,
-          \xE7itte g\xF6kku\u015Fa\u011F\u0131 belirsin!"
+          \xE7itte g\xF6kku\u015Fa\u011F\u0131 belirsin! Leke titrerse bir daha \xE7evir."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -519,6 +556,22 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
     iz: Su
+  - kimlik: kamasti
+    yazi:
+      anahtar: d3_109.kaza.kamasti
+      turkce: "I\u015F\u0131k g\xF6z\xFCne geldi: \xE7ocuk sendeledi, ku\u015F yemli\u011Fini
+        devirdi!"
+    kirilan: 
+    nereye: ayna
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Yem
   hizHedef: 0
   ogretEsya: 
   ogretYer: 

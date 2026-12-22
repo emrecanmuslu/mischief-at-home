@@ -15,7 +15,9 @@ namespace Yaramaz
         // Bölüm başında sayaç başlar (oyun zamanıyla: duraklatınca durur). Ekranda kamera rozetinin altında geri sayım, son 5 sn tık.
         // Süre bitince kapıda ayak sesleri ve kapı sesi; o ana dek kaza olmadıysa başarı (çocuğun o anki durumunun bitiş yazısıyla).
         // Oyalama hamleleri (sakla-ara, elma) çocuğun pastaya varışını geciktirir; arama boşa çıkınca çocuk somurtup anneyi bekler.
-        bool anneAktif; float anneKalan; int anneSon;
+        bool anneAktif; float anneKalan, anneToplam; int anneSon;
+        /// Dünya 1 süre uzatmasının anne sayacına uygulanmadığı bölüm (asset adı, kimlik; çevrilmez).
+        const string AnneUzatmasiz = "Sv23";
 
         void AnneGuncelle()
         {
@@ -25,7 +27,7 @@ namespace Yaramaz
             if (n != anneSon)
             {
                 anneSon = n;
-                if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(n, 1f - Mathf.Max(0, n - 1) / Mathf.Max(1f, Veri.anneSure)); // çubuk bu saniye boyunca bir sonrakine akar
+                if (kameraFiltresi != null) kameraFiltresi.AnneSayaci(n, 1f - Mathf.Max(0, n - 1) / Mathf.Max(1f, anneToplam)); // çubuk bu saniye boyunca bir sonrakine akar
                 if (n > 0 && n <= 5) Ses.Cal(Ses.Tur.GeriSayim, 0.6f, 0.85f);
             }
             if (anneKalan <= 0f) AnneGeldi();

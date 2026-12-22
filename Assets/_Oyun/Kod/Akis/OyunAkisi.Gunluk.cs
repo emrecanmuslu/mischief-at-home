@@ -825,11 +825,11 @@ namespace Yaramaz
         void PuanSor()
         {
             if (Kayit.GetInt(KPuan, 0) != 0) { DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.Puan); return; }
-            if (puanPano?.ekran == null || !Goster(DiyalogSirasi.Tur.Puan)) return;
+            if (!Goster(DiyalogSirasi.Tur.Puan)) return;
             Kayit.SetInt(KPuan, 1); Kayit.Save();
-            PanoAc(puanPano);
-            Tween.Delay(this, 0.35f, _ => Ses.Cal(Ses.Tur.Isilti, 0.55f), useUnscaledTime: true);
-            PuanCanli();
+            // A3 (kullanıcı kararı 2026-12-22): "Beğendin mi?" ara sorusu kalktı (mağaza kuralı: puanı süzen ön soru olmaz);
+            // doğrudan mağazanın kendi puan penceresi. Kendiliğinden açıldığı için kurulamazsa mağaza sayfasına atılmaz.
+            PlayDegerlendirme.Ac(magazaYedek: false);
         }
 
         void PuanCevap(bool sevdi) => PuanTepki(sevdi, () => PuanCevapSon(sevdi));
