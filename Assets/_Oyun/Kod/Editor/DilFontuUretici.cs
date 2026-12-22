@@ -40,7 +40,12 @@ namespace Yaramaz.Editor
                 var sb = new StringBuilder(); foreach (var c in harf) sb.Append(c);
 
                 string yol = Hedef + "Dil_" + kod + ".asset";
-                AssetDatabase.DeleteAsset(yol);
+                // 2026-12-22: GUID korunur (Addressables grubu "Dil_<kod>" asset'i GUID ile tutar). Atlas önce geçici yola
+                // yazılır, sonra dosya eskisinin üstüne kopyalanır; .meta (GUID) yerinde kalır.
+                string gecici = Hedef + "Dil_" + kod + "_yeni.asset";
+                bool varOlan = File.Exists(yol);
+                AssetDatabase.DeleteAsset(gecici);
+                if (!varOlan) gecici = yol;
                 // atlas harf sayısına göre (performans 2026-12-14): az harfli dil (ru ~200) 1024'lük atlasa sığar; örnekleme boyu (56) aynı,
                 // yazı keskinliği değişmez. Sığmazsa çoklu atlas ikinci sayfayı açar.
                 int boy = harf.Count <= 300 ? 1024 : 2048;
@@ -49,7 +54,7 @@ namespace Yaramaz.Editor
                 fa.TryAddCharacters(sb.ToString(), out var eksik);
                 if (!string.IsNullOrEmpty(eksik)) Debug.LogWarning($"[DilFontu] {kod}: yazı tipinde olmayan {eksik.Length} harf");
                 fa.atlasPopulationMode = AtlasPopulationMode.Static;
-                AssetDatabase.CreateAsset(fa, yol);
+                AssetDatabase.CreateAsset(fa, gecici);
                 for (int i = 0; i < fa.atlasTextures.Length; i++)
                 {
                     var t = fa.atlasTextures[i]; if (t == null) continue;
@@ -63,6 +68,14 @@ namespace Yaramaz.Editor
                 var so = new SerializedObject(fa);
                 var p = so.FindProperty("m_SourceFontFile"); if (p != null) { p.objectReferenceValue = null; so.ApplyModifiedPropertiesWithoutUndo(); }
                 EditorUtility.SetDirty(fa);
+                AssetDatabase.SaveAssets();
+                if (gecici != yol)
+                {
+                    // CreateAsset ana nesneyi (ve ondan adlanan atlas/malzemeyi) …_yeni diye adlandırır; ad DilFontu'nda kimlik
+                    File.WriteAllText(yol, File.ReadAllText(gecici).Replace("Dil_" + kod + "_yeni", "Dil_" + kod));
+                    AssetDatabase.DeleteAsset(gecici);
+                    AssetDatabase.ImportAsset(yol, ImportAssetOptions.ForceUpdate);
+                }
                 Debug.Log($"[DilFontu] {kod}: {harf.Count} harf, {fa.atlasTextures.Length} atlas ({boy})");
             }
             AssetDatabase.SaveAssets();
