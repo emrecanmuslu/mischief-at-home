@@ -477,11 +477,18 @@ namespace Yaramaz.Editor
         static void Yn16Bant(BolumVerisi b)
         {
             Seviye09(b);
-            YerEkle(b, YpY("Esya/YnKoliBandi", new Vector3(1.85f, 0.93f, 0.15f)));
+            // koli bandı tezgâhın orta çekmecesinde (mtfCekmece2; mobil test 3 kullanıcı kararı), tahta kaşık çekmecenin öbür yanına
+            YerEkle(b, YpY("Esya/YnKoliBandi", MtfCekmeceIci(MtfTezgahYeri, 90, 1, 0.09f)));
+            foreach (var e in b.yerlesimler) if (e.prefab.Kaynak == Prefab("Esya/MtfTahtaKasik")) e.konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1, -0.12f);
             var ilk = b.durumlar[0];
-            GecisOne(ilk, YpDokun("kurabiyeKutusu", "bantlandi", Sonuc.SonrakiDurum, "tabure"));
+            // bantlanan kapak bölümü bitirir (mobil test 3: eski Seviye09 zincirinden kalan "sonraki: tabure" yüzünden bitmiyordu)
+            GecisOne(ilk, YpDokun("kurabiyeKutusu", "bantlandi", Sonuc.Basari).BitisIle("yn16.bitis.bant", "Kapak bantlandı: kurabiye operasyonu suya düştü!"));
             ilk.ipucuEsya = null; ilk.ipucuYazisi = null;
-            ilk.ipucuAdimlari = new[] { new IpucuAdim("koliBandi", null, new Metin("yn16.ipucu.bant", "Koli bandına dokun ve kurabiye kavanozunu boydan boya bantla!")) };
+            ilk.ipucuAdimlari = new[]
+            {
+                new IpucuAdim("mtfCekmece2", null, new Metin("yn16.ipucu.cekmece", "Koli bandı tezgâhın orta çekmecesinde: çekmeceyi aç!")),
+                new IpucuAdim("koliBandi", null, new Metin("yn16.ipucu.bant", "Koli bandına dokun ve kurabiye kavanozunu boydan boya bantla!")),
+            };
         }
 
         static void Yn26Kopuk(BolumVerisi b)
