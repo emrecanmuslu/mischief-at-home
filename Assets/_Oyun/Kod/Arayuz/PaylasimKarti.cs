@@ -46,9 +46,13 @@ namespace Yaramaz
             _ => Dil.T("paylas.toz", "Toz bulutundan sağ çıktım!"),
         };
 
+        /// Paylaşım açık mı: 13 yaş altında paylaşım (sosyal ağa çıkış) kapalı, düğmeler gizlenir (A3d yayın uyumluluğu, 2026-12-22).
+        public static bool Acik => !YasKapisi.Cocuk;
+
         /// Kartı üretir, sistemin paylaşım menüsünü açar.
         public static void Paylas(Texture foto, KazaHissi.Tur tur, TMP_FontAsset font)
         {
+            if (!Acik) return;
             string baslik = Baslik(tur);
             string yol = Uret(foto, baslik, font);
             if (yol == null) return;
@@ -65,6 +69,7 @@ namespace Yaramaz
         /// Meta ev oda kartpostalı (Aşama 5): bitmiş odanın fotoğrafı + "{oda} hazır!" başlığı + "YENİ ODA!" mühürü.
         public static void OdaPaylas(Texture foto, string odaAd, string kimlik, TMP_FontAsset font)
         {
+            if (!Acik) return;
             string baslik = Dil.F("paylas.oda", "{0} hazır, gel de gör!", odaAd);
             string yol = Uret(foto, baslik, font, Dil.T("paylas.odaMuhur", "YENİ ODA!"), "mischief_oda.jpg");
             if (yol == null) return;

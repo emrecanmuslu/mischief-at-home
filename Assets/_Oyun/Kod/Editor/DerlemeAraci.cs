@@ -84,6 +84,9 @@ namespace Yaramaz.Editor
         }
 
         /// iOS Info.plist: şifreleme beyanı (yalnız standart HTTPS) — TestFlight her yüklemede sormasın.
+        /// A3d yayın uyumluluğu (2026-12-22, R5/V9): Firebase toplama ve izin kipi varsayılanları KAPALI (yaş kapısından sonra kodla
+        /// açılır: Analiz/VeriIzni); izleme izni açıklaması (ATT) İngilizce taban + 11 dil (InfoPlist.strings, IosIzlemeMetinleri);
+        /// CFBundleLocalizations: mağaza ve sistem 11 dili tanısın.
         [UnityEditor.Callbacks.PostProcessBuild(100)]
         static void IosPlist(BuildTarget hedef, string yol)
         {
@@ -91,7 +94,70 @@ namespace Yaramaz.Editor
             string plist = Path.Combine(yol, "Info.plist");
             var doc = new UnityEditor.iOS.Xcode.PlistDocument(); doc.ReadFromFile(plist);
             doc.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            foreach (var (anahtar, deger) in IosFirebaseVarsayilan) doc.root.SetBoolean(anahtar, deger);
+            doc.root.SetString("NSUserTrackingUsageDescription", IzlemeMetni["en"]);
+            var diller = doc.root.CreateArray("CFBundleLocalizations");
+            foreach (var d in Diller) diller.AddString(d);
             doc.WriteToFile(plist);
+        }
+
+        /// Oyunun 11 dili (Dil.cs ile aynı kodlar; Apple .lproj adları da bunlar).
+        static readonly string[] Diller = { "en", "tr", "de", "fr", "es", "pt-BR", "id", "ru", "ja", "ko", "zh-Hans" };
+
+        /// Firebase'in derlemedeki varsayılanları: hepsi kapalı; yaş kapısından sonra Analiz.Baslat / VeriIzni açar.
+        static readonly (string, bool)[] IosFirebaseVarsayilan =
+        {
+            ("FIREBASE_ANALYTICS_COLLECTION_ENABLED", false),
+            ("FirebaseCrashlyticsCollectionEnabled", false),
+            ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE", false),
+            ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE", false),
+            ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA", false),
+            ("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", false),
+        };
+        static readonly (string, string)[] AndroidFirebaseVarsayilan =
+        {
+            ("firebase_analytics_collection_enabled", "false"),
+            ("firebase_crashlytics_collection_enabled", "false"),
+            ("google_analytics_default_allow_analytics_storage", "false"),
+            ("google_analytics_default_allow_ad_storage", "false"),
+            ("google_analytics_default_allow_ad_user_data", "false"),
+            ("google_analytics_default_allow_ad_personalization_signals", "false"),
+        };
+
+        /// iOS izleme izni penceresinin (ATT) açıklaması, 11 dil (A3d, kullanıcı kararı 2026-12-22: pencere 1. seviyeden sonra,
+        /// 13 altına hiç gösterilmez). Kısa, sade, baskısız; ödül vaadi yok. Derleme metni olduğu için dil tablosunda (CSV) değil burada.
+        static readonly System.Collections.Generic.Dictionary<string, string> IzlemeMetni = new()
+        {
+            ["tr"] = "İzin verirsen sana daha uygun reklamlar gösterebiliriz. Bu, oyunun ücretsiz kalmasına yardım eder.",
+            ["en"] = "Allowing this lets us show you more relevant ads. It helps keep the game free.",
+            ["de"] = "Wenn du es erlaubst, können wir dir passendere Werbung zeigen. So bleibt das Spiel kostenlos.",
+            ["fr"] = "Si tu l'autorises, nous pourrons te montrer des publicités plus pertinentes. Cela aide à garder le jeu gratuit.",
+            ["es"] = "Si lo permites, podremos mostrarte anuncios más relevantes. Así el juego sigue siendo gratis.",
+            ["pt-BR"] = "Se você permitir, poderemos mostrar anúncios mais relevantes. Isso ajuda a manter o jogo gratuito.",
+            ["id"] = "Jika kamu mengizinkan, kami bisa menampilkan iklan yang lebih sesuai. Ini membantu game tetap gratis.",
+            ["ru"] = "Если ты разрешишь, мы сможем показывать более подходящую рекламу. Это помогает игре оставаться бесплатной.",
+            ["ja"] = "許可すると、あなたに合った広告を表示できます。ゲームを無料で続けるのに役立ちます。",
+            ["ko"] = "허용하면 더 관련성 높은 광고를 보여 드릴 수 있어요. 게임을 무료로 유지하는 데 도움이 돼요.",
+            ["zh-Hans"] = "允许后，我们可以为你展示更相关的广告。这有助于游戏保持免费。",
+        };
+
+        /// iOS: her dil için <dil>.lproj/InfoPlist.strings (izleme açıklaması) ana hedefin kaynaklarına yerelleştirilmiş dosya olarak.
+        [UnityEditor.Callbacks.PostProcessBuild(105)]
+        static void IosYerelPlist(BuildTarget hedef, string yol)
+        {
+            if (hedef != BuildTarget.iOS) return;
+            string projYol = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(yol);
+            var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(projYol);
+            foreach (var d in Diller)
+            {
+                string klasor = Path.Combine(yol, d + ".lproj");
+                Directory.CreateDirectory(klasor);
+                string metin = IzlemeMetni[d].Replace("\\", "\\\\").Replace("\"", "\\\"");
+                File.WriteAllText(Path.Combine(klasor, "InfoPlist.strings"), $"\"NSUserTrackingUsageDescription\" = \"{metin}\";\n", new System.Text.UTF8Encoding(false));
+                proj.AddKnownRegion(d);
+                proj.AddLocaleVariantFile("InfoPlist.strings", d, d + ".lproj/InfoPlist.strings");
+            }
+            proj.WriteToFile(projYol);
         }
 
         /// iOS: haftalık sıralama için Game Center yetkisi (entitlements) ve GameKit çatısı (2026-12-14, Assets/Plugins/iOS/Siralama.mm).
@@ -132,6 +198,83 @@ namespace Yaramaz.Editor
             proj.AddFileToBuild(ana, dosya);
             proj.WriteToFile(projYol);
         }
+
+        /// Android manifestine Firebase varsayılanları (A3d, R5): toplama ve izin kipi kapalı başlar; yaş kapısından sonra kodla açılır.
+        /// launcher manifestine yazılır (en yüksek öncelik; bir kitaplık aynı anahtarı başka değerle taşırsa bizimki geçer).
+        internal static void AndroidManifestYaz(string unityLibraryYolu)
+        {
+            string yol = Path.Combine(Directory.GetParent(unityLibraryYolu).FullName, "launcher", "src", "main", "AndroidManifest.xml");
+            if (!File.Exists(yol)) { Debug.LogWarning("[Derleme] launcher manifesti yok: " + yol); return; }
+            const string Ad = "http://schemas.android.com/apk/res/android", Arac = "http://schemas.android.com/tools";
+            var doc = new System.Xml.XmlDocument(); doc.Load(yol);
+            var kok = doc.DocumentElement;
+            if (kok.GetAttribute("xmlns:tools") == "") kok.SetAttribute("xmlns:tools", Arac);
+            var uyg = kok["application"];
+            if (uyg == null) { uyg = doc.CreateElement("application"); kok.AppendChild(uyg); }
+            foreach (var (anahtar, deger) in AndroidFirebaseVarsayilan)
+            {
+                System.Xml.XmlElement m = null;
+                foreach (System.Xml.XmlNode n in uyg.ChildNodes)
+                    if (n is System.Xml.XmlElement e && e.Name == "meta-data" && e.GetAttribute("name", Ad) == anahtar) { m = e; break; }
+                if (m == null) { m = doc.CreateElement("meta-data"); uyg.AppendChild(m); Nitelik(doc, m, "android", "name", Ad, anahtar); }
+                Nitelik(doc, m, "android", "value", Ad, deger);
+                Nitelik(doc, m, "tools", "replace", Arac, "android:value");
+            }
+            doc.Save(yol);
+        }
+
+        /// Ön ekli niteliği (android:value, tools:replace) yazar; varsa değerini değiştirir.
+        static void Nitelik(System.Xml.XmlDocument doc, System.Xml.XmlElement e, string onEk, string ad, string ns, string deger)
+        {
+            var a = e.GetAttributeNode(ad, ns);
+            if (a == null) { a = doc.CreateAttribute(onEk, ad, ns); e.Attributes.Append(a); }
+            a.Value = deger;
+        }
+
+#if YARAMAZ_PLAY_YAS_SINYALI
+        /// Play Age Signals kitaplığı (kullanıcı onayıyla sembol açılınca): unityLibrary build.gradle bağımlılıklarına eklenir.
+        internal const string YasSinyaliBagimlilik = "implementation 'com.google.android.play:age-signals:0.0.6'";
+        internal static void AndroidYasSinyaliGradle(string unityLibraryYolu)
+        {
+            string yol = Path.Combine(unityLibraryYolu, "build.gradle");
+            if (!File.Exists(yol)) return;
+            string g = File.ReadAllText(yol);
+            if (g.Contains("com.google.android.play:age-signals")) return;
+            int i = g.IndexOf("dependencies {", StringComparison.Ordinal);
+            if (i < 0) { Debug.LogWarning("[Derleme] unityLibrary build.gradle: dependencies yok"); return; }
+            i += "dependencies {".Length;
+            File.WriteAllText(yol, g.Insert(i, "\n    " + YasSinyaliBagimlilik + " // YasSinyali (A3d)"));
+        }
+#endif
+
+#if YARAMAZ_APPLE_YAS_ARALIGI
+        /// iOS: Apple Declared Age Range köprüsü (A3d; sembol kullanıcı onayıyla açılır). Araclar/iOS/YasAraligi.swift UnityFramework
+        /// hedefine eklenir, DeclaredAgeRange çatısı zayıf bağlanır (iOS 15'te de açılsın), Swift sürümü yoksa 5.0 yapılır ve
+        /// com.apple.developer.declared-age-range yetkisi eklenir (yetki dosyası IosGameCenter'da (110) yazıldıktan sonra).
+        [UnityEditor.Callbacks.PostProcessBuild(115)]
+        static void IosYasAraligi(BuildTarget hedef, string yol)
+        {
+            if (hedef != BuildTarget.iOS) return;
+            string kaynak = Path.GetFullPath(Path.Combine(Application.dataPath, "../Araclar/iOS/YasAraligi.swift"));
+            if (!File.Exists(kaynak)) throw new UnityEditor.Build.BuildFailedException("YasAraligi.swift yok: " + kaynak);
+            const string projIci = "Libraries/Plugins/iOS/YasAraligi.swift";
+            Directory.CreateDirectory(Path.Combine(yol, "Libraries/Plugins/iOS"));
+            File.Copy(kaynak, Path.Combine(yol, projIci), true);
+            string projYol = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(yol);
+            var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(projYol);
+            string cati = proj.GetUnityFrameworkTargetGuid();
+            string dosya = proj.FindFileGuidByProjectPath(projIci) ?? proj.AddFile(projIci, projIci);
+            proj.AddFileToBuild(cati, dosya);
+            proj.AddFrameworkToProject(cati, "DeclaredAgeRange.framework", true);
+            if (string.IsNullOrEmpty(proj.GetBuildPropertyForAnyConfig(cati, "SWIFT_VERSION"))) proj.SetBuildProperty(cati, "SWIFT_VERSION", "5.0");
+            proj.WriteToFile(projYol);
+            string yetkiYol = Path.Combine(yol, "Unity-iPhone/MischiefAtHome.entitlements");
+            var yetki = new UnityEditor.iOS.Xcode.PlistDocument();
+            if (File.Exists(yetkiYol)) yetki.ReadFromFile(yetkiYol);
+            yetki.root.SetBoolean("com.apple.developer.declared-age-range", true);
+            yetki.WriteToFile(yetkiYol);
+        }
+#endif
 
         [MenuItem("Yaramaz/Derle/Android AAB (imzalı)")]
         public static void AndroidAab()
@@ -180,6 +323,20 @@ namespace Yaramaz.Editor
             }
             File.WriteAllText(Path.Combine(Cikti, "sonuc.txt"), sonuc);
             Debug.Log("[Derleme] " + sonuc);
+        }
+    }
+
+    /// Android derleme projesi üretilince (A3d yayın uyumluluğu): Firebase varsayılanları manifeste, (sembol açıksa) yaş sinyali
+    /// kitaplığı gradle'a. Unity'nin dışa aktardığı projede çalışır; Assets'teki şablonlara dokunmaz.
+    public class YayinUyumAndroid : UnityEditor.Android.IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 100;
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            DerlemeAraci.AndroidManifestYaz(path);
+#if YARAMAZ_PLAY_YAS_SINYALI
+            DerlemeAraci.AndroidYasSinyaliGradle(path);
+#endif
         }
     }
 }

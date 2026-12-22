@@ -700,6 +700,7 @@ namespace Yaramaz
             // Paylaş (panonun altında, başparmak bölgesinde)
             var pay = EvDugme("Paylas", pano, new Vector2(560, 160), Ay(a => a.turuncu, Mekanik.KeceKirmizi), new Vector2(0.5f, 0f), new Vector2(0f, 80f), 80f,
                 () => PaylasimKarti.OdaPaylas(evFoto, oda.Ad, oda.kimlik, ay != null ? ay.baslikYazi : null));
+            if (!PaylasimKarti.Acik) pay.gameObject.SetActive(false); // 13 altında paylaşım yok (A3d yayın uyumluluğu)
             var py = Mekanik.Yazi("Yazi", pay, new Vector2(360, 100), new Vector2(40f, 0f), 66, Color.white, Dil.T("ev.paylas", "Paylaş"));
             py.textWrappingMode = TextWrappingModes.NoWrap; py.margin = Vector4.zero; py.fontSizeMin = 34;
             float pt = Mathf.Min(MetinEn(py), 360f), pg = 74f + 20f + pt;

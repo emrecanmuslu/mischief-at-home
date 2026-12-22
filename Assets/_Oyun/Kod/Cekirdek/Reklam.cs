@@ -8,7 +8,7 @@ namespace Yaramaz
     /// <summary>
     /// Reklam (kullanıcı kararı 2026-12-13): Google AdMob; ödüllü reklam (ipucu bitince "izle, +1 ipucu") ve seyrek geçiş reklamı.
     /// Geçiş reklamı (ilk oturum, 2026-12-15): 9. seviye bitmeden yok; en az 3 seviye ve 2 dakika arayla (kurulum gününde en az
-    /// 6 seviye ve 3 dakika), yalnız bitiş ekranından sonraki geçişte; çözüm anını hiç bölmez. Hedef kitle 13 yaş ve üstü (çocuk etiketi konmaz). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
+    /// 6 seviye ve 3 dakika), yalnız bitiş ekranından sonraki geçişte; çözüm anını hiç bölmez. Karma kitle (yaş kapısı): 13 yaş altına çocuk işaretli, kişiselleştirilmemiş, en çok G dereceli reklam (ReklamAgi). Avrupa vb. için Google'ın izin formu (UMP) önce sorulur.
     /// "Reklamları kaldır" satın alındıysa (Magaza) geçiş reklamı gösterilmez; ödüllü reklam isteğe bağlı kalır.
     /// Gerçek AdMob birimleri yalnız yayın (Development Build kapalı) derlemesinde; öbür durumda Google'ın test birimleri.
     /// Update yok; olaylar Unity ana iş parçacığına alınır.
@@ -77,21 +77,22 @@ namespace Yaramaz
             // yalnız izin bilgisi hiç gelmezse (ağ asılı) bekleme kesilir; form açıkken süre işlemez
             if (bitti != null) Tween.Delay(6f, () => { if (!guncellendi) Bitti(); }, useUnscaledTime: true);
             bool cocuk = YasKapisi.Cocuk;
-            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = cocuk }; // yaş kapısı (2026-12-16)
-            ConsentInformation.Update(istek, hata =>
+            // izin bilgisi tek yerden (VeriIzni, A3d): yaş kapısından sonra Firebase için arayüzsüz güncellenmiş olabilir; olmadıysa şimdi
+            VeriIzni.Guncelle(() =>
             {
                 guncellendi = true;
-                if (hata != null) Debug.LogWarning("[Reklam] izin bilgisi: " + hata.Message);
                 if (cocuk) { if (ConsentInformation.CanRequestAds()) Kur(); Bitti(); return; } // 13 altı: pencere yok
                 ConsentForm.LoadAndShowConsentFormIfRequired(formHata =>
                 {
                     if (formHata != null) Debug.LogWarning("[Reklam] izin formu: " + formHata.Message);
+                    VeriIzni.Uygula(); // form cevabı (TCF) Firebase izinlerine de yansır
                     if (ConsentInformation.CanRequestAds()) Kur();
                     Bitti();
                 });
             });
-            // önceki açılıştan izin varsa beklemeden başla
-            if (ConsentInformation.CanRequestAds()) Kur();
+            // ÖNCEKİ AÇILIŞTAN izin varsa beklemeden başla (bu oturumdaki erken güncelleme sayılmaz: ilk oturumda reklam SDK'sı
+            // izin formu / izleme penceresinden önce başlamasın)
+            if (VeriIzni.OncekiAcilistanIzin) Kur();
         }
 
         static void Kur()
@@ -102,7 +103,7 @@ namespace Yaramaz
         }
 
         /// Gizlilik seçenekleri formu (Ayarlar'daki düğme).
-        public static void GizlilikFormu() => ConsentForm.ShowPrivacyOptionsForm(h => { if (h != null) Debug.LogWarning("[Reklam] gizlilik formu: " + h.Message); });
+        public static void GizlilikFormu() => ConsentForm.ShowPrivacyOptionsForm(h => { if (h != null) Debug.LogWarning("[Reklam] gizlilik formu: " + h.Message); VeriIzni.Uygula(); });
 
         // ---------------- ödüllü ----------------
         static void OdulluYukle()

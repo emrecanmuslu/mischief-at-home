@@ -25,12 +25,16 @@ namespace Yaramaz
         /// Logo bittikten sonra (Start).
         void IlkAcilisAkisi()
         {
-            if (!IlkAcilis) { AnaEkranaDon(ilk: true); YasKapisi.Sor(ReklamAcilista); return; }
+            if (!IlkAcilis) { AnaEkranaDon(ilk: true); YasKapisi.Sor(() => { YasSonrasi(); ReklamAcilista(); }); return; }
             // menüsüz: arka planda menü odası (yaş kapısı onun üstünde); cevaplanınca doğrudan Seviye 1
             MenuGoster(true);
             anaEkran.gameObject.SetActive(false); // sahnede etkin duruyor: ilk açılışta menü hiç görünmez
-            YasKapisi.Sor(() => { ReklamAcilista(); SeviyeSec(0); });
+            YasKapisi.Sor(() => { YasSonrasi(); ReklamAcilista(); SeviyeSec(0); });
         }
+
+        /// Yaş bilinince (A3d yayın uyumluluğu, rapor S7): satın alma servisi (RevenueCat) de yaş kapısından sonra başlar
+        /// (Firebase'i YasKapisi başlatır). Sorulmuş yaşta açılışta hemen çalışır.
+        void YasSonrasi() => Magaza.Baslat();
 
         /// Açılışta reklam/izin: 13 altında (pencere yok) ya da 1. seviye daha önce bittiyse hemen; ilk oturumda 1. seviye bitince.
         void ReklamAcilista() { if (YasKapisi.Cocuk || !IlkAcilis) Reklam.Baslat(); }

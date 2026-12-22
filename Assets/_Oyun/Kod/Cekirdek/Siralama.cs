@@ -85,10 +85,13 @@ namespace Yaramaz
             }
         }
         /// Bu cihazda sıralama açık mı (iOS her zaman; Android'de tablo kimliği ve Play Games uygulama kimliği girildiyse).
+        /// A3d yayın uyumluluğu (2026-12-22): yaş bilinmeden ve 13 yaş altında oyun servisi girişi ve sıralama YOK (rozet, şerit,
+        /// sessiz giriş, bulut kaydı girişi kapalı).
         public static bool Destekli
         {
             get
             {
+                if (!YasKapisi.Soruldu || YasKapisi.Cocuk) return false;
 #if UNITY_ANDROID && !UNITY_EDITOR
                 var ayar = GooglePlayGames.PlayGamesSettings.LoadInstance();
                 return !string.IsNullOrEmpty(AndroidKimlik) && ayar != null && !string.IsNullOrEmpty(ayar.AppId);

@@ -183,7 +183,9 @@ namespace Yaramaz
         {
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
             // mobil test 2 (2026-12-21): satır boyları açılışta bir kez ölçülür (iki kez ölçmek ~2 ms'lik ek iş, takılma payı)
-            TestSifirlaKur(); // GEÇİCİ: TestFlight testi; prod'dan önce kaldırılacak
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            TestSifirlaKur(); // yalnız geliştirme derlemesinde ve editörde (A3d yayın uyumluluğu C1): yayın derlemesine hiç girmez
+#endif
             if (ayarReklamIzinDugmesi != null) ayarReklamIzinDugmesi.gameObject.SetActive(Reklam.GizlilikSecenegiVar);
             SatirlariDiz();
             PanoAc(ayarlarEkrani, ayarlarKarartma, ayarlarPaneli);

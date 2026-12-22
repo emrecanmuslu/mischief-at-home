@@ -95,7 +95,8 @@ namespace Yaramaz
         /// Süre kazayla bitmek üzere: reklam hazırsa "+10 sn" kartı (ilk seviyelerde yok: öğrenme dönemi).
         void EkSureTeklif(System.Action<bool> karar)
         {
-            if (!Reklam.OdulluHazir || bolumNo < EkSureIlkSeviye) { karar(false); return; }
+            // 13 yaş altında kendiliğinden reklam teklifi yok (A3d yayın uyumluluğu)
+            if (YasKapisi.Cocuk || !Reklam.OdulluHazir || bolumNo < EkSureIlkSeviye) { karar(false); return; }
             // ortak pencere sırası (mobil test 3): anlık teklif; ara tutmazsa sorulmaz (süre normal biter)
             if (!DiyalogSirasi.Izin(DiyalogSirasi.Tur.EkSure)) { karar(false); return; }
             DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.EkSure);
@@ -136,7 +137,7 @@ namespace Yaramaz
             kazaYeni.gameObject.SetActive(yeni);
             kazaPaylasYazi.font = kazaYazisi.font;
             kazaPaylasYazi.text = Dil.T("kaza.paylas", "Paylaş");
-            kazaPaylas.gameObject.SetActive(KazaHissi.Foto != null);
+            kazaPaylas.gameObject.SetActive(KazaHissi.Foto != null && PaylasimKarti.Acik); // 13 altında paylaşım yok (A3d)
             if (yeni)
             {
                 kazaYeniYazi.font = kazaYazisi.font;

@@ -15,24 +15,46 @@ namespace Yaramaz
     /// 13 yaş altı → reklamlar çocuğa uygun ve kişiselleştirilmemiş (Reklam.Kur), izin formu ve izleme penceresi yok.
     /// H5 (yayın uyumluluk): yalnız yıl sorulduğundan sınır korumacı: yıl farkı 13 olan da (henüz 12 olabilir) çocuk sayılır.
     /// Yaşın kendisi hiçbir yere gönderilmez; yalnız cihazda "çocuk mu" bayrağı ve yıl tutulur.
+    /// A3d (2026-12-22, ABD eyalet yasaları): önce mağaza yaş sinyali sorulur (YasSinyali: Play Age Signals / Apple Declared Age
+    /// Range; eklenti yoksa hemen "bilinmiyor"). Sinyal kesin bir aralık verirse kapı hiç açılmaz; verilmezse kapı sorulur.
+    /// Birleşim korumacı: kapı ya da sinyal 13 altı derse çocuk. Firebase de ancak bundan sonra başlar (Analiz.Baslat).
     /// </summary>
     public class YasKapisi : MonoBehaviour
     {
         const string KYil = "yas.yil";
         const int SinirYas = 13, EnEski = 1920;
 
-        /// Yaş soruldu mu?
-        public static bool Soruldu => PlayerPrefs.HasKey(KYil);
-        /// 13 yaş altı mı? (sorulmadıysa false: reklam zaten kapı cevaplanmadan başlamaz). Yıl farkı 13 de çocuk (H5).
-        public static bool Cocuk => Soruldu && DateTime.Now.Year - PlayerPrefs.GetInt(KYil) <= SinirYas;
+        /// Yaş biliniyor mu (kapı cevaplandı ya da mağaza yaş sinyali kesin bir aralık verdi)?
+        public static bool Soruldu => PlayerPrefs.HasKey(KYil) || YasSinyali.Son != YasSinyali.Durum.Bilinmiyor;
+        /// 13 yaş altı mı? (bilinmiyorsa false: reklam ve analitik zaten yaş bilinmeden başlamaz). Yıl farkı 13 de çocuk (H5).
+        /// Kapı ya da mağaza sinyali 13 altı derse çocuk (küçük yaş kazanır).
+        public static bool Cocuk => Soruldu && ((PlayerPrefs.HasKey(KYil) && DateTime.Now.Year - PlayerPrefs.GetInt(KYil) <= SinirYas)
+                                               || YasSinyali.Son == YasSinyali.Durum.Cocuk);
 
-        /// Sorulmadıysa kapıyı açar, cevaplanınca 'sonra'; sorulduysa hemen 'sonra'.
+        /// Yaş bilinmiyorsa önce mağaza sinyali, o da yoksa kapı; bilinince Firebase başlar ve 'sonra'. Yaş zaten biliniyorsa
+        /// beklemeden 'sonra' (sinyal arkada yenilenir; değişirse bir sonraki açılışta reklam ayarına da yansır, ekranlar hemen).
         public static void Sor(Action sonra)
         {
-            if (Soruldu) { sonra?.Invoke(); return; }
-            var g = new GameObject("YasKapisi", typeof(RectTransform));
-            g.transform.SetParent(Mekanik.Katman, false);
-            var k = g.AddComponent<YasKapisi>(); k.sonra = sonra; k.Kur();
+            if (Soruldu)
+            {
+                Analiz.Baslat();
+                sonra?.Invoke();
+                if (YasSinyali.Var) YasSinyali.Iste(null);
+                return;
+            }
+            YasSinyali.Iste(d =>
+            {
+                if (Soruldu) // sinyal kesin: kapı yok
+                {
+                    Analiz.Baslat();
+                    Analiz.YasKapisi(Cocuk, "sinyal");
+                    sonra?.Invoke();
+                    return;
+                }
+                var g = new GameObject("YasKapisi", typeof(RectTransform));
+                g.transform.SetParent(Mekanik.Katman, false);
+                var k = g.AddComponent<YasKapisi>(); k.sonra = sonra; k.Kur();
+            });
         }
 
         Action sonra; int yil = -1, onyil = -1; bool bitti; RectTransform tamam, kart, izgara; CanvasGroup grup;
@@ -150,6 +172,7 @@ namespace Yaramaz
             if (bitti || yil <= 0) return;
             bitti = true;
             PlayerPrefs.SetInt(KYil, yil); PlayerPrefs.Save();
+            Analiz.Baslat(); // A3d: Firebase ancak yaş bilinince
             Analiz.YasKapisi(Cocuk);
             Ses.Cal(Ses.Tur.Bas, 0.6f); Titresim.Cal(Titresim.Tur.Secim);
             Tween.Scale(kart, Vector3.one * 0.92f, 0.2f, Ease.InBack, useUnscaledTime: true);

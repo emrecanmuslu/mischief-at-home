@@ -219,7 +219,7 @@ namespace Yaramaz
             // can sistemi kapalıyken can göstergeleri görünmez
             if (kalpler.Length > 0 && kalpler[0] != null) kalpler[0].transform.parent.gameObject.SetActive(canSistemi);
             if (canSayisi != null) canSayisi.transform.parent.gameObject.SetActive(canSistemi);
-            Magaza.Baslat();
+            // Magaza.Baslat yaş kapısından sonra (YasSonrasi, A3d)
             // MEKANSUZ logo, sonra ana menü; ilk açılışta yaş kapısı (2026-12-16). A3 ilk oturum (2026-12-22): 1. seviye bitmemişse
             // menü yok, yaş kapısından sonra doğrudan Seviye 1; izin formu 1. seviye bitince (OyunAkisi.IlkOturum)
             StudyoAcilisi.Oynat(IlkAcilisAkisi);
@@ -514,6 +514,7 @@ namespace Yaramaz
             PlanDokunus();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+            if (EbeveynKapisi.Acik) { EbeveynKapisi.Vazgec(); return; } // ebeveyn kapısı (13 altı satın alma) her şeyin üstünde
             if (EvGeri()) return; // Evim açıkken: kartpostal → oturum → Düzenle → kapat
             if (GunlukGeri()) return;
             if (Acik(emekEkrani)) { EmekKapat(); return; }
