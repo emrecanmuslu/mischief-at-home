@@ -524,6 +524,26 @@ namespace Yaramaz.Editor
                 },
                 bitti = () => gt >= 0f && Time.time - t0 > gt + 4.5f && Durdu()
             });
+            // elinde eşyayla geçit: eşya çocukla birlikte gizlenir ve görünür (geçitte havada süzülmez); gizliyken açık kalan parça sayılır
+            int gizliKare = 0, acikParca = 0;
+            l.Add(new Kosul
+            {
+                ad = "kapi_gecit_esyali", enCok = 22f,
+                kur = () => { gizliKare = 0; acikParca = 0; c.Yerles(pa, A(ga - pa)); c.Tut(AssetDatabase.LoadAssetAtPath<GameObject>(PfTop)); },
+                basla = () => c.Yuru(pb, 0f),
+                zaman = s =>
+                {
+                    if (c.Gorunur) return;
+                    gizliKare++;
+                    foreach (var r in c.GetComponentsInChildren<Renderer>(true)) if (r.enabled && r.gameObject.activeInHierarchy) acikParca++;
+                },
+                bitti = () =>
+                {
+                    if (!Durdu()) return false;
+                    olaylar.Add($"kapi_gecit_esyali: geçitte {gizliKare} kare gizli, o sırada açık kalan parça: {acikParca}");
+                    return true;
+                }
+            });
             return l;
         }
 
