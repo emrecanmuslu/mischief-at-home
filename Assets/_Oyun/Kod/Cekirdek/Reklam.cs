@@ -60,19 +60,34 @@ namespace Yaramaz
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla() { basladi = hazir = false; Ag = new AdMobAgi(); seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; gecisSira = 0; gecisYukleniyor = false; gecisTw = default; }
 
-        /// Açılışta bir kez: izin bilgisi güncellenir, gerekirse form gösterilir, sonra reklamlar yüklenir.
-        public static void Baslat()
+        /// İzin adımı (Baslat) çalıştı mı? İlk oturumda 1. seviye bitince çalışır (A3, ilk oturum).
+        public static bool Basladi => basladi;
+
+        /// Bir kez: izin bilgisi güncellenir, gerekirse form gösterilir (iOS'ta AdMob'un IDFA mesajı da bu formla gelir), sonra
+        /// reklamlar yüklenir. A3 (2026-12-22, ilk oturum + yayın uyumluluğu): ilk açılışta yaş kapısından sonra değil, 1. seviye
+        /// bitince çağrılır (OyunAkisi.IlkOturum); 13 yaş altında form ve izleme penceresi hiç gösterilmez (yalnız çocuk işaretli
+        /// istek, izin bilgisi izin veriyorsa). 'bitti': form kapandı / gerekmedi / izin bilgisi 6 sn'de gelmezse beklemeden (ağsız açılış akışı tıkamasın).
+        public static void Baslat() => Baslat(null);
+        public static void Baslat(Action bitti)
         {
-            if (basladi) return;
+            if (basladi) { bitti?.Invoke(); return; }
             basladi = true;
-            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = YasKapisi.Cocuk }; // yaş kapısı (2026-12-16)
+            bool cagrildi = false, guncellendi = false;
+            void Bitti() { if (cagrildi) return; cagrildi = true; bitti?.Invoke(); }
+            // yalnız izin bilgisi hiç gelmezse (ağ asılı) bekleme kesilir; form açıkken süre işlemez
+            if (bitti != null) Tween.Delay(6f, () => { if (!guncellendi) Bitti(); }, useUnscaledTime: true);
+            bool cocuk = YasKapisi.Cocuk;
+            var istek = new ConsentRequestParameters { TagForUnderAgeOfConsent = cocuk }; // yaş kapısı (2026-12-16)
             ConsentInformation.Update(istek, hata =>
             {
+                guncellendi = true;
                 if (hata != null) Debug.LogWarning("[Reklam] izin bilgisi: " + hata.Message);
+                if (cocuk) { if (ConsentInformation.CanRequestAds()) Kur(); Bitti(); return; } // 13 altı: pencere yok
                 ConsentForm.LoadAndShowConsentFormIfRequired(formHata =>
                 {
                     if (formHata != null) Debug.LogWarning("[Reklam] izin formu: " + formHata.Message);
                     if (ConsentInformation.CanRequestAds()) Kur();
+                    Bitti();
                 });
             });
             // önceki açılıştan izin varsa beklemeden başla

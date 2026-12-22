@@ -105,11 +105,13 @@ namespace Yaramaz
             odul.localScale = Vector3.zero;
             sira.Insert(t0 + 0.1f, Tween.Scale(odul, Vector3.one, 0.45f, Ease.OutBack));
             Reklam.SeviyeBitti();
+            BolumKutlamaHazirla(YildizOku(bolumNo) <= 0); // 8'lik bölümün sonu ilk kez: Devam/Ev'de "Bölüm tamam!"
             int yeni = KayitYildizYaz(bolumNo, kazanilan);
             AcikIlerlet();
             SandikSeridi(sira, t0 + 0.45f, yeni); // sandık çubuğu (2026-12-15)
             SiralamaBitis(kazanilan, sira, t0 + 0.65f); // haftalık puan şeridi (tur8)
-            Siralama.SessizGiris(); // ilk seviye bitince sessiz giriş (ilk açılışta form yanında açılmaz); bekleyen puan girişte gider
+            // sessiz giriş: izin adımından sonra (ilk oturumda 1. seviyenin Devam'ında, IzinAdimi); 13 altında hiç yok (yayın uyumluluğu)
+            if (Reklam.Basladi && !YasKapisi.Cocuk) Siralama.SessizGiris();
             if (kazanilan >= 3) PuanAday(); // puan isteği adayı (sonra, menü/haritada sorulur)
             // ipucusuz bitirmenin ödülü (kullanıcı kararı 2026-12-14): her seviyede yalnız İLK ipucusuz bitirişte +1 (tekrar oynamak vermez;
             // anahtar "İlerlemeyi sıfırla"da silinmez). Üst sınırdayken verilmez, hak sonraya kalır.
@@ -265,7 +267,7 @@ namespace Yaramaz
         {
             if (Mesgul()) return;
             BitisiKapat();
-            Reklam.GecisDene(acik, HaritayaDon);
+            BolumKutlamasi(() => IzinAdimi(() => Reklam.GecisDene(acik, HaritayaDon)));
         }
 
         void Devam()
@@ -274,10 +276,13 @@ namespace Yaramaz
             BitisiKapat();
             // seviye arası takvim kancası (2026-12-21'den beri pano açmaz, yalnız Seviye 10 "yarın" notu); sonra reklam denemesi
             // seyrek geçiş reklamı (2026-12-13): yalnız bitiş ekranından sonra, kural uyarsa; kapanınca sonraki seviye
+            // A3 ilk oturum (2026-12-22) sırası: Bölüm tamam kutlaması → izin adımı (1. seviye sonu) → Evim köprüsü (3. seviye sonu,
+            // OYNA ile kendisi sürer) → ilk hediye takvimi (5. seviye sonu) → bildirim izni kartı (5. seviyeden) → geçiş reklamı
             void Reklamla() { Reklam.GecisDene(acik, SonrakiSeviye); }
-            void Akis() { if (AkisTakvimi(Reklamla)) return; Reklamla(); }
-            if (BildirimIzniSor(Akis)) return; // 3. seviyeden sonra bir kez: bildirim izni kartı
-            Akis();
+            void Bildirim() { if (BildirimIzniSor(Reklamla)) return; Reklamla(); }
+            void Takvim() { if (AkisTakvimi(Bildirim)) return; Bildirim(); }
+            void Kopru() { if (EvKopruAc()) return; Takvim(); }
+            BolumKutlamasi(() => IzinAdimi(Kopru));
         }
 
         void SonrakiSeviye()

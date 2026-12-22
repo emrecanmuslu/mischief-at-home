@@ -216,8 +216,9 @@ namespace Yaramaz
             if (kalpler.Length > 0 && kalpler[0] != null) kalpler[0].transform.parent.gameObject.SetActive(canSistemi);
             if (canSayisi != null) canSayisi.transform.parent.gameObject.SetActive(canSistemi);
             Magaza.Baslat();
-            // MEKANSUZ logo, sonra ana menü; ilk açılışta yaş kapısı (2026-12-16), sonra reklam izni (Avrupa'da form)
-            StudyoAcilisi.Oynat(() => { AnaEkranaDon(ilk: true); YasKapisi.Sor(Reklam.Baslat); });
+            // MEKANSUZ logo, sonra ana menü; ilk açılışta yaş kapısı (2026-12-16). A3 ilk oturum (2026-12-22): 1. seviye bitmemişse
+            // menü yok, yaş kapısından sonra doğrudan Seviye 1; izin formu 1. seviye bitince (OyunAkisi.IlkOturum)
+            StudyoAcilisi.Oynat(IlkAcilisAkisi);
         }
 
         void OnDestroy()
@@ -244,6 +245,7 @@ namespace Yaramaz
         void YenidenDene(bool bedavaIpucu = false)
         {
             Dokunma.Kilitli = true;
+            if (!bedavaIpucu && ZorSeviyeIpucu()) bedavaIpucu = true; // Seviye 8: ilk kazadan sonra ipucu kendiliğinden (A3 ilk oturum)
             // öğretim bölgesinde kazadan sonraki deneme temiz başlar: Temiz ev yıldızı yeniden kazanılabilir
             if (OgretimBolgesi) yonetici.kazaSayisi = 0;
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.35f);

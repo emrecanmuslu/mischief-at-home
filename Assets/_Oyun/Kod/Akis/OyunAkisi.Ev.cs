@@ -132,6 +132,7 @@ namespace Yaramaz
                 evYeniOda = Ev.YeniOdaAdi; // görüldü sayılmadan önce: o odaya odaklanılır, kartında YENİ bandı
                 if (!EvSahneAc()) { AnaEkranaDon(); return; }
                 EvEkranKur(); KilidiAc(0.4f);
+                EvKopruBasla(); // ilk oturum köprüsü (3. seviye sonu)
                 Ev.YeniOdaGoruldu();
                 if (evYeniNo >= 0) EvYeniOdaKutla();
                 Analiz.Olay("ev_open", ("yildiz", Ev.Harcanabilir), ("alinabilir", Ev.AlinabilirSayi()));
@@ -151,6 +152,7 @@ namespace Yaramaz
 
         void EvKapatHemen()
         {
+            EvKopruKapat();
             EvEkranKaldir();
             EvPencereKaldir();
             // Evim'in modelleri (Addressables) nesneler yok edildikten bir an sonra bırakılır, sonra kalan dokular/ağlar
@@ -322,6 +324,7 @@ namespace Yaramaz
             EvKameraUygula(dt);
             EvAdaGuncelle(dt);
             EvHapGuncelle();
+            EvKopruGuncelle();
             // kilitli odanın asma kilidi hafifçe sallanır (yalnız odaktaki)
             var o = OdakOda; var kt = o != null ? o.KilitT : null;
             if (kt != null) kt.localRotation = Quaternion.Euler(0f, -45f, Mathf.Sin(evNefes * 1.7f) * 7f);
@@ -718,7 +721,7 @@ namespace Yaramaz
             evSolOk.gameObject.SetActive(evOdak > 0); evSagOk.gameObject.SetActive(evOdak < evOdalari.Count - 1);
             // büyük düğme
             bool tamam = o.AcikOda && Ev.Tamam(o.Oda); Color renk; bool nabiz = false;
-            if (o.AcikOda)
+            if (o.AcikOda && !KopruOyna) // köprüde eşya konduysa düğme OYNA (ilk oturum)
             {
                 evBuyukYazi.text = Dil.T("ev.duzenle", "Düzenle");
                 evBuyukSimge.sprite = EvS != null ? EvS.kalem : null;
@@ -747,8 +750,8 @@ namespace Yaramaz
         void EvBuyukTik()
         {
             var o = OdakOda; if (o == null) return;
-            if (o.AcikOda) { EvDuzenleAc(); return; }
-            // kilitli oda: oyuna dön (Seviye X)
+            if (o.AcikOda && !KopruOyna) { EvDuzenleAc(); return; }
+            // kilitli oda (ya da ilk oturum köprüsünün sonu): oyuna dön (Seviye X)
             if (Mesgul()) return;
             EvKapatHemen();
             Dokunma.Kilitli = false;

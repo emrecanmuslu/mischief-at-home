@@ -64,7 +64,7 @@ namespace Yaramaz
         }
 
         // ---- ödüllü reklam: seviyeyi geç ve "+10 sn" (2026-12-16, öneriler kararı) ----
-        const int AtlaKaza = 3, EkSureIlkSeviye = 3;
+        const int AtlaKaza = 3, EkSureIlkSeviye = 6; // +10 sn teklifi 7. seviyeden (A3 ilk oturum: ilk 6 seviye teklifsiz)
         KeceDugme kazaAtlaDugmesi;
 
         /// Bedava ipucu düğmesinin kopyası: mavi, "Reklam izle, seviyeyi geç".

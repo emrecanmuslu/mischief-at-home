@@ -300,11 +300,23 @@ namespace Yaramaz
             if (s != null) Tween.Delay(this, 0.3f, _ => s(), useUnscaledTime: true);
         }
 
-        /// Seviye arası (bitişten sonra, sonraki seviyeden önce). 2026-12-21'den beri pano burada hiç açılmaz (kendiliğinden yalnız
-        /// sakin ana menüde, bkz. MenuSakin); yalnız Seviye 10 "yarın" kancası işlenir (bugünkü hediye alınmışsa kısa not). Hep false.
+        /// Seviye arası (bitişten sonra, sonraki seviyeden önce). 2026-12-21'den beri pano burada açılmaz (kendiliğinden yalnız
+        /// sakin ana menüde, bkz. MenuSakin); tek istisna 5. seviye sonundaki ilk hediye (true döner, kapanınca 'sonra').
+        /// Seviye 10 "yarın" kancası işlenir (bugünkü hediye alınmışsa kısa not).
         bool AkisTakvimi(Action sonra)
         {
             if (takvimPano?.ekran == null || acik < 1 || PanoAcikMi) return false;
+            // A3 ilk oturum (kullanıcı kararı 2026-12-22): 5. seviye bitince takvim BİR KEZ seviye arasında açılır (2026-12-21
+            // "bölüm geçişinde takvim açılmaz" kuralının tek istisnası): ilk hediye alınır, yarınki kutu "Yarın" der; kapanınca
+            // bildirim izni kartı ("Yarın yeni hediye var") gelir (Devam zinciri).
+            if (bolumNo == IlkHediyeSeviye && Kayit.GetInt(KIlkHediye, 0) == 0 && TakvimAlinabilir && !SaatGeri)
+            {
+                Kayit.SetInt(KIlkHediye, 1); Kayit.SetInt(KGunGoster, Bugun); Kayit.Save();
+                takvimSonra = sonra;
+                TakvimAc();
+                KilidiAc(0.45f); // geçiş düğmesinin kilidi: takvim kutusu dokunulabilsin
+                return true;
+            }
             bool bekliyor = TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun;
             bool kanca = bolumNo == 9 && Kayit.GetInt(KKanca, 0) == 0 && !SaatGeri;
             if (!bekliyor && !kanca) return false;
@@ -500,7 +512,8 @@ namespace Yaramaz
         /// Sandık açıldıktan sonra (2026-12-16, öneriler kararı): reklam hazırsa "2 katı al" teklifi; kabul edilirse ödül bir kez daha.
         void SandikIkiKat(Action sonra)
         {
-            if (!Reklam.OdulluHazir || !DiyalogSirasi.Izin(DiyalogSirasi.Tur.SandikIkiKat)) { sonra?.Invoke(); return; } // anlık teklif (ortak sıra)
+            // ilk sandıkta teklif yok (A3 ilk oturum, 2026-12-22): ilk dakikalar penceresiz geçsin; 2. sandıktan başlar
+            if (SandikAcilan <= 1 || !Reklam.OdulluHazir || !DiyalogSirasi.Izin(DiyalogSirasi.Tur.SandikIkiKat)) { sonra?.Invoke(); return; } // anlık teklif (ortak sıra)
             DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.SandikIkiKat);
             TeklifKarti.Ac(Dil.T("sandik.ikiKatBaslik", "Sandığı 2 katına çıkar!"), Dil.F("sandik.ikiKatDugme", "Reklam izle: +{0} ipucu", SandikOdul), 7f, evet =>
             {

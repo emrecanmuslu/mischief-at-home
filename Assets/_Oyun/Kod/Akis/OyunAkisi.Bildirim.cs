@@ -8,12 +8,12 @@ namespace Yaramaz
 {
     /// OyunAkisi parçası: yerel geri çağırma bildirimleri (2026-12-16 planı). Adaylar oyunun gerçek durumundan çıkar
     /// (takvim, seri, sandık, ev, teklif, uzun süre gelmeyen); Bildirimler günde bire süzer ve planlar.
-    /// İzin kartı 3. seviyeden sonra (kendi keçe kartımız → sistem izni); Ayarlar'da "Bildirimler" satırı.
+    /// İzin kartı 5. seviyeden sonra, ilk hediye takviminin ardından (kendi keçe kartımız → sistem izni); Ayarlar'da "Bildirimler" satırı.
     /// Bildirime basılarak açılınca ilgili ekran açılır (takvim, sandık, ev).
     public partial class OyunAkisi
     {
         KeceDugme ayarBildirimDugmesi; TMP_Text ayarBildirimYazi;
-        const int BildirimIzinSeviye = 3;
+        const int BildirimIzinSeviye = 5; // A3 ilk oturum (2026-12-22): 5. seviye sonunda, ilk hediyenin hemen ardından
 
         void BildirimBaslat()
         {
@@ -118,7 +118,7 @@ namespace Yaramaz
             }, useUnscaledTime: true);
         }
 
-        /// 3. seviyeden sonra bir kez (reddederse 7 gün sonra bir kez daha): kendi kartımız, "Evet" → sistem izni. Kapanınca devam.
+        /// 5. seviyeden sonra bir kez (reddederse 7 gün sonra bir kez daha): kendi kartımız, "Evet" → sistem izni. Kapanınca devam.
         bool BildirimIzniSor(Action devam)
         {
             if (!Bildirimler.SorulmaliMi) DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.BildirimIzni);
@@ -126,7 +126,7 @@ namespace Yaramaz
             // ortak pencere sırası (mobil test 3): ara/oturum sınırı tutmazsa ertelenir, sonraki bölüm geçişinde yeniden sorulur
             if (!DiyalogSirasi.Izin(DiyalogSirasi.Tur.BildirimIzni)) return false;
             DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.BildirimIzni);
-            TeklifKarti.Ac(Dil.T("bildirim.izinBaslik", "Hediyen hazır olunca haber verelim mi?"), Dil.T("bildirim.izinEvet", "Evet, haber ver"), 20f, evet =>
+            TeklifKarti.Ac(Dil.T("bildirim.izinYarin", "Yarın yeni hediye var. Haber verelim mi?"), Dil.T("bildirim.izinEvet", "Evet, haber ver"), 20f, evet =>
             {
                 if (!evet) { Bildirimler.Reddetti(); devam?.Invoke(); return; }
                 StartCoroutine(Bildirimler.IzinIste(_ => { AyarYazilari(); devam?.Invoke(); }));
