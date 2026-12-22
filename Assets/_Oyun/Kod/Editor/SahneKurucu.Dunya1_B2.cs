@@ -317,7 +317,8 @@ namespace Yaramaz.Editor
             var y = new List<Yerlesim>
             {
                 Bolme(new Vector3(-0.8f, 0, -1.5f), new Vector3(-0.8f, 0, 0.1f)),
-                new() { prefab = Prefab("Mobilya/Kuvet"), konum = new Vector3(0.55f, 0, 1.12f), aci = -90 },
+                // boş küvet (mobil test 3, 2026-12-22): sabun kaydırağı suya muhtaç değil; dipteki eşyalar suyun altında seçilmiyordu
+                new() { prefab = Prefab("Mobilya/Kuvet"), konum = new Vector3(0.55f, 0, 1.12f), aci = -90, durum = "gizle=Su" },
                 new() { prefab = Prefab("Mobilya/Lavabo"), konum = new Vector3(1.24f, 0, 0.05f), aci = 90 },
                 new() { prefab = Prefab("Mobilya/AynaDolabi"), konum = new Vector3(1.39f, 1.25f, 0.05f), aci = 90 },
                 new() { prefab = Prefab("Mobilya/Klozet"), konum = new Vector3(-1.12f, 0, 1.47f) },

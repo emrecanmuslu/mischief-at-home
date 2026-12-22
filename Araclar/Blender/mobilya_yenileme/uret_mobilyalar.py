@@ -11,6 +11,10 @@ from uret_d2_parti1 import (
 
 OUT_DIR  = r"c:\Users\User\Desktop\development\MischiefAtHome\Araclar\Blender\mobilya_yenileme"
 PREV_DIR = os.path.join(OUT_DIR, "onizleme")
+# 2026-12-22: arguman verilirse yalniz istenen mobilyalar uretilir: blender -b -P uret_mobilyalar.py -- <cikis> [Mob_Ad|etiket ...]
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+if ARGS: OUT_DIR = ARGS[0]; PREV_DIR = os.path.join(OUT_DIR, "onizleme")
+SECILI = set(ARGS[1:])
 os.makedirs(PREV_DIR, exist_ok=True)
 u.OUT_DIR, u.PREV_DIR = OUT_DIR, PREV_DIR
 
@@ -173,21 +177,66 @@ def m_klozet():
     add_cyl(bm, (0, 0.19, 0.805), 0.028, 0.028, 0.02, 12) # sifon dugmesi
     parca("Krom", bm, mat("Krom",(0.82,0.84,0.88),0.18,0.90))
 
-# 9. Mob_KlasikKuvet (Banyo · Ayakli klasik porselen kuvet · 1.62 x 0.68 x 0.78)
+# 9. Mob_KlasikKuvet (Banyo · Ayakli klasik porselen kuvet · 1.64 x 0.82 x 0.64 govde)
+# 2026-12-22: govde dolu blok degildi, su yokken "bos" gorunemiyordu. Simdi gercekten oyuk: dis ceper alttan yukari genisler,
+# ustte disa kivrik yuvarlak bordur, ic havuz yuvarlatilmis kosegen, ic taban z=0.16 (ic derinlik bordur ustunden 0.48),
+# duvar ~4-5 cm. Su ayri nesne: ic havuzu z=0.615'e kadar dolduran govde (kenarlari ic duvara 3 mm gomulu, ustu duz).
+def _kuvet_halka(bm, hx, hy, z, n=48, p=2.6):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; c, s_ = math.cos(a), math.sin(a)
+        pts.append(bm.verts.new((hx * math.copysign(abs(c) ** (2 / p), c), hy * math.copysign(abs(s_) ** (2 / p), s_), z)))
+    return pts
+
+def _kuvet_lof(bm, profil, n=48):
+    """profil: [(hx, hy, z)] — ilk ve son eleman hx=0 ise kutup (yelpaze)."""
+    hal = [[bm.verts.new((0, 0, z))] if hx <= 0 else _kuvet_halka(bm, hx, hy, z, n) for hx, hy, z in profil]
+    for a, b in zip(hal, hal[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            if len(a) == 1: bm.faces.new((a[0], b[j], b[i]))
+            elif len(b) == 1: bm.faces.new((a[i], a[j], b[0]))
+            else: bm.faces.new((a[i], a[j], b[j], b[i]))
+
+KUVET_IC = [(0.765, 0.355, 0.625), (0.752, 0.342, 0.60), (0.735, 0.325, 0.50), (0.705, 0.298, 0.35), (0.675, 0.268, 0.24),
+            (0.652, 0.244, 0.19), (0.62, 0.212, 0.168), (0.56, 0.152, 0.16)]
+KUVET_IC_TABAN = 0.16
+
 def m_klasik_kuvet():
     bm = bmesh.new()
-    add_box(bm, (0, 0, 0.34), (1.58, 0.76, 0.50), bevel=0.08) # ana govde
-    # 4 kenarli acik ust bordur (ici oyuk gorunur, mavi su net gorunur)
-    for sy in (-0.35, 0.35): add_box(bm, (0, sy, 0.61), (1.64, 0.12, 0.065), bevel=0.022)
-    for sx in (-0.75, 0.75): add_box(bm, (sx, 0, 0.61), (0.14, 0.78, 0.065), bevel=0.022)
+    dis = [(0, 0, 0.09), (0.60, 0.21, 0.09), (0.652, 0.255, 0.098), (0.68, 0.28, 0.12), (0.712, 0.312, 0.20), (0.745, 0.345, 0.35),
+           (0.775, 0.37, 0.50), (0.79, 0.382, 0.575), (0.808, 0.398, 0.596), (0.82, 0.41, 0.615), (0.818, 0.408, 0.632),
+           (0.806, 0.396, 0.6425), (0.786, 0.376, 0.6425), (0.772, 0.362, 0.638)]
+    _kuvet_lof(bm, dis + KUVET_IC + [(0, 0, KUVET_IC_TABAN)])
     parca("Kuvet", bm, mat("Porselen",(0.98,0.98,0.97),0.18,coat=0.70))
-    bm = bmesh.new()
-    add_box(bm, (0, 0, 0.585), (1.38, 0.58, 0.06), bevel=0.025)
+    # su: ic profilin 0.615 altindaki halkalari 3 mm disa (duvarin icine), ustte duz yuzey
+    zs = 0.615; (ax, ay, az), (bx, by, bz) = KUVET_IC[1], KUVET_IC[0]; t = (zs - az) / (bz - az)
+    su = [(ax + (bx - ax) * t, ay + (by - ay) * t, zs)] + [p for p in KUVET_IC if p[2] < zs]
+    su = [(0, 0, zs)] + [(hx + 0.003, hy + 0.003, max(z, KUVET_IC_TABAN + 0.004)) for hx, hy, z in su] + [(0, 0, KUVET_IC_TABAN + 0.004)]
+    bm = bmesh.new(); _kuvet_lof(bm, su)
     parca("Su", bm, mat("Su",(0.48,0.82,0.94),0.12,coat=0.85))
     bm = bmesh.new()
-    for sx in (-0.60, 0.60):
-        for sy in (-0.26, 0.26): add_sph(bm, (sx, sy, 0.06), 0.065, (1.1,1.0,0.85), 10, 6) # pence ayak
-    add_tube(bm, [Vector((0.72, 0, 0.62)), Vector((0.72, 0, 0.82)), Vector((0.56, 0, 0.82)), Vector((0.54, 0, 0.75))], 0.016, 8)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            # pence ayak: yerde top, ustune kapanan 3 pence, govdeye yukselen kivrik bacak ve govdeye oturan genis omuz
+            px, py = sx * 0.585, sy * 0.245
+            add_sph(bm, (px, py, 0.03), 0.03, (1, 1, 1), 10, 6)
+            for k in range(3):
+                a = math.radians(-60 + 60 * k) + (0 if sx > 0 else math.pi)
+                add_sph(bm, (px + math.cos(a) * 0.026, py + math.sin(a) * 0.026 * sy, 0.03), 0.012, (1.6, 0.8, 1.0), 8, 5, (0, -35, math.degrees(a)))
+            add_tube(bm, [Vector((px, py, 0.05)), Vector((px * 0.985, py * 0.97, 0.08)), Vector((px * 0.96, py * 0.92, 0.105)), Vector((px * 0.94, py * 0.86, 0.125))],
+                     [0.02, 0.018, 0.022, 0.03], 10)
+            add_sph(bm, (px * 0.94, py * 0.86, 0.128), 0.034, (1.25, 1.0, 0.45), 12, 6)
+    # klasik batarya: bordurun ucunda iki dikme, ust kopru, kugu boyunlu ağız, iki yildiz musluk
+    bx = 0.789
+    for sy in (-1, 1):
+        add_cyl(bm, (bx, sy * 0.07, 0.668), 0.011, 0.009, 0.05, 10)
+        add_sph(bm, (bx, sy * 0.07, 0.646), 0.017, (1, 1, 0.35), 10, 5)
+        add_sph(bm, (bx, sy * 0.07, 0.708), 0.015, (1, 1, 0.9), 10, 6)
+        for k in range(4):
+            add_box(bm, (bx + math.cos(math.radians(45 + 90 * k)) * 0.012, sy * 0.07 + math.sin(math.radians(45 + 90 * k)) * 0.012, 0.722), (0.022, 0.007, 0.007), (0, 0, 45 + 90 * k))
+    add_tube(bm, [Vector((bx, -0.07, 0.695)), Vector((bx, 0.07, 0.695))], 0.009, 8)
+    add_tube(bm, [Vector((bx, 0, 0.695)), Vector((bx, 0, 0.76)), Vector((bx - 0.02, 0, 0.805)), Vector((bx - 0.065, 0, 0.815)), Vector((bx - 0.1, 0, 0.79)), Vector((bx - 0.11, 0, 0.76))], 0.0115, 10)
     parca("BataryaAyak", bm, mat("Altin",(0.88,0.70,0.26),0.24,0.86))
 
 # 10. Mob_BahceBanki (Bahce · Citali ahsap + metal kolcakli + minderli bank · 1.46 x 0.84 x 0.62)
@@ -270,5 +319,6 @@ MOBILYALAR = [
 ]
 
 for tag, ad, fn in MOBILYALAR:
+    if SECILI and ad not in SECILI and tag not in SECILI: continue
     temizle(); fn(); disa_aktar(ad); render_4aci(os.path.join(PREV_DIR, f"mob_{tag}.png"))
-print("13 YENILENEN MOBILYA FBX TAMAM!")
+print("YENILENEN MOBILYA FBX TAMAM!")
