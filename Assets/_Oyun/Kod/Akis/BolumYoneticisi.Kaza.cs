@@ -103,8 +103,8 @@ namespace Yaramaz
             if (once != null)
             {
                 var p = once.transform.position; p.y = 0f;
-                float s = Mathf.Max(0.1f, Vector3.Distance(c.position, p) / kazaHizi);
-                cocuk.Yuru(p, s, true).ChainCallback(this, t =>
+                // süre yürüyüşün kendisinden (yol uzunluğu + tepe hız tavanı): kuş uçuşu / 2,4 dolanan yolda çocuğu 5 kat hızlı koşturuyordu (mobil test 3, S14)
+                cocuk.Yuru(p, 0f, true).ChainCallback(this, t =>
                 {
                     t.cocuk.Zipla(0.5f);
                     Parcacik.Sac(p + Vector3.up * 0.1f, t.tozRengi * 0.6f, 10, 0.6f);
@@ -121,20 +121,20 @@ namespace Yaramaz
         {
             var c = cocuk.transform;
             var nokta = hedef != null ? hedef.Yaklasma(c.position, k.yaklasma) : c.position;
-            float sure = Vector3.Distance(c.position, nokta) / kazaHizi;
+            float sure = 0f; // Yuru süreyi yoldan kurar (kosarak: koşu tepe hızı, tavan hizEnCok) — S14 "x5 hız" kök nedeni
             if (!string.IsNullOrEmpty(k.kirilan)) cocuk.KollariUzat(true, 0.15f);
             if (k.tirmanYeri != Vector3.zero)
             {
                 // tırmanış (2026-12-14): basamağın (kitaplığın alt dolabı, yatak) üstüne çıkar, hedefe uzanır; sonra kaza
                 var hp = hedef != null ? hedef.transform.position : k.tirmanYeri + c.forward;
-                cocuk.Yuru(nokta, sure).ChainCallback(this, t => t.cocuk.Tirman(k.tirmanYeri, hp).ChainCallback(t, u =>
+                cocuk.Yuru(nokta, sure, true).ChainCallback(this, t => t.cocuk.Tirman(k.tirmanYeri, hp).ChainCallback(t, u =>
                 {
                     u.cocuk.Uzan(hp);
                     Tween.Delay(u, 0.7f, v => v.KazaAni(k, kirilan, hedef));
                 }));
                 return;
             }
-            cocuk.Yuru(nokta, sure).ChainCallback(() => KazaAni(k, kirilan, hedef));
+            cocuk.Yuru(nokta, sure, true).ChainCallback(() => KazaAni(k, kirilan, hedef));
         }
 
         /// Taşıyan kaza: eşyaya koşar, kucaklar (sarılmadan), hedefin önüne yürür, eşyayı önüne koyar, üstüne tırmanır, kaza oynar.

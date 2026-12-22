@@ -851,6 +851,17 @@ namespace Yaramaz
             Oynat(yuruKos ? "Kos" : yuruSinsi ? "Sinsi" : "Yuru", gecis);
         }
 
+        /// Hedefe varış süresi tahmini (mobil test 3, S14): yol uzunluğu (NavMesh, köşelerle) ve tepe hız tavanıyla, Yuru'nun süreyi
+        /// kurduğu gibi. Kaza anına bağlı efektler (çizim, örtü, sulama) eskiden kuş uçuşu / 2,4 ile tahmin ediyordu: çocuk dolanarak
+        /// ve tavan hızla daha geç vardığı için efekt erken başlıyordu. Yürüyüşün kendi yol listesine dokunmaz.
+        public float VarisTahmini(Vector3 hedef, bool kosarak = true)
+        {
+            float L = YolBulucu.Bul(transform.position, hedef, tahminYol);
+            float v = Mathf.Min(kosarak ? profil.kosuTepe : hiz, profil.hizEnCok);
+            return Mathf.Max(0.2f, TepeSure(L, v)); // viraj yavaşlaması yok sayılır (yürüyüşün yol durumuna dokunmamak için): en fazla birkaç onda bir erken
+        }
+        readonly System.Collections.Generic.List<Vector3> tahminYol = new();
+
         /// Kalan yol (metre, düz çizgi değil köşelerle).
         public float KalanYol(Vector3 hedef) => YolBulucu.Bul(transform.position, hedef, noktalar);
 

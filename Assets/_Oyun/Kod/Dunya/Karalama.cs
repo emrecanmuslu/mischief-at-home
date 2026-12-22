@@ -57,7 +57,8 @@ namespace Yaramaz
             if (!basladi)
             {
                 basladi = true;
-                float varis = Vector3.Distance(kimden, nokta) / Mathf.Max(0.1f, kazaHizi);
+                var cc = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.cocuk : null; // varış: çocuğun gerçek yolu ve hız tavanı (mobil test 3)
+                float varis = cc != null ? cc.VarisTahmini(nokta) : Vector3.Distance(kimden, nokta) / Mathf.Max(0.1f, kazaHizi);
                 Basla(varis, nokta);
             }
             return nokta;
