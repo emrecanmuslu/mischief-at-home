@@ -136,7 +136,7 @@ namespace Yaramaz.Editor
         static AnimatorCullingMode eskiKip; static int eskiCapture; static float eskiZaman;
         static Camera kamOyun, kamYan; static RenderTexture rtOyun, rtYan; static Texture2D txOyun, txYan;
         static Transform cizgiKok; static Material cizgiSol, cizgiSag;
-        static readonly StringBuilder kareMeta = new();
+        static readonly StringBuilder kareMeta = new(), ayakGunluk = new();
         static readonly List<GameObject> gecici = new();
         static FieldInfo fOlcek; static PropertyInfo pOlcek; static MethodInfo mGecit;
 
@@ -519,7 +519,7 @@ namespace Yaramaz.Editor
                 ad = "kapi_gecitte_tepki", kur = () => { gt = -1f; c.Yerles(pa, A(ga - pa)); }, basla = () => c.Yuru(pb, 0f), enCok = 24f, sonBekle = 1.2f,
                 zaman = s =>
                 {
-                    if (gt < 0f && y.OdaDisinda(c.transform.position, 0.3f)) { gt = s; c.Saskin(); }
+                    if (gt < 0f && y.OdaDisinda(c.transform.position, 0.9f)) { gt = s; c.Saskin(); } // geçidin derininde (tam görünmezken)
                     if (gt >= 0f && Gecti(s, gt + 1.2f)) c.Sevin();
                 },
                 bitti = () => gt >= 0f && Time.time - t0 > gt + 4.5f && Durdu()
@@ -548,10 +548,10 @@ namespace Yaramaz.Editor
                         evre = 1; evreT = Time.time; return;
                     case 1:
                         if (Time.time - evreT < s.kurBekle) return;
-                        simdiki = s; basmalar.Clear(); kareMeta.Clear();
+                        simdiki = s; basmalar.Clear(); kareMeta.Clear(); ayakGunluk.Clear();
                         foreach (var k in kemikler) { k.basiyor = false; k.ilk = true; k.taban = float.MaxValue; k.vVar = false; k.refY = k.t.position.y - c.transform.position.y; if (k.cizgi != null) k.cizgi.SetActive(false); }
                         gomulme = havada = sicrama = gergin = yol = vMax = yawMax = 0f; gerginKare = olcumKare = 0; kokIlk = true;
-                        kareNo = 0; kareSay = 0;
+                        kareNo = 0; kareSay = 0; kapaliKare = 0;
                         if (kareCek)
                         {
                             var kl = Klasor + "/" + s.ad;
@@ -640,7 +640,16 @@ namespace Yaramaz.Editor
             // yan kamera: çocuğu izler (yumuşak), ayaklar görünür
             var hedef = c.transform.position + Vector3.up * 0.45f;
             yanOdak = kareSay == 0 ? hedef : Vector3.Lerp(yanOdak, hedef, 0.35f);
-            var ky = Yatay(YanYer(s) - yanOdak);
+            // görüş kapanırsa (araya mobilya girdi) öbür yana geçer: ayaklar hep görünsün
+            var yer = YanYer(s);
+            if (!Kapali(yer)) kapaliKare = 0;
+            else if (++kapaliKare >= 4)
+            {
+                s.yanYon = -s.yanYon; var obur = YanYer(s);
+                if (Kapali(obur)) s.yanYon = -s.yanYon; else yer = obur;
+                kapaliKare = 0;
+            }
+            var ky = Yatay(yer - yanOdak);
             float aci = Mathf.Atan2(ky.x, ky.z) * Mathf.Rad2Deg, uz = ky.magnitude;
             if (kareSay == 0) { yanAci = aci; yanUzak = uz; }
             else { yanAci = Mathf.LerpAngle(yanAci, aci, 0.12f); yanUzak = Mathf.Lerp(yanUzak, uz, 0.2f); }
@@ -651,6 +660,20 @@ namespace Yaramaz.Editor
             Yaz(rtYan, txYan, $"{Klasor}/{s.ad}/yan_{kareSay:0000}.jpg");
             kareMeta.Append(kareSay).Append('\t').Append(F(t)).Append('\t').Append(F(sonV)).Append('\t').Append(F(Olcek())).Append('\t').Append(F(an.speed)).Append('\n');
             kareSay++;
+        }
+
+        static int kapaliKare;
+        /// Yan kameranın yerinden çocuğa (gövde ve ayak hizası) bakış kapalı mı: çocuğun kendisi ve dibindeki şeyler sayılmaz.
+        static bool Kapali(Vector3 yer)
+        {
+            var goz = yer + Vector3.up * 0.1f;
+            for (int i = 0; i < 2; i++)
+            {
+                var hedef = yanOdak + Vector3.down * (i * 0.35f);
+                if (Physics.Linecast(goz, hedef, out var h, ~0, QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(c.transform)
+                    && Vector3.Distance(h.point, hedef) > 0.4f) return true;
+            }
+            return false;
         }
 
         static void Yaz(RenderTexture rt, Texture2D tx, string yol)
@@ -681,9 +704,12 @@ namespace Yaramaz.Editor
             float gr = Vector3.Distance(sagUst.position, sagAyak.position) / (Vector3.Distance(sagUst.position, sagAlt.position) + Vector3.Distance(sagAlt.position, sagAyak.position));
             float g = Mathf.Max(gs, gr); gergin = Mathf.Max(gergin, g); if (g > 0.9985f) gerginKare++;
             bool tirmanis = zemin > 0.15f || (simdiki != null && simdiki.ad.Contains("tirman"));
+            // her karenin ayak günlüğü (ayak.tsv): t, kök x z, kalça yüksekliği, sonra her kemik x h z (m)
+            ayakGunluk.Append(F(t)).Append('\t').Append(kp.x.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(kp.z.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append((solUst.position.y - zemin).ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
             foreach (var b in kemikler)
             {
                 var p = b.t.position; float h = p.y - zemin;
+                ayakGunluk.Append('\t').Append(p.x.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(h.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(p.z.ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
                 float vy = b.ilk ? 0f : (h - b.oncekiY) / dt; b.oncekiY = h;
                 // kare arası sıçrama: kemiğin dünya hızındaki ani değişim (m/sn, kare başına)
                 if (!b.ilk)
@@ -715,6 +741,7 @@ namespace Yaramaz.Editor
                 else if (temas) { b.enCok = Mathf.Max(b.enCok, Yatay(p - b.p0).magnitude); b.kare++; }
                 else if (b.basiyor) BasmaBitir(b, t);
             }
+            ayakGunluk.Append('\n');
         }
 
         static void BasmaBitir(Kemik b, float t)
@@ -745,6 +772,7 @@ namespace Yaramaz.Editor
               .Append(",\"enKotu\":\"").Append(string.Join(" | ", enKotu)).Append("\"}\n");
             System.IO.File.AppendAllText(Klasor + "/olcum.jsonl", sb.ToString());
             if (kareCek) System.IO.File.WriteAllText($"{Klasor}/{s.ad}/kare.tsv", kareMeta.ToString());
+            if (kareCek) System.IO.File.WriteAllText($"{Klasor}/{s.ad}/ayak.tsv", ayakGunluk.ToString());
             simdiki = null;
         }
 
