@@ -402,7 +402,9 @@ namespace Yaramaz
             // ağız köşeleri, alt dudak, yanaklar, üst dudak (görüntü pikseli, ağza göre); ağızdan uzağa (boyun, giysi) düşen atlanır
             Vector4[] l = { new(-55, 0, 60, 40), new(58, -8, 66, 44), new(0, -42, 54, 34), new(-95, 25, 44, 30), new(100, 18, 50, 34), new(25, 30, 38, 26), new(-30, -35, 44, 30), new(80, -40, 32, 22) };
             var agizD = bas.position - bas.right * (AgizYukari * o) + bas.up * (AgizIleri * o);
-            for (int i = 0; i < l.Length; i++)
+            // mobil test 3 (2026-12-22): leke yüz dokusunda (doku katmanı, KecePopUp.Leke); kurulamazsa eski 3B lekeler
+            bool katVar = LekeKatKur(smr, mc, bm, agizD, l, PikselM, o);
+            for (int i = 0; i < l.Length && !katVar; i++)
             {
                 var hedef = agizD + (yuzKam.transform.right * l[i].x + yuzKam.transform.up * l[i].y) * (PikselM * o);
                 var ray = new Ray(yuzKam.transform.position, (hedef - yuzKam.transform.position).normalized);
@@ -416,8 +418,8 @@ namespace Yaramaz
                 var mr = t.gameObject.AddComponent<MeshRenderer>(); mr.sharedMaterial = lekeMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 leke3B.Add(t); lekeOlcek.Add(t.localScale); kir.Add(1f);
             }
-            Destroy(cgo); Destroy(bm);
-            if (leke3B.Count == 0) { YuzTemizle(); return false; }
+            if (!katVar) { Destroy(cgo); Destroy(bm); }
+            if (leke3B.Count == 0 && !katVar) { YuzTemizle(); return false; }
 
             // pencere: keçe çerçevenin içinde dikdörtgen canlı görüntü
             var mk = new GameObject("YuzEkran", typeof(RectTransform), typeof(UnityEngine.UI.RectMask2D)).GetComponent<RectTransform>();
@@ -442,6 +444,7 @@ namespace Yaramaz
             if (yuzIsik != null) Destroy(yuzIsik.gameObject);
             if (yuzRT != null) { yuzRT.Release(); Destroy(yuzRT); }
             foreach (var t in leke3B) if (t != null) Destroy(t.gameObject);
+            LekeTemizle();
             leke3B.Clear(); lekeOlcek.Clear(); yuzKam = null; yuzIsik = null; yuzRT = null;
             if (gizliBalon != null) { gizliBalon.SetActive(true); gizliBalon = null; }
             if (yuzAn != null) { yuzAn.updateMode = yuzAnMod; yuzAn = null; }
@@ -473,7 +476,7 @@ namespace Yaramaz
                 var agiz = Mekanik.Kece("Agiz", yuz, new Vector2(150, 74), new Color(0.62f, 0.20f, 0.20f), 37, false, false); agiz.anchoredPosition = new Vector2(0, -100);
                 var dil = Mekanik.Kece("Dil", agiz, new Vector2(80, 34), new Color(0.92f, 0.45f, 0.45f), 17, false, false); dil.anchoredPosition = new Vector2(0, -14);
             }
-            if (leke3B.Count > 0)
+            if (leke3B.Count > 0 || lekeKat != null)
             {
                 mendil = Mekanik.Kece("Mendil", alan, new Vector2(130, 120), Color.white, 26, true, true);
                 mendil.localEulerAngles = new Vector3(0, 0, -12f); mendil.gameObject.SetActive(false);
@@ -499,6 +502,14 @@ namespace Yaramaz
             float yol = (y - silSon).magnitude; silSon = y;
             if (yol < 1.5f) return;
             bool silindi = false; int kalan = 0;
+            if (lekeKat != null && yuzKam != null)
+            {
+                silindi = LekeSil(y, yol);
+                float t4 = Time.unscaledTime;
+                if (silindi && t4 - sonSes > 0.12f) { sonSes = t4; Ses.Cal(Ses.Tur.Sur, 0.35f, 1.5f + UnityEngine.Random.Range(-0.1f, 0.1f)); Titresim.Cal(Titresim.Tur.Hafif, 0.3f); }
+                if (LekeBitti()) { mendil.gameObject.SetActive(false); Ses.Cal(Ses.Tur.Isilti, 0.5f, 1.4f); Basardi(); }
+                return;
+            }
             if (leke3B.Count > 0 && yuzKam != null)
             {
                 for (int i = 0; i < leke3B.Count; i++)
