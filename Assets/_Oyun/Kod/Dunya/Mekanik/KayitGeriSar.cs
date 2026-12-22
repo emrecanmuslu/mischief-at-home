@@ -45,7 +45,14 @@ namespace Yaramaz
             foreach (var id in sahteYerler)
                 if (Etkilesimli.Bul(id) is DokunEsya d) { d.icindekiler = new string[0]; d.degisti.AddListener(a => { if (a) Bos(d.transform); }); }
             if (Etkilesimli.Bul(esyaKimlik) is Etkilesimli an0) { et = an0.transform; AnahtarGorunsun(false); }
-            if (Etkilesimli.Bul(sakliKimlik) is DokunEsya sd) sd.degisti.AddListener(a => { if (a) { sakliAcildi = true; AnahtarGorunsun(true); } });
+            if (Etkilesimli.Bul(sakliKimlik) is DokunEsya sd)
+            {
+                // saklı yer kayıttaki eşyayı bırakır (A3b regresyon: S60'ta eşya araba, çizmenin hazır içeriği "anahtar" kalıyordu;
+                // çizme açılınca araba kilitli kalıp alınamıyordu)
+                if (sd.icindekiler == null || System.Array.IndexOf(sd.icindekiler, esyaKimlik) < 0)
+                    sd.icindekiler = sd.icindekiler == null ? new[] { esyaKimlik } : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(sd.icindekiler, esyaKimlik));
+                sd.degisti.AddListener(a => { if (a) { sakliAcildi = true; AnahtarGorunsun(true); } });
+            }
             bekle = StartCoroutine(Basinca());
         }
 

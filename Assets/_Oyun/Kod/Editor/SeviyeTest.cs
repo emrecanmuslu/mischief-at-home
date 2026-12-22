@@ -145,12 +145,21 @@ namespace Yaramaz.Editor
         public const string Erisilemez = "ERİŞİLEMEZ ";
         public const string Bekle = "BEKLE ";
 
+        // kapsız kilit (su dolunca yüzen anahtar, açılan çizmeden fırlayan eşya): mekanik birkaç saniyede çözer; o kadar beklenir
+        static string kilitBekEsya; static double kilitBekBas;
         static string KilitDenetle(SurukleEsya e)
         {
-            if (!e.kilitli) return null;
+            if (!e.kilitli) { if (kilitBekEsya == e.kimlik) kilitBekEsya = null; return null; }
             Acilir kap = null;
             foreach (var a in Object.FindObjectsByType<Acilir>(FindObjectsSortMode.None)) if (a.Iceriyor(e) || e.transform.IsChildOf(a.transform)) { kap = a; break; }
-            if (kap == null) return Erisilemez + "kilitli: '" + e.kimlik + "' alınamıyor (açılacak kap yok)";
+            if (kap == null)
+            {
+                double t = EditorApplication.timeSinceStartup;
+                if (kilitBekEsya != e.kimlik) { kilitBekEsya = e.kimlik; kilitBekBas = t; }
+                if (t - kilitBekBas < 3.0) { EditorApplication.QueuePlayerLoopUpdate(); return Bekle + "kilit çözülüyor " + e.kimlik; }
+                kilitBekEsya = null;
+                return Erisilemez + "kilitli: '" + e.kimlik + "' alınamıyor (açılacak kap yok)";
+            }
             if (kap.Kilitli) return Erisilemez + "kilitli: '" + e.kimlik + "' kilitli kapta (" + kap.kimlik + ")";
             if (!kap.acik) { kap.Dokun(); EditorApplication.QueuePlayerLoopUpdate(); return Bekle + "kap açıldı " + kap.kimlik; }
             return Bekle + "kap açılıyor " + kap.kimlik;
@@ -180,6 +189,19 @@ namespace Yaramaz.Editor
             if (!UnityEngine.AI.NavMesh.SamplePosition(yak, out var yh, 1.2f, f)) return null;
             var yol = new UnityEngine.AI.NavMeshPath();
             if (UnityEngine.AI.NavMesh.CalculatePath(ch.position, yh.position, f, yol) && yol.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return null;
+            // yaklaşma noktası mobilyanın üstüne düşebilir (kanepe oturağı ayrı bir yol adası; S52): yolun sonu hedefin
+            // çarpıştırıcısına 0,6 m'den yakınsa çocuk hedefin dibine varır, erişilebilir sayılır
+            if (yol.status == UnityEngine.AI.NavMeshPathStatus.PathPartial && yol.corners.Length > 0)
+            {
+                var son = yol.corners[yol.corners.Length - 1];
+                var kok = h.transform; while (kok.parent != null && kok.parent != y.bolumKok) kok = kok.parent; // yerleşimin kökü (kanepe → OturakYeri alt nesne)
+                foreach (var col in kok.GetComponentsInChildren<Collider>())
+                {
+                    if (col.isTrigger || !col.enabled) continue;
+                    var en = col.ClosestPoint(son); en.y = son.y = 0f;
+                    if ((en - son).sqrMagnitude <= 0.36f) return null;
+                }
+            }
             return Erisilemez + "çocuk '" + d.hedef + "' hedefine yürüyemez (durum " + d.kimlik + ", yol " + yol.status + ")";
         }
 

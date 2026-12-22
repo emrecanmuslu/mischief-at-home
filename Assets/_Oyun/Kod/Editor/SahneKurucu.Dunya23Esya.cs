@@ -701,6 +701,8 @@ namespace Yaramaz.Editor
 
         static void D3Hamak()
         {
+            // kumaş ağı çarpıştırıcı olduğundan yol haritası (NavMesh) onu çalışırken okur: model okunur olmalı (78 köşe)
+            if (AssetImporter.GetAtPath("Assets/_Oyun/Modeller/Esya/D3_Hamak.fbx") is ModelImporter imp && !imp.isReadable) { imp.isReadable = true; imp.SaveAndReimport(); }
             var k = YpKok("D3_Hamak"); var m = D23Model(k, "D3_Hamak");
             // kumaşın çukur yüzeyi (D3-11, A3b): tek kutu yerine kumaş ağının kendisi çarpıştırıcı (statik, dışbükey değil);
             // yuva çukurun dibinde (eşyalar ve çocuk havada durmasın)
