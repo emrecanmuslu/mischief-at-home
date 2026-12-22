@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dependencies>
+  <!-- Google Play Age Signals API (beta; kullanıcı onayı 2026-12-22, A3e): ABD'de mağaza yaş sinyali. Kod YasSinyali.PlaySaglayici,
+       YARAMAZ_PLAY_YAS_SINYALI sembolü (Android) açıkken. Otomatik çözümleme kapalı: aynı satır mainTemplate.gradle'ın Android Resolver
+       bloğuna da yazıldı (Assets > External Dependency Manager > Android Resolver > Resolve yeniden üretir). min SDK 24; R8: proguard-user.txt
+       com.google.android.play.** sınıflarını tutar. Play Console > Policy > Age signals: özel yaş aralığı sınırı 13. -->
+  <androidPackages>
+    <androidPackage spec='com.google.android.play:age-signals:0.0.6'>
+      <repositories>
+        <repository>https://maven.google.com/</repository>
+      </repositories>
+    </androidPackage>
+  </androidPackages>
+</dependencies>

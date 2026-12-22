@@ -16,7 +16,8 @@ namespace Yaramaz
     /// ebeveyn ayarı); sonuç cihazda tutulur, hiçbir yere gönderilmez (analitikte yalnız "kaynak: sinyal").
     ///
     /// Gerçek kitaplıklar DERLEME SEMBOLÜYLE korunur (kullanıcı onayı gerekir; Tasarim/Yayin_Listesi.md):
-    /// • YARAMAZ_PLAY_YAS_SINYALI: Android, gradle bağımlılığı com.google.android.play:age-signals (Play Age Signals API, beta).
+    /// • YARAMAZ_PLAY_YAS_SINYALI: Android (A3e'de AÇIK), EDM4U bağımlılığı com.google.android.play:age-signals:0.0.6 (Play Age Signals API, beta;
+    ///   Plugins/Editor/PlayYasSinyaliDependencies.xml).
     ///   Kod Java sınıflarına AndroidJavaObject ile ulaşır; ek C# eklentisi yok.
     /// • YARAMAZ_APPLE_YAS_ARALIGI: iOS 26+, sistem çatısı DeclaredAgeRange (paket değil) + yetki com.apple.developer.declared-age-range;
     ///   Swift köprüsü Araclar/iOS/YasAraligi.swift, derlemede Xcode projesine eklenir (DerlemeAraci). Apple yalnız düzenlenen
@@ -88,8 +89,8 @@ namespace Yaramaz
 
 #if YARAMAZ_PLAY_YAS_SINYALI && UNITY_ANDROID && !UNITY_EDITOR
         /// Google Play Age Signals API (beta): AgeSignalsManagerFactory.create(ctx).checkAgeSignals(AgeSignalsRequest.builder().build())
-        /// → Task<AgeSignalsResult>; ageLower()/ageUpper() (Integer, null olabilir). Sınıf adları kitaplık eklenince sürümüne göre
-        /// doğrulanmalı (beta; Play Console'daki "özel yaş aralıkları" 13'ü sınır yapacak şekilde ayarlanır).
+        /// → Task<AgeSignalsResult>; ageLower()/ageUpper() (Integer, null olabilir). İmzalar 0.0.6 AAR'ından javap ile doğrulandı (A3e)
+        /// (beta; Play Console'daki "özel yaş aralıkları" 13'ü sınır yapacak şekilde ayarlanır).
         sealed class PlaySaglayici : ISaglayici
         {
             public bool PencereAcabilir => false;

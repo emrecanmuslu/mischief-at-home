@@ -231,21 +231,9 @@ namespace Yaramaz.Editor
             a.Value = deger;
         }
 
-#if YARAMAZ_PLAY_YAS_SINYALI
-        /// Play Age Signals kitaplığı (kullanıcı onayıyla sembol açılınca): unityLibrary build.gradle bağımlılıklarına eklenir.
-        internal const string YasSinyaliBagimlilik = "implementation 'com.google.android.play:age-signals:0.0.6'";
-        internal static void AndroidYasSinyaliGradle(string unityLibraryYolu)
-        {
-            string yol = Path.Combine(unityLibraryYolu, "build.gradle");
-            if (!File.Exists(yol)) return;
-            string g = File.ReadAllText(yol);
-            if (g.Contains("com.google.android.play:age-signals")) return;
-            int i = g.IndexOf("dependencies {", StringComparison.Ordinal);
-            if (i < 0) { Debug.LogWarning("[Derleme] unityLibrary build.gradle: dependencies yok"); return; }
-            i += "dependencies {".Length;
-            File.WriteAllText(yol, g.Insert(i, "\n    " + YasSinyaliBagimlilik + " // YasSinyali (A3d)"));
-        }
-#endif
+        // Play Age Signals kitaplığı (A3e): artık EDM4U ile — Assets/_Oyun/Plugins/Editor/PlayYasSinyaliDependencies.xml →
+        // mainTemplate.gradle Android Resolver bloğu. Derlemede gradle'a elle eklenmez.
+
 
 #if YARAMAZ_APPLE_YAS_ARALIGI
         /// iOS: Apple Declared Age Range köprüsü (A3d; sembol kullanıcı onayıyla açılır). Araclar/iOS/YasAraligi.swift UnityFramework
@@ -326,17 +314,14 @@ namespace Yaramaz.Editor
         }
     }
 
-    /// Android derleme projesi üretilince (A3d yayın uyumluluğu): Firebase varsayılanları manifeste, (sembol açıksa) yaş sinyali
-    /// kitaplığı gradle'a. Unity'nin dışa aktardığı projede çalışır; Assets'teki şablonlara dokunmaz.
+    /// Android derleme projesi üretilince (A3d yayın uyumluluğu): Firebase varsayılanları manifeste. Yaş sinyali kitaplığı EDM4U
+    /// bağımlılığıyla gelir (A3e). Unity'nin dışa aktardığı projede çalışır; Assets'teki şablonlara dokunmaz.
     public class YayinUyumAndroid : UnityEditor.Android.IPostGenerateGradleAndroidProject
     {
         public int callbackOrder => 100;
         public void OnPostGenerateGradleAndroidProject(string path)
         {
             DerlemeAraci.AndroidManifestYaz(path);
-#if YARAMAZ_PLAY_YAS_SINYALI
-            DerlemeAraci.AndroidYasSinyaliGradle(path);
-#endif
         }
     }
 }
