@@ -60,7 +60,7 @@ namespace Yaramaz
             // oyuncu bu arada bir eşyaya dokunur/alırsa kayıt kendiliğinden açılıp işini bölmez (2026-12-16 mobil test);
             // kayıt sol alttaki düğmeyle yine izlenir
             oyuncuDokundu = false; Olaylar.Oldu += OyuncuOlayi;
-            yield return new WaitForSecondsRealtime(0.9f);
+            yield return new WaitForSecondsRealtime(0.4f); // bölüm başı hedef vurgusu kayıt bölümünde yok: kayıt açılışın kendisi
             Olaylar.Oldu -= OyuncuOlayi;
             if (BenimBolumum && !oyuncuDokundu) Oynat();
             bekle = null;
@@ -89,9 +89,11 @@ namespace Yaramaz
         /// Yalnız etkin bölümün kaydı oynar (ana ekrandaki canlı penceredeki başka bölümün kaydı oynayıp çocuğu gizliyordu).
         bool BenimBolumum { get { var y = BolumYoneticisi.Etkin; return y != null && y.Aktif && (y.bolumKok == null || transform.IsChildOf(y.bolumKok)); } }
         static KayitGeriSar acikOlan;
-        /// Kayıt izlenirken mola verilebilir (2026-12-16): mola oynatmayı durdurur, devamda zaman kayıt için durmuş kalır.
+        /// Kayıt izlenirken mola verilebilir (2026-12-16). Kod incelemesi Y3 (2026-12-22): mola (düğme ya da arka plana geçiş) kaydı
+        /// kapatır, canlıya döner: zaman ve dokunma kilidi kayıttan önceki hâline gelir, mola düğmeleri tepki verir (eskiden kilit
+        /// altında kalıyordu, iOS'ta çıkış yoktu). Kayıt sol alttaki "KAYDI İZLE" ile yeniden izlenir.
         public static bool Acik => acikOlan != null && acikOlan.oynuyor;
-        public static void MolaVerildi() { if (Acik) { acikOlan.Durdur(); } }
+        public static void MolaVerildi() { if (Acik) acikOlan.CanliyaDon(); }
         public void Dokun() => Oynat();
 
         /// Otomatik test: kayıt açıksa canlıya döner (kayıt artık kendiliğinden kapanmıyor).
@@ -103,20 +105,20 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.Ret, t.position, 0.6f, 1f, 8f);
             Parcacik.Tutam(t.position + Vector3.up * 0.25f, new Color(0.85f, 0.80f, 0.72f), 5, 0.3f, 0.15f, 0.05f, 0.8f);
             Titresim.Cal(Titresim.Tur.Uyari);
-            if (dugme != null) Tween.PunchScale(dugme, Vector3.one * 0.2f, 0.4f, 6, useUnscaledTime: true); // "kayda bir daha bak"
+            Mekanik.Durt(dugme, 0.2f, 0.4f, 6); // "kayda bir daha bak"
         }
 
         // ------------------------------------------------------------------ tekrar düğmesi (sol alt)
         void DugmeKur()
         {
             if (dugme != null) { dugme.gameObject.SetActive(true); return; }
-            dugme = Mekanik.Kece("KayitDugmesi", Mekanik.Katman, new Vector2(300, 84), new Color(0.20f, 0.16f, 0.14f, 0.85f), 42);
+            dugme = Mekanik.Kece("KayitDugmesi", Mekanik.Katman, new Vector2(340, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 60); // mobil test 3: en az 120 px
             dugme.anchoredPosition = KameraDegistirici.SolAltYer(dugme.sizeDelta); // sol alt, ipucu sırasında, köşe çizgisinin altında
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
-            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(24, 24), new Color(0.95f, 0.30f, 0.25f), 12, false, false);
-            nokta.anchoredPosition = new Vector2(-112, 0);
-            var y = Mekanik.Yazi("Yazi", dugme, new Vector2(210, 64), new Vector2(20, 0), 34, Color.white, Dil.T("kayit.tekrar2", "KAYDI İZLE"));
-            y.enableAutoSizing = true; y.fontSizeMin = 20; y.fontSizeMax = 34;
+            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(28, 28), new Color(0.95f, 0.30f, 0.25f), 14, false, false);
+            nokta.anchoredPosition = new Vector2(-132, 0);
+            var y = Mekanik.Yazi("Yazi", dugme, new Vector2(250, 90), new Vector2(22, 0), 44, Color.white, Dil.T("kayit.tekrar2", "KAYDI İZLE"));
+            y.enableAutoSizing = true; y.fontSizeMin = 28; y.fontSizeMax = 44;
             dugme.gameObject.AddComponent<Button>().onClick.AddListener(Oynat);
             dugme.localScale = Vector3.zero; Tween.Scale(dugme, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
         }
@@ -193,7 +195,17 @@ namespace Yaramaz
             toplam = tB + (kt != null ? Vector3.Distance(varis, kediGitti) / YuruHiz : 0f) + 0.3f;
             oncekiZaman = -1f; Kare(0f);
             Oynat(0f);
+            // kamera kayıt sahnesine döner (mobil test 3, S18): eskiden kameraya hiç dokunulmuyordu; bölüm başı takibi görünmeyen
+            // çocuğa kilitli kalıp kamerayı aşağıda tutuyordu, kedi kadraj dışında yürüyordu. Yalnız döner (otomatik zoom yok).
+            var ek = BolumYoneticisi.Etkin.evKamerasi;
+            if (ek != null)
+            {
+                ek.BaslangicTakipKapat();
+                kayitOnceBakis = ek.BakisAl(); kayitKamera = true;
+                ek.Don(ek.OdakBakisi(esyaEskiYer, sakliYer, kediGeldi, varis), 0.6f);
+            }
         }
+        EvKamerasi.Bakis kayitOnceBakis; bool kayitKamera;
 
         /// Bant zamanı (sn) → sahne. Oynatırken ileri geçilen anlarda sesler çalar; sararken çalmaz.
         void Kare(float t)
@@ -297,6 +309,14 @@ namespace Yaramaz
                 Tween.Alpha(cg, 0f, 0.5f, startDelay: 0.6f, useUnscaledTime: true).OnComplete(e, x => { if (x != null) Destroy(x.gameObject); });
             }
             Ses.Cal(Ses.Tur.Tik, 0.8f);
+            // kamera kayıttan önceki bakışa (ilk kayıtta bölüm başı kadrajı: çocuk + hedef) yumuşakça döner; ilk kayıttan sonra
+            // bölüm başı takibi yeniden başlar (çocuk ilk hedefine giderken kadrajda kalsın)
+            var ek = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.evKamerasi : null;
+            if (ek != null && kayitKamera)
+            {
+                kayitKamera = false; bool ilk = ilkKez;
+                ek.Don(kayitOnceBakis, 0.8f, () => { if (ilk && ek != null) ek.BaslangicTakip(); });
+            }
             if (ilkKez) { ilkKez = false; Olaylar.Yayinla(OlayTuru.Dokunuldu, "kayit", "izlendi"); }
             DugmeKur();
         }

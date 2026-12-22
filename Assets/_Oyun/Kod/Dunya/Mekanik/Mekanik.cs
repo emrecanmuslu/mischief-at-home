@@ -1,4 +1,5 @@
 ﻿using TMPro;
+using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,11 +48,34 @@ namespace Yaramaz
             }
         }
 
+        /// Mola panosu açıkken mekanik katmanı (kayıt "4 sn önce" perdesi, açılır pencereler, KAM düğmesi) gizlenir: katman 400'de,
+        /// ana arayüz (mola) 10'da çizildiği için mola panosunun üstüne biniyordu (mobil test 3, S18). Yumuşak geçiş, dokunuş da kapanır.
+        public static void MolaGizle(bool gizli)
+        {
+            if (katman == null) return;
+            if (!katman.TryGetComponent<CanvasGroup>(out var g)) g = katman.gameObject.AddComponent<CanvasGroup>();
+            Tween.StopAll(g);
+            g.blocksRaycasts = !gizli;
+            Tween.Alpha(g, gizli ? 0f : 1f, 0.15f, useUnscaledTime: true);
+        }
+
         /// Ekran pikselinden katman yerel noktasına.
         public static Vector2 Yerel(Vector2 ekran)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(Katman, ekran, null, out var v); return v;
         }
+
+        /// Düğmeyi "dürter" (ölçek vuruşu). Önce düğmenin süren ölçek canlandırmalarını durdurup ölçeği 1'e oturtur: beliriş (0'dan büyüme)
+        /// sürerken başlayan vuruş 0 ölçeği taban alıp düğmeyi görünmez bırakıyordu (mobil test 3, S19 KAM düğmesi).
+        public static void Durt(Transform t, float guc, float sure, int titres)
+        {
+            if (t == null) return;
+            Tween.StopAll(t); t.localScale = Vector3.one;
+            Tween.PunchScale(t, Vector3.one * guc, sure, titres, useUnscaledTime: true);
+        }
+
+        /// Alttaki bölüm düğmelerinin (KAM, KAYDI İZLE) ortak ölçüsü: parmak için en az 120 px yükseklik (1080 tabanlı), yazı en az 28.
+        public const float AltDugmeBoy = 120f;
 
         public static RectTransform Kece(string ad, Transform ust, Vector2 boy, Color renk, float yaricap, bool dikis = true, bool golge = true)
         {

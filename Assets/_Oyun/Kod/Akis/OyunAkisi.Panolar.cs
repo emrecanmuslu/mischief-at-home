@@ -161,10 +161,12 @@ namespace Yaramaz
                 || (Dokunma.Kilitli && !KayitGeriSar.Acik) || bitisBekliyor
                 || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor) return; // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
             duraklatildi = true;
-            KayitGeriSar.MolaVerildi();
+            KayitGeriSar.MolaVerildi(); // kayıt açıksa kapanır (zaman + dokunma kilidi kayıttan önceki hâline döner), mola düğmeleri basılır
+            if (Dokunma.Kilitli) Dokunma.Kilitli = false; // güvence: mola panosu hiçbir yolda kilit altında açılmaz (Y3)
             Time.timeScale = 0f;
             if (evKamerasi != null) evKamerasi.kontrol = false;
             PanoAc(duraklatEkrani, duraklatKarartma, duraklatPaneli);
+            Mekanik.MolaGizle(true); // kayıt perdesi ve mekanik pencereler molanın üstüne binmesin
         }
 
         void DevamEt()
@@ -175,7 +177,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.kontrol = true;
         }
 
-        void ZamanAc() { duraklatildi = false; Time.timeScale = KayitGeriSar.Acik ? 0f : 1f; } // kayıt açıksa zaman onun için durmuş kalır
+        void ZamanAc() { duraklatildi = false; Mekanik.MolaGizle(false); Time.timeScale = 1f; } // kayıt mola açılırken kapandı (Y3)
 
         void AyarlariAc()
         {

@@ -102,11 +102,12 @@ namespace Yaramaz
         /// Sahnedeki ev kamerası (Find yok; dünya nesneleri kamerayı uzaktan etkiye çevirmek için).
         public static EvKamerasi Etkin { get; private set; }
         void OnEnable() => Etkin = this;
-        void OnDisable() { if (Etkin == this) Etkin = null; uzakTw.Stop(); sarsTw.Stop(); sars = Vector2.zero; hizGenislet = hizGenisG = 1f; }
+        void OnDisable() { if (Etkin == this) Etkin = null; uzakTw.Stop(); donTw.Stop(); sarsTw.Stop(); sars = Vector2.zero; hizGenislet = hizGenisG = 1f; }
 
         public void Surukle(Vector2 deltaPiksel)
         {
             if (!kontrol) return;
+            donTw.Stop(); // oyuncu kamerayı aldı: kendiliğinden dönüş biter
             tutuluyor = true; sonElle = Time.unscaledTime;
             float k = UnityEngine.InputSystem.Pointer.current is UnityEngine.InputSystem.Touchscreen && Screen.dpi > 1f
                 ? cmBasinaDerece * 2.54f / Screen.dpi : hassasiyet / Mathf.Max(1, Screen.width);
@@ -157,16 +158,60 @@ namespace Yaramaz
         public Bakis BakisAl() => new Bakis { merkezYaw = merkezYaw, merkezPitch = merkezPitch, yaw = yaw, pitch = pitch, zoom = Zoom };
         public void BakisYukle(Bakis b)
         {
+            donTw.Stop();
             merkezYaw = b.merkezYaw; merkezPitch = b.merkezPitch;
             yaw = gYaw = b.yaw; pitch = gPitch = b.pitch; hizYaw = hizPitch = gHizYaw = gHizPitch = 0; gezinZaman = 0; tutuluyor = false;
             ZoomAyarla(b.zoom); zoomG = b.zoom;
             Uygula();
         }
 
+        /// Kendiliğinden yumuşak dönüş (mobil test 3, bölüm başı akışı 2026-12-22): merkez ve bakış açısı birlikte, gerçek saatle,
+        /// InOutSine ile verilen bakışa döner (sınır yaylanması dönüşü kırpmasın diye merkez de taşınır). Yalnız döner; zoom değişmez
+        /// (otomatik zoom yok kuralı). Oyuncu kamerayı sürüklerse ya da BakisYukle gelirse dönüş kesilir. Bitti: dönüş tamamlanınca.
+        public Tween Don(Bakis b, float sure, System.Action bitti = null)
+        {
+            donTw.Stop();
+            float mY0 = merkezYaw, mP0 = merkezPitch, y0 = yaw, p0 = pitch;
+            float dmY = Mathf.DeltaAngle(mY0, b.merkezYaw), dY = Mathf.DeltaAngle(y0, b.yaw);
+            hizYaw = hizPitch = 0f; tutuluyor = false; gezinZaman = 0f;
+            if (Ayarlar.EfektAzalt) sure *= 0.7f;
+            donTw = Tween.Custom(this, 0f, 1f, Mathf.Max(0.01f, sure), (k, u) =>
+            {
+                k.merkezYaw = mY0 + dmY * u; k.merkezPitch = Mathf.Lerp(mP0, b.merkezPitch, u);
+                k.yaw = y0 + dY * u; k.pitch = Mathf.Lerp(p0, b.pitch, u); k.hizYaw = k.hizPitch = 0f;
+            }, Ease.InOutSine, useUnscaledTime: true);
+            if (bitti != null) donTw.OnComplete(bitti);
+            return donTw;
+        }
+        Tween donTw;
+        public bool Donuyor => donTw.isAlive;
+        public void DonusKes() => donTw.Stop();
+
+        /// Noktalara bakan bölüm başı bakışı (Odakla'nın hesabı), kameranın şimdiki bakışı değişmeden.
+        public Bakis OdakBakisi(params Vector3[] noktalar)
+        {
+            var once = BakisAl(); float g0 = gYaw, g1 = gPitch;
+            Odakla(noktalar); var b = BakisAl();
+            merkezYaw = once.merkezYaw; merkezPitch = once.merkezPitch; yaw = once.yaw; pitch = once.pitch; gYaw = g0; gPitch = g1;
+            ZoomAyarla(once.zoom); zoomG = once.zoom; Uygula();
+            return b;
+        }
+
+        /// Şimdiki merkez (gezinme sınırı) kalarak tek noktaya bakan açı: bölüm başı hedef vurgusu için.
+        public Bakis NoktaBakisi(Vector3 nokta)
+        {
+            var d = nokta - transform.position; float yatay = new Vector2(d.x, d.z).magnitude;
+            var b = BakisAl();
+            b.yaw = merkezYaw + Mathf.Clamp(Mathf.DeltaAngle(merkezYaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), -yawAralik, yawAralik);
+            b.pitch = Mathf.Clamp(Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg, pitchAralik.x, pitchAralik.y);
+            return b;
+        }
+
         /// Bölüm başında kamerayı verilen noktaların ortasına çevirir (çocuk ile hedefi aynı karede gösterir); gezinme sınırı da oraya taşınır.
         public void Odakla(params Vector3[] noktalar)
         {
             if (noktalar == null || noktalar.Length == 0) return;
+            donTw.Stop();
             Vector3 k = transform.position;
             // Ertelenen iş 1 (kullanıcı kararı 2026-12-21): açılış açısı çocuk + ilk hedefi BİRLİKTE ortalar: yatayda ve dikeyde
             // noktaların açı aralığının tam ortası (önceki birim vektör ortalaması + çocuğu kenardan %20 içeri itme hedefi kenara

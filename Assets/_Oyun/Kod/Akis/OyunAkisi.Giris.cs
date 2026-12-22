@@ -102,6 +102,13 @@ namespace Yaramaz
             if (yukleme) YuklemeEkrani.Kapat();
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (evKamerasi != null) evKamerasi.IceriSuzul(0.5f);
+            // bölüm başı kamera akışı: görüntü hedefe süzülür (son kadraj saklanır; PlanBaslat → AcilisKamerasi döner)
+            acilisVar = false;
+            if (yeniDeneme && evKamerasi != null && yonetici.AcilisHedefi(out acilisNokta, out acilisH))
+            {
+                acilisSon = evKamerasi.BakisAl(); acilisVar = true;
+                evKamerasi.BakisYukle(evKamerasi.NoktaBakisi(acilisNokta));
+            }
             Tween.Delay(this, yukleme ? 0.15f : 0f, t =>
             {
                 if (no != t.girisNo) return;
@@ -125,11 +132,30 @@ namespace Yaramaz
         {
             if (!yeniDeneme) { PlanKartiAc(false); OyunuBaslat(false); return; }
             bool kisa = YildizOku(bolumNo) > 0; // daha önce bitirildi: kısa sürüm (madde 2)
+            if (acilisVar) { AcilisKamerasi(acilisNokta, acilisH, kisa); return; }
             float toplam = yonetici.PlanAni(kisa, out float uzanma);
             planSuruyor = true;
             planKartTw = Tween.Delay(this, uzanma, t => t.PlanKartiAc(true), useUnscaledTime: true);
             planTw = Tween.Delay(this, toplam, t => t.OyunuBaslat(false), useUnscaledTime: true);
         }
+
+        /// Bölüm başı kamera akışı (mobil test 3, kullanıcı kararı 2026-12-22): kamera hedefte açılır (giriş süzülmesi hedefe),
+        /// hedef 1,2 sn vurgulanır, kamera 0,9 sn'de yumuşakça kurulumdaki son kadraja (çocuk + hedef) döner; dönüşün sonunda çocuk
+        /// hedefe uzanır, plan kartı açılır, sonra dokunma açılır. Tekrar oynanan bölümde 0,5 + 0,5 sn, kıkırdama yok. Dokununca
+        /// atlanır (PlanAtla: kamera anında son kadraja). Hedef son kadrajdan zaten görünüyorsa da aynı akış (vurgu yerinde).
+        void AcilisKamerasi(Vector3 nokta, Etkilesimli h, bool kisa)
+        {
+            float vurgu = kisa ? 0.5f : 1.2f, donus = kisa ? 0.5f : 0.9f;
+            planSuruyor = true;
+            yonetici.AcilisVurgu(h, nokta, kisa);
+            planTw = Tween.Delay(this, vurgu, t =>
+            {
+                t.evKamerasi.Don(t.acilisSon, donus);
+                t.planKartTw = Tween.Delay(t, donus * 0.6f, a => { a.yonetici.AcilisUzan(h); a.PlanKartiAc(true); }, useUnscaledTime: true);
+                t.planTw = Tween.Delay(t, donus + 0.3f, a => { a.acilisVar = false; a.OyunuBaslat(false); }, useUnscaledTime: true);
+            }, useUnscaledTime: true);
+        }
+        EvKamerasi.Bakis acilisSon; bool acilisVar; Vector3 acilisNokta; Etkilesimli acilisH;
 
         /// Plan anı sürerken ekrana dokunulursa geçilir (madde 2): çocuğun hareketi kesilir, kart açılır, oyun başlar.
         /// Dokunma kilitliyken çalışır; geçen dokunuş oyuna (eşya tutma) karışmasın diye kilit bir an sonra açılır.
@@ -145,6 +171,7 @@ namespace Yaramaz
             if (!planSuruyor) return;
             planTw.Stop(); planKartTw.Stop();
             yonetici.PlanKes();
+            if (acilisVar && evKamerasi != null) { evKamerasi.BakisYukle(acilisSon); acilisVar = false; } // atlandı: kamera anında son kadraja
             if (gorevKarti != null && gorevKarti.transform.localScale.x < 0.99f) PlanKartiAc(false);
             OyunuBaslat(true);
         }

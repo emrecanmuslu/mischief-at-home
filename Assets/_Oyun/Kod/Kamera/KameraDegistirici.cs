@@ -73,9 +73,9 @@ namespace Yaramaz
             durtuyor = ob;
             if (halka == null)
             {
-                halka = Mekanik.Kece("Durtu", dugme, new Vector2(262, 116), new Color(1f, 0.82f, 0.25f, 0.9f), 58, false, false);
+                halka = Mekanik.Kece("Durtu", dugme, dugme.sizeDelta + new Vector2(32, 32), new Color(1f, 0.82f, 0.25f, 0.9f), 58, false, false);
                 halka.SetAsFirstSibling(); halka.anchoredPosition = Vector2.zero;
-                var ok = Mekanik.Yazi("Ok", halka, new Vector2(60, 60), new Vector2(150, 0), 44, new Color(1f, 0.82f, 0.25f), "<");
+                var ok = Mekanik.Yazi("Ok", halka, new Vector2(60, 60), new Vector2(dugme.sizeDelta.x * 0.5f + 40f, 0), 48, new Color(1f, 0.82f, 0.25f), "<");
                 ok.raycastTarget = false;
                 foreach (var g in halka.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             }
@@ -87,26 +87,29 @@ namespace Yaramaz
                     .Chain(Tween.Scale(halka, Vector3.one * 0.95f, Vector3.one * 1.1f, 0.45f, Ease.OutQuad, useUnscaledTime: true))
                     .Chain(Tween.Scale(halka, Vector3.one * 0.95f, 0.45f, Ease.InQuad, useUnscaledTime: true))
                     .ChainDelay(0.6f);
-                Tween.PunchScale(dugme, Vector3.one * 0.12f, 0.4f, 5, useUnscaledTime: true);
+                Mekanik.Durt(dugme, 0.12f, 0.4f, 5);
                 Ses.Cal(Ses.Tur.Tik, 0.4f, 1.4f);
             }
         }
 
         void DugmeKur()
         {
-            dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(230, 84), new Color(0.20f, 0.16f, 0.14f, 0.85f), 42);
+            // mobil test 3 (S19): 230x84 telefonda küçüktü; parmak için en az 120 px, yazı en az 28
+            dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(300, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 60);
             // sol alt, ipucu düğmesiyle aynı sırada, kadrajın köşe çizgilerinin altında (telefon testi 2026-12-16: hiçbir şeyin üstüne binmez)
             dugme.anchoredPosition = SolAltYer(dugme.sizeDelta);
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
-            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(22, 22), new Color(0.95f, 0.30f, 0.25f), 11, false, false);
-            nokta.anchoredPosition = new Vector2(-82, 0);
-            yazi = Mekanik.Yazi("Yazi", dugme, new Vector2(160, 64), new Vector2(18, 0), 34, Color.white, "");
-            yazi.enableAutoSizing = true; yazi.fontSizeMin = 20; yazi.fontSizeMax = 34;
+            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(28, 28), new Color(0.95f, 0.30f, 0.25f), 14, false, false);
+            nokta.anchoredPosition = new Vector2(-112, 0);
+            yazi = Mekanik.Yazi("Yazi", dugme, new Vector2(210, 90), new Vector2(22, 0), 46, Color.white, "");
+            yazi.enableAutoSizing = true; yazi.fontSizeMin = 28; yazi.fontSizeMax = 46;
             dugme.gameObject.AddComponent<Button>().onClick.AddListener(Gec);
             Yaz();
             dugme.localScale = Vector3.zero; Tween.Scale(dugme, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
             // ilk kez: "öbür kamerayı da dene" diye iki kez hafifçe nabız atar
-            Tween.PunchScale(dugme, Vector3.one * 0.15f, 0.5f, 4, startDelay: 1.2f, useUnscaledTime: true);
+            // (vuruş beliriş bittikten sonra; dürtü yoklaması da ilk 1,5 sn bekler: büyürken vuruş düğmeyi 0 ölçekte bırakıyordu)
+            Tween.Delay(dugme, 1.2f, d => Mekanik.Durt(d, 0.15f, 0.5f, 4), useUnscaledTime: true);
+            sonDurtuBakis = Time.unscaledTime + 0.5f;
         }
 
         /// Sol alttaki düğmenin yeri (Katman yerel, orta çapa): sol kenarı kadrajın sol alt köşe çizgisiyle hizalı, hemen o çizginin
@@ -158,6 +161,7 @@ namespace Yaramaz
         {
             if (yon == null || !yon.Aktif || yon.evKamerasi == null) return;
             var ek = yon.evKamerasi;
+            ek.BaslangicTakipKapat(); // oyuncu kamera seçti: bölüm başı takibi yeni kamerayı çocuğa çevirmesin (mobil test 3, S23)
             bakis[etkin] = ek.BakisAl(); bakisVar[etkin] = true; // ayrılınan kameranın son bakışı
             etkin = 1 - etkin;
             if (yon.kameraFiltresi != null) { yon.kameraFiltresi.Parazit(0.3f); yon.kameraFiltresi.AdAyarla(ad[etkin]); }
@@ -170,7 +174,7 @@ namespace Yaramaz
             else if (veri.kameraOdak != Vector3.zero) ek.Odakla(c, veri.kameraOdak);
             else ek.Odakla(c);
             Ses.Cal(Ses.Tur.Tik, 0.8f); Titresim.Cal(Titresim.Tur.Secim);
-            if (dugme != null) Tween.PunchScale(dugme, Vector3.one * 0.12f, 0.25f, 6, useUnscaledTime: true);
+            Mekanik.Durt(dugme, 0.12f, 0.25f, 6);
             Yaz();
             durtuyor = false; sonDurtuBakis = 0f; durtu.Stop(); if (halka != null) halka.gameObject.SetActive(false);
         }

@@ -645,6 +645,38 @@ namespace Yaramaz
             PlanParlama(h);
         }
 
+        // ---- bölüm başı kamera akışı (mobil test 3, kullanıcı kararı 2026-12-22): kamera hedefte açılır, hedef vurgulanır,
+        // kamera yumuşakça çocuğa (kurulumdaki son kadraja) döner, sonra dokunma açılır. OyunAkisi.PlanBaslat yürütür.
+
+        /// Açılışta gösterilecek yer: ilk adımın hedefi; yoksa aracı; yoksa kameraOdak. Kayıt bölümünde (açılış kaydı) yok: kayıt gösterir.
+        public bool AcilisHedefi(out Vector3 nokta, out Etkilesimli h)
+        {
+            nokta = default; h = null;
+            if (Veri == null || bolumKok == null || bolumKok.GetComponentInChildren<KayitGeriSar>() != null) return false;
+            var ilk = Veri.DurumBul(Veri.ilkDurum); h = ilk != null ? Etkilesimli.Bul(ilk.hedef) : null;
+            if (h != null) { nokta = GorselMerkez(h.transform); return true; }
+            var arac = IlkArac(ilk, null);
+            if (arac != null) { nokta = GorselMerkez(arac.transform); h = arac; return true; }
+            if (Veri.kameraOdak != Vector3.zero) { nokta = Veri.kameraOdak; return true; }
+            return false;
+        }
+
+        /// Hedef vurgusu: sıcak hale + ışıltı (3B, hedeften). Çocuk kadraj dışında kıkırdar (ses çocuktan gelir); kısa sürümde kıkırdama yok.
+        public void AcilisVurgu(Etkilesimli h, Vector3 nokta, bool kisa)
+        {
+            if (h != null) PlanParlama(h);
+            else { Parcacik.Tutam(nokta, new Color(1f, 0.9f, 0.62f), 5, 0.3f, 0.3f, 0.03f, 1.0f); Ses.Cal3B(Ses.Tur.Isilti, nokta, 0.3f, 1.3f, 8f); }
+            if (!kisa && cocuk != null) Tween.Delay(this, 0.35f, t => { if (!t.aktif && t.cocuk != null) t.cocuk.Kikir(); });
+        }
+
+        /// Kamera çocuğa dönerken çocuk yaramazlığının hedefine uzanır (parlama yok: vurgu az önce yapıldı).
+        public void AcilisUzan(Etkilesimli h)
+        {
+            if (h == null || cocuk == null || aktif) return;
+            cocuk.Uzan(h.transform.position);
+            Ses.Cal3B(Ses.Tur.Tepki, cocuk.transform.position + Vector3.up, 0.5f, 1.25f, 10f);
+        }
+
         /// Oyuncu plan anını dokunarak geçti: çocuğun dönüşü / kıkırdaması / uzanması kesilir (oyun hemen başlar).
         public void PlanKes() { if (cocuk != null && !aktif) cocuk.Dur(); }
 
@@ -721,7 +753,8 @@ namespace Yaramaz
             DiyalogSirasi.SeviyeBasladi(); // pencere arası "en az bir bölüm" (mobil test 3, 2026-12-22)
             DurumaGir(Veri.ilkDurum, giris: true);
             // Revize 6 (kullanıcı bulgusu 2026-12-20): çocuk ilk hedefine koşarken kamera onu birkaç saniye kadrajda tutar
-            if (evKamerasi != null) evKamerasi.BaslangicTakip();
+            // kayıt bölümünde (açılış kaydı) çocuğa kilitlenmez: kamera kayda döner, takip ilk kayıt bitince başlar (mobil test 3, S18)
+            if (evKamerasi != null && (bolumKok == null || bolumKok.GetComponentInChildren<KayitGeriSar>() == null)) evKamerasi.BaslangicTakip();
             // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; Revize 4b'den beri kurulumda açılır (Kur),
             // burada yalnız yedek (çift açılmaz)
             if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);

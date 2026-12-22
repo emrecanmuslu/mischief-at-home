@@ -191,6 +191,7 @@ namespace Yaramaz
                 if (zoomDugmesi != null) zoomDugmesi.tiklandi.AddListener(() => evKamerasi.ZoomAyarla(1f));
             }
             durdurDugmesi.tiklandi.AddListener(Duraklat);
+            durdurDugmesi.kilitteDe = true; // kayıt izlenirken (dokunma kilitli) de mola verilebilsin; Duraklat kilitli geçişlerde açmaz
             ipucuDugmesi.tiklandi.AddListener(IpucuVer);
             if (ipucuArtiDugmesi != null) ipucuArtiDugmesi.tiklandi.AddListener(DukkanAc); // "+": ipucu dükkânı (yıldız sayacındaki gibi)
             devamDugmesi.tiklandi.AddListener(Devam);

@@ -58,9 +58,12 @@ namespace Yaramaz
             if (dikkatSq.isAlive) { dikkatSq.Stop(); transform.localEulerAngles = Vector3.zero; }
         }
 
+        /// Dokunma kilidinde de basılır (mola düğmesi: kayıt izlenirken mola verilebilsin; Duraklat kendi koşullarına bakar).
+        [System.NonSerialized] public bool kilitteDe;
+
         public void OnPointerDown(PointerEventData e)
         {
-            if (Dokunma.Kilitli) return;
+            if (Dokunma.Kilitli && !kilitteDe) return;
             basili = true; NabizDur(); Tween.StopAll(transform);
             Tween.Scale(transform, new Vector3(1.05f, 0.9f, 1f), 0.08f, Ease.OutQuad, useUnscaledTime: true);
             GolgeAyarla(kayma * 0.3f);
@@ -80,7 +83,7 @@ namespace Yaramaz
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (Dokunma.Kilitli || !e.eligibleForClick) return;
+            if ((Dokunma.Kilitli && !kilitteDe) || !e.eligibleForClick) return;
             Ses.Cal(Ses.Tur.Tik);
             Titresim.Cal(Titresim.Tur.Secim);
             tiklandi?.Invoke();
