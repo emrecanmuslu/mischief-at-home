@@ -792,7 +792,8 @@ namespace Yaramaz
             if (sure <= 0f) sure = Mathf.Max(0.2f, kosarak ? TepeSure(uzunluk, profil.kosuTepe * hizCarpani) : uzunluk / (hiz * hizCarpani));
             hareket = Sequence.Create();
             if (uzunluk < 0.02f) { hareket.Chain(Tween.Delay(0.05f)); return hareket; }
-            bool kos = sureVerildi ? uzunluk / sure > kosmaHizi : (kosarak ? kosu : hiz) * hizCarpani > kosmaHizi; // koşu/yürüyüş seçimi eskisi gibi
+            // koşu/yürüyüş seçimi; süre verilmişse ortalama hız eşiği (mobil test 3, 2026-12-22: tepe 1,5'e indi, eşik 1,25)
+            bool kos = sureVerildi ? uzunluk / sure > Mathf.Min(kosmaHizi, profil.kosmaEsigi) : (kosarak ? kosu : hiz) * hizCarpani > kosmaHizi;
             sinsi &= !kos;
             // ilk yön arkadaysa (2026-12-16; revize 3: yalnız pivot eşiğinin üstünde): önce yerinde adımlı dönüş, sonra yürüyüşe yumuşak
             // geçiş. Daha küçük sapmada yerinde dönmez: yola yay çizerek çıkar (YolKur). Süre verilmişse (planın zamanlaması) dönüş o
@@ -821,7 +822,12 @@ namespace Yaramaz
             // yüz zaten yolda olacak (dönüş açısı kadar çevrilmiş bakış verilir)
             var yuzYon = donSure > 0f ? -(Quaternion.Euler(0f, donA, 0f) * transform.forward) : -transform.forward;
             yolBoy = YolKur(bas, noktalar, yuzYon, kos ? profil.kosuYayYaricapi : profil.yayYaricapi);
-            ProfilKur(yurume, yolBoy);
+            // virajda yavaşlama (2026-12-22): profil ağırlıklı uzunlukta kurulur; en yüksek gerçek hız (düzlükte) 'hizEnCok'u aşmaz:
+            // gerekirse yürüyüş süresi uzar (süresi verilmiş yolda da: plan biraz gecikir, çocuk hiçbir zaman 1,5 m/sn'yi geçmez)
+            float eBoy = VirajAgirlik(yolBoy / Mathf.Max(0.2f, yurume));
+            float enAz = TepeSure(eBoy, profil.hizEnCok);
+            if (yurume < enAz) { yurume = enAz; eBoy = VirajAgirlik(yolBoy / yurume); yurume = Mathf.Max(yurume, TepeSure(eBoy, profil.hizEnCok)); }
+            ProfilKur(yurume, eBoy);
             hareket.ChainCallback(this, c => c.YolBasla());
             hareket.Chain(Tween.Custom(this, 0f, yurume, yurume, (c, t) => c.YolAdim(t), Ease.Linear));
             if (donSure > 0f) hareket.InsertCallback(donSure, this, c => c.YuruBasla(0.18f));

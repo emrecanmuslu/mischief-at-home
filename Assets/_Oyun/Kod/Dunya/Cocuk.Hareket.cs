@@ -21,17 +21,24 @@ namespace Yaramaz
     public class HareketProfili
     {
         [Header("Hızlanma / fren")]
-        [Tooltip("Durarak başlayan yürüyüşte tam hıza çıkış süresi (sn)")] public float kalkisSure = 0.35f;
+        [Tooltip("Durarak başlayan yürüyüşte tam hıza çıkış süresi (sn); mobil test 3 (2026-12-22): 0,35'te kalkış ivmesi ~8 m/sn² idi, çocuk öne kapaklanır gibi yatıyordu")] public float kalkisSure = 0.5f;
         [Tooltip("Varışta duruş (fren) süresi (sn)")] public float frenSure = 0.42f;
         [Tooltip("Kısa yolda kalkış en çok toplam sürenin bu payı (kalkış+fren payı 0,4: tepe hız ortalamanın en çok 1,25 katı)")] [Range(0.05f, 0.45f)] public float kalkisPayi = 0.17f;
         [Tooltip("Kısa yolda fren en çok toplam sürenin bu payı")] [Range(0.05f, 0.45f)] public float frenPayi = 0.23f;
         [Tooltip("Koşunun tepe hızı (m/sn): süre verilmeyen koşuda yol süresi tepe hız bunu aşmayacak biçimde hesaplanır. Mobil test 2 " +
             "(2026-12-21): ortalama 2,3 m/sn'den kurulan süre kalkış/frende tepeyi 2,9 m/sn'ye çıkarıyordu; adım animasyonu 2,2 kat sınırına " +
-            "dayanıp çocuk 'normalden hızlı' koşuyor, ayak kayıyordu. 2,0 m/sn: koşu klibi ~1,75 katla, ayak kilitli")] public float kosuTepe = 2.0f;
+            "dayanıp çocuk 'normalden hızlı' koşuyor, ayak kayıyordu. Mobil test 3 (2026-12-22, \"halen hızlı koşuyor\"): 1,5 m/sn; koşu klibi ~1,3 katla")] public float kosuTepe = 1.5f;
+        [Tooltip("Çocuğun en yüksek gerçek hızı (m/sn; mobil test 3, 2026-12-22): süresi verilmiş yürüyüş/koşu da bunu aşmaz (gerekirse süre uzar)")] public float hizEnCok = 1.5f;
+        [Tooltip("Süresi verilen yolda ortalama hız bunu aşarsa koşar (m/sn). Tepe hız 1,5'e inince eski 1,6 eşiği hiç aşılmıyordu")] public float kosmaEsigi = 1.25f;
 
         [Header("Dönüş")]
-        [Tooltip("Yürürken köşe yayının yarıçapı (m)")] public float yayYaricapi = 0.32f;
-        [Tooltip("Koşarken köşe yayının yarıçapı (m)")] public float kosuYayYaricapi = 0.5f;
+        [Tooltip("Yürürken köşe yayının yarıçapı (m; 2026-12-22: köşe dışa itildiği için geniş)")] public float yayYaricapi = 0.6f;
+        [Tooltip("Koşarken köşe yayının yarıçapı (m)")] public float kosuYayYaricapi = 0.85f;
+        [Tooltip("Yol köşesinin dönüşün dışına en çok itilmesi (m; yol haritasında boşsa): yay bu kadar fazla içeri keser")] public float koseItme = 0.22f;
+        [Tooltip("Virajda en çok yanal ivme (m/sn²): yay dar ve hız yüksekse çocuk köşeye girmeden yavaşlar")] public float yanalIvme = 2.2f;
+        [Tooltip("Virajda en çok yavaşlama katı (hız en az 1/bu)")] public float virajEnCok = 2.2f;
+        [Tooltip("Viraj yavaşlamasının yayılması (ağırlık/m): küçük → daha erken yavaşlar, daha geç açar")] public float virajYumusak = 1.6f;
+        [Tooltip("Yürürken/koşarken dönüş klibinin payı (0-1): dönüş hızının bu kadarı karışım ağacına gider")] [Range(0f, 1f)] public float donusKlipPayi = 0.45f;
         [Tooltip("Köşe yayının köşeden en çok içeri kesmesi (m); ajan yarıçapı 0,28 m'nin altında kalmalı")] public float yayKesme = 0.08f;
         [Tooltip("Yola çıkarken bu açıdan büyükse yerinde ayakla döner (pivot), küçükse yay çizerek döner (derece)")] public float pivotEsigi = 120f;
         [Tooltip("Yavaşken gövdenin en çok dönüş hızı (derece/sn)")] public float donusHiziYavas = 520f;
@@ -42,10 +49,10 @@ namespace Yaramaz
         [Tooltip("En çok yana yatma (derece)")] public float yatmaEnCok = 10f;
         [Tooltip("Koşu dönüş klibi (Running Turn, ~11° içe yatar) tam ağırlıktayken kod yatmasından düşülen pay (çift yatma olmasın)")] [Range(0f, 1f)] public float klipYatmaPayi = 0.8f;
         [Tooltip("Yürürken/koşarken dönüş klibinin tam ağırlık aldığı dönüş hızı (derece/sn; karışım ağacındaki değerle aynı: SahneKurucu.KlipDonusHizi)")] public float klipDonusHizi = 100f;
-        [Tooltip("Tam koşuda öne eğilme (derece)")] public float kosuEgilme = 7f;
+        [Tooltip("Tam koşuda kodun eklediği öne eğilme (derece). Mobil test 3 (2026-12-22, \"öne çok yatıyor\"): koşu klibi zaten ~15° öne eğik; kod 7° daha ekliyordu. Eksi: klibin eğimini biraz geri alır")] public float kosuEgilme = -3f;
         [Tooltip("Tam yürüyüşte öne eğilme (derece)")] public float yuruEgilme = 2f;
-        [Tooltip("Hızlanma/frende eğilme: fiziksel açının bu payı")] [Range(0f, 1f)] public float ivmeOrani = 0.4f;
-        [Tooltip("En çok öne/arkaya eğilme (derece)")] public float egilmeEnCok = 9f;
+        [Tooltip("Hızlanma/frende eğilme: fiziksel açının bu payı (2026-12-22: 0,4 → 0,18)")] [Range(0f, 1f)] public float ivmeOrani = 0.18f;
+        [Tooltip("En çok öne/arkaya eğilme (derece; 2026-12-22: 9 → 4)")] public float egilmeEnCok = 4f;
         [Tooltip("Eğilme yayının sertliği (büyük: hızlı toparlanır)")] public float yaySertlik = 70f;
         [Tooltip("Eğilme yayının sönümü (küçük: durunca daha çok aşar)")] public float yaySonum = 9f;
 
@@ -86,7 +93,7 @@ namespace Yaramaz
         readonly List<Vector3> yolP = new();
         readonly List<float> yolS = new();
         int yolI;
-        float yolBoy, yolT, yolTa, yolTd, yolVmax, yolSonT, yolYaw;
+        float yolBoy, yolPBoy, yolT, yolTa, yolTd, yolVmax, yolSonT, yolYaw;
         bool yolda;
 
         /// Köşeleri yay yapılmış yoğun yol (bas + noktalar). yuz: çocuğun şimdiki bakış yönü (yayla yola çıkış için). Uzunluğu döner.
@@ -95,6 +102,25 @@ namespace Yaramaz
             yolP.Clear(); yolS.Clear(); yolI = 0;
             var p = ListeHavuzu; p.Clear(); p.Add(bas);
             foreach (var n in kose) { var d = n - p[p.Count - 1]; d.y = 0f; if (d.sqrMagnitude > 0.0001f) p.Add(new Vector3(n.x, bas.y, n.z)); }
+            // dış şeritten dönüş (mobil test 3, 2026-12-22: "köşelerde takılarak dönüyor"): yol haritasının köşe noktaları mobilyanın
+            // dibinden (ajan yarıçapı kadar) geçer; yay köşeyi içeri kesemediği için yarıçap ~0,2 m kalıyor, gövde dönüşe yetişemiyor,
+            // yürüyüş/koşu dönüş klibi tam ağırlıkla "dur-dön" adımı atıyordu. Köşe noktası dönüşün dışına (boş yere) itilir: yay o kadar
+            // içeri kesebilir (geniş yay), çocuk insan gibi dış şeritten girip köşeyi yumuşakça alır. İtme yol haritasında doğrulanır.
+            var itme = ItmeHavuzu; itme.Clear();
+            for (int i = 0; i < p.Count; i++) itme.Add(0f);
+            for (int i = 1; i < p.Count - 1; i++)
+            {
+                var dI = p[i] - p[i - 1]; dI.y = 0f; var dO = p[i + 1] - p[i]; dO.y = 0f;
+                if (dI.sqrMagnitude < 0.0004f || dO.sqrMagnitude < 0.0004f) continue;
+                var ic = dO.normalized - dI.normalized; // dönüşün içi
+                if (ic.sqrMagnitude < 0.01f) continue;
+                var dis = -ic.normalized;
+                for (float it = profil.koseItme; it > 0.04f; it *= 0.5f)
+                {
+                    var q = p[i] + dis * it;
+                    if (YolBulucu.AcikMi(p[i - 1], q) && YolBulucu.AcikMi(q, p[i + 1])) { p[i] = q; itme[i] = it; break; }
+                }
+            }
             yolP.Add(bas);
             // yola çıkış: ilk yön bakışa göre 20°–pivot eşiği arasında sapıyorsa kısa bir yay (gövdeyle birlikte döner, yerinde dönmez)
             int bas1 = 1;
@@ -127,7 +153,7 @@ namespace Yaramaz
                 // yay mobilyaya girmesin: köşe noktaları yol haritasının kenarında (mobilyadan ajan yarıçapı 0,28 m uzakta); yay köşeyi
                 // en çok 'yayKesme' kadar keser (yayın ortası köşeden 0,5·t·sin(θ/2) içeride), çocuğun gövdesi mobilyaya değmez
                 float sinY = Mathf.Sin(teta * 0.5f * Mathf.Deg2Rad);
-                if (sinY > 0.01f) t = Mathf.Min(t, 2f * profil.yayKesme / sinY);
+                if (sinY > 0.01f) t = Mathf.Min(t, 2f * (profil.yayKesme + itme[i]) / sinY); // itilen köşede yay itme kadar fazla keser
                 if (t <= 0.02f) { yolP.Add(P); continue; }
                 var t1 = P - dIn * t; var t2 = P + dOut * t;
                 int parca = Mathf.Clamp(Mathf.CeilToInt(teta / 15f), 3, 10);
@@ -139,6 +165,59 @@ namespace Yaramaz
         }
 
         static readonly List<Vector3> ListeHavuzu = new();
+        static readonly List<float> ItmeHavuzu = new();
+
+        // ---------------- virajda yavaşlama (mobil test 3, 2026-12-22) ----------------
+        // İnsan köşeye girerken yavaşlar, çıkınca açar. Her yol noktasına bir "ağırlık" (≥1) verilir: yayın eğriliğinde yanal ivme
+        // 'yanalIvme'yi aşmasın diye izin verilen hızın tersi. Hız profili (kalkış/seyir/fren) ağırlıklı uzunluk (E) üstünde kurulur;
+        // gerçek hız = profil hızı / ağırlık. Toplam süre aynı kalır; düzlükte hız biraz artar ama tepe hız sınırı E'den hesaplanır.
+        // Ağırlık yol boyunca yumuşatılır (eğim 'virajYumusak' / m): hız basamaksız değişir, adım animasyonu gerçek hızı izler.
+        readonly List<float> yolW = new(), yolE = new();
+        int yolJ;
+        float yolEBoy;
+
+        /// Ağırlıklı uzunluk (E). vTahmin: seyir hızı tahmini (m/sn).
+        float VirajAgirlik(float vTahmin)
+        {
+            yolW.Clear(); yolE.Clear(); yolJ = 0;
+            int n = yolP.Count;
+            for (int i = 0; i < n; i++)
+            {
+                float w = 1f;
+                if (i > 0 && i < n - 1)
+                {
+                    var a = yolP[i] - yolP[i - 1]; a.y = 0f; var b = yolP[i + 1] - yolP[i]; b.y = 0f;
+                    float la = a.magnitude, lb = b.magnitude;
+                    if (la > 0.001f && lb > 0.001f)
+                    {
+                        float kappa = Vector3.Angle(a, b) * Mathf.Deg2Rad / (0.5f * (la + lb)); // eğrilik (1/m)
+                        if (kappa > 0.01f) w = Mathf.Max(1f, vTahmin / Mathf.Sqrt(profil.yanalIvme / kappa));
+                    }
+                }
+                yolW.Add(Mathf.Min(w, profil.virajEnCok));
+            }
+            // yumuşatma: her nokta, komşularının ağırlığından uzaklıkla azalan değeri alır (ileri + geri geçiş)
+            for (int i = 1; i < n; i++) yolW[i] = Mathf.Max(yolW[i], yolW[i - 1] - (yolS[i] - yolS[i - 1]) * profil.virajYumusak);
+            for (int i = n - 2; i >= 0; i--) yolW[i] = Mathf.Max(yolW[i], yolW[i + 1] - (yolS[i + 1] - yolS[i]) * profil.virajYumusak);
+            float e = 0f; yolE.Add(0f);
+            for (int i = 1; i < n; i++) { e += (yolS[i] - yolS[i - 1]) * 0.5f * (yolW[i] + yolW[i - 1]); yolE.Add(e); }
+            yolEBoy = n > 1 ? e : 0f;
+            return yolEBoy;
+        }
+
+        /// Ağırlıklı uzunluktaki e noktasının gerçek yol uzunluğu (s) ve o yerdeki ağırlık.
+        float EdenS(float e, out float w)
+        {
+            int n = yolE.Count;
+            if (n < 2) { w = 1f; return e; }
+            if (e <= 0f) yolJ = 0;
+            while (yolJ < n - 2 && yolE[yolJ + 1] < e) yolJ++;
+            while (yolJ > 0 && yolE[yolJ] > e) yolJ--;
+            float be = yolE[yolJ + 1] - yolE[yolJ];
+            float u = be > 0.00001f ? Mathf.Clamp01((e - yolE[yolJ]) / be) : 1f;
+            w = Mathf.Lerp(yolW[yolJ], yolW[yolJ + 1], u);
+            return Mathf.Lerp(yolS[yolJ], yolS[yolJ + 1], u);
+        }
         static Vector3 Bezier(Vector3 a, Vector3 b, Vector3 c, float u) { float v = 1f - u; return v * v * a + 2f * v * u * b + u * u * c; }
 
         /// Yoldaki s noktası ve yönü (önbellekli indeksle; s hep artar).
@@ -159,7 +238,7 @@ namespace Yaramaz
         /// Toplam süre T'de, yumuşak kalkış ve frenle yol boyunca ilerleme. Tepe hız toplam süreyi korur.
         void ProfilKur(float T, float L)
         {
-            yolT = Mathf.Max(0.05f, T); yolBoy = L;
+            yolT = Mathf.Max(0.05f, T); yolPBoy = L; // L: profilin uzunluğu (virajda ağırlıklı, E)
             yolTa = Mathf.Min(profil.kalkisSure, yolT * profil.kalkisPayi);
             yolTd = Mathf.Min(profil.frenSure, yolT * profil.frenPayi);
             yolVmax = L / Mathf.Max(0.05f, yolT - 0.5f * (yolTa + yolTd));
@@ -175,7 +254,7 @@ namespace Yaramaz
             t = Mathf.Clamp(t, 0f, yolT);
             if (yolTa > 0f && t < yolTa) { float x = t / yolTa; s = yolVmax * yolTa * RampaYol(x); v = yolVmax * RampaHiz(x); a = yolVmax / yolTa * RampaIvme(x); return; }
             float kalan = yolT - t;
-            if (yolTd > 0f && kalan < yolTd) { float x = kalan / yolTd; s = yolBoy - yolVmax * yolTd * RampaYol(x); v = yolVmax * RampaHiz(x); a = -yolVmax / yolTd * RampaIvme(x); return; }
+            if (yolTd > 0f && kalan < yolTd) { float x = kalan / yolTd; s = yolPBoy - yolVmax * yolTd * RampaYol(x); v = yolVmax * RampaHiz(x); a = -yolVmax / yolTd * RampaIvme(x); return; }
             s = yolVmax * yolTa * 0.5f + yolVmax * (t - yolTa); v = yolVmax; a = 0f;
         }
 
@@ -184,7 +263,10 @@ namespace Yaramaz
         {
             float dt = t - yolSonT; yolSonT = t;
             if (dt < 0f) dt = 0f;
-            ProfilAn(t, out float s, out float v, out float a);
+            ProfilAn(t, out float e, out float v, out float a);
+            // virajda yavaşlama: profil ağırlıklı uzunlukta yürür, gerçek yol ve hız ağırlıktan
+            float s = EdenS(e, out float w);
+            if (w > 1f) { v /= w; a /= w; }
             var p = YolNokta(Mathf.Min(s, yolBoy), out var yon);
             transform.position = p;
             // gövde yol yönüne (biraz ilerisine) döner; dönüş hızı hıza bağlı
@@ -202,7 +284,8 @@ namespace Yaramaz
             egHiz = v; egIvme = a; egYaw = Mathf.Lerp(egYaw, yawHiz, dt > 0f ? 1f - Mathf.Exp(-dt * 12f) : 0f);
             // adım hızı ve karışım
             HizAnimasyonu(v);
-            if (animator != null && hizParamVar) animator.SetFloat(P_DonusAcisi, egYaw);
+            // dönüş klibi yalnız payı kadar (geniş yayda ve virajda yavaşlarken tam ağırlıklı "dur-dön" adımı atmasın; 2026-12-22)
+            if (animator != null && hizParamVar) animator.SetFloat(P_DonusAcisi, egYaw * profil.donusKlipPayi);
             // önce baş: yolun ilerisi bakıştan sapıyorsa baş oraya döner
             if (eller != null && !kucakta)
             {
