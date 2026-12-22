@@ -38,6 +38,9 @@ namespace Yaramaz
             Parcacik.Sac(yer, new Color(0.85f, 0.9f, 1f), 3, 0.15f);
         }
 
+        /// Ekranın dünya merkezi (kamera televizyona dönerken bakılan yer).
+        public Vector3 EkranMerkezi => ekran != null ? ekran.transform.position : ekranR != null ? ekranR.bounds.center : transform.position + Vector3.up * 0.5f;
+
         public void Ac()
         {
             if (acik) return;

@@ -56,6 +56,25 @@ namespace Yaramaz
                 .OnComplete(this, k => k.anlikTw = Tween.Custom(k, k.anlik, 1f, cik, (kk, v) => kk.anlik = v, Ease.InOutSine, startDelay: kal, useUnscaledTime: true));
         }
 
+        /// Sürülen aracın hız genişlemesi (robot süpürge, mobil test 3): 1 = yok; 1,05 = görüş alanı %5 geniş. Yumuşatılarak uygulanır.
+        [System.NonSerialized] public float hizGenislet = 1f;
+        float hizGenisG = 1f;
+        Vector2 sars; Tween sarsTw;
+
+        /// Küçük kamera sarsıntısı (çarpma; derece cinsinden güç ~0,2–0,7). Ayarlar → Kamera sarsıntısı kapalıysa yok. Gerçek saatle.
+        public void Sars(float guc)
+        {
+            if (Ayarlar.Sarsinti <= 0f || guc <= 0f) return;
+            sarsTw.Stop();
+            float tohum = Random.value * 10f;
+            sarsTw = Tween.Custom(this, 1f, 0f, 0.22f, (k, v) =>
+            {
+                float t = Time.unscaledTime * 60f + tohum;
+                k.sars = new Vector2(Mathf.Sin(t * 1.3f), Mathf.Sin(t * 1.7f + 1.1f)) * (guc * v);
+                k.Uygula();
+            }, Ease.OutQuad, useUnscaledTime: true).OnComplete(this, k => { k.sars = Vector2.zero; k.Uygula(); });
+        }
+
         /// Oyuncu çevirebilir mi (bölüm içinde açık).
         public bool kontrol;
         /// Kendi kendine gezinsin mi (ana ekranda açık).
@@ -80,6 +99,10 @@ namespace Yaramaz
         bool tutuluyor;
 
         void Awake() { yaw = gYaw = merkezYaw; pitch = gPitch = merkezPitch; fov = anaFov; Uygula(); }
+        /// Sahnedeki ev kamerası (Find yok; dünya nesneleri kamerayı uzaktan etkiye çevirmek için).
+        public static EvKamerasi Etkin { get; private set; }
+        void OnEnable() => Etkin = this;
+        void OnDisable() { if (Etkin == this) Etkin = null; uzakTw.Stop(); sarsTw.Stop(); sars = Vector2.zero; hizGenislet = hizGenisG = 1f; }
 
         public void Surukle(Vector2 deltaPiksel)
         {
@@ -301,6 +324,27 @@ namespace Yaramaz
             // elinde; zoom parametresi eski çağrılar için durur, kullanılmaz
         }
 
+        /// Uzaktan etki (mobil test 3, 2026-12-22; kullanıcı: "pil takılıp kumanda kullanılınca kamera televizyona dönsün, açıldığı
+        /// görülsün, sonra geri gelsin"). Etki noktası kadrajda değilse kamera ona döner, 'bekle' sn (gerçek saat) sonra önceki bakışa
+        /// geri döner; oyuncu bu arada kamerayı elle çevirirse geri dönüş yapılmaz. Nokta zaten kadrajdaysa kamera kıpırdamaz.
+        /// Yalnız döner (otomatik zoom yok kuralı). Dönüş: kamera döndü mü (etkiyi göstermek için gecikmeli başlatmak isteyen için).
+        public bool UzakEtkiGoster(Vector3 nokta, float bekle = 1.5f)
+        {
+            if (!kontrol || sonucOdak) return false;
+            if (KaredeMi(transform.position, yaw, pitch, nokta, 4f)) return false;
+            float eskiYaw = yaw, eskiPitch = pitch;
+            YakinBak(nokta, Zoom, bekle + 1f);
+            float isaret = sonElle;
+            uzakTw.Stop();
+            uzakTw = Tween.Delay(this, bekle, k =>
+            {
+                if (k.sonElle != isaret || k.tutuluyor || k.sonucOdak) return; // oyuncu kamerayı aldı: bıraktığı yerde kalır
+                k.yaw = eskiYaw; k.pitch = eskiPitch; k.hizYaw = k.hizPitch = 0f; k.sonElle = Time.unscaledTime;
+            }, useUnscaledTime: true);
+            return true;
+        }
+        Tween uzakTw;
+
         /// Sonuç anında çocuk yerine kadraja alınacak kişi (anne geliyor: kapıdan giren anne). Null: çocuk.
         [System.NonSerialized] public Transform sonucIkinci;
 
@@ -380,6 +424,7 @@ namespace Yaramaz
         void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime; // ağır çekimde de kamera normal hızda döner
+            hizGenisG = Mathf.Abs(hizGenisG - hizGenislet) < 0.0005f ? hizGenislet : Mathf.Lerp(hizGenisG, hizGenislet, 1f - Mathf.Exp(-3f * dt));
             if (gezin && !kontrol)
             {
                 gezinZaman += dt;
@@ -412,9 +457,9 @@ namespace Yaramaz
         void Uygula()
         {
             if (cm == null) return;
-            cm.transform.rotation = Quaternion.Euler(gPitch + suzulPitch * suzul, gYaw + suzulYaw * suzul, gYatma);
+            cm.transform.rotation = Quaternion.Euler(gPitch + suzulPitch * suzul + sars.x, gYaw + suzulYaw * suzul + sars.y, gYatma);
             // yakınlaştırma: görüş açısının tanjantı zoom'a bölünür (2x = yarı genişlik)
-            float z = Mathf.Max(1f, zoomG) * anlik, f = fov + suzulFov * suzul;
+            float z = Mathf.Max(1f, zoomG) * anlik / Mathf.Max(0.5f, hizGenisG), f = fov + suzulFov * suzul;
             var l = cm.Lens; l.FieldOfView = 2f * Mathf.Atan(Mathf.Tan(f * 0.5f * Mathf.Deg2Rad) / z) * Mathf.Rad2Deg; cm.Lens = l;
         }
     }

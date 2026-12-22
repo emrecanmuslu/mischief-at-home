@@ -84,7 +84,17 @@ namespace Yaramaz
             }
             // açık televizyonu kapatır (Seviye 76, 2026-12-20: gece çizgi filmi "delil"), kapalıysa açar
             if (Etkilesimli.Bul(televizyon) is Televizyon tv && tv.acik) { tv.Kapat(); Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "tvKapatti"); return; }
-            if (Etkilesimli.Bul(televizyon) is Televizyon tv2) tv2.Ac();
+            // kamera televizyona döner (kadrajda değilse), açılışı görülür, sonra geri gelir (mobil test 3, 2026-12-22)
+            if (Etkilesimli.Bul(televizyon) is Televizyon tv2)
+            {
+                var kam = EvKamerasi.Etkin;
+                if (kam != null && kam.UzakEtkiGoster(tv2.EkranMerkezi, 1.9f))
+                {
+                    Tween.Delay(this, 0.5f, k => { tv2.Ac(); Olaylar.Yayinla(OlayTuru.Dokunuldu, k.esya.kimlik, "calisti"); });
+                    return;
+                }
+                tv2.Ac();
+            }
             Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "calisti");
         }
     }
