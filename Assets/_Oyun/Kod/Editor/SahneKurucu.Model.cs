@@ -15,17 +15,15 @@ namespace Yaramaz.Editor
         // canlılık (Mixamo, 2026-12-14; kullanıcı: "çocuk kaskatı, Sims gibi canlı olsun"): Sinsi = Sneak Walk (plana sinsi sokulma),
         // EtrafaBak / Dusun = boşta çeşitleri, Sevinc / Heyecan / Alkis = sevinç tepkileri, KafaSalla / Somurt / Agla = planı bozulunca,
         // Egil = yerden alma çeşidi, Basamak = tabureye adım atıp çıkma
-        static readonly string[] CocukDurumlari = { "Bosta", "Yuru", "Kos", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele",
-            "Sinsi", "EtrafaBak", "Dusun", "Sevinc", "Heyecan", "Alkis", "KafaSalla", "Somurt", "Agla", "Egil", "Basamak" };
+        static readonly string[] CocukDurumlari = { "Bosta", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele",
+            "EtrafaBak", "Dusun", "Sevinc", "Heyecan", "Alkis", "KafaSalla", "Somurt", "Agla", "Egil", "Basamak" };
+        /// Yürüyüşler taban katmanında durum değildir: "Yuruyus" katmanında oynar, zamanı kod verir (YuruyusKatmani).
+        static readonly string[] CocukYuruyusleri = { "Yuru", "Kos", "Sinsi" };
         /// İçe aktarılan ama denetleyicide durumu olmayan hareketler: Tirman (merdivene tırmanma) yüksek bir tırmanış eklenince kullanılacak.
         static readonly string[] CocukYedekHareketler = { "Tirman" };
-        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi" or "YuruDonus" or "KosDonus";
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi";
         /// Kök hareketi poza gömülmez (yer değiştiren klipler): uygulanmadığı için atılır, yeri kod (tween) sürer; beden kökte kalır.
         static bool KokSerbest(string d) => d is "Basamak" or "Tirman";
-        /// Yerinde dönüş klipleri (2026-12-16): dönüş kökte kalır (poza gömülmez), kök hareketi uygulanmadığı için atılır;
-        /// gövdeyi kod döndürür (Cocuk.BakDon), klip yalnız adımları ve beden eğilmesini verir (çift dönme yok).
-        static readonly string[] CocukDonusleri = { "DonSol", "DonSag", "Don180" };
-        static bool DonusKlibi(string d) => d is "DonSol" or "DonSag" or "Don180" or "YuruDonus" or "KosDonus";
 
         // ---------------- KayKit mobilyaları (Modeller/Mobilya, gerçek ölçüye çevrilmiş: Araclar/Blender/mobilya) ----------------
         const string MobilyaKlasor = Kok + "/Modeller/Mobilya";
@@ -419,69 +417,16 @@ namespace Yaramaz.Editor
             {
                 c.name = d; c.loopTime = Dongu(d); c.loopPose = Dongu(d);
                 bool serbest = KokSerbest(d);
-                c.lockRootRotation = !DonusKlibi(d); c.lockRootHeightY = !serbest; c.lockRootPositionXZ = !serbest;
+                c.lockRootRotation = true; c.lockRootHeightY = !serbest; c.lockRootPositionXZ = !serbest;
                 c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
                 // ayak zemine gömülmesin (kullanıcı 2026-12-13): durumlarda ayak IK'sı açık; yürüyüş/koşuda kalan
                 // ~1–3 cm ölçülerek kaldırıldı (heightOffset eksi = yukarı; ölçüm: ayakkabı tabanı her karede ±1 cm)
-                c.heightOffset = d is "Kos" or "KosDonus" ? -0.06f : d is "Yuru" or "YuruDonus" ? -0.03f : 0f;
+                c.heightOffset = d == "Kos" ? -0.06f : d == "Yuru" ? -0.03f : 0f;
             }
             imp.clipAnimations = kl;
             imp.SaveAndReimport();
             return true;
         }
-
-        /// Dönüş durumları (DonSol, DonSag, Don180 ve aynası Don180Sol): içe aktarma ayarı + taban katmanında durum; yoksa eklenir.
-        /// Çıkışı kod verir (Cocuk.DonBitti); kod kesilirse güvenlik için klip sonunda boşta duruşa geçer.
-        static void DonusDurumlari(AnimatorController ac, AnimatorStateMachine sm, AnimatorState bosta)
-        {
-            int i = 0;
-            foreach (var d in CocukDonusleri)
-            {
-                if (!CocukHareketAyari(d)) continue;
-                AnimationClip klip = null;
-                foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"{CocukKlasor}/Animasyonlar/Cocuk@{d}.fbx")) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
-                foreach (var (ad, ayna) in d == "Don180" ? new[] { (d, false), ("Don180Sol", true) } : new[] { (d, false) })
-                {
-                    if (System.Array.Exists(sm.states, x => x.state.name == ad)) continue;
-                    var st = sm.AddState(ad, new Vector3(600, 60 * i++, 0));
-                    st.motion = klip; st.iKOnFeet = true; st.mirror = ayna;
-                    if (bosta != null)
-                    {
-                        var t = st.AddTransition(bosta);
-                        t.hasExitTime = true; t.exitTime = 0.97f; t.duration = 0.2f; t.hasFixedDuration = true;
-                    }
-                }
-            }
-            EditorUtility.SetDirty(ac);
-        }
-
-        /// Kurulu çocuğun denetleyicisine dönüş durumlarını ekler (tam yeniden kurulum gerekmeden; denetleyicinin kimliği değişmez).
-        [MenuItem("Yaramaz/Çocuk dönüş hareketlerini ekle")]
-        public static void CocukDonusleriEkle()
-        {
-            var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(CocukKlasor + "/Cocuk.controller");
-            if (ac == null) { Debug.LogWarning("[Kurucu] Cocuk.controller yok"); return; }
-            var sm = ac.layers[0].stateMachine;
-            var bosta = System.Array.Find(sm.states, x => x.state.name == "Bosta").state;
-            DonusDurumlari(ac, sm, bosta);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Kurucu] Çocuk dönüş hareketleri eklendi");
-        }
-
-        // ---------------- hız karışımı (revize 3, 2026-12-20: gerçekçi hareket) ----------------
-        // Yuru ve Kos durumlarının hareketi 1B karışım ağacıdır (parametre Hiz, m/sn): Yuru = Bosta(0) → Yuru(0,69);
-        // Kos = Bosta(0) → Yuru(0,69) → Kos(1,23). Eşikler kliplerin doğal hızı (ayak tabanının yere göre hızı ölçüldü; Yuru klibi
-        // 1,15 hızla oynar). Kalkış/frende Hiz düşük: çocuk boşta duruşundan adım adım yürüyüşe/koşuya geçer, ayak kayması azalır.
-        // Yürürken/koşarken dönüş (2026-12-20): ağaçlar 2B (Hiz × DonusAcisi, derece/sn; artı = sağa). Mixamo "Walking Left Turn"
-        // (YuruDonus, sola ~36°/döngü) ve "Running Right Turn" (KosDonus, sağa, ~11° içe yatma) In Place; öbür yön aynadır.
-        // Dönüşü kök hareketi değil kod verir (kök dönüşü atılır); klip yalnız adım açısını ve beden yatmasını verir.
-        // Koşu dönüşünün yatması kod yatmasını azaltır (HareketProfili.klipYatmaPayi). Ayak evreleri ölçüldü: düz kliplerle aynı.
-        // Ayak kayması denetimi (2026-12-21, Yaramaz/Denetim/Ayak kayması ölç): eşikler basan ayağın (bilek ve parmak kemiği) gövdeye göre
-        // ölçülen yatay hızıdır, durumun oynatma hızı dahil: Yuru (1,15 hızla) 0,79 m/sn, Kos 1,15 m/sn (eski 0,69 / 1,23 değerleri
-        // 1,15 çarpanını ve koşunun gerçek adımını hesaba katmıyordu; çocuk adımından hızlı ilerleyip kayıyordu).
-        public const float YuruDogalHiz = 0.79f, KosuDogalHiz = 1.15f;
-        /// Dönüş klibinin tam ağırlık aldığı dönüş hızı (derece/sn); Cocuk.Hareket aynı değeri kullanır (HareketProfili.klipDonusHizi).
-        public const float KlipDonusHizi = 100f;
 
         static AnimationClip CocukKlibi(string d)
         {
@@ -490,59 +435,69 @@ namespace Yaramaz.Editor
             return null;
         }
 
-        static void HareketKarisimi(AnimatorController ac)
+        // ---------------- yürüyüş katmanı (2026-12-22, hareket sistemi sıfırdan) ----------------
+        // Yürüyüş, koşu ve sinsi yürüyüş "Yuruyus" katmanında (1; kol katmanlarının altında, bütün beden) oynar. Durumların zamanı
+        // parametreden gelir (hareket zamanı): adım evresini kod verir (YuruyusPlani), ayaklar plana göre basar (CocukAyak), katman
+        // ağırlığını da kod verir (hız arttıkça alttaki duruştan yürüyüşe). Sinsi klibinde iki döngü var: kendi parametresi (FazSinsi).
+        // Yerinde dönüş klibi yok: dönüş adımlarını da plan atar.
+        static readonly string[] EskiYuruyusDurumlari = { "Yuru", "Kos", "Sinsi", "DonSol", "DonSag", "Don180", "Don180Sol" };
+
+        static void YuruyusKatmani(AnimatorController ac)
         {
-            CocukHareketAyari("YuruDonus"); CocukHareketAyari("KosDonus");
-            var bostaK = CocukKlibi("Bosta"); var yuruK = CocukKlibi("Yuru"); var kosK = CocukKlibi("Kos");
-            var yuruDK = CocukKlibi("YuruDonus"); var kosDK = CocukKlibi("KosDonus");
-            if (bostaK == null || yuruK == null || kosK == null) { Debug.LogWarning("[Kurucu] hız karışımı: klip eksik"); return; }
-            var ps = ac.parameters;
-            if (!System.Array.Exists(ps, x => x.name == "Hiz")) ac.AddParameter(new AnimatorControllerParameter { name = "Hiz", type = AnimatorControllerParameterType.Float, defaultFloat = YuruDogalHiz });
-            if (!System.Array.Exists(ps, x => x.name == "DonusAcisi")) ac.AddParameter("DonusAcisi", AnimatorControllerParameterType.Float);
+            foreach (var d in CocukYuruyusleri) CocukHareketAyari(d);
+            // eski kurulumun artıkları: taban katmanındaki yürüyüş/dönüş durumları, karışım ağaçları, hız parametreleri
             var sm = ac.layers[0].stateMachine;
-            // eski karışım ağaçları silinir (yeniden kurulumda alt varlık birikmesin)
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(ac)))
-                if (o is BlendTree b && (b.name == "YuruKarisim" || b.name == "KosKarisim")) AssetDatabase.RemoveObjectFromAsset(b);
-            BlendTree Agac(string ad, bool kos)
-            {
-                bool iki = yuruDK != null && kosDK != null; // dönüş klipleri yoksa eski 1B ağaç
-                var t = new BlendTree { name = ad, blendType = iki ? BlendTreeType.FreeformCartesian2D : BlendTreeType.Simple1D, blendParameter = "Hiz",
-                    blendParameterY = "DonusAcisi", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
-                AssetDatabase.AddObjectToAsset(t, ac);
-                var c = new System.Collections.Generic.List<ChildMotion>();
-                // timeScale: döngü süreleri eşit (Yuru 1,1 sn × 1/1,15; YuruDonus 1,2 sn; Kos 0,8; KosDonus 0,767), ayak evresi kaymaz
-                ChildMotion Ek(Motion m, float x, float y, float ts, bool ayna) => new ChildMotion { motion = m, position = new Vector2(x, y), threshold = x, timeScale = ts, mirror = ayna };
-                c.Add(Ek(bostaK, 0f, 0f, 1f, false));
-                // boşta sütunu da dönüş hızlarında var: ızgara dikdörtgen kalır, eksen ölçekleri farklı (m/sn ↔ derece/sn) olsa da
-                // dönerken yürüyüşe boşta pozu karışmaz (ayak kayması artmaz)
-                if (iki) { c.Add(Ek(bostaK, 0f, -KlipDonusHizi, 1f, false)); c.Add(Ek(bostaK, 0f, KlipDonusHizi, 1f, false)); }
-                c.Add(Ek(yuruK, YuruDogalHiz, 0f, 1.15f, false));
-                if (iki) { c.Add(Ek(yuruDK, YuruDogalHiz, -KlipDonusHizi, 1.15f * 1.2f / 1.1f, false)); c.Add(Ek(yuruDK, YuruDogalHiz, KlipDonusHizi, 1.15f * 1.2f / 1.1f, true)); }
-                if (kos)
-                {
-                    c.Add(Ek(kosK, KosuDogalHiz, 0f, 1f, false));
-                    if (iki) { c.Add(Ek(kosDK, KosuDogalHiz, KlipDonusHizi, 0.767f / 0.8f, false)); c.Add(Ek(kosDK, KosuDogalHiz, -KlipDonusHizi, 0.767f / 0.8f, true)); }
-                }
-                t.children = c.ToArray();
-                return t;
-            }
             foreach (var cs in sm.states)
             {
-                if (cs.state.name == "Yuru") { cs.state.motion = Agac("YuruKarisim", false); cs.state.speed = 1f; }
-                else if (cs.state.name == "Kos") { cs.state.motion = Agac("KosKarisim", true); cs.state.speed = 1f; }
+                if (System.Array.IndexOf(EskiYuruyusDurumlari, cs.state.name) < 0) continue;
+                foreach (var ob in sm.states)
+                    foreach (var t in ob.state.transitions) if (t.destinationState == cs.state) ob.state.RemoveTransition(t);
+                sm.RemoveState(cs.state);
             }
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(ac)))
+                if (o is BlendTree b && (b.name == "YuruKarisim" || b.name == "KosKarisim")) { AssetDatabase.RemoveObjectFromAsset(b); Object.DestroyImmediate(b, true); }
+            for (int i = ac.parameters.Length - 1; i >= 0; i--)
+                if (ac.parameters[i].name is "Hiz" or "DonusAcisi") ac.RemoveParameter(i);
+            foreach (var p in new[] { "Faz", "FazSinsi" })
+                if (!System.Array.Exists(ac.parameters, x => x.name == p)) ac.AddParameter(p, AnimatorControllerParameterType.Float);
+            // katman varsa yeniden kurulur (alt varlık birikmesin)
+            var ls = new System.Collections.Generic.List<AnimatorControllerLayer>(ac.layers);
+            int eski = ls.FindIndex(x => x.name == "Yuruyus");
+            if (eski >= 0)
+            {
+                var esm = ls[eski].stateMachine; ls.RemoveAt(eski); ac.layers = ls.ToArray();
+                if (esm != null)
+                {
+                    foreach (var cs in esm.states) esm.RemoveState(cs.state);
+                    AssetDatabase.RemoveObjectFromAsset(esm); Object.DestroyImmediate(esm, true);
+                }
+            }
+            var ysm = new AnimatorStateMachine { name = "Yuruyus", hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(ysm, ac);
+            int k = 0;
+            foreach (var d in CocukYuruyusleri)
+            {
+                var klip = CocukKlibi(d);
+                if (klip == null) { Debug.LogWarning("[Kurucu] yürüyüş klibi yok: " + d); continue; }
+                var st = ysm.AddState(d, new Vector3(300, 60 * k++, 0));
+                st.motion = klip; st.iKOnFeet = false;
+                st.timeParameterActive = true; st.timeParameter = d == "Sinsi" ? "FazSinsi" : "Faz";
+                if (d == "Yuru") ysm.defaultState = st;
+            }
+            ls.Insert(1, new AnimatorControllerLayer { name = "Yuruyus", stateMachine = ysm, defaultWeight = 0f, blendingMode = AnimatorLayerBlendingMode.Override });
+            ac.layers = ls.ToArray();
             EditorUtility.SetDirty(ac);
         }
 
-        /// Kurulu çocuğun denetleyicisine hız karışımını ekler (tam yeniden kurulum gerekmeden; denetleyicinin kimliği değişmez).
-        [MenuItem("Yaramaz/Çocuk hız karışımını kur")]
-        public static void CocukHareketKarisimiEkle()
+        /// Kurulu çocuğun denetleyicisine yürüyüş katmanını kurar (tam yeniden kurulum gerekmeden; denetleyicinin kimliği değişmez).
+        [MenuItem("Yaramaz/Çocuk yürüyüş katmanını kur")]
+        public static void CocukYuruyusKatmaniKur()
         {
             var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(CocukKlasor + "/Cocuk.controller");
             if (ac == null) { Debug.LogWarning("[Kurucu] Cocuk.controller yok"); return; }
-            HareketKarisimi(ac);
+            YuruyusKatmani(ac);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Kurucu] Çocuk hız karışımı kuruldu");
+            Debug.Log("[Kurucu] Çocuk yürüyüş katmanı kuruldu");
         }
 
         /// Mixamo hareketleri (Cocuk@Durum.fbx): Humanoid, kök hareketi poza gömülü, döngüler işaretli.
@@ -564,9 +519,6 @@ namespace Yaramaz.Editor
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(f)) if (o is AnimationClip k && !k.name.StartsWith("__preview")) klip = k;
                 var st = sm.AddState(d, new Vector3(300, 60 * i++, 0));
                 st.motion = klip; st.iKOnFeet = true;
-                if (d == "Yuru") st.speed = 1.15f;
-                // Sneak Walk: kaynağın kalça boyuyla ~2,15 boy/sn; çocukta (humanScale 0,48) ~1,04 m/sn → yürüme hızına (1,1) eşit adım
-                if (d == "Sinsi") st.speed = 1.06f;
                 if (d == "Bosta") { bosta = st; sm.defaultState = st; }
                 if (!Dongu(d)) tekSefer.Add(st);
             }
@@ -577,8 +529,7 @@ namespace Yaramaz.Editor
                 var t = st.AddTransition(st.name == "AlIkiEl" && kucak != null ? kucak : bosta);
                 t.hasExitTime = true; t.exitTime = 0.92f; t.duration = 0.2f; t.hasFixedDuration = true;
             }
-            DonusDurumlari(ac, sm, bosta);
-            HareketKarisimi(ac);
+            YuruyusKatmani(ac);
             KolKatmanlari(ac);
             // taban katmanında IK geçişi: eşya alma/sarılma (CocukElleri.OnAnimatorIK)
             var ls = ac.layers; ls[0].iKPass = true; ac.layers = ls;

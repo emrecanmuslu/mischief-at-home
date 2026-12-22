@@ -14,7 +14,7 @@ namespace Yaramaz
     {
         NavMeshLinkInstance gecitBag; bool gecitVar;
         readonly GecitKapi[] gecitKapi = new GecitKapi[2];
-        readonly List<Renderer> cocukGorsel = new(); bool cocukGizli;
+        bool cocukGizli;
         readonly List<GameObject> yanOdaNesneleri = new();
 
         class GecitKapi
@@ -94,8 +94,8 @@ namespace Yaramaz
             gecitKapi[0] = A; gecitKapi[1] = B; gecitVar = true;
             YolBulucu.GecitVar = true; YolBulucu.GecitIc0 = A.ic; YolBulucu.GecitIc1 = B.ic;
             Saydamlastirici.Atla = SaydamAtla;
-            cocukGorsel.Clear(); cocukGizli = false;
-            if (cocuk != null) cocuk.GetComponentsInChildren(true, cocukGorsel);
+            YolBulucu.Gecitte = GecitteMi;
+            cocukGizli = false;
         }
 
         /// Kapının orta noktası oda kutusunun kenarından dışarı ne kadar taşıyor (dış yönde).
@@ -109,7 +109,7 @@ namespace Yaramaz
         void GecitKaldir()
         {
             if (gecitVar) { NavMesh.RemoveLink(gecitBag); gecitVar = false; }
-            YolBulucu.GecitVar = false;
+            YolBulucu.GecitVar = false; YolBulucu.Gecitte = null;
             if (Saydamlastirici.Atla == (System.Func<Vector3, bool>)SaydamAtla) Saydamlastirici.Atla = null;
             if (cocukGizli) CocukGoster(true);
             for (int i = 0; i < 2; i++) { if (gecitKapi[i] != null) gecitKapi[i].tw.Stop(); gecitKapi[i] = null; }
@@ -124,12 +124,14 @@ namespace Yaramaz
             return kd != null && kd.OdalarFarkli && OdaNo(p) != kd.EtkinOda;
         }
 
-        readonly List<Renderer> gizlenen = new();
+        /// Nokta iki odanın da dışında (görünmez geçitte): görünürlük ve yol bulma aynı ölçüyü kullanır.
+        bool GecitteMi(Vector3 p) => gecitVar && !KutuIcinde(odaKutulari[0], p, gecitKapi[0].pay) && !KutuIcinde(odaKutulari[1], p, gecitKapi[1].pay);
+
+        /// Çocuk elindeki/kucağındaki/başındaki eşyayla birlikte gizlenir ve görünür (Cocuk.Gorunur; eşya havada süzülmez).
         void CocukGoster(bool g)
         {
             cocukGizli = !g;
-            if (!g) { gizlenen.Clear(); foreach (var r in cocukGorsel) if (r != null && r.enabled) { r.enabled = false; gizlenen.Add(r); } }
-            else { foreach (var r in gizlenen) if (r != null) r.enabled = true; gizlenen.Clear(); }
+            if (cocuk != null) cocuk.Gorunur = g;
         }
 
         /// Her kare (yalnız geçitli bölümde): çocuk iki oda arasındaysa görünmez, kapılar yaklaşınca açılır, uzaklaşınca kapanır.
@@ -137,7 +139,7 @@ namespace Yaramaz
         {
             if (!gecitVar || cocuk == null) return;
             var c = cocuk.transform.position;
-            bool disarida = !KutuIcinde(odaKutulari[0], c, gecitKapi[0].pay) && !KutuIcinde(odaKutulari[1], c, gecitKapi[1].pay);
+            bool disarida = GecitteMi(c);
             if (disarida != cocukGizli) CocukGoster(!disarida);
             for (int i = 0; i < 2; i++)
             {
