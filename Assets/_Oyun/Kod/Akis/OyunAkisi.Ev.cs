@@ -169,6 +169,7 @@ namespace Yaramaz
             if (Deneniyor) { SekilVazgec(); return true; }
             if (duzen != null && duzen.Oturum) { duzen.Vazgec(); return true; }
             if (evDuzenModu) { EvPanoyaDon(); return true; }
+            if (evKopruAcik) { EvdenOyna(); return true; } // D-4: ilk oturum köprüsünde geri = OYNA (ana menüye düşüp köprü kaybolmasın)
             EvimKapat(); return true;
         }
 
@@ -756,6 +757,12 @@ namespace Yaramaz
             var o = OdakOda; if (o == null) return;
             if (o.AcikOda && !KopruOyna) { EvDuzenleAc(); return; }
             // kilitli oda (ya da ilk oturum köprüsünün sonu): oyuna dön (Seviye X)
+            EvdenOyna();
+        }
+
+        /// Evim'den doğrudan oyuna (OYNA · Seviye X): büyük düğme ve köprüdeyken geri tuşu.
+        void EvdenOyna()
+        {
             if (Mesgul()) return;
             EvKapatHemen();
             Dokunma.Kilitli = false;

@@ -110,8 +110,9 @@ namespace Yaramaz
             AcikIlerlet();
             SandikSeridi(sira, t0 + 0.45f, yeni); // sandık çubuğu (2026-12-15)
             SiralamaBitis(kazanilan, sira, t0 + 0.65f); // haftalık puan şeridi (tur8)
-            // sessiz giriş: izin adımından sonra (ilk oturumda 1. seviyenin Devam'ında, IzinAdimi); 13 altında hiç yok (yayın uyumluluğu)
-            if (Reklam.Basladi && !YasKapisi.Cocuk) Siralama.SessizGiris();
+            // sessiz giriş: izin süreci bittikten sonra (ilk oturumda 1. seviyenin Devam'ında, IzinAdimi; O1: form bekletildiyse o
+            // kapanınca); yaş sınırı altında hiç yok (yayın uyumluluğu)
+            if (Reklam.IzinTamam && !YasKapisi.Cocuk) Siralama.SessizGiris();
             if (kazanilan >= 3) PuanAday(); // puan isteği adayı (sonra, menü/haritada sorulur)
             // ipucusuz bitirmenin ödülü (kullanıcı kararı 2026-12-14): her seviyede yalnız İLK ipucusuz bitirişte +1 (tekrar oynamak vermez;
             // anahtar "İlerlemeyi sıfırla"da silinmez). Üst sınırdayken verilmez, hak sonraya kalır.

@@ -92,6 +92,7 @@ namespace Yaramaz
             // flamanın açılış anı (tik dikilir / kilit düşer) sürerken kendiliğinden açılan pano biraz bekler
             float panoGecikme = (ilk ? 1.0f : 0.8f) + (anaFlamalar != null && anaFlamalar.KutlamaBekliyor ? 1.6f : 0f);
             Tween.Delay(this, panoGecikme, a => { if (a.anaEkran.gameObject.activeSelf && !YuklemeEkrani.Acik && !Dokunma.Kilitli) a.MenuOtomatikPano(ilk); }, useUnscaledTime: true); // bölüme geçiliyorsa (yükleme ekranı) pano açılmaz
+            if (!ilk) MenuIzin(); // D-1/O1: izin adımı atlandıysa ya da form bekletildiyse menüde (açılışta yaş kapısı yolu kendisi başlatır)
         }
 
         /// Geçiş başlatan düğmelerde çift dokunma koruması: geçiş sürerken ikinci dokunuş yok sayılır.
@@ -166,6 +167,7 @@ namespace Yaramaz
             YildizSayaclariYaz(); // üst sayaç seviye toplamı değil harcanabilir yıldız (ana ekran ve Evim ile aynı)
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
+            MenuIzin(); // D-1/O1: izin adımı atlandıysa ya da form bekletildiyse haritada
             if (PuanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);
         }
 

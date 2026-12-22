@@ -38,7 +38,9 @@ namespace Yaramaz
         public static void YildizEkle(int n, string kaynak)
         {
             if (n <= 0) return;
-            Kayit.SetInt(KEk, Ek + n); Kayit.Save();
+            Kayit.SetInt(KEk, Ek + n);
+            if (kaynak == "iap") Kayit.BulutDisiEkle(KEk, n); // O3: satın alınan yıldız buluta gidene dek cihazda da sayılır
+            Kayit.Save();
             Analiz.Olay("star_earn", ("adet", n), ("kaynak", kaynak));
             Degisti?.Invoke();
         }

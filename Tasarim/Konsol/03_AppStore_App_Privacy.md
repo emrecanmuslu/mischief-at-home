@@ -56,8 +56,10 @@ Her tür için Apple sırayla sorar: **amaçlar** (Third-Party Advertising, Deve
 
 ---
 
-## Uyum için kodda yapılması gerekenler (bu belgenin işi değil, KULLANICI KARARI sonrası Unity oturumunda)
-`Assets/Plugins/iOS/PrivacyInfo.xcprivacy` bugün yalnız 5 tür içeriyor (DeviceID, AdvertisingData, ProductInteraction, CoarseLocation: amaç yalnız ThirdPartyAdvertising; PurchaseHistory: AppFunctionality) — yayin_uyumluluk.md **V4 hâlâ açık**. App Privacy ile aynı olması için:
+## Uyum için kodda yapılması gerekenler — **YAPILDI (2026-12-22)**
+`Assets/Plugins/iOS/PrivacyInfo.xcprivacy` artık yukarıdaki tabloyla birebir: 8 tür (CoarseLocation, DeviceID, PurchaseHistory, ProductInteraction, AdvertisingData, CrashData, PerformanceData, OtherDiagnosticData), amaçlar tablodaki gibi (Analytics eklendi), izleme (Tracking) Coarse Location / Device ID / Product Interaction / Advertising Data'da **true**, öbürlerinde false; **Linked hepsinde false** (öneri "Hayır" uygulandı — kullanıcı "Evet" seçerse dosyada da `NSPrivacyCollectedDataTypeLinked` true yapılmalı). `NSPrivacyTracking` true; `NSPrivacyTrackingDomains` boş (oyunun kendi kodu izleme alanına bağlanmaz; Google SDK'ları kendi bildirimlerinde taşır). Gerekçeli API'ler Unity motorunun kendi bildirimiyle aynı: UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1, DiskSpace E174.1. Unity 6 dosyayı UnityFramework bildirimiyle de birleştirir (`UnityFramework/ApplePrivacyManifestsMerge.txt`); `DerlemeAraci.IosGizlilikBildirimi` ana uygulama hedefine de koyar. Fotoğraf izin açıklamaları (V3) oyuna özgü metinle 11 dilde (`DerlemeAraci.FotoMetni`). Doğrulama: Xcode → Product → Archive → Generate Privacy Report.
+
+Eski not (tarihçe): `Assets/Plugins/iOS/PrivacyInfo.xcprivacy` o gün yalnız 5 tür içeriyordu (DeviceID, AdvertisingData, ProductInteraction, CoarseLocation: amaç yalnız ThirdPartyAdvertising; PurchaseHistory: AppFunctionality) — yayin_uyumluluk.md **V4 hâlâ açık**. App Privacy ile aynı olması için:
 1. Amaçlara **Analytics** (`NSPrivacyCollectedDataTypePurposeAnalytics`) eklenmeli (DeviceID, ProductInteraction, AdvertisingData, CoarseLocation, PurchaseHistory).
 2. Yeni türler: **CrashData**, **PerformanceData**, **OtherDiagnosticData** (amaç AppFunctionality + Analytics, tracking false, linked false).
 3. "Linked" kararı (yukarıdaki *) buraya da yansıtılmalı.

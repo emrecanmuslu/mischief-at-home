@@ -24,6 +24,7 @@
 Gerekçe: Karma kitle = en az bir 13 altı grup + 13+ gruplar. 13 altı grup seçilince Play **Aileler politikası** geçerli olur; kodda gereken korumalar var:
 - Tarafsız yaş ekranı, ön seçim yok: `Arayuz/YasKapisi.cs:11-17`
 - Yaşı bilinmeyen ve 13 altı kullanıcıdan reklam kimliği iletilmez: Firebase izin kipi `Cekirdek/VeriIzni.cs:65-76` (yaş bilinmezken hepsi kapalı, 13 altında reklam izinleri kapalı); Firebase kapıdan önce başlamaz `Cekirdek/Analiz.cs:17-20`; AdMob çocuk işareti + G + kişiselleştirme kapalı `Cekirdek/ReklamAgi.cs:49-54`
+- **AEA (AB + İzlanda, Lihtenştayn, Norveç), Birleşik Krallık ve İsviçre'de sınır 16** (kullanıcı kararı 2026-12-22, gizlilik politikasıyla aynı): bu bölgelerde 16 altına 13 altı korumalarının hepsi uygulanır. Bölge = cihazın bölge ayarı (izin/IP yok), `Arayuz/YasKapisi.cs` (`Sinir`, `Bolge16`), `Plugins/iOS/Bolge.mm`
 - 13 altında: ebeveyn kapısı `Cekirdek/Magaza.cs:186-229`; paylaşım, sıralama, oyun servisi kapalı `Arayuz/PaylasimKarti.cs:50`, `Cekirdek/Siralama.cs:94`; kendiliğinden teklifler kapalı `Akis/OyunAkisi.Gunluk.cs:757`; bildirim izni yok `Cekirdek/Bildirimler.cs:79`
 
 ### Adım 2 — (13 altı seçildiği için çıkan) Aileler politikası soruları
@@ -50,7 +51,7 @@ Play özette "Hedef kitle: 9–12, 13–15, 16–17, 18+; Aileler politikası ge
 ### Play'de bağlantılı başka ayarlar (aynı oturumda)
 - **Uygulama içeriği → Reklamlar:** "Uygulamanız reklam içeriyor mu?" → **Evet**.
 - **Uygulama içeriği → Uygulama erişimi:** "Tüm işlevler özel erişim olmadan kullanılabilir" → **Evet** (hesap/giriş yok; yaş ekranı ve ebeveyn kapısı herkesin geçebileceği adımlar). İsteğe bağlı not (İngilizce, inceleme ekibi için): *"No login required. On first launch the game shows a neutral year-of-birth screen; choosing a year 13+ years ago unlocks all features. Under-13 players get a parental gate (multiplication question) before purchases."*
-- **Politika → Yaş sinyalleri (Age signals):** özel yaş aralığı sınırı **13** (Yayin_Listesi "Konsol işi"; kod `YARAMAZ_PLAY_YAS_SINYALI` Android'de açık, `Cekirdek/YasSinyali.cs`).
+- **Politika → Yaş sinyalleri (Age signals):** özel yaş aralığı sınırı **13** (Yayin_Listesi "Konsol işi"; kod `YARAMAZ_PLAY_YAS_SINYALI` Android'de açık, `Cekirdek/YasSinyali.cs`). Konsol izin verirse **16 sınırı da** eklenmesi önerilir (AEA/BK/İsviçre'de 16–17'yi 13–15'ten ayırır; eklenmezse kod bu bölgelerde 13–17 aralığını korumacı olarak 16 altı sayar).
 - **Haber uygulaması, sağlık, finans özellikleri, devlet uygulaması, COVID:** hepsi **Hayır**.
 
 ---

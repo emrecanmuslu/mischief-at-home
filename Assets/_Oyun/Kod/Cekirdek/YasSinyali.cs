@@ -49,7 +49,7 @@ namespace Yaramaz
 
         /// Ağ/servis takılırsa yaş kapısı bundan uzun bekletilmez (pencere açabilen sağlayıcıda süre yok).
         const float EnCokBekleme = 4f;
-        const string KSon = "yas.sinyal";
+        const string KSon = "yas.sinyal", KAlt = "yas.sinyalAlt";
 
         static ISaglayici Saglayici =>
 #if YARAMAZ_PLAY_YAS_SINYALI && UNITY_ANDROID && !UNITY_EDITOR
@@ -65,6 +65,9 @@ namespace Yaramaz
 
         /// Son açılışta (ya da bu açılışta) mağazadan gelen durum; cihazda saklanır.
         public static Durum Son => (Durum)PlayerPrefs.GetInt(KSon, (int)Durum.Bilinmiyor);
+        /// Son kesin sinyalin alt sınırı (bölgeye göre 16 yaş sınırı için, YasKapisi). Eski kayıtta yoksa 13 (korumacı: Genc aralığı
+        /// 16'nın altı sayılır).
+        public static int SonAlt => PlayerPrefs.GetInt(KAlt, 13);
 
         /// Sinyali ister (sağlayıcı yoksa hemen Bilinmiyor). Sonuç saklanır, 'bitti' ana iş parçacığında bir kez çağrılır.
         public static void Iste(Action<Durum> bitti)
@@ -78,7 +81,7 @@ namespace Yaramaz
                 if (cagrildi) return; cagrildi = true;
                 var d = r.Hal;
                 // kesin sonuç saklanır; bilinmiyorsa öncekine dokunulmaz (ağ yokken çocuk işareti kaybolmasın)
-                if (d != Durum.Bilinmiyor) { PlayerPrefs.SetInt(KSon, (int)d); PlayerPrefs.Save(); }
+                if (d != Durum.Bilinmiyor) { PlayerPrefs.SetInt(KSon, (int)d); PlayerPrefs.SetInt(KAlt, Mathf.Max(0, r.alt)); PlayerPrefs.Save(); }
                 bitti?.Invoke(d);
             }
             void Ana(Sonuc r) { if (ana != null) ana.Post(_ => Bitir(r), null); else Bitir(r); }

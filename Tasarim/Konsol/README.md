@@ -64,15 +64,17 @@ Açıklamalar Türkçe; mağazaya/konsola yapıştırılacak metinler istenen di
 1. **Destek e-postası** (`support@adenababy.com`): yayındaki eski sayfada `support@adenababy.com` var. Aynı mı kalsın, oyuna özel yeni adres mi? Mağazalarda görünecek iletişim adresiyle aynı olmalı.
 2. **Analitik saklama süresi** (`2 ay`): Firebase'de 2 ay (varsayılan, öneri) ya da 14 ay.
 3. **Play hedef yaş grupları** (`05` A): öneri **9–12, 13–15, 16–17, 18+**. 6–8 eklensin mi? (Derece PEGI 7 çıkarsa 6–8 çelişebilir.)
-4. **App Store "kimliğe bağlı mı"** (`03`): öneri Hayır (hesap yok, rastgele kimlikler; `PrivacyInfo.xcprivacy` de böyle). Korumacı seçenek Evet. Hangisi seçilirse `PrivacyInfo.xcprivacy` aynı yapılmalı.
+4. **App Store "kimliğe bağlı mı"** (`03`): öneri Hayır (hesap yok, rastgele kimlikler; `PrivacyInfo.xcprivacy` de böyle — 2026-12-22'de 8 türle beyana eşlendi, Linked=false). Korumacı seçenek Evet. Evet seçilirse `PrivacyInfo.xcprivacy`'de de Linked true yapılmalı.
 5. **Play "Kullanıcı kimlikleri" paylaşım** (`02` 3.2) ve **IARC "kullanıcılar etkileşir"** (`04`): öneri ikisi de Hayır (sıralama yalnız Play Oyunlar adı + puanı); korumacı seçenek Evet.
 6. **Play "Kişisel bilgiler → Diğer" (yaş bayrağı)** (`02` Adım 2): öneri işaretleme (yalnız "13 altı mı" olay parametresi gidiyor).
-7. **AB'de 13–15 yaş (GDPR dijital rıza yaşı)**: kod sınırı her yerde 13; Almanya, Hollanda, İrlanda gibi ülkelerde rıza yaşı 16. Ya olduğu gibi kalır (politika doğru anlatıyor, yanlış iddia yok), ya AEA/BK'da sınır 16 yapılır (kod işi). Ayrıntı `01` sonundaki notlar.
+7. ~~AB'de 13–15 yaş~~ **KARAR VERİLDİ ve KODDA (2026-12-22):** AEA, Birleşik Krallık ve İsviçre'de sınır 16; bu bölgelerde 16 altı = 13 altı korumaları (`Arayuz/YasKapisi.cs` `Sinir`/`Bolge16`, cihaz bölge ayarı; yayımlanan politika metniyle aynı).
 8. **Apple Age Assurance** (`05` B): şimdilik Hayır; iOS'ta Declared Age Range açılınca Evet.
 
 ## Kodda/başka yerde açık kalanlar (bu belgelerin işi değil; konsol cevaplarıyla tutarlılık için)
-- **`Assets/Plugins/iOS/PrivacyInfo.xcprivacy` (V4):** App Privacy ile eşleşmiyor — Analytics amacı ve Crash/Performance/Other Diagnostic türleri eksik (`03` sonunda liste).
-- **iOS fotoğraf izin açıklamaları (V3):** paylaşım eklentisinin genel İngilizce metni; oyun fotoğraf kütüphanesini okumuyor.
+- ~~`PrivacyInfo.xcprivacy` (V4)~~ **yapıldı 2026-12-22:** App Privacy ile birebir (`03` sonu).
+- ~~iOS fotoğraf izin açıklamaları (V3)~~ **yapıldı 2026-12-22:** oyuna özgü, çocuk dostu metin, 11 dilde `InfoPlist.strings` (`DerlemeAraci.FotoMetni`).
+- **AdMob test birimleri (R12/D-3) yapıldı 2026-12-22:** TestFlight / Play kapalı test derlemeleri (`YARAMAZ_TEST_ARACLARI`) Google'ın resmî test birimlerini kullanır; gerçek birimler yalnız mağaza derlemesinde.
+- **Gizlilik metninde küçük uyum (öneri):** iOS iCloud bulut kaydı da artık yaş sınırı altında kapalı (D-2, 2026-12-22); yayımlanan metin 13 altı listesinde yalnız "Android cloud save" diyor — yanlış değil (kod daha korumacı), istenirse "cloud save" yapılabilir.
 - **Yeni AAB ile manifest kontrolü:** incelenen son AAB (kod 7, 2026-12-16) bugünkü koddan eski; age-signals/review sonradan eklendi. Veri güvenliği ve ön plan hizmeti cevapları yeni AAB'de bir kez daha doğrulanmalı.
 - **Cihazda doğrulanacaklar** (Yayin_Listesi): yaş kapısından önce Firebase olayı yok; 13 altında `ad_storage` reddi ve AAID'siz reklam isteği; ATT metni dili.
 

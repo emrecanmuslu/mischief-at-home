@@ -17,11 +17,17 @@ namespace Yaramaz
     /// iOS'ta iCloud anahtar-değer deposuna yazılır. Açılışta (Android: Play Games girişinden sonra) buluttaki paket okunur;
     /// bulutun ilerlemesi (yıldız, açık seviye) yereldekinden fazlaysa yerele konur (Yuklendi), azsa yerel buluta gönderilir.
     /// Yazma seyreltilir: ilerleme değiştikten 8 sn sonra ya da uygulama arka plana geçince.
+    /// D-2 (bağımsız inceleme 2026-12-22): bulut kaydı yaş bilinmeden ve yaş sınırı altında (YasKapisi.Cocuk; 13 altı, AEA/BK/İsviçre'de
+    /// 16 altı) HER İKİ platformda kapalı: iOS iCloud eşitlemesi de yaş kapısından sonra başlar (YasBelli), sınır altında hiç
+    /// okunmaz/yazılmaz. Android'de zaten Play Games girişine bağlı (giriş sınır altında yok).
     /// </summary>
     public static class BulutKayit
     {
         const string Ad = "ilerleme"; const float Bekleme = 8f;
-        static bool basladi, bekliyor, okundu; static float sonDegisim; static string bekleyenPaket;
+        static bool basladi, bekliyor, okundu, iosBasladi; static float sonDegisim; static string bekleyenPaket;
+
+        /// Bulut kaydına izin var mı: yaş biliniyor ve sınırın üstünde.
+        static bool Izinli => YasKapisi.Soruldu && !YasKapisi.Cocuk;
 
         /// Bulut paketi yerele kondu: ekranlar ilerlemeyi yeniden okumalı.
         public static event Action Yuklendi;
@@ -29,7 +35,7 @@ namespace Yaramaz
         public static Func<bool> Uygulanabilir;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { basladi = bekliyor = okundu = false; bekleyenPaket = null; Yuklendi = null; Uygulanabilir = null; }
+        static void Sifirla() { basladi = bekliyor = okundu = iosBasladi = false; bekleyenPaket = null; Yuklendi = null; Uygulanabilir = null; }
 
         public static void Baslat()
         {
@@ -38,12 +44,24 @@ namespace Yaramaz
             var go = new GameObject("BulutKayitAlici"); UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<BulutKayitAlici>();
             Kayit.Degisti += () => { bekliyor = true; sonDegisim = Time.realtimeSinceStartup; };
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Siralama.Degisti += () => { if (Siralama.Girisli && !okundu) Oku(); };
+            if (Siralama.Girisli) Oku();
+#endif
+            YasBelli(); // yaş zaten biliniyorsa (sonraki açılışlar) iOS eşitlemesi hemen
+        }
+
+        /// Yaş bilindi ya da değişti (OyunAkisi yaş kapısından sonra, YasKapisi oturum içi değişimde çağırır): iOS'ta iCloud
+        /// eşitlemesi ancak şimdi ve yalnız sınırın üstünde başlar. Sınır altına dönüldüyse bekleyen paket/gönderim bırakılır.
+        public static void YasBelli()
+        {
+            if (!basladi) return;
+            if (!Izinli) { bekleyenPaket = null; bekliyor = false; return; }
+            if (iosBasladi) return;
+            iosBasladi = true; // (yalnız iOS'ta iş yapar)
 #if UNITY_IOS && !UNITY_EDITOR
             BulutKayit_Baslat();
             Oku();
-#elif UNITY_ANDROID && !UNITY_EDITOR
-            Siralama.Degisti += () => { if (Siralama.Girisli && !okundu) Oku(); };
-            if (Siralama.Girisli) Oku();
 #endif
         }
 
@@ -51,6 +69,7 @@ namespace Yaramaz
         /// ileri kaydı ezer). Paket uygulanabilir olunca yeniden karşılaştırılır (O2: arada yerel ilerlemiş olabilir).
         internal static void Tik()
         {
+            if (!Izinli) return;
             if (bekleyenPaket != null)
             {
                 if (Uygulanabilir == null || Uygulanabilir()) { var p = bekleyenPaket; bekleyenPaket = null; Geldi(p); }
@@ -59,11 +78,12 @@ namespace Yaramaz
             if (bekliyor && okundu && Time.realtimeSinceStartup - sonDegisim > Bekleme) Gonder();
         }
 
-        internal static void ArkaPlan() { if (bekleyenPaket == null && bekliyor && okundu) Gonder(); }
+        internal static void ArkaPlan() { if (Izinli && bekleyenPaket == null && bekliyor && okundu) Gonder(); }
 
         /// Buluttan gelen paket: hangisi daha ileriyse o kazanır.
         internal static void Geldi(string json)
         {
+            if (!Izinli) return;
             okundu = true;
             int bulut = string.IsNullOrEmpty(json) ? -1 : Kayit.Ilerleme(json), yerel = Kayit.Ilerleme(Kayit.Disari());
             if (bulut > yerel)
@@ -115,10 +135,12 @@ namespace Yaramaz
         static void Gonder(bool zorla = false)
         {
             bekliyor = false;
-            if (silindi) return;
+            if (silindi || !Izinli) return;
+            var disi = Kayit.BulutDisiAnlik(); // O3: bu paketle buluta giden, bu cihazda alınmış ama buluta henüz gitmemiş miktarlar
             string json = Kayit.Disari();
 #if UNITY_IOS && !UNITY_EDITOR
             BulutKayit_Yaz(json);
+            Kayit.BulutDisiDus(disi);
 #elif UNITY_ANDROID && !UNITY_EDITOR
             if (!Siralama.Girisli) { bekliyor = true; return; }
             var c = PlayGamesPlatform.Instance.SavedGame; if (c == null) return;
@@ -137,7 +159,7 @@ namespace Yaramaz
                 }
                 // çakışmada en çok "oynama süresi" kazanır: süre yerine ilerleme puanı yazılır, böylece en ileri kayıt seçilir
                 var g = new SavedGameMetadataUpdate.Builder().WithUpdatedPlayedTime(TimeSpan.FromSeconds(ilerleme)).WithUpdatedDescription("Mischief at Home").Build();
-                c.CommitUpdate(m, g, Encoding.UTF8.GetBytes(json), (d2, m2) => { if (d2 != SavedGameRequestStatus.Success) bekliyor = true; });
+                c.CommitUpdate(m, g, Encoding.UTF8.GetBytes(json), (d2, m2) => { if (d2 != SavedGameRequestStatus.Success) bekliyor = true; else Kayit.BulutDisiDus(disi); });
             });
 #endif
         }

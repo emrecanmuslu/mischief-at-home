@@ -25,6 +25,8 @@ namespace Yaramaz
         /// Logo bittikten sonra (Start).
         void IlkAcilisAkisi()
         {
+            // O1 (bağımsız inceleme 2026-12-22): izin formu oyuncu bir seviyenin içindeyken / yükleme sürerken açılmaz (Reklam.FormBekliyor)
+            Reklam.FormUygun = () => this != null && (yonetici == null || !yonetici.Aktif) && !YuklemeEkrani.Acik;
             if (!IlkAcilis) { AnaEkranaDon(ilk: true); YasKapisi.Sor(() => { YasSonrasi(); ReklamAcilista(); }); return; }
             // menüsüz: arka planda menü odası (yaş kapısı onun üstünde); cevaplanınca doğrudan Seviye 1
             MenuGoster(true);
@@ -33,23 +35,41 @@ namespace Yaramaz
         }
 
         /// Yaş bilinince (A3d yayın uyumluluğu, rapor S7): satın alma servisi (RevenueCat) de yaş kapısından sonra başlar
-        /// (Firebase'i YasKapisi başlatır). Sorulmuş yaşta açılışta hemen çalışır.
-        void YasSonrasi() => Magaza.Baslat();
+        /// (Firebase'i YasKapisi başlatır). Sorulmuş yaşta açılışta hemen çalışır. D-2: iOS iCloud eşitlemesi de ancak şimdi
+        /// (yaş sınırının üstünde).
+        void YasSonrasi() { Magaza.Baslat(); BulutKayit.YasBelli(); }
 
         /// Açılışta reklam/izin: 13 altında (pencere yok) ya da 1. seviye daha önce bittiyse hemen; ilk oturumda 1. seviye bitince.
         void ReklamAcilista() { if (YasKapisi.Cocuk || !IlkAcilis) Reklam.Baslat(); }
 
-        /// 1. seviye bitince (Devam/Ev): izin adımı henüz çalışmadıysa önce o (form gerekirse açılır), sonra oyun servisi sessiz
-        /// girişi (13 altında yok), sonra 'sonra'.
+        /// 1. seviye bitince (Devam/Ev/Tekrar; D-1: menüye/haritaya dönüşte de, MenuIzin): izin adımı henüz çalışmadıysa önce o
+        /// (form gerekirse açılır), sonra 'sonra'. Çalıştıysa ama form bekletildiyse (O1: Reklam.FormBekliyor) önce o form.
+        /// Oyun servisi sessiz girişi izin süreci BİTİNCE (form kapandı / gerekmedi; O1), 13 altında yok.
         void IzinAdimi(Action sonra)
         {
-            if (Reklam.Basladi) { sonra?.Invoke(); return; }
+            if (!YasKapisi.Soruldu) { sonra?.Invoke(); return; }
+            if (!girisIzinBekliyor) { girisIzinBekliyor = true; Reklam.IzinSonra(() => { if (this != null && !YasKapisi.Cocuk) Siralama.SessizGiris(); }); }
+            if (Reklam.Basladi) { Reklam.BekleyenFormuGoster(() => { if (this != null) sonra?.Invoke(); }); return; }
             Reklam.Baslat(() =>
             {
                 if (this == null) return;
-                if (!YasKapisi.Cocuk) Siralama.SessizGiris();
                 sonra?.Invoke();
             });
+        }
+        bool girisIzinBekliyor;
+
+        /// D-1 + O1 (bağımsız inceleme 2026-12-22): menüye ya da haritaya dönüşte (Tekrar sonrası çıkış, kaza panosundan Ev,
+        /// duraklatma menüsü) izin adımı hiç çalışmadıysa ya da form bekletildiyse, geçiş bitince bir kez denenir. İlk oturumda
+        /// 1. seviye bitmeden (menüsüz akış) ve yaş bilinmeden çalışmaz.
+        void MenuIzin()
+        {
+            if (!YasKapisi.Soruldu || IlkAcilis || (Reklam.Basladi && !Reklam.FormBekliyor)) return;
+            Tween.Delay(this, 0.55f, a =>
+            {
+                bool menude = a.anaEkran.gameObject.activeSelf || (a.harita != null && a.harita.gameObject.activeSelf);
+                if (!menude || YuklemeEkrani.Acik || Dokunma.Kilitli || a.PanoAcikMi) return; // bir sonraki dönüşte yeniden denenir
+                a.IzinAdimi(null);
+            }, useUnscaledTime: true);
         }
 
         // ===================================================== Seviye 8 ipucu =====================================================
@@ -121,7 +141,8 @@ namespace Yaramaz
             var o = KopruOda(); var e = KopruEsya(o);
             if (o == null || e == null || !Ev.OdaAcik(o) || Ev.Alindi(o, e)) { Kayit.SetInt(KEvKopru, 1); Kayit.Save(); return false; }
             if (Ev.Harcanabilir < e.fiyat) return false; // yıldız yetmiyor: sonraki bitişte (en geç 5. seviye) yeniden bakılır
-            Kayit.SetInt(KEvKopru, 1); Kayit.Save();
+            // D-4 (bağımsız inceleme 2026-12-22): bayrak burada değil, köprü TAMAMLANINCA (eşya alındı) yazılır (EvKopruKapat); geri
+            // tuşu köprüdeyken ana menüye değil oyuna (OYNA) götürür (EvGeri). Yarım kalırsa en geç 5. seviye sonuna dek yeniden açılır.
             evKopruAcik = true; evKopruDonus = false;
             MenuGoster(true);
             Dokunma.Kilitli = false;
@@ -140,6 +161,7 @@ namespace Yaramaz
 
         void EvKopruKapat()
         {
+            if (evKopruAcik && KopruBitti && Kayit.GetInt(KEvKopru, 0) == 0) { Kayit.SetInt(KEvKopru, 1); Kayit.Save(); } // D-4: köprü tamam
             evKopruAcik = false; evKopruDonus = false;
             if (evEl != null) { Destroy(evEl.gameObject); evEl = null; }
         }

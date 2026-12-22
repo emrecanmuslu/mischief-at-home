@@ -201,7 +201,7 @@ namespace Yaramaz
             if (ipucuArtiDugmesi != null) ipucuArtiDugmesi.tiklandi.AddListener(DukkanAc); // "+": ipucu dükkânı (yıldız sayacındaki gibi)
             devamDugmesi.tiklandi.AddListener(Devam);
             evDugmesi.tiklandi.AddListener(BitistenEve);
-            tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); BolumeGir(true); }); // Revize 4b: yükleme ekranıyla, kurulum örtü altında
+            tekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; BitisiKapat(); IzinAdimi(() => BolumeGir(true)); }); // Revize 4b: yükleme ekranıyla, kurulum örtü altında; D-1: izin adımı Tekrar'da da
             kazaTekrarDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); YenidenDene(); });
             kazaEvDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; KazaKapat(); BolumuKapat(); HaritayaDon(); });
             if (kazaIpucuDugmesi != null) kazaIpucuDugmesi.tiklandi.AddListener(() => { if (Mesgul()) return; bedavaIpucuVerildi = true; KazaKapat(); YenidenDene(bedavaIpucu: true); });

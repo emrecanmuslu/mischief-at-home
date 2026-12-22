@@ -10,19 +10,20 @@ namespace Yaramaz
     /// güncellenir, Firebase Analytics'in izin kipi (consent mode) buna göre ayarlanır.
     /// • Derlemede varsayılanlar KAPALI (DerlemeAraci: Android manifest + iOS Info.plist): ölçüm, reklam depolama, reklam verisi,
     ///   kişiselleştirme reddedilmiş başlar; Firebase toplama da kapalı başlar ve yaş kapısından sonra açılır (Analiz.Baslat).
-    /// • 13 yaş altı: reklam depolama/verisi/kişiselleştirme HİÇ açılmaz (reklam kimliği toplanmaz); yalnız ölçüm (iç işleyiş).
-    /// • 13+, izin gerekmeyen bölge (UMP "NotRequired"): hepsi açık.
-    /// • 13+, Avrupa vb. (izin gerekli / alındı / bilinmiyor): IAB TCF dizgesinden (UMP'nin yazdığı IABTCF_PurposeConsents):
+    /// • Yaş sınırı altı (YasKapisi.Cocuk: 13 altı; AEA/BK/İsviçre'de 16 altı, kullanıcı kararı 2026-12-22): reklam
+    ///   depolama/verisi/kişiselleştirme HİÇ açılmaz (reklam kimliği toplanmaz); yalnız ölçüm (iç işleyiş).
+    /// • Sınır ve üstü, izin gerekmeyen bölge (UMP "NotRequired"): hepsi açık.
+    /// • Sınır ve üstü, Avrupa vb. (izin gerekli / alındı / bilinmiyor): IAB TCF dizgesinden (UMP'nin yazdığı IABTCF_PurposeConsents):
     ///   ölçüm ve reklam depolama ← amaç 1, reklam verisi ← amaç 1 + 7, kişiselleştirme ← amaç 3 + 4. Dizge yoksa hepsi kapalı.
     /// UMP bilgisi oturumda bir kez güncellenir (Reklam.Baslat da buradan geçer); aynı anda gelen istekler sıraya girer.
     /// </summary>
     public static class VeriIzni
     {
-        static bool guncellendi, guncelleniyor, oncekiOkundu, onceki;
+        static bool guncellendi, guncelleniyor, oncekiOkundu, onceki, yeniden;
         static readonly List<Action> bekleyen = new List<Action>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { guncellendi = guncelleniyor = oncekiOkundu = onceki = false; bekleyen.Clear(); }
+        static void Sifirla() { guncellendi = guncelleniyor = oncekiOkundu = onceki = yeniden = false; bekleyen.Clear(); }
 
         /// Bu oturumda izin bilgisi güncellendi mi?
         public static bool Guncellendi => guncellendi;
@@ -51,7 +52,18 @@ namespace Yaramaz
                 Uygula();
                 var l = bekleyen.ToArray(); bekleyen.Clear();
                 foreach (var a in l) a?.Invoke();
+                if (yeniden) { yeniden = false; guncellendi = false; Guncelle(null); } // yaş bu güncelleme sürerken değişti
             });
+        }
+
+        /// O2 (bağımsız inceleme 2026-12-22): yaş durumu oturum içinde değişti (mağaza yaş sinyali). Firebase izinleri yeni yaşla
+        /// HEMEN yeniden yazılır; UMP izin bilgisi bu oturumda güncellendiyse yeni yaş etiketiyle (TagForUnderAgeOfConsent) bir kez
+        /// daha güncellenir (sürüyorsa bitince). Hiç güncellenmediyse ilk güncelleme zaten güncel yaşı okur.
+        public static void YasDegisti()
+        {
+            Uygula();
+            if (guncelleniyor) { yeniden = true; return; }
+            if (guncellendi) { guncellendi = false; Guncelle(null); }
         }
 
         /// Şimdiki duruma göre Firebase izinlerini yazar (Firebase hazır değilse Analiz hazır olunca yeniden çağırır).

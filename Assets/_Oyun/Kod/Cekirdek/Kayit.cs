@@ -79,7 +79,52 @@ namespace Yaramaz
         // ---------------- paket (bulut kaydı) ----------------
         /// O3 (kod incelemesi 2026-12-22): mağaza işlem sayaçları cihaza (mağazanın anonim kullanıcısına) özgüdür; pakete girmez,
         /// başka cihazın paketi uygulanınca da silinmez/değişmez (yoksa tüketilmiş alım yeniden verilir ya da yarım alım verilmez).
-        static bool CihazYerel(string k) => k == "magaza.taban" || k.StartsWith("magaza.verilen.", StringComparison.Ordinal);
+        static bool CihazYerel(string k) => k == "magaza.taban" || k.StartsWith("magaza.verilen.", StringComparison.Ordinal)
+                                             || k.StartsWith(KBulutDisi, StringComparison.Ordinal);
+
+        // ---------------- O3: buluta henüz gitmemiş satın alımlar ----------------
+        /// O3 (bağımsız inceleme 2026-12-22): bulut paketi uygulanınca (başka cihazın daha ileri ilerlemesi) bakiye anahtarları paketin
+        /// değerine döner; paket okunmadan ÖNCE bu cihazda satın alınan yıldız/ipucu (magaza.verilen.* cihazda "verildi" kaldığı için
+        /// mağaza bir daha vermez) kaybolurdu. Çözüm: satın alımla gelen miktar cihaza özgü bir defterde ("bulutdisi.&lt;anahtar&gt;",
+        /// pakete girmez) tutulur; paket uygulanınca bakiyeye yeniden eklenir, bu cihazın paketi buluta başarıyla yazılınca defterden
+        /// düşülür. Bakiye anahtarları (ev.ekyildiz, kayit.ipucu) aynı kaldı: eski kayıtlar olduğu gibi okunur, defter 0'dan başlar.
+        /// Tek seferlik satın alma bayrakları (reklamsız, başlangıç paketi) birleştirilir: iki taraftan biri 1 ise 1 (iadeyi mağaza
+        /// bilgisi zaten geri alır, Magaza.Isle).
+        public const string EkYildizAnahtar = "ev.ekyildiz", IpucuAnahtar = "kayit.ipucu";
+        const string KBulutDisi = "bulutdisi.";
+        static readonly string[] BakiyeAnahtarlar = { EkYildizAnahtar, IpucuAnahtar };
+        static readonly string[] BayrakAnahtarlar = { "magaza.reklamsiz", "magaza.baslangic" };
+
+        /// Satın alımla bakiyeye eklenen miktar (yıldız: ev.ekyildiz, ipucu: kayit.ipucu) buluta gidene dek defterde tutulur.
+        public static void BulutDisiEkle(string anahtar, int n)
+        {
+            if (n <= 0 || Array.IndexOf(BakiyeAnahtarlar, anahtar) < 0) return;
+            PlayerPrefs.SetInt(KBulutDisi + anahtar, PlayerPrefs.GetInt(KBulutDisi + anahtar, 0) + n);
+            PlayerPrefs.Save();
+        }
+
+        /// Gönderilecek paketin anındaki defter (gönderim başarılı olunca BulutDisiDus ile düşülür; arada yeni alım olursa o kalır).
+        public static int[] BulutDisiAnlik()
+        {
+            var r = new int[BakiyeAnahtarlar.Length];
+            for (int i = 0; i < r.Length; i++) r[i] = PlayerPrefs.GetInt(KBulutDisi + BakiyeAnahtarlar[i], 0);
+            return r;
+        }
+
+        public static void BulutDisiDus(int[] anlik)
+        {
+            if (anlik == null) return;
+            bool degisti = false;
+            for (int i = 0; i < anlik.Length && i < BakiyeAnahtarlar.Length; i++)
+            {
+                if (anlik[i] <= 0) continue;
+                string k = KBulutDisi + BakiyeAnahtarlar[i];
+                int kalan = Mathf.Max(0, PlayerPrefs.GetInt(k, 0) - anlik[i]);
+                if (kalan > 0) PlayerPrefs.SetInt(k, kalan); else PlayerPrefs.DeleteKey(k);
+                degisti = true;
+            }
+            if (degisti) PlayerPrefs.Save();
+        }
 
         [Serializable] class Paket { public int surum; public long damga; public List<Oge> ogeler = new(); }
         [Serializable] class Oge { public string k; public int t; public string v; } // t: 0 int, 1 string, 2 float
@@ -103,6 +148,7 @@ namespace Yaramaz
         }
 
         /// Paketi yerel kaydın yerine koyar (bulut kaydı seçildiğinde). Pakette olmayan ilerleme anahtarları silinir.
+        /// O3: buluta gitmemiş satın alımlar bakiyeye yeniden eklenir, satın alma bayrakları birleştirilir (yukarıda).
         public static bool Iceri(string json)
         {
             Paket p;
@@ -110,6 +156,11 @@ namespace Yaramaz
             if (p == null || p.ogeler == null || p.surum > PaketSurum) return false;
             var yeni = new HashSet<string>();
             foreach (var o in p.ogeler) if (!string.IsNullOrEmpty(o.k)) yeni.Add(o.k);
+            // yerel değerler paket yazılmadan önce okunur (bakiye anahtarı pakette yoksa yerel değer korunur; bayrakta en büyüğü)
+            var yerelBakiye = new int?[BakiyeAnahtarlar.Length];
+            for (int i = 0; i < BakiyeAnahtarlar.Length; i++) if (PlayerPrefs.HasKey(BakiyeAnahtarlar[i])) yerelBakiye[i] = PlayerPrefs.GetInt(BakiyeAnahtarlar[i], 0);
+            var yerelBayrak = new int[BayrakAnahtarlar.Length];
+            for (int i = 0; i < BayrakAnahtarlar.Length; i++) yerelBayrak[i] = PlayerPrefs.GetInt(BayrakAnahtarlar[i], 0);
             var yerel = new List<string>();
             foreach (var k in new List<string>(Dizin))
             {
@@ -124,6 +175,22 @@ namespace Yaramaz
                 if (o.t == 0 && int.TryParse(o.v, out int i)) PlayerPrefs.SetInt(o.k, i);
                 else if (o.t == 2 && float.TryParse(o.v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f)) PlayerPrefs.SetFloat(o.k, f);
                 else PlayerPrefs.SetString(o.k, o.v ?? "");
+            }
+            for (int i = 0; i < BakiyeAnahtarlar.Length; i++)
+            {
+                string k = BakiyeAnahtarlar[i];
+                int disi = PlayerPrefs.GetInt(KBulutDisi + k, 0);
+                if (disi <= 0) continue;
+                if (yeni.Contains(k)) PlayerPrefs.SetInt(k, PlayerPrefs.GetInt(k, 0) + disi); // paketin bakiyesi + bu cihazın alımı
+                else if (yerelBakiye[i].HasValue) PlayerPrefs.SetInt(k, yerelBakiye[i].Value); // pakette yok: yerel (alımı içeren) kalır
+                else continue;
+                dizin.Add(k);
+            }
+            for (int i = 0; i < BayrakAnahtarlar.Length; i++)
+            {
+                if (yerelBayrak[i] <= 0) continue;
+                string k = BayrakAnahtarlar[i];
+                if (PlayerPrefs.GetInt(k, 0) < yerelBayrak[i]) { PlayerPrefs.SetInt(k, yerelBayrak[i]); dizin.Add(k); }
             }
             dizinKirli = true;
             PlayerPrefs.SetString(KDamga, p.damga.ToString());

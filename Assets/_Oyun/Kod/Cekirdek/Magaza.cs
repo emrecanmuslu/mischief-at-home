@@ -175,7 +175,12 @@ namespace Yaramaz
                 VerilenYaz(u, magazada);
                 if (taban) continue;
                 if (YildizUrunu(u)) { int y = (magazada - verilen) * YildizAdedi(u); Ev.YildizEkle(y, "iap"); YildizGeldi?.Invoke(u, y); }
-                else IpucuGeldi?.Invoke(u, (magazada - verilen) * IpucuAdedi(u)); // önce kaydedilir: iki kez verilmez
+                else
+                {
+                    int n = (magazada - verilen) * IpucuAdedi(u);
+                    Kayit.BulutDisiEkle(Kayit.IpucuAnahtar, n); // O3: buluta gidene dek cihaz defterinde
+                    IpucuGeldi?.Invoke(u, n); // önce kaydedilir: iki kez verilmez
+                }
             }
             if (taban) Kayit.SetInt(KayitTaban, 1);
             Kayit.Save();
@@ -238,6 +243,7 @@ namespace Yaramaz
                 Analiz.SatinAlmaBitti(UrunAdi(u), true);
                 Analiz.SatinAlindi(UrunAdi(u), YildizUrunu(u) ? "yildiz" : "ipucu", YildizUrunu(u) ? YildizAdedi(u) : IpucuAdedi(u), "editor");
                 if (YildizUrunu(u)) Ev.YildizEkle(YildizAdedi(u), "iap");
+                else Kayit.BulutDisiEkle(Kayit.IpucuAnahtar, IpucuAdedi(u));
                 Degisti?.Invoke();
                 sonuc?.Invoke(true);
                 return;
@@ -253,6 +259,7 @@ namespace Yaramaz
                 {
                     Analiz.SatinAlindi(UrunAdi(u), YildizUrunu(u) ? "yildiz" : "ipucu", YildizUrunu(u) ? YildizAdedi(u) : IpucuAdedi(u), UrunFiyati(u));
                     if (YildizUrunu(u)) Ev.YildizEkle(YildizAdedi(u), "iap"); // sayaçla birlikte: müşteri bilgisi ikinci kez vermez
+                    else Kayit.BulutDisiEkle(Kayit.IpucuAnahtar, IpucuAdedi(u)); // O3: ipucuyu çağıran ekler; buluta gidene dek defterde
                     // bu alımın ipucusunu çağıran verir (kutu açılışıyla): sayaç önce ilerler, müşteri bilgisi ikinci kez vermez
                     VerilenYaz(u, Verilen(u) + 1);
                     if (u == Urun.Baslangic)
