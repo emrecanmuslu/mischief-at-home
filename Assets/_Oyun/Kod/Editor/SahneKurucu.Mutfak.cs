@@ -597,7 +597,8 @@ namespace Yaramaz.Editor
             {
                 new() { prefab = Prefab("Mobilya/MtfBuzdolabi"), konum = new Vector3(-1.85f, 0, 1.9f) },
                 new() { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(-1.1f, 0, 2.03f) },
-                new() { prefab = Prefab("Mobilya/MtfDuvarRafi"), konum = new Vector3(-1.1f, 1.55f, 2.125f) },
+                // raf 12 cm sağda (mobil test 3, D1-38: sol ucu buzdolabının gövdesine 10 cm giriyordu)
+                new() { prefab = Prefab("Mobilya/MtfDuvarRafi"), konum = new Vector3(-0.98f, 1.55f, 2.125f) },
                 new() { prefab = Prefab("Mobilya/MtfOcak"), konum = new Vector3(-0.35f, 0, 1.93f) },
                 new() { prefab = Prefab("Mobilya/MtfTezgahKilitli"), konum = MtfTezgahYeri, aci = 90 },
                 new() { prefab = Prefab("Mobilya/Masa"), konum = new Vector3(0.75f, 0, -0.55f) },
@@ -616,8 +617,9 @@ namespace Yaramaz.Editor
                 // ekmek kutusu (arka tezgâhta, lavabonun solunda) ve içindeki kurabiye adam
                 new() { prefab = Prefab("Esya/MtfEkmekKutusu"), konum = new Vector3(0.98f, 0.9f, 1.98f) },
                 new() { prefab = Prefab("Esya/MtfKurabiye"), konum = new Vector3(0.98f, 0.925f, 1.98f), kilitli = true },
-                // doğalgaz vanası: arka duvarda, ocak ile dolap arasında, 1,35 m
-                new() { prefab = Prefab("Esya/MtfVana"), konum = new Vector3(-0.72f, 1.35f, 2.25f) },
+                // doğalgaz vanası: arka duvarda, ocağın arkasında, rafın sağ ucunun yanında, 1,35 m (D1-38: eskiden x -0,72'de borusu
+                // rafın dayanağı ve tahtasıyla iç içeydi)
+                new() { prefab = Prefab("Esya/MtfVana"), konum = new Vector3(-0.40f, 1.35f, 2.25f) },
                 // fizik oyuncakları
                 new() { prefab = Prefab("Esya/MtfTencere"), konum = new Vector3(1.95f, 0.9f, 1.95f) },
                 new() { prefab = Prefab("Esya/MtfElma"), konum = new Vector3(0.95f, 0.725f, -0.4f) },
