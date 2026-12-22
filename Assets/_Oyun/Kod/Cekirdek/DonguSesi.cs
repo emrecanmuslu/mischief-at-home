@@ -28,6 +28,7 @@ namespace Yaramaz
                 var g = new GameObject("DonguSesi"); g.transform.SetParent(sahip, false);
                 kaynak = g.AddComponent<AudioSource>(); kaynak.clip = dongu; kaynak.loop = true; kaynak.playOnAwake = false;
                 kaynak.spatialBlend = 1f; kaynak.rolloffMode = AudioRolloffMode.Logarithmic; kaynak.minDistance = yakin; kaynak.maxDistance = erisim; kaynak.dopplerLevel = 0f;
+                kaynak.outputAudioMixerGroup = Ses.Grup("Dunya");
             }
             tw.Stop();
             // önce döngü başlar (Play'den sonra rastgele noktaya atlar), sonra açılış sesi üstüne çalınır: PlayOneShot önce çalınırsa

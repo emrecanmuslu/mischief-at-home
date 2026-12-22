@@ -249,7 +249,7 @@ namespace Yaramaz
                 // adım hızı gerçek hıza eşlenir (kalkışta hızlanır, sonda yavaşlar)
                 if (anim != null && Time.deltaTime > 0f) anim.speed = Vector3.Distance(yeni, anne.position) / Time.deltaTime / YuruDogalHiz;
                 anne.position = yeni;
-                adim -= Time.deltaTime; if (adim <= 0f) { adim = AdimAra; Ses.Cal3B(Ses.Tur.AdimAhsap, anne.position + Vector3.up * 0.1f, 0.7f, 0.85f, 12f); }
+                adim -= Time.deltaTime; if (adim <= 0f) { adim = AdimAra; Ses.Cal3B(Ses.Tur.AdimAhsap, anne.position + Vector3.up * 0.1f, 1.2f, 0.85f, 12f); }
                 yield return null;
             }
             anne.position = son;

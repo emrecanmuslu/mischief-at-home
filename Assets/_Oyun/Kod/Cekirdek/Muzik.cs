@@ -12,7 +12,9 @@ namespace Yaramaz
     /// </summary>
     public static class Muzik
     {
-        const float MenuDuzey = 0.42f, OyunDuzey = 0.13f, Gecis = 1.2f;
+        // düzeyler (mobil test 3 ses dengesi, 2026-12-22, dinleyicide ölçüm): oyun müziği −35,5 dB etkin RMS'te efektlerin altında
+        // kayboluyordu → 0,13'ten 0,22'ye (≈ −31); menü −30,3 → 0,55 (≈ −28)
+        const float MenuDuzey = 0.55f, OyunDuzey = 0.22f, Gecis = 1.2f;
         static Parca menu, oyun;
         static bool menude, bolumde, abone;
 
@@ -46,6 +48,7 @@ namespace Yaramaz
                 var g = new GameObject("Muzik_" + k.name); Object.DontDestroyOnLoad(g);
                 p.kaynak = g.AddComponent<AudioSource>(); p.kaynak.clip = k; p.kaynak.loop = true; p.kaynak.spatialBlend = 0f;
                 p.kaynak.playOnAwake = false; p.kaynak.volume = 0f; p.kaynak.ignoreListenerPause = true;
+                p.kaynak.outputAudioMixerGroup = Ses.Grup("Muzik");
             }
             if (p.kaynak == null) return;
             p.tw.Stop();

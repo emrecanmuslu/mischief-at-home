@@ -46,7 +46,7 @@ namespace Yaramaz
             {
                 // anne bu durumda geldi (Seviye 30: izler hâlâ ortada): kapıda ayak sesleri, kapı açılır, sonra kaza
                 var kp = Veri.anneYeri;
-                for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kp + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+                for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kp + Vector3.up * 0.2f, 1.6f, 0.8f, 18f));
                 Tween.Delay(this, 1.2f, t =>
                 {
                     if (t.kameraFiltresi != null) t.kameraFiltresi.AnneSayaci(-1);
@@ -61,8 +61,9 @@ namespace Yaramaz
             AgirBitir(hemen: true);
             aktif = false; durum = null; Kilitle(); IpucuKapat();
             var kapi = Veri.anneYeri;
-            // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden)
-            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kapi + Vector3.up * 0.2f, 0.9f, 0.8f, 18f));
+            // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden); yetişkin adımı, uyarı: çocuğun
+            // ayak sesinden ~8 dB gür (Ses.Kazanc3B ayak sesini kısar, 2026-12-22)
+            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kapi + Vector3.up * 0.2f, 1.6f, 0.8f, 18f));
             cocuk.Dur(); cocuk.BalonGizle();
             cocuk.BakDon(kapi);
             if (evKamerasi != null) evKamerasi.SonucOdak(true);

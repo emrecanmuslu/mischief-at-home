@@ -8,7 +8,7 @@ namespace Yaramaz
     /// Cal: arayüz sesi (2B). Cal3B: dünya sesi, kaynağın konumundan (yön ve mesafeyle sönümlenir); havuzlu kaynaklar, çöp yok.
     /// Kaynaklar: Kenney Impact Sounds + Interface Sounds (CC0).
     /// </summary>
-    public static class Ses
+    public static partial class Ses
     {
         public enum Tur { Bas, Tik, Yildiz, Odul, Basari, Kaza, Firlat, Sur, Birak, CarpmaSeramik, CarpmaPlastik, Adim, Kikir, Kedi, KediTisla, Sigorta, AgirCekim, GeriSayim, Kapak, Konfeti, Isilti, Zipla, Ret, Tepki,
             // ayak sesleri zemine göre (2026-12-16): Adim = halı; klasörler Sesler/Adim/<Zemin>/ (her zemin ilk basışta yüklenir)
@@ -73,17 +73,19 @@ namespace Yaramaz
         {
             if (!Application.isPlaying) return;
             if (tur == Tur.Isilti && Time.unscaledTime < IsiltiSusana) return;
-            Klip(Sec(tur), ses, perde);
+            Klip(Sec(tur), ses * Kazanc2B(tur), perde);
         }
 
         /// Verilen klibi arayüz sesi olarak çalar (dünyaya özel paketlerden gelen klipler için; 2026-12-19 Dünya 2/3).
         public static void Klip(AudioClip k, float ses = 1f, float perde = 1f)
         {
             if (!Application.isPlaying || k == null) return;
+            SesSiniri.Tak();
             if (arayuz == null)
             {
                 var g = new GameObject("ArayuzSesi"); Object.DontDestroyOnLoad(g);
                 arayuz = g.AddComponent<AudioSource>(); arayuz.spatialBlend = 0f; arayuz.playOnAwake = false;
+                arayuz.outputAudioMixerGroup = Grup("Arayuz");
             }
             arayuz.pitch = perde * Random.Range(0.96f, 1.04f);
             arayuz.PlayOneShot(k, ses);
@@ -93,19 +95,20 @@ namespace Yaramaz
         public static void Cal3B(Tur tur, Vector3 konum, float ses = 1f, float perde = 1f, float erisim = 14f)
         {
             if (!Application.isPlaying) return;
-            Klip3B(Sec(tur), konum, ses, perde, erisim, tur);
+            Klip3B(Sec(tur), konum, ses * Kazanc3B(tur), perde, erisim, tur);
         }
 
         /// Verilen klibi dünya sesi olarak (3B) çalar; tur yalnız ayak/çocuk sesi kuralları için.
         public static void Klip3B(AudioClip k, Vector3 konum, float ses = 1f, float perde = 1f, float erisim = 14f, Tur tur = Tur.Tepki)
         {
             if (!Application.isPlaying || k == null) return;
+            SesSiniri.Tak();
             var s = havuz[siradaki];
             if (s == null)
             {
                 var g = new GameObject("DunyaSesi" + siradaki); Object.DontDestroyOnLoad(g);
                 s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f;
-                s.rolloffMode = AudioRolloffMode.Logarithmic; s.minDistance = 1.2f; s.dopplerLevel = 0f;
+                s.rolloffMode = AudioRolloffMode.Logarithmic; s.minDistance = YakinMesafe; s.dopplerLevel = 0f;
                 s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, adimSonum); // yalnız ayak seslerinde kullanılır
                 havuz[siradaki] = s;
             }
@@ -113,6 +116,7 @@ namespace Yaramaz
             s.transform.position = konum; s.maxDistance = erisim;
             bool adim = AdimMi(tur);
             s.rolloffMode = adim ? AudioRolloffMode.Custom : AudioRolloffMode.Logarithmic;
+            s.outputAudioMixerGroup = Grup(adim ? "Adim" : "Dunya");
             SonKlip = k;
             // çocuk sesi (2026-12-17): klipler tek çocuk gibi perde/ses eşlendi; çeşitlilik klip sayısından gelir, perde yalnız ±%4
             // (çağıranın perdesi de ±%4'e sıkışır, yoksa başka çocuk gibi duyulur)

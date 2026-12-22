@@ -49,7 +49,8 @@ namespace Yaramaz
         public static void Cal(string ad, Ses.Tur yedek, float ses = 1f, float perde = 1f)
         {
             var k = Bul(ad);
-            if (k != null) Ses.Klip(k, ses, perde); else Ses.Cal(yedek, ses, perde);
+            // pencere sesleri dünya sesi gibi gür hazırlanmış (etkin RMS −12…−19): arayüz düzeyine ×0,6 (mobil test 3 ses dengesi)
+            if (k != null) Ses.Klip(k, ses * 0.6f, perde); else Ses.Cal(yedek, ses, perde);
         }
 
         /// Dünya sesi (3B, kaynağın yerinden); klip yoksa yedek ortak ses.

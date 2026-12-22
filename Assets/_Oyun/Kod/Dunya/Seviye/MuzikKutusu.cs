@@ -61,6 +61,7 @@ namespace Yaramaz
                         kaynak = gameObject.AddComponent<AudioSource>();
                         kaynak.clip = k; kaynak.loop = true; kaynak.playOnAwake = false; kaynak.pitch = perde;
                         kaynak.spatialBlend = 1f; kaynak.rolloffMode = AudioRolloffMode.Logarithmic;
+                        kaynak.outputAudioMixerGroup = Ses.Grup("Dunya");
                         kaynak.minDistance = 0.5f; kaynak.maxDistance = erisim; kaynak.dopplerLevel = 0f;
                     }
                 }
