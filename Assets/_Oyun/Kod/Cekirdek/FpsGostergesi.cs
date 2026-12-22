@@ -4,8 +4,9 @@ using UnityEngine.UI;
 
 namespace Yaramaz
 {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // A3d yayın uyumluluğu (2026-12-22, C1): yalnız editörde ve geliştirme derlemesinde derlenir (yayında gösterge ve açılışta
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || YARAMAZ_TEST_ARACLARI
+    // A3d yayın uyumluluğu (2026-12-22, C1) + A3e: editörde, geliştirme ve test derlemesinde (YARAMAZ_TEST_ARACLARI) derlenir; mağaza
+    // derlemesinde derlenmez (yayında gösterge ve açılışta
     // kendiliğinden kurulma yok; eski test derlemesinden kalan "test.fps" kaydı yayında etkisiz).
     /// <summary>
     /// GEÇİCİ — TestFlight testi (mobil test 2, 2026-12-21, kullanıcı isteği): ekranın sol üstünde kare hızı göstergesi.

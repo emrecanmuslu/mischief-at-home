@@ -15,9 +15,25 @@ namespace Yaramaz.Editor
     {
         static string Cikti => Path.GetFullPath(Path.Combine(Application.dataPath, "../../MischiefAtHome_Derleme"));
 
-        /// iOS: Xcode projesi (Windows'ta üretilir; GitHub'ın Mac makinesi pod install + imza + TestFlight yüklemesi yapar).
-        [MenuItem("Yaramaz/Derle/iOS Xcode projesi")]
-        public static void IosXcode()
+        /// Test derlemesi sembolü (A3e, kullanıcı kararı 2026-12-22): TestFlight ve Play kapalı test derlemelerinde FPS göstergesi ve
+        /// "Test: her şeyi sıfırla" görünsün. Unity Development Build KULLANILMAZ (Android debuggable olur, Play reddeder): sembol yalnız
+        /// bu derlemenin oyuncu kodu derlemesine BuildPlayerOptions.extraScriptingDefines ile geçici eklenir; PlayerSettings'e yazılmaz,
+        /// derleme bitince (ya da hata verince) kendiliğinden yok olur. Varsayılan menüler test derlemesidir; mağaza (yayın) derlemesi
+        /// "Yaramaz/Derle/Mağaza (yayın)" altında, sembolsüz.
+        public const string TestSembolu = "YARAMAZ_TEST_ARACLARI";
+        static string[] Semboller(bool test) => test ? new[] { TestSembolu } : Array.Empty<string>();
+        static string Tur(bool test) => test ? "TEST (" + TestSembolu + ")" : "MAĞAZA (sembolsüz)";
+
+        /// iOS: Xcode projesi (Windows'ta üretilir; GitHub'ın Mac makinesi pod install + imza + TestFlight yüklemesi yapar). TestFlight
+        /// test derlemesi: FPS göstergesi + test sıfırla var.
+        [MenuItem("Yaramaz/Derle/iOS Xcode projesi (test derlemesi)")]
+        public static void IosXcode() => IosXcode(true);
+
+        /// iOS mağaza (yayın) derlemesi: test araçları yok.
+        [MenuItem("Yaramaz/Derle/Mağaza (yayın)/iOS Xcode projesi")]
+        public static void IosXcodeMagaza() => IosXcode(false);
+
+        static void IosXcode(bool test)
         {
             string yer = Path.Combine(Cikti, "ios");
             string sonuc;
@@ -32,13 +48,13 @@ namespace Yaramaz.Editor
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                     target = BuildTarget.iOS, targetGroup = BuildTargetGroup.iOS,
-                    locationPathName = yer, options = BuildOptions.None
+                    locationPathName = yer, options = BuildOptions.None, extraScriptingDefines = Semboller(test)
                 };
                 BolumPaket.Kur(); // bölüm odaları/eşyaları Addressables gruplarında (Revize 4), yeni seviye eşyası da girsin
                 PaketAdlariHash();
                 DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
-                sonuc = $"{r.summary.result} hata={r.summary.totalErrors} sure={r.summary.totalTime} -> {yer}";
+                sonuc = $"{r.summary.result} {Tur(test)} hata={r.summary.totalErrors} sure={r.summary.totalTime} -> {yer}";
             }
             catch (Exception e) { sonuc = "ISTISNA " + e; }
             Directory.CreateDirectory(Cikti);
@@ -264,8 +280,15 @@ namespace Yaramaz.Editor
         }
 #endif
 
-        [MenuItem("Yaramaz/Derle/Android AAB (imzalı)")]
-        public static void AndroidAab()
+        /// Android imzalı AAB, Play kapalı test derlemesi: FPS göstergesi + test sıfırla var (debuggable DEĞİL).
+        [MenuItem("Yaramaz/Derle/Android AAB (imzalı, test derlemesi)")]
+        public static void AndroidAab() => AndroidAab(true);
+
+        /// Android imzalı AAB, mağaza (yayın) derlemesi: test araçları yok.
+        [MenuItem("Yaramaz/Derle/Mağaza (yayın)/Android AAB (imzalı)")]
+        public static void AndroidAabMagaza() => AndroidAab(false);
+
+        static void AndroidAab(bool test)
         {
             Directory.CreateDirectory(Cikti);
             if (!HedefDogru(BuildTarget.Android, "sonuc.txt")) return;
@@ -293,14 +316,14 @@ namespace Yaramaz.Editor
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                     target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
-                    locationPathName = Path.Combine(Cikti, $"MischiefAtHome_{PlayerSettings.Android.bundleVersionCode}.aab"),
-                    options = BuildOptions.None
+                    locationPathName = Path.Combine(Cikti, $"MischiefAtHome_{PlayerSettings.Android.bundleVersionCode}{(test ? "_test" : "")}.aab"),
+                    options = BuildOptions.None, extraScriptingDefines = Semboller(test)
                 };
                 BolumPaket.Kur(); // bölüm odaları/eşyaları Addressables gruplarında (Revize 4), yeni seviye eşyası da girsin
                 PaketAdlariHash();
                 DilFontPaketi.Hazirla(o.target); // dil fontları isteğe bağlı paketlere (2026-12-16)
                 var r = BuildPipeline.BuildPlayer(o);
-                sonuc = $"{r.summary.result} hata={r.summary.totalErrors} boyut={r.summary.totalSize / 1048576f:0.0}MB sure={r.summary.totalTime} -> {o.locationPathName}";
+                sonuc = $"{r.summary.result} {Tur(test)} hata={r.summary.totalErrors} boyut={r.summary.totalSize / 1048576f:0.0}MB sure={r.summary.totalTime} -> {o.locationPathName}";
             }
             catch (Exception e) { sonuc = "ISTISNA " + e; }
             finally

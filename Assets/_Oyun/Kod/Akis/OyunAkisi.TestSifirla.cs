@@ -5,9 +5,10 @@ using UnityEngine;
 
 namespace Yaramaz
 {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // A3d yayın uyumluluğu (2026-12-22, C1): bu dosya ve FpsGostergesi.cs YALNIZ editörde ve geliştirme derlemesinde (Development
-    // Build) derlenir; yayın derlemesinde (mağaza, TestFlight/kapalı test dahil, DerlemeAraci BuildOptions.None) düğmeler yoktur.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || YARAMAZ_TEST_ARACLARI
+    // A3d yayın uyumluluğu (2026-12-22, C1) + A3e: bu dosya ve FpsGostergesi.cs editörde, geliştirme derlemesinde ve TEST derlemesinde
+    // (YARAMAZ_TEST_ARACLARI: DerlemeAraci'nin varsayılan menüleri, TestFlight ve Play kapalı test) derlenir; mağaza (yayın)
+    // derlemesinde ("Yaramaz/Derle/Mağaza (yayın)", sembolsüz) düğmeler ve gösterge yoktur.
     // GEÇİCİ — TestFlight testi için (2026-12-16, kullanıcı isteği): "Her şeyi sıfırla" düğmesi. Uygulamayı ilk kurulmuş gibi
     // yapar (bütün kayıt + ayarlar + albüm dosyaları + bulut kaydı silinir) ve kapatır. Mağazaya (prod) çıkmadan önce bu dosya
     // ve AyarlariAc içindeki TestSifirlaKur çağrısı kaldırılır; FPS düğmesiyle birlikte FpsGostergesi.cs de (GDD notu).

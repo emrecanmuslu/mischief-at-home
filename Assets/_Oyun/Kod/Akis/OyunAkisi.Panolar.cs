@@ -183,8 +183,8 @@ namespace Yaramaz
         {
             if (ayarlarEkrani == null) { Salla(ayarlarDugmesi.transform); return; }
             // mobil test 2 (2026-12-21): satır boyları açılışta bir kez ölçülür (iki kez ölçmek ~2 ms'lik ek iş, takılma payı)
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            TestSifirlaKur(); // yalnız geliştirme derlemesinde ve editörde (A3d yayın uyumluluğu C1): yayın derlemesine hiç girmez
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || YARAMAZ_TEST_ARACLARI
+            TestSifirlaKur(); // editörde, geliştirme ve test derlemesinde (A3d C1 + A3e YARAMAZ_TEST_ARACLARI): mağaza derlemesine hiç girmez
 #endif
             if (ayarReklamIzinDugmesi != null) ayarReklamIzinDugmesi.gameObject.SetActive(Reklam.GizlilikSecenegiVar);
             SatirlariDiz();
