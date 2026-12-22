@@ -12,7 +12,7 @@ namespace Yaramaz.Editor
 {
     /// <summary>
     /// Çocuk hareketi kanıtı (geliştirici aracı, 2026-12-22; kullanıcı: "her koşulda GIF ile göster"). Play'de bir seviye açar, bölüm
-    /// planını durdurur ve çocuğa sabit koşullar oynatır (kısa/orta/uzun yürüyüş, koşu, sinsi, yerinde ve yürürken dönüş, köşe,
+    /// planını durdurur ve çocuğa sabit koşullar oynatır (kısa/orta/uzun yürüyüş, koşu, yerinde ve yürürken dönüş, köşe,
     /// kalkış/duruş, hız geçişi, ağır çekime giriş/çıkış, kapı geçidi, tırmanma, uzanma, alma, zıplama, eğilme, tepkiler).
     /// Oyun zamanı sabit adımla ilerler (Time.captureFramerate): ölçüm ve kareler tekrarlanabilir. Her koşul için:
     ///  - ayak ölçümü (her karede, IK ve LateUpdate bittikten sonra): basan kemiğin (bilek + parmak, iki ayak) zemindeki kayması
@@ -293,7 +293,7 @@ namespace Yaramaz.Editor
             var l = new List<Kosul>();
             MerkezBul(y);
 
-            // --- yürüyüş: kısa / orta / uzun, koşu, sinsi ---
+            // --- yürüyüş: kısa / orta / uzun, koşu ---
             l.Add(S("yuru_kisa", () => c.Yerles(C - yan * 0.25f, A(yan)), () => c.Yuru(C + yan * 0.25f, 0f)));
             l.Add(S("yuru_orta", () => c.Yerles(solUc, A(yan)), () => c.Yuru(sagUc, 0f)));
             if (KoseliYol(5f, 9f, 2, 11, out var ua, out var ub, out var uilk) || KoseliYol(4.5f, 9f, 1, 11, out ua, out ub, out uilk))
@@ -304,7 +304,6 @@ namespace Yaramaz.Editor
             }
             else olaylar.Add("uzun yol bulunamadı");
             l.Add(S("kosu", () => c.Yerles(solUc, A(yan)), () => c.Yuru(sagUc, 0f, true)));
-            l.Add(S("sinsi", () => c.Yerles(solUc, A(yan)), () => c.Yuru(sagUc, 0f, sinsi: true)));
             l.Add(S("yuru_yavas", () => c.Yerles(solUc, A(yan)), () => c.Yuru(sagUc, 0f, false, 0.6f)));
 
             // --- kalkış / duruş, hız geçişi ---
@@ -366,7 +365,7 @@ namespace Yaramaz.Editor
             l.Add(S("tepki_heyecan_kos", () => c.Yerles(C, A(-ileri)), () => c.Heyecanlan(),
                 zaman: s => { if (Gecti(s, 1.3f)) c.Yuru(solUc, 0f, true); }, bitti: () => Time.time - t0 > 1.5f && Durdu()));
             l.Add(S("tepki_kikir_niyet", () => c.Yerles(C, A(-ileri)), () => c.Niyetlen(sagUc),
-                zaman: s => { if (Gecti(s, 1.6f)) c.Yuru(sagUc, 0f, false, 1f, true); }, bitti: () => Time.time - t0 > 1.8f && Durdu()));
+                zaman: s => { if (Gecti(s, 1.6f)) c.Yuru(sagUc, 0f); }, bitti: () => Time.time - t0 > 1.8f && Durdu()));
             l.Add(S("yururken_reddet", () => c.Yerles(solUc, A(yan)), () => c.Yuru(sagUc, 0f),
                 zaman: s => { if (Gecti(s, 0.9f)) c.Reddet(C - ileri); }));
             l.Add(S("dururken_reddet", () => c.Yerles(C, A(yan)), () => c.Reddet(C - ileri), bitti: () => Time.time - t0 > 3f));

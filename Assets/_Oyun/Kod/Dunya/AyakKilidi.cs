@@ -37,7 +37,7 @@ namespace Yaramaz
         /// Yerleşmede adım atılacak en küçük ayrılık (m).
         public float yerlesEsik = 0.006f;
         /// Parmak ucu: bilekten parmak eklemine uzaklık, ayak yönü çerçevesinde (sıfır: yalnız bilek/pati). Bilek kalkıp parmak
-        /// yerdeyken (topuk kalkışı, sinsi parmak ucu yürüyüşü) parmak noktası kilitlenir; parmak önce basarsa önce o kilitlenir.
+        /// yerdeyken (topuk kalkışı) parmak noktası kilitlenir; parmak önce basarsa önce o kilitlenir.
         public Vector3 parmak;
 
         enum Mod { Yok, Bilek, Parmak }

@@ -11,7 +11,7 @@ namespace Yaramaz.Editor
     /// <summary>
     /// Ayak kayması denetimi (geliştirici aracı, 2026-12-21; kural "ayak yere tam basar"). Play'de bir seviye açar (Play değilse açar),
     /// bölüm planını durdurur ve yürüyen her karaktere (çocuk, anne, kedi) sabit senaryolar oynatır: düz yürüme, koşu, kalkış/duruş,
-    /// yay ve yerinde dönüşler (90°/180°), hızlı dönüş, uzanma, sinsi yürüyüş, köşeli yol, ağır çekim ve hız ölçeği değişimi.
+    /// yay ve yerinde dönüşler (90°/180°), hızlı dönüş, uzanma, köşeli yol, ağır çekim ve hız ölçeği değişimi.
     /// Her karede (çizimden hemen önce, IK ve LateUpdate düzeltmeleri bittikten sonra) ayak kemikleri izlenir (Humanoid: LeftFoot,
     /// RightFoot, LeftToes, RightToes; kedi: pati kemikleri). Basma evresi: kemik zemine yakın (en alttaki seviyesinin 1,2 cm içinde)
     /// ve dikey hızı düşük. Her basmada kemiğin yataydaki kayması (temas noktasından en çok uzaklaşması, cm) ve aynı sürede gövdenin
@@ -240,7 +240,6 @@ namespace Yaramaz.Editor
 
             l.Add(S("duz_yurume", () => c.Yerles(C - yan * L, A(yan)), () => c.Yuru(C + yan * L, 0f)));
             l.Add(S("kosu", () => c.Yerles(C - yan * L, A(yan)), () => c.Yuru(C + yan * L, 0f, true)));
-            l.Add(S("sinsi", () => c.Yerles(C - yan * L, A(yan)), () => c.Yuru(C + yan * L, 0f, sinsi: true)));
             l.Add(S("dur_kalk", () => c.Yerles(C - yan * L, A(yan)), () => c.Yuru(C, 0f).ChainDelay(0.5f).ChainCallback(c, u => u.Yuru(C + yan * L, 0f)),
                 bitti: () => Time.time - t0 > 1f && Durdu()));
             l.Add(S("yay_donus90", () => c.Yerles(C - ileri * Li, A(-ileri)), () => c.Yuru(C - ileri * Li + yan * D, 0f)));

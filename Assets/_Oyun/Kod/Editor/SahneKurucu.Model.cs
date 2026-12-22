@@ -12,16 +12,16 @@ namespace Yaramaz.Editor
     {
         const string CocukKlasor = Kok + "/Modeller/Cocuk";
         // eşya alma (Mixamo, 2026-12-13): AlIkiEl = Picking Up, AlTekEl = Picking Up Object, Kucak = Box Idle, Incele = Lifting
-        // canlılık (Mixamo, 2026-12-14; kullanıcı: "çocuk kaskatı, Sims gibi canlı olsun"): Sinsi = Sneak Walk (plana sinsi sokulma),
-        // EtrafaBak / Dusun = boşta çeşitleri, Sevinc / Heyecan / Alkis = sevinç tepkileri, KafaSalla / Somurt / Agla = planı bozulunca,
+        // canlılık (Mixamo, 2026-12-14; kullanıcı: "çocuk kaskatı, Sims gibi canlı olsun"; Sinsi = Sneak Walk 2026-12-23 kullanıcı kararıyla
+        // kaldırıldı: çocuk planına normal yürüyüşle gider): EtrafaBak / Dusun = boşta çeşitleri, Sevinc / Heyecan / Alkis = sevinç tepkileri, KafaSalla / Somurt / Agla = planı bozulunca,
         // Egil = yerden alma çeşidi, Basamak = tabureye adım atıp çıkma
         static readonly string[] CocukDurumlari = { "Bosta", "Uzan", "Zipla", "Kikir", "Saskin", "AlIkiEl", "AlTekEl", "Kucak", "Incele",
             "EtrafaBak", "Dusun", "Sevinc", "Heyecan", "Alkis", "KafaSalla", "Somurt", "Agla", "Egil", "Basamak" };
         /// Yürüyüşler taban katmanında durum değildir: "Yuruyus" katmanında oynar, zamanı kod verir (YuruyusKatmani).
-        static readonly string[] CocukYuruyusleri = { "Yuru", "Kos", "Sinsi" };
+        static readonly string[] CocukYuruyusleri = { "Yuru", "Kos" };
         /// İçe aktarılan ama denetleyicide durumu olmayan hareketler: Tirman (merdivene tırmanma) yüksek bir tırmanış eklenince kullanılacak.
         static readonly string[] CocukYedekHareketler = { "Tirman" };
-        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak" or "Sinsi";
+        static bool Dongu(string d) => d is "Bosta" or "Yuru" or "Kos" or "Uzan" or "Kucak";
         /// Kök hareketi poza gömülmez (yer değiştiren klipler): uygulanmadığı için atılır, yeri kod (tween) sürer; beden kökte kalır.
         static bool KokSerbest(string d) => d is "Basamak" or "Tirman";
 
@@ -436,9 +436,9 @@ namespace Yaramaz.Editor
         }
 
         // ---------------- yürüyüş katmanı (2026-12-22, hareket sistemi sıfırdan) ----------------
-        // Yürüyüş, koşu ve sinsi yürüyüş "Yuruyus" katmanında (1; kol katmanlarının altında, bütün beden) oynar. Durumların zamanı
+        // Yürüyüş ve koşu "Yuruyus" katmanında (1; kol katmanlarının altında, bütün beden) oynar. Durumların zamanı
         // parametreden gelir (hareket zamanı): adım evresini kod verir (YuruyusPlani), ayaklar plana göre basar (CocukAyak), katman
-        // ağırlığını da kod verir (hız arttıkça alttaki duruştan yürüyüşe). Sinsi klibinde iki döngü var: kendi parametresi (FazSinsi).
+        // ağırlığını da kod verir (hız arttıkça alttaki duruştan yürüyüşe). Eski Sinsi durumu ve FazSinsi parametresi kurulumda silinir.
         // Yerinde dönüş klibi yok: dönüş adımlarını da plan atar.
         static readonly string[] EskiYuruyusDurumlari = { "Yuru", "Kos", "Sinsi", "DonSol", "DonSag", "Don180", "Don180Sol" };
 
@@ -458,8 +458,9 @@ namespace Yaramaz.Editor
                 if (o is BlendTree b && (b.name == "YuruKarisim" || b.name == "KosKarisim")) { AssetDatabase.RemoveObjectFromAsset(b); Object.DestroyImmediate(b, true); }
             for (int i = ac.parameters.Length - 1; i >= 0; i--)
                 if (ac.parameters[i].name is "Hiz" or "DonusAcisi") ac.RemoveParameter(i);
-            foreach (var p in new[] { "Faz", "FazSinsi" })
-                if (!System.Array.Exists(ac.parameters, x => x.name == p)) ac.AddParameter(p, AnimatorControllerParameterType.Float);
+            for (int i = ac.parameters.Length - 1; i >= 0; i--)
+                if (ac.parameters[i].name == "FazSinsi") ac.RemoveParameter(i); // sinsi yürüyüş kaldırıldı (2026-12-23)
+            if (!System.Array.Exists(ac.parameters, x => x.name == "Faz")) ac.AddParameter("Faz", AnimatorControllerParameterType.Float);
             // katman varsa yeniden kurulur (alt varlık birikmesin)
             var ls = new System.Collections.Generic.List<AnimatorControllerLayer>(ac.layers);
             int eski = ls.FindIndex(x => x.name == "Yuruyus");
@@ -481,7 +482,7 @@ namespace Yaramaz.Editor
                 if (klip == null) { Debug.LogWarning("[Kurucu] yürüyüş klibi yok: " + d); continue; }
                 var st = ysm.AddState(d, new Vector3(300, 60 * k++, 0));
                 st.motion = klip; st.iKOnFeet = false;
-                st.timeParameterActive = true; st.timeParameter = d == "Sinsi" ? "FazSinsi" : "Faz";
+                st.timeParameterActive = true; st.timeParameter = "Faz";
                 if (d == "Yuru") ysm.defaultState = st;
             }
             ls.Insert(1, new AnimatorControllerLayer { name = "Yuruyus", stateMachine = ysm, defaultWeight = 0f, blendingMode = AnimatorLayerBlendingMode.Override });

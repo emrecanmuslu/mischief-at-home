@@ -39,7 +39,7 @@ namespace Yaramaz
         [Tooltip("Balondaki simgenin boyu (metre)")]
         public float simgeBoyu = 0.2f;
         [Header("Hareket")]
-        [Tooltip("Yürüme (ve sinsi yürüyüş) tepe hızı (metre/sn): süresi verilmeyen yürüyüşün süresi bu tepe hızdan kurulur (A4 2026-12-22: 1,1)")]
+        [Tooltip("Yürüme tepe hızı (metre/sn): süresi verilmeyen yürüyüşün süresi bu tepe hızdan kurulur (A4 2026-12-22: 1,1)")]
         public float hiz = 1.1f;
         [Tooltip("Koşma hızı (metre/sn)")]
         public float kosu = 2.3f;
@@ -190,7 +190,7 @@ namespace Yaramaz
         [System.NonSerialized] public Transform ilgiHedef;
         Tween canlilikTw; float bostaSure, siradakiCesit = 5f, kameraBakis; int sonCesit = -1;
         const float CanlilikAdim = 0.35f;
-        static readonly int H_Bosta = Animator.StringToHash("Bosta"), H_Yuru = Animator.StringToHash("Yuru"), H_Sinsi = Animator.StringToHash("Sinsi"),
+        static readonly int H_Bosta = Animator.StringToHash("Bosta"), H_Yuru = Animator.StringToHash("Yuru"),
             H_Kos = Animator.StringToHash("Kos"), H_Uzan = Animator.StringToHash("Uzan"), H_Kucak = Animator.StringToHash("Kucak");
 
         void CanlilikBaslat()

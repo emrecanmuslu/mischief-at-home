@@ -200,7 +200,7 @@ namespace Yaramaz
             var nokta = h.Yaklasma(cocuk.transform.position, d.yaklasma);
             DusenHazirla(d); // yüksek hedef düşerse çocuk koşup kapar (mobil test 3)
             if (d.agirCekim > 0f) AgirIzle(d, nokta);
-            cocuk.Yuru(nokta, d.sure, d.kosar, d.hizCarpani, sinsi: true).ChainCallback(() =>
+            cocuk.Yuru(nokta, d.sure, d.kosar, d.hizCarpani).ChainCallback(() =>
             {
                 if (!aktif || durum != d) return;
                 cocuk.Uzan(h.transform.position);

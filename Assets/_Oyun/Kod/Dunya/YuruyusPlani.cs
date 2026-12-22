@@ -3,18 +3,18 @@ using UnityEngine;
 
 namespace Yaramaz
 {
-    public enum YuruyusTuru { Yuru, Kos, Sinsi }
+    public enum YuruyusTuru { Yuru, Kos }
 
     /// Bir yürüyüş türünün klipten ölçülen adım ölçüleri (2026-12-22; editörde klip örneklenerek, kök uzayında, ileri = yüz yönü).
     /// Evre bir tam döngüdür (sol + sağ adım); sağ ayak yarım döngü sonradır.
     public readonly struct AdimOlcusu
     {
-        /// Döngü süresi (sn; klip kendi hızında) ve o hızda bir döngüde alınan yol (m). Yürüyüş ve sinsi yürüyüşte basış payı 0,5'in
-        /// üstündedir (iki ayak birden havada kalmaz; sinsi klibinde 0,44 ölçüldü, plan 0,52 kullanır); koşuda uçuş evresi vardır.
+        /// Döngü süresi (sn; klip kendi hızında) ve o hızda bir döngüde alınan yol (m). Yürüyüşte basış payı 0,5'in üstündedir
+        /// (iki ayak birden havada kalmaz); koşuda uçuş evresi vardır.
         public readonly float dongu, adim;
         /// Sol ayağın yere bastığı evre; basılı kaldığı süre (döngü payı); bastıktan bileğin kalçanın altına gelişine kadar geçen pay.
         public readonly float bas, durus, orta;
-        /// Adımın klibe göre en çok uzaması; salınımda ayağın yerden boşluğu (m); klipte kaç döngü var (Sinsi: 2 → evre yarıya iner).
+        /// Adımın klibe göre en çok uzaması; salınımda ayağın yerden boşluğu (m); klipte kaç döngü var (2 olursa evre yarıya iner).
         public readonly float uzama, bosluk, klipCarpan;
         /// Basan ayağın altından gövdenin en çok geçtiği yol (m): adım uzayınca ayak daha erken kalkar (bacak gerilip kopmaz).
         public readonly float durusYol;
@@ -26,11 +26,10 @@ namespace Yaramaz
 
         static readonly AdimOlcusu yuru = new(1.1f, 0.745f, 0.245f, 0.53f, 0.25f, 1.06f, 0.035f, 1f, 0.42f);
         static readonly AdimOlcusu kos = new(0.8f, 0.93f, 0.25f, 0.24f, 0.08f, 1.1f, 0.05f, 1f, 0.3f);
-        static readonly AdimOlcusu sinsi = new(0.8333f, 0.84f, 0.38f, 0.52f, 0.2f, 1.1f, 0.04f, 0.5f, 0.42f);
         /// Yürüyüş gibi basış süresi (koşu yavaşken buna yaklaşır; yerinde dönüş adımları da bununla).
         public const float YuruDurus = 0.53f;
 
-        public static AdimOlcusu Al(YuruyusTuru t) => t == YuruyusTuru.Kos ? kos : t == YuruyusTuru.Sinsi ? sinsi : yuru;
+        public static AdimOlcusu Al(YuruyusTuru t) => t == YuruyusTuru.Kos ? kos : yuru;
     }
 
     /// Plan başında bir ayağın durumu: yerde (yer, yaw) ya da havada (u: salınım payı, eski hedefiyle).

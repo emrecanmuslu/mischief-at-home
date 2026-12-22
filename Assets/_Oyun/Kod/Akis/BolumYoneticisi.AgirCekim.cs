@@ -75,7 +75,7 @@ namespace Yaramaz
             var f = yeni - izNokta; f.y = 0f;
             if (f.sqrMagnitude < 0.45f * 0.45f) return;
             izNokta = yeni;
-            cocuk.Yuru(yeni, d.sure, d.kosar, d.hizCarpani, sinsi: true).ChainCallback(() =>
+            cocuk.Yuru(yeni, d.sure, d.kosar, d.hizCarpani).ChainCallback(() =>
             {
                 if (!aktif || durum != d) return;
                 cocuk.Uzan(h.transform.position);

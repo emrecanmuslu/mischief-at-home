@@ -55,7 +55,7 @@ namespace Yaramaz
 
     /// <summary>
     /// Çocuğun yürüyüşü (2026-12-22, hareket sistemi sıfırdan; bkz. YuruyusPlani, CocukAyak).
-    /// Her yer değiştirme ve dönüş bir plandır: yürüyüş/koşu/sinsi (Yuru), yerinde dönüş (BakDon), fren (Dur), eşyaya yaklaşma (Al),
+    /// Her yer değiştirme ve dönüş bir plandır: yürüyüş/koşu (Yuru), yerinde dönüş (BakDon), fren (Dur), eşyaya yaklaşma (Al),
     /// geçitten çıkış. Plan önceden kurulur; bir tween plan zamanını ilerletir (PlanAdim): kök yere ve yöne oturur, animatörün yürüyüş
     /// katmanı adım evresini ve ağırlığını alır, ayak IK'sı izleri, ayak sesi basış anını plandan okur. Ağır çekim tween'in zaman
     /// ölçeğidir: her şey aynı oranda yavaşlar, ayak kaymaz. Yürürken yeni hedef verilirse plan şimdiki hız ve adımdan sürer.
@@ -77,7 +77,7 @@ namespace Yaramaz
         bool donBekleyen, donBekleyenAdimli;
         readonly int[] adimNo = new int[2];
         readonly List<Vector3> ekYol = new(), tahminYol = new();
-        static readonly int P_Faz = Animator.StringToHash("Faz"), P_FazSinsi = Animator.StringToHash("FazSinsi");
+        static readonly int P_Faz = Animator.StringToHash("Faz");
         /// Bundan küçük dönüş hızlıdır (0,3 sn), süresi sayılmaz (derece).
         const float DonEsik = 35f;
 
@@ -89,14 +89,14 @@ namespace Yaramaz
 
         // ---------------- yürüyüş ----------------
         /// Hedefe yürür; süre 0 ise normal hızla (kosarak: koşu hızıyla). Bitince geriye dönen dizi tamamlanır.
-        /// sinsi: planına sokulurken (bölüm yöneticisi) yürüyüş yerine "Sinsi" (sneak walk); koşu değişmez.
-        public Sequence Yuru(Vector3 hedef, float sure = 0f, bool kosarak = false, float hizCarpani = 1f, bool sinsi = false)
+        /// Planına sokulurken de normal yürüyüş (sinsi yürüyüş kaldırıldı, kullanıcı kararı 2026-12-23).
+        public Sequence Yuru(Vector3 hedef, float sure = 0f, bool kosarak = false, float hizCarpani = 1f)
         {
             PlanDurumu(out var q); // süren hareketin hızı, adım evresi, ayakları
             HareketKes(); YeniHareket();
             float uzunluk = YolBulucu.Bul(q.bas, hedef, noktalar, gecit: true);
             bool sureVerildi = sure > 0f;
-            // süre tepe hızdan kurulur, ortalamadan değil (kalkış/frende tepe aşmasın): koşu kosuTepe, yürüyüş/sinsi 'hiz' (A4 2026-12-22:
+            // süre tepe hızdan kurulur, ortalamadan değil (kalkış/frende tepe aşmasın): koşu kosuTepe, yürüyüş 'hiz' (A4 2026-12-22:
             // yürüyüş de tepe hızla; önce ortalama 1,1 idi → tepe ~1,36 m/sn, kullanıcı "biraz yavaşlat": tepe 1,1)
             if (sure <= 0f) sure = Mathf.Max(0.2f, YuruyusPlani.TepeSure(uzunluk, (kosarak ? profil.kosuTepe : hiz) * hizCarpani, profil));
             hareket = Sequence.Create();
@@ -109,11 +109,11 @@ namespace Yaramaz
             }
             // koşu/yürüyüş seçimi; süre verilmişse ortalama hız eşiği
             bool kos = sureVerildi ? uzunluk / sure > Mathf.Min(kosmaHizi, profil.kosmaEsigi) : (kosarak ? kosu : hiz) * hizCarpani > kosmaHizi;
-            q.koseler = noktalar; q.tur = kos ? YuruyusTuru.Kos : sinsi ? YuruyusTuru.Sinsi : YuruyusTuru.Yuru;
+            q.koseler = noktalar; q.tur = kos ? YuruyusTuru.Kos : YuruyusTuru.Yuru;
             q.sure = sure; q.sureVerildi = sureVerildi; q.hizCarpani = hizCarpani;
             float T = plan.YuruKur(q);
-            // ayak sesi: zemine göre, basan ayağın yerinden (3B). Telefonda duyulsun: yürüyüş 0,65, koşu 0,8, sinsi 0,3 (parmak ucu)
-            adimSes = kos ? 0.8f : q.tur == YuruyusTuru.Sinsi ? 0.3f : Mathf.Lerp(0.5f, 0.65f, Mathf.Clamp01(hizCarpani));
+            // ayak sesi: zemine göre, basan ayağın yerinden (3B). Telefonda duyulsun: yürüyüş 0,65, koşu 0,8
+            adimSes = kos ? 0.8f : Mathf.Lerp(0.5f, 0.65f, Mathf.Clamp01(hizCarpani));
             adimKalan = int.MaxValue;
             PlanBasla(true);
             hareket.Chain(Tween.Custom(this, 0f, T, T, (c, t) => c.PlanAdim(t), Ease.Linear));
@@ -315,14 +315,14 @@ namespace Yaramaz
         /// Her şeyi olduğu yerde keser (ışınlama, tırmanma): fren yok.
         void PlanKes() { HareketKes(); PlandanCik(); }
 
-        /// Yeni kurulan plan başlar: yürüyüşse katmanda doğru klip (yürü/koş/sinsi; katman açıksa yumuşak geçiş), ilk kare hemen.
+        /// Yeni kurulan plan başlar: yürüyüşse katmanda doğru klip (yürü/koş; katman açıksa yumuşak geçiş), ilk kare hemen.
         void PlanBasla(bool yurume)
         {
             planda = true; planYurume = yurume; adimNo[0] = adimNo[1] = 0;
             katmanTw.Stop();
             if (yurume && animator != null && katYuru >= 0)
             {
-                int h = plan.Tur == YuruyusTuru.Kos ? H_Kos : plan.Tur == YuruyusTuru.Sinsi ? H_Sinsi : H_Yuru;
+                int h = plan.Tur == YuruyusTuru.Kos ? H_Kos : H_Yuru;
                 if (h != yuruDurum)
                 {
                     if (katmanW > 0.05f) animator.CrossFadeInFixedTime(h, 0.2f, katYuru); else animator.Play(h, katYuru);
@@ -342,7 +342,7 @@ namespace Yaramaz
             if (animator != null && katYuru >= 0)
             {
                 KatmanAgirlik(Mathf.MoveTowards(katmanW, w, Time.deltaTime * 6f));
-                animator.SetFloat(P_Faz, Mathf.Repeat(fz, 1f)); animator.SetFloat(P_FazSinsi, Mathf.Repeat(fz * 0.5f, 1f));
+                animator.SetFloat(P_Faz, Mathf.Repeat(fz, 1f));
             }
             float bosluk = plan.Olcu.bosluk;
             for (int k = 0; k < 2; k++)
