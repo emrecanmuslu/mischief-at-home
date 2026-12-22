@@ -48,7 +48,8 @@ namespace Yaramaz.Editor
             var d = kutu.GetComponent<KeceDugme>(); if (d == null) d = DugmeYap(kutu, false);
             var ay = ArayuzAyarlari.Ornek;
             var arti = Kece(kutu, "Arti", ay.turuncu, new Vector2(48, 48), AltSol, new Vector2(6, 8), 24);
-            var ak = arti.GetComponent<Kece>(); if (ak != null) { ak.dikis = false; ak.golgeKayma = 3; ak.Kur(); }
+            // süs rozeti (dokunuşu sayaç düğmesi alır): dokunmaz, yoksa Kece her yeniden kuruluşta gövdeyi dokunur yapar ve sahne kurucunun çıktısından sapardı
+            var ak = arti.GetComponent<Kece>(); if (ak != null) { ak.dikis = false; ak.golgeKayma = 3; ak.dokunmaz = true; ak.Kur(); }
             Yazi(arti, "Yazi", null, "+", 38, Color.white, true, new Vector2(0, 2), new Vector2(44, 44));
             foreach (var g in arti.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             return d;
