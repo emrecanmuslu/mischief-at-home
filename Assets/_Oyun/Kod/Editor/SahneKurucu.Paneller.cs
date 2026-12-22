@@ -79,7 +79,7 @@ namespace Yaramaz.Editor
             var ayarK = Kare("AyarlarDugmesi", ay.mor, "cark", 282);
             Yazi(bastanK, "Ad", "duraklat.bastan", "Baştan", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
             Yazi(anaK, "Ad", "duraklat.anaMenu", "Ana Menü", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
-            Yazi(haritaK, "Ad", "duraklat.harita", "Harita", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
+            Yazi(haritaK, "Ad", "duraklat.harita", "Bölümler", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
             Yazi(ayarK, "Ad", "duraklat.ayarlar", "Ayarlar", 38, beyaz, true, new Vector2(0, -60), new Vector2(146, 60)).fontSizeMin = 22;
             var bastan = DugmeYap(bastanK, false); var haritaD = DugmeYap(haritaK, false); var durAyar = DugmeYap(ayarK, false); var anaD = DugmeYap(anaK, false);
             (KeceDugme, Image, RectTransform, RectTransform) Anahtar(string ad, string simge, float y)
