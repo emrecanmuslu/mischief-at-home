@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 namespace Yaramaz
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // A3d yayın uyumluluğu (2026-12-22, C1): yalnız editörde ve geliştirme derlemesinde derlenir (yayında gösterge ve açılışta
+    // kendiliğinden kurulma yok; eski test derlemesinden kalan "test.fps" kaydı yayında etkisiz).
     /// <summary>
     /// GEÇİCİ — TestFlight testi (mobil test 2, 2026-12-21, kullanıcı isteği): ekranın sol üstünde kare hızı göstergesi.
     /// Ayarlar'daki "Test: FPS göstergesi" düğmesiyle açılır/kapanır ("Test: her şeyi sıfırla" ile aynı koşul: test derlemesinde
@@ -89,4 +92,5 @@ namespace Yaramaz
             var s = Performans.KisaDurum; if (s != sonDurum) { sonDurum = s; durum.text = s; }
         }
     }
+#endif
 }

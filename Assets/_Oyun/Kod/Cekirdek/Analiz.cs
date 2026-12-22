@@ -14,26 +14,63 @@ namespace Yaramaz
     /// Yalnız cihazda çalışır; editörde hiçbir şey göndermez (yalnız konsola yazar).
     /// Olaylar Firebase'in önerilen adlarıyla: level_start, level_end (success), ayrıca kaza ve ipucu.
     /// Kişisel veri gönderilmez; oyuncu adı, Game Center kimliği vb. yok.
+    /// A3d yayın uyumluluğu (2026-12-22, rapor R5): Firebase YAŞ KAPISINDAN SONRA başlar (YasKapisi → Baslat). Derlemede toplama
+    /// kapalı başlar (Android manifest / iOS Info.plist, DerlemeAraci): kapıdan önce hiçbir olay, çökme raporu ya da kimlik gitmez.
+    /// Kapıdan sonra önce izin kipi yazılır (VeriIzni: 13 altında reklam depolama/verisi/kişiselleştirme hep kapalı, yani reklam
+    /// kimliği toplanmaz), sonra toplama açılır. Kapıdan önce gelen olaylar kuyrukta bekler (en çok 50).
     /// </summary>
     public static class Analiz
     {
-        static bool hazir;
+        static bool hazir, basladi, firebaseHazir;
         static readonly List<System.Action> bekleyen = new List<System.Action>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Baslat()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Sifirla() { hazir = basladi = firebaseHazir = false; bekleyen.Clear(); }
+
+        /// Yaş kapısı cevaplanınca (ya da daha önce cevaplanmışsa açılışta) bir kez: YasKapisi çağırır.
+        public static void Baslat()
         {
+            if (basladi) return;
+            basladi = true;
 #if !UNITY_EDITOR
             FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(t =>
             {
                 if (t.Result != DependencyStatus.Available) { Debug.LogWarning("[Analiz] Firebase hazır değil: " + t.Result); return; }
                 var app = FirebaseApp.DefaultInstance;
                 Crashlytics.ReportUncaughtExceptionsAsFatal = true;
-                FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
-                hazir = true;
-                foreach (var a in bekleyen) a();
-                bekleyen.Clear();
+                Crashlytics.IsCrashlyticsCollectionEnabled = true; // çökme raporu: iç işleyiş (13 altında da)
+                firebaseHazir = true;
+                // izin bilgisi (UMP) gelince izin kipi yazılır, ancak sonra toplama açılır; bilgi gelmezse (ağ yok) TCF/kapalı varsayılanla
+                VeriIzni.Guncelle(() =>
+                {
+                    VeriIzni.Uygula();
+                    FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+                    hazir = true;
+                    foreach (var a in bekleyen) a();
+                    bekleyen.Clear();
+                });
             });
+#else
+            Debug.Log("[Analiz] başladı (yaş kapısından sonra)");
+#endif
+        }
+
+        /// Firebase izin kipi (consent mode): ölçüm, reklam depolama (reklam kimliği dahil), reklam verisi, kişiselleştirme.
+        /// VeriIzni hesaplar; Firebase henüz hazır değilse hazır olunca yeniden yazılır.
+        public static void IzinAyarla(bool olcum, bool depo, bool veri, bool kisisel)
+        {
+#if !UNITY_EDITOR
+            if (!firebaseHazir) return;
+            FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
+            {
+                { ConsentType.AnalyticsStorage, olcum ? ConsentStatus.Granted : ConsentStatus.Denied },
+                { ConsentType.AdStorage, depo ? ConsentStatus.Granted : ConsentStatus.Denied },
+                { ConsentType.AdUserData, veri ? ConsentStatus.Granted : ConsentStatus.Denied },
+                { ConsentType.AdPersonalization, kisisel ? ConsentStatus.Granted : ConsentStatus.Denied },
+            });
+            FirebaseAnalytics.SetUserProperty(FirebaseAnalytics.UserPropertyAllowAdPersonalizationSignals, kisisel ? "true" : "false");
+#else
+            Debug.Log($"[Analiz] izin: olcum={olcum} reklamDepo={depo} reklamVeri={veri} kisisel={kisisel}");
 #endif
         }
 
@@ -99,13 +136,14 @@ namespace Yaramaz
 #endif
         }
 
-        /// Yaş kapısı cevaplandı: yalnız "13 altı mı" bayrağı gider (yıl/yaş gönderilmez). 13 altında kişiselleştirilmiş reklam sinyali kapanır.
-        public static void YasKapisi(bool cocuk)
+        /// Yaş kapısı cevaplandı: yalnız "13 altı mı" bayrağı gider (yıl/yaş gönderilmez). İzinler (13 altında reklam izinleri kapalı)
+        /// VeriIzni ile yazılır; burada yalnız olay. kaynak: "kapi" (oyuncu seçti) ya da "sinyal" (mağaza yaş sinyali).
+        public static void YasKapisi(bool cocuk, string kaynak = "kapi")
         {
 #if !UNITY_EDITOR
-            Calistir(() => { if (cocuk) FirebaseAnalytics.SetUserProperty(FirebaseAnalytics.UserPropertyAllowAdPersonalizationSignals, "false"); });
+            Calistir(VeriIzni.Uygula);
 #endif
-            Olay("age_gate", ("cocuk", cocuk));
+            Olay("age_gate", ("cocuk", cocuk), ("kaynak", kaynak));
         }
 
         static string Sv(int seviye) => "sv" + seviye.ToString("00");

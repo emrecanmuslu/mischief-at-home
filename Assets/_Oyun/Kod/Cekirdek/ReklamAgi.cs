@@ -44,11 +44,13 @@ namespace Yaramaz
 
         public void Baslat(bool cocuk, Action hazir)
         {
-            // karma kitle (2026-12-16): 13 yaş altı → çocuk işareti (kişiselleştirilmemiş, en çok G); 13+ → kişiselleştirilmiş, en çok T
+            // karma kitle (2026-12-16): 13 yaş altı → çocuk işareti (kişiselleştirilmemiş, en çok G); 13+ → kişiselleştirilmiş, en çok T.
+            // A3d (2026-12-22): 13 altında kişiselleştirme ayrıca yayıncı ayarıyla da kapalı (çocuk işaretine ek güvence).
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
                 AgeRestrictedTreatment = cocuk ? AgeRestrictedTreatment.Child : AgeRestrictedTreatment.Unspecified,
                 MaxAdContentRating = cocuk ? MaxAdContentRating.G : MaxAdContentRating.T,
+                PublisherPrivacyPersonalizationState = cocuk ? PublisherPrivacyPersonalizationState.Disabled : PublisherPrivacyPersonalizationState.Default,
             });
             MobileAds.Initialize(_ => Ana(hazir));
         }

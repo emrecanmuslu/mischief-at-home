@@ -181,10 +181,30 @@ namespace Yaramaz
             Kayit.Save();
         }
 
+        /// 13 yaş altında satın alma önce ebeveyn kapısından geçer (A3d yayın uyumluluğu, kullanıcı kararı 2026-12-22). Geçilmezse
+        /// iptal sayılır (SonIptal: hata yazısı çıkmaz). 13+ için hemen 'devam'.
+        static void EbeveynIzni(Action devam, Action<bool> sonuc)
+        {
+            if (!YasKapisi.Cocuk) { devam(); return; }
+            EbeveynKapisi.Sor(gecti =>
+            {
+                Analiz.Olay("parent_gate", ("gecti", gecti));
+                if (gecti) devam();
+                else { SonIptal = true; sonuc?.Invoke(false); }
+            });
+        }
+
         /// "Reklamları kaldır" satın alımı (mağazanın kendi onay penceresi açılır); sonuç: alındı mı.
         public static void ReklamsiziAl(Action<bool> sonuc)
         {
             if (Reklamsiz) { sonuc?.Invoke(true); return; }
+            if (!Hazir) { sonuc?.Invoke(false); return; }
+            SonIptal = false;
+            EbeveynIzni(() => ReklamsiziAlDogrudan(sonuc), sonuc);
+        }
+
+        static void ReklamsiziAlDogrudan(Action<bool> sonuc)
+        {
             if (!Hazir) { sonuc?.Invoke(false); return; }
             Analiz.SatinAlmaDenendi("reklamsiz");
             rc.PurchasePackage(paket, s =>
@@ -205,6 +225,12 @@ namespace Yaramaz
         public static void UrunAl(Urun u, Action<bool> sonuc)
         {
             SonIptal = false;
+            if (!UrunHazir(u)) { sonuc?.Invoke(false); return; }
+            EbeveynIzni(() => UrunAlDogrudan(u, sonuc), sonuc);
+        }
+
+        static void UrunAlDogrudan(Urun u, Action<bool> sonuc)
+        {
             if (!UrunHazir(u)) { sonuc?.Invoke(false); return; }
             if (rc == null && Application.isEditor) // editörde mağaza yok: sahte başarı (yalnız deneme)
             {

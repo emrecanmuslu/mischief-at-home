@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Yaramaz
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // A3d yayın uyumluluğu (2026-12-22, C1): bu dosya ve FpsGostergesi.cs YALNIZ editörde ve geliştirme derlemesinde (Development
+    // Build) derlenir; yayın derlemesinde (mağaza, TestFlight/kapalı test dahil, DerlemeAraci BuildOptions.None) düğmeler yoktur.
     // GEÇİCİ — TestFlight testi için (2026-12-16, kullanıcı isteği): "Her şeyi sıfırla" düğmesi. Uygulamayı ilk kurulmuş gibi
     // yapar (bütün kayıt + ayarlar + albüm dosyaları + bulut kaydı silinir) ve kapatır. Mağazaya (prod) çıkmadan önce bu dosya
     // ve AyarlariAc içindeki TestSifirlaKur çağrısı kaldırılır; FPS düğmesiyle birlikte FpsGostergesi.cs de (GDD notu).
@@ -81,4 +84,5 @@ namespace Yaramaz
             }, useUnscaledTime: true);
         }
     }
+#endif
 }

@@ -513,7 +513,8 @@ namespace Yaramaz
         void SandikIkiKat(Action sonra)
         {
             // ilk sandıkta teklif yok (A3 ilk oturum, 2026-12-22): ilk dakikalar penceresiz geçsin; 2. sandıktan başlar
-            if (SandikAcilan <= 1 || !Reklam.OdulluHazir || !DiyalogSirasi.Izin(DiyalogSirasi.Tur.SandikIkiKat)) { sonra?.Invoke(); return; } // anlık teklif (ortak sıra)
+            // 13 yaş altında kendiliğinden reklam teklifi yok (A3d yayın uyumluluğu)
+            if (YasKapisi.Cocuk || SandikAcilan <= 1 || !Reklam.OdulluHazir || !DiyalogSirasi.Izin(DiyalogSirasi.Tur.SandikIkiKat)) { sonra?.Invoke(); return; } // anlık teklif (ortak sıra)
             DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.SandikIkiKat);
             TeklifKarti.Ac(Dil.T("sandik.ikiKatBaslik", "Sandığı 2 katına çıkar!"), Dil.F("sandik.ikiKatDugme", "Reklam izle: +{0} ipucu", SandikOdul), 7f, evet =>
             {
@@ -757,7 +758,8 @@ namespace Yaramaz
         {
             get
             {
-                if (Magaza.Reklamsiz || Magaza.BaslangicAlindi || (acik < TeklifSeviye && Kayit.GetInt(KIpucuBitti, 0) == 0)) return false;
+                // 13 yaş altında süreli fırsat (72 saatlik başlangıç paketi, rozet ve kendiliğinden açılan pano) yok (A3d yayın uyumluluğu)
+                if (YasKapisi.Cocuk || Magaza.Reklamsiz || Magaza.BaslangicAlindi || (acik < TeklifSeviye && Kayit.GetInt(KIpucuBitti, 0) == 0)) return false;
                 long bas = UzunOku(KTeklifBasla);
                 return bas <= 0 || TeklifSimdi - bas < TeklifSaat * 3600L;
             }
