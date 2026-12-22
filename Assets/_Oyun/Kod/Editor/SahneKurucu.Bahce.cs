@@ -651,7 +651,9 @@ namespace Yaramaz.Editor
             {
                 // bank (sağ çitin dibinde) ve üstünde kuruyan paspas
                 new Yerlesim { prefab = Prefab("Mobilya/BahceBanki"), konum = new Vector3(2.15f, 0, 1.05f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Esya/BahcePaspas"), konum = new Vector3(2.12f, 0.465f, 1.05f), aci = 90 },
+                // paspas bankın üstünde enine (mobil test 3, 2026-12-22, kullanıcı: "paspas 90° döndürülsün"): yuvaya konunca ilk
+                // açısıyla oturur; 90°'de kapının önünde kapıya dik duruyordu, 0°'de uzun kenarı kapı boyunca
+                new Yerlesim { prefab = Prefab("Esya/BahcePaspas"), konum = new Vector3(2.12f, 0.465f, 1.05f), aci = 0 },
                 // çamaşır ipi ve sepet; sepetin üstünde katlanmış havlu (gizli çözüm)
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirIpi"), konum = new Vector3(2.2f, 0, -0.85f) },
                 new Yerlesim { prefab = Prefab("Mobilya/BahceCamasirSepeti"), konum = new Vector3(1.6f, 0, -0.45f), aci = -15 },

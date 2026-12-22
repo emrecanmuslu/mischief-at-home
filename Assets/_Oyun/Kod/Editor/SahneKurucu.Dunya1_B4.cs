@@ -520,7 +520,7 @@ namespace Yaramaz.Editor
                 // süs: kapının solunda saksılar, bank ve paspas, çamaşır ipi (kum havuzu ve kova yok)
                 B4Yer("Mobilya/B4_BuyukSaksi", new Vector3(-2.0f, 0, 2.1f), 10f),
                 B4Yer("Mobilya/BahceBanki", new Vector3(2.15f, 0, 1.05f), 90f),
-                B4Yer("Esya/BahcePaspas", new Vector3(2.12f, 0.465f, 1.05f), 90f),
+                B4Yer("Esya/BahcePaspas", new Vector3(2.12f, 0.465f, 1.05f), 0f), // mobil test 3: uzun kenarı kapı boyunca
                 B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
             };
             // hortumun ucunda (fıskiyenin yeri), yüzü açık kapıya
@@ -760,7 +760,7 @@ namespace Yaramaz.Editor
                 B4Yer("Esya/BahceHavlu", new Vector3(1.2f, 0.31f, 0.35f), 10f),
                 // bankta paspas ve yumak
                 B4Yer("Mobilya/BahceBanki", new Vector3(2.15f, 0, 1.05f), 90f),
-                B4Yer("Esya/BahcePaspas", new Vector3(2.12f, 0.465f, 0.95f), 90f),
+                B4Yer("Esya/BahcePaspas", new Vector3(2.12f, 0.465f, 0.95f), 0f), // mobil test 3: uzun kenarı kapı boyunca
                 B4Yer("Oyuncak/Yumak", new Vector3(2.12f, 0.5f, 1.48f)),
                 // kedi kulübenin yanında; holün içi (yumak/çarşaf), çamur birikintisi (işaret)
                 B4Yer("Karakter/Kedi", new Vector3(-1.75f, 0.01f, 0.75f), 120f, durum: "oturuyor"),
