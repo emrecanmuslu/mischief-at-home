@@ -23,6 +23,9 @@ namespace Yaramaz
             // gece bölümünden gece bölümüne (kaza sonrası Yeniden dene) kapanıp açılmaz, renkli kare görünmez
             if (!v.gece) GeceGorusu.Kapat(true);
             Veri = v;
+            // Dünya 1 (seviye 1-40): hedefe varma süresi +%20 (kullanıcı kararı 2026-12-22, mobil test 3)
+            var bl = BolumListesi.Ornek; int sira = bl != null && bl.bolumler != null ? System.Array.IndexOf(bl.bolumler, v) : -1;
+            sureUzatma = sira >= 0 && sira < 40 ? Dunya1SureUzatma : 0f;
             if (v.gece) GeceYap();
             if (evKamerasi != null)
             {

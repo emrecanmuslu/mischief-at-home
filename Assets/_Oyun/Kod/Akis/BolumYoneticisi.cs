@@ -133,8 +133,27 @@ namespace Yaramaz
         }
 
         // ---------------- durumlar ----------------
+        // ---------------- hedefe varma süresi (Dünya 1: +%20; kullanıcı kararı 2026-12-22, mobil test 3) ----------------
+        // Hız düşürülmez (tepe 1,5 m/sn kalır, ayak eşleşmesi bozulmaz). Uzatma iki yerden gelir: (1) ağır çekimli durumda ağır çekim
+        // süresi, durumun başından ağır çekimin sonuna kadarki toplamın %20'si kadar uzar (çocuk aynı yolu daha yavaş ağır çekimle alır,
+        // sayaç uzar); (2) ağır çekimsiz durumda çocuk yola çıkmadan önce daha uzun düşünür (yola çıkış gecikmesi, yürüyüş süresinin
+        // %20'si eklenir). Sakla-ara ve kaza yürüyüşleri değişmez.
+        public const float Dunya1SureUzatma = 0.2f;
+        float sureUzatma, durumBas;
+
+        /// Ağır çekimsiz durumda yola çıkış gecikmesine eklenecek süre (sn): yürüyüş süresi tahmininin uzatma payı.
+        float YolaEk(Durum d, Etkilesimli h)
+        {
+            if (sureUzatma <= 0f || d.agirCekim > 0f || h == null) return 0f;
+            float yol = cocuk.KalanYol(h.transform.position);
+            float v = d.kosar ? cocuk.profil.kosuTepe * 0.85f : cocuk.hiz * Mathf.Max(0.3f, d.hizCarpani);
+            float t = d.sure > 0f ? d.sure : yol / Mathf.Max(0.3f, Mathf.Min(v, cocuk.profil.hizEnCok));
+            return t * sureUzatma;
+        }
+
         void DurumaGir(string k, bool giris = false)
         {
+            durumBas = Time.time;
             durum = Veri.DurumBul(k);
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
             IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; erkenOldu = false;
@@ -168,12 +187,12 @@ namespace Yaramaz
             {
                 // açılış: çocuk hedefe bakar, kıkırdar; sonra yola koyulur
                 cocuk.Niyetlen(h.transform.position);
-                Tween.Delay(this, 1.4f, t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
+                Tween.Delay(this, 1.4f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
                 return;
             }
             // yeni plan (2026-12-14, canlılık): yola çıkmadan bir an düşünür ("şimdi ne yapsam?"), hedefe bakar
             cocuk.Dusun(); cocuk.BakDon(h.transform.position);
-            Tween.Delay(this, 0.8f, t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
+            Tween.Delay(this, 0.8f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
         }
 
         void Yola(Durum d, Etkilesimli h)

@@ -107,7 +107,8 @@ namespace Yaramaz
             if (!string.IsNullOrEmpty(bekleyenKaza) && !bekleyenBekler) { var k = bekleyenKaza; izle = false; HemenKaza(k); return; }
             agirAktif = true;
             // ağır çekim (kullanıcı kararı 2026-12-13): çocuk ~0,8 sn'de yavaşlar, kalan yolu 'agirCekim' saniyede alır; yetişirse kaza
-            kalanSaniye = izlenen.agirCekim; sonSayi = -1;
+            // Dünya 1 (+%20, 2026-12-22): durumun başından ağır çekimin sonuna kadarki toplamın payı kadar uzun ağır çekim
+            kalanSaniye = izlenen.agirCekim + sureUzatma * (Mathf.Max(0f, Time.time - durumBas) + izlenen.agirCekim); sonSayi = -1;
             // yanıltıcı balon (sistem 14): yaklaşınca sandığı şey asıl şeye döner
             if (izlenen.sanilan != null)
             {
@@ -115,7 +116,7 @@ namespace Yaramaz
                 // balon yok (2026-12-21): asıl hedef üstteki görev kartında belirir
                 if (izlenen.planYazisi != null && !string.IsNullOrEmpty(izlenen.planYazisi.turkce)) PlanDegisti?.Invoke(izlenen.planYazisi.ToString(), izlenen.niyetSimge);
             }
-            float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, izlenen.agirCekim - 0.8f), 0.02f, 1f);
+            float olcek = Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(1f, kalanSaniye - 0.8f), 0.02f, 1f);
             cocuk.Yavasla(olcek, 0.8f);
             Hayvan.HepsiYavasla(Hayvan.AgirOlcek, 0.8f); // kedi de ağır çekimde (2026-12-15)
             // kollar yalnız kırılacak bir şeye uzanırken öne açılır (priz, kedi: eller serbest)
