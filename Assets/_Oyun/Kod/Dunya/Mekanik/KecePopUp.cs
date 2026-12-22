@@ -13,7 +13,7 @@ namespace Yaramaz
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
-    /// parmak hareketi panelde işlenir. Kes: kesikli çizgi boyunca makas (kırt-kırt + titreşim); Bant: koli bandını soldan sağa çek;
+    /// parmak hareketi panelde işlenir. Kes: kesikli çizgi boyunca makas (kırt-kırt + titreşim); Bant: kapağa çapraz iki koli bandı şeridi (KecePopUp.Bant.cs);
     /// Kadran: ibreyi kilit dilimine çevir; Dolum: basılı tut, sıvı yükselir, yeşil bantta bırak (taşarsa başarısız).
     /// Sonuç: 1 başarı, -1 başarısız (taştı), 0 vazgeçti (çarpı). Tek pencere açık olur; Update yalnız açıkken çalışır.
     /// </summary>
@@ -67,7 +67,7 @@ namespace Yaramaz
             string baslik = mod switch
             {
                 PopUpModu.Kes => Dil.T("popup.kes", "Kesikli çizgi boyunca parmağını kaydır!"),
-                PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"),
+                PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"), // kap bulunamazsa eski düz bant; bulunursa BantBaslik değiştirir
                 PopUpModu.Kadran => Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!"),
                 PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle çikolata lekelerini sil!"),
@@ -77,7 +77,7 @@ namespace Yaramaz
             };
             // başlık: keçe dikişinden ve kapat düğmesinden uzak, iç kenar boşluklu (2026-12-19 onay sayfası: ilk harf kesiliyordu)
             var bt = Mekanik.Yazi("Baslik", panel, new Vector2(640, 116), new Vector2(-38, 360), 50, Mekanik.KeceKahve, baslik);
-            bt.margin = new Vector4(14, 4, 14, 4); bt.overflowMode = TMPro.TextOverflowModes.Overflow;
+            bt.margin = new Vector4(14, 4, 14, 4); bt.overflowMode = TMPro.TextOverflowModes.Overflow; baslikYazi = bt;
             switch (mod)
             {
                 case PopUpModu.Kes: KesKur(); break;
@@ -147,24 +147,6 @@ namespace Yaramaz
             var s2 = Mekanik.Kece("SapB", k, new Vector2(54, 54), new Color(0.95f, 0.45f, 0.25f), 27, false, false); s2.anchoredPosition = new Vector2(-40, -26);
             Mekanik.Kece("Vida", k, new Vector2(20, 20), Mekanik.KeceKahve, 10, false, false);
             return k;
-        }
-
-        void BantKur()
-        {
-            var kutu = Mekanik.Kece("Kutu", alan, new Vector2(640, 360), new Color(0.80f, 0.60f, 0.38f), 24); kutu.anchoredPosition = new Vector2(0, -60);
-            Mekanik.Yazi("Kurabiye", kutu, new Vector2(500, 80), new Vector2(0, -110), 40, new Color(0.5f, 0.32f, 0.2f), Dil.T("popup.kurabiye", "KURABİYE"));
-            var ek = Mekanik.Duz("Ek", kutu, new Vector2(640, 8), new Color(0.55f, 0.38f, 0.22f)); ek.anchoredPosition = new Vector2(0, 40);
-            for (float x = Sol; x <= Sag; x += 40f) { var r = Mekanik.Duz("Kesik", alan, new Vector2(22, 6), Color.white); r.anchoredPosition = new Vector2(x, -20); kesikler.Add(r); }
-            bantSerit = Mekanik.Duz("Bant", alan, new Vector2(0, 70), new Color(0.95f, 0.62f, 0.25f, 0.85f));
-            bantSerit.pivot = new Vector2(0, 0.5f); bantSerit.anchoredPosition = new Vector2(Sol, -20);
-            if (Cizim("bant_Rulo") is Sprite br) makas = Resim("Rulo", alan, br, 190f);
-            else
-            {
-                makas = Mekanik.Kece("Rulo", alan, new Vector2(120, 120), new Color(0.95f, 0.62f, 0.25f), 60);
-                Mekanik.Kece("Gobek", makas, new Vector2(56, 56), Mekanik.KeceKrem, 28, false, false);
-            }
-            makas.anchoredPosition = new Vector2(Sol, -20);
-            ilerleme = Sol;
         }
 
         void KadranKur()
@@ -310,9 +292,11 @@ namespace Yaramaz
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
                 if (YeniModMu) YeniBasti(y);
+                if (mod == PopUpModu.Bant) BantBasti(y);
             }
             if (p.press.wasReleasedThisFrame) { basili = false; if (mendil != null) mendil.gameObject.SetActive(false); Birakti(y); return; }
             if (YeniModMu) { YeniKare(y, basili); return; }
+            if (mod == PopUpModu.Bant) BantKare();
             if (!basili) return;
             switch (mod)
             {
@@ -566,17 +550,6 @@ namespace Yaramaz
             if (ilerleme >= Sag - 4f) Basardi();
         }
 
-        void Bantla(Vector2 y)
-        {
-            if (y.x <= ilerleme || y.x > ilerleme + 160f || Mathf.Abs(y.y + 20f) > 120f) return;
-            ilerleme = Mathf.Min(y.x, Sag);
-            bantSerit.sizeDelta = new Vector2(ilerleme - Sol, 70f);
-            makas.anchoredPosition = new Vector2(ilerleme, -20f); makas.localEulerAngles = new Vector3(0, 0, -ilerleme);
-            float t = Time.unscaledTime;
-            if (t - sonSes > 0.12f) { sonSes = t; Ses.Cal(Ses.Tur.Sur, 0.6f, 1.3f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
-            if (ilerleme >= Sag - 4f) Basardi();
-        }
-
         void Cevir(Vector2 y)
         {
             var d = y - kadranMerkez; if (d.magnitude < 40f) return;
@@ -600,6 +573,7 @@ namespace Yaramaz
         void Birakti(Vector2 y)
         {
             if (YeniModMu) { YeniBirakti(y); return; }
+            if (mod == PopUpModu.Bant) { BantBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(ilerleme, hedefAci)) < 22f) { ibre.localEulerAngles = new Vector3(0, 0, -hedefAci); Basardi(); }
@@ -642,7 +616,7 @@ namespace Yaramaz
             b?.Invoke(sonuc);
         }
 
-        void OnDestroy() { YuzTemizle(); YeniTemizle(); if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
+        void OnDestroy() { YuzTemizle(); YeniTemizle(); BantTemizle(); if (etkin == this) { etkin = null; Time.timeScale = onceZaman > 0f ? onceZaman : 1f; Dokunma.Kilitli = onceKilit; } }
 
         /// Bölüm sökülürken açık pencereyi sonuçsuz kapatır.
         public static void Temizle() { if (etkin != null) { etkin.bitti = null; Destroy(etkin.gameObject); } }

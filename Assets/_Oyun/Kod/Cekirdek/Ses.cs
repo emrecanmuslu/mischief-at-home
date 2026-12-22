@@ -21,7 +21,10 @@ namespace Yaramaz
             // etkileşim sesleri (2026-12-15, kural: her etkileşimin sesi olur): su sıçraması, çamur şapırtısı, televizyon açılışı
             SuSicrama, Camur, TvAcilis,
             // kum ayak sesi (2026-12-20): sona eklendi (kayıtlı sıra numaraları kaymasın)
-            AdimKum }
+            AdimKum,
+            // koli bandı (mobil test 3, bantlama A): rulodan açılan "cırrt", kapağa yapışma "tap", kısa kalan bandın geri sarılması "fırrt"
+            // (Araclar/Ses/bant_ses_uret.py sentezi; yalnız bantlama penceresinde yüklenir)
+            BantCirt, BantYapis, BantGeri }
 
         const int HavuzBoyu = 10;
         static AudioSource arayuz;
