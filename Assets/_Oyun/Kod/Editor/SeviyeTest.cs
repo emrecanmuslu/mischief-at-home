@@ -44,8 +44,8 @@ namespace Yaramaz.Editor
             if (oa.duraklatEkrani != null && oa.duraklatEkrani.gameObject.activeSelf) typeof(OyunAkisi).GetMethod("DevamEt", F).Invoke(oa, null);
         }
 
-        /// Bölüm geçişi kartpostalı karesi (2026-12-16): açık seviyenin oyun kamerasından (geniş) ya da çocuğun yüzüne yakından
-        /// (yakin) 4:3 kare çeker, Assets/_Oyun/Kartpostal/<dosya>.png'ye yazar (yeni karede "Kartpostal paketini kur" menüsü çalıştırılır). yon: yakın çekimde yüze göre yatay açı (derece).
+        /// Denetim karesi (2026-12-16; bölüm geçişi kartpostalı 2026-12-22'de kaldırıldı): açık seviyenin oyun kamerasından (geniş) ya da
+        /// çocuğun yüzüne yakından (yakin) 4:3 kare çeker, Kontrol/<dosya>.png'ye yazar. yon: yakın çekimde yüze göre yatay açı (derece).
         public static string KartCek(string dosya, bool yakin, float yon = 20f, float uzak = 1.1f, bool varlik = true)
         {
             var oa = OA; if (oa == null || oa.dunyaKamera == null) return "Play?";
@@ -76,10 +76,8 @@ namespace Yaramaz.Editor
             foreach (var c in gizli) c.enabled = true;
             foreach (var sr in gizliS) sr.enabled = true;
             if (balonAcik) balon.gameObject.SetActive(true);
-            var yol = KartpostalPaket.Klasor + "/" + dosya + ".png";
-            System.IO.Directory.CreateDirectory(KartpostalPaket.Klasor);
-            if (varlik) System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());
-            System.IO.File.WriteAllBytes(Klasor + dosya + ".png", t.EncodeToPNG());
+            var yol = Klasor + dosya + ".png";
+            System.IO.File.WriteAllBytes(yol, t.EncodeToPNG());
             return yol;
         }
 

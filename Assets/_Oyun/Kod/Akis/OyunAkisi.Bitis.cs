@@ -285,18 +285,7 @@ namespace Yaramaz
             var l = BolumListesi.Ornek;
             bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
             if (son) { HaritayaDon(); return; }
-            int grup = GrupBasi(bolumNo + 1);
-            if (grup > 0 && !Kartpostal.Acik) { Kartpostal.Goster(grup, SonrakiSeviyeGec); return; } // bölüm geçişi: yazısız kartpostal
-            SonrakiSeviyeGec();
-        }
-
-        /// Seviye bir bölüm grubunun ilk seviyesiyse grubun sırası, değilse −1.
-        static int GrupBasi(int seviye)
-        {
-            var l = BolumListesi.Ornek; if (l == null || l.gruplar == null) return -1;
-            int bas = 0;
-            for (int g = 0; g < l.gruplar.Length; g++) { if (bas == seviye) return g; bas += l.gruplar[g].adet; }
-            return -1;
+            SonrakiSeviyeGec(); // bölüm geçişi kartpostalı kaldırıldı (mobil test 3, kullanıcı kararı 2026-12-22)
         }
 
         void SonrakiSeviyeGec()

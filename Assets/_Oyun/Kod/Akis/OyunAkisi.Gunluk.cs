@@ -211,7 +211,7 @@ namespace Yaramaz
             && (bolumEkrani == null || !bolumEkrani.gameObject.activeSelf)
             && (duraklatEkrani == null || !duraklatEkrani.gameObject.activeSelf)
             && !planSuruyor && !YuklemeEkrani.Acik && !Dokunma.Kilitli && !PanoAcikMi
-            && !TeklifKarti.Acik && !Kartpostal.Acik && FindAnyObjectByType<YasKapisi>() == null;
+            && !TeklifKarti.Acik && FindAnyObjectByType<YasKapisi>() == null;
 
         void MenuOtomatikPano(bool ilk = false)
         {
