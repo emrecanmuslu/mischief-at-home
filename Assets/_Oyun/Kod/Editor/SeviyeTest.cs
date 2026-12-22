@@ -136,11 +136,61 @@ namespace Yaramaz.Editor
             return null;
         }
 
+        // ---- fiziksel erişim (A3b, 2026-12-22; D2-43, D3-54, D1-24): bot eşyayı yuvaya ışınlarken oyuncunun yapamayacağı şeyi
+        // yapıyordu (kabul etmeyen yuvaya koyma, oda kutusunun dışına taşıma, kilitli kaptan alma). Artık koymadan önce
+        // (1) yuva eşyayı kabul ediyor mu, (2) eşya kilitliyse kabı açılabilir mi (açılabiliyorsa oyuncu gibi açar ve bekler),
+        // (3) yuva eşyanın sürükleme kutusunda mı; değilse oyunun KAM taşıması (KameraDegistirici) ile öbür odaya geçebilir mi.
+        // Yapılamıyorsa "ERİŞİLEMEZ …" döner; gerileme testi bölümü "KALDI erişim" sayar. Ayrıca her duruma girişte çocuğun
+        // hedefine yürüyebildiği (yol haritasında tam yol) denetlenir.
+        public const string Erisilemez = "ERİŞİLEMEZ ";
+        public const string Bekle = "BEKLE ";
+
+        static string KilitDenetle(SurukleEsya e)
+        {
+            if (!e.kilitli) return null;
+            Acilir kap = null;
+            foreach (var a in Object.FindObjectsByType<Acilir>(FindObjectsSortMode.None)) if (a.Iceriyor(e) || e.transform.IsChildOf(a.transform)) { kap = a; break; }
+            if (kap == null) return Erisilemez + "kilitli: '" + e.kimlik + "' alınamıyor (açılacak kap yok)";
+            if (kap.Kilitli) return Erisilemez + "kilitli: '" + e.kimlik + "' kilitli kapta (" + kap.kimlik + ")";
+            if (!kap.acik) { kap.Dokun(); EditorApplication.QueuePlayerLoopUpdate(); return Bekle + "kap açıldı " + kap.kimlik; }
+            return Bekle + "kap açılıyor " + kap.kimlik;
+        }
+
+        static string OdaDenetle(SurukleEsya e, Vector3 hedef)
+        {
+            var y = Y; if (y == null || y.OdaKutulari.Count < 2) return null;
+            int ho = y.OdaNo(hedef), eo = y.EsyaOdasi(e);
+            if (ho == eo) return null;
+            var kd = KameraDegistirici.Etkin;
+            if (kd == null || !kd.OdayaTasiyabilir(ho)) return Erisilemez + "oda: '" + e.kimlik + "' oda " + eo + " kutusunda, hedef oda " + ho + "; KAM ile taşınamaz";
+            kd.TestTasi(e, ho);
+            if (rRapor != null) rRapor.AppendLine($"   {rNo:00} [KAM taşıma] {e.kimlik}: oda {eo} → {ho}");
+            return null;
+        }
+
+        /// Çocuk durumun hedefine yürüyebiliyor mu (tam yol). Hedefsiz/belirsizse null.
+        public static string CocukYoluDenetle(Durum d)
+        {
+            var y = Y; if (y == null || d == null || string.IsNullOrEmpty(d.hedef) || y.cocuk == null) return null;
+            var h = Etkilesimli.Bul(d.hedef); if (h == null) return null;
+            var f = new UnityEngine.AI.NavMeshQueryFilter { agentTypeID = Cocuk.AjanTuru, areaMask = UnityEngine.AI.NavMesh.AllAreas };
+            var c = y.cocuk.transform.position;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var ch, 1.2f, f)) return null;
+            var yak = h.Yaklasma(c, d.yaklasma); yak.y = 0f;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(yak, out var yh, 1.2f, f)) return null;
+            var yol = new UnityEngine.AI.NavMeshPath();
+            if (UnityEngine.AI.NavMesh.CalculatePath(ch.position, yh.position, f, yol) && yol.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) return null;
+            return Erisilemez + "çocuk '" + d.hedef + "' hedefine yürüyemez (durum " + d.kimlik + ", yol " + yol.status + ")";
+        }
+
         /// Eşyayı yuvaya koyar (yuvanın merkezine; serbest yuvada verilen kaymayla).
         public static string Koy(string esya, string yuva, float dx = 0f, float dz = 0f)
         {
             var e = Esya(esya); if (e == null) return "eşya yok: " + esya;
             var y = YuvaBul(yuva); if (y == null) return "yuva yok: " + yuva;
+            if (yuva != "cocuk" && !y.Kabul(e.kimlik)) return Erisilemez + "kabul: '" + yuva + "' yuvası '" + e.kimlik + "' eşyasını kabul etmiyor";
+            var kd = KilitDenetle(e); if (kd != null) return kd;
+            var od = OdaDenetle(e, y.transform.position + new Vector3(dx, 0f, dz)); if (od != null) return od;
             // dolabın/çekmecenin iç yuvası (2026-12-15): oyuncu gibi önce açar, koyar, kapatır (kapalı yer = güvende/saklı)
             Acilir kap = null;
             foreach (var a in Object.FindObjectsByType<Acilir>(FindObjectsSortMode.None)) if (a.icYuva == y) { kap = a; break; }
@@ -444,7 +494,12 @@ namespace Yaramaz.Editor
             var d = typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) as Durum;
             if (d == null) return;
             if (rErken && !rErkenYapildi) { rErkenYapildi = true; ErkenAdimlar(); return; }
-            if (d.kimlik != rDurum) { rDurum = d.kimlik; rAdim = 0; rDeneme = 0; rDurumZamani = t; }
+            if (d.kimlik != rDurum)
+            {
+                rDurum = d.kimlik; rAdim = 0; rDeneme = 0; rDurumZamani = t;
+                var yol = CocukYoluDenetle(d); // çocuk bu durumun hedefine yürüyebiliyor mu (A3b)
+                if (yol != null) { rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] {yol}"); Bitir("KALDI erişim: " + yol.Substring(Erisilemez.Length)); return; }
+            }
             var adimlar = d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 ? d.ipucuAdimlari
                 : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : null);
             if (adimlar == null) return; // bekleme durumu (süre, arama)
@@ -470,6 +525,8 @@ namespace Yaramaz.Editor
             }
             catch (System.Exception e) { sonuc = "istisna " + e.Message; }
             rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] {esya}→{a.yer}: {sonuc}");
+            if (sonuc.StartsWith(Bekle)) { rAdim--; return; } // kap açılıyor: aynı adım bir sonraki turda
+            if (sonuc.StartsWith(Erisilemez)) { Bitir("KALDI erişim: " + sonuc.Substring(Erisilemez.Length)); return; }
         }
     }
 }

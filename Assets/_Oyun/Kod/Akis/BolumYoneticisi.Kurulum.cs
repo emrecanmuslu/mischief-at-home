@@ -85,9 +85,11 @@ namespace Yaramaz
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
             // KAM 2 yan oda kutusu (Dünya 2/3 iki oda deseni, 2026-12-19): içindeki eşyalar kendi kutusunda sürüklenir
-            foreach (var k in yanOdalar)
+            // (A3b: kutular OdaKutulari'nda; eşya KAM düğmesine sürüklenince öbür odanın kutusuna geçer)
+            OdalariKur(v, yanOdalar);
+            for (int i = 1; i < odaKutulari.Count; i++)
             {
-                var ys = new Vector4(k.x - 1.5f, k.x + 1.5f, k.z - 1.5f, k.z + 1.5f);
+                var ys = odaKutulari[i]; var k = yanOdalar[i - 1];
                 foreach (var e in esyalar)
                 {
                     var p = e.transform.position;
@@ -356,7 +358,7 @@ namespace Yaramaz
             foreach (var k in yanOdalar) { x0 = Mathf.Min(x0, k.x - 1.6f); x1 = Mathf.Max(x1, k.x + 1.6f); z0 = Mathf.Min(z0, k.z - 1.6f); z1 = Mathf.Max(z1, k.z + 1.6f); }
             x0 = Mathf.Min(x0, v.cocukYeri.x); x1 = Mathf.Max(x1, v.cocukYeri.x); z0 = Mathf.Min(z0, v.cocukYeri.z); z1 = Mathf.Max(z1, v.cocukYeri.z);
             const float pay = 0.6f;
-            x0 = Mathf.Max(-7f, x0 - pay); x1 = Mathf.Min(7f, x1 + pay); z0 = Mathf.Max(-7f, z0 - pay); z1 = Mathf.Min(7f, z1 + pay);
+            x0 = Mathf.Max(-7f, x0 - pay); x1 = Mathf.Min(8.4f, x1 + pay); z0 = Mathf.Max(-7f, z0 - pay); z1 = Mathf.Min(7f, z1 + pay); // yan oda x 7,6'ya kadar (D3-51)
             if (x1 - x0 < 1f || z1 - z0 < 1f) { x0 = z0 = -7f; x1 = z1 = 7f; } // bozuk sınır: eski kutu
             var sinir = new Bounds(new Vector3((x0 + x1) * 0.5f, 0.9f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 2.2f, z1 - z0));
             // aynı geometri (Yeniden dene, Tekrar, menü penceresinden aynı bölüme giriş): yol haritası yeniden fırınlanmaz

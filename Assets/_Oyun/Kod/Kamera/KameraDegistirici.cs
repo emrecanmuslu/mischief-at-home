@@ -25,6 +25,7 @@ namespace Yaramaz
         {
             transform.SetParent(kok, false);
             yon = y; veri = v;
+            Etkin = this;
             yer[0] = v.kameraYeri; yer[1] = v.kamera2Yeri;
             ad[0] = y.evKamerasi.kameraAdi;
             ad[1] = v.kamera2Adi != null && !string.IsNullOrEmpty(v.kamera2Adi.turkce) ? v.kamera2Adi.ToString() : ad[0];
@@ -62,7 +63,12 @@ namespace Yaramaz
             }
         }
 
-        void OnDestroy() { durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); }
+        void OnDestroy() { durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); if (Etkin == this) Etkin = null; }
+
+        /// Bölümdeki kamera değiştirici (yoksa null).
+        public static KameraDegistirici Etkin { get; private set; }
+        public bool OdayaTasiyabilir(int oda) => false; // A3b öncesi: odalar arası taşıma yok
+        public void TestTasi(SurukleEsya e, int oda) { }
 
         /// Sıradaki adımın eşyası öbür kameraya daha yakınsa (o kameranın bölgesinde) düğme dürter; bu kameradaysa durur.
         void DurtuBak()
