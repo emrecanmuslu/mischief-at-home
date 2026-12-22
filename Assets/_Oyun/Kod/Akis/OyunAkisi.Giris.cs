@@ -49,7 +49,7 @@ namespace Yaramaz
                 if (anaEkran.gameObject.activeSelf) anaEkran.gameObject.SetActive(false);
                 if (harita != null && harita.gameObject.activeSelf) harita.gameObject.SetActive(false);
                 if (bolumEkrani.gameObject.activeSelf) bolumEkrani.gameObject.SetActive(false);
-                if (kazaEkrani.gameObject.activeSelf) kazaEkrani.gameObject.SetActive(false);
+                if (kazaEkrani.gameObject.activeSelf) { kazaEkrani.gameObject.SetActive(false); KazaHissi.FotoBuyukBirak(); }
                 if (bitisEkrani.gameObject.activeSelf) bitisEkrani.gameObject.SetActive(false);
                 MenuGoster(false);
                 yonetici.Kur(v);

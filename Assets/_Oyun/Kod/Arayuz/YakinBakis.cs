@@ -60,7 +60,7 @@ namespace Yaramaz
             if (kapat != null) kapat.tiklandi.AddListener(() => Kapat());
             onizBoy = onizleme.rectTransform.sizeDelta;
         }
-        void OnDestroy() { if (Ornek == this) { Ornek = null; Acik = false; } if (rt != null) rt.Release(); }
+        void OnDestroy() { if (Ornek == this) { Ornek = null; Acik = false; } RtBirak(); }
 
         // ---------------- açılış ----------------
         /// Nesneyi yakından gösterir. dokunulur: aynı nesnenin çalışan parçası (dolap, vana) varsa; eylem düğmesi onu çalıştırır.
@@ -71,6 +71,7 @@ namespace Yaramaz
             Acik = true; kapaniyor = false; eylemIstendi = false; kapaninca = bitince;
             gameObject.SetActive(true); transform.SetAsLastSibling();
             SahneKur();
+            RtHazirla();
             KopyaKur(Kok(hedef, dokunulur));
             Bilgi(hedef, dokunulur);
             kam.enabled = true;
@@ -131,6 +132,7 @@ namespace Yaramaz
             Durdur();
             kam.enabled = false;
             KopyaBirak();
+            RtBirak(); // pano kapalıyken MSAA'lı doku bellekte kalmasın (eski cihaz, A3 10)
             gameObject.SetActive(false);
             Acik = false; kapaniyor = false;
             var b = kapaninca; kapaninca = null;
@@ -257,11 +259,26 @@ namespace Yaramaz
             var ek = kam.GetUniversalAdditionalCameraData();
             ek.renderPostProcessing = false; ek.renderShadows = false; ek.antialiasing = AntialiasingMode.None;
             ek.requiresColorOption = CameraOverrideOption.Off; ek.requiresDepthOption = CameraOverrideOption.Off;
+            var ana = Camera.main; if (ana != null) ana.cullingMask &= ~(1 << Katman);
+        }
+
+        /// Önizleme dokusu yalnız pano açıkken yaşar (eski cihaz analizi 2026-12-22: 1024² 4x MSAA + derinlik ~36 MB oturum boyu kalıyordu).
+        /// Boy: Düşük 640, öbürleri 1024; MSAA: Yüksek 4x, Orta ve Düşük 2x.
+        void RtHazirla()
+        {
+            if (rt != null) return;
             int boy = Performans.Dusuk ? 640 : 1024;
-            rt = new RenderTexture(boy, boy, 24, RenderTextureFormat.ARGB32) { name = "YakinBakis", antiAliasing = Performans.Dusuk ? 2 : 4 };
+            rt = new RenderTexture(boy, boy, 24, RenderTextureFormat.ARGB32) { name = "YakinBakis", antiAliasing = Performans.Seviye == Performans.Kademe.Yuksek ? 4 : 2 };
             rt.Create();
             kam.targetTexture = rt; onizleme.texture = rt;
-            var ana = Camera.main; if (ana != null) ana.cullingMask &= ~(1 << Katman);
+        }
+
+        void RtBirak()
+        {
+            if (rt == null) return;
+            if (kam != null) kam.targetTexture = null;
+            if (onizleme != null && onizleme.texture == rt) onizleme.texture = null;
+            rt.Release(); Destroy(rt); rt = null;
         }
 
         /// Çekmece/kapak tek başına yassı bir tahta görünür: bağlı olduğu mobilya (dolap, sehpa) gösterilir; oda gibi büyük bir ata değil.

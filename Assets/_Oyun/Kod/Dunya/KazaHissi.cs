@@ -197,12 +197,21 @@ namespace Yaramaz
             fotoBuyukVar = false;
             if (kaynak != null)
             {
-                if (fotoBuyuk == null) { fotoBuyuk = new RenderTexture(1080, 738, 24, RenderTextureFormat.ARGB32) { name = "KazaFotografiBuyuk", antiAliasing = 2 }; fotoBuyuk.Create(); }
+                if (fotoBuyuk == null) fotoBuyuk = new RenderTexture(1080, 738, 24, RenderTextureFormat.ARGB32) { name = "KazaFotografiBuyuk", antiAliasing = 2 };
+                if (!fotoBuyuk.IsCreated()) fotoBuyuk.Create(); // FotoBuyukBirak'tan sonra yeniden kurulur
                 kam.targetTexture = fotoBuyuk; kam.Render(); fotoBuyukVar = true;
             }
             kam.fieldOfView = eskiFov; kam.transform.rotation = eskiYon;
             kam.targetTexture = eski;
             return foto;
+        }
+
+        /// Büyük paylaşım fotoğrafının GPU belleğini bırakır (kaza panosu kapanınca; 1080x738, 2x MSAA + derinlik ≈ 16 MB oturum boyu
+        /// kalıyordu, eski cihaz analizi 2026-12-22). Nesne durur; sonraki sinematik çekimde yeniden kurulur. Küçük fotoğraf (albüm) kalır.
+        public static void FotoBuyukBirak()
+        {
+            fotoBuyukVar = false;
+            if (fotoBuyuk != null && fotoBuyuk.IsCreated()) fotoBuyuk.Release();
         }
 
         // ---------------- başarı ----------------

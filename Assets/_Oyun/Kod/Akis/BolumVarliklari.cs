@@ -98,6 +98,9 @@ namespace Yaramaz
         {
             if (p.hazir || p.bekleyen > 0) return;
             p.hazir = true;
+            // paketteki gölgelendirici kopyaları yükleme örtüsü altında ısıtılsın (A3 9, 2026-12-22; tarama da örtü altında)
+            foreach (var t in p.h.Values) if (t.IsValid() && t.Status == AsyncOperationStatus.Succeeded) ShaderIsitma.PaketEkle(t.Result);
+            if (p.desen.IsValid() && p.desen.Status == AsyncOperationStatus.Succeeded) ShaderIsitma.PaketEkle(p.desen.Result);
             var l = p.bitince.ToArray(); p.bitince.Clear();
             foreach (var a in l)
                 try { a(); } catch (Exception e) { Debug.LogException(e); }

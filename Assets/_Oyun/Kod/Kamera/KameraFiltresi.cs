@@ -32,10 +32,10 @@ namespace Yaramaz
             SaatYaz();
             TaramaDose();
             if (parazit != null) parazit.gameObject.SetActive(false);
-            Ayarlar.Degisti += AyarUygula; AyarUygula();
+            Ayarlar.Degisti += AyarUygula; Performans.KademeDegisti += AyarUygula; AyarUygula(); // izleyici Düşük'e indirince de kapansın
         }
 
-        void OnDisable() { Ayarlar.Degisti -= AyarUygula; if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
+        void OnDisable() { Ayarlar.Degisti -= AyarUygula; Performans.KademeDegisti -= AyarUygula; if (kayitNoktasi != null) Tween.StopAll(kayitNoktasi); }
 
         /// Efekt azalt: tarama çizgisi (varsa), parazit ve balık gözü kapanır (renk ayarı, köşe kararması ve rozetler kalır).
         void AyarUygula()
