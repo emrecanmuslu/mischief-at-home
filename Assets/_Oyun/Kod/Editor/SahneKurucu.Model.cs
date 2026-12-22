@@ -222,6 +222,7 @@ namespace Yaramaz.Editor
             {
                 r.updateWhenOffscreen = false;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                CocukGozuTak(r); // göz kapakları + kırpma (mobil test 3)
             }
             var an = model.GetComponent<Animator>();
             an.runtimeAnimatorController = denetleyici;
@@ -262,6 +263,7 @@ namespace Yaramaz.Editor
             switch (ad)
             {
                 case "lambert7": m.SetColor("_BaseColor", new Color(0.21f, 0.12f, 0.08f)); break; // kirpik, kaş
+                case "lambert6": m.SetColor("_BaseColor", new Color(0.9f, 0.887f, 0.873f)); m.SetFloat("_Smoothness", 0.12f); break; // göz akı hafif kırık beyaz (mobil test 3: parlak beyaz "pörtlek" okunuyordu)
                 case "lambert5": // göz parıltısı
                     m.SetColor("_BaseColor", Color.white); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.white);
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; break;

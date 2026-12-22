@@ -811,6 +811,7 @@ MonoBehaviour:
   yuz: {x: 0, y: 0, z: 1}
   tasima: 0
   avucBoyu: 0.05
+  uzanAgirlik: 0
 --- !u!1 &881374977743629377
 GameObject:
   m_ObjectHideFlags: 0
@@ -1343,6 +1344,49 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 411e5e9a16fc62c468c4ca6b3159d873, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.Cocuk
+  profil:
+    kalkisSure: 0.5
+    frenSure: 0.42
+    kalkisPayi: 0.17
+    frenPayi: 0.23
+    kosuTepe: 1.5
+    hizEnCok: 1.5
+    kosmaEsigi: 1.25
+    yayYaricapi: 0.6
+    kosuYayYaricapi: 0.85
+    koseItme: 0.22
+    yanalIvme: 2.2
+    virajEnCok: 2.2
+    virajYumusak: 1.6
+    donusKlipPayi: 0.45
+    yayKesme: 0.08
+    pivotEsigi: 120
+    donusHiziYavas: 520
+    donusHiziHizli: 320
+    yatmaOrani: 0.55
+    yatmaEnCok: 10
+    klipYatmaPayi: 0.8
+    klipDonusHizi: 100
+    kosuEgilme: -3
+    yuruEgilme: 2
+    ivmeOrani: 0.18
+    egilmeEnCok: 4
+    yaySertlik: 70
+    yaySonum: 9
+    basOnBakis: 0.6
+    basAgirlik: 0.75
+    govdeAgirlik: 0.15
+    yuruDogalHiz: 0.79
+    kosuDogalHiz: 1.15
+    sinsiDogalHiz: 1.054
+    ayakEslesme: 1
+    animHizEnCok: 2.2
+    ayakZemin: 1
+    ayakKilidi: 1
+    nefesHiz: 0.3
+    nefesAci: 1.1
+    salinimAci: 0.8
+    uzanmaAgirlik: 0.8
   beden: {fileID: 0}
   animator: {fileID: 2850896010013492801}
   bas: {fileID: 4281705739115018855}
@@ -4893,6 +4937,8 @@ MonoBehaviour:
   kamera: {fileID: 0}
   takip: {fileID: 81287917357033172}
   ofset: {x: 0.36, y: 1.42}
+  kacin: 0
+  yaricap: 0.3
 --- !u!1 &5717276429419502903
 GameObject:
   m_ObjectHideFlags: 0
@@ -7306,6 +7352,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2689119902777420392}
   - component: {fileID: 2161608399581821260}
+  - component: {fileID: 6237050375443733062}
   m_Layer: 0
   m_Name: Cocuk_Govde
   m_TagString: Untagged
@@ -7391,7 +7438,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4825921864693308572, guid: 14c3d0d34ca9e034ba145b237efccbc6, type: 3}
+  m_Mesh: {fileID: 4300000, guid: dca910004ef34c840a4b954ae450c7c9, type: 2}
   m_Bones:
   - {fileID: 8820630384505470703}
   - {fileID: 927846732455381146}
@@ -7600,6 +7647,22 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.11421098, y: -0.009145454, z: 0.000060722232}
     m_Extent: {x: 0.53669196, y: 0.12666573, z: 0.47250336}
   m_DirtyAABB: 0
+--- !u!114 &6237050375443733062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810872165763356744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d584b3d47efe2224993b5ad3e65a78ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.GozKirpma
+  ag: {fileID: 2161608399581821260}
+  sekil: 0
+  enAz: 3
+  enCok: 6
 --- !u!1 &8851015898674212633
 GameObject:
   m_ObjectHideFlags: 0
