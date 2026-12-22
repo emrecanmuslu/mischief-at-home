@@ -114,7 +114,7 @@ namespace Yaramaz
 
         /// PlayerPrefs'teki sayı yazısı (bozuksa 0).
         static long UzunOku(string k) => long.TryParse(Kayit.GetString(k, "0"), out long v) ? v : 0;
-        bool puanBekliyor, dukkanZamanDurdu;
+        bool dukkanZamanDurdu;
 
         void GunlukBaslat()
         {
@@ -219,11 +219,33 @@ namespace Yaramaz
             // takvim günde bir kez kendiliğinden açılır (alınabilir hediye varken); kapatılırsa menüde düğme vurgulanır.
             // Oyun açılışında (ilk) takvim puan/teklif sorusundan önce gelir.
             bool takvim = TakvimAlinabilir && Kayit.GetInt(KGunGoster, 0) < Bugun;
-            if (ilk && takvim) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
-            if (puanBekliyor) { PuanSor(); return; }
-            // dönüş günlerinde önce takvim, teklif sonraki menü açılışında (2026-12-15)
-            if (takvim) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); return; }
-            if (TeklifEtkin && Kayit.GetInt(KTeklifGoster, 0) == 0) { Kayit.SetInt(KTeklifGoster, 1); Kayit.Save(); TeklifAc(); }
+            if (!takvim) DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.Takvim); // koşulu kalkan istek sırayı tutmasın
+            if (!TeklifEtkin || Kayit.GetInt(KTeklifGoster, 0) != 0) DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.Teklif);
+            // ortak pencere sırası (mobil test 3, 2026-12-22): her kendiliğinden pano önce DiyalogSirasi'na sorar; ara/oturum sınırı
+            // tutmazsa istek kayıtta kalır, sonraki sakin menüde yeniden denenir (bayrak yalnız gösterilince yazılır)
+            // Her menü açılışında en çok bir pano denenir. Varsayılan sıra: (oyun açılışında) takvim, puan, takvim, teklif (dönüş
+            // günlerinde önce takvim, teklif sonraki menü açılışında, 2026-12-15); ama daha çok ertelenmiş istek öne geçer (aç kalmasın)
+            bool teklif = TeklifEtkin && Kayit.GetInt(KTeklifGoster, 0) == 0;
+            var ad = MenuAdaylari; ad.Clear();
+            if (ilk && takvim) ad.Add(DiyalogSirasi.Tur.Takvim);
+            if (PuanBekliyor) ad.Add(DiyalogSirasi.Tur.Puan);
+            if (takvim && !ad.Contains(DiyalogSirasi.Tur.Takvim)) ad.Add(DiyalogSirasi.Tur.Takvim);
+            if (teklif) ad.Add(DiyalogSirasi.Tur.Teklif);
+            if (ad.Count == 0) return;
+            switch (DiyalogSirasi.Sec(ad[0], ad.ToArray()))
+            {
+                case DiyalogSirasi.Tur.Takvim: if (Goster(DiyalogSirasi.Tur.Takvim)) { Kayit.SetInt(KGunGoster, Bugun); Kayit.Save(); TakvimAc(); } break;
+                case DiyalogSirasi.Tur.Puan: PuanSor(); break;
+                case DiyalogSirasi.Tur.Teklif: if (Goster(DiyalogSirasi.Tur.Teklif)) { Kayit.SetInt(KTeklifGoster, 1); Kayit.Save(); TeklifAc(); } break;
+            }
+        }
+        static readonly System.Collections.Generic.List<DiyalogSirasi.Tur> MenuAdaylari = new();
+
+        /// Ortak sıraya sorar; izin varsa gösterildi sayar.
+        static bool Goster(DiyalogSirasi.Tur t)
+        {
+            if (!DiyalogSirasi.Izin(t)) return false;
+            DiyalogSirasi.Gosterildi(t); return true;
         }
 
         // ================= takvim =================
@@ -459,7 +481,8 @@ namespace Yaramaz
         /// Sandık açıldıktan sonra (2026-12-16, öneriler kararı): reklam hazırsa "2 katı al" teklifi; kabul edilirse ödül bir kez daha.
         void SandikIkiKat(Action sonra)
         {
-            if (!Reklam.OdulluHazir) { sonra?.Invoke(); return; }
+            if (!Reklam.OdulluHazir || !DiyalogSirasi.Izin(DiyalogSirasi.Tur.SandikIkiKat)) { sonra?.Invoke(); return; } // anlık teklif (ortak sıra)
+            DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.SandikIkiKat);
             TeklifKarti.Ac(Dil.T("sandik.ikiKatBaslik", "Sandığı 2 katına çıkar!"), Dil.F("sandik.ikiKatDugme", "Reklam izle: +{0} ipucu", SandikOdul), 7f, evet =>
             {
                 if (!evet) { sonra?.Invoke(); return; }
@@ -759,13 +782,15 @@ namespace Yaramaz
         void PuanAday()
         {
             if (Kayit.GetInt(KPuan, 0) != 0 || acik < PuanSeviye || Kayit.GetInt(KOyunGun, 0) < 2) return;
-            puanBekliyor = true;
+            DiyalogSirasi.Iste(DiyalogSirasi.Tur.Puan); // kalıcı istek (eskiden oturumluk bayraktı: ertelenip oyun kapanınca kayboluyordu)
         }
+
+        bool PuanBekliyor => DiyalogSirasi.Istendi(DiyalogSirasi.Tur.Puan);
 
         void PuanSor()
         {
-            puanBekliyor = false;
-            if (puanPano?.ekran == null || Kayit.GetInt(KPuan, 0) != 0) return;
+            if (Kayit.GetInt(KPuan, 0) != 0) { DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.Puan); return; }
+            if (puanPano?.ekran == null || !Goster(DiyalogSirasi.Tur.Puan)) return;
             Kayit.SetInt(KPuan, 1); Kayit.Save();
             PanoAc(puanPano);
             Tween.Delay(this, 0.35f, _ => Ses.Cal(Ses.Tur.Isilti, 0.55f), useUnscaledTime: true);

@@ -155,7 +155,7 @@ namespace Yaramaz
             YildizSayaclariYaz(); // üst sayaç seviye toplamı değil harcanabilir yıldız (ana ekran ve Evim ile aynı)
             Getir((RectTransform)harita.transform, 0f);
             KilidiAc(0.4f);
-            if (puanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);
+            if (PuanBekliyor) Tween.Delay(this, 0.8f, a => { if (a.harita.gameObject.activeSelf && !a.PanoAcikMi) a.PuanSor(); }, useUnscaledTime: true);
         }
 
         /// Haritada sıradaki kilitli seviyenin önizleme simgesi (görev simgesi).

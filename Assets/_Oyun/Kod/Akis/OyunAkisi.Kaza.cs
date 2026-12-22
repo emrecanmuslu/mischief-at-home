@@ -96,6 +96,9 @@ namespace Yaramaz
         void EkSureTeklif(System.Action<bool> karar)
         {
             if (!Reklam.OdulluHazir || bolumNo < EkSureIlkSeviye) { karar(false); return; }
+            // ortak pencere sırası (mobil test 3): anlık teklif; ara tutmazsa sorulmaz (süre normal biter)
+            if (!DiyalogSirasi.Izin(DiyalogSirasi.Tur.EkSure)) { karar(false); return; }
+            DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.EkSure);
             TeklifKarti.Ac(Dil.T("teklif.sureBaslik", "Az kaldı! Biraz daha süre ister misin?"),
                 Dil.F("teklif.sureDugme", "Reklam izle: +{0} sn", Mathf.RoundToInt(BolumYoneticisi.EkSure)), 6f, evet =>
             {

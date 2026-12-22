@@ -699,6 +699,7 @@ namespace Yaramaz
             aktif = true;
             Olaylar.Oldu -= OlayGeldi; Olaylar.Oldu += OlayGeldi;
             foreach (var e in esyalar) if (e != null) e.Suruklenebilir = true;
+            DiyalogSirasi.SeviyeBasladi(); // pencere arası "en az bir bölüm" (mobil test 3, 2026-12-22)
             DurumaGir(Veri.ilkDurum, giris: true);
             // Revize 6 (kullanıcı bulgusu 2026-12-20): çocuk ilk hedefine koşarken kamera onu birkaç saniye kadrajda tutar
             if (evKamerasi != null) evKamerasi.BaslangicTakip();

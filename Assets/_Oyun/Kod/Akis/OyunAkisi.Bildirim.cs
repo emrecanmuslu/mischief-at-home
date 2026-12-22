@@ -121,7 +121,11 @@ namespace Yaramaz
         /// 3. seviyeden sonra bir kez (reddederse 7 gün sonra bir kez daha): kendi kartımız, "Evet" → sistem izni. Kapanınca devam.
         bool BildirimIzniSor(Action devam)
         {
+            if (!Bildirimler.SorulmaliMi) DiyalogSirasi.Vazgec(DiyalogSirasi.Tur.BildirimIzni);
             if (acik < BildirimIzinSeviye || !Bildirimler.SorulmaliMi || TeklifKarti.Acik) return false;
+            // ortak pencere sırası (mobil test 3): ara/oturum sınırı tutmazsa ertelenir, sonraki bölüm geçişinde yeniden sorulur
+            if (!DiyalogSirasi.Izin(DiyalogSirasi.Tur.BildirimIzni)) return false;
+            DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.BildirimIzni);
             TeklifKarti.Ac(Dil.T("bildirim.izinBaslik", "Hediyen hazır olunca haber verelim mi?"), Dil.T("bildirim.izinEvet", "Evet, haber ver"), 20f, evet =>
             {
                 if (!evet) { Bildirimler.Reddetti(); devam?.Invoke(); return; }
