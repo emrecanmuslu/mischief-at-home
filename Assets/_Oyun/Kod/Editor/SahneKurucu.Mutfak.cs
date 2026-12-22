@@ -82,8 +82,6 @@ namespace Yaramaz.Editor
                 Kutu(oda, "DerzSag" + i, new Vector3(0.004f, 0.006f, 2.6f), 0.1f, Kutu3B.Malzeme.Duz, derz, new Vector3(2.237f, y, 0.95f), false);
             }
             // kapı: görünen sağ duvarda, öne yakın (kural: duvar öğeleri yalnız görünen duvarlarda)
-            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.85f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.95f, 0.93f, 0.88f), new Vector3(2.22f, 1.0f, -1.72f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(2.17f, 1.0f, -1.4f), false);
             // pencere arka duvarda, lavabonun üstünde
             Kutu(oda, "Pencere", new Vector3(1.0f, 0.9f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(1.45f, 1.62f, 2.23f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.14f, 1.04f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.45f, 1.62f, 2.26f), false);
@@ -118,6 +116,7 @@ namespace Yaramaz.Editor
             Color[] baharat = { new(0.85f, 0.38f, 0.29f), new(0.89f, 0.66f, 0.26f), new(0.45f, 0.62f, 0.35f), new(0.62f, 0.40f, 0.30f) };
             for (int i = 0; i < 4; i++)
                 Kutu(oda, "Baharat" + i, new Vector3(0.06f, 0.1f, 0.06f), 0.3f, Kutu3B.Malzeme.Plastik, baharat[i], new Vector3(2.17f, 1.5f, 0.38f + i * 0.09f), true);
+            KapiTak(oda, "Kapi_Ic_085", 'S', -1.72f, true, IcKapiRengi, out _); // mobil test 3: gerçek kapı
             // dolap kapakları çarpışır (yoksa sürüklenen eşyanın ışını içeri kaçar, eşya dolabın içine girer)
             Carpisma(oda, "Pencere", "Fayans", "Derz", "Saat", "Baharat", "Lavabo", "Musluk", "Kulp", "KapiKolu");
             // baharat rafı tahtası çarpışsın (eşya üstüne konabilsin): "Baharat" ön eki onu da dışarıda bıraktı

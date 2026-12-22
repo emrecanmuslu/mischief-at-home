@@ -37,10 +37,8 @@ namespace Yaramaz.Editor
             var oda = new GameObject("Koridor").transform;
             Kutu(oda, "Zemin", new Vector3(2.4f, 0.3f, 5.6f), 0.02f, KM.Duz, zemin, new Vector3(0, -0.15f, 0), true);
             Kutu(oda, "DuvarSag", new Vector3(0.3f, 2.7f, 5.9f), 0.02f, KM.Duz, duvarA, new Vector3(1.35f, 1.35f, 0.15f), true);
-            // arka duvar üç parça (kapı boşluğu açık: aralık kapıdan merdiven sahanlığı görünür, 2026-12-14); hepsi "DuvarArka" (tema boyar)
-            Kutu(oda, "DuvarArka", new Vector3(0.825f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(-0.7875f, 1.35f, 2.95f), true);
-            Kutu(oda, "DuvarArka", new Vector3(0.625f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0.8875f, 1.35f, 2.95f), true);
-            Kutu(oda, "DuvarArka", new Vector3(0.95f, 0.65f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0.1f, 2.375f, 2.95f), true);
+            // arka duvar: dış kapının boşluğunu KapiTak açar (aralık kapıdan merdiven sahanlığı görünür); parçaların hepsi "DuvarArka" (tema boyar)
+            Kutu(oda, "DuvarArka", new Vector3(2.4f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarB, new Vector3(0f, 1.35f, 2.95f), true);
             // kameranın köşesindeki iki duvar ve tavan gölge vermez
             Kutu(oda, "DuvarSol", new Vector3(0.3f, 2.7f, 5.9f), 0.02f, KM.Duz, duvarB, new Vector3(-1.35f, 1.35f, -0.15f), false);
             Kutu(oda, "DuvarOn", new Vector3(2.4f, 2.7f, 0.3f), 0.02f, KM.Duz, duvarA, new Vector3(0f, 1.35f, -2.95f), false);
@@ -50,17 +48,12 @@ namespace Yaramaz.Editor
             Kutu(oda, "SupurgelikArkaSol", new Vector3(0.755f, 0.09f, 0.04f), 0.05f, KM.Duz, S04Koyu, new Vector3(-0.8225f, 0.045f, 2.78f), true);
             Kutu(oda, "SupurgelikArkaSag", new Vector3(0.555f, 0.09f, 0.04f), 0.05f, KM.Duz, S04Koyu, new Vector3(0.9225f, 0.045f, 2.78f), true);
 
-            // dış kapı (arka duvar, koridorun sonu): kasa, iki gömme pano, pirinç kol, dürbün
-            Color kapi = new(0.56f, 0.34f, 0.22f), kasa = new(0.95f, 0.92f, 0.86f);
-            // kanat menteşede (sol kenar): KapiKanadi açar/aralar/kapatır; pano, kol ve dürbün kanatla döner
-            var kanat = Bos("DisKapiKanat", oda, new Vector3(-0.375f, 1.025f, 2.77f), 0);
-            Kutu(kanat, "DisKapi", new Vector3(0.95f, 2.05f, 0.06f), 0.05f, KM.Duz, kapi, new Vector3(0.475f, 0f, 0f), true);
-            var kk = kanat.gameObject.AddComponent<KapiKanadi>(); kk.kimlik = "kapiKanadi"; kk.aralik = -24f; kk.acik = -82f; // dışarı (sahanlığa) açılır
-            Kutu(oda, "KapiKasaSol", new Vector3(0.07f, 2.12f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(-0.41f, 1.06f, 2.765f), true);
-            Kutu(oda, "KapiKasaSag", new Vector3(0.07f, 2.12f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(0.61f, 1.06f, 2.765f), true);
-            Kutu(oda, "KapiKasaUst", new Vector3(1.09f, 0.07f, 0.05f), 0.1f, KM.Duz, kasa, new Vector3(0.1f, 2.085f, 2.765f), true);
-            // paspas ve yolluk (çok ince: çocuk ve eşyalar üstünden geçer)
-            Kutu(oda, "Paspas", new Vector3(0.85f, 0.02f, 0.5f), 0.3f, KM.Duz, new Color(0.55f, 0.42f, 0.30f), new Vector3(0.1f, 0.01f, 2.45f), true);
+            // dış kapı (arka duvar, koridorun sonu; mobil test 3: gerçek kapı modeli, duvarda boşluk). Evin dış kapısı İÇERİ açılır
+            // (kullanıcı kuralı): kanat menteşede (sol), KapiKanadi pozitif açıyla odaya doğru aralar/açar; pano, kol, dürbün kanatla döner
+            Color kapi = new(0.56f, 0.34f, 0.22f);
+            KapiTak(oda, "Kapi_Dis_095", 'A', 0.1f, false, kapi, out var kanat);
+            if (kanat != null) { var kk = kanat.gameObject.AddComponent<KapiKanadi>(); kk.kimlik = "kapiKanadi"; kk.aralik = 24f; kk.acik = 82f; kk.genislik = 0.95f; }
+            // yolluk (çok ince: çocuk ve eşyalar üstünden geçer). Kapı önündeki düz kahverengi paspas kaldırıldı (mobil test 3, S13)
             Color yolluk = new(0.36f, 0.50f, 0.54f), serit = new(0.86f, 0.72f, 0.48f);
             Kutu(oda, "Yolluk", new Vector3(0.8f, 0.012f, 3.6f), 0.3f, KM.Duz, yolluk, new Vector3(-0.05f, 0.006f, -0.4f), true);
             Carpisma(oda); // buraya kadar her parça çarpışır; aşağıdakiler süs (çarpışmasız)
@@ -70,11 +63,6 @@ namespace Yaramaz.Editor
             for (int i = 0; i < 9; i++)
                 foreach (float z in new[] { -2.235f, 1.435f })
                     Kutu(oda, "Puskul", new Vector3(0.022f, 0.006f, 0.07f), 0.4f, KM.Duz, serit, new Vector3(-0.41f + i * 0.09f, 0.004f, z));
-            var kb = new Vector3(-0.375f, 1.025f, 2.77f); // kanadın yerel kökü
-            Kutu(kanat, "KapiPanoUst", new Vector3(0.62f, 0.72f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 1.45f, 2.734f) - kb);
-            Kutu(kanat, "KapiPanoAlt", new Vector3(0.62f, 0.62f, 0.012f), 0.1f, KM.Duz, kapi * 0.88f, new Vector3(0.1f, 0.55f, 2.734f) - kb);
-            Kutu(kanat, "KapiKolu", new Vector3(0.12f, 0.03f, 0.05f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.47f, 1.0f, 2.715f) - kb);
-            Kutu(kanat, "KapiDurbunu", new Vector3(0.026f, 0.026f, 0.012f), 0.5f, KM.Plastik, Pirinc, new Vector3(0.1f, 1.58f, 2.733f) - kb);
             // kapının dışı: loş merdiven sahanlığı (taş zemin, karşı duvar, inen basamaklar, demir korkuluk); yalnız kapı aralanınca görünür
             Color sahanlik = new(0.46f, 0.43f, 0.40f), karsi = new(0.52f, 0.47f, 0.42f), demir = new(0.22f, 0.20f, 0.19f);
             Kutu(oda, "SahanlikZemin", new Vector3(1.6f, 0.3f, 1.3f), 0.05f, KM.Duz, sahanlik, new Vector3(0.1f, -0.15f, 3.75f), false);
@@ -98,7 +86,9 @@ namespace Yaramaz.Editor
                 Kutu(oda, "AynaParlama", new Vector3(0.004f, 0.3f - i * 0.12f, 0.025f), 0.5f, KM.Plastik, new Color(0.96f, 0.98f, 0.98f), new Vector3(1.15f, 1.68f - i * 0.05f, 1.62f + i * 0.07f)).transform.localEulerAngles = new Vector3(35f, 0, 0);
 
             // çocuğun kaçarken koştuğu dış kapı noktası (anahtar kazası)
-            Bos("DisKapiNoktasi", oda, new Vector3(0.1f, 1.0f, 2.7f), 0).gameObject.AddComponent<Etkilesimli>().kimlik = "disKapi";
+            // (mobil test 3) durak kanadın yaklaşma noktası: kol tarafında, içeri açılan kanadın yayının dışında
+            var dkn = Bos("DisKapiNoktasi", oda, new Vector3(0.1f, 1.0f, 2.7f), 0).gameObject.AddComponent<KapiNoktasi>(); dkn.kimlik = "disKapi";
+            if (kanat != null) dkn.kanat = kanat.GetComponent<KapiKanadi>();
 
             // çizim yeri (sağ duvar, portmanto ile konsol arası, çocuk boyunda 0,62 m): resim defteri buraya asılır.
             // Defter düz yatan bir eşyadır (yerel +y yüzü, +z spirali): yuva onu duvara dik çevirir (yüzü odaya, spiral yukarı).

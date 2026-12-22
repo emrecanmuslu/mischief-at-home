@@ -136,9 +136,8 @@ namespace Yaramaz.Editor
         /// İç oda kapısı (sağ duvar, AnneGelisi uyumlu "Kapi" levhası + "KapiKolu"), kasa ile.
         static void D23Kapi(Transform oda, float rx, float kz, Color kapi, Color kasa)
         {
-            Kutu(oda, "KapiKasa", new Vector3(0.04f, 2.08f, 0.94f), 0.1f, KM.Duz, kasa, new Vector3(rx - 0.015f, 1.04f, kz), false);
-            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.82f), 0.05f, KM.Duz, kapi, new Vector3(rx - 0.04f, 1.0f, kz), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, KM.Plastik, Pirinc, new Vector3(rx - 0.09f, 1.0f, kz - 0.32f), false);
+            // mobil test 3: gerçek kapı (kasa, pervaz, eşik, derin kanat, duvarda boşluk); menteşe arka tarafta
+            KapiTak(oda, "Kapi_Ic_082", 'S', kz, false, kapi, out _);
         }
 
         /// Kenar çalıları / kum setleri (sol -x ve ön -z, kameranın arka köşesi): yol haritası sınırı. Adlar Bahçe'yle aynı (CaliKucult uyumlu).
@@ -244,8 +243,8 @@ namespace Yaramaz.Editor
 
             // süpürgelik (arka + sağ; kapının iki yanında) ve kartonpiyer (tavan altı, görünen iki duvar)
             Kutu(oda, "Supurgelik", new Vector3(2 * RX, 0.09f, 0.04f), 0.05f, KM.Duz, sup, new Vector3(0f, 0.045f, RZ - 0.02f), true);
-            D23SagSerit(oda, "SupurgelikSag", RX, -RZ, KZ - 0.47f, 0.045f, 0.09f, 0.04f, sup, true);
-            D23SagSerit(oda, "SupurgelikSag", RX, KZ + 0.47f, RZ, 0.045f, 0.09f, 0.04f, sup, true);
+            D23SagSerit(oda, "SupurgelikSag", RX, -RZ, KZ - 0.57f, 0.045f, 0.09f, 0.04f, sup, true);
+            D23SagSerit(oda, "SupurgelikSag", RX, KZ + 0.57f, RZ, 0.045f, 0.09f, 0.04f, sup, true);
             Kutu(oda, "BordurKartonpiyerArka", new Vector3(2 * RX, 0.07f, 0.06f), 0.3f, KM.Duz, krem, new Vector3(0f, 2.655f, RZ - 0.03f), false);
             D23SagSerit(oda, "BordurKartonpiyerSag", RX, -RZ, RZ, 2.655f, 0.07f, 0.06f, krem, false);
 
@@ -460,8 +459,8 @@ namespace Yaramaz.Editor
 
             D23Kapi(oda, RX, KZ, new Color(0.56f, 0.40f, 0.28f), krem);
             Kutu(oda, "Supurgelik", new Vector3(2 * RX, 0.1f, 0.04f), 0.05f, KM.Duz, sup, new Vector3(0f, 0.05f, RZ - 0.02f), true);
-            D23SagSerit(oda, "SupurgelikSag", RX, -RZ, KZ - 0.47f, 0.05f, 0.1f, 0.04f, sup, true);
-            D23SagSerit(oda, "SupurgelikSag", RX, KZ + 0.47f, RZ, 0.05f, 0.1f, 0.04f, sup, true);
+            D23SagSerit(oda, "SupurgelikSag", RX, -RZ, KZ - 0.57f, 0.05f, 0.1f, 0.04f, sup, true);
+            D23SagSerit(oda, "SupurgelikSag", RX, KZ + 0.57f, RZ, 0.05f, 0.1f, 0.04f, sup, true);
 
             // çatı merteği (arka duvarda üçgen), kuşak, mahya ve tavan kirişleri (hepsi kamera yüksekliğinin üstünde ya da duvarda)
             void Mertek(float x0, float y0, float x1, float y1)
@@ -594,24 +593,20 @@ namespace Yaramaz.Editor
                 n++;
             }
 
-            // arka cephe: badanalı duvar, mavi kapı boşluğu x -1,85..-0,95, y 0..2,1
-            const float KX0 = -1.85f, KX1 = -0.95f, KH = 2.1f, CH = 3.5f, CX = 3.6f;
+            // arka cephe: badanalı duvar, mavi kapı boşluğu (mobil test 3: Kapi_Dis_088_Bahce kaba boşluğu 0,936 x 2,058, güverte +4 cm;
+            // 4 cm sola: pervaz, bölümlerin kapı yanına astığı kilit/vanaya değmesin)
+            const float KX0 = -1.908f, KX1 = -0.972f, KH = 2.098f, CH = 3.5f, CX = 3.6f;
             float cz = RZ + 0.15f, kxm = (KX0 + KX1) / 2f;
             BhcKati(Kutu(oda, "DuvarArka", new Vector3(KX0 + CX, CH, 0.3f), 0.02f, KM.Duz, siva, new Vector3((KX0 - CX) / 2f, CH / 2f, cz), true));
             BhcKati(Kutu(oda, "DuvarArka", new Vector3(CX - KX1, CH, 0.3f), 0.02f, KM.Duz, siva, new Vector3((KX1 + CX) / 2f, CH / 2f, cz), true));
             BhcKati(Kutu(oda, "DuvarArka", new Vector3(KX1 - KX0, CH - KH, 0.3f), 0.02f, KM.Duz, siva, new Vector3(kxm, (KH + CH) / 2f, cz), true));
             Color bant = new(0.56f, 0.66f, 0.72f);
-            Kutu(oda, "CepheBant", new Vector3(KX0 + 3.0f, 0.34f, 0.02f), 0.1f, KM.Duz, bant, new Vector3((KX0 - 3.0f) / 2f, 0.17f, RZ - 0.01f), false);
-            Kutu(oda, "CepheBant", new Vector3(2.5f - KX1, 0.34f, 0.02f), 0.1f, KM.Duz, bant, new Vector3((KX1 + 2.5f) / 2f, 0.17f, RZ - 0.01f), false);
-            // kapı: hafif içeride, panolu, pirinç kol; mavi boyalı ince pervaz; taş eşik
-            Kutu(oda, "VerandaEsik", new Vector3(KX1 - KX0, 0.03f, 0.14f), 0.3f, KM.Duz, tas, new Vector3(kxm, 0.055f, RZ + 0.07f), false);
-            BhcKati(Kutu(oda, "VerandaKapisi", new Vector3(KX1 - KX0, 2.03f, 0.05f), 0.06f, KM.Duz, mavi, new Vector3(kxm, 0.07f + 1.015f, RZ + 0.1f), true));
-            foreach (var (dx, y, h) in new[] { (-0.2f, 1.5f, 0.75f), (0.2f, 1.5f, 0.75f), (-0.2f, 0.56f, 0.8f), (0.2f, 0.56f, 0.8f) })
-                Kutu(oda, "VerandaKapiPano", new Vector3(0.3f, h, 0.02f), 0.2f, KM.Duz, D23Ton(mavi, 0.86f), new Vector3(kxm + dx, y, RZ + 0.07f), false);
-            Kutu(oda, "VerandaKapiKolu", new Vector3(0.1f, 0.035f, 0.05f), 0.5f, KM.Plastik, Pirinc, new Vector3(KX1 - 0.12f, 1.0f, RZ + 0.05f), false);
-            Kutu(oda, "VerandaPervaz", new Vector3(0.06f, KH, 0.02f), 0.2f, KM.Duz, mavi, new Vector3(KX0 - 0.03f, KH / 2f, RZ - 0.01f), false);
-            Kutu(oda, "VerandaPervaz", new Vector3(0.06f, KH, 0.02f), 0.2f, KM.Duz, mavi, new Vector3(KX1 + 0.03f, KH / 2f, RZ - 0.01f), false);
-            Kutu(oda, "VerandaPervaz", new Vector3(KX1 - KX0 + 0.12f, 0.06f, 0.02f), 0.2f, KM.Duz, mavi, new Vector3(kxm, KH + 0.03f, RZ - 0.01f), false);
+            const float PV = 0.063f; // kapı pervazı boşluktan 6,3 cm taşar: cephe bandı pervaza dayanır
+            Kutu(oda, "CepheBant", new Vector3(KX0 - PV + 3.0f, 0.34f, 0.02f), 0.1f, KM.Duz, bant, new Vector3((KX0 - PV - 3.0f) / 2f, 0.17f, RZ - 0.01f), false);
+            Kutu(oda, "CepheBant", new Vector3(2.5f - KX1 - PV, 0.34f, 0.02f), 0.1f, KM.Duz, bant, new Vector3((KX1 + PV + 2.5f) / 2f, 0.17f, RZ - 0.01f), false);
+            // kapı (mobil test 3: gerçek kapı modeli; kasa, pervaz, camlı derin kanat). Evin dış kapısı içeri açılır: kanat evin
+            // tarafında, ön yüzü verandaya bakar. Mavi boyalı kanat; güvertenin üstünde (+4 cm)
+            KapiTak(oda, "Kapi_Dis_088_Bahce", 'A', kxm, false, mavi, out _, bosluk: false, duvarOrta: cz, taban: 0.04f);
             // pencere (turkuaz panjurlar açık) + denizlik (yüksek, çocuk yetişemez)
             D23Pencere(oda, "Pencere", new Vector3(0.9f, 1.85f, RZ), new Vector2(1.0f, 0.9f), turkuaz);
             BhcKati(Kutu(oda, "Denizlik", new Vector3(1.3f, 0.05f, 0.24f), 0.2f, KM.Duz, new Color(0.93f, 0.91f, 0.86f), new Vector3(0.9f, 1.33f, RZ - 0.12f), true));
@@ -620,8 +615,8 @@ namespace Yaramaz.Editor
             Kutu(oda, "DuvarMusluguGovde", new Vector3(0.06f, 0.06f, 0.09f), 0.4f, KM.Plastik, Pirinc, new Vector3(1.95f, 0.55f, RZ - 0.045f), false);
             Kutu(oda, "DuvarMusluguAgiz", new Vector3(0.03f, 0.08f, 0.03f), 0.4f, KM.Plastik, Pirinc, new Vector3(1.95f, 0.49f, RZ - 0.08f), false);
             Kutu(oda, "DuvarMusluguKol", new Vector3(0.1f, 0.02f, 0.02f), 0.4f, KM.Plastik, Pirinc, new Vector3(1.95f, 0.6f, RZ - 0.06f), false);
-            Kutu(oda, "DuvarFeneri", new Vector3(0.12f, 0.2f, 0.1f), 0.3f, KM.Plastik, new Color(0.30f, 0.28f, 0.26f), new Vector3(-0.55f, 2.25f, RZ - 0.05f), false);
-            Kutu(oda, "DuvarFeneriCam", new Vector3(0.08f, 0.12f, 0.06f), 0.4f, KM.Plastik, new Color(1f, 0.90f, 0.62f), new Vector3(-0.55f, 2.24f, RZ - 0.09f), false);
+            Kutu(oda, "DuvarFeneri", new Vector3(0.12f, 0.2f, 0.1f), 0.3f, KM.Plastik, new Color(0.30f, 0.28f, 0.26f), new Vector3(-0.5f, 2.25f, RZ - 0.05f), false);
+            Kutu(oda, "DuvarFeneriCam", new Vector3(0.08f, 0.12f, 0.06f), 0.4f, KM.Plastik, new Color(1f, 0.90f, 0.62f), new Vector3(-0.5f, 2.24f, RZ - 0.09f), false);
             Kutu(oda, "Sacak", new Vector3(7.2f, 0.14f, 0.7f), 0.1f, KM.Duz, BhcCati, new Vector3(0f, CH + 0.07f, RZ - 0.05f), true);
             Kutu(oda, "SacakAlin", new Vector3(7.2f, 0.08f, 0.04f), 0.3f, KM.Duz, siva, new Vector3(0f, CH + 0.02f, RZ - 0.4f), false);
 

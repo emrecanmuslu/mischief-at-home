@@ -45,7 +45,7 @@ def s52():
           Y('D2_UcluPriz', 0.55, 0, 2.2, 0, 'priz', 'dogru=0;simge=muzik,tv,ampul;tohum=52'),
           Y('Masa', 0.1, 0, -0.9), Y('Kumanda', -0.1, 0.73, -0.82, 70, 'kumanda'),
           Y('KucukTop', 0.75, 0.06, 0.1, 20, 'top'),
-          Y('SigortaKutusu', 2.44, 1.45, -0.4, 90))  # sapma tamamlandı (2026-12-20): bedelli ana şalter
+          Y('SigortaKutusu', 2.453, 1.45, -0.4, 90))  # sapma tamamlandı (2026-12-20): bedelli ana şalter
     s.cocuk(-0.8, -1.6, 30)
     s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='sagir', agir=22, istek=('cizgifilm',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'mac'),

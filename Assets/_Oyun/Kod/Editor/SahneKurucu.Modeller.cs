@@ -35,7 +35,7 @@ namespace Yaramaz.Editor
                 g.transform.localPosition = rel.GetPosition(); g.transform.localRotation = rel.rotation; g.transform.localScale = rel.lossyScale;
                 g.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
                 var mr = g.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = m == KM.Duz ? ay.duzRenk : m == KM.Ahsap ? ay.ahsap : ay.plastik;
+                mr.sharedMaterial = m == KM.Duz ? ay.duzRenk : m == KM.Ahsap ? ay.ahsap : m == KM.Ozel ? ay.plastikSaydam : ay.plastik; // Ozel = saydam (cam, kubbe; renk alfası)
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = true;
                 g.AddComponent<ModelRengi>().renk = renk;
                 var s = mf.sharedMesh.bounds.size; float h = s.x * s.y * s.z;

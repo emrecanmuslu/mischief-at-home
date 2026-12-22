@@ -1,4 +1,4 @@
-Oda şekilleri (Aşama 4) — 2026-12-20 12:04
+Oda şekilleri (Aşama 4) — 2026-12-22 11:12
 Kural (revize 2026-12-20): L ve köşesi kesik şekiller İÇE açılır (oda köşesi içeri girer), kesiğe düşen eşyalar en yakın boş yere kaydırılır (üstündekiler ve çocuk birlikte, asılılar duvar boyunca ya da basamağın yeni yüzüne); bölme kesikteyse ya da yer yoksa şekil yasak. Ada/bar/merdiven/spa/duşakabin bölüme yapı olarak konur (0,6 m yürüme payı, kapı önü/kamera dibi/örtme yok). Cumba, kiler, niş, kemer ve bahçe yapıları dışa (eski kural: asılı/yüksek eşya önünde değil, cep %85 görünür).
 
 ## Varyant prefabları
@@ -30,8 +30,8 @@ EbeveynOdasi_D: KURULMADI — tanım yok
   2 Bolum03                CocukOdasi   şekil C  (uygun: -C-)
       yasak → B: Yatak kesikten taşınacak yer yok; D: Yatak kesikten taşınacak yer yok;
   3 Yp03_Sepet             Mutfak       şekil A  (uygun: BCD)
-  4 Sv02                   Salon        şekil C  (uygun: -C-)
-      yasak → B: bölme (Bolme) kesikte; D: bölme (Bolme) kesikte;
+  4 Sv02                   Salon        şekil A  (uygun: ---)  · C yasak: kör nokta (cep tabanının %73'i görünüyor) → A
+      yasak → C: kör nokta (cep tabanının %73'i görünüyor); D: bölme (Bolme) kesikte; B: bölme (Bolme) kesikte;
   5 Sv10                   Banyo        şekil A  (uygun: ---)
       yasak → B: yapı: Kuvet büyük, kaymaz; C: yapı: asılı eşyanın önü; D: BanyoRafi S-duvarı önünde (asılı);
   6 Yp06_Supurge           Mutfak       şekil C  (uygun: -CD)  · B yasak: yapı: YnUnYigini için yer yok → yedek C
@@ -39,11 +39,11 @@ EbeveynOdasi_D: KURULMADI — tanım yok
   7 Bolum04                Koridor      şekil A  (uygun: -CD)
       yasak → B: yapı: B3_TerlikBaba için yer yok;
   8 Bolum02                Salon        şekil A  (uygun: -C-)
-      yasak → B: Kanepe kesikten taşınacak yer yok; D: Kanepe kesikten taşınacak yer yok;
+      yasak → B: bölme (Priz) kesikte; D: bölme (Priz) kesikte;
   9 Bolum07                Bahce        şekil A  (uygun: BCD)
  10 Yp10_Kurutma           Banyo        şekil A  (uygun: ---)  · B yasak: yapı: Lavabo büyük, kaymaz → A
       yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: asılı eşyanın önü; D: BanyoRafi S-duvarı önünde (asılı);
- 11 Yn10_Araba             Mutfak       şekil D  (uygun: BCD) · yapı (-1,80,0,74) 90° · kaydırılan: B5_OyuncakSepeti→(0,00,-0,40) KurmaliAraba→(0,00,-0,75)
+ 11 Yn10_Araba             Mutfak       şekil A  (uygun: BCD)
  12 Yp12_SepetBonus        CocukOdasi   şekil A  (uygun: -C-)
       yasak → B: Yatak kesikten taşınacak yer yok; D: Yatak kesikten taşınacak yer yok;
  13 Yn13_Kapi              Koridor      şekil D  (uygun: BCD)
@@ -51,30 +51,29 @@ EbeveynOdasi_D: KURULMADI — tanım yok
       yasak → B: bölme (Bolme) kesikte; C: kör nokta (cep tabanının %0'i görünüyor); D: bölme (Bolme) kesikte;
  15 Yp15_Deliller          Salon        şekil A  (uygun: -C-)
       yasak → B: Koltuk kesikten taşınacak yer yok; D: Koltuk kesikten taşınacak yer yok;
- 16 Yp16_Bant              Mutfak       şekil C  (uygun: -CD)
-      yasak → B: yapı: Masa için yer yok;
+ 16 Yp16_Bant              Mutfak       şekil D  (uygun: --D)  · C yasak: kör nokta (cep tabanının %6'i görünüyor) → yedek D · yapı (-1,80,-0,16) 90°
+      yasak → C: kör nokta (cep tabanının %6'i görünüyor); B: yapı: Masa için yer yok;
  17 Sv18                   Salon        şekil A  (uygun: -C-)
       yasak → B: Koltuk kesikten taşınacak yer yok; D: Koltuk kesikten taşınacak yer yok;
  18 Yp18_Anahtar           Koridor      şekil A  (uygun: -CD)
-      yasak → B: yapı: KrdTerlik için yer yok;
- 19 Sv12                   Mutfak       şekil D  (uygun: -CD)  · B yasak: yapı: MtfBuzdolabi büyük, kaymaz → yedek D · yapı (1,83,-0,61) 270° · kaydırılan: çocuk→(-0,75,0,00)
-      yasak → B: yapı: MtfBuzdolabi büyük, kaymaz;
+      yasak → B: yapı: KrdSirtCantasi için yer yok;
+ 19 Sv12                   Mutfak       şekil C  (uygun: -C-)  · B yasak: yapı: MtfBuzdolabi büyük, kaymaz → yedek C
+      yasak → B: yapı: MtfBuzdolabi büyük, kaymaz; D: yapı: MtfBuzdolabi büyük, kaymaz;
  20 Bolum08                Salon        şekil A  (uygun: -C-)
       yasak → B: Kanepe kesikten taşınacak yer yok; D: Kanepe kesikten taşınacak yer yok;
- 21 Yp21_Camasir           Banyo        şekil C  (uygun: -C-) · yapı (1,08,1,07) 90° · kaydırılan: CamasirSepeti→(0,00,-1,05)
+ 21 Yp21_Camasir           Banyo        şekil C  (uygun: -C-) · yapı (1,08,1,07) 90°
       yasak → B: yapı: Lavabo büyük, kaymaz; D: SekilYapi_CamDusKabin S-duvarı önünde (yüksek);
  22 Sv21                   Koridor      şekil C  (uygun: -CD)
       yasak → B: yapı: kameradan eşya örtüyor;
- 23 Sv23                   Salon        şekil D  (uygun: BCD) · kaydırılan: Masa+1→(-0,28,0,11) Sandalye→(0,00,-0,55)
- 24 Sv24                   Koridor      şekil D  (uygun: -CD)
-      yasak → B: yapı: kameradan eşya örtüyor;
+ 23 Sv23                   Salon        şekil D  (uygun: BCD)
+ 24 Sv24                   Koridor      şekil A  (uygun: ---)  · D yasak: B3_Interkom S-duvarı önünde (asılı) → A
+      yasak → D: B3_Interkom S-duvarı önünde (asılı); B: yapı: kameradan eşya örtüyor; C: bölme (B3_Interkom) kesikte;
  25 Sv26                   Bahce        şekil B  (uygun: BCD)
  26 Yp26_Kopuk             Banyo        şekil A  (uygun: ---)  · B yasak: yapı: Kuvet büyük, kaymaz → A
       yasak → B: yapı: Kuvet büyük, kaymaz; D: AynaDolabi S-duvarı önünde (asılı); C: yapı: Kuvet büyük, kaymaz;
  27 Yp27_Hortum            Bahce        şekil C  (uygun: BCD)
- 28 Yn28_Ucurtma           CocukOdasi   şekil B  (uygun: BC-) · kaydırılan: Kitaplik→(0,00,-1,25) Gardirop→(0,00,-1,95) UcurtmaZinciri(asılı)→(-0,15,0,00) Ucurtma(asılı)→(-1,20,0,00)
-      yasak → D: asılı UcurtmaZinciri kesikte, yer yok;
- 29 Yp29_Sebil             Mutfak       şekil B  (uygun: BCD)  · D bir önceki Mutfak bölümüyle aynı → yedek B · yapı (0,20,-0,20) 90°
+ 28 Yn28_Ucurtma           CocukOdasi   şekil B  (uygun: BCD)
+ 29 Yp29_Sebil             Mutfak       şekil D  (uygun: BCD) · yapı (1,80,-0,51) 270°
  30 Yn30_Izler             Salon        şekil C  (uygun: -C-)
       yasak → B: Koltuk kesikten taşınacak yer yok; D: Koltuk kesikten taşınacak yer yok;
  31 Sv20                   Koridor      şekil C  (uygun: -CD)  · B yasak: yapı: çocuk için yer yok → yedek C
@@ -91,9 +90,10 @@ EbeveynOdasi_D: KURULMADI — tanım yok
       yasak → C: IsikDugmesi S-duvarı önünde (asılı);
  38 Yp38_Gece              Banyo        şekil D  (uygun: --D)  · C yasak: yapı: Kuvet büyük, kaymaz → yedek D
       yasak → C: yapı: Kuvet büyük, kaymaz; B: yapı: Kuvet büyük, kaymaz;
- 39 Sv39                   Koridor      şekil D  (uygun: BCD)
+ 39 Sv39                   Koridor      şekil A  (uygun: ---)  · D yasak: Pil S-duvarı önünde (yüksek) → A
+      yasak → D: Pil S-duvarı önünde (yüksek); B: yapı: Pil büyük, kaymaz; C: bölme (Pil) kesikte;
  40 Yp40_Final             CocukOdasi   şekil A  (uygun: ---)
-      yasak → B: Yatak kesikten taşınacak yer yok; C: Sv8DuvarSaati A-duvarı önünde (asılı); D: Yatak kesikten taşınacak yer yok;
+      yasak → B: bölme (Sv8GeceLambasi) kesikte; C: Sv8DuvarSaati A-duvarı önünde (asılı); D: bölme (Sv8GeceLambasi) kesikte;
  41 D2_41_SismeYatak       EbeveynOdasi şekil A  (uygun: ---)
       yasak → B: D2_MakyajMasasi kesikten taşınacak yer yok; C: varyant yok; D: varyant yok;
 42 D2_42_BalkonSepeti: oda tipi tanınmadı (Balkon)
@@ -104,7 +104,8 @@ EbeveynOdasi_D: KURULMADI — tanım yok
  45 D2_45_BalkonZili       Salon        şekil A  (uygun: ---)
       yasak → B: Koltuk kesikten taşınacak yer yok; C: D2_YanOda S-duvarı önünde (yüksek); D: Koltuk kesikten taşınacak yer yok;
 46 D2_46_VidaliRobot: oda tipi tanınmadı (CatiGaraj)
- 47 D2_47_KurabiyeKoku     Mutfak       şekil B  (uygun: BCD) · yapı (0,15,-0,20) 90° · kaydırılan: Masa+1→(-0,85,0,00) Sandalye→(-0,72,-0,70) çocuk→(0,20,-0,40)
+ 47 D2_47_KurabiyeKoku     Mutfak       şekil B  (uygun: B-D) · yapı (0,15,-0,20) 90°
+      yasak → C: MtfElma S-duvarı önünde (yüksek);
  48 D2_48_MakyajFinal      EbeveynOdasi şekil A  (uygun: ---)
       yasak → B: D2_MakyajMasasi kesikten taşınacak yer yok; C: varyant yok; D: varyant yok;
 49 D2_49_SismeHavuz: oda tipi tanınmadı (Balkon)
@@ -124,7 +125,7 @@ EbeveynOdasi_D: KURULMADI — tanım yok
       yasak → B: Yatak kesikten taşınacak yer yok; D: Yatak kesikten taşınacak yer yok;
  60 D2_60_UtuFisi          Mutfak       şekil C  (uygun: -CD)
       yasak → B: yapı: kameradan eşya örtüyor;
- 61 D2_61_SimSupurge       EbeveynOdasi şekil B  (uygun: B--) · kaydırılan: D2_MasaVantilator→(-0,40,0,00) Kedi→(0,00,-0,05)
+ 61 D2_61_SimSupurge       EbeveynOdasi şekil B  (uygun: B--)
       yasak → C: varyant yok; D: varyant yok;
 62 D2_62_BalkonBonus: oda tipi tanınmadı (Balkon)
  63 D2_63_DusAlarm         Banyo        şekil A  (uygun: ---)  · C yasak: yapı: Kuvet büyük, kaymaz → A
@@ -135,9 +136,10 @@ EbeveynOdasi_D: KURULMADI — tanım yok
 66 D2_66_CatiGramofon: oda tipi tanınmadı (CatiGaraj)
  67 D2_67_GarajYikama      Bahce        şekil C  (uygun: BCD)
  68 D2_68_VantilatorFis    Salon        şekil D  (uygun: BCD)
- 69 D2_69_FindikEzmesi     Mutfak       şekil D  (uygun: BCD) · yapı (1,80,-0,61) 270° · kaydırılan: CamasirSepeti→(-0,74,0,14)
+ 69 D2_69_FindikEzmesi     Mutfak       şekil D  (uygun: -CD) · yapı (-1,80,-0,16) 90°
+      yasak → B: yapı: Masa için yer yok;
 70 D2_70_TamirHediye: oda tipi tanınmadı (CatiGaraj)
- 71 D2_71_CatiMerdiven     Koridor      şekil B  (uygun: B-D) · yapı (0,74,-1,90) 180° · kaydırılan: Kedi→(0,00,0,85) çocuk→(-0,60,0,00)
+ 71 D2_71_CatiMerdiven     Koridor      şekil B  (uygun: B-D) · yapı (0,74,-1,90) 180°
       yasak → C: SekilYapi_AhsapMerdiven kesikten taşınacak yer yok;
 72 D2_72_HazineFinal: oda tipi tanınmadı (CatiGaraj_B)
  73 D2_73_GeceEbeveyn      EbeveynOdasi şekil A  (uygun: B--)
@@ -161,12 +163,13 @@ EbeveynOdasi_D: KURULMADI — tanım yok
  84 D3_84_BuyukanneRadyo   Mutfak       şekil A  (uygun: BCD)
  85 D3_85_FincanKulesi     Salon        şekil A  (uygun: -C-)
       yasak → B: D3_PorselenVitrin kesikten taşınacak yer yok; D: D3_PorselenVitrin kesikten taşınacak yer yok;
- 86 D3_86_RanzaYelkenli    CocukOdasi   şekil D  (uygun: BCD) · kaydırılan: D3_PlajCantasi+1→(-0,39,-0,39)
- 87 D3_87_GunesAynasi      Salon        şekil B  (uygun: BCD)
+ 86 D3_86_RanzaYelkenli    CocukOdasi   şekil D  (uygun: BCD)
+ 87 D3_87_GunesAynasi      Salon        şekil B  (uygun: B-D)
+      yasak → C: IsikDugmesi S-duvarı önünde (asılı);
 88 D3_88_IlkGunFinal: oda tipi tanınmadı (Veranda_B)
 89 D3_89_DarBoruYildiz: oda tipi tanınmadı (PlajAvlu)
 90 D3_90_MeyveBonus: oda tipi tanınmadı (Veranda)
- 91 D3_91_KumbaraLabirent  CocukOdasi   şekil B  (uygun: BCD) · kaydırılan: KucukDolap+2→(0,00,-1,25)
+ 91 D3_91_KumbaraLabirent  CocukOdasi   şekil B  (uygun: BCD)
  92 D3_92_DortHediye       Salon        şekil A  (uygun: -C-)
       yasak → B: D3_PorselenVitrin kesikten taşınacak yer yok; D: D3_PorselenVitrin kesikten taşınacak yer yok;
  93 D3_93_BorekVeranda     Mutfak       şekil B  (uygun: B-D) · yapı (-0,70,0,35) 0°
@@ -174,7 +177,7 @@ EbeveynOdasi_D: KURULMADI — tanım yok
 94 D3_94_KumKalesi: oda tipi tanınmadı (PlajAvlu_B)
  95 D3_95_HamurPanik       Mutfak       şekil A  (uygun: -CD)
       yasak → B: yapı: Masa için yer yok;
- 96 D3_96_CaySaatiFinal    Salon        şekil B  (uygun: BCD) · kaydırılan: KucukDolap+1→(0,00,-0,40)
+ 96 D3_96_CaySaatiFinal    Salon        şekil B  (uygun: BCD)
  97 D3_97_TavsanGolge      CocukOdasi   şekil A  (uygun: ---)
       yasak → B: D3_GolgeLambasi kesikten taşınacak yer yok; C: Sv8DuvarSaati A-duvarı önünde (asılı); D: D3_GolgeLambasi kesikten taşınacak yer yok;
  98 D3_98_PlajCantasi      Koridor      şekil A  (uygun: BCD)
@@ -184,7 +187,7 @@ EbeveynOdasi_D: KURULMADI — tanım yok
 101 D3_101_YuzenKilit      Banyo        şekil A  (uygun: --D)
       yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: D3_Kuvet büyük, kaymaz;
 102 D3_102_SismeKablo: oda tipi tanınmadı (PlajAvlu)
-103 D3_103_YastikDedektor  CocukOdasi   şekil B  (uygun: BCD) · kaydırılan: KucukDolap+1→(-0,60,-1,21)
+103 D3_103_YastikDedektor  CocukOdasi   şekil B  (uygun: BCD)
 104 D3_104_AvluFinal: oda tipi tanınmadı (PlajAvlu_B)
 105 D3_105_RecelDenge      Mutfak       şekil B  (uygun: BCD) · yapı (-0,80,0,25) 0°
 106 D3_106_YazlikBonus     Salon        şekil A  (uygun: BCD)
@@ -197,14 +200,14 @@ EbeveynOdasi_D: KURULMADI — tanım yok
 112 D3_112_PanayirFinal: oda tipi tanınmadı (Veranda_B)
 113 D3_113_GeceLabirent    CocukOdasi   şekil A  (uygun: BCD)
 114 D3_114_UyuyanBuyukanne Salon        şekil A  (uygun: BCD)
-115 D3_115_GeceBalina: oda tipi tanınmadı (Veranda)
+115 D3_115_GeceBalina: oda tipi tanınmadı (Veranda_B)
 116 D3_116_KaranlikKum: oda tipi tanınmadı (PlajAvlu)
 117 D3_117_GeceDondurma    Salon        şekil A  (uygun: BCD)
 118 D3_118_GeceSuKilit     Mutfak       şekil A  (uygun: B-D)
       yasak → C: D2_YanOda S-duvarı önünde (yüksek);
 119 D3_119_GeceDenizalti   Banyo        şekil D  (uygun: --D)
       yasak → B: yapı: Lavabo büyük, kaymaz; C: yapı: YnCamasirMakinesi büyük, kaymaz;
-120 D3_120_TatilFinal: oda tipi tanınmadı (Veranda)
+120 D3_120_TatilFinal: oda tipi tanınmadı (Veranda_B)
 
 ## Oda tipi başına görülen şekiller
 Salon      ABCD
@@ -214,3 +217,4 @@ Koridor    ABCD
 Banyo      ABCD
 Bahce      ABCD
 EbeveynOdasi AB--  (dört şeklin hepsi yok)
+Duvar desenleri: desenli 42/88 (Loglar/DuvarDesen.txt)

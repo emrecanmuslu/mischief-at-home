@@ -238,7 +238,7 @@ def s98():
           Y('Anahtar', 0.85, 0.12, -1.5, 30, 'anahtar', kilitli=True),
           Y('Kedi', -0.4, 0.01, -1.9, 60, 'kedi'),
           Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=cizme;sahte=sirtCantasi,ayakkabiKutusu;eski=0.94,0.95,1.75;geldi=-0.4,0.01,-1.9;gitti=-1.0,0.01,-2.6'),
-          Y('B3_KapiKilidi', 0.4, 0.9, 2.77),
+          Y('B3_KapiKilidi', 0.4, 0.7, 2.793),
           Y('D3_PlajCantasi', -0.3, 0, 2.2, 0, 'plajCantasi', 'ac=0'),
           Y('LastikOrdek', -0.8, 0, 0.3, 40, 'ordek'))
     s.cocuk(0.2, -0.9, 0)

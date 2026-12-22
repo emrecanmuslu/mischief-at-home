@@ -91,11 +91,10 @@ namespace Yaramaz.Editor
             Kutu(oda, "DuvarOn", new Vector3(5f, 2.7f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(0f, 1.35f, -2.65f), false);
             Kutu(oda, "Tavan", new Vector3(5.6f, 0.2f, 5.6f), 0.02f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.94f, 0.88f), new Vector3(0f, 2.8f, 0f), false);
             // kapı görünen sağ duvarda, dolap ile rafın arasında (kural: duvar öğeleri yalnız görünen duvarlarda, 2026-12-13)
-            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.82f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.40f, 0.26f), new Vector3(2.47f, 1.0f, -0.36f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(2.42f, 1.0f, -0.68f), false);
             Kutu(oda, "Supurgelik", new Vector3(5f, 0.09f, 0.04f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.045f, 2.48f), true);
             Kutu(oda, "Pencere", new Vector3(1.4f, 1.2f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(1.5f, 1.5f, 2.48f), false);
             Kutu(oda, "PencereCerceve", new Vector3(1.54f, 1.34f, 0.05f), 0.06f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.5f, 1.5f, 2.51f), false);
+            KapiTak(oda, "Kapi_Ic_082", 'S', -0.40f, false, new Color(0.62f, 0.40f, 0.26f), out _); // mobil test 3: gerçek kapı (4 cm öne: pervaz bölümlerin duvar rafına değmesin)
             Carpisma(oda, "Pencere");
             PencereSusu(oda, "Pencere_Salon", new Vector3(1.5f, 1.5f, 2.44f), new Vector2(1.4f, 1.2f), new Color(0.76f, 0.47f, 0.36f));
             // yer: eşya bırakıldığı yerde kalır

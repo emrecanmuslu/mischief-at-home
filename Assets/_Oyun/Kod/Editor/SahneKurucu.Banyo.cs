@@ -75,16 +75,14 @@ namespace Yaramaz.Editor
                 Kutu(oda, "FDerz", new Vector3(0.01f, 1.2f, 0.004f), 0f, Kutu3B.Malzeme.Duz, karoDerz, new Vector3(p, 0.6f, 1.478f), false);
                 Kutu(oda, "FDerz", new Vector3(0.004f, 1.2f, 0.01f), 0f, Kutu3B.Malzeme.Duz, karoDerz, new Vector3(1.478f, 0.6f, p), false);
             }
-            // kapı (sağ duvar, ön uç): kasa + kanat + kol
-            Kutu(oda, "KapiKasa", new Vector3(0.04f, 2.08f, 0.94f), 0.1f, Kutu3B.Malzeme.Duz, new Color(0.86f, 0.84f, 0.78f), new Vector3(1.485f, 1.04f, -0.85f), false);
-            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.82f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.95f, 0.93f, 0.88f), new Vector3(1.46f, 1.0f, -0.85f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(1.41f, 1.0f, -0.52f), false);
             // buzlu pencere (arka duvar, küvetin üstünde; çocuk yetişemez, süs)
             Kutu(oda, "PencereCerceve", new Vector3(0.6f, 0.55f, 0.04f), 0.1f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.05f, 1.85f, 1.49f), false);
             Kutu(oda, "PencereCam", new Vector3(0.5f, 0.45f, 0.05f), 0.08f, Kutu3B.Malzeme.Plastik, new Color(0.86f, 0.93f, 0.96f), new Vector3(1.05f, 1.85f, 1.475f), false);
             Kutu(oda, "PencereKayit", new Vector3(0.03f, 0.45f, 0.03f), 0.2f, Kutu3B.Malzeme.Duz, Color.white, new Vector3(1.05f, 1.85f, 1.455f), false);
             // tavan lambası (süs)
             Kutu(oda, "TavanLamba", new Vector3(0.32f, 0.07f, 0.32f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.96f, 0.84f), new Vector3(0f, 2.565f, 0.1f), false);
+            // kapı (sağ duvar, ön uç; mobil test 3: gerçek kapı, duvarda boşluk; menteşe ön köşe tarafında)
+            KapiTak(oda, "Kapi_Ic_082", 'S', -0.85f, true, IcKapiRengi, out _);
             Carpisma(oda, "Derz", "FDerz", "Pencere", "TavanLamba", "KapiKolu");
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(1.5f, 1.5f);
             Kaydet(oda, "Oda/Banyo");

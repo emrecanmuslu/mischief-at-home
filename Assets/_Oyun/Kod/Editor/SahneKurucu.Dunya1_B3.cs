@@ -297,7 +297,7 @@ namespace Yaramaz.Editor
             l.Add(B3Y("Mobilya/KrdKonsol", new Vector3(0.94f, 0, 1.75f), 90));
             l.Add(B3Y("Esya/Anahtar", new Vector3(0.94f, 0.818f, 1.94f), 30));
             l.Add(B3Y("Mobilya/Kaktus", new Vector3(0.94f, 0.8f, 2.12f)));
-            l.Add(B3Y("Mobilya/B3_KapiKilidi", new Vector3(0.47f, 0.86f, 2.735f)));
+            l.Add(B3Y("Mobilya/B3_KapiKilidi", new Vector3(0.47f, 0.70f, 2.793f))); // mobil test 3: gerçek kapının kanadına yaslı, kapı kolunun altında
             l.Add(B3Y("Mobilya/B3_AnahtarAskisi", new Vector3(1.2f, 1.62f, 0.2f), 90));
         }
 

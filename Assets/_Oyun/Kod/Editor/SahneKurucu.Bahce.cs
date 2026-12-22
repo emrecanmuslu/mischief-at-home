@@ -173,21 +173,17 @@ namespace Yaramaz.Editor
         static void BhcEvKur(Transform oda)
         {
             const Kutu3B.Malzeme D = Kutu3B.Malzeme.Duz;
-            // duvar: kapı deliği x -1,35..-0,45, y 0..2,05; duvar iç yüzü z 2,5
-            BhcKati(Kutu(oda, "EvDuvarSol", new Vector3(1.75f, 3.6f, 0.3f), 0.02f, D, BhcSiva, new Vector3(-2.325f, 1.8f, 2.65f), true));
-            BhcKati(Kutu(oda, "EvDuvarSag", new Vector3(3.75f, 3.6f, 0.3f), 0.02f, D, BhcSiva, new Vector3(1.525f, 1.8f, 2.65f), true));
-            BhcKati(Kutu(oda, "EvDuvarUst", new Vector3(1.1f, 1.45f, 0.3f), 0.02f, D, BhcSiva, new Vector3(-0.9f, 2.875f, 2.65f), true));
-            Kutu(oda, "TemelSol", new Vector3(1.75f, 0.42f, 0.05f), 0.15f, D, BhcTas, new Vector3(-2.325f, 0.21f, 2.49f), true);
-            Kutu(oda, "TemelSag", new Vector3(3.75f, 0.42f, 0.05f), 0.15f, D, BhcTas, new Vector3(1.525f, 0.21f, 2.49f), true);
-            Kutu(oda, "TemelBasSol", new Vector3(1.75f, 0.04f, 0.07f), 0.3f, D, BhcTas * 0.85f, new Vector3(-2.325f, 0.43f, 2.485f), false);
-            Kutu(oda, "TemelBasSag", new Vector3(3.75f, 0.04f, 0.07f), 0.3f, D, BhcTas * 0.85f, new Vector3(1.525f, 0.43f, 2.485f), false);
+            // duvar: kapı boşluğu (Kapi_Dis_088_Bahce kaba boşluğu 0,936 x 2,058; mobil test 3) x -1,368..-0,432; duvar iç yüzü z 2,5
+            BhcKati(Kutu(oda, "EvDuvarSol", new Vector3(1.832f, 3.6f, 0.3f), 0.02f, D, BhcSiva, new Vector3(-2.284f, 1.8f, 2.65f), true));
+            BhcKati(Kutu(oda, "EvDuvarSag", new Vector3(3.832f, 3.6f, 0.3f), 0.02f, D, BhcSiva, new Vector3(1.484f, 1.8f, 2.65f), true));
+            BhcKati(Kutu(oda, "EvDuvarUst", new Vector3(0.936f, 1.542f, 0.3f), 0.02f, D, BhcSiva, new Vector3(-0.9f, 2.829f, 2.65f), true));
+            // taş temel pervaza dayanır (pervaz boşluktan 6,3 cm taşar: x -1,431..-0,369)
+            Kutu(oda, "TemelSol", new Vector3(1.769f, 0.42f, 0.05f), 0.15f, D, BhcTas, new Vector3(-2.3155f, 0.21f, 2.49f), true);
+            Kutu(oda, "TemelSag", new Vector3(3.769f, 0.42f, 0.05f), 0.15f, D, BhcTas, new Vector3(1.5155f, 0.21f, 2.49f), true);
+            Kutu(oda, "TemelBasSol", new Vector3(1.769f, 0.04f, 0.07f), 0.3f, D, BhcTas * 0.85f, new Vector3(-2.3155f, 0.43f, 2.485f), false);
+            Kutu(oda, "TemelBasSag", new Vector3(3.769f, 0.04f, 0.07f), 0.3f, D, BhcTas * 0.85f, new Vector3(1.5155f, 0.43f, 2.485f), false);
 
-            // kapı kasası ve eşik
-            Color kasa = new(0.95f, 0.93f, 0.88f);
-            BhcKati(Kutu(oda, "KasaSol", new Vector3(0.1f, 2.15f, 0.36f), 0.1f, D, kasa, new Vector3(-1.4f, 1.075f, 2.65f), true));
-            BhcKati(Kutu(oda, "KasaSag", new Vector3(0.1f, 2.15f, 0.36f), 0.1f, D, kasa, new Vector3(-0.4f, 1.075f, 2.65f), true));
-            Kutu(oda, "KasaUst", new Vector3(1.1f, 0.1f, 0.36f), 0.1f, D, kasa, new Vector3(-0.9f, 2.1f, 2.65f), true);
-            Kutu(oda, "Esik", new Vector3(0.92f, 0.025f, 0.34f), 0.3f, D, BhcTas, new Vector3(-0.9f, 0.012f, 2.65f), false);
+            // kapı kasası, pervaz ve kanat: Kapi_Dis_088_Bahce modeli (aşağıda, kapı bölümünde)
             Kutu(oda, "Aplik", new Vector3(0.12f, 0.2f, 0.1f), 0.3f, Kutu3B.Malzeme.Plastik, new Color(0.30f, 0.28f, 0.26f), new Vector3(-0.15f, 2.25f, 2.45f), false);
             Kutu(oda, "AplikCam", new Vector3(0.08f, 0.12f, 0.06f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.90f, 0.62f), new Vector3(-0.15f, 2.24f, 2.41f), false);
 
@@ -206,18 +202,12 @@ namespace Yaramaz.Editor
             Kutu(oda, "Ayakkabi2", new Vector3(0.1f, 0.07f, 0.25f), 0.4f, D, new Color(0.35f, 0.24f, 0.18f), new Vector3(-0.6f, 0.035f, 3.1f), true);
             Kutu(oda, "Mont", new Vector3(0.38f, 0.62f, 0.09f), 0.35f, D, new Color(0.78f, 0.36f, 0.30f), new Vector3(-0.75f, 1.45f, 3.97f), true);
 
-            // kapı: açık başlar (içe, hol duvarına yaslı); dokununca kapanır → çocuk kolu tutup açar (kaza). Kol 1 m.
-            var kapi = Bos("Kapi", oda, BhcKapiYeri, 0);
-            var kapali = Bos("KapiKapali", kapi, Vector3.zero, 0);
-            Kutu(kapali, "Kanat", new Vector3(0.88f, 2.03f, 0.05f), 0.08f, D, BhcKapiRengi, new Vector3(0, 1.02f, 0.12f), true);
-            Kutu(kapali, "PanoUst", new Vector3(0.6f, 0.7f, 0.02f), 0.2f, D, BhcKapiRengi * 0.86f, new Vector3(0, 1.5f, 0.088f), false);
-            Kutu(kapali, "PanoAlt", new Vector3(0.6f, 0.6f, 0.02f), 0.2f, D, BhcKapiRengi * 0.86f, new Vector3(0, 0.55f, 0.088f), false);
-            Kutu(kapali, "Kol", new Vector3(0.1f, 0.035f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0.32f, 1.0f, 0.07f), false);
-            var acik = Bos("KapiAcik", kapi, new Vector3(-0.53f, 0f, 0.3f), 0); // menteşe hol duvarının dibinde
-            Kutu(acik, "Kanat", new Vector3(0.05f, 2.03f, 0.88f), 0.08f, D, BhcKapiRengi, new Vector3(0.04f, 1.02f, 0.45f), true);
-            Kutu(acik, "PanoUst", new Vector3(0.02f, 0.7f, 0.6f), 0.2f, D, BhcKapiRengi * 0.86f, new Vector3(0.072f, 1.5f, 0.45f), false);
-            Kutu(acik, "PanoAlt", new Vector3(0.02f, 0.6f, 0.6f), 0.2f, D, BhcKapiRengi * 0.86f, new Vector3(0.072f, 0.55f, 0.45f), false);
-            Kutu(acik, "Kol", new Vector3(0.05f, 0.035f, 0.1f), 0.5f, Kutu3B.Malzeme.Plastik, Pirinc, new Vector3(0.09f, 1.0f, 0.77f), false);
+            // kapı (mobil test 3: gerçek kapı modeli; kasa, pervaz, cam, derin kanat): açık başlar (içe, hol duvarına yaslı); dokununca
+            // kapanır → çocuk kolu tutup açar (kaza). Kol 1 m. Evin dış kapısı içeri açılır: kanat holün tarafında, +z'ye (negatif açı).
+            // Kapalı/açık iki görünüm (DokunEsya): menteşe pivotunun ikizi 90° holün içine döner.
+            var kapi = KapiTak(oda, "Kapi_Dis_088_Bahce", 'A', BhcKapiYeri.x, false, BhcKapiRengi, out var kapali, bosluk: false, duvarOrta: 2.65f, kapat: false, taban: 0.01f); // holün parkesi 1,6 cm: kanat ona sürtmez
+            var acik = Object.Instantiate(kapali.gameObject, kapali.parent).transform; acik.name = "KapiAcik";
+            acik.localPosition = kapali.localPosition; acik.localRotation = kapali.localRotation * Quaternion.Euler(0f, -88f, 0f);
             var kd = kapi.gameObject.AddComponent<DokunEsya>(); kd.kimlik = "kapi"; kd.acik = true; kd.acikGorunum = acik.gameObject; kd.kapaliGorunum = kapali.gameObject;
             // dokunma alanı: kapı boşluğunun üst yarısı (yerdeki paspas/eşyaların dokunuşunu kapmasın); Ignore Raycast katmanı: yol haritasına girmez
             var dok = Bos("KapiDokunma", kapi, new Vector3(0f, 1.5f, 0.05f), 2);

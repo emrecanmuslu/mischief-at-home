@@ -24,12 +24,23 @@ namespace Yaramaz
         {
             var on = Resources.Load<GameObject>("Karakterler/Anne");
             if (on == null || bolum == null) return 0f;
-            // kapı levhası: anne yerine en yakın "Kapi"
-            Transform kapi = null, kol = null; float en = 2.5f;
+            // gerçek kapı modeli (mobil test 3, SahneKurucu.KapiTak): "KapiKanat" menteşe pivotu; kanadın ortası renderer sınırından
+            Transform kanat = null; float enK = 2.5f; Bounds kb = default;
             foreach (var t in bolum.GetComponentsInChildren<Transform>())
-            {
-                if (t.name == "Kapi") { float d = Duz(t.position - kapiYeri).magnitude; if (d < en) { en = d; kapi = t; } }
-            }
+                if (t.name == "KapiKanat")
+                {
+                    bool ilk = true; Bounds b = default;
+                    foreach (var rr in t.GetComponentsInChildren<Renderer>()) { if (ilk) { b = rr.bounds; ilk = false; } else b.Encapsulate(rr.bounds); }
+                    if (ilk) continue;
+                    float d = Duz(b.center - kapiYeri).magnitude; if (d < enK) { enK = d; kanat = t; kb = b; }
+                }
+            // eski kapı levhası: anne yerine en yakın "Kapi"
+            Transform kapi = null, kol = null; float en = 2.5f;
+            if (kanat == null)
+                foreach (var t in bolum.GetComponentsInChildren<Transform>())
+                {
+                    if (t.name == "Kapi" && t.GetComponent<Renderer>() != null) { float d = Duz(t.position - kapiYeri).magnitude; if (d < en) { en = d; kapi = t; } }
+                }
             if (kapi != null)
             {
                 float ek = 0.6f;
@@ -38,11 +49,18 @@ namespace Yaramaz
             }
             var g = new GameObject("AnneGelisi"); g.transform.SetParent(bolum, false);
             var ag = g.AddComponent<AnneGelisi>(); ag.kizgin = kizgin; ag.cocukYeri = cocuk;
-            Vector3 kapiOrta = kapi != null ? kapi.position : kapiYeri;
+            Vector3 kapiOrta = kanat != null ? kb.center : kapi != null ? kapi.position : kapiYeri;
             float zemin = cocuk.y;
             // duvar normali: kapının ince ekseni, içeri (çocuğa) doğru
             Vector3 en_ = Vector3.forward, normal = Vector3.right; float genislik = 0.82f, yukseklik = 2f, kalinlik = 0.06f;
-            if (kapi != null && kapi.TryGetComponent<Renderer>(out var r))
+            if (kanat != null)
+            {
+                // kanadın en ince ekseni duvar normali (kol çıkıntısı dahil); duvarda gerçek boşluk var: koridor duvarın dış yüzünden başlar
+                var b = kb.size; yukseklik = b.y;
+                if (b.x < b.z) { normal = Vector3.right; en_ = Vector3.forward; genislik = b.z; } else { normal = Vector3.forward; en_ = Vector3.right; genislik = b.x; }
+                kalinlik = 0.6f;
+            }
+            else if (kapi != null && kapi.TryGetComponent<Renderer>(out var r))
             {
                 var b = r.bounds.size; yukseklik = b.y;
                 if (b.x < b.z) { normal = Vector3.right; en_ = Vector3.forward; genislik = b.z; kalinlik = b.x; }
@@ -50,7 +68,8 @@ namespace Yaramaz
             }
             if (Vector3.Dot(cocuk - kapiOrta, normal) < 0f) normal = -normal;
             ag.icYon = normal;
-            if (kapi != null) ag.KapiHazirla(kapi, kol, kapiOrta, en_, normal, genislik, yukseklik, kalinlik, zemin);
+            if (kanat != null) ag.KapiHazirla(null, null, kapiOrta, en_, normal, genislik, yukseklik, kalinlik, zemin, kanat);
+            else if (kapi != null) ag.KapiHazirla(kapi, kol, kapiOrta, en_, normal, genislik, yukseklik, kalinlik, zemin);
 
             // anne duvarın ardında (görünmez) başlar, kapıdan içeri yürür; varış noktası doluysa daha yakında durur
             var anne = Instantiate(on, g.transform);
@@ -79,13 +98,14 @@ namespace Yaramaz
 
         float acikAci;
 
-        void KapiHazirla(Transform kapi, Transform kol, Vector3 orta, Vector3 en_, Vector3 normal, float genislik, float yukseklik, float kalinlik, float zemin)
+        void KapiHazirla(Transform kapi, Transform kol, Vector3 orta, Vector3 en_, Vector3 normal, float genislik, float yukseklik, float kalinlik, float zemin, Transform kanat = null)
         {
-            // mentese: kolun karşı kenarı
+            // mentese: gerçek kapıda kanadın kendi pivotu; eski levhada kolun karşı kenarı
             float kolYan = kol != null ? Mathf.Sign(Vector3.Dot(kol.position - orta, en_)) : 1f;
-            Vector3 mp = orta - en_ * kolYan * genislik * 0.5f; mp.y = zemin;
+            Vector3 mp = kanat != null ? kanat.position : orta - en_ * kolYan * genislik * 0.5f; mp.y = zemin;
             mentese = new GameObject("KapiMentese").transform; mentese.SetParent(transform, false); mentese.position = mp;
-            kapi.SetParent(mentese, true); if (kol != null) kol.SetParent(mentese, true);
+            if (kanat != null) kanat.SetParent(mentese, true);
+            else { kapi.SetParent(mentese, true); if (kol != null) kol.SetParent(mentese, true); }
             // kapı içeri açılır: iki yönden kapı ortasını içeri götüreni seç; yol doluysa daha az açılır
             Vector3 ortaY = orta - mp; ortaY.y = 0f;
             float isaret = Vector3.Dot(Quaternion.Euler(0, 90f, 0) * ortaY, normal) > 0f ? 1f : -1f;

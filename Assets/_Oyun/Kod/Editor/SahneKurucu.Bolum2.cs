@@ -211,8 +211,8 @@ namespace Yaramaz.Editor
                 // kedi kulesi çıkıntının önünde (arama yeri 3: tepesi)
                 new Yerlesim { prefab = Prefab("Mobilya/KediKulesi"), konum = new Vector3(1.4f, 0, 0.42f) },
                 // sağ duvarda çocuk kilitli dolap (saklanma yeri 2) ve üstünde raf
-                new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(1.77f, 0, -0.62f), aci = 90 },
-                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(1.85f, 1.4f, -0.62f) },
+                new Yerlesim { prefab = Prefab("Mobilya/KapakliDolap"), konum = new Vector3(1.77f, 0, -0.55f), aci = 90 }, // mobil test 3: kapı pervazından uzak
+                new Yerlesim { prefab = Prefab("Mobilya/Raf"), konum = new Vector3(1.85f, 1.4f, -0.55f) },
                 // halının üstünde oyuncak sepeti (arama yeri 2), küpler; yatağın ayakucunda boş ayakkabı kutusu; köşede tabure
                 new Yerlesim { prefab = Prefab("Mobilya/OvalHali"), konum = new Vector3(0.1f, 0.002f, -0.2f) },
                 new Yerlesim { prefab = Prefab("Mobilya/B5_OyuncakSepeti"), konum = new Vector3(0.2f, 0, -0.05f), aci = -10 },

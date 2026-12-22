@@ -243,8 +243,6 @@ namespace Yaramaz.Editor
             Kutu(oda, "DuvarOn", new Vector3(4f, 2.7f, 0.3f), 0.02f, Kutu3B.Malzeme.Duz, duvarA, new Vector3(0f, 1.35f, -2.15f), false);
             Kutu(oda, "Tavan", new Vector3(4.6f, 0.2f, 4.6f), 0.02f, Kutu3B.Malzeme.Duz, new Color(0.97f, 0.95f, 0.90f), new Vector3(0f, 2.8f, 0f), false);
             // kapı görünen sağ duvarda, ön köşeye yakın (kural: duvar öğeleri yalnız görünen duvarlarda, 2026-12-13)
-            Kutu(oda, "Kapi", new Vector3(0.06f, 2.0f, 0.85f), 0.05f, Kutu3B.Malzeme.Duz, new Color(0.95f, 0.93f, 0.88f), new Vector3(1.97f, 1.0f, -1.48f), false);
-            Kutu(oda, "KapiKolu", new Vector3(0.07f, 0.05f, 0.05f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.85f, 0.70f, 0.35f), new Vector3(1.92f, 1.0f, -1.16f), false);
             Kutu(oda, "Supurgelik", new Vector3(4f, 0.09f, 0.04f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(0f, 0.045f, 1.98f), true);
             Kutu(oda, "Supurgelik2", new Vector3(0.04f, 0.09f, 4f), 0.05f, Kutu3B.Malzeme.Duz, koyu, new Vector3(1.98f, 0.045f, 0f), true);
             Kutu(oda, "Pencere", new Vector3(1.1f, 1.1f, 0.08f), 0.08f, Kutu3B.Malzeme.Duz, new Color(0.62f, 0.85f, 0.96f), new Vector3(-0.7f, 1.55f, 1.98f), false);
@@ -252,6 +250,7 @@ namespace Yaramaz.Editor
             // duvarda yıldız çıkartmaları (çocuk odası)
             for (int i = 0; i < 5; i++)
                 Kutu(oda, "Yildiz" + i, new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.82f, 0.35f), new Vector3(1.99f, 1.4f + (i % 2) * 0.35f, -0.25f + i * 0.3f), false).transform.localEulerAngles = new Vector3(0, 90, 45);
+            KapiTak(oda, "Kapi_Ic_085", 'S', -1.48f, true, IcKapiRengi, out _); // mobil test 3: gerçek kapı
             Carpisma(oda, "Pencere", "Yildiz");
             PencereSusu(oda, "Pencere_Cocuk", new Vector3(-0.7f, 1.55f, 1.94f), new Vector2(1.1f, 1.1f), new Color(0.47f, 0.62f, 0.68f));
             var yer = Ekle<Yuva>(oda, "Yer", Vector3.zero); yer.kimlik = "yer"; yer.serbest = true; yer.alan = new Vector2(2f, 2f);

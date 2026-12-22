@@ -235,7 +235,7 @@ def s108():
                'Kapı kilitli, çanta kapalı: çocuk antrede kumdan kale çiziyor!', 'kapi')
     s.kamera2(*KAM2, 'kam.veranda2', 'VERANDA · KAM 2')
     s.yer(Y('KrdKonsol', 0.94, 0, 1.75, 90), Y('KrdPortmanto', 1.2, 0, -0.55, 90),
-          Y('B3_KapiKilidi', 0.4, 0.9, 2.77),
+          Y('B3_KapiKilidi', 0.4, 0.7, 2.793),
           Y('D3_PlajCantasi', -0.3, 0, 2.2, 0, 'plajCantasi', 'ac=0'),
           Y('D2_GunesGozlugu', 0.9, 0.95, 1.75, 20, 'gozluk'),
           Y('Kedi', -0.6, 0.01, -1.6, 60, 'kedi'))

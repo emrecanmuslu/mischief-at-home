@@ -259,7 +259,18 @@ namespace Yaramaz
                 else if (ad == "DuvarSag" || ad == "DuvarSol") Boya(k, t.duvarB);
                 else if (ad == "Zemin") Boya(k, t.zemin);
                 else if (ad.StartsWith("Supurgelik")) Boya(k, t.supurgelik);
-                else if (ad == "Kapi" || ad == "DisKapi") Boya(k, t.kapi);
+                else if (ad == "Kapi" || ad == "DisKapi")
+                {
+                    if (k != null) Boya(k, t.kapi);
+                    else if (t.kapi.a > 0f) // gerçek kapı modeli (mobil test 3): kanat ve panoları (kasa krem kalır)
+                        foreach (var mr in c.GetComponentsInChildren<MeshRenderer>())
+                            if (mr.name == "KapiYuz" || mr.name == "KapiPano")
+                            {
+                                var rk = new Color(t.kapi.r, t.kapi.g, t.kapi.b, 1f) * (mr.name == "KapiPano" ? 0.9f : 1f); rk.a = 1f;
+                                if (mr.TryGetComponent<ModelRengi>(out var mrr)) mrr.renk = rk;
+                                Parca.Boya(mr, rk);
+                            }
+                }
                 else if (ad == "DisKapiKanat") { var dk = c.Find("DisKapi"); if (dk != null && dk.TryGetComponent<Kutu3B>(out var kk)) Boya(kk, t.kapi); } // menteşeli kanat (2026-12-14)
                 else if (ad.StartsWith("Fayans") || ad.StartsWith("Karo")) Boya(k, t.fayans);
                 else if (ad == "Hali" && t.hali.a > 0f)
