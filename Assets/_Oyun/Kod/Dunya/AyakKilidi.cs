@@ -98,8 +98,12 @@ namespace Yaramaz
                 var rL = YawAyarla(r, kilitYaw);
                 // kilit noktası değişir: bilek kalktı ama parmak yerde (topuk kalkışı) ya da parmak kalktı ama bilek yerde (topuk basışı)
                 // (topuk kalkmaya başlar başlamaz parmak tutar: bilek çevresinde dönen ayak parmağı geriye sürümesin)
-                if (mod == Mod.Bilek && parmakYerde && hB > tabanB + gecis && hB - oncekiB0 > 0f) { kilitP = Cikis(rL, hedef, pt) + rL * parmak; mod = Mod.Parmak; }
-                else if (mod == Mod.Parmak && bilekYerde && hP > tabanP + gecis && hP - oncekiP0 > 0f) { kilitP = Cikis(rL, hedef, pt); mod = Mod.Bilek; }
+                // yeni kilit noktası bir önceki karenin çıkışından alınır (A3b ayak ölçümü, 2026-12-22): koşudan duruşa geçişin ilk
+                // karesinde topuk birden kalkıp ayak öne eğilince, yeni pozdan hesaplanan parmak noktası 5-6 cm geride kalıyordu
+                if (mod == Mod.Bilek && parmakYerde && hB > tabanB + gecis && hB - oncekiB0 > 0f)
+                { kilitP = sonVar ? Yatay(sonCikP + sonCikR * parmak) + Vector3.up * pt.y : Cikis(rL, hedef, pt) + rL * parmak; mod = Mod.Parmak; }
+                else if (mod == Mod.Parmak && bilekYerde && hP > tabanP + gecis && hP - oncekiP0 > 0f)
+                { kilitP = sonVar ? new Vector3(sonCikP.x, hedef.y, sonCikP.z) : Cikis(rL, hedef, pt); mod = Mod.Bilek; }
                 bool kalkti = bilekYuksek && parmakYuksek && yukseliyor;
                 float donus = Mathf.Abs(Mathf.DeltaAngle(govdeYaw, kilitGovdeYaw));
                 float uzak = Yatay((mod == Mod.Bilek ? hedef : pt) - kilitP).magnitude; Ayrilik = uzak;
