@@ -12,6 +12,75 @@ namespace Yaramaz.Editor
     /// </summary>
     public static partial class SahneKurucu
     {
+        /// Günlük düğmesinin canlandırma parçaları (tur 13 · A "Fiyonklu kutu", kullanıcı kararı 2026-12-22; taslak
+        /// Tasarim/UI_Taslaklar/tur13/gunluk_dugme.html, ölçüler taslağın SVG'sinden: simge içi 100 birim = 96 px, düğme 84 css px = 168 px).
+        /// Hediye kutusu (krem gövde + kapak + fiyonk; sprite'lar Araclar/Arayuz/gunluk_dugme_sprite.py), takvim (mevcut "Simge"), ✓ rozeti,
+        /// geri sayım hapı, halka, 3 parıltı, 6 keçe kırıntısı. Eski "dikkat" titremesi bu düğmede kalkar.
+        static GunlukDugmeAni GunlukDugmeParcalari(KeceDugme gunluk, RectTransform nokta)
+        {
+            var ay = ArayuzAyarlari.Ornek; var g = (RectTransform)gunluk.transform;
+            gunluk.dikkat = false; gunluk.nabiz = false;
+            foreach (var ad in new[] { "Hediye", "Hale", "Tik", "Hap", "Parilti0", "Parilti1", "Parilti2", "Kirinti0", "Kirinti1", "Kirinti2", "Kirinti3", "Kirinti4", "Kirinti5" })
+            { var e = g.Find(ad); if (e != null) Object.DestroyImmediate(e.gameObject); }
+            foreach (var ad in new[] { "gunluk_govde", "gunluk_kapak", "gunluk_fiyonk", "gunluk_hale", "gunluk_kirinti" })
+            { string yol = $"{Kok}/Arayuz/Doku/Simgeler/{ad}.png"; if (AssetDatabase.LoadAssetAtPath<Sprite>(yol) == null) SpriteAyarlaYol(yol); }
+            const float B = 0.96f; // svg birimi -> px
+            CanvasGroup Cg(Component c) { if (!c.TryGetComponent<CanvasGroup>(out var cg)) cg = c.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false; return cg; }
+            Image Parca(Transform ust, string ad, string sprite, Vector2 boyBirim, Vector2 pivot, Vector2 capa, Vector2 yer)
+            {
+                var t = Bos2(ad, ust); t.anchorMin = t.anchorMax = capa; t.pivot = pivot; t.sizeDelta = boyBirim * B; t.anchoredPosition = yer;
+                var im = t.gameObject.AddComponent<Image>(); im.sprite = Sprite_("Simgeler/" + sprite); im.raycastTarget = false; im.preserveAspect = true;
+                return im;
+            }
+            var takvim = g.Find("Simge") as RectTransform; Cg(takvim);
+            // hale: düğme yüzünde krem halka (simgenin arkasında)
+            var hale = Resim(g, "Hale", Sprite_("Simgeler/gunluk_hale"), new Color(1f, 0.965f, 0.87f, 0.9f), Vector2.zero, new Vector2(168, 168));
+            hale.rectTransform.SetSiblingIndex(takvim.GetSiblingIndex()); Cg(hale);
+            // hediye kutusu: kök 96x96 simge kutusu, eksen gövdenin altında (taslak "alt-kok")
+            var hd = Bos2("Hediye", g); hd.anchorMin = hd.anchorMax = Orta; hd.sizeDelta = new Vector2(96, 96); hd.pivot = new Vector2(0.5f, 0.1f); hd.anchoredPosition = new Vector2(0, -38.4f);
+            hd.SetSiblingIndex(takvim.GetSiblingIndex() + 1); Cg(hd);
+            var govde = Parca(hd, "Govde", "gunluk_govde", new Vector2(70, 51), new Vector2(0.5f, 7f / 51f), Orta, new Vector2(0, -38.4f));
+            var kapak = Parca(hd, "Kapak", "gunluk_kapak", new Vector2(82, 27), new Vector2(0.5f, 7f / 27f), Orta, new Vector2(0, -2.88f)); Cg(kapak);
+            var fiyonk = Parca(kapak.transform, "Fiyonk", "gunluk_fiyonk", new Vector2(56, 32), new Vector2(0.5f, 6f / 32f), new Vector2(0.5f, 7f / 27f), new Vector2(0, 13f * B));
+            // ✓ rozeti (sağ alt) ve geri sayım hapı (sağ üst, soldan büyür)
+            var tik = Kece(g, "Tik", ay.camgobegi, new Vector2(48, 48), Orta, new Vector2(44, -44), 24);
+            var tk = tik.GetComponent<Kece>(); tk.dikis = false; tk.golgeKayma = 2; tk.Kur();
+            Simge(tik, "Isaret", "tik", 30, new Vector2(0, 1), Color.white);
+            var hap = Kece(g, "Hap", ay.kahve, new Vector2(138, 48), Orta, new Vector2(4, 76), 24); hap.pivot = new Vector2(0f, 0.5f);
+            var hk = hap.GetComponent<Kece>(); hk.dikis = false; hk.golgeKayma = 3; hk.Kur();
+            var saat = Simge(hap, "Saat", "b5Saat", 26, Vector2.zero, Color.white); saat.rectTransform.anchorMin = saat.rectTransform.anchorMax = new Vector2(0f, 0.5f); saat.rectTransform.anchoredPosition = new Vector2(24, 0);
+            var hy = Yazi(hap, "Sure", null, "8:42", 30, Color.white, true, Vector2.zero, new Vector2(96, 44));
+            hy.rectTransform.anchorMin = hy.rectTransform.anchorMax = new Vector2(0f, 0.5f); hy.rectTransform.anchoredPosition = new Vector2(86, 2); hy.fontSizeMin = 20;
+            foreach (var gr in tik.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
+            foreach (var gr in hap.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
+            nokta.SetAsLastSibling(); hap.SetAsLastSibling();
+            // parıltılar (taslak .yil: düğme köşelerinde) ve keçe kırıntıları (ortadan dağılır)
+            var par = new RectTransform[3]; var yerler = new[] { new Vector2(-52, 52), new Vector2(60, 68), new Vector2(-60, -36) };
+            for (int i = 0; i < 3; i++) { var im = Resim(g, "Parilti" + i, Sprite_("Simgeler/parilti"), new Color(1f, 0.843f, 0.416f), yerler[i], new Vector2(32, 32)); par[i] = im.rectTransform; Cg(im); }
+            var kv = new[] { new Color(0.784f, 0.376f, 0.29f), new Color(0.984f, 0.953f, 0.894f), new Color(0.373f, 0.58f, 0.533f), new Color(1f, 0.843f, 0.416f), new Color(0.49f, 0.416f, 0.659f), new Color(0.984f, 0.953f, 0.894f) };
+            var kir = new RectTransform[6];
+            for (int i = 0; i < 6; i++) { var im = Resim(g, "Kirinti" + i, Sprite_("Simgeler/gunluk_kirinti"), kv[i], Vector2.zero, new Vector2(22, 22)); kir[i] = im.rectTransform; Cg(im); }
+            if (!g.TryGetComponent<GunlukDugmeAni>(out var ani)) ani = g.gameObject.AddComponent<GunlukDugmeAni>();
+            ani.hediye = hd; ani.govde = govde.rectTransform; ani.kapak = kapak.rectTransform; ani.fiyonk = fiyonk.rectTransform; ani.takvim = takvim;
+            ani.tik = tik; ani.hap = hap; ani.nokta = nokta; ani.hale = hale.rectTransform; ani.parilti = par; ani.kirinti = kir; ani.hapYazi = hy;
+            // kurulum görünümü: bekliyor (takvim); oyun açılınca durum ayarlanır
+            hd.localScale = Vector3.zero; tik.localScale = Vector3.one; hap.localScale = Vector3.one; hale.GetComponent<CanvasGroup>().alpha = 0;
+            foreach (var p in par) p.localScale = Vector3.zero; foreach (var k in kir) k.localScale = Vector3.zero;
+            return ani;
+        }
+
+        /// Var olan sahnedeki Günlük düğmesine yeni canlandırmayı kurar (tüm sahneyi yeniden kurmadan).
+        [MenuItem("Yaramaz/Kur/Günlük düğmesi (A · fiyonklu kutu)")]
+        static void GunlukDugmesiniKur()
+        {
+            var akis = Object.FindAnyObjectByType<OyunAkisi>(FindObjectsInactive.Include);
+            if (akis == null || akis.gunlukDugmesi == null) { Debug.LogWarning("Günlük düğmesi bulunamadı"); return; }
+            akis.gunlukAni = GunlukDugmeParcalari(akis.gunlukDugmesi, akis.gunlukNokta);
+            EditorUtility.SetDirty(akis);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(akis.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(akis.gameObject.scene);
+        }
+
         static void GunlukKur(Transform tuval, OyunAkisi akis, RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
@@ -41,6 +110,7 @@ namespace Yaramaz.Editor
             var srk = sr.GetComponent<Kece>(); srk.dikis = false; srk.golgeKayma = 3; srk.Kur();
             var srY = Yazi(sr, "Yazi", null, "0/15", 32, beyaz, true, new Vector2(0, 2), new Vector2(100, 50)); srY.fontSizeMin = 20;
             foreach (var g in nokta.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            akis.gunlukAni = GunlukDugmeParcalari(gunluk, nokta); // tur 13 · A fiyonklu kutu (2026-12-22)
             foreach (var g in sr.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             // Başlangıç paketi rozeti: pencerenin sağ üst köşesinde, hafif eğik, geri sayım
             // çiviye iple asılı, sallanır (tur7 · Başlangıç Paketi A): pivot üstte, ip ve çivi rozetin çocuğu

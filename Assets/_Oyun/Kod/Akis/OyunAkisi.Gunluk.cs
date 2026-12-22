@@ -39,6 +39,7 @@ namespace Yaramaz
         [Header("Günlük hediye / sandık / dükkân (2026-12-14)")]
         public KeceDugme gunlukDugmesi;
         public RectTransform gunlukNokta;
+        public GunlukDugmeAni gunlukAni; // tur 13 · A fiyonklu kutu (2026-12-22)
         public KeceDugme sandikDugmesi;
         public RectTransform sandikRozet;
         public TMP_Text sandikRozetYazi;
@@ -124,7 +125,7 @@ namespace Yaramaz
             {
                 Kayit.SetInt(KOyunSon, Bugun); Kayit.SetInt(KOyunGun, Kayit.GetInt(KOyunGun, 0) + 1); Kayit.Save();
             }
-            if (gunlukDugmesi != null) { gunlukDugmesi.dikkat = true; gunlukDugmesi.tiklandi.AddListener(TakvimAc); }
+            if (gunlukDugmesi != null) gunlukDugmesi.tiklandi.AddListener(GunlukDokun);
             if (sandikDugmesi != null) sandikDugmesi.tiklandi.AddListener(SandikAc);
             if (takvimKapat != null) takvimKapat.tiklandi.AddListener(TakvimKapat);
             if (takvimAlDugmesi != null) takvimAlDugmesi.tiklandi.AddListener(TakvimAl);
@@ -185,16 +186,33 @@ namespace Yaramaz
             SiralamaRozetYenile();
         }
 
-        /// Alınmamış günlük hediye varsa (2026-12-16): düğme birkaç saniyede bir büyüyüp titrer, kırmızı nokta sabit durur.
-        bool gunlukVurgulu;
+        /// Günlük düğmesi (tur 13 · A fiyonklu kutu, 2026-12-22): hediye hazırken kutu simgesi 4 sn'de bir hoplar; alınınca takvim + ✓ + sayaç.
+        /// Pano açıkken hâl değişmez: kapanınca (TakvimKapat) yeniden bakılır ve geçiş menüde görünürken oynar. Yeni günün ilk menüsünde bir kez uyanır.
+        const string KGunUyan = "gunluk.uyandi";
         void GunlukVurgu(bool bekliyor)
         {
-            if (gunlukDugmesi != null) gunlukDugmesi.NabizAyarla(bekliyor);
-            if (gunlukNokta == null) return;
-            gunlukNokta.gameObject.SetActive(bekliyor);
-            if (bekliyor == gunlukVurgulu) return;
-            gunlukVurgulu = bekliyor;
-            Tween.StopAll(gunlukNokta); gunlukNokta.localScale = Vector3.one; gunlukNokta.localEulerAngles = Vector3.zero;
+            if (gunlukNokta != null && !gunlukNokta.gameObject.activeSelf) gunlukNokta.gameObject.SetActive(true);
+            if (gunlukAni == null) { if (gunlukNokta != null) gunlukNokta.gameObject.SetActive(bekliyor); return; }
+            if (takvimPano.Acik || (kutuAcilisi != null && kutuAcilisi.Acik)) return;
+            bool menude = anaEkran != null && anaEkran.gameObject.activeInHierarchy;
+            bool uyan = bekliyor && menude && GunTarih > 0 && Kayit.GetInt(KGunUyan, 0) < Bugun;
+            if (uyan) { Kayit.SetInt(KGunUyan, Bugun); Kayit.Save(); }
+            gunlukAni.Ayarla(bekliyor, menude, uyan);
+            if (!bekliyor) gunlukAni.Sayac(GunlukDugmeAni.Kalan());
+        }
+
+        /// Günlük düğmesine dokunma: hediye hazırsa önce kapak uçar (0,3 sn), sonra takvim panosu açılır.
+        bool gunlukAciliyor;
+        void GunlukDokun()
+        {
+            if (gunlukAciliyor || takvimPano.Acik) return;
+            if (gunlukAni != null && gunlukAni.Hazir)
+            {
+                gunlukAciliyor = true; gunlukAni.Dokun();
+                Tween.Delay(this, 0.3f, t => { t.gunlukAciliyor = false; t.TakvimAc(); }, useUnscaledTime: true);
+                return;
+            }
+            TakvimAc();
         }
 
         /// Ertelenen iş 4 (kullanıcı kararı 2026-12-21): kendiliğinden açılan pano (takvim, puan, teklif) yalnız SAKİN ana menüde açılır:
@@ -277,6 +295,7 @@ namespace Yaramaz
         void TakvimKapat()
         {
             PanoKapat(takvimPano);
+            Tween.Delay(this, 0.35f, t => { if (!t.PanoAcikMi) t.GunlukVurgu(TakvimAlinabilir || Telafi > 0); }, useUnscaledTime: true); // düğme geçişi menüde görünsün
             var s = takvimSonra; takvimSonra = null;
             if (s != null) Tween.Delay(this, 0.3f, _ => s(), useUnscaledTime: true);
         }
@@ -762,6 +781,7 @@ namespace Yaramaz
                 if (etkin) { TeklifRozetSalla(); teklifRozeti.localScale = Vector3.zero; Tween.Scale(teklifRozeti, Vector3.one, 0.5f, Ease.OutBack, startDelay: 0.6f, useUnscaledTime: true); Tween.Delay(this, 0.6f, _ => Ses.Cal(Ses.Tur.Isilti, 0.45f, 1.2f), useUnscaledTime: true); }
             }
             if (etkin) { TeklifSureBaslat(); teklifRozetSure.text = TeklifKalan(); }
+            if (menude && gunlukAni != null && !gunlukAni.Hazir) gunlukAni.Sayac(GunlukDugmeAni.Kalan()); // Günlük düğmesi: yarına kalan süre
             if (teklifPano.Acik) KaroYaz(TeklifKalanSn(), true);
         }
 
