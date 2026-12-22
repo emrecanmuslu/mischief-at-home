@@ -30,6 +30,16 @@ namespace Yaramaz.Editor
         }
 
         // ================================================================== Seviye 3: Şeker Sepeti ve Örtü (Mutfak A · T4; 2026-12-15 örtü)
+        // Seviye 3 örtü kancası (mobil test 3): sağ duvar iç yüzü x = 2,25; kanca tezgâhın üstünde, eski baharat rafının ortasında.
+        // Askı noktası kancanın iç kıvrımı (OrtuKancasi modeli: kökten ileri/yukarı).
+        const float OrtuKancaX = 2.25f, OrtuKancaY = 1.55f, OrtuKancaZ = 0.75f, OrtuAskiIleri = 0.05f, OrtuAskiYukari = -0.014f;
+
+        // Seviye 10 saç kurutma tutucusu (mobil test 3): banyo arka duvar iç yüzü z = 1,5; havlu askısı x 0,11–0,61 (üstü 1,07),
+        // ayna dolabı x ≤ -0,06. Halka merkezi tutucu kökünden ileri/aşağı (SacKurutmaTutucu modeli x1,2); makine kökü (sap tabanı)
+        // halkanın SacTutucuSapPayi altında: sap halkadan geçer, gövde halkanın üstüne oturur. Makine 90° döner (ağzı sağa): sapın
+        // makine-yerel z ekseni sapması (SacSapX) dünyada x olur.
+        const float BnyArkaDuvar = 1.5f, SacTutucuX = 0.36f, SacTutucuY = 1.32f, SacTutucuHalkaIleri = 0.084f, SacTutucuHalkaY = -0.022f, SacTutucuSapPayi = 0.148f, SacSapX = 0.0245f;
+
         static void Yn03Sepet(BolumVerisi b)
         {
             Temizle(b);
@@ -45,12 +55,15 @@ namespace Yaramaz.Editor
                 // örtü (2026-12-15, kullanıcı: makas/balon başka seviyeye): balonsuz sepet masada, kareli örtü sandalyenin üstünde
                 YpY("Esya/YnSekerSepetiSade", new Vector3(-0.7f, 0.725f, -0.4f), 20),
                 // 2026-12-16 (mobil test: oturağın içine giriyordu) askıdaydı; mobil test 2 (2026-12-21): askı pencere resminin arkasında
-                // kalıp görünmüyordu → sağ duvardaki baharat rafında, kavanozların yanında katlı durur (görünür, tutulur)
-                YpY("Esya/YnOrtu", new Vector3(2.13f, 1.47f, 0.95f), 90),
+                // kalıp görünmüyordu → baharat rafında katlı; mobil test 3 (2026-12-22, kullanıcı: "raf kaldırılsın, örtü asılı dursun,
+                // katlı değil"): raf bu bölümde gizli (odaDurumu), örtü sağ duvardaki ahşap kancada açık asılı (askı noktası kancanın içi)
+                YpY("Esya/OrtuKancasi", new Vector3(OrtuKancaX, OrtuKancaY, OrtuKancaZ), 90),
+                YpY("Esya/YnOrtuAsili", new Vector3(OrtuKancaX - OrtuAskiIleri, OrtuKancaY + OrtuAskiYukari, OrtuKancaZ), 90),
                 new Yerlesim { prefab = Prefab("Esya/MtfElma"), konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1) },
                 YpY("Oyuncak/Kup", new Vector3(0.3f, 0.09f, -0.6f), 20, "kup1"),
             });
             b.yerlesimler = y.ToArray();
+            b.odaDurumu = "gizle=Baharat"; // baharat rafı, dayanakları ve kavanozları (oda şablonu öbür mutfak bölümlerinde değişmez)
             b.cocukYeri = new Vector3(1.0f, 0, 1.45f); b.cocukAci = 220f;
             b.ilkDurum = "sepet";
             b.durumlar = new[]
@@ -133,7 +146,13 @@ namespace Yaramaz.Editor
             Seviye06(b);
             b.ogretEsya = b.ogretYer = null; b.anneSure = 0f; b.gece = false; b.ozel = BolumOzel.Normal;
             b.bitisYazisi = new Metin("yn10k.bitis", "Vııın! Baloncuk bulutu: köpük unutuldu, ayna tertemiz!");
-            YerEkle(b, YpY("Esya/YnSacKurutma", new Vector3(-0.8f, 0f, 0.75f), 150), YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.55f, 0, -0.35f), 30));
+            // boş küvet (mobil test 3, 2026-12-22): bu bölümde suya iş düşmüyor; köpük küvete saklanınca dipte görünür
+            foreach (var y in b.yerlesimler) if (y.prefab != null && y.prefab.editorAsset != null && y.prefab.editorAsset.name == "Kuvet") y.durum = "gizle=Su";
+            // mobil test 3 (2026-12-22, kullanıcı): saç kurutma yerde değil, duvarda tutucuda (lavabonun üst dolabının sağı, havlu
+            // askısının üstü; ağzı sağa); baloncuk halkası çocuğun yolunda kalıp tekmeleniyordu → lavabonun soluna (eski kurutma yeri)
+            YerEkle(b, YpY("Esya/SacKurutmaTutucu", new Vector3(SacTutucuX, SacTutucuY, BnyArkaDuvar), 0),
+                YpY("Esya/YnSacKurutmaAsili", new Vector3(SacTutucuX + SacSapX, SacTutucuY + SacTutucuHalkaY - SacTutucuSapPayi, BnyArkaDuvar - SacTutucuHalkaIleri), 90),
+                YpY("Esya/YnBaloncukHalkasi", new Vector3(-0.85f, 0, 0.72f), 30));
             var hava = YpDokun("baloncukHalkasi", "ufuruldu", Sonuc.SonrakiDurum, "kovala");
             // saç kurutma ana çözüm (kullanıcı 2026-12-15): "yükseğe kaldır" ilk 10 seviyede dört kez tekrarlıyordu; burada köpüğü ya da
             // sabunu yükseğe koymak çözüm değil: çocuk lavabonun kenarına tırmanıp kapar (kaza). Baloncuk şişesi gizli yol olarak kalır.

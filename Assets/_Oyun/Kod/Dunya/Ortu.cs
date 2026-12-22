@@ -120,16 +120,19 @@ namespace Yaramaz
             Vector3 duvar = aski;
             if (Physics.Raycast(aski - ileri * 0.3f, ileri, out var h, 1f, ~0, QueryTriggerInteraction.Ignore)) duvar = h.point;
             float yarim = boy * 0.5f;
+            // kanca (mobil test 3, 2026-12-22): askı noktası duvarın önündeyse üst kenar kancada toplanır, kumaş aşağı doğru duvara yaslanır
+            float uzak = Mathf.Clamp(Vector3.Dot(duvar - aski, ileri), 0f, 0.12f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
                     int i = y * n + x;
                     float u = duz[i].x / yarim;               // -1..1 yatay
                     float v = (duz[i].y + yarim) / boy;      // 0 üst .. 1 alt
-                    float gen = Mathf.Lerp(0.38f, 0.62f, v);  // üstte toplu, aşağıda açılır
+                    float gen = uzak > 0.005f ? Mathf.Lerp(0.12f, 0.62f, Mathf.Sqrt(v)) : Mathf.Lerp(0.38f, 0.62f, v); // üstte toplu, aşağıda açılır
                     float kivrim = Mathf.Sin(u * Mathf.PI * 2.5f) * 0.5f + 0.5f;
                     float derin = 0.012f + kivrim * Mathf.Lerp(0.012f, 0.035f, v);
-                    cikti[i] = duvar - ileri * derin + sag * (duz[i].x * gen) + Vector3.down * (v * boy * 0.92f);
+                    float yasla = 1f - Mathf.Clamp01(v * 2.5f); yasla *= yasla; // kancadan duvara iniş
+                    cikti[i] = duvar - ileri * (derin + uzak * yasla) + sag * (duz[i].x * gen) + Vector3.down * (v * boy * 0.92f);
                 }
         }
 
@@ -199,6 +202,11 @@ namespace Yaramaz
             for (int i = 0; i < N; i++) { hedefP[i] = SarkNokta(i, merkez, don, zaman); ort += hedefP[i]; }
             ort /= N; ort.y = 0f;
             float ust = tut.y + 0.05f;
+            // kararlılık (mobil test 3, 2026-12-22; kullanıcı: "örtünün fiziği çok bozuluyor, tutunca da bozuluyor"): yüzey ölçümü
+            // her karede her noktada yeniden yapılır; nokta bir masa/tezgâh kenarının üstünde gidip gelince yüzey yüksekliği iki değer
+            // arasında atlıyor, kumaş karede bir sıçrıyor, kenarda yırtılmış gibi görünüyordu. Artık her nokta hedefine yumuşakça
+            // yaklaşır (kenar sıçraması ~0,06 sn'de söner) ve yüzeye yayılma payı sınırlı (en çok 12 cm dışa).
+            float yumus = 1f - Mathf.Exp(-dt * 16f);
             for (int i = 0; i < N; i++)
             {
                 var q = hedefP[i] - ort;
@@ -209,10 +217,11 @@ namespace Yaramaz
                 if (q.y < h)
                 {
                     var yan = q - tut; yan.y = 0f; float m = yan.magnitude;
-                    if (m > 1e-4f) q += yan / m * (h - q.y) * 0.7f;
+                    if (m > 1e-4f) q += yan / m * Mathf.Min((h - q.y) * 0.7f, 0.12f);
                     q.y = h;
                 }
-                p[i] = Vector3.Lerp(bas[i], q, g);
+                var hedefNokta = Vector3.Lerp(bas[i], q, g);
+                p[i] = gecisT < 1f ? hedefNokta : Vector3.Lerp(p[i], hedefNokta, yumus);
             }
             p[tutulan] = Vector3.Lerp(bas[tutulan], tut, g);
         }

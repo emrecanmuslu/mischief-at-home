@@ -36,7 +36,8 @@ namespace Yaramaz.Editor
         static void YeniPlanPrefablari()
         {
             SekerSepetiKur(); SadeSekerSepetiKur(); OrtuKur(); KeceMakasKur(); RobotSupurgeKur(); YiginKur("YnUnYigini", new Color(0.97f, 0.96f, 0.93f));
-            YiginKur("YnKirinti", new Color(0.70f, 0.48f, 0.28f)); SacKurutmaKur(); BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur();
+            YiginKur("YnKirinti", new Color(0.70f, 0.48f, 0.28f)); SacKurutmaKur(); SacKurutmaKur(asili: true); SacKurutmaTutucuKur(); OrtuKancasiKur();
+            BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur();
             SariCizmeKur(); CamasirMakinesiKur(); HortumKur(); AgacTopKur(); SebilKur(); DolanKapKur("YnBardak", "bardak", YpKirmizi, new Color(0.98f, 0.62f, 0.22f));
             DolanKapKur("YnKupa", "kupa", new Color(0.55f, 0.72f, 0.86f), new Color(0.97f, 0.95f, 0.90f)); KoliBandiKur(); TermosKur(); UyuyanBabaKur(); KapiHedefiKur();
         }
@@ -176,12 +177,12 @@ namespace Yaramaz.Editor
         }
 
         // ------------------------------------------------------------------ Seviye 10/26: saç kurutma, baloncuk halkası
-        static void SacKurutmaKur()
+        static void SacKurutmaKur(bool asili = false)
         {
             // taşınır saç kurutma (2026-12-15 telefon testi: duvardaki kutu modeli tanınmıyor, taşınamıyor, dokununca duvara dönüp
             // kayboluyordu; havası köpük topçuğu gibiydi): gerçekçi model (Blender), sürüklenen eşya; tutulduğu sürece çalışır, ağzı
             // taşındığı yöne döner, çizgi film rüzgârı + motor sesi (Ufleyici). Ağzı yerel +z; sapının ucuna oturur.
-            var k = YpKok("YnSacKurutma");
+            var k = YpKok(asili ? "YnSacKurutmaAsili" : "YnSacKurutma");
             Color pembe = new(0.86f, 0.42f, 0.55f), koyu = new(0.27f, 0.25f, 0.28f);
             ModelEkle(k, "SacKurutma", Vector3.zero, 180f, 1f, MP("Govde", pembe), MP("Sap", pembe), MP("SapTaban", pembe * 0.88f),
                 MP("Agiz", new Color(0.36f, 0.34f, 0.37f)), MP("Izgara", koyu), MP("IzgaraHalka", new Color(0.62f, 0.60f, 0.63f)),
@@ -191,7 +192,35 @@ namespace Yaramaz.Editor
             s.tutus = SurukleEsya.TutusTuru.TekEl;
             var u = k.gameObject.AddComponent<Ufleyici>(); u.uc = uc; u.menzil = 2.2f;
             Buyut(k, 1.25f, 0.5f);
-            Kaydet(k, "Esya/YnSacKurutma");
+            // duvardaki tutucuda asılı (Seviye 10, mobil test 3, 2026-12-22): oyuncu tutana kadar fizik uyur, tutucudan düşmez
+            if (asili)
+            {
+                s.yerindeSabit = true;
+                // kablo modelde sapın dibinden yatay çıkıyor: duvarda havada yatay çubuk gibi duruyordu
+                foreach (var t in k.GetComponentsInChildren<Transform>(true)) if (t.name == "Kablo") { Object.DestroyImmediate(t.gameObject); break; }
+            }
+            Kaydet(k, asili ? "Esya/YnSacKurutmaAsili" : "Esya/YnSacKurutma");
+        }
+
+        /// Saç kurutma tutucusu (Seviye 10, mobil test 3, 2026-12-22; kullanıcı: "saç kurutma yerde değil duvarda dursun, lavabonun üst
+        /// dolabının sağında, havlunun üst kısmında"). Duvara vidalı plaka + halka; makinenin sapı halkadan geçer. Kök: plakanın arka
+        /// yüzü (duvar), önü -z. Halka merkezi SacTutucuHalkaIleri/HalkaY'de (makine kökü halkanın SacTutucuSapPayi altına konur). Süs: çarpışmaz.
+        static void SacKurutmaTutucuKur()
+        {
+            var k = YpKok("SacKurutmaTutucu");
+            Color krem = new(0.93f, 0.91f, 0.86f);
+            ModelEkle(k, "SacKurutmaTutucu", Vector3.zero, 0f, 1.2f /* halka iç çapı 7,2 cm: makinenin sapı (5,8 x 6,9 cm) geçer */, MP("Plaka", krem), MP("Halka", krem * 0.94f), MP("Vida", new Color(0.62f, 0.62f, 0.64f)));
+            Kaydet(k, "Esya/SacKurutmaTutucu");
+        }
+
+        /// Örtü kancası (Seviye 3, mobil test 3, 2026-12-22; kullanıcı: "raf kaldırılsın, örtü asılı dursun, askı/kanca"). Ahşap plaka +
+        /// pirinç J kanca. Kök: plakanın arka yüzü (duvar), önü -z. Askı noktası (kancanın iç kıvrımı) OrtuAskiIleri/OrtuAskiYukari.
+        static void OrtuKancasiKur()
+        {
+            var k = YpKok("OrtuKancasi");
+            ModelEkle(k, "OrtuKancasi", Vector3.zero, 0f, 1f, ("Plaka", new Color(0.62f, 0.44f, 0.28f), KM.Ahsap), MP("Kanca", new Color(0.80f, 0.64f, 0.32f)),
+                MP("Vida", new Color(0.55f, 0.47f, 0.30f)));
+            Kaydet(k, "Esya/OrtuKancasi");
         }
 
         static void BaloncukHalkasiKur()

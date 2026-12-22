@@ -12,6 +12,20 @@ namespace Yaramaz
     public partial class BolumYoneticisi
     {
         // ---------------- kurulum ----------------
+        /// Oda kabuğunun bu bölümde istenmeyen parçaları (mobil test 3, 2026-12-22): odaDurumu "gizle=Ad1,Ad2" ise oda içinde adı bu
+        /// ön eklerden biriyle başlayan parçalar kapatılır (ör. Seviye 3 mutfağında baharat rafı: örtü artık duvarda kancada asılı).
+        /// Oda şablonu öbür bölümlerde değişmez. Yalnız kurulumda bir kez.
+        static void OdaParcaGizle(Transform oda, string durum) // oda ya da yerleşen eşya (adı öneklerden biriyle başlayan alt parçalar)
+        {
+            if (string.IsNullOrEmpty(durum) || !DurumMetni.Ayir(durum).TryGetValue("gizle", out var liste)) return;
+            var onekler = DurumMetni.Liste(liste);
+            foreach (var t in oda.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == oda) continue;
+                foreach (var o in onekler) if (o.Length > 0 && t.name.StartsWith(o, System.StringComparison.Ordinal)) { t.gameObject.SetActive(false); break; }
+            }
+        }
+
         public void Kur(BolumVerisi v)
         {
             Durdur();
@@ -38,6 +52,7 @@ namespace Yaramaz
             var odaP = BolumVarliklari.Prefab(v, v.oda);
             GameObject odaG = odaP != null ? Instantiate(odaP, bolumKok) : null;
             if (odaG != null && !string.IsNullOrEmpty(v.odaDurumu)) foreach (var bd in odaG.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(v.odaDurumu);
+            if (odaG != null) OdaParcaGizle(odaG.transform, v.odaDurumu);
             if (odaG != null && v.caliBoyu < 0.999f) CaliKucult(odaG.transform, v.caliBoyu);
             var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>(); var yanOdalar = new List<Vector3>();
             foreach (var y in v.yerlesimler)
@@ -60,6 +75,7 @@ namespace Yaramaz
                 else if (y.renk.a > 0f) Boya(g, y.renk); // dokulu model (kanepe): ana rengi tonlanır (2026-12-15, Seviye 8 salonu 1'den ayrı)
                 if (g.TryGetComponent<SurukleEsya>(out var se)) se.kilitli = y.kilitli;
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
+                OdaParcaGizle(g.transform, y.durum); // "gizle=Su": suya gerek olmayan bölümde küvet boş (mobil test 3, 2026-12-22)
             }
             Etkilesimli.KayitOnar(bolumKok);
             HaliOturt(odaG, yerlesenler, v.odaSiniri); // birleştirmeden önce (oda halısı statik)
