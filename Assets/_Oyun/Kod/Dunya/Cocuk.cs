@@ -39,7 +39,7 @@ namespace Yaramaz
         [Tooltip("Balondaki simgenin boyu (metre)")]
         public float simgeBoyu = 0.2f;
         [Header("Hareket")]
-        [Tooltip("Yürüme hızı (metre/sn)")]
+        [Tooltip("Yürüme (ve sinsi yürüyüş) tepe hızı (metre/sn): süresi verilmeyen yürüyüşün süresi bu tepe hızdan kurulur (A4 2026-12-22: 1,1)")]
         public float hiz = 1.1f;
         [Tooltip("Koşma hızı (metre/sn)")]
         public float kosu = 2.3f;

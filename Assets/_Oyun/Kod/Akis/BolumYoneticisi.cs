@@ -147,7 +147,7 @@ namespace Yaramaz
             if (sureUzatma <= 0f || d.agirCekim > 0f || h == null) return 0f;
             float yol = cocuk.KalanYol(h.transform.position);
             float v = d.kosar ? cocuk.profil.kosuTepe * 0.85f : cocuk.hiz * Mathf.Max(0.3f, d.hizCarpani);
-            float t = d.sure > 0f ? d.sure : yol / Mathf.Max(0.3f, Mathf.Min(v, cocuk.profil.hizEnCok));
+            float t = d.sure > 0f ? d.sure : YuruyusPlani.TepeSure(yol, Mathf.Max(0.3f, Mathf.Min(v, cocuk.profil.hizEnCok)), cocuk.profil); // Yuru gibi tepe hızdan
             return t * sureUzatma;
         }
 

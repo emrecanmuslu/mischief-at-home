@@ -96,8 +96,9 @@ namespace Yaramaz
             HareketKes(); YeniHareket();
             float uzunluk = YolBulucu.Bul(q.bas, hedef, noktalar, gecit: true);
             bool sureVerildi = sure > 0f;
-            // koşu: süre tepe hızdan (kosuTepe) kurulur, ortalamadan değil (kalkış/frende tepe aşmasın)
-            if (sure <= 0f) sure = Mathf.Max(0.2f, kosarak ? YuruyusPlani.TepeSure(uzunluk, profil.kosuTepe * hizCarpani, profil) : uzunluk / (hiz * hizCarpani));
+            // süre tepe hızdan kurulur, ortalamadan değil (kalkış/frende tepe aşmasın): koşu kosuTepe, yürüyüş/sinsi 'hiz' (A4 2026-12-22:
+            // yürüyüş de tepe hızla; önce ortalama 1,1 idi → tepe ~1,36 m/sn, kullanıcı "biraz yavaşlat": tepe 1,1)
+            if (sure <= 0f) sure = Mathf.Max(0.2f, YuruyusPlani.TepeSure(uzunluk, (kosarak ? profil.kosuTepe : hiz) * hizCarpani, profil));
             hareket = Sequence.Create();
             Oynat("Bosta", 0.2f);
             if (uzunluk < 0.02f)
@@ -215,7 +216,7 @@ namespace Yaramaz
                 if (L > 0.05f)
                 {
                     q.koseler = ekYol; q.tur = plan.Tur;
-                    q.sure = Mathf.Max(0.2f, plan.Tur == YuruyusTuru.Kos ? YuruyusPlani.TepeSure(L, profil.kosuTepe, profil) : L / hiz);
+                    q.sure = Mathf.Max(0.2f, YuruyusPlani.TepeSure(L, plan.Tur == YuruyusTuru.Kos ? profil.kosuTepe : hiz, profil));
                     float sure = plan.YuruKur(q);
                     cikista = true;
                     PlanBasla(true);
