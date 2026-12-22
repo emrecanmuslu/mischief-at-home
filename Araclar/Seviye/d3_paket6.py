@@ -260,7 +260,7 @@ def s98():
 
 def s99():
     s = Seviye(99, 'D3_99_SallananFanus', 'YazlikSalon', 'A', 'T18',
-               'Kedi cam fanusun kenarında, çocuk koşuyor: fanus tehlikeli biçimde sallanıyor!',
+               'Kedi fanuslu masanın dibinde, çocuk koşuyor: fanus tehlikeli biçimde sallanıyor!',
                'Kedi yumakta, fanus dengede: çocuk balıklara el sallıyor!', 'd3Fanus')
     s.yer(Y('Kanepe', -0.6, 0, 1.9), Y('Lamba', -2.1, 0, 2.1), Y('OvalHali', -0.2, 0, 0.3),
           Y('D3_PorselenVitrin', 1.35, 0, 2.18),
@@ -272,7 +272,7 @@ def s99():
     giz = GIZLI('ordek', 'Ördeği verdin: balıklara arkadaş getirdi, fanus rahat!')
     s.durum('kedi', 'kedi', hedef='camFanus', varinca=2, sureDolunca='sicradi', agir=22, istek=('kedi', 'su'),
             gecis=[G('Konuldu', 'yumak', 'kanepe', 'Sonraki', 'denge'), giz],
-            ipucu=[('yumak', 'kanepe', 'Önce yumağı kanepeye at: kedi fanustan insin.')])
+            ipucu=[('yumak', 'kanepe', 'Önce yumağı kanepeye at: kedi fanustan uzaklaşsın.')])
     s.durum('denge', 'd3Fanus', hedef='camFanus', varinca=2, sureDolunca='sicradi', agir=18, hayvan='kedi', hayvanHedef='yumak',
             plan='Kedi yumağa koştu! Fanus hâlâ sallanıyor, çocuk da geliyor!',
             gecis=[G('Dokunuldu', 'camFanus', 'dengelendi', 'Sonraki', 'izle'),

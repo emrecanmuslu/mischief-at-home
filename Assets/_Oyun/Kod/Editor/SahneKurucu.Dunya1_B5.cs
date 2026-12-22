@@ -372,7 +372,7 @@ namespace Yaramaz.Editor
             {
                 // yatağın sol kenarına tırmanır (Basamak), küp adasına doğru uzanır: ada kayar
                 new Kaza { kimlik = "ada", yazi = new Metin("sv33.kaza.ada", "Yatağa tırmandı, küp adasına atladı: ada kaydı, popo üstü pat!"), nereye = "yatakKenari", yaklasma = 0.6f,
-                    tirmanYeri = new Vector3(1.0f, 0.5f, 0.7f) },
+                    tirmanYeri = new Vector3(1.0f, 0.35f, 0.7f) }, // yatak üstü (D1-09, A3b)
                 new Kaza { kimlik = "kupYatak", yazi = new Metin("sv33.kaza.kupYatak", "Yataktaki küp tramplen oldu: küp tavana, çocuk yorganın altına!"), nereye = "yatakKenari", yaklasma = 0.6f },
                 new Kaza { kimlik = "yastikSavasi", yazi = new Metin("sv33.kaza.yastikSavasi", "Yastığı kaptı: yastık savaşı! Oda kuş tüyü kar küresi oldu."), kirilan = "yatakYastigi", yaklasma = 0.4f },
             };

@@ -246,7 +246,7 @@ def s118():
           Y('D2_MasaVantilator', 1.3, 0, -1.0, 73, 'vantilator', 'iyi=kupa'))
     s.yanOda('veranda')
     s.yer(Y('D3_SuKovasiDerin', 6.3, 0, 1.2, 0, 'suKovasi'),
-          Y('B2_SuVanasi', 6.3, 0.68, 1.47, 0, 'musluk', 'acik=0'),
+          Y('B2_SuVanasi', 6.3, 0.68, 1.57, 0, 'musluk', 'acik=0'),
           Y('Anahtar', 6.3, 0.06, 1.2, 30, 'anahtar', kilitli=True),
           Y('D3_LastikTipa', 5.6, 0, -0.3, 30, 'tipa'))
     s.cocuk(-0.9, -1.2, 40)
@@ -277,9 +277,9 @@ def s119():
           Y('D2_BuharliCam', -0.5, 1.05, 1.47, 0, 'buharliAyna', 'ipucu=kadran;ipucuAci=90'),
           Y('YnCamasirMakinesi', 0.65, 0, 1.15, 0, '',
             'mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi'),
-          Y('D3_SuKovasiDerin', -1.05, 0, 0.3, 0, 'suKovasi', 'yuzen=tekne'),
-          Y('B2_SuVanasi', -1.47, 0.68, 0.3, 90, 'musluk', 'acik=0'),
-          Y('D3_PlastikTekne', -1.05, 0.06, 0.3, 0, 'tekne', kilitli=True),
+          Y('D3_SuKovasiDerin', -1.2, 0, 1.2, 0, 'suKovasi', 'yuzen=tekne'),
+          Y('B2_SuVanasi', -1.2, 0.68, 1.47, 0, 'musluk', 'acik=0'),
+          Y('D3_PlastikTekne', -1.2, 0.06, 1.2, 0, 'tekne', kilitli=True),
           Y('D3_LastikTipa', 0.7, 0, -0.5, 30, 'tipa'),
           Y('BahceHavlu', 0.1, 0, -0.9, 20, 'havlu'))
     s.cocuk(-0.2, -0.6, 20)

@@ -342,14 +342,14 @@ namespace Yaramaz.Editor
                     kimlik = "terlik", niyetSimge = B3Simge("terlik"), niyetRenk = misafir, hedef = "disKapi", yaklasma = 0.45f, hizCarpani = 0.95f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yalinayak",
                     gecisler = new[] { B3Ver("kediTerlik", Sonuc.SonrakiDurum, sonraki: "duvar"), B3Ver("babaTerlik", Sonuc.Kaza, kaza: "babaTerlik"), canta },
-                    ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv24.ipucu.terlik", "Önce terlik: kedili terlikler konsolun üst çekmecesinde.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv24.ipucu.terlik", "Önce terlik: kedili terlikler konsolun üstünde.")) },
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv24.plan.duvar", "Terlikler ayakta! Şimdi rujla duvara 'Hoş geldiniz' yazacak."), kimlik = "duvar", niyetSimge = ruj, niyetRenk = S04RujRengi,
                     hedef = "cizimYeri", yaklasma = 1.0f, hizCarpani = 0.7f, agirCekim = 20f, agirCekimMesafe = 1.5f, varinca = Varis.Kaza, sureDolunca = "duvar", // nefes payı (2026-12-16)
                     gecisler = new[] { new Gecis { olay = OlayTuru.Konuldu, esya = "defter", yer = "cizimYeri", sonuc = Sonuc.SonrakiDurum, sonraki = "kapi" }, canta },
-                    ipucuAdimlari = new[] { new IpucuAdim("defter", "cizimYeri", new Metin("sv24.ipucu.defter", "Konsolun alt çekmecesindeki resim defterini duvara as: kart ona yazılsın.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("defter", "cizimYeri", new Metin("sv24.ipucu.defter", "Konsolun alt rafındaki resim defterini duvara as: kart ona yazılsın.")) },
                 },
                 new Durum
                 {
@@ -400,7 +400,7 @@ namespace Yaramaz.Editor
                 B4Yer("Mobilya/BanyoRafi", new Vector3(1.37f, 1.55f, 0.85f)),
                 // rafta lastik ördek (çocuk yetişemez); lavabo kenarında sabun; sepette kurmalı araba; yerde yumak (tuzak)
                 B4Yer("Oyuncak/LastikOrdek", new Vector3(1.35f, 1.567f, 0.75f), -90f),
-                B4Yer("Esya/Sabun", new Vector3(1.36f, 0.822f, 0.42f), 15f),
+                B4Yer("Esya/Sabun", new Vector3(1.36f, 0.822f, -0.02f), 15f), // lavabonun kenarında (D1-17, A3b; eskiden çanağın içinden düşüyordu)
                 B4Yer("Mobilya/B5_OyuncakSepeti", new Vector3(-0.2f, 0, 0.25f), 10f),
                 B4Yer("Oyuncak/KurmaliAraba", new Vector3(-0.2f, 0.12f, 0.25f), 70f),
                 B4Yer("Oyuncak/Yumak", new Vector3(0.15f, 0.06f, -0.65f)),

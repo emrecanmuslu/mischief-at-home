@@ -72,7 +72,7 @@ namespace Yaramaz
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"), // kap bulunamazsa eski düz bant; bulunursa BantBaslik değiştirir
                 PopUpModu.Kadran => KadranBaslik(),
                 PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
-                PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle çikolata lekelerini sil!"),
+                PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle lekeleri sil!"),
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),

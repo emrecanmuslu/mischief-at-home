@@ -575,7 +575,7 @@ namespace Yaramaz.Editor
                         B3Ver("topuklu", Sonuc.Kaza, kaza: "topuklu"),
                         // ördekli terliğin geçişi yok: çocuk "benim değil" der, fırlatır
                     },
-                    ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv21.ipucu.terlik", "Duvardaki resme bak: kedili terlikler onun. Konsolun üst çekmecesinde.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("kediTerlik", "cocuk", new Metin("sv21.ipucu.terlik", "Duvardaki resme bak: kedili terlikler onun. Konsolun üstünde duruyor.")) },
                 },
             };
             var kazalar = new List<Kaza>

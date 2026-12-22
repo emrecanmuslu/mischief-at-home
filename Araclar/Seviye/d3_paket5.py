@@ -15,7 +15,7 @@ def s81():
           Y('D3_SuKovasiDerin', -0.15, 0, 1.2, 0, 'suKovasi'),
           Y('B2_SuVanasi', -0.15, 0.68, 1.47, 0, 'musluk', 'acik=0'),
           Y('Anahtar', -0.15, 0.06, 1.2, 30, 'anahtar', kilitli=True),
-          Y('B3_KapiKilidi', 0.95, 0.9, 1.47),
+          Y('B3_KapiKilidi', 1.47, 0.95, -0.22, 90),  # A3b D3-27: banyo kapısının yanında
           Y('D3_LastikTipa', 0.75, 0, -0.55, 30, 'tipa'),
           Y('D3_PlastikTekne', -0.95, 0, -0.35, 60, 'tekne'),
           Y('BanyoPaspasi', 0.3, 0, 0.2, 0))
@@ -269,20 +269,21 @@ def s90():
     s = Seviye(90, 'D3_90_MeyveBonus', 'Veranda', 'A', 'T22',
                'Bonus! Çocuk hamaktan yazlık meyvelerini fırlatıyor: hepsini sepetle yakala!',
                'Beşi de sepette: veranda tertemiz, büyükanne meyve salatası yapıyor!', 'yildiz', ozel=2)
-    s.yer(Y('D3_Hamak', -0.6, D, 1.85, 0),
-          Y('MtfElma', -0.9, D + 0.72, 1.85, 0, 'elma', kilitli=True),
-          Y('MtfKavanoz', -0.55, D + 0.7, 1.9, 0, 'recel', kilitli=True),
-          Y('D3_DenizKabugu', -0.25, D + 0.7, 1.8, 0, 'denizKabugu', kilitli=True),
-          Y('PlastikBardak', -1.15, D + 0.7, 1.8, 0, 'bardak', kilitli=True),
-          Y('MtfKurabiye', 0.05, D + 0.7, 1.85, 0, 'kurabiye', kilitli=True),
+    # A3b (D3-11, D3-13): hamak kapı önünden 0,6 m sağa; meyveler kumaşın üstüne oturur (y mutlak)
+    s.yer(Y('D3_Hamak', 0.0, D, 1.85, 0),
+          Y('MtfElma', -0.3, 0.497, 1.85, 0, 'elma', kilitli=True),
+          Y('MtfKavanoz', 0.05, 0.445, 1.9, 0, 'recel', kilitli=True),
+          Y('D3_DenizKabugu', 0.35, 0.527, 1.8, 0, 'denizKabugu', kilitli=True),
+          Y('PlastikBardak', -0.55, 0.636, 1.8, 0, 'bardak', kilitli=True),
+          Y('MtfKurabiye', 0.65, 0.699, 1.85, 0, 'kurabiye', kilitli=True),
           Y('YnHasirSepet', 0.0, D, -0.2, 0, 'sepet', 'atilacaklar=elma,recel,denizKabugu,bardak,kurabiye;x=-1.6,1.0;z=-0.8,1.3'),
           Y('BahceSaksi1', 2.0, 0, -1.6, 0, 'saksi'))
-    s.cocuk(-0.6, 1.8, 200, y=D + 0.66, sabit=True)
+    s.cocuk(0.0, 1.8, 200, y=0.44, sabit=True)
     s.durum('yagmur', 'yildiz', varinca=0,
             gecis=[G('Dokunuldu', 'sepet', 'hepsiTutuldu', 'Basari'),
                    G('Dokunuldu', '', 'dustu', 'Kaza', 'dustu', hemen=True)],
             ipucu=[('sepet', '', 'Hasır sepeti parmağınla kaydır, fırlatılan meyveleri ve kavanozu havada yakala!')])
-    s.kaza('dustu', 'Çat! Reçel kavanozu güverteye düştü: veranda vişne reçeli!', iz='Kitap')
+    s.kaza('dustu', 'Çat! Yakalayamadın, güverteye düştü: veranda darmadağın!', iz='Kitap')
     return s
 
 
