@@ -76,7 +76,7 @@ namespace Yaramaz
 
         public static BolumYoneticisi Etkin { get; private set; }
         void Awake() { Etkin = this; IsigiKaydet(); SurukleEsya.Birakildi += EsyaBirakildi; }
-        void OnDestroy() { Olaylar.Oldu -= OlayGeldi; SurukleEsya.Birakildi -= EsyaBirakildi; yolVerisi.Remove(); }
+        void OnDestroy() { Olaylar.Oldu -= OlayGeldi; SurukleEsya.Birakildi -= EsyaBirakildi; yolVerisi.Remove(); GecitYokEt(); } // B7: geçit bağlantısı ve statikler yönetici ile gider
 
         void IsigiKaydet()
         {

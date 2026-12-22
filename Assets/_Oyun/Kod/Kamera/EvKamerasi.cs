@@ -270,12 +270,16 @@ namespace Yaramaz
             merkezYaw = enYaw; merkezPitch = enPitch;
         }
 
-        /// Dikey telefon kadrajında (9:19,5, zoom 1) kameraya 0,7 m'den yakın duvar düzlemlerinin kapladığı oran (0-1).
+        /// Gerçek ekran kadrajında (zoom 1) kameraya 0,7 m'den yakın duvar düzlemlerinin kapladığı oran (0-1).
+        /// İnceleme 2026-12-22 (DuvarPayi ek bulgu): duvarı DIŞARIDA tutmak için yatay açı gerçek ekran oranıyla ölçülür (en az 9:19,5);
+        /// eskiden hep en dar oranla ölçülüyordu, 9:16 telefon ve iPad'de kenarda duvar şeridi kalabiliyordu. Noktaları kadrajda
+        /// TUTMAK için (Odakla, Marj) en dar oran (Min) kalır.
         public float DuvarKaplama(float yw, float pt)
         {
             if (duvarSiniri == Vector4.zero) return 0f;
             var k = transform.position; var q = Quaternion.Euler(pt, yw, 0f);
-            float tv = Mathf.Tan(bolumFov * 0.5f * Mathf.Deg2Rad), th = tv * (9f / 19.5f);
+            float oran = Mathf.Max(Screen.height > 0 ? Screen.width / (float)Screen.height : 9f / 19.5f, 9f / 19.5f);
+            float tv = Mathf.Tan(bolumFov * 0.5f * Mathf.Deg2Rad), th = tv * oran;
             var s = duvarSiniri; int say = 0;
             for (int i = 0; i < 9; i++)
                 for (int j = 0; j < 19; j++)

@@ -487,7 +487,7 @@ namespace Yaramaz.Editor
         static void AltTuvallerKur(Transform tuval, OyunAkisi akis, HaritaEkrani harita)
         {
             string[] ekranlar = { "AnaEkran", "BolumEkrani", "HaritaEkrani", "BitisEkrani", "KazaEkrani", "DuraklatEkrani", "AyarlarEkrani",
-                "EmekEkrani", "TakvimEkrani", "KutuAcilisi", "DukkanEkrani", "TeklifEkrani", "PuanEkrani", "SiralamaEkrani", "VerRozeti", "SurukleOgretici", "Bildirim", "KenarOku", "YakinBakis" };
+                "EmekEkrani", "TakvimEkrani", "KutuAcilisi", "DukkanEkrani", "TeklifEkrani", "SiralamaEkrani", "VerRozeti", "SurukleOgretici", "Bildirim", "KenarOku", "YakinBakis" };
             foreach (var ad in ekranlar) { var t = Bul(tuval, ad); if (t != null) AltTuval(t); else Debug.LogWarning("[Kurucu] alt tuval için yok: " + ad); }
             foreach (var d in tuval.GetComponentsInChildren<KeceDugme>(true)) if (d.nabiz) AltTuval(d.transform);
             foreach (var k in tuval.GetComponentsInChildren<KeceKonfeti>(true)) AltTuval(k.transform);

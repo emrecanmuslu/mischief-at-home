@@ -5,7 +5,8 @@ namespace Yaramaz
 {
     /// <summary>
     /// Sesler. Klipler Resources/Sesler/&lt;Tur&gt;/ klasöründe (birden çok çeşit: her çalışta rastgele biri, art arda aynısı değil).
-    /// Cal: arayüz sesi (2B). Cal3B: dünya sesi, kaynağın konumundan (yön ve mesafeyle sönümlenir); havuzlu kaynaklar, çöp yok.
+    /// Cal: arayüz sesi (2B, 3 kaynaklı havuz). Cal3B: dünya sesi, kaynağın konumundan (yön ve mesafeyle sönümlenir); 14 kaynaklı
+    /// havuz, çalan kaynak başka sese devredilmez; çöp yok.
     /// Kaynaklar: Kenney Impact Sounds + Interface Sounds (CC0) + Freesound/OpenGameArt CC0 (Tasarim/Ses_Kaynaklari.md).
     /// </summary>
     public static partial class Ses
@@ -30,10 +31,39 @@ namespace Yaramaz
             Kirilma, UnPof, Kopuk, Buhar, Cizim, IslakPat, Kagit, KitapDusme, KumDokulme, BantCekme,
             TvKapanma, IsikAnahtari, KapiAcilis, KapiKapanma, DolapKapanma, Kurma, GeriSarma, Horlama, Dalga }
 
-        const int HavuzBoyu = 10;
-        static AudioSource arayuz;
+        // dünya sesi havuzu (O4, 2026-12-22): 10 → 14 kaynak; çalan kaynak başka sese devredilmez (önce boşta kaynak, yoksa en eski).
+        // Arayüz sesi (D1): 3 kaynaklı küçük 2B havuz; sonraki çağrının perdesi çalmakta olan uzun pano sesine binmez.
+        const int HavuzBoyu = 14, ArayuzBoyu = 3;
+        static readonly AudioSource[] arayuz = new AudioSource[ArayuzBoyu];
+        static readonly float[] arayuzDolu = new float[ArayuzBoyu], arayuzBas = new float[ArayuzBoyu];
+        static int arayuzSira;
         static readonly AudioSource[] havuz = new AudioSource[HavuzBoyu];
+        // dolu: kaynağın son klibinin bitiş anı (gerçek zaman; perdeyle uzar), bas: başlama anı (hepsi doluysa en eskisi alınır)
+        static readonly float[] havuzDolu = new float[HavuzBoyu], havuzBas = new float[HavuzBoyu];
         static int siradaki;
+
+        /// Havuzdan kaynak seçer: sıradakinden başlayarak ilk boş kaynak (oluşmamış, ya da klibi bitmiş ve çalmıyor); hepsi doluysa
+        /// en eski başlayan. Seçilen kaynak doluysa önceki sesi durdurulur (yeni sesin yeri/perdesi ona binmesin). Bellek ayırmaz.
+        static int KaynakSec(AudioSource[] h, float[] dolu, float[] bas, ref int sira)
+        {
+            float simdi = Time.unscaledTime, enEski = float.MaxValue; int sec = -1, eski = sira;
+            for (int n = 0; n < h.Length; n++)
+            {
+                int i = (sira + n) % h.Length;
+                var s = h[i];
+                if (s == null || (simdi >= dolu[i] && !s.isPlaying)) { sec = i; break; }
+                if (bas[i] < enEski) { enEski = bas[i]; eski = i; }
+            }
+            if (sec < 0) { sec = eski; if (h[sec] != null) h[sec].Stop(); }
+            sira = (sec + 1) % h.Length;
+            return sec;
+        }
+
+        static void Isaretle(float[] dolu, float[] bas, int i, AudioClip k, float perde)
+        {
+            float simdi = Time.unscaledTime;
+            bas[i] = simdi; dolu[i] = simdi + k.length / Mathf.Max(0.05f, Mathf.Abs(perde));
+        }
         static readonly Dictionary<Tur, AudioClip[]> klipler = new();
         static readonly Dictionary<Tur, int> sonCalinan = new();
 
@@ -87,15 +117,19 @@ namespace Yaramaz
         {
             if (!Application.isPlaying || k == null) return;
             SesSiniri.Tak();
-            if (arayuz == null)
+            int i = KaynakSec(arayuz, arayuzDolu, arayuzBas, ref arayuzSira);
+            var a = arayuz[i];
+            if (a == null)
             {
-                var g = new GameObject("ArayuzSesi"); Object.DontDestroyOnLoad(g);
-                arayuz = g.AddComponent<AudioSource>(); arayuz.spatialBlend = 0f; arayuz.playOnAwake = false;
-                arayuz.outputAudioMixerGroup = Grup("Arayuz");
+                var g = new GameObject("ArayuzSesi" + i); Object.DontDestroyOnLoad(g);
+                a = g.AddComponent<AudioSource>(); a.spatialBlend = 0f; a.playOnAwake = false;
+                a.outputAudioMixerGroup = Grup("Arayuz");
+                arayuz[i] = a;
             }
-            arayuz.pitch = perde * Random.Range(0.96f, 1.04f);
+            a.pitch = perde * Random.Range(0.96f, 1.04f);
+            Isaretle(arayuzDolu, arayuzBas, i, k, a.pitch);
             SonArayuzKlip = k; // doğrulama günlüğü (2B çağrı doğrulaması)
-            arayuz.PlayOneShot(k, ses);
+            a.PlayOneShot(k, ses);
         }
 
         /// Dünya sesi: verilen konumdan, 3B. erisim: sesin duyulduğu en uzak mesafe (metre).
@@ -110,16 +144,16 @@ namespace Yaramaz
         {
             if (!Application.isPlaying || k == null) return;
             SesSiniri.Tak();
-            var s = havuz[siradaki];
+            int i = KaynakSec(havuz, havuzDolu, havuzBas, ref siradaki);
+            var s = havuz[i];
             if (s == null)
             {
-                var g = new GameObject("DunyaSesi" + siradaki); Object.DontDestroyOnLoad(g);
+                var g = new GameObject("DunyaSesi" + i); Object.DontDestroyOnLoad(g);
                 s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f;
                 s.rolloffMode = AudioRolloffMode.Logarithmic; s.minDistance = YakinMesafe; s.dopplerLevel = 0f;
                 s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, adimSonum); // yalnız ayak seslerinde kullanılır
-                havuz[siradaki] = s;
+                havuz[i] = s;
             }
-            siradaki = (siradaki + 1) % HavuzBoyu;
             s.transform.position = konum; s.maxDistance = erisim;
             bool adim = AdimMi(tur);
             s.rolloffMode = adim ? AudioRolloffMode.Custom : AudioRolloffMode.Logarithmic;
@@ -130,6 +164,7 @@ namespace Yaramaz
             bool cocukSesi = CocukSesiMi(tur);
             if (cocukSesi) perde = Mathf.Clamp(perde, 0.98f, 1.02f);
             s.pitch = perde * (cocukSesi ? Random.Range(0.98f, 1.02f) : adim ? Random.Range(0.92f, 1.08f) : Random.Range(0.93f, 1.07f)) * Mathf.Lerp(0.55f, 1f, Mathf.Max(0.05f, Time.timeScale)); // ağır çekimde ses kalınlaşır
+            Isaretle(havuzDolu, havuzBas, i, k, s.pitch);
             s.PlayOneShot(k, ses);
         }
     }

@@ -8,8 +8,8 @@ namespace Yaramaz
 {
     /// <summary>
     /// Yeni panoların canlı hâlleri (kullanıcı seçimi 2026-12-14, taslak Tasarim/UI_Taslaklar/tur7/ekranlar.html, dördünde A):
-    /// takvim "kutu takvim, damgalı", dükkân "satırlar, salınan etiket", başlangıç paketi "hediye kutusu açılır", puan "atan kalp,
-    /// duygulu yüz". Her an sesli (kullanıcı kuralı: ekran hiçbir yerde sessiz kalmaz). Bütün hareketler gerçek zamanlı.
+    /// takvim "kutu takvim, damgalı", dükkân "satırlar, salınan etiket", başlangıç paketi "hediye kutusu açılır" (puan panosu
+    /// 2026-12-22'de kalktı: "Beğendin mi?" ön sorusu yok). Her an sesli (kullanıcı kuralı: ekran hiçbir yerde sessiz kalmaz). Bütün hareketler gerçek zamanlı.
     /// </summary>
     public partial class OyunAkisi
     {
@@ -20,11 +20,9 @@ namespace Yaramaz
         public RectTransform[] teklifKart;
         public RectTransform teklifFirsat;
         public TMP_Text[] teklifKaro;
-        public Image puanYuz;
-        public Sprite kalpYuzNormal, kalpYuzMutlu, kalpYuzUzgun;
 
         Vector2[] dukkanSatirYer, teklifKartYer; Vector2 teklifKapakYer; bool teklifYerAlindi;
-        string teklifKaroOnce = ""; bool puanCevaplandi; Sequence puanAtis;
+        string teklifKaroOnce = "";
 
         /// Pano kapanınca (performans denetimi 2026-12-14) içindeki sonsuz döngüler durur, ölçü/açı/saydamlık ilk hâline döner;
         /// yeniden açılınca *Canli yöntemleri baştan kurar (görünüş aynı).
@@ -51,18 +49,6 @@ namespace Yaramaz
             else if (teklifPano != null && ekran == teklifPano.ekran)
             {
                 if (teklifIsin != null) { Tween.StopAll(teklifIsin); Tween.StopAll(teklifIsin.rectTransform); teklifIsin.rectTransform.localEulerAngles = Vector3.zero; var c = teklifIsin.color; c.a = 0f; teklifIsin.color = c; }
-            }
-            else if (puanPano != null && ekran == puanPano.ekran)
-            {
-                if (puanAtis.isAlive) puanAtis.Stop();
-                var kalp = puanPano.panel != null ? puanPano.panel.Find("Kalp") : null;
-                if (kalp != null) { Tween.StopAll(kalp); kalp.localScale = Vector3.one; kalp.localEulerAngles = Vector3.zero; }
-                for (int i = 0; i < 4 && puanPano.panel != null; i++)
-                {
-                    var kk = puanPano.panel.Find("KucukKalp" + i) as RectTransform; if (kk == null) continue;
-                    var im = kk.GetComponent<Image>(); Tween.StopAll(kk); Tween.StopAll(im);
-                    var c = im.color; c.a = 0f; im.color = c;
-                }
             }
         }
 
@@ -231,79 +217,6 @@ namespace Yaramaz
         {
             Tween.StopAll(teklifRozeti); teklifRozeti.localEulerAngles = Vector3.zero;
             Tween.Custom(teklifRozeti, 0f, 1f, 3.2f, (r, t) => r.localEulerAngles = new Vector3(0, 0, -3f + Mathf.Sin(t * Mathf.PI * 2f) * 6f), Ease.Linear, -1, useUnscaledTime: true);
-        }
-
-        // ================= puan: atan, duygulu kalp =================
-        void PuanCanli()
-        {
-            puanCevaplandi = false;
-            var kalp = puanPano.panel.Find("Kalp"); if (kalp == null) return;
-            if (puanYuz != null) puanYuz.sprite = kalpYuzNormal;
-            if (puanAtis.isAlive) puanAtis.Stop();
-            // lüp-düp: iki kısa atış, sonra durak (pano belirdikten sonra başlar)
-            Tween.Delay(this, 0.6f, a => { if (!a.puanCevaplandi) a.PuanAtisBaslat(kalp); }, useUnscaledTime: true);
-            KucukKalpler();
-            Ses.Cal(Ses.Tur.Zipla, 0.5f, 1.15f);
-        }
-
-        void PuanAtisBaslat(Transform kalp)
-        {
-            Tween.StopAll(kalp); kalp.localScale = Vector3.one; kalp.localEulerAngles = Vector3.zero;
-            puanAtis = Sequence.Create(-1, useUnscaledTime: true)
-                .Chain(Tween.Scale(kalp, Vector3.one * 1.12f, 0.11f, Ease.OutQuad, useUnscaledTime: true))
-                .Chain(Tween.Scale(kalp, Vector3.one, 0.12f, Ease.InQuad, useUnscaledTime: true))
-                .Chain(Tween.Scale(kalp, Vector3.one * 1.07f, 0.1f, Ease.OutQuad, useUnscaledTime: true))
-                .Chain(Tween.Scale(kalp, Vector3.one, 0.16f, Ease.InQuad, useUnscaledTime: true))
-                .ChainDelay(0.6f);
-        }
-
-        void KucukKalpler()
-        {
-            // iki yanından küçük kalpler yükselir
-            for (int i = 0; i < 4; i++)
-            {
-                var kk = puanPano.panel.Find("KucukKalp" + i) as RectTransform; if (kk == null) continue;
-                var im = kk.GetComponent<Image>(); float x = i < 2 ? -150f : 150f; float g = 0.6f + i * 0.55f;
-                Tween.StopAll(kk); Tween.StopAll(im); kk.localScale = Vector3.one;
-                kk.anchoredPosition = new Vector2(x, 120);
-                Tween.UIAnchoredPosition(kk, new Vector2(x + (i % 2 == 0 ? -30f : 30f), 330), 2.2f, Ease.OutQuad, -1, startDelay: g, useUnscaledTime: true);
-                Tween.Custom(im, 0f, 1f, 2.2f, (m, t) => { var c = m.color; c.a = Mathf.Sin(t * Mathf.PI) * 0.85f; m.color = c; }, Ease.Linear, -1, startDelay: g, useUnscaledTime: true);
-            }
-        }
-
-        /// Cevaba basınca kalp tepki verir, sonra pano kapanır.
-        bool PuanTepki(bool sevdi, Action sonra)
-        {
-            if (puanCevaplandi) return false;
-            puanCevaplandi = true;
-            var kalp = puanPano.panel.Find("Kalp");
-            if (kalp == null || puanYuz == null) { sonra(); return true; }
-            if (puanAtis.isAlive) puanAtis.Stop();
-            Tween.StopAll(kalp); kalp.localScale = Vector3.one; kalp.localEulerAngles = Vector3.zero;
-            if (sevdi)
-            {
-                puanYuz.sprite = kalpYuzMutlu;
-                Tween.PunchScale(kalp, Vector3.one * 0.3f, 0.45f, 8, useUnscaledTime: true);
-                Ses.Cal(Ses.Tur.Konfeti, 0.7f); Ses.Cal(Ses.Tur.Odul, 0.8f); Titresim.Cal(Titresim.Tur.Basari);
-                for (int i = 0; i < 4; i++)
-                {
-                    var kk = puanPano.panel.Find("KucukKalp" + i) as RectTransform; if (kk == null) continue;
-                    var im = kk.GetComponent<Image>(); Tween.StopAll(kk); Tween.StopAll(im);
-                    kk.anchoredPosition = new Vector2(0, 190); var c = im.color; c.a = 1f; im.color = c;
-                    var hedef = new Vector2(Mathf.Cos((45f + i * 30f) * Mathf.Deg2Rad) * (i < 2 ? -1f : 1f) * 220f, 190f + 160f + (i % 2) * 40f);
-                    Tween.UIAnchoredPosition(kk, hedef, 0.5f, Ease.OutQuad, useUnscaledTime: true);
-                    Tween.Alpha(im, 0f, 0.3f, startDelay: 0.3f, useUnscaledTime: true);
-                }
-            }
-            else
-            {
-                puanYuz.sprite = kalpYuzUzgun;
-                Tween.Scale(kalp, new Vector3(1f, 0.9f, 1f), 0.3f, Ease.OutQuad, useUnscaledTime: true);
-                Tween.LocalEulerAngles(kalp, Vector3.zero, new Vector3(0, 0, -8f), 0.3f, Ease.OutQuad, useUnscaledTime: true);
-                Ses.Cal(Ses.Tur.Ret, 0.45f, 0.9f); Titresim.Cal(Titresim.Tur.Hafif);
-            }
-            Tween.Delay(this, 0.75f, _ => sonra(), useUnscaledTime: true);
-            return true;
         }
     }
 }

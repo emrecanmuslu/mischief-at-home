@@ -48,13 +48,16 @@ namespace Yaramaz
         // ---------------- horlama (ses entegrasyonu 2026-12-22) ----------------
         // Uyuyan ara ara horlar (baba; büyükanne aynı kayıtla daha ince ve kısık, karar 2026-12-22); gürültü arttıkça huzursuzlanır
         // (nefes atlar, perde oynar), gürültü gelince horlama kesilir ve biraz sonra sürer, uyanınca susar. Update eklenmez: Tween.Delay zinciri.
-        Tween horlaTw;
+        Tween horlaTw; bool ortuBekledi;
         bool Horlar => kimlik == "baba" || kimlik == "buyukanne";
         void Start() { if (Horlar) HorlaPlanla(Random.Range(0.8f, 2f)); }
         void HorlaPlanla(float sn) { horlaTw.Stop(); horlaTw = Tween.Delay(this, sn, g => g.Horla()); }
         void Horla()
         {
             if (uyandi || !isActiveAndEnabled) return;
+            // D6 (2026-12-22): yükleme örtüsü açıkken horlamaz (bölüm örtü altında kurulur); örtü kalkınca ilk horlama 0,8–2 sn sonra
+            if (YuklemeEkrani.Acik) { ortuBekledi = true; HorlaPlanla(0.25f); return; }
+            if (ortuBekledi) { ortuBekledi = false; HorlaPlanla(Random.Range(0.8f, 2f)); return; }
             float t = deger / 100f;
             bool nine = kimlik == "buyukanne";
             if (Random.value > 0.35f * t) // gürültü arttıkça bazı nefesler atlanır (huzursuz uyku)

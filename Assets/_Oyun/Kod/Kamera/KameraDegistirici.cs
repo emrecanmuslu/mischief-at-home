@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Yaramaz
@@ -54,8 +55,12 @@ namespace Yaramaz
         IEnumerator Start()
         {
             var w = new WaitForSecondsRealtime(0.25f);
+            float onceki = Time.unscaledTime;
             while (true)
             {
+                float dt = Mathf.Min(Time.unscaledTime - onceki, 0.5f); onceki = Time.unscaledTime;
+                if (uzakGeri >= 0) UzakBak(dt);
+                if (sonucTakip) { if (yon == null || yon.Aktif) sonucTakip = false; else if (Time.timeScale > 0f) SonucBak(); }
                 bool goster = yon != null && yon.Aktif && Time.timeScale > 0f;
                 if (goster && dugme == null) DugmeKur();
                 if (dugme != null && dugme.gameObject.activeSelf != goster) dugme.gameObject.SetActive(goster);
@@ -66,7 +71,7 @@ namespace Yaramaz
             }
         }
 
-        void OnDestroy() { if (ogretiyor) OgretimKapat(); uzakTw.Stop(); vurguTw.Stop(); durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); if (Etkin == this) Etkin = null; }
+        void OnDestroy() { if (ogretiyor) OgretimKapat(); vurguTw.Stop(); durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); if (Etkin == this) Etkin = null; }
 
         /// Bölümdeki kamera değiştirici (yoksa null).
         public static KameraDegistirici Etkin { get; private set; }
@@ -154,15 +159,27 @@ namespace Yaramaz
             e.OdayaGec(k, null);
         }
 
-        /// Sonuç anı (başarı/kaza; EvKamerasi.SonucOdak): çocuk görünmeyen odadaysa kamera onun odasına geçer.
+        /// Sonuç anı (başarı/kaza; EvKamerasi.SonucOdak): çocuk görünmeyen odadaysa kamera onun odasına geçer. Sonuç süresince
+        /// (bölüm yeniden etkin olana dek) 0,25 sn'de bir yoklanır: kaza yürüyüşünde çocuk öbür odaya geçerse kamera da geçer, kazanın
+        /// doruk anı (KazaAni) çocuğun odasında görünür (B2, 2026-12-22). Çocuk geçitteyken (görünmez) kesilmez; odaya çıkınca geçilir.
         public void CocugaGec()
         {
             if (!OdalarFarkli || yon == null || yon.cocuk == null) return;
-            uzakTw.Stop();
+            uzakGeri = -1; // sonuç anı: uzaktan etkinin geri dönüşü iptal
+            sonucTakip = true;
+            SonucBak();
+        }
+
+        bool sonucTakip;
+        void SonucBak()
+        {
+            if (!OdalarFarkli || yon == null || yon.cocuk == null || yon.CocukGecitte) return;
             if (oda[etkin] != yon.OdaNo(yon.cocuk.transform.position)) GecIc(false);
         }
 
-        Tween uzakTw;
+        // uzaktan etkinin geri dönüşü (B6, 2026-12-22): süre yalnız oyun akarken işler (mola/timeScale 0, keçe pencere ya da yakın bakış
+        // açıkken durur); parmak dünyada basılıyken (kamera çevirme, basılı ama sürüklenmemiş eşya) dönülmez, bırakınca dönülür
+        int uzakGeri = -1, uzakIsaret; float uzakKalan;
         /// Uzaktan etki (oyuncu öbür odada iş yaptı, çocuk yeni plana geçti): çocuğun odası kısa süre gösterilir, sonra oyuncunun
         /// kamerasına dönülür. Oyuncu bu arada düğmeye basarsa ya da eşya tutuyorsa geri dönülmez.
         public void CocuguKisaGoster(float sure = 2.4f)
@@ -172,16 +189,21 @@ namespace Yaramaz
             if (ustundeki != null || (yon.evKamerasi != null && yon.evKamerasi.esyaTutuluyor)) return; // eşya elde: kamera kaçmaz
             int geri = etkin;
             GecIc(false);
-            int isaret = ++gecisSayaci;
-            uzakTw.Stop();
-            uzakTw = Tween.Delay(this, sure, k =>
-            {
-                if (k.gecisSayaci != isaret || k.etkin == geri || k.yon == null || !k.yon.Aktif) return;
-                if (k.ustundeki != null || (k.yon.evKamerasi != null && k.yon.evKamerasi.esyaTutuluyor)) return;
-                k.GecIc(false);
-            }, useUnscaledTime: true);
+            uzakIsaret = ++gecisSayaci; uzakGeri = geri; uzakKalan = sure;
         }
         int gecisSayaci;
+
+        /// Start döngüsünden (0,25 sn'de bir): uzaktan etki gösteriminin geri dönüşünü sayar ve uygun anda yapar.
+        void UzakBak(float dt)
+        {
+            if (gecisSayaci != uzakIsaret || etkin == uzakGeri || yon == null || !yon.Aktif) { uzakGeri = -1; return; }
+            if (Time.timeScale <= 0f || KecePopUp.Acik || YakinBakis.Acik) return; // mola / pencere: bekleme durur
+            if (uzakKalan > 0f) { uzakKalan -= dt; return; }
+            if (ustundeki != null || (yon.evKamerasi != null && yon.evKamerasi.esyaTutuluyor)) { uzakGeri = -1; return; } // eşya elde: kalınır
+            var p = Pointer.current; if (p != null && p.press.isPressed) return; // parmak basılı: bırakınca dönülür
+            uzakGeri = -1;
+            GecIc(false);
+        }
 
         // ---- ilk karşılaşma öğreticisi: sıradaki adımın eşyası bu odada, yeri öbür odadaysa el eşyadan KAM düğmesine sürükler
         const string OgretimAnahtari = "ogret.kamTasi";
@@ -305,7 +327,7 @@ namespace Yaramaz
         public void Gec()
         {
             if (yon == null || !yon.Aktif || yon.evKamerasi == null) return;
-            gecisSayaci++; uzakTw.Stop(); // oyuncu seçti: kısa gösterimden geri dönülmez
+            gecisSayaci++; uzakGeri = -1; // oyuncu seçti: kısa gösterimden geri dönülmez
             GecIc(true);
         }
 

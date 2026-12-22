@@ -53,6 +53,10 @@ namespace Yaramaz
         readonly RectTransform[] hedefDalga = new RectTransform[DalgaN], oyuncuDalga = new RectTransform[DalgaN];
         RectTransform frekansDugme, kilitDolu; float frekans, kilitSure, gizliSure, sonParazit; bool frekansTut;
         const float SurguY = -190f;
+        // sürgü düğmesi (mobil test denetimi 2026-12-22, en az 120 px): görünen düğme 84x120; üst kenarı eskisiyle aynı yerde (tuzak
+        // noktası ve çentikler örtülmez), 20 px aşağı uzar (kilit çubuğuna 15 px kalır). Asıl dokunma alanı zaten sürgü hattı boyunca
+        // tüm genişlikte ±130 px'lik bant (FrekansBasti); parmağın x'i doğrudan frekans olur.
+        const float DugmeY = SurguY - 10f;
 
         static float Siklik(float s) => Mathf.Lerp(0.012f, 0.05f, s);
 
@@ -69,7 +73,7 @@ namespace Yaramaz
             for (int i = 0; i <= 10; i++) Mekanik.Duz("Cizgi", alan, new Vector2(4, i % 5 == 0 ? 40 : 22), new Color(0.40f, 0.30f, 0.22f, 0.6f)).anchoredPosition = new Vector2(-DalgaG + i * 60f, SurguY + 34f);
             if (ayar.tuzak >= 0f) Nokta("Tuzak", alan, new Vector2(Mathf.Lerp(-DalgaG, DalgaG, ayar.tuzak), SurguY + 40f), 30f, Mekanik.KeceKirmizi);
             frekans = ayar.hedef > 0.5f ? 0.12f : 0.88f;
-            frekansDugme = Mekanik.Kece("Dugme", alan, new Vector2(74, 100), Mekanik.KeceKirmizi, 24); frekansDugme.anchoredPosition = new Vector2(Mathf.Lerp(-DalgaG, DalgaG, frekans), SurguY);
+            frekansDugme = Mekanik.Kece("Dugme", alan, new Vector2(84, 120), Mekanik.KeceKirmizi, 26); frekansDugme.anchoredPosition = new Vector2(Mathf.Lerp(-DalgaG, DalgaG, frekans), DugmeY);
             var kilitCer = Mekanik.Kece("Kilit", alan, new Vector2(400, 30), new Color(0.86f, 0.84f, 0.78f), 15); kilitCer.anchoredPosition = new Vector2(0, -290);
             kilitDolu = Mekanik.Duz("Dolu", kilitCer, new Vector2(0, 20), Mekanik.KeceYesil); kilitDolu.anchorMin = kilitDolu.anchorMax = new Vector2(0f, 0.5f); kilitDolu.pivot = new Vector2(0f, 0.5f); kilitDolu.anchoredPosition = new Vector2(5, 0);
             kilitSure = gizliSure = 0f;
@@ -83,7 +87,7 @@ namespace Yaramaz
             {
                 float eski = frekans;
                 frekans = Mathf.Clamp01(Mathf.InverseLerp(-DalgaG, DalgaG, y.x));
-                frekansDugme.anchoredPosition = new Vector2(Mathf.Lerp(-DalgaG, DalgaG, frekans), SurguY);
+                frekansDugme.anchoredPosition = new Vector2(Mathf.Lerp(-DalgaG, DalgaG, frekans), DugmeY);
                 if (Mathf.FloorToInt(frekans * 20f) != Mathf.FloorToInt(eski * 20f)) { Ses.Cal(Ses.Tur.Tik, 0.3f, 1.6f); Titresim.Cal(Titresim.Tur.Hafif, 0.2f); }
             }
             float fark = Mathf.Abs(frekans - ayar.hedef);

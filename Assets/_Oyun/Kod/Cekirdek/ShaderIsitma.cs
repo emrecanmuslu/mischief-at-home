@@ -13,6 +13,9 @@ namespace Yaramaz
     ///    PaketEkle ile sıraya girer; örtü altında her birinin gölgelendirici kopyası bulunur ve aynı ada kayıtlı çeşitlemeler
     ///    (Resources/Performans/ShaderIsitmaListe.txt, aynı menü üretir) o kopya üstünde ısıtılır. Bir kopya (aynı nesne) bir kez ısıtılır.
     /// Örtü erken kalkarsa kalan bir sonraki yüklemede sürer. Liste yoksa hiçbir şey yapmaz. Update yok.
+    /// D4 (2026-12-22): bir karede en çok 'adet' çeşitleme ve süre bütçesi kadar ısıtılır (Düşük kademe 2 çeşitleme / 8 ms, öbürleri
+    /// 12 / 16 ms); paket listesi bir gölgelendiricinin bütün çeşitlemelerini taşısa da tek karede derlenmez (zayıf GLES cihazda
+    /// yüzlerce ms'lik tek kare olmasın). Isıtma örtü tam kapandıktan sonra başlar (YuklemeEkrani.Isit).
     /// Not: Vulkan/Metal'de çeşitleme ısıtma tam boru hattı (PSO) kurmaz; o iş GraphicsStateCollection kaydı ister (cihazda, ayrı iş).
     /// </summary>
     public static class ShaderIsitma
@@ -42,9 +45,11 @@ namespace Yaramaz
             kokler.Enqueue(varlik);
         }
 
-        /// Bir kare kadar ısıtır (yükleme örtüsü altında çağrılır).
-        public static void Adim(int adet = 12)
+        /// Bir kare kadar ısıtır (yükleme örtüsü altında çağrılır). adet &lt;= 0: kademeye göre (Düşük 2, öbürleri 12); süre bütçesi
+        /// dolunca kalan çeşitlemeler sonraki kareye kalır (her çeşitleme ayrı WarmUpProgressively(1) çağrısı; bellek ayırmaz).
+        public static void Adim(int adet = 0)
         {
+            if (adet <= 0) adet = Performans.Dusuk ? 2 : 12;
             if (!anaBitti)
             {
                 if (!yuklendi)
@@ -53,19 +58,32 @@ namespace Yaramaz
                     liste = Resources.Load<ShaderVariantCollection>(Yol);
                     if (liste == null) anaBitti = true;
                 }
-                if (liste != null && liste.WarmUpProgressively(adet)) { anaBitti = true; liste = null; }
+                if (liste != null && Isit(liste, adet)) { anaBitti = true; liste = null; }
                 return;
             }
             // paket kopyaları: önce süren liste, yoksa sıradaki gölgelendirici, o da yoksa sıradaki varlığın taranması (karede bir iş)
             if (paketListe != null)
             {
                 if (paketShader == null) { Object.Destroy(paketListe); paketListe = null; return; } // paket bu arada bırakıldı
-                if (paketListe.WarmUpProgressively(adet)) { Object.Destroy(paketListe); paketListe = null; paketShader = null; }
+                if (Isit(paketListe, adet)) { Object.Destroy(paketListe); paketListe = null; paketShader = null; }
                 return;
             }
             while (bekleyen.Count > 0 && paketListe == null) paketListe = PaketListesi(bekleyen.Dequeue());
             if (paketListe != null || kokler.Count == 0) return;
             Tara(kokler.Dequeue());
+        }
+
+        /// Listeden en çok adet çeşitleme ısıtır; süre bütçesi (Düşük 8 ms, öbürleri 16 ms) dolunca durur. Liste bittiyse true.
+        static bool Isit(ShaderVariantCollection l, int adet)
+        {
+            long bas = System.Diagnostics.Stopwatch.GetTimestamp();
+            long butce = System.Diagnostics.Stopwatch.Frequency / (Performans.Dusuk ? 125 : 62); // 8 ms / 16 ms
+            for (int i = 0; i < adet; i++)
+            {
+                if (l.WarmUpProgressively(1)) return true;
+                if (System.Diagnostics.Stopwatch.GetTimestamp() - bas >= butce) break;
+            }
+            return false;
         }
 
         /// Varlığın malzemelerindeki gölgelendirici kopyalarını sıraya koyar (yeni görülenleri).

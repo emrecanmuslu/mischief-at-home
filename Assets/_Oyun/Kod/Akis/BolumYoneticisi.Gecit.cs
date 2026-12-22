@@ -62,6 +62,9 @@ namespace Yaramaz
         void GecitKur(BolumVerisi v, GameObject odaG)
         {
             GecitKaldir();
+            // statikler koşulsuz sıfırlanır (B7, 2026-12-22): yok edilmiş eski bir yöneticinin (alan yenilemesiz Play) temsilcisi/geçidi kalmasın
+            Saydamlastirici.Atla = null;
+            YolBulucu.GecitVar = false; YolBulucu.Gecitte = null; YolBulucu.GecitIc0 = YolBulucu.GecitIc1 = Vector3.zero; YolBulucu.GecitAra.Clear();
             if (odaKutulari.Count < 2 || yanOdaNesneleri.Count == 0 || yanOdaNesneleri[0] == null) return;
             var yan = yanOdaNesneleri[0].transform; var yk = odaKutulari[1];
             var yanMerkez = new Vector3((yk.x + yk.y) * 0.5f, 0f, (yk.z + yk.w) * 0.5f);
@@ -115,6 +118,15 @@ namespace Yaramaz
             for (int i = 0; i < 2; i++) { if (gecitKapi[i] != null) gecitKapi[i].tw.Stop(); gecitKapi[i] = null; }
         }
 
+        /// Yönetici yok edilirken (OnDestroy, B7): geçit bağlantısı her durumda kalkar; statikler yalnız başka (yeni) bir yönetici
+        /// etkin değilse sıfırlanır (yeni örneğin kurduğu geçit silinmesin).
+        void GecitYokEt()
+        {
+            if (Etkin == null || Etkin == this) { GecitKaldir(); return; }
+            if (gecitVar) { NavMesh.RemoveLink(gecitBag); gecitVar = false; }
+            for (int i = 0; i < 2; i++) { if (gecitKapi[i] != null) gecitKapi[i].tw.Stop(); gecitKapi[i] = null; }
+        }
+
         /// Geçitteki (odaların dışındaki) ya da etkin kameranın göstermediği odadaki hedef duvarları saydamlaştırmaz.
         bool SaydamAtla(Vector3 p)
         {
@@ -126,6 +138,9 @@ namespace Yaramaz
 
         /// Nokta iki odanın da dışında (görünmez geçitte): görünürlük ve yol bulma aynı ölçüyü kullanır.
         bool GecitteMi(Vector3 p) => gecitVar && !KutuIcinde(odaKutulari[0], p, gecitKapi[0].pay) && !KutuIcinde(odaKutulari[1], p, gecitKapi[1].pay);
+
+        /// Çocuk şu an görünmez geçitte mi (iki odanın da dışında). Kamera geçitteki çocuğa kesmez, görünür odaya çıkınca geçer.
+        public bool CocukGecitte => cocuk != null && GecitteMi(cocuk.transform.position);
 
         /// Çocuk elindeki/kucağındaki/başındaki eşyayla birlikte gizlenir ve görünür (Cocuk.Gorunur; eşya havada süzülmez).
         void CocukGoster(bool g)

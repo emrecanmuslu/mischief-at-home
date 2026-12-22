@@ -66,9 +66,6 @@ namespace Yaramaz
         public KeceDugme teklifAl, teklifKapat;
         public TMP_Text teklifFiyat, teklifSure;
 
-        public PanoRef puanPano;
-        public KeceDugme puanEvet, puanHayir;
-
         public Sprite sandikSprite, ampulSprite, takvimSprite;
 
         static readonly int[] TakvimOdul = { 1, 1, 1, 1, 2, 1, 3 }; // haftada 10 (kullanıcı kararı 2026-12-16: "daha sıkı"; eskiden 14)
@@ -137,8 +134,6 @@ namespace Yaramaz
             if (teklifAl != null) teklifAl.tiklandi.AddListener(() => PaketAl(Magaza.Urun.Baslangic));
             if (teklifKapat != null) teklifKapat.tiklandi.AddListener(() => PanoKapat(teklifPano));
             if (teklifRozeti != null) { var d = teklifRozeti.GetComponent<KeceDugme>(); if (d != null) d.tiklandi.AddListener(TeklifAc); }
-            if (puanEvet != null) puanEvet.tiklandi.AddListener(() => PuanCevap(true));
-            if (puanHayir != null) puanHayir.tiklandi.AddListener(() => PuanCevap(false));
             Magaza.Degisti += GunlukMenuYenile; Magaza.Degisti += DukkanMagazaDegisti;
             Magaza.IpucuGeldi += MagazaIpucu; Magaza.YildizGeldi += MagazaYildiz;
             Reklam.OdulluYuklendi += OdulluReklamGeldi;
@@ -155,13 +150,12 @@ namespace Yaramaz
             if (dukkanPano.Acik) { DukkanKapat(); return true; }
             if (takvimPano.Acik) { TakvimKapat(); return true; }
             if (teklifPano.Acik) { PanoKapat(teklifPano); return true; }
-            if (puanPano.Acik) { PuanCevap(false); return true; }
             if (siralamaPano != null && siralamaPano.Acik) { PanoKapat(siralamaPano); return true; }
             if (albumPano != null && albumPano.Acik) { AlbumKapat(); return true; }
             return false;
         }
 
-        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || (siralamaPano != null && siralamaPano.Acik) || (albumPano != null && albumPano.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik || puanPano.Acik;
+        bool PanoAcikMi => (kutuAcilisi != null && kutuAcilisi.Acik) || (siralamaPano != null && siralamaPano.Acik) || (albumPano != null && albumPano.Acik) || dukkanPano.Acik || takvimPano.Acik || teklifPano.Acik;
 
         void IpucuEkle(int n)
         {
@@ -832,16 +826,6 @@ namespace Yaramaz
             // A3 (kullanıcı kararı 2026-12-22): "Beğendin mi?" ara sorusu kalktı (mağaza kuralı: puanı süzen ön soru olmaz);
             // doğrudan mağazanın kendi puan penceresi. Kendiliğinden açıldığı için kurulamazsa mağaza sayfasına atılmaz.
             PlayDegerlendirme.Ac(magazaYedek: false);
-        }
-
-        void PuanCevap(bool sevdi) => PuanTepki(sevdi, () => PuanCevapSon(sevdi));
-
-        void PuanCevapSon(bool sevdi)
-        {
-            PanoKapat(puanPano);
-            if (!sevdi) { Bildir(Dil.T("puan.tesekkur", "Teşekkürler! Oyunu daha da güzelleştirmeye çalışıyoruz.")); return; }
-            // Android: Play uygulama içi değerlendirme (oyundan çıkmadan); iOS: SKStoreReviewController (2026-12-15)
-            PlayDegerlendirme.Ac();
         }
     }
 }

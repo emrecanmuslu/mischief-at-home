@@ -11,7 +11,8 @@ namespace Yaramaz
     /// otomatik hiçbir şey tabanın üstüne çıkmaz, GPU listesinin "Düşük" kararı böylece kalıcıdır. KademeAyarla elle taban koyar.
     /// • Yüksek: çizim ölçeği 1,0 ve 2x MSAA; MSAA açıkken kameranın FXAA'sı kapanır (ikisi birden çalışmaz).
     /// • Orta: projenin mevcut ayarları (çizim ölçeği 0,8, FXAA).
-    /// • Düşük: ekran (arayüz dahil) kısa kenarı ~720 piksele iner, 3B çizim ~0,65 yerel çözünürlük, gölge 8 m / 512, Bloom kapalı
+    /// • Düşük: ekran (arayüz dahil) kısa kenarı ~720 piksele iner (oyun içi inişte sonraki pano/yükleme anında; 3B ölçeği gerçek
+    ///   ekran boyuna göre), 3B çizim ~0,65 yerel çözünürlük, gölge 8 m / 512, Bloom kapalı
     ///   (gündüz ve gece), kumlanma ve balık gözü kapalı, her yerde 30 kare.
     /// İzleyici (her kademe): oyunda iki ardışık 3 sn'lik pencere ağır gelirse bir basamak iner: Yüksek → Orta → Orta + ölçek 0,65
     /// → Orta + oyunda 30 kare → Düşük → Düşük + gölge 5 m / 256 → Düşük + gölge kapalı → Düşük + 3B ölçeği ×0,8 (merdiven sırası 0–7).
@@ -52,8 +53,14 @@ namespace Yaramaz
         static bool oyunda, evde, panoAcik; static Izleyici izleyici;
         static UniversalAdditionalCameraData anaKamera;
         static Volume bloomHacmi;
-        // ekran küçültme: yerel (açılıştaki) ekran boyu ve yoğunluğu; ekranKucuk: Düşük kademede ~720'ye indirildi
-        static int yerelGen, yerelYuk; static float yerelDpi; static bool ekranKucuk; static int ekranHata;
+        // ekran küçültme: yerel (açılıştaki) ekran boyu ve yoğunluğu; ekranKucuk: Düşük kademede ~720'ye indirilmesi istendi
+        // (SetResolution çağrıldı; gerçekten küçüldüğü Screen.width'ten okunur, O3). ekranBekliyor: oyun içi inişte küçültme
+        // sonraki pano/yükleme anına ertelendi (O1: sürükleme ortasında çözünürlük değişmez).
+        static int yerelGen, yerelYuk; static float yerelDpi; static bool ekranKucuk, ekranBekliyor;
+        // dokunma denetimi (O1): ekranHata bu basıştaki ardışık taşan kare, tasanBasis taşan AYRI basış sayısı (2 olunca kalıcı kapanır);
+        // ekranYoksay: SetResolution anında basılı olan dokunuş (eski piksellerde kalır) bırakılana dek sayılmaz
+        static int ekranHata, tasanBasis, ekranKare, ekranYeniden; static bool ekranYoksay, basisTasti;
+        static float ekranZaman; static int sonGen, sonYuk;
         /// Oyun içi panoların açık olup olmadığını söyler (OyunAkisi kaydeder; izleyici seyrek sorar).
         public static System.Func<bool> PanoSorgu;
 
@@ -61,11 +68,18 @@ namespace Yaramaz
         static void Baslat()
         {
 #if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-            // sürümde geliştirici günlükleri (Debug.Log) yazılmaz; uyarı ve hatalar kalır (yığın izi de yok: GC + CPU)
+            // sürümde geliştirici günlükleri (Debug.Log) yazılmaz; uyarı ve hatalar kalır. Uyarılar yığın izi olmadan yazılır
+            // (D5, 2026-12-22: Log zaten süzülüyordu, asıl yük uyarılardaydı: GC + CPU)
             Debug.unityLogger.filterLogType = LogType.Warning;
             Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+            Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+            // TMP uyarıları sürümde kapalı (D5): CJK dil fontu henüz inmemişken her metin kurulumunda eksik harf başına uyarı + dize
+            // üretiyordu. Yalnız çalışma anındaki ayar nesnesine yazılır (TMP Settings varlığı değişmez); özellik salt okunur
+            // olduğu için seri hâle getirilmiş alan JsonUtility ile yazılır.
+            var tmp = TMPro.TMP_Settings.instance;
+            if (tmp != null) JsonUtility.FromJsonOverwrite("{\"m_warningsDisabled\":true}", tmp);
 #endif
-            yerelGen = Screen.width; yerelYuk = Screen.height; yerelDpi = Screen.dpi;
+            yerelGen = Screen.width; yerelYuk = Screen.height; yerelDpi = Screen.dpi; sonGen = yerelGen; sonYuk = yerelYuk;
             oturum = PlayerPrefs.GetInt(OturumAnahtar, 0) + 1; PlayerPrefs.SetInt(OturumAnahtar, oturum);
             int elle = PlayerPrefs.GetInt(ElleAnahtar, -1);
             taban = elle >= 0 ? Mathf.Clamp(elle, 0, EnAltSira) : Sira(Olc(), 0); // GPU listesi Düşük dediyse taban 4: hiç yukarı çıkılmaz
@@ -178,9 +192,10 @@ namespace Yaramaz
             BloomAyarla();
         }
 
-        static void Uygula()
+        /// ekranErtele: oyun içi iniş (izleyici): ekran küçültme sonraki pano/yükleme anına ertelenir (O1).
+        static void Uygula(bool ekranErtele = false)
         {
-            EkranAyarla();
+            EkranAyarla(ekranErtele);
             if (asilVarlik == null) asilVarlik = QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : GraphicsSettings.defaultRenderPipeline;
             var asil = asilVarlik as UniversalRenderPipelineAsset;
             var eski = kopya;
@@ -194,7 +209,7 @@ namespace Yaramaz
                 kopya = Object.Instantiate(asil); kopya.name = asil.name + "_Calisma";
                 if (Seviye == Kademe.Dusuk)
                 {
-                    kopya.renderScale = DusukOlcek() * (Basamak >= 3 ? 0.8f : 1f);
+                    kopya.renderScale = DusukOlcekBasamakli();
                     kopya.shadowDistance = Basamak >= 2 ? 0f : Basamak >= 1 ? 5f : 8f; // 0: hiçbir kamera gölge çizmez (URP maxShadowDistance 0)
                     kopya.mainLightShadowmapResolution = Basamak >= 1 ? 256 : 512;
                     kopya.msaaSampleCount = 1;
@@ -225,41 +240,104 @@ namespace Yaramaz
 
         /// Düşük kademede 3B çizim ölçeği: yerel çözünürlüğün ~0,65'i. Ekran 720'ye indiyse ölçek buna göre büyür
         /// (1080 genişlikte ekran 720 → 3B 1,0 = 720 piksel; eskisiyle aynı yük, arayüz ucuzlar); 0,9 üstü 1'e yuvarlanır (bulanık yeniden örnekleme yok).
+        /// O3 (2026-12-22): bayrağa değil GERÇEK ekran boyuna bakılır: küçültme uygulanmadıysa ya da sonradan geri alındıysa
+        /// (arka plandan dönüş, çoklu pencere) ölçek 0,65'te kalır; ekran boyu değişince izleyici ölçeği yeniden hesaplar (OlcekGuncelle).
         static float DusukOlcek()
         {
-            if (!ekranKucuk) return 0.65f;
-            int kisa = Mathf.Min(yerelGen, yerelYuk);
-            float o = Mathf.Clamp(0.65f * kisa / HedefKisaKenar, 0.5f, 1f);
+            if (!Application.isMobilePlatform) return 0.65f; // editör/masaüstü: küçültme yok, pencere boyu ölçeği oynatmasın
+            int yerel = Mathf.Min(yerelGen, yerelYuk), simdi = Mathf.Min(Screen.width, Screen.height);
+            if (yerel <= 0 || simdi <= 0) return 0.65f;
+            float o = Mathf.Clamp(0.65f * yerel / simdi, 0.5f, 1f);
             return o > 0.9f ? 1f : o;
         }
+
+        static float DusukOlcekBasamakli() => DusukOlcek() * (Basamak >= 3 ? 0.8f : 1f);
 
         /// Düşük kademede ekranın (arayüz dahil) kısa kenarı ~720 piksele indirilir (eski cihaz analizi: arayüz doğal çözünürlükte
         /// çiziliyordu, harita/menüde GPU doluluk sınırı). Yalnız mobil oyuncu derlemesinde; editörde ve masaüstünde hiçbir şey yapmaz.
         /// Dokunma konumları küçük ekranın piksellerinden gelmezse (cihaz/sürüm farkı) izleyici bunu yakalar, küçültmeyi kalıcı kapatır.
-        static void EkranAyarla()
+        /// ertele (O1, oyun içi iniş): küçültme hemen yapılmaz, sonraki pano/yükleme/menü anında (izleyici yoklaması) uygulanır.
+        static void EkranAyarla(bool ertele = false)
         {
 #if !UNITY_EDITOR
             if (!Application.isMobilePlatform || yerelGen <= 0 || yerelYuk <= 0) return;
             int kisa = Mathf.Min(yerelGen, yerelYuk);
             bool kucult = Dusuk && kisa > HedefKisaKenar + 40 && PlayerPrefs.GetInt(EkranYokAnahtar, 0) == 0;
-            if (kucult == ekranKucuk) return;
-            ekranKucuk = kucult; ekranHata = 0;
-            float k = kucult ? (float)HedefKisaKenar / kisa : 1f;
-            Screen.SetResolution(Mathf.RoundToInt(yerelGen * k), Mathf.RoundToInt(yerelYuk * k), Screen.fullScreen); // kare sonunda uygulanır
+            if (kucult == ekranKucuk) { ekranBekliyor = false; return; }
+            if (ertele && kucult) { ekranBekliyor = true; return; }
+            ekranBekliyor = false;
+            ekranKucuk = kucult; ekranHata = 0; tasanBasis = 0; basisTasti = false; ekranYeniden = 0;
+            CozunurlukUygula();
 #endif
+        }
+
+        /// Ekranı istenen boya getirir (ekranKucuk: kısa kenar ~720, değilse yerel). O an basılı olan dokunuş denetimden çıkar (O1).
+        static void CozunurlukUygula()
+        {
+            int kisa = Mathf.Min(yerelGen, yerelYuk);
+            float k = ekranKucuk ? (float)HedefKisaKenar / kisa : 1f;
+            var p = Pointer.current;
+            ekranYoksay = p != null && p.press.isPressed; // bu basışın konumu eski piksellerde kalabilir: bırakılana dek sayılmaz
+            ekranKare = Time.frameCount; ekranZaman = Time.unscaledTime;
+            Screen.SetResolution(Mathf.RoundToInt(yerelGen * k), Mathf.RoundToInt(yerelYuk * k), Screen.fullScreen); // kare sonunda uygulanır
         }
 
         /// Ekran küçükken dokunma konumu küçük ekranın dışına taşıyorsa (konumlar yerel piksellerle geliyor) küçültme kalıcı kapanır.
         /// Yalnız küçültme açıkken ve parmak basılıyken bakılır (izleyicinin Update'inde, ek Update yok).
+        /// O1 (2026-12-22): SetResolution anında basılı olan dokunuş sayılmaz (hareketsiz parmak yeni olay üretmez, konumu eski
+        /// piksellerde kalır); çözünürlük değişiminden sonraki 2 kare de sayılmaz. Bir basış ancak 3 ardışık karede taşarsa "taşan"
+        /// sayılır; kalıcı kapatma için en az 2 AYRI taşan basış gerekir.
         static void EkranDenetle()
         {
-            var p = Pointer.current; if (p == null || !p.press.isPressed) return;
+            var p = Pointer.current;
+            if (p == null || !p.press.isPressed) { ekranYoksay = false; basisTasti = false; ekranHata = 0; return; } // basış bitti
+            if (ekranYoksay || basisTasti || Time.frameCount <= ekranKare + 2) return;
             var v = p.position.ReadValue();
-            if (v.x <= Screen.width * 1.05f && v.y <= Screen.height * 1.05f) return;
+            if (v.x <= Screen.width * 1.05f && v.y <= Screen.height * 1.05f) { ekranHata = 0; return; }
             if (++ekranHata < 3) return; // geçiş karesindeki tek tük konum sayılmaz
+            basisTasti = true; ekranHata = 0;
+            if (++tasanBasis < 2) return; // tek basış yetmez: ikinci ayrı basışta da taşarsa
             PlayerPrefs.SetInt(EkranYokAnahtar, 1); PlayerPrefs.Save();
-            Debug.LogWarning("Performans: dokunma konumu küçültülmüş ekranın dışında, ekran küçültme kapatıldı");
+            Debug.LogWarning("Performans: dokunma konumu küçültülmüş ekranın dışında, ekran küçültme kalıcı kapatıldı");
             Uygula();
+        }
+
+        /// Oyun oynanmıyor mu (menü, pano, yükleme, durmuş zaman): çözünürlük ancak böyle bir anda değişir (sürükleme ortasında değil, O1).
+        static bool EkranDegisebilir()
+        {
+            if (!oyunda) return true;
+            return panoAcik || Time.timeScale <= 0f || (PanoSorgu != null && PanoSorgu());
+        }
+
+        /// İzleyicinin 4 Hz yoklaması (her durumda): ertelenen küçültmeyi uygun anda yapar; ekran boyu değiştiyse 3B ölçeğini yeniden
+        /// hesaplar (O3); küçültme istendiği hâlde ekran yerel boya döndüyse (arka plandan dönüş vb.) uygun anda yeniden uygular
+        /// (oturumda en çok 3 kez; sonra ölçek gerçek boya göre kalır).
+        static void EkranYokla()
+        {
+            if (Application.isEditor || !Application.isMobilePlatform) return; // küçültme yalnız mobil oyuncu derlemesinde
+            if (ekranBekliyor && EkranDegisebilir()) EkranAyarla(false);
+            if (Screen.width != sonGen || Screen.height != sonYuk)
+            {
+                sonGen = Screen.width; sonYuk = Screen.height;
+                OlcekGuncelle();
+            }
+            if (ekranKucuk && !ekranBekliyor && Mathf.Min(Screen.width, Screen.height) > HedefKisaKenar + 2
+                && Time.unscaledTime - ekranZaman > 1.5f && ekranYeniden < 3 && EkranDegisebilir())
+            {
+                ekranYeniden++;
+                Debug.LogWarning("Performans: ekran küçültmesi geri alınmış, yeniden uygulanıyor");
+                CozunurlukUygula();
+            }
+        }
+
+        /// Düşük kademede 3B çizim ölçeğini gerçek ekran boyuna göre yeniden yazar (yeni varlık kopyası kurmadan).
+        static void OlcekGuncelle()
+        {
+            if (Seviye != Kademe.Dusuk || kopya == null || QualitySettings.renderPipeline != kopya) return;
+            float o = DusukOlcekBasamakli();
+            if (Mathf.Abs(kopya.renderScale - o) < 0.001f) return;
+            kopya.renderScale = o;
+            Log("ekran " + Screen.width + "x" + Screen.height + ", 3B ölçeği " + o.ToString("0.00"));
         }
 
         /// Dokunma eşikleri için piksel yoğunluğu: ekran küçültüldüyse açılıştaki gerçek yoğunluk ölçeklenir (Screen.dpi fiziksel kalır).
@@ -315,7 +393,8 @@ namespace Yaramaz
         {
             if (degisti) { QualitySettings.renderPipeline = asilVarlik; degisti = false; }
             asilVarlik = null; kopya = null; izleyici = null; oyunda = evde = panoAcik = false; anaKamera = null; PanoSorgu = null;
-            bloomHacmi = null; ekranKucuk = false; ekranHata = 0; KademeDegisti = null; oncekiInis = buOturumDerin = -1;
+            bloomHacmi = null; ekranKucuk = ekranBekliyor = ekranYoksay = basisTasti = false; ekranHata = tasanBasis = ekranYeniden = 0;
+            KademeDegisti = null; oncekiInis = buOturumDerin = -1;
         }
 #endif
 
@@ -323,6 +402,7 @@ namespace Yaramaz
         public static void OyunDurumu(bool seviyede)
         {
             oyunda = seviyede; panoAcik = false;
+            if (ekranBekliyor) EkranAyarla(false); // ertelenen küçültme: menü/yükleme geçişi uygun an (O1)
             KareHizi();
             if (izleyici != null) izleyici.Sifirla();
         }
@@ -351,7 +431,7 @@ namespace Yaramaz
             // sonraki oturumlar için iniş hafızası: önceki hatırlanan ile bu oturumun en derini
             PlayerPrefs.SetInt(InisSiraAnahtar, Mathf.Max(oncekiInis, buOturumDerin)); PlayerPrefs.SetInt(InisOturumAnahtar, oturum);
             PlayerPrefs.Save();
-            Uygula();
+            Uygula(true); // oyun içinde: ekran küçültme sonraki pano/yükleme anına ertelenir (O1)
             Log("sıra " + etkin + " (" + Seviye + " basamak " + Basamak + ")" + (kalicilasti ? " — kalıcı" : " — yalnız bu oturum"));
             return true;
         }
@@ -381,12 +461,15 @@ namespace Yaramaz
         /// 60 karede 19 ms, 30 karede 38 ms.
         class Izleyici : MonoBehaviour
         {
-            float toplam, yokla, bekle, sure; int adet, uzun, agir;
+            float toplam, yokla, ekranYoklama, bekle, sure; int adet, uzun, agir;
             public void Sifirla() { toplam = 0f; adet = 0; uzun = 0; sure = 0f; agir = 0; bekle = 2.5f; }
             void Update()
             {
+                DonguSesi.ZamanDenetle(); // zaman durunca 3B döngüler susar (D2; ayrı Update açılmasın diye burada)
                 if (ekranKucuk) EkranDenetle();
                 float dt = Time.unscaledDeltaTime;
+                ekranYoklama -= dt;
+                if (ekranYoklama <= 0f) { ekranYoklama = 0.25f; EkranYokla(); }
                 if (oyunda)
                 {
                     yokla -= dt;

@@ -147,9 +147,13 @@ namespace Yaramaz.Editor
 
         // kapsız kilit (su dolunca yüzen anahtar, açılan çizmeden fırlayan eşya): mekanik birkaç saniyede çözer; o kadar beklenir
         static string kilitBekEsya; static double kilitBekBas;
+        // kap açıldı ama eşya kilitli kaldı (B9 notu, 2026-12-22): sonsuz "BEKLE kap açılıyor" 75 sn sonra "SÜRE AŞIMI" yazıyordu;
+        // kap açıkken bu kadar beklenir, sonra doğru etiket "KALDI erişim" olur
+        static string kapBekEsya; static double kapBekBas, kapBekSon;
+        const double KapBekleEnCok = 4.0;
         static string KilitDenetle(SurukleEsya e)
         {
-            if (!e.kilitli) { if (kilitBekEsya == e.kimlik) kilitBekEsya = null; return null; }
+            if (!e.kilitli) { if (kilitBekEsya == e.kimlik) kilitBekEsya = null; if (kapBekEsya == e.kimlik) kapBekEsya = null; return null; }
             Acilir kap = null;
             foreach (var a in Object.FindObjectsByType<Acilir>(FindObjectsSortMode.None)) if (a.Iceriyor(e) || e.transform.IsChildOf(a.transform)) { kap = a; break; }
             if (kap == null)
@@ -162,7 +166,12 @@ namespace Yaramaz.Editor
             }
             if (kap.Kilitli) return Erisilemez + "kilitli: '" + e.kimlik + "' kilitli kapta (" + kap.kimlik + ")";
             if (!kap.acik) { kap.Dokun(); EditorApplication.QueuePlayerLoopUpdate(); return Bekle + "kap açıldı " + kap.kimlik; }
-            return Bekle + "kap açılıyor " + kap.kimlik;
+            double ta = EditorApplication.timeSinceStartup;
+            if (kapBekEsya != e.kimlik || ta - kapBekSon > 2.0) { kapBekEsya = e.kimlik; kapBekBas = ta; } // ara verildiyse (başka bölüm) baştan
+            kapBekSon = ta;
+            if (ta - kapBekBas < KapBekleEnCok) return Bekle + "kap açılıyor " + kap.kimlik;
+            kapBekEsya = null;
+            return Erisilemez + "kilitli: '" + e.kimlik + "' kap (" + kap.kimlik + ") açık ama eşya kilitli kaldı";
         }
 
         static string OdaDenetle(SurukleEsya e, Vector3 hedef)
@@ -198,7 +207,8 @@ namespace Yaramaz.Editor
                 foreach (var col in kok.GetComponentsInChildren<Collider>())
                 {
                     if (col.isTrigger || !col.enabled) continue;
-                    var en = col.ClosestPoint(son); en.y = son.y = 0f;
+                    // içbükey MeshCollider'da ClosestPoint desteklenmez (noktayı aynen döndürür, uzaklık 0 çıkar): kutusuna ölçülür (B9)
+                    var en = col is MeshCollider mc && !mc.convex ? col.bounds.ClosestPoint(son) : col.ClosestPoint(son); en.y = son.y = 0f;
                     if ((en - son).sqrMagnitude <= 0.36f) return null;
                 }
             }

@@ -159,7 +159,8 @@ namespace Yaramaz
             || (ayarlarEkrani != null && ayarlarEkrani.gameObject.activeSelf)
             || (emekEkrani != null && emekEkrani.gameObject.activeSelf)
             || (bitisEkrani != null && bitisEkrani.gameObject.activeSelf)
-            || (kazaEkrani != null && kazaEkrani.gameObject.activeSelf);
+            || (kazaEkrani != null && kazaEkrani.gameObject.activeSelf)
+            || YuklemeEkrani.Acik; // O2 (2026-12-22): yükleme örtüsünün ısıtma kareleri ölçülmez; örtü kalkınca yeni 2,5 sn'lik pay başlar
 
         void Start()
         {

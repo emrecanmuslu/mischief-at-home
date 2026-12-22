@@ -15,6 +15,8 @@ namespace Yaramaz
     /// </summary>
     public class YuklemeEkrani : MonoBehaviour
     {
+        /// Örtü açık. D6 (2026-12-22): bölümün kendi sesleri (horlama, ortam döngüsü, dalga, akvaryum, saat tik-takı) bu kapanana dek
+        /// başlamaz (her biri ilk tetiğinde buna bakar, açıksa kısa aralıkla yeniden dener); izleyici de örtü açıkken ölçmez (O2).
         public static bool Acik { get; private set; }
         static YuklemeEkrani ornek;
 
@@ -218,7 +220,10 @@ namespace Yaramaz
         Coroutine isit;
         System.Collections.IEnumerator Isit()
         {
-            yield return null;
+            // D4 (2026-12-22): örtü tam kapanmadan (solma 0,22 sn, ortuldu 0,24 sn) ısıtma başlamaz: uzun derleme karesi yarı saydam
+            // örtüyü ve zıplayan noktaları dondurmasın. Karede ne kadar ısıtılacağını ShaderIsitma kademeye ve süre bütçesine göre seçer.
+            yield return null; // Goster açılış zamanını bu eşyordam başladıktan sonra yazar
+            while (Acik && Time.unscaledTime - acilisZamani < 0.26f) yield return null;
             while (Acik) { if (!ShaderIsitma.Bitti) ShaderIsitma.Adim(); yield return null; }
             isit = null;
         }

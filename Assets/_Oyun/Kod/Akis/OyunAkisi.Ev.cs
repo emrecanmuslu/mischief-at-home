@@ -490,6 +490,10 @@ namespace Yaramaz
             evYildizYazi = Mekanik.Yazi("Sayi", yb, new Vector2(120, 80), new Vector2(30f, 0f), 56, Color.white, "");
             evYildizYazi.textWrappingMode = TextWrappingModes.NoWrap; evYildizYazi.margin = Vector4.zero;
             var ybk = yb.GetComponent<Kece>(); if (ybk != null && ybk.Govde != null) ybk.Govde.raycastTarget = true;
+            // dokunma alanı en az 120 px yüksek (mobil test denetimi 2026-12-22): sayaç 100 px; görünmez alan üstten/alttan 10 px taşar
+            var yda = new GameObject("DokunmaAlani", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            yda.SetParent(yb, false); yda.anchorMin = yda.anchorMax = new Vector2(0.5f, 0.5f); yda.sizeDelta = new Vector2(214f, 120f); yda.anchoredPosition = Vector2.zero;
+            var ydi = yda.GetComponent<Image>(); ydi.color = Color.clear; ydi.raycastTarget = true; ydi.canvasRenderer.cullTransparentMesh = true;
             yb.gameObject.AddComponent<Button>().onClick.AddListener(() => { Ses.Cal(Ses.Tur.Tik, 0.5f, 1.1f); Tween.PunchScale(yb, Vector3.one * 0.08f, 0.25f, 6, useUnscaledTime: true); EvYildizAlGizle(); YildizDukkanAc(); });
             evYildizArti = Mekanik.Kece("Arti", yb, new Vector2(58, 58), Ay(a => a.kiremit, Mekanik.KeceKirmizi), 29, false);
             evYildizArti.anchorMin = evYildizArti.anchorMax = new Vector2(0f, 0f); evYildizArti.anchoredPosition = new Vector2(8f, 4f);

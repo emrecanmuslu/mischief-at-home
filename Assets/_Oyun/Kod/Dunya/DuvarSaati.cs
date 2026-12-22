@@ -22,7 +22,14 @@ namespace Yaramaz
 
         Tween saniyeTw; Sequence ayar; Vector3 olcek;
         DonguSesi tikTak; // pilliyken tik-tak döngüsü (ses entegrasyonu 2026-12-22)
-        void TikTakAc() { tikTak ??= new DonguSesi(transform, "Sesler/Saat", 0.85f, 1.2f, 6f); tikTak.Ac(0.2f, false); }
+        Tween tikTakTw;
+        /// D6 (2026-12-22): başlangıçta pilli saat yükleme örtüsü altında kurulur; tik-tak örtü kapanınca başlar.
+        void TikTakAc()
+        {
+            tikTakTw.Stop();
+            if (YuklemeEkrani.Acik) { tikTakTw = Tween.Delay(this, 0.25f, s => s.TikTakAc()); return; }
+            tikTak ??= new DonguSesi(transform, "Sesler/Saat", 0.85f, 1.2f, 6f); tikTak.Ac(0.2f, false);
+        }
 
         void Awake()
         {
@@ -32,7 +39,7 @@ namespace Yaramaz
         }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += OlayGeldi; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; saniyeTw.Stop(); ayar.Stop(); tikTak?.Durdur(); }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= OlayGeldi; saniyeTw.Stop(); ayar.Stop(); tikTakTw.Stop(); tikTak?.Durdur(); }
 
         void OlayGeldi(Olay o)
         {

@@ -201,6 +201,8 @@ namespace Yaramaz
         void KazaAni(Kaza k, SurukleEsya kirilan, Etkilesimli hedef)
         {
             var c = cocuk.transform;
+            // iki oda (B2, 2026-12-22): doruk anı çocuğun odasında görünsün (0,25 sn'lik yoklamayı beklemeden; kapının hemen dibindeki kaza)
+            if (KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocugaGec();
             {
                 cocuk.BalonGizle();
                 cocuk.Zipla(0.5f);

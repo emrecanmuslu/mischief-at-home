@@ -81,6 +81,22 @@ namespace Yaramaz.Editor
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(akis.gameObject.scene);
         }
 
+        /// Eski "Beğendin mi?" puan panosunu (PuanEkrani) açık sahneden siler (2026-12-22: ön soru kalktı, kodu silindi);
+        /// tüm sahneyi yeniden kurmadan. Pano yoksa bir şey yapmaz.
+        [MenuItem("Yaramaz/Kur/Eski puan panosunu kaldır")]
+        static void EskiPuanPanosunuKaldir()
+        {
+            var akis = Object.FindAnyObjectByType<OyunAkisi>(FindObjectsInactive.Include);
+            if (akis == null) { Debug.LogWarning("[Kurucu] OyunAkisi yok"); return; }
+            int n = 0;
+            foreach (var t in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (t != null && t.name == "PuanEkrani" && t.gameObject.scene == akis.gameObject.scene) { Object.DestroyImmediate(t.gameObject); n++; }
+            EditorUtility.SetDirty(akis);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(akis.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(akis.gameObject.scene);
+            Debug.Log($"[Kurucu] Eski puan panosu kaldırıldı ({n}).");
+        }
+
         static void GunlukKur(Transform tuval, OyunAkisi akis, RectTransform anaEkran)
         {
             var ay = ArayuzAyarlari.Ornek; Color beyaz = Color.white;
@@ -317,18 +333,8 @@ namespace Yaramaz.Editor
             akis.teklifIsin = tIsin; akis.teklifKapak = tKapak; akis.teklifKart = new[] { kart1, kart2 }; akis.teklifFirsat = firsat; akis.teklifKaro = karolar;
             akis.teklifPano = teklif; akis.teklifAl = teklifAl; akis.teklifKapat = teklifKapat; akis.teklifFiyat = teklifFiyat; akis.teklifSure = teklifSure;
 
-            // ===== PUAN İSTEĞİ =====
-            var (puan, pp) = Pano("PuanEkrani", new Vector2(800, 860), ay.turuncu, "puan.baslik", "Beğendin mi?", false, out _);
-            for (int i = 0; i < 4; i++) { var kk = Simge(pp, "KucukKalp" + i, "kalp", 54, new Vector2(i < 2 ? -150 : 150, 160), ay.kiremit); kk.color = new Color(ay.kiremit.r, ay.kiremit.g, ay.kiremit.b, 0f); }
-            var kalpIm = Simge(pp, "Kalp", "kalp", 210, new Vector2(0, 190), ay.kiremit);
-            var yuz = Resim(kalpIm.rectTransform, "Yuz", Sprite_("Simgeler/kalpYuz_normal"), beyaz, Vector2.zero, new Vector2(210, 210)); yuz.raycastTarget = false;
-            akis.puanYuz = yuz; akis.kalpYuzNormal = Sprite_("Simgeler/kalpYuz_normal"); akis.kalpYuzMutlu = Sprite_("Simgeler/kalpYuz_mutlu"); akis.kalpYuzUzgun = Sprite_("Simgeler/kalpYuz_uzgun");
-            Metin(pp, "Yazi", "puan.soru", "Mischief at Home hoşuna gitti mi?", 54, ay.yaziKahve, new Vector2(0, 10), new Vector2(660, 150));
-            var (puanEvet, _) = Dugme(pp, "EvetDugmesi", ay.turuncu, new Vector2(560, 150), -180, "puan.evet", "Çok sevdim!", 64, true);
-            var hayir = Kece(pp, "HayirDugmesi", new Color(0.54f, 0.42f, 0.33f, 0.16f), new Vector2(400, 100), Orta, new Vector2(0, -330), 50);
-            var hk = hayir.GetComponent<Kece>(); hk.dikis = false; hk.golge = false; hk.Kur();
-            Yazi(hayir, "Yazi", "puan.hayir", "Pek değil", 42, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(360, 70));
-            akis.puanPano = puan; akis.puanEvet = puanEvet; akis.puanHayir = DugmeYap(hayir, false);
+            // ===== PUAN İSTEĞİ: pano yok (A3, kullanıcı kararı 2026-12-22): "Beğendin mi?" ön sorusu kalktı, doğrudan mağazanın
+            // kendi puan penceresi açılır (OyunAkisi.PuanSor). Eski sahnedeki pano: "Yaramaz/Kur/Eski puan panosunu kaldır".
 
             // ===== HAFTALIK SIRALAMA (tur8, kullanıcı seçimi 2026-12-14): sol üstte kupa rozeti, küçük kart + Game Center =====
             Color yesil = new(0.42f, 0.58f, 0.36f);

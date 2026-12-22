@@ -34,12 +34,15 @@ namespace Yaramaz
         string hedefKimlik; bool gokkusagiAcik;
         static readonly float[] Acilar = { -45f, -15f, 15f, 45f };
         int aci, dokunus; bool bitti, perdeOturdu; MaterialPropertyBlock mpb; Vector3 perdeOlcek;
+        // lekenin temel ölçeği ve ölçek tweeni (B8, 2026-12-22): hızlı çift dokunuşta punch sürerken yoyo bozuk tabandan kuruluyordu
+        Vector3 lekeTaban; bool lekeTabanVar; Tween lekeOlcek;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; }
 
         void Start()
         {
+            LekeOlcekSifirla();
             if (kip == Kip.Ayna) { HedefeYonelt(); Ayarla(Mathf.Clamp(basAci, 0, 3), true); }
             if (gokkusagi != null) gokkusagi.gameObject.SetActive(false);
             if (golgePerde != null) { perdeOlcek = golgePerde.transform.localScale; golgePerde.transform.localScale = Vector3.zero; golgePerde.gameObject.SetActive(false); }
@@ -87,6 +90,15 @@ namespace Yaramaz
             return true;
         }
 
+        /// Lekenin ölçek tweeni durur, ölçek tabana döner (yer tweenine dokunulmaz); taban ilk çağrıda saklanır.
+        void LekeOlcekSifirla()
+        {
+            if (leke == null) return;
+            if (!lekeTabanVar) { lekeTaban = leke.localScale; lekeTabanVar = true; }
+            lekeOlcek.Stop();
+            leke.localScale = lekeTaban;
+        }
+
         Vector3 LekeYeri(int i) => transform.TransformPoint(lekeYerleri != null && i < lekeYerleri.Length ? lekeYerleri[i] : Vector3.forward);
 
         void Ayarla(int i, bool hemen)
@@ -99,6 +111,7 @@ namespace Yaramaz
         public void Dokun()
         {
             if (kip != Kip.Ayna || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
+            LekeOlcekSifirla(); // önceki uyarının titremesi yarıda kalsa da leke kendi boyunda
             Ayarla((aci + 1) % 4, false);
             int no = ++dokunus;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 1.2f, 8f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
@@ -107,7 +120,7 @@ namespace Yaramaz
             else if (aci == tuzakAci)
             {
                 // uyarı: leke parlar ve titrer (göz hizasına gidiyor); oyuncu yine dokunursa geçer
-                if (leke != null) Tween.PunchScale(leke, leke.localScale * 0.35f, TuzakBekle * 0.8f, 14);
+                if (leke != null) lekeOlcek = Tween.PunchScale(leke, lekeTaban * 0.35f, TuzakBekle * 0.8f, 14);
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.6f, 8f);
                 Tween.Delay(this, TuzakBekle, k => { if (k.dokunus == no && !k.bitti) k.Kamasti(); });
             }
@@ -115,7 +128,8 @@ namespace Yaramaz
 
         void Kamasti()
         {
-            if (leke != null) Tween.PunchScale(leke, leke.localScale * 0.6f, 0.4f, 10);
+            LekeOlcekSifirla();
+            if (leke != null) lekeOlcek = Tween.PunchScale(leke, lekeTaban * 0.6f, 0.4f, 10);
             Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.7f, 1.2f, 10f); Titresim.Cal(Titresim.Tur.Uyari);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "yanlisAci");
         }
@@ -125,7 +139,8 @@ namespace Yaramaz
             bitti = true;
             var p = LekeYeri(dogruAci);
             Parcacik.Tutam(p + Vector3.up * 0.05f, new Color(1f, 0.92f, 0.55f), 6, 0.3f, 0.15f, 0.04f, 0.8f);
-            if (leke != null) Tween.Scale(leke, leke.localScale * 0.85f, leke.localScale * 1.15f, 0.5f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            LekeOlcekSifirla();
+            if (leke != null) lekeOlcek = Tween.Scale(leke, lekeTaban * 0.85f, lekeTaban * 1.15f, 0.5f, Ease.InOutSine, -1, CycleMode.Yoyo);
             Ses.Cal3B(Ses.Tur.Isilti, p, 0.8f, 1f, 12f); Titresim.Cal(Titresim.Tur.Orta);
             var kedi = FindFirstObjectByType<Hayvan>();
             if (kedi != null && leke != null) kedi.Kovala(leke);
