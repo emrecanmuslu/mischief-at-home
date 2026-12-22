@@ -456,7 +456,7 @@ namespace Yaramaz.Editor
             // --- çocuk başlangıcı ---
             var anim = y.cocuk.GetComponentInChildren<Animator>();
             // A4 (2026-12-22): yüz yönü = kökün ileri yönü (yeni hareket sisteminde Model 180° dönük: Animator'ün ileri yönü sırtıdır, CocukAyak)
-            var cocukIleri = cocukT.forward; cocukIleri.y = 0f; cocukIleri.Normalize();
+            var cocukIleri = -cocukT.forward; cocukIleri.y = 0f; cocukIleri.Normalize(); // yüz = kökün -z'si (Cocuk.Yuruyus LookRotation(-d); model kökte 180 derece dönük)
             var ust = cp + Vector3.up * 0.95f;
             foreach (var c in Physics.OverlapCapsule(cp + Vector3.up * 0.35f, ust, 0.17f, ~0, QueryTriggerInteraction.Ignore))
             {
