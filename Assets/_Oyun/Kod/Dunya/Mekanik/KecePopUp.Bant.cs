@@ -76,9 +76,13 @@ namespace Yaramaz
         }
 
         /// Bantlanacak kap: kavanoz (Seviye 16) ya da kurabiye kutusu (Seviye 40); kapak = "Kapak" adlı model parçası.
+        /// bantHedef=kavanoz (2026-12-22, D2-10): yalnız bantlanan eşyanın kendisi (olayEsya, ör. reçel / fındık ezmesi kavanozu)
+        /// aranır; öbür bantHedef'lerde yakın kamera yok, keçe çizim açılır (BantKurEski).
         bool BantHedefBul()
         {
-            foreach (var kim in new[] { "kavanoz", "kurabiye" })
+            var adaylar = string.IsNullOrEmpty(ayar.bantHedef) ? new[] { "kavanoz", "kurabiye" }
+                : ayar.bantHedef == "kavanoz" && !string.IsNullOrEmpty(ayar.hedefKimlik) ? new[] { ayar.hedefKimlik } : System.Array.Empty<string>();
+            foreach (var kim in adaylar)
             {
                 var e = Etkilesimli.Bul(kim); if (e == null || !e.gameObject.activeInHierarchy) continue;
                 MeshRenderer kapak = null, tepe = null;
@@ -468,6 +472,8 @@ namespace Yaramaz
             if (bantIsik != null) Destroy(bantIsik.gameObject);
             if (bantRT != null) { bantRT.Release(); Destroy(bantRT); }
             bantKam = null; bantIsik = null; bantRT = null;
+            foreach (var d in damlalar) if (d != null) Tween.StopAll(d); // hortum damlalarının döngülü tween'leri
+            damlalar.Clear();
             if (cekilen != null) seritler.Add(cekilen);
             cekilen = null;
             foreach (var s in seritler)
@@ -479,31 +485,138 @@ namespace Yaramaz
         }
 
         // ------------------------------------------------------------------ eski düz bant (kap bulunamazsa)
+        // Hedef görseli (2026-12-22, D2-10): bantHedef verilmişse şeridin altına keçe hedef çizilir (kavanoz, hortum, kutu, robot) ve
+        // şerit hedefin üstüne oturacak boyda olur; anahtar yoksa çizim yok, şerit eski (Sol..Sag, y -20).
+        float bantSol = Sol, bantSag = Sag, bantY = -20f;
+        readonly List<RectTransform> damlalar = new(); bool sizinti;
+
         void BantKurEski()
         {
-            for (float x = Sol; x <= Sag; x += 40f) { var r = Mekanik.Duz("Kesik", alan, new Vector2(22, 6), Color.white); r.anchoredPosition = new Vector2(x, -20); kesikler.Add(r); }
+            BantHedefCiz();
+            for (float x = bantSol; x <= bantSag; x += 40f) { var r = Mekanik.Duz("Kesik", alan, new Vector2(22, 6), Color.white); r.anchoredPosition = new Vector2(x, bantY); kesikler.Add(r); }
             bantSerit = Mekanik.Duz("Bant", alan, new Vector2(0, 70), new Color(BantRengi.r, BantRengi.g, BantRengi.b, 0.85f));
-            bantSerit.pivot = new Vector2(0, 0.5f); bantSerit.anchoredPosition = new Vector2(Sol, -20);
+            bantSerit.pivot = new Vector2(0, 0.5f); bantSerit.anchoredPosition = new Vector2(bantSol, bantY);
             if (Cizim("bant_Rulo") is Sprite br) makas = Resim("Rulo", alan, br, 190f);
             else
             {
                 makas = Mekanik.Kece("Rulo", alan, new Vector2(120, 120), new Color(0.62f, 0.42f, 0.22f), 60);
                 Mekanik.Kece("Gobek", makas, new Vector2(56, 56), Mekanik.KeceKrem, 28, false, false);
             }
-            makas.anchoredPosition = new Vector2(Sol, -20);
-            ilerleme = Sol;
+            makas.anchoredPosition = new Vector2(bantSol, bantY);
+            ilerleme = bantSol;
         }
 
         void Bantla(Vector2 y)
         {
             if (BantYeni) { BantSurukle(y); return; }
-            if (y.x <= ilerleme || y.x > ilerleme + 160f || Mathf.Abs(y.y + 20f) > 120f) return;
-            ilerleme = Mathf.Min(y.x, Sag);
-            bantSerit.sizeDelta = new Vector2(ilerleme - Sol, 70f);
-            makas.anchoredPosition = new Vector2(ilerleme, -20f); makas.localEulerAngles = new Vector3(0, 0, -ilerleme);
+            if (y.x <= ilerleme || y.x > ilerleme + 160f || Mathf.Abs(y.y - bantY) > 120f) return;
+            ilerleme = Mathf.Min(y.x, bantSag);
+            bantSerit.sizeDelta = new Vector2(ilerleme - bantSol, 70f);
+            makas.anchoredPosition = new Vector2(ilerleme, bantY); makas.localEulerAngles = new Vector3(0, 0, -ilerleme);
             float t = Time.unscaledTime;
             if (t - sonSes > 0.12f) { sonSes = t; Ses.Cal(Ses.Tur.BantCirt, 0.6f, 1.0f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
-            if (ilerleme >= Sag - 4f) Basardi();
+            if (sizinti && ilerleme > 40f) SizintiDurdur();
+            if (ilerleme >= bantSag - 4f) Basardi();
+        }
+
+        /// Şeridin altındaki keçe hedef (dil bağımsız, yazısız). Sınırlar çizimden önce ayarlanır.
+        void BantHedefCiz()
+        {
+            switch (ayar.bantHedef)
+            {
+                case "kavanoz": bantSol = -320f; bantSag = 320f; KavanozCiz(); break;
+                case "hortum": bantSol = -170f; bantSag = 170f; HortumCiz(); break;
+                case "kutu": KutuCiz(); break;
+                case "robot": bantSol = -215f; bantSag = 215f; RobotCiz(); break;
+            }
+        }
+
+        /// Kavanoz (önden): cam gövde, koyu kırmızı-kahve içerik (reçel de ezme de olur), yazısız etiket; şerit kapağın üstünden geçer.
+        void KavanozCiz()
+        {
+            var cam = new Color(0.78f, 0.86f, 0.84f, 0.92f); var kirmizi = new Color(0.82f, 0.30f, 0.25f);
+            var govde = Mekanik.Kece("KavanozGovde", alan, new Vector2(540, 250), cam, 60); govde.anchoredPosition = new Vector2(0, -200);
+            Mekanik.Kece("Ic", govde, new Vector2(500, 196), new Color(0.55f, 0.27f, 0.20f), 50, false, false).anchoredPosition = new Vector2(0, -12);
+            var et = Mekanik.Kece("Etiket", govde, new Vector2(250, 110), Mekanik.KeceKrem, 16, true, false); et.anchoredPosition = new Vector2(0, -4);
+            for (int s = -1; s <= 1; s += 2) Mekanik.Duz("Kurdele", et, new Vector2(230, 10), kirmizi).anchoredPosition = new Vector2(0, s * 32);
+            Nokta("Damga", et, Vector2.zero, 40f, new Color(0.55f, 0.27f, 0.20f));
+            Mekanik.Duz("Parilti", govde, new Vector2(22, 170), new Color(1f, 1f, 1f, 0.35f)).anchoredPosition = new Vector2(-226, 0);
+            Mekanik.Duz("Boyun", alan, new Vector2(500, 36), new Color(0.70f, 0.80f, 0.78f, 0.92f)).anchoredPosition = new Vector2(0, bantY - 60f);
+            var kapak = Mekanik.Kece("Kapak", alan, new Vector2(600, 100), kirmizi, 26); kapak.anchoredPosition = new Vector2(0, bantY);
+            for (int i = 0; i < 7; i++) Mekanik.Duz("Tirtik", kapak, new Vector2(8, 72), new Color(0.70f, 0.24f, 0.20f)).anchoredPosition = new Vector2(-240 + i * 80, 0);
+            Mekanik.Kece("Tepe", kapak, new Vector2(560, 22), new Color(0.88f, 0.40f, 0.32f), 11, false, false).anchoredPosition = new Vector2(0, 36);
+        }
+
+        /// Bahçe hortumu: yatay yeşil hortum, ortada yırtık delik; delikten su fışkırır ve damlar (döngülü tween, Update yok).
+        /// Şerit deliği kapatınca sızıntı durur.
+        void HortumCiz()
+        {
+            var yesil = new Color(0.36f, 0.52f, 0.32f); var koyu = new Color(0.18f, 0.26f, 0.16f); var su = new Color(0.46f, 0.66f, 0.84f);
+            var hortum = Mekanik.Kece("Hortum", alan, new Vector2(700, 96), yesil, 48); hortum.anchoredPosition = new Vector2(-20, bantY);
+            Mekanik.Duz("Parilti", hortum, new Vector2(640, 12), new Color(0.48f, 0.64f, 0.42f)).anchoredPosition = new Vector2(0, 24);
+            Mekanik.Kece("Rakor", alan, new Vector2(70, 116), new Color(0.76f, 0.62f, 0.36f), 14).anchoredPosition = new Vector2(340, bantY);
+            Mekanik.Kece("Uc", alan, new Vector2(40, 70), new Color(0.66f, 0.52f, 0.30f), 10, false, false).anchoredPosition = new Vector2(388, bantY);
+            var delik = Mekanik.Kece("Delik", alan, new Vector2(64, 30), koyu, 15, false, false); delik.anchoredPosition = new Vector2(0, bantY - 2f); delik.localEulerAngles = new Vector3(0, 0, 8f);
+            for (int s = -1; s <= 1; s += 2) { var y = Mekanik.Duz("Yirtik", alan, new Vector2(4, 22), koyu); y.anchoredPosition = new Vector2(s * 38f, bantY + 4f); y.localEulerAngles = new Vector3(0, 0, s * 60f); }
+            sizinti = true; damlalar.Clear();
+            damlalar.Add(Nokta("Fiskirma", alan, new Vector2(-16, bantY + 44f), 14f, su));
+            damlalar.Add(Nokta("Fiskirma", alan, new Vector2(12, bantY + 60f), 10f, su));
+            for (int i = 0; i < 3; i++)
+            {
+                var d = Mekanik.Duz("Damla", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); d.anchoredPosition = new Vector2(-14f + i * 14f, bantY - 34f);
+                Nokta("Yuvarlak", d, Vector2.zero, 20f, su);
+                var uc = Mekanik.Duz("Uc", d, new Vector2(14, 14), su); uc.anchoredPosition = new Vector2(0, 7); uc.localEulerAngles = new Vector3(0, 0, 45f);
+                Tween.UIAnchoredPositionY(d, bantY - 34f, bantY - 290f, 0.75f, Ease.InQuad, -1, CycleMode.Restart, i * 0.25f, useUnscaledTime: true);
+                damlalar.Add(d);
+            }
+        }
+
+        void SizintiDurdur()
+        {
+            sizinti = false;
+            foreach (var d in damlalar) if (d != null) { Tween.StopAll(d); d.gameObject.SetActive(false); }
+            Ses.Cal(Ses.Tur.Tik, 0.5f, 0.8f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+        }
+
+        /// Karton kutu (eski kurabiye kutusunun yazısız hâli): kapak eki şeridin altında, yanlarda "bu yüz yukarı" okları.
+        void KutuCiz()
+        {
+            var kutu = Mekanik.Kece("Kutu", alan, new Vector2(640, 360), new Color(0.80f, 0.60f, 0.38f), 24); kutu.anchoredPosition = new Vector2(0, -60);
+            var ek = Mekanik.Duz("Ek", kutu, new Vector2(640, 8), new Color(0.55f, 0.38f, 0.22f)); ek.anchoredPosition = new Vector2(0, 40);
+            Mekanik.Duz("Kivrim", kutu, new Vector2(600, 5), new Color(0.70f, 0.50f, 0.30f)).anchoredPosition = new Vector2(0, 140);
+            var okRenk = new Color(0.50f, 0.34f, 0.20f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var ok = Mekanik.Duz("Ok", kutu, new Vector2(10, 10), new Color(0, 0, 0, 0)); ok.anchoredPosition = new Vector2(s * 220f, -110f);
+                Mekanik.Duz("Sap", ok, new Vector2(12, 56), okRenk).anchoredPosition = new Vector2(0, 12);
+                for (int k = -1; k <= 1; k += 2) { var b = Mekanik.Duz("Kanat", ok, new Vector2(12, 31), okRenk); b.anchoredPosition = new Vector2(k * 10f, 34f); b.localEulerAngles = new Vector3(0, 0, -k * 40f); }
+            }
+        }
+
+        /// Kurmalı teneke robot (önden): kafa, gözler, anten, göğüs düğmeleri; sol kolu gevşek sarkık. Şerit göğsün ve kolların üstünden.
+        void RobotCiz()
+        {
+            Color teneke = new(0.58f, 0.64f, 0.68f), koyuT = new(0.42f, 0.48f, 0.54f), koyu = new(0.25f, 0.22f, 0.22f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Mekanik.Kece("Bacak", alan, new Vector2(70, 100), koyuT, 16).anchoredPosition = new Vector2(s * 70, -205);
+                Mekanik.Kece("Ayak", alan, new Vector2(96, 36), koyu, 14).anchoredPosition = new Vector2(s * 76, -262);
+                var kol = Mekanik.Kece("Kol", alan, new Vector2(58, 190), teneke, 26); kol.pivot = new Vector2(0.5f, 1f); kol.anchoredPosition = new Vector2(s * 172, 60);
+                if (s < 0) kol.localEulerAngles = new Vector3(0, 0, -16f); // gevşek kol
+                Nokta("El", kol, new Vector2(0, -95), 50f, koyuT);
+            }
+            var govde = Mekanik.Kece("Govde", alan, new Vector2(280, 230), teneke, 30); govde.anchoredPosition = new Vector2(0, -40);
+            var gogus = Mekanik.Kece("Gogus", govde, new Vector2(170, 90), koyuT, 16, false, false); gogus.anchoredPosition = new Vector2(0, 10);
+            Nokta("Dugme", gogus, new Vector2(-45, 0), 26f, new Color(0.80f, 0.36f, 0.30f));
+            Nokta("Dugme2", gogus, Vector2.zero, 26f, new Color(0.96f, 0.80f, 0.40f));
+            Nokta("Dugme3", gogus, new Vector2(45, 0), 26f, new Color(0.45f, 0.62f, 0.42f));
+            for (int i = 0; i < 4; i++) Nokta("Percin", govde, new Vector2(i % 2 == 0 ? -120 : 120, i < 2 ? 95 : -95), 12f, koyuT);
+            Mekanik.Duz("Boyun", alan, new Vector2(70, 24), koyuT).anchoredPosition = new Vector2(0, 84);
+            var kafa = Mekanik.Kece("Kafa", alan, new Vector2(200, 150), teneke, 30); kafa.anchoredPosition = new Vector2(0, 165);
+            for (int s = -1; s <= 1; s += 2) { Nokta("Goz", kafa, new Vector2(s * 45, 18), 46f, new Color(0.96f, 0.86f, 0.55f)); Nokta("Bebek", kafa, new Vector2(s * 45, 18), 18f, koyu); }
+            for (int i = 0; i < 2; i++) Mekanik.Duz("Agiz", kafa, new Vector2(90, 8), koyu).anchoredPosition = new Vector2(0, -30 - i * 14);
+            Mekanik.Duz("Anten", alan, new Vector2(8, 50), koyu).anchoredPosition = new Vector2(0, 262);
+            Nokta("AntenUc", alan, new Vector2(0, 290), 26f, new Color(0.80f, 0.36f, 0.30f));
         }
     }
 }

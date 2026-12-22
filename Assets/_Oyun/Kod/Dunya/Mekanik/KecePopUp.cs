@@ -29,11 +29,13 @@ namespace Yaramaz
         const float Sol = -330f, Sag = 330f;
 
         /// Pencereyi açar. hedefAci: kadranda kilit diliminin açısı (derece, saat yönü, 0 = üst); bant: dolum hedef aralığı (0..1).
-        public static void Ac(PopUpModu mod, Action<int> bitti, float hedefAci = 135f, Vector2 bant = default, Color sivi = default)
+        /// ayar (isteğe bağlı, 2026-12-22): Kadran gizli hedef / radyo görünümü, Bant hedef görseli; verilmezse eski davranış.
+        public static void Ac(PopUpModu mod, Action<int> bitti, float hedefAci = 135f, Vector2 bant = default, Color sivi = default, PopUpAyar ayar = null)
         {
             if (etkin != null) return;
             var g = new GameObject("KecePopUp", typeof(RectTransform));
             var p = g.AddComponent<KecePopUp>();
+            if (ayar != null) { p.ayar = ayar; ayar.ek = null; }
             p.mod = mod; p.bitti = bitti; p.hedefAci = hedefAci; p.bant = bant == default ? new Vector2(0.75f, 0.9f) : bant;
             p.sivi = sivi == default ? new Color(0.98f, 0.62f, 0.22f) : sivi;
             etkin = p; p.Kur();
@@ -68,7 +70,7 @@ namespace Yaramaz
             {
                 PopUpModu.Kes => Dil.T("popup.kes", "Kesikli çizgi boyunca parmağını kaydır!"),
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"), // kap bulunamazsa eski düz bant; bulunursa BantBaslik değiştirir
-                PopUpModu.Kadran => Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!"),
+                PopUpModu.Kadran => KadranBaslik(),
                 PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle çikolata lekelerini sil!"),
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
@@ -149,23 +151,45 @@ namespace Yaramaz
             return k;
         }
 
+        // Kadran gizli hedef ve radyo görünümü (2026-12-22, D2-5): gizliHedef'te hedef dilim işaretsizdir (ayar buğulu aynanın altından
+        // öğrenilir); bırakılan dilim en yakın dilime oturur, yanlışsa kısa "tık-ret" ve pencere -1 ile kapanır (olay "tasti").
+        // Kadranın dışına dokunmak ve çevirmeden dokunup bırakmak ayar seçmez. kadran=radyo: frekans çizgileri ve sayıları, kilit yok.
+        bool kadranRadyo, kadranTuttu, kadranDondu; RectTransform[] kadranDilim;
+
+        string KadranBaslik()
+        {
+            if (ayar.kadran == "radyo")
+                return ayar.gizliHedef ? Dil.T("popup.kadranRadyoGizli", "Radyoyu doğru istasyona çevir!") : Dil.T("popup.kadranRadyo", "Radyoyu yeşil istasyona çevir!");
+            return ayar.gizliHedef ? Dil.T("popup.kadranGizli", "Kadranı doğru ayara çevir!") : Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!");
+        }
+
         void KadranKur()
         {
+            bool gizli = ayar.gizliHedef; kadranRadyo = ayar.kadran == "radyo";
+            if (kadranRadyo) Dunya23Ses.Hazirla();
             var kt = Cizim("kadran_Tabla");
             var tabla = kt != null ? Mekanik.Duz("Tabla", alan, new Vector2(520, 520), new Color(0, 0, 0, 0))
-                                   : Mekanik.Kece("Tabla", alan, new Vector2(520, 520), new Color(0.88f, 0.88f, 0.86f), 260);
-            if (kt != null) Resim("Resim", tabla, kt, 605f).SetAsFirstSibling();
+                                   : Mekanik.Kece("Tabla", alan, new Vector2(520, 520), kadranRadyo ? new Color(0.90f, 0.80f, 0.60f) : new Color(0.88f, 0.88f, 0.86f), 260);
+            if (kt != null)
+            {
+                var tr = Resim("Resim", tabla, kt, 605f); tr.SetAsFirstSibling();
+                if (kadranRadyo) tr.GetComponent<UnityEngine.UI.Image>().color = new Color(0.96f, 0.87f, 0.68f); // radyo: sıcak kehribar tabla
+            }
             tabla.anchoredPosition = new Vector2(0, -30);
             kadranMerkez = tabla.anchoredPosition;
-            string[] etiket = { "30°", "40°", "60°", "90°", "80°", "20°", "50°", "70°" }; // yalnız rakam: fontta ★ ~ ↺ yok (kare çıkıyordu)
+            if (kadranRadyo) RadyoCizgileri(tabla);
+            string[] etiket = kadranRadyo ? new[] { "88", "91", "94", "97", "100", "103", "106", "108" } // radyo: frekans sayıları
+                : new[] { "30°", "40°", "60°", "90°", "80°", "20°", "50°", "70°" }; // yalnız rakam: fontta ★ ~ ↺ yok (kare çıkıyordu)
+            kadranDilim = new RectTransform[8];
             for (int i = 0; i < 8; i++)
             {
                 float a = i * 45f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
-                bool kilit = Mathf.Abs(Mathf.DeltaAngle(a, hedefAci)) < 1f;
-                var d = Mekanik.Kece("Dilim", tabla, new Vector2(kilit ? 120 : 92, kilit ? 120 : 92), kilit ? Mekanik.KeceYesil : Mekanik.KeceKrem, 60, kilit, false);
-                d.anchoredPosition = yon * 200f;
-                if (kilit) KilitSimge(d);
-                else Mekanik.Yazi("Etiket", d, new Vector2(84, 60), Vector2.zero, 30, Mekanik.KeceKahve, etiket[i]);
+                bool kilit = !gizli && Mathf.Abs(Mathf.DeltaAngle(a, hedefAci)) < 1f;
+                var zemin = kilit ? Mekanik.KeceYesil : kadranRadyo ? new Color(0.98f, 0.93f, 0.80f) : Mekanik.KeceKrem;
+                var d = Mekanik.Kece("Dilim", tabla, new Vector2(kilit ? 120 : 92, kilit ? 120 : 92), zemin, 60, kilit, false);
+                d.anchoredPosition = yon * 200f; kadranDilim[i] = d;
+                if (kilit && !kadranRadyo) KilitSimge(d);
+                else Mekanik.Yazi("Etiket", d, new Vector2(84, 60), Vector2.zero, 30, kilit ? Color.white : Mekanik.KeceKahve, etiket[i]);
             }
             if (Cizim("kadran_Dugme") is Sprite kd) ibre = Resim("Ibre", tabla, kd, 560f); // düğmenin çizgisi ibre: düğme döner
             else
@@ -175,6 +199,20 @@ namespace Yaramaz
             }
             hedefAci = Mathf.Repeat(Mathf.Round(hedefAci / 45f) * 45f, 360f);
             ilerleme = 0f; ibre.localEulerAngles = Vector3.zero;
+        }
+
+        /// Radyo kadranı: dilim halkasının içinde frekans çizgileri (her 7,5°; dilim hizasında uzun, aralarda orta ve kısa).
+        static void RadyoCizgileri(Transform tabla)
+        {
+            var renk = new Color(0.36f, 0.26f, 0.18f, 0.85f);
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i * 7.5f; bool uzun = i % 6 == 0, orta = i % 3 == 0;
+                float boy = uzun ? 26f : orta ? 18f : 11f;
+                var c = Mekanik.Duz("Cizgi", tabla, new Vector2(uzun ? 6f : 4f, boy), renk);
+                c.anchoredPosition = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad)) * (126f + boy * 0.5f);
+                c.localEulerAngles = new Vector3(0, 0, -a);
+            }
         }
 
         static void KilitSimge(Transform ust)
@@ -291,6 +329,7 @@ namespace Yaramaz
             {
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
+                if (mod == PopUpModu.Kadran) { kadranTuttu = (y - kadranMerkez).magnitude < 300f; kadranDondu = false; }
                 if (YeniModMu) YeniBasti(y);
                 if (mod == PopUpModu.Bant) BantBasti(y);
             }
@@ -563,11 +602,40 @@ namespace Yaramaz
 
         void Cevir(Vector2 y)
         {
+            if (ayar.gizliHedef && !kadranTuttu) return; // gizli hedefte kadranın dışına dokunmak ayar seçmez
             var d = y - kadranMerkez; if (d.magnitude < 40f) return;
             float a = Mathf.Repeat(Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 360f);
-            float onceki = ilerleme; ilerleme = a;
+            float onceki = ilerleme; ilerleme = a; kadranDondu = true;
             ibre.localEulerAngles = new Vector3(0, 0, -a);
-            if (Mathf.FloorToInt(a / 45f) != Mathf.FloorToInt(onceki / 45f)) { Ses.Cal(Ses.Tur.Tik, 0.6f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f); }
+            if (Mathf.FloorToInt(a / 45f) != Mathf.FloorToInt(onceki / 45f))
+            {
+                Ses.Cal(Ses.Tur.Tik, 0.6f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+                if (kadranRadyo) Dunya23Ses.Cal("radyo_parazit", Ses.Tur.Sur, 0.22f, 0.9f + UnityEngine.Random.Range(0f, 0.3f)); // istasyonlar arası cızırtı
+            }
+        }
+
+        /// Gizli hedefte parmak kalkınca: ibre en yakın dilime oturur; doğruysa başarı, yanlışsa kısa ret ve -1 (olay "tasti").
+        void KadranGizliBirakti()
+        {
+            if (!kadranDondu || kapaniyor) return; // çevirmeden dokunup bırakmak ayar seçmek sayılmaz
+            kadranDondu = false;
+            int dilim = Mathf.RoundToInt(Mathf.Repeat(ilerleme, 360f) / 45f) % 8;
+            float secilen = dilim * 45f;
+            ibre.localEulerAngles = new Vector3(0, 0, -secilen);
+            var dr = kadranDilim != null ? kadranDilim[dilim] : null;
+            var kece = dr != null ? dr.GetComponent<Kece>() : null;
+            if (Mathf.Abs(Mathf.DeltaAngle(secilen, hedefAci)) < 1f)
+            {
+                if (kece != null) kece.RenkAyarla(Mekanik.KeceYesil);
+                Basardi(); return;
+            }
+            // yanlış ayar: tok tık + "olmaz" sesi, dilim kırmızı yanar, ibre sarsılır; kazayı bölüm verisi belirler (sert Kaza sesi yok)
+            kapaniyor = true;
+            if (kece != null) kece.RenkAyarla(Mekanik.KeceKirmizi);
+            if (dr != null) Tween.PunchScale(dr, Vector3.one * 0.12f, 0.3f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Tik, 0.7f, 0.75f); Ses.Cal(Ses.Tur.Ret, 0.5f); Titresim.Cal(Titresim.Tur.Uyari);
+            Tween.ShakeLocalRotation(ibre, new Vector3(0, 0, 8f), 0.3f, 10, useUnscaledTime: true);
+            Tween.Delay(this, 0.6f, p => p.Kapat(-1), useUnscaledTime: true);
         }
 
         void Doldur()
@@ -587,7 +655,8 @@ namespace Yaramaz
             if (mod == PopUpModu.Bant) { BantBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {
-                if (Mathf.Abs(Mathf.DeltaAngle(ilerleme, hedefAci)) < 22f) { ibre.localEulerAngles = new Vector3(0, 0, -hedefAci); Basardi(); }
+                if (ayar.gizliHedef) KadranGizliBirakti();
+                else if (Mathf.Abs(Mathf.DeltaAngle(ilerleme, hedefAci)) < 22f) { ibre.localEulerAngles = new Vector3(0, 0, -hedefAci); Basardi(); }
                 else Tween.ShakeLocalRotation(ibre, new Vector3(0, 0, 8f), 0.25f, 10, useUnscaledTime: true);
             }
             else if (mod == PopUpModu.Dolum)

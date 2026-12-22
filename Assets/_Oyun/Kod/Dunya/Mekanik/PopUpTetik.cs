@@ -40,6 +40,15 @@ namespace Yaramaz
         public float kuleSure = 3.5f, salinim = 1f; public bool bilye;
         [Tooltip("Başarıda içinden çıkan eşya (başta gizli; ör. kumbaradaki anahtar, plaj çantasındaki saç kurutma; Dünya 3)")]
         public string cikar;
+        [Tooltip("Kadran (2026-12-22, D2-5): gizliHedef işaretsiz hedef (yanlış ayarda 'tasti'); kadranGorunum boş = çamaşır makinesi, 'radyo'")]
+        public bool gizliHedef; public string kadranGorunum = "";
+        [Tooltip("Bant (D2-10): hedef görseli (kavanoz, hortum, kutu, robot); boş = eski davranış")]
+        public string bantHedef = "";
+        [Tooltip("Ön koşul (D2-16): bu nesne 'yakin' kimlikli eşyaya yakinMesafe'den (m) yakın değilse pencere açılmaz")]
+        public string yakin = ""; public float yakinMesafe = 0.45f;
+        /// Sızıntı (D2-15, A3b): "sizinti=x,y,z" — bantlanacak delik dünyada görünür: bu noktadan su sızar; bantlanınca (olayEsya
+        /// olayYer olayı) sızıntı durur, deliğin üstünde bant parçası kalır.
+        Vector3? sizinti;
         bool bitti; PopUpAyar ayar; SurukleEsya cikan;
         readonly Dictionary<string, string> son = new();
 
@@ -47,6 +56,11 @@ namespace Yaramaz
 
         void Start()
         {
+            if (sizinti.HasValue && !string.IsNullOrEmpty(olayEsya))
+            {
+                var r = GetComponentInChildren<Renderer>();
+                SizintiSuyu.Kur(transform.parent, sizinti.Value, olayEsya, string.IsNullOrEmpty(olayYer) ? "bantlandi" : olayYer, r != null ? r.sharedMaterial : null);
+            }
             if (!bitti && !string.IsNullOrEmpty(cikar) && Etkilesimli.Bul(cikar) is SurukleEsya c) { cikan = c; c.Sakla(null); c.gameObject.SetActive(false); }
         }
 
@@ -65,8 +79,34 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, Kimlik, "kosulsuz");
                 return;
             }
-            if (mod >= PopUpModu.Pompa) { ayar = AyarYap(); KecePopUp.Ac(mod, ayar, Sonuc); }
-            else KecePopUp.Ac(mod, Sonuc, hedefAci, bant, sivi);
+            if (!YakinMi(out var uzakHedef))
+            {
+                // hedef eşyadan uzak (ör. koli bandı kavanozun yanına götürülmedi): aynı "koşulsuz" tepkisi + hedef kısa parlar
+                Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 7f), 0.3f, 10);
+                Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.6f);
+                if (uzakHedef != null) { uzakHedef.Vurgu(true); Tween.Delay(uzakHedef, 1.2f, h => h.Vurgu(false)); }
+                Olaylar.Yayinla(OlayTuru.Dokunuldu, Kimlik, "kosulsuz");
+                return;
+            }
+            ayar = AyarYap();
+            if (mod >= PopUpModu.Pompa) KecePopUp.Ac(mod, ayar, Sonuc);
+            else KecePopUp.Ac(mod, Sonuc, hedefAci, bant, sivi, ayar);
+        }
+
+        /// "yakin" ön koşulu: bu nesne hedef eşyaya yakinMesafe'den yakın mı (hedefin katı çarpıştırıcılarının en yakın noktasına;
+        /// çarpıştırıcı yoksa merkezine). Hedef bulunamazsa koşul sağlanmış sayılır (bölüm verisi hatası pencereyi kilitlemesin).
+        bool YakinMi(out Etkilesimli hedef)
+        {
+            hedef = null;
+            if (string.IsNullOrEmpty(yakin)) return true;
+            hedef = Etkilesimli.Bul(yakin); if (hedef == null || !hedef.gameObject.activeInHierarchy) { hedef = null; return true; }
+            var p = transform.position; float en = (hedef.transform.position - p).magnitude;
+            foreach (var c in hedef.GetComponentsInChildren<Collider>())
+            {
+                if (!c.enabled || c.isTrigger || (c is MeshCollider mc && !mc.convex)) continue;
+                en = Mathf.Min(en, (c.ClosestPoint(p) - p).magnitude);
+            }
+            return en <= Mathf.Max(0.05f, yakinMesafe);
         }
 
         PopUpAyar AyarYap()
@@ -77,6 +117,7 @@ namespace Yaramaz
                 dogru = dogru, renkler = Liste(renkler), simgeler = Liste(simgeler), tohum = tohum, sessiz = sessiz, ac = fermuarAc, sikisik = sikisik, yon = yon,
                 ipucu = ipucu, ipucuAci = ipucuAci, tamBonus = tamBonus, hedefler = Liste(hedefler), okEski = okEski,
                 hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye,
+                gizliHedef = gizliHedef, kadran = kadranGorunum, bantHedef = bantHedef, hedefKimlik = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya,
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
@@ -169,6 +210,18 @@ namespace Yaramaz
                     case "salinim": salinim = F(); break;
                     case "bilye": bilye = B(); break;
                     case "cikar": cikar = v; break;
+                    case "gizliHedef": gizliHedef = B(); break;
+                    case "kadran": kadranGorunum = v; break;
+                    case "bantHedef": bantHedef = v; break;
+                    case "yakin": yakin = v; break;
+                    case "yakinMesafe": yakinMesafe = F(); break;
+                    case "sizinti":
+                        {
+                            var b = v.Split(',');
+                            if (b.Length == 3 && float.TryParse(b[0], System.Globalization.NumberStyles.Float, ci, out var sx) && float.TryParse(b[1], System.Globalization.NumberStyles.Float, ci, out var sy)
+                                && float.TryParse(b[2], System.Globalization.NumberStyles.Float, ci, out var sz)) sizinti = new Vector3(sx, sy, sz);
+                            break;
+                        }
                 }
             }
         }
