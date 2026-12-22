@@ -81,6 +81,7 @@ namespace Yaramaz
             Etkilesimli.KayitOnar(bolumKok);
             HaliOturt(odaG, yerlesenler, v.odaSiniri); // birleştirmeden önce (oda halısı statik)
             if (odaG != null) { TemaUygula(odaG.transform, v.tema, bolmeler); DesenUygula(odaG.transform, v, bolmeler); OdaBirlestir(odaG); }
+            foreach (var yg in yanOdaNesneleri) OdaBirlestir(yg); // yan oda kabuğu + seçili tema (A3b: temalarla parça sayısı arttı)
             BolmeSupurgeligi(bolmeler, v.tema);
             esyalar.Clear(); bolumKok.GetComponentsInChildren(esyalar);
             foreach (var e in esyalar) e.odaSiniri = v.odaSiniri;
@@ -587,7 +588,7 @@ namespace Yaramaz
             {
                 x.GetComponents(bilesenTampon);
                 foreach (var c in bilesenTampon)
-                    if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Kutu3B || c is BoxCollider || c is MeshCollider || c is ModelRengi)) return false;
+                    if (!(c is Transform || c is MeshFilter || c is MeshRenderer || c is Kutu3B || c is BoxCollider || c is MeshCollider || c is ModelRengi || c is YanOdaTema)) return false;
                 if (x == kok) return true;
             }
             return false;
