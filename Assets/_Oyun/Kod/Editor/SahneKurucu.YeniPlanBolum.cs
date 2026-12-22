@@ -478,7 +478,8 @@ namespace Yaramaz.Editor
         {
             Seviye09(b);
             // koli bandı tezgâhın orta çekmecesinde (mtfCekmece2; mobil test 3 kullanıcı kararı), tahta kaşık çekmecenin öbür yanına
-            YerEkle(b, YpY("Esya/YnKoliBandi", MtfCekmeceIci(MtfTezgahYeri, 90, 1, 0.09f)));
+            // A3e (2026-12-22, D2-16 ile aynı kural): bant önce kavanozun yanına götürülmeden pencere açılmaz ("yakin=kavanoz")
+            var bant = YpY("Esya/YnKoliBandi", MtfCekmeceIci(MtfTezgahYeri, 90, 1, 0.09f)); bant.durum = "yakin=kavanoz"; YerEkle(b, bant);
             foreach (var e in b.yerlesimler) if (e.prefab.Kaynak == Prefab("Esya/MtfTahtaKasik")) e.konum = MtfCekmeceIci(MtfTezgahYeri, 90, 1, -0.12f);
             var ilk = b.durumlar[0];
             // bantlanan kapak bölümü bitirir (mobil test 3: eski Seviye09 zincirinden kalan "sonraki: tabure" yüzünden bitmiyordu)
@@ -487,7 +488,7 @@ namespace Yaramaz.Editor
             ilk.ipucuAdimlari = new[]
             {
                 new IpucuAdim("mtfCekmece2", null, new Metin("yn16.ipucu.cekmece", "Koli bandı tezgâhın orta çekmecesinde: çekmeceyi aç!")),
-                new IpucuAdim("koliBandi", null, new Metin("yn16.ipucu.bant", "Koli bandına dokun ve kurabiye kavanozunu boydan boya bantla!")),
+                new IpucuAdim("koliBandi", null, new Metin("yn16.ipucu.bant", "Koli bandını kurabiye kavanozunun yanına götür, sonra dokunup kavanozu boydan boya bantla!")),
             };
         }
 
@@ -547,7 +548,9 @@ namespace Yaramaz.Editor
             var cizme = new Vector3(-1.6f, 0, -1.2f);
             if (an != null) { an.konum = cizme + new Vector3(0.07f, 0.12f, 0.02f); an.kilitli = true; }
             l.Add(YpY("Esya/YnSariCizme", cizme, 45));
-            l.Add(YpY("Esya/YnKoliBandi", new Vector3(0.3f, 0.002f, -0.6f), 30));
+            var bant = YpY("Esya/YnKoliBandi", new Vector3(0.3f, 0.002f, -0.6f), 30);
+            bant.durum = "yakin=kurabiye"; // A3e: bant önce kurabiye kutusunun yanına götürülmeli (S16, D2 bant bölümleriyle aynı kural)
+            l.Add(bant);
             l.Add(new Yerlesim { prefab = KayitPrefab("YnKayit40", eski, new Vector3(-1.3f, 0.01f, -0.3f), new Vector3(-1.9f, 0.01f, 1.0f)), konum = Vector3.zero });
             b.yerlesimler = l.ToArray();
             var k = b.durumlar.FirstOrDefault(d => d.kimlik == "kurabiye");
