@@ -18,10 +18,11 @@ namespace Yaramaz.Editor
             var liste = new (string prefab, string klasor, string fbx, float aci, bool oturt)[] {
                 ("KrdAyakkabilik", "mobilya_yenileme", "Mob_Ayakkabilik", 0f, false), ("BahceBanki", "mobilya_yenileme", "Mob_BahceBanki", 0f, false),
                 ("Kuvet", "mobilya_yenileme", "Mob_KlasikKuvet", 90f, true), ("BahceKumHavuzu", "mobilya_yenileme", "Mob_BahceKumHavuzu", 0f, true),
-                ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true),
-                ("KrdPortmanto", "acilir_mobilyalar_revize", "Yapi_DuvarPortmanto", 0f, true) };
+                ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true) };
             var sb = new System.Text.StringBuilder();
             foreach (var (prefab, klasor, fbx, aci, oturt) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx, aci, oturt));
+            // duvar askılığı (mobil test 3: yeni model doğru ölçekte; eski kutu sınırına germe yok, modelin kendi yerinde: arka yüz duvarda)
+            sb.AppendLine(Donustur("KrdPortmanto", "acilir_mobilyalar_revize", "Yapi_DuvarPortmanto", 0f, false, yerinde: true));
             // Aşama 2 kalan (2026-12-19, uret_kalan.py): Yuva altındaki işaretler kendiliğinden korunur.
             // Örtülü masada örtü (B3_Ortu onu söker/gizler, OrtuUst rengini okur) korunur; yalnız masa modele geçer.
             // Davul ve kapı zilinde model "Gorsel" altına konur (B1_Davul/B3_Zil onu PunchScale ile titretir).
@@ -278,7 +279,7 @@ namespace Yaramaz.Editor
         /// Yuva altındaki küpler (ipucu işareti) her zaman korunur. ebeveyn: model bu çocuğun altına konur ve yalnız onun altındaki
         /// görseller değişir (görseli titreten bileşenler için). carpismaEkle: eski görselde çarpıştırıcı yoksa kutu çarpıştırıcı eklensin mi.
         /// merkez: verilirse model eski sınıra oturtulmaz, sınır kutusunun merkezi köke göre bu noktaya konur (biçimi değişen eşya).
-        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt, string[] korunan = null, string ebeveyn = null, bool carpismaEkle = true, Vector3? merkez = null)
+        static string Donustur(string prefab, string klasor, string fbx, float aci, bool oturt, string[] korunan = null, string ebeveyn = null, bool carpismaEkle = true, Vector3? merkez = null, bool yerinde = false)
         {
             string hedef = EsyaModelYolu + fbx + ".fbx";
             if (!File.Exists(hedef))
@@ -329,7 +330,7 @@ namespace Yaramaz.Editor
                     mdl.localScale = new Vector3(eski.size.x / yeni.size.x, eski.size.y / yeni.size.y, eski.size.z / yeni.size.z);
                     yeni = ModelSinir(kok.transform, mdl);
                 }
-                var fark = merkez.HasValue ? merkez.Value - yeni.center : new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
+                var fark = yerinde ? Vector3.zero : merkez.HasValue ? merkez.Value - yeni.center : new Vector3(eski.center.x - yeni.center.x, eski.min.y - yeni.min.y, eski.center.z - yeni.center.z);
                 mdl.position += kok.transform.TransformVector(fark);
                 if (!carpisma) KutuCarpisma(kok.transform, "Carpisma", eski.center, eski.size);
                 PrefabUtility.SaveAsPrefabAsset(kok, yol);

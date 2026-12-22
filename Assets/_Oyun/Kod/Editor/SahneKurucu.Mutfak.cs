@@ -313,10 +313,12 @@ namespace Yaramaz.Editor
         static void MtfKavanozKur()
         {
             var v = new GameObject("MtfKavanoz").transform;
-            // Blender modeli (esya_modelle.py: Kavanoz): kalın camlı gövde, içinde kurabiyeler, vidalı kapak ve topuz, etiket (2026-12-15)
-            var kirmizi = new Color(0.82f, 0.30f, 0.25f);
-            ModelEkle(v, "Kavanoz", Vector3.zero, 0f, 1f, MP("Cam", MtfKavanozRengi), MD("Kurabiye", MtfKurabiyeRengi), MP("Kapak", kirmizi), MP("Dis", kirmizi * 0.88f),
-                MP("Tepe", kirmizi), MD("Etiket", new Color(0.96f, 0.90f, 0.75f)));
+            // Blender modeli (mobil test 3, Araclar/Blender/mobil3): iki kat saydam cam, kalın taban, dişli boyun; içinde kurabiyeler ve
+            // çikolata damlaları; vidalı kapak + tırtıl + topuz; kavisli etiket ve kurabiye amblemi
+            var kirmizi = new Color(0.82f, 0.30f, 0.25f); var cikolata = new Color(0.32f, 0.20f, 0.14f);
+            ModelEkle(v, "Kavanoz", Vector3.zero, 0f, 1f, ("Cam", new Color(MtfKavanozRengi.r, MtfKavanozRengi.g, MtfKavanozRengi.b, 0.35f), Kutu3B.Malzeme.Ozel),
+                MD("Kurabiye", MtfKurabiyeRengi), MD("Cikolata", cikolata), MP("Kapak", kirmizi), MP("Dis", kirmizi * 0.88f), MP("Tepe", kirmizi),
+                MD("Etiket", new Color(0.96f, 0.90f, 0.75f)), MD("EtiketResim", MtfKurabiyeRengi), MD("EtiketNokta", cikolata));
             var col = v.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.15f, 0); col.height = 0.3f; col.radius = 0.095f;
             col.sharedMaterial = FizikMalzemesi("Seramik", 0.08f, 0.6f);
             var tut = v.gameObject.AddComponent<SphereCollider>(); tut.isTrigger = true; tut.center = new Vector3(0, 0.15f, 0); tut.radius = 0.22f;

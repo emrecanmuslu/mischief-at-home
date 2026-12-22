@@ -237,7 +237,7 @@ namespace Yaramaz.Editor
                 YpY("Mobilya/OvalHali", new Vector3(-0.2f, 0.002f, 0.3f)),
                 YpY("Mobilya/Masa", new Vector3(1.0f, 0, -0.9f)),
                 YpY("Esya/YnPecete", new Vector3(1.0f, 0.725f, -0.9f), 20),
-                YpY("Esya/MtfKavanoz", new Vector3(-1.0f, 0.08f, 0.05f), 0, null, true),
+                YpY("Esya/YnKavanozDevrik", new Vector3(-0.8f, 0.02f, 0.2f), 0, null, true), // mobil test 3: havada duran dik kavanoz yerine halıda devrik kavanoz
                 YpY("Esya/YnKirinti", new Vector3(-0.6f, 0.004f, 0.75f), 0, "kirinti1"),
                 YpY("Esya/YnKirinti", new Vector3(0.35f, 0.004f, 0.85f), 50, "kirinti2"),
                 YpY("Esya/YnKirinti", new Vector3(-0.35f, 0.004f, -0.25f), 100, "kirinti3"),

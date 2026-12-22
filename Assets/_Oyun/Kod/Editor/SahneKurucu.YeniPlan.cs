@@ -37,7 +37,7 @@ namespace Yaramaz.Editor
         {
             SekerSepetiKur(); SadeSekerSepetiKur(); OrtuKur(); KeceMakasKur(); RobotSupurgeKur(); YiginKur("YnUnYigini", new Color(0.97f, 0.96f, 0.93f));
             YiginKur("YnKirinti", new Color(0.70f, 0.48f, 0.28f)); SacKurutmaKur(); SacKurutmaKur(asili: true); SacKurutmaTutucuKur(); OrtuKancasiKur();
-            BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur();
+            BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur(); KavanozDevrikKur();
             SariCizmeKur(); CamasirMakinesiKur(); HortumKur(); AgacTopKur(); SebilKur(); DolanKapKur("YnBardak", "bardak", YpKirmizi, new Color(0.98f, 0.62f, 0.22f));
             DolanKapKur("YnKupa", "kupa", new Color(0.55f, 0.72f, 0.86f), new Color(0.97f, 0.95f, 0.90f)); KoliBandiKur(); TermosKur(); UyuyanBabaKur(); KapiHedefiKur();
         }
@@ -135,11 +135,35 @@ namespace Yaramaz.Editor
         static void KoliBandiKur()
         {
             var k = YpKok("YnKoliBandi");
-            ModelEkle(k, "KoliBandi", Vector3.zero, 0f, 1f, MD("Karton", new Color(0.72f, 0.55f, 0.36f)), MP("Bant", YpTuruncu), MP("Uc", YpTuruncu * 1.04f)); // Blender modeli (2026-12-15)
-            KucukEsya(k, "koliBandi", new Vector3(0, 0.025f, 0), new Vector3(0.12f, 0.05f, 0.12f), 0.1f, 0.1f, FizikMalzemesi("Plastik", 0.3f, 0.5f), YpTuruncu);
+            // Blender modeli (mobil test 3): kapalı rulo (yanlardan içi görünmez), kahverengi koli bandı, sarkan dişli uç, turuncu kesici + metal diş
+            ModelEkle(k, "KoliBandi", Vector3.zero, 0f, 1f, MD("Karton", new Color(0.72f, 0.58f, 0.40f)), MP("Bant", KoliBantRengi), MP("Uc", KoliBantRengi * 1.04f),
+                MP("Kesici", YpTuruncu), MP("KesiciDis", new Color(0.78f, 0.78f, 0.80f)));
+            KucukEsya(k, "koliBandi", new Vector3(0, 0.025f, 0), new Vector3(0.12f, 0.05f, 0.12f), 0.1f, 0.1f, FizikMalzemesi("Plastik", 0.3f, 0.5f), KoliBantRengi);
             var t = k.gameObject.AddComponent<PopUpTetik>(); t.mod = PopUpModu.Bant; t.olayEsya = "kurabiyeKutusu"; t.olayYer = "bantlandi";
             Buyut(k, 1.4f, 0.12f);
             Kaydet(k, "Esya/YnKoliBandi");
+        }
+
+        static readonly Color KoliBantRengi = new(0.50f, 0.35f, 0.21f); // kahverengi koli bandı (turuncu kesiciden ayrılsın)
+
+        /// Seviye 15 "kavanoz çoktan kırıldı": yerde devrilmiş kavanoz (kapak ötede, kurabiyeler ve kırıntılar yerde). Sabit süs:
+        /// sürüklenmez, yalnız çarpışır (yatık kavanoz kutusu + kapak kutusu, ağ sınırından).
+        static void KavanozDevrikKur()
+        {
+            var k = YpKok("YnKavanozDevrik");
+            var kirmizi = new Color(0.82f, 0.30f, 0.25f); var cikolata = new Color(0.32f, 0.20f, 0.14f);
+            var m = ModelEkle(k, "Kavanoz_Devrik", Vector3.zero, 0f, 1f, ("Cam", new Color(MtfKavanozRengi.r, MtfKavanozRengi.g, MtfKavanozRengi.b, 0.35f), KM.Ozel),
+                MD("Kurabiye", MtfKurabiyeRengi), MD("KurabiyeDis", MtfKurabiyeRengi), MD("CikolataDis", cikolata), MD("Kirinti", MtfKurabiyeRengi * 0.9f),
+                MP("Kapak", kirmizi), MP("Dis", kirmizi * 0.88f), MP("Tepe", kirmizi), MD("Etiket", new Color(0.96f, 0.90f, 0.75f)),
+                MD("EtiketResim", MtfKurabiyeRengi), MD("EtiketNokta", cikolata));
+            if (m != null)
+                foreach (var ad in new[] { "Cam", "Kapak" })
+                {
+                    var p = m.Find(ad); if (p == null || !p.TryGetComponent<MeshRenderer>(out var r)) continue;
+                    var b = r.bounds; var c = k.gameObject.AddComponent<BoxCollider>();
+                    c.center = k.InverseTransformPoint(b.center); c.size = k.InverseTransformVector(b.size); c.size = new Vector3(Mathf.Abs(c.size.x), Mathf.Abs(c.size.y), Mathf.Abs(c.size.z));
+                }
+            Kaydet(k, "Esya/YnKavanozDevrik");
         }
 
         // ------------------------------------------------------------------ Seviye 6/15: robot süpürge ve yığınlar

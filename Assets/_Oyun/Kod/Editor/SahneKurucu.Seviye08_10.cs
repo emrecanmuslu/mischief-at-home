@@ -146,26 +146,34 @@ namespace Yaramaz.Editor
         /// mavi, mor, yeşil kapalı. Sıra (soldan): mavi, kırmızı, mor, yeşil, sarı. Bugün = yeşil (yem çizelgesinde ilk tiksiz kare).
         /// Bölmeler yalnız yemlik akvaryumun kapağına oturunca (kalıcı) dokunulabilir; öncesinde tutmak sürükler.
         /// Kök yalnız kutu çarpıştırıcı (tutma küresi yok: küre bölmelere giden ışını keserdi).
+        const float YemlikKapakAcisi = 100f;
+
         static void Sv8YemlikKur()
         {
             var k = new GameObject("Sv8Yemlik").transform;
             Color beyaz = new(0.95f, 0.94f, 0.90f);
-            ModelEkle(k, "YemlikTepsi", Vector3.zero, 0f, 1f, MP("Tepsi", beyaz), MP("Ara", beyaz * 0.92f), MD("Nokta", Sv8Kirmizi)); // Blender modeli (2026-12-15)
             var bolmeler = new (string kimlik, Color renk, bool acik)[]
             {
                 ("bolmeMavi", Sv8Mavi, false), ("bolmeKirmizi", Sv8Kirmizi, true), ("bolmeMor", Sv8Mor, false), ("bolmeYesil", Sv8Yesil, false), ("bolmeSari", Sv8Sari, true),
             };
+            // Blender modeli (mobil test 3, Araclar/Blender/mobil3): beş gerçek oyuk bölme, ayrı kapaklar (pivot = arka menteşe) ve bölme
+            // içinde yem tepecikleri. Kapak{i}/Yem{i} model listesinden bölmelerin altına taşınır (x = -0,2 + 0,1 i)
+            var boya = new List<(string, Color, Kutu3B.Malzeme)> { MP("Tepsi", beyaz), MP("Ara", beyaz * 0.92f), MD("Nokta", Sv8Kirmizi) };
+            for (int i = 0; i < bolmeler.Length; i++) { boya.Add(MP("Kapak" + i, bolmeler[i].renk)); boya.Add(MD("Yem" + i, Sv8YemRengi)); }
+            var mdl = ModelEkle(k, "YemlikTepsi", Vector3.zero, 0f, 1f, boya.ToArray());
             for (int i = 0; i < bolmeler.Length; i++)
             {
                 var (kim, renk, acik) = bolmeler[i];
                 var b = Bos("Bolme" + i, k, new Vector3(-0.2f + i * 0.1f, 0.045f, 0), 0);
-                var kapali = Kutu(b, "KapakKapali", new Vector3(0.088f, 0.012f, 0.1f), 0.3f, Kutu3B.Malzeme.Plastik, renk, new Vector3(0, 0.006f, 0));
+                var kapak = mdl.Find("Kapak" + i); var yem = mdl.Find("Yem" + i);
+                var kapali = Bos("KapakKapali", b, Vector3.zero, 0);
+                kapak.SetParent(kapali, true); kapak.name = "Kapak";
                 var acikG = Bos("Acik", b, Vector3.zero, 0);
-                var mentese = Bos("Mentese", acikG, new Vector3(0, 0.006f, 0.05f), 0); mentese.localEulerAngles = new Vector3(-100f, 0, 0);
-                Kutu(mentese, "Kapak", new Vector3(0.088f, 0.012f, 0.1f), 0.3f, Kutu3B.Malzeme.Plastik, renk, new Vector3(0, 0, -0.05f));
+                var mentese = Bos("Mentese", acikG, b.InverseTransformPoint(kapak.position), 0); // kapak pivotu = arka menteşe ekseni
+                Object.Instantiate(kapak.gameObject, kapak.position, kapak.rotation, mentese).name = "Kapak";
+                mentese.localEulerAngles = new Vector3(YemlikKapakAcisi, 0, 0); // ön kenar kalkar, kapak arkaya yaslanır
                 // açılmamış bölmede bir tutam yem; açılmış (verilmiş) bölme boş
-                if (acik) Kutu(acikG, "Bos", new Vector3(0.07f, 0.004f, 0.08f), 0.3f, Kutu3B.Malzeme.Duz, beyaz * 0.85f, new Vector3(0, -0.004f, 0));
-                else Kutu(acikG, "Yem", new Vector3(0.07f, 0.006f, 0.08f), 0.4f, Kutu3B.Malzeme.Duz, Sv8YemRengi, new Vector3(0, -0.003f, 0));
+                if (acik) Object.DestroyImmediate(yem.gameObject); else { yem.SetParent(acikG, true); yem.name = "Yem"; }
                 var bc = b.gameObject.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(0.092f, 0.03f, 0.105f); bc.center = new Vector3(0, 0.012f, 0);
                 var d = b.gameObject.AddComponent<DokunEsya>(); d.kimlik = kim; d.acik = acik; d.tekSefer = true;
                 d.acikGorunum = acikG.gameObject; d.kapaliGorunum = kapali.gameObject;
