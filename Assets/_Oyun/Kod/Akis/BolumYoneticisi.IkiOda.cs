@@ -24,10 +24,12 @@ namespace Yaramaz
 
         static bool KutuIcinde(Vector4 b, Vector3 p, float pay) => p.x >= b.x - pay && p.x <= b.y + pay && p.z >= b.z - pay && p.z <= b.w + pay;
 
-        /// Noktanın bulunduğu oda (yan odalar önce; hiçbirinde değilse ana oda, 0).
+        /// Noktanın bulunduğu oda (yan odalar önce; hiçbirinde değilse ana oda, 0). Geçitli bölümde kapı eşiğinin payı çocuğun
+        /// görünürlüğüyle aynıdır (GecitteMi): eşikte görünen çocuk o odada sayılır, kamera boş odaya dönmez.
         public int OdaNo(Vector3 p)
         {
-            for (int i = 1; i < odaKutulari.Count; i++) if (KutuIcinde(odaKutulari[i], p, 0.12f)) return i;
+            for (int i = 1; i < odaKutulari.Count; i++)
+                if (KutuIcinde(odaKutulari[i], p, gecitVar && i < gecitKapi.Length && gecitKapi[i] != null ? gecitKapi[i].pay : 0.12f)) return i;
             return 0;
         }
 

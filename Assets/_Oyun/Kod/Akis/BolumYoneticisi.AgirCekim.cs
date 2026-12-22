@@ -39,6 +39,9 @@ namespace Yaramaz
             {
                 var f = cocuk.transform.position - izNokta; f.y = 0;
                 if (f.magnitude > izMesafe) return;
+                // iki oda: çocuk hedefin odasına girmeden (geçitte ya da öbür odadayken) ağır çekim başlamaz; düz çizgi uzaklığı duvarın
+                // ardından da kısa çıkar, oyuncu yavaşlayan çocuğu görmeden süre akardı
+                if (gecitVar && (cocukGizli || OdaNo(cocuk.transform.position) != OdaNo(izNokta))) return;
                 AgirBasla();
                 // öğretim (Seviye 1): oyuncu ilk sürüklemesini yapana dek ağır çekim neredeyse donar, sayaç akmaz. Mobil test 2
                 // (2026-12-21): eskiden çocuk yarı yolda durup boşta bekliyor, sürükleyince yeniden koşup sonra ağır çekime giriyordu
