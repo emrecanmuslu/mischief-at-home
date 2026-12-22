@@ -28,7 +28,11 @@ namespace Yaramaz.Editor
                 Color renk = Color.white; var m = KM.Plastik;
                 foreach (var b in boya) if (b.parca == ad) { renk = b.renk; m = b.m; break; }
                 var g = new GameObject(ad); g.transform.SetParent(kok, false);
-                g.transform.localPosition = mf.transform.localPosition; g.transform.localRotation = mf.transform.localRotation; g.transform.localScale = mf.transform.localScale;
+                // FBX köküne göre dönüşüm (mobil test 3, 2026-12-22, Seviye 7 portmanto): iç içe nesneli FBX'te (mont → düğme/yaka,
+                // şemsiye → sap/klips) alt parçanın yerel dönüşümü ebeveynine göredir; düz listeye alınınca ebeveynin yeri/dönüşü
+                // kayboluyor, parçalar 0,7 m aşağıda havada kalıyor, eski sınıra oturtma da modeli eziyordu
+                var rel = fbx.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                g.transform.localPosition = rel.GetPosition(); g.transform.localRotation = rel.rotation; g.transform.localScale = rel.lossyScale;
                 g.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
                 var mr = g.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = m == KM.Duz ? ay.duzRenk : m == KM.Ahsap ? ay.ahsap : ay.plastik;
