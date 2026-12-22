@@ -190,8 +190,9 @@ def s77():
           Y('D2_KilerRafi', -0.7, 0, 1.25), Y('CamasirSepeti', -1.1, 0, -0.5),
           Y('KrdTerlik', 0.2, 0, -0.6, 30, 'terlik'),
           Y('D2_YanOda', 6.0, 0, 0),
-          Y('D2_UcluPriz', 6.2, 0, 1.4, 0, 'priz', 'dogru=1;simge=ay,cark,ampul;tohum=77'),
-          Y('D2_KurutmaAski', 6.9, 0, 0.3, 90),
+          Y('D2_UcluPriz', 6.2, 0, 1.4, 0, 'priz', 'dogru=1;simge=ay,kurutucu,ampul;tohum=77'),
+          Y('YnKurutmaMakinesi', 6.85, 0, 1.27),  # D2-34: fişli kurutucu; mavi kablosu prizin mavi fişine (modelde, bu yerleşime göre)
+          Y('D2_KurutmaAski', 7.0, 0, -0.35, 90),  # süs, öne alındı
           Y('SigortaKutusu', 5.7, 1.3, 1.54, 0))  # sapma tamamlandı (2026-12-20): bedelli ana şalter (KAM 2)
     s.cocuk(-0.6, -1.0, 30)
     s.durum('makine', 'cark', hedef='camasirMakinesi', varinca=2, sureDolunca='gumgum', agir=20, istek=('uyku',),

@@ -404,7 +404,8 @@ namespace Yaramaz
         }
 
         /// Dil bağımsız keçe cihaz çizimi (televizyon, müzik kulesi, akvaryum, lamba, ütü, vantilatör, radyo; 2026-12-22 D2-9: ampul,
-        /// gece lambası (ay), dişli çark (motorlu makine), sıcak dalga (ısın), priz, zımpara, çamaşır makinesi, pikap, disko topu).
+        /// gece lambası (ay), dişli çark (motorlu makine), sıcak dalga (ısın), priz, zımpara, çamaşır makinesi, pikap, disko topu;
+        /// D2-34: çamaşır kurutma makinesi "kurutucu").
         static void CihazCiz(string ad, Transform ust, Vector2 yer)
         {
             var k = Mekanik.Duz("Cihaz_" + ad, ust, new Vector2(10, 10), new Color(0, 0, 0, 0)); k.anchoredPosition = yer;
@@ -511,6 +512,25 @@ namespace Yaramaz
                     Nokta("Cam", k, new Vector2(0, -12), 66f, new Color(0.48f, 0.64f, 0.76f));
                     Nokta("Kopuk", k, new Vector2(-10, -24), 22f, new Color(0.94f, 0.95f, 0.96f)); Nokta("Kopuk2", k, new Vector2(12, -28), 16f, new Color(0.94f, 0.95f, 0.96f));
                     break;
+                case "kurutucu": // çamaşır kurutma makinesi (S77 modeli): beyaz kasa, su haznesi (mavi damla), program düğmesi + turuncu
+                    {             // sıcak hava dalgaları, kalın çerçeveli büyük kapak, isli camda renkli çamaşırlar, altta ızgara
+                        var turuncu = new Color(0.92f, 0.50f, 0.28f);
+                        Mekanik.Kece("Kasa", k, new Vector2(134, 158), new Color(0.94f, 0.93f, 0.90f), 16).anchoredPosition = Vector2.zero;
+                        Mekanik.Duz("Panel", k, new Vector2(114, 24), new Color(0.80f, 0.80f, 0.80f)).anchoredPosition = new Vector2(0, 58);
+                        Mekanik.Duz("Hazne", k, new Vector2(38, 16), new Color(0.92f, 0.91f, 0.88f)).anchoredPosition = new Vector2(-34, 58);
+                        Nokta("Damla", k, new Vector2(-34, 58), 9f, new Color(0.36f, 0.62f, 0.86f));
+                        Nokta("Dugme", k, new Vector2(14, 58), 18f, koyu);
+                        for (int i = 0; i < 3; i++) { var d = Mekanik.Duz("Isi", k, new Vector2(4, 15), turuncu); d.anchoredPosition = new Vector2(36 + i * 7, 58); d.localEulerAngles = new Vector3(0, 0, 12f); }
+                        Nokta("Cerceve", k, new Vector2(0, -8), 98f, new Color(0.70f, 0.71f, 0.73f));
+                        Nokta("Kapak", k, new Vector2(0, -8), 90f, new Color(0.88f, 0.89f, 0.90f));
+                        Nokta("Cam", k, new Vector2(0, -8), 62f, new Color(0.34f, 0.38f, 0.46f));
+                        Nokta("Camasir", k, new Vector2(-9, -20), 24f, new Color(0.92f, 0.56f, 0.38f));
+                        Nokta("Camasir2", k, new Vector2(12, -18), 18f, new Color(0.45f, 0.62f, 0.82f));
+                        Nokta("Camasir3", k, new Vector2(2, -29), 12f, new Color(0.96f, 0.86f, 0.55f));
+                        Mekanik.Duz("Kulp", k, new Vector2(8, 22), new Color(0.60f, 0.62f, 0.66f)).anchoredPosition = new Vector2(45, -8);
+                        for (int i = 0; i < 3; i++) Mekanik.Duz("Izgara", k, new Vector2(84, 4), new Color(0.62f, 0.64f, 0.67f)).anchoredPosition = new Vector2(0, -60 - i * 7);
+                        break;
+                    }
                 case "pikap": // pikap: ahşap kasa, siyah plak, kırmızı etiket, metal kol
                     {
                         Mekanik.Kece("Kasa", k, new Vector2(152, 104), new Color(0.56f, 0.38f, 0.24f), 14).anchoredPosition = Vector2.zero;

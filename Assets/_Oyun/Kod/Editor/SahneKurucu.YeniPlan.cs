@@ -38,7 +38,7 @@ namespace Yaramaz.Editor
             SekerSepetiKur(); SadeSekerSepetiKur(); OrtuKur(); KeceMakasKur(); RobotSupurgeKur(); YiginKur("YnUnYigini", new Color(0.97f, 0.96f, 0.93f));
             YiginKur("YnKirinti", new Color(0.70f, 0.48f, 0.28f)); SacKurutmaKur(); SacKurutmaKur(asili: true); SacKurutmaTutucuKur(); OrtuKancasiKur();
             BaloncukHalkasiKur(); HasirSepetKur(); PeceteKur(); KavanozDevrikKur();
-            SariCizmeKur(); CamasirMakinesiKur(); HortumKur(); AgacTopKur(); SebilKur(); DolanKapKur("YnBardak", "bardak", YpKirmizi, new Color(0.98f, 0.62f, 0.22f));
+            SariCizmeKur(); CamasirMakinesiKur(); KurutmaMakinesiKur(); HortumKur(); AgacTopKur(); SebilKur(); DolanKapKur("YnBardak", "bardak", YpKirmizi, new Color(0.98f, 0.62f, 0.22f));
             DolanKapKur("YnKupa", "kupa", new Color(0.55f, 0.72f, 0.86f), new Color(0.97f, 0.95f, 0.90f)); KoliBandiKur(); TermosKur(); UyuyanBabaKur(); KapiHedefiKur();
         }
 
@@ -357,6 +357,41 @@ namespace Yaramaz.Editor
             var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.3f, 0.02f); bc.size = new Vector3(0.6f, 0.6f, 0.54f);
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "camasirMakinesi";
             Kaydet(k, "Mobilya/YnCamasirMakinesi");
+        }
+
+        // ------------------------------------------------------------------ Seviye 77: çamaşır kurutma makinesi (D2-34, 2026-12-22)
+        [MenuItem("Yaramaz/Entegrasyon/Kurutma makinesini kur")]
+        public static void KurutmaMakinesiMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[Kurucu] Kurutma makinesi: önce Play'den çık."); return; }
+            KurutmaMakinesiKur(); AssetDatabase.SaveAssets(); Debug.Log("[Kurucu] Mobilya/YnKurutmaMakinesi kuruldu.");
+        }
+
+        /// "Kurutucunun fişini çek" (S77) görevindeki fişli kurutucu: yerinde duran sabit mobilya (sürüklenmez, açılmaz, dokunulmaz;
+        /// fiş yan odadaki üçlü prizden keçe kablo penceresiyle çekilir). Blender modeli Araclar/Blender/kurutma_makinesi/
+        /// uret_kurutma_makinesi.py (KurutmaMakinesi): çamaşır makinesiyle aynı aile (beyaz gövde, gri panel); büyük yuvarlak kapak, isli
+        /// camın ardında renkli çamaşırlar, su haznesi (damla), tek program düğmesi + turuncu sıcak hava işareti, altta ızgara. Arkadan çıkan
+        /// mavi fiş kablosu prizin mavi fişine (Fis2) gider: makine yan oda yerel (0,85; 0; 1,27), priz (0,2; 0; 1,4) yerleşimine göre
+        /// modellenmiştir (kablo penceresinde kurutucunun kablosu da mavi, simgesi "kurutucu").
+        static void KurutmaMakinesiKur()
+        {
+            const string fbx = "KurutmaMakinesi";
+            string hedef = EsyaModelYolu + fbx + ".fbx";
+            if (!System.IO.File.Exists(hedef)) { System.IO.File.Copy($"Araclar/Blender/kurutma_makinesi/{fbx}.fbx", hedef); AssetDatabase.ImportAsset(hedef); }
+            var k = YpKok("YnKurutmaMakinesi");
+            Color beyaz = new(0.95f, 0.95f, 0.94f), krom = new(0.78f, 0.8f, 0.83f), gri = new(0.6f, 0.62f, 0.66f), turuncu = new(0.92f, 0.5f, 0.28f);
+            var m = ModelEkle(k, fbx, Vector3.zero, 0f, 1f, MP("Govde", beyaz), MP("Ayak", new Color(0.25f, 0.25f, 0.27f)), MP("Tambur", new Color(0.62f, 0.64f, 0.68f)),
+                MD("Camasir1", new Color(0.92f, 0.56f, 0.38f)), MD("Camasir2", new Color(0.45f, 0.62f, 0.82f)), MD("Camasir3", new Color(0.96f, 0.86f, 0.55f)),
+                MP("KapakCerceve", new Color(0.88f, 0.89f, 0.9f)), MP("Krom", krom), MP("Cam", new Color(0.55f, 0.62f, 0.70f, 0.32f)), MP("Kulp", gri), MP("Mentese", gri),
+                MP("Panel", new Color(0.82f, 0.84f, 0.86f)), MP("Hazne", new Color(0.92f, 0.92f, 0.91f)), MP("HazneKulp", gri), MD("Damla", new Color(0.36f, 0.62f, 0.86f)),
+                MP("Dugme", gri), MP("Tutamak", new Color(0.72f, 0.74f, 0.77f)), MP("Ibre", turuncu), MD("Cizgi", new Color(0.35f, 0.36f, 0.4f)), MP("Dugme2", gri),
+                MD("Isik", new Color(0.98f, 0.66f, 0.32f)), MD("Isi", turuncu), MP("Izgara", new Color(0.62f, 0.64f, 0.67f)), MP("KabloCikis", new Color(0.3f, 0.31f, 0.33f)),
+                MP("Kablo", new Color(0.24f, 0.56f, 0.84f)));
+            var cam = m != null ? m.Find("Cam") : null; var ay = ArayuzAyarlari.Ornek;
+            if (cam != null && ay != null && ay.plastikSaydam != null) cam.GetComponent<MeshRenderer>().sharedMaterial = ay.plastikSaydam;
+            // katı gövde (kablo hariç: prizin dokunma alanını örtmesin); kapak 4,6 cm öne taşar
+            var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.42f, -0.023f); bc.size = new Vector3(0.6f, 0.84f, 0.626f);
+            D23Kaydet(k, "Mobilya/YnKurutmaMakinesi");
         }
 
         // ------------------------------------------------------------------ Seviye 27: hortum, dalda top + ağaç
