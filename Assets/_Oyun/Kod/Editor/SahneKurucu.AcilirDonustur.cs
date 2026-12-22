@@ -17,7 +17,7 @@ namespace Yaramaz.Editor
         [MenuItem("Yaramaz/Entegrasyon/Tüm mobilya dönüşümlerini uygula")]
         public static string EntegrasyonMobilyalari()
         {
-            var r = KutuModelDonustur() + AcilirModelDonustur() + KitaplikAltDaralt() + IkinciParca("Lavabo", "Kapak_Sol", "lavaboKapakSol") + IkinciParca("Televizyon", "Cekmece_Sol", "tvCekmeceSol");
+            var r = KutuModelDonustur() + AcilirModelDonustur() + KitaplikAltDaralt() + IkinciParca("Lavabo", "Kapak_Sol", "lavaboKapakSol") + IkinciParca("Televizyon", "Cekmece_Sol", "tvCekmeceSol") + OcakDugmeYeri();
             Debug.Log("[Kurucu] Entegrasyon mobilyaları:\n" + r);
             return r;
         }
@@ -45,6 +45,39 @@ namespace Yaramaz.Editor
             }
             finally { PrefabUtility.UnloadPrefabContents(kok); }
             return $"{prefab}/{parcaAdi}: {sonuc}\n";
+        }
+
+        /// Ocak düğme koruyucusunun yuvası ocak modelinin gerçek düğmelerine hizalanır (2026-12-22, A2: kubbe saydam olunca kapağın
+        /// panelin 5 cm önünde havada durduğu, kabartmalarının düğmelere denk gelmediği görüldü). Düğmelerin (Model/Dugme_*) ortası
+        /// ve arka yüzü ölçülür: kapağın kökü arka yüzü (panele yaslanır), kabartma ortası kökün 6 mm altında.
+        static string OcakDugmeYeri()
+        {
+            string yol = $"{PrefabKok}/Mobilya/MtfOcak.prefab"; var kok = PrefabUtility.LoadPrefabContents(yol); string sonuc = "yok";
+            try
+            {
+                var y = kok.transform.Find("DugmeYeri"); var m = kok.transform.Find("Model");
+                Vector3 en = Vector3.positiveInfinity, ek = Vector3.negativeInfinity; int n = 0;
+                if (m != null)
+                    foreach (var mf in m.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if (!mf.name.StartsWith("Dugme_") || mf.sharedMesh == null) continue;
+                        var b = mf.sharedMesh.bounds; n++;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            var c = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                            var p = kok.transform.InverseTransformPoint(mf.transform.TransformPoint(c)); en = Vector3.Min(en, p); ek = Vector3.Max(ek, p);
+                        }
+                    }
+                if (y != null && n > 0)
+                {
+                    // düğmelerin sınır ortası (x, y), arka yüzü (z): kapağın kökü panele yaslanır
+                    var yeni = new Vector3((en.x + ek.x) * 0.5f, (en.y + ek.y) * 0.5f + 0.006f, ek.z);
+                    if ((y.localPosition - yeni).sqrMagnitude > 1e-8f) { sonuc = y.localPosition.ToString("F4") + " → " + yeni.ToString("F4"); y.localPosition = yeni; PrefabUtility.SaveAsPrefabAsset(kok, yol); }
+                    else sonuc = "zaten hizalı " + yeni.ToString("F4");
+                }
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
+            return "MtfOcak/DugmeYeri: " + sonuc + "\n";
         }
 
         /// Kitaplık alt gövde çarpıştırıcısı yeni alt kapakların önüne taşıyor, dokunmayı yutuyordu: derinliği kapak kalınlığı kadar kısalır.

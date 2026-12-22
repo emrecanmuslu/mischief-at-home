@@ -141,8 +141,14 @@ namespace Yaramaz
             if (Time.time - sonVizilti > 0.4f) { sonVizilti = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.18f + hizV.magnitude * 0.25f); }
             // kamera: hızlandıkça görüş alanı hafifçe genişler (en çok %5; kamera sarsıntısı kapalıysa yarısı)
             var ek = EvKamerasi.Etkin; if (ek != null) ek.hizGenislet = 1f + hizO * (Ayarlar.Sarsinti > 0f ? 0.05f : 0.025f);
+            if (hizV.sqrMagnitude >= 0.0004f) Ilerle(dt);
+            // eğim gerçekleşen hızdan (çarpışma/sınırdan sonra): duvara dayalı itilirken SmoothDamp her karede hızı yeniden artırıp
+            // çarpışma söndürüyordu, ivme hep ileri sayılıp burun 3° kalkık kalıyordu (A1 notu, 2026-12-22)
             Egim(onceV, dt);
-            if (hizV.sqrMagnitude < 0.0004f) return;
+        }
+
+        void Ilerle(float dt)
+        {
             var adim = hizV * dt;
             var o = transform.position + Vector3.up * 0.1f;
             if (Physics.SphereCast(o, yaricap * 0.8f, adim.normalized, out var h, adim.magnitude + 0.04f, ~0, QueryTriggerInteraction.Ignore)

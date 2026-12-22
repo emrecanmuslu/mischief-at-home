@@ -182,7 +182,10 @@ namespace Yaramaz.Editor
                 Kutu(k, "Dugme" + i, new Vector3(0.035f, 0.035f, 0.035f), 0.3f, Kutu3B.Malzeme.Plastik, new Color(0.2f, 0.2f, 0.22f), new Vector3(-0.21f + i * 0.14f, 0.82f, -0.315f), false);
             Carpisma(k, "Izgara", "Cam", "FirinKol", "Dugme");
             // düğmelerin önü: düğme kapağı buraya takılır (priz kapağı gibi duvar yuvası)
-            var y = Ekle<Yuva>(k, "DugmeYeri", new Vector3(0, 0.82f, -0.335f));
+            // 2026-12-22 (A2): yuva ocak modelinin gerçek düğmelerine göre (düğme ortası y 0,8005, ön panel z -0,286; kapağın kabartma
+            // ortası kökünün 6 mm altında). Eskiden (0, 0,82, -0,335): kapak panelin 5 cm önünde havada, kabartmalar düğmelerin üstündeydi.
+            // Model dönüşümünden sonra OcakDugmeYeri() yeniden ölçüp hizalar.
+            var y = Ekle<Yuva>(k, "DugmeYeri", new Vector3(0, 0.8065f, -0.287f));
             y.kimlik = "ocakDugmesi"; y.duvar = true; y.kalici = true; y.yaricap = 0.22f; y.kabul = new[] { "dugmeKapagi" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             var isaret = new GameObject("Isaret").transform; isaret.SetParent(y.transform, false); isaret.localPosition = new Vector3(0, 0, -0.03f);
             var sr = isaret.gameObject.AddComponent<SpriteRenderer>(); sr.sprite = Sprite_("Halka"); sr.color = MtfSari;
@@ -373,9 +376,12 @@ namespace Yaramaz.Editor
             // Mobil test 3 (2026-12-22, kullanıcı: "gerçek ocak düğmesi koruyucusu olsun"): ocağa yapışan taban çerçevesi + mandal yuvası,
             // menteşeden sarkan arkası açık kubbe, boğumlu menteşe pimi, basmalı mandal (kök arka yüz, önü -z; 50 x 9 x 5,4 cm)
             Color taban = new(0.93f, 0.93f, 0.90f);
-            ModelEkle(k, "DugmeKapagi", Vector3.zero, 0f, 1f, MP("Kapak", renk), MP("Kabartma", renk * 0.95f), MP("Mandal", MtfSari), MD("Etiket", new Color(0.45f, 0.70f, 0.48f)), MD("Yuz", new Color(0.2f, 0.2f, 0.22f)),
+            // kubbe ve düğme kabartmaları yarı saydam ortak plastik (A1 notu, 2026-12-22: opak açık mavi görünüyordu, altındaki düğmeler
+            // seçilmiyordu); taban, menteşe ve mandal opak
+            Color kubbe = new(renk.r, renk.g, renk.b, 0.38f), kabartma = new(renk.r * 0.95f, renk.g * 0.95f, renk.b * 0.95f, 0.5f);
+            ModelEkle(k, "DugmeKapagi", Vector3.zero, 0f, 1f, ("Kapak", kubbe, Kutu3B.Malzeme.Ozel), ("Kabartma", kabartma, Kutu3B.Malzeme.Ozel),MP("Mandal", MtfSari), MD("Etiket", new Color(0.45f, 0.70f, 0.48f)), MD("Yuz", new Color(0.2f, 0.2f, 0.22f)),
                 MP("Taban", taban), MP("Mentese", taban * 0.92f));
-            var s = KucukEsya(k, "dugmeKapagi", new Vector3(0, 0, -0.027f), new Vector3(0.5f, 0.09f, 0.054f), 0.16f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
+            var s = KucukEsya(k, "dugmeKapagi", new Vector3(0, 0, -0.027f), new Vector3(0.52f, 0.09f, 0.054f), 0.16f, 0.15f, FizikMalzemesi("Plastik", 0.35f, 0.5f), renk);
             s.izBoyu = 0.5f; s.hoplama = 1.6f;
             Kaydet(k, "Esya/MtfDugmeKapagi");
         }

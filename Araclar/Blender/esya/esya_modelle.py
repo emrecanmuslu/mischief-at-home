@@ -969,32 +969,34 @@ def dugme_kapagi():
     # menteşeden sarkan kubbeli şeffaf kapak (arkası açık, 2 mm kabuk), her düğmenin önünde kubbe + çevre kaburgası (4 düğme yeri),
     # sağ altta tabana kancalanan sarı çocuk kilidi mandalı, solda yeşil etiket ve kilitli çocuk yüzü. 50 x 9 x ~5 cm.
     # Kök arka yüzün ortası (ocağa yaslanan yüz, y=0), ön -Y.
-    kutu('Taban', (0.5, 0.006, 0.014), (0, -0.003, 0.038), 0.5, 2)
-    kutu('Taban', (0.5, 0.006, 0.012), (0, -0.003, -0.039), 0.5, 2)
-    for sx in (-1, 1): kutu('Taban', (0.012, 0.006, 0.09), (sx * 0.244, -0.003, 0), 0.5, 2)
-    kutu('Taban', (0.05, 0.01, 0.006), (0.19, -0.008, -0.041), 0.5, 1)  # mandal karşılığı (tırnak yuvası)
+    # 2026-12-22 (A2, kubbe saydam olunca görüldü): kabartmalar ocak modelinin gerçek düğmelerine oturur (x ±0,067 / ±0,183;
+    # eskiden ±0,04 / ±0,12, düğmeler kabartmaların dışında kalıyordu); kapak 50 cm, etiket ve mandal düğme aralarına alındı.
+    kutu('Taban', (0.52, 0.006, 0.014), (0, -0.003, 0.038), 0.5, 2)
+    kutu('Taban', (0.52, 0.006, 0.012), (0, -0.003, -0.039), 0.5, 2)
+    for sx in (-1, 1): kutu('Taban', (0.012, 0.006, 0.09), (sx * 0.254, -0.003, 0), 0.5, 2)
+    kutu('Taban', (0.05, 0.01, 0.006), (0.125, -0.008, -0.041), 0.5, 1)  # mandal karşılığı (tırnak yuvası)
     # şeffaf kubbe kapak: y -0.006..-0.044, z -0.044..0.032; üst kenar menteşe boğumlarına oturur
     yf = -0.044
-    _tepsi('Kapak', (0.48, 0.076, 0.076), (0, -0.006, -0.006), 0.03, 4, 0.002, kes_y=0.0)
-    for x in (-0.12, -0.04, 0.04, 0.12):
+    _tepsi('Kapak', (0.50, 0.076, 0.076), (0, -0.006, -0.006), 0.03, 4, 0.002, kes_y=0.0)
+    for x in (-0.183, -0.067, 0.067, 0.183):
         elips('Kabartma', 0.026, (x, yf + 0.002, -0.006), (1, 0.32, 1), 8, 20, 0)
         h = halka('Kabartma', 0.0285, 0.0016, 24, 4); donustur(h, (x, yf - 0.0005, -0.006), (90, 0, 0))
-    for x in (-0.16, -0.08, 0.0, 0.08, 0.16): kutu('Kabartma', (0.003, 0.003, 0.03), (x, yf - 0.0008, -0.006), 0.5, 1)
+    for x in (-0.228, 0.0, 0.228): kutu('Kabartma', (0.003, 0.003, 0.03), (x, yf - 0.0008, -0.006), 0.5, 1)
     # menteşe: pim + kapağa/tabana sırayla bağlı boğumlar
-    boru('Mentese', [(-0.235, -0.009, 0.039), (0.235, -0.009, 0.039)], 0.0022, 8)
-    for x in (-0.2, -0.12, -0.04, 0.04, 0.12, 0.2): boru('Mentese', [(x - 0.016, -0.009, 0.039), (x + 0.016, -0.009, 0.039)], 0.0042, 10)
+    boru('Mentese', [(-0.245, -0.009, 0.039), (0.245, -0.009, 0.039)], 0.0022, 8)
+    for x in (-0.21, -0.125, -0.04, 0.04, 0.125, 0.21): boru('Mentese', [(x - 0.016, -0.009, 0.039), (x + 0.016, -0.009, 0.039)], 0.0042, 10)
     # çocuk kilidi mandalı: basmalı sarı düğme, tutunma çizgileri, alttan tabandaki yuvaya giren tırnak
-    kutu('Mandal', (0.042, 0.01, 0.024), (0.19, yf - 0.003, -0.019), 0.6, 2)
-    for dx in (-0.01, 0.0, 0.01): kutu('Mandal', (0.003, 0.0025, 0.016), (0.19 + dx, yf - 0.0085, -0.019), 0.5, 1)
-    kutu('Mandal', (0.03, 0.004, 0.016), (0.19, yf + 0.002, -0.036), 0.4, 1)
-    kutu('Mandal', (0.03, 0.032, 0.003), (0.19, -0.026, -0.0445), 0.4, 1)
+    kutu('Mandal', (0.042, 0.01, 0.024), (0.125, yf - 0.003, -0.019), 0.6, 2)
+    for dx in (-0.01, 0.0, 0.01): kutu('Mandal', (0.003, 0.0025, 0.016), (0.125 + dx, yf - 0.0085, -0.019), 0.5, 1)
+    kutu('Mandal', (0.03, 0.004, 0.016), (0.125, yf + 0.002, -0.036), 0.4, 1)
+    kutu('Mandal', (0.03, 0.032, 0.003), (0.125, -0.026, -0.0445), 0.4, 1)
     # yeşil etiket, kilitli çocuk yüzü ve üstünde küçük asma kilit simgesi
-    elips('Etiket', 0.019, (-0.195, yf + 0.0005, -0.003), (1, 0.15, 1), 6, 20, 0)
-    h = halka('Yuz', 0.0135, 0.0008, 24, 4); donustur(h, (-0.195, yf - 0.0022, -0.004), (90, 0, 0))
-    for x in (-0.2, -0.19): elips('Yuz', 0.0018, (x, yf - 0.0024, 0.0), (1, 0.4, 1), 6, 8, 0)
-    boru('Yuz', [(-0.2015, yf - 0.0026, -0.0085), (-0.195, yf - 0.0028, -0.0105), (-0.1885, yf - 0.0026, -0.0085)], 0.001, 5)
-    h = halka('Yuz', 0.003, 0.0008, 12, 4); donustur(h, (-0.195, yf - 0.0024, 0.0125), (90, 0, 0))
-    kutu('Yuz', (0.008, 0.0015, 0.0055), (-0.195, yf - 0.0026, 0.0095), 0.3, 1)
+    elips('Etiket', 0.019, (-0.125, yf + 0.0005, -0.003), (1, 0.15, 1), 6, 20, 0)
+    h = halka('Yuz', 0.0135, 0.0008, 24, 4); donustur(h, (-0.125, yf - 0.0022, -0.004), (90, 0, 0))
+    for x in (-0.13, -0.12): elips('Yuz', 0.0018, (x, yf - 0.0024, 0.0), (1, 0.4, 1), 6, 8, 0)
+    boru('Yuz', [(-0.1315, yf - 0.0026, -0.0085), (-0.125, yf - 0.0028, -0.0105), (-0.1185, yf - 0.0026, -0.0085)], 0.001, 5)
+    h = halka('Yuz', 0.003, 0.0008, 12, 4); donustur(h, (-0.125, yf - 0.0024, 0.0125), (90, 0, 0))
+    kutu('Yuz', (0.008, 0.0015, 0.0055), (-0.125, yf - 0.0026, 0.0095), 0.3, 1)
     for ad in ('Taban', 'Kabartma', 'Mentese', 'Mandal', 'Yuz'): birlestir(ad)
 
 def kapi_kilidi():

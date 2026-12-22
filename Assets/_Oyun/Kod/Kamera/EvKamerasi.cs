@@ -247,7 +247,7 @@ namespace Yaramaz
         /// Yakın duvar payı (mobil test 3, Seviye 11: "sol duvar kadrajın solunu kaplıyor"). Kamera bir köşeye asılı; köşenin iki
         /// duvarı kameraya birkaç santim uzakta, bakış ona paralel yaklaşınca duvar ekranın bir kenarını boydan boya kaplar. Açılış
         /// bakışı, noktalar (çocuk, hedef, araç) kadrajdan kaçmadan (kenar payları 3°'nin ya da şimdikinin altına inmeden) yakın
-        /// duvarın en az göründüğü yana çevrilir. Yalnız bölüm başında, 61 bakış × 171 ışın, fizik yok (duvarlar düzlem).
+        /// duvarın en az göründüğü yana çevrilir. Yalnız bölüm başında, 3 × 61 bakış × 171 ışın, fizik yok (duvarlar düzlem).
         void DuvarPayi(Vector3[] noktalar)
         {
             if (duvarSiniri == Vector4.zero || noktalar == null) return;
