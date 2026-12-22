@@ -55,13 +55,13 @@ namespace Yaramaz
             if (odaG != null && !string.IsNullOrEmpty(v.odaDurumu)) foreach (var bd in odaG.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(v.odaDurumu);
             if (odaG != null) OdaParcaGizle(odaG.transform, v.odaDurumu);
             if (odaG != null && v.caliBoyu < 0.999f) CaliKucult(odaG.transform, v.caliBoyu);
-            var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>(); var yanOdalar = new List<Vector3>();
+            var bolmeler = new List<Kutu3B>(); var yerlesenler = new List<GameObject>(); var yanOdalar = new List<Vector3>(); yanOdaNesneleri.Clear();
             foreach (var y in v.yerlesimler)
             {
                 var pf = BolumVarliklari.Prefab(v, y.prefab);
                 if (pf == null) continue;
                 var g = Instantiate(pf, y.konum, Quaternion.Euler(0, y.aci, 0), bolumKok);
-                if (pf.name.Contains("YanOda")) yanOdalar.Add(y.konum);
+                if (pf.name.Contains("YanOda")) { yanOdalar.Add(y.konum); yanOdaNesneleri.Add(g); }
                 yerlesenler.Add(g);
                 // boyutlu yerleşim (Bölme): Kutu3B kökün ağı ve çarpıştırıcısı verilen boyda yeniden kurulur; oda temasının duvar rengini alır
                 if (y.olcek != Vector3.zero && g.TryGetComponent<Kutu3B>(out var kb))
@@ -101,6 +101,7 @@ namespace Yaramaz
             Zemin.Kur(bolumKok, odaG); // ayak sesleri: halı / parke / fayans / çim bölgeleri (seviye başına bir kez)
             var basYer = BaslangicSec(v, out float basAci);
             cocuk.Yerles(basYer, basAci);
+            GecitKur(v, odaG); // iki oda: çocuk kapıdan yan odaya yürüyebilir (A3b; başlangıç yeri seçildikten sonra)
             cocuk.Tut(BolumVarliklari.Prefab(v, v.cocukElinde));
             if (evKamerasi != null)
             {
@@ -558,6 +559,7 @@ namespace Yaramaz
         void Temizle()
         {
             Temizleniyor = true;
+            GecitKaldir();
             CocukIzi.Kaldir(); AnneYakalar.Kaldir(); // kaza sonu izleri ve sahnesi
             for (int i = bolumKok.childCount - 1; i >= 0; i--)
             {

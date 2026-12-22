@@ -45,6 +45,21 @@ namespace Yaramaz
         /// Kameranın gösterdiği oda: odağı (yoksa kendi yeri) hangi odadaysa.
         public int KameraOdasi(Vector3 yer, Vector3 odak) => OdaNo(odak != Vector3.zero ? odak : yer);
 
+        /// Sıradaki ipucu adımı bir eşyayı öbür odadaki bir yere koymaksa o eşya (ve yerin odası); değilse null.
+        public SurukleEsya OdalarArasiAdim(out int hedefOda)
+        {
+            hedefOda = -1;
+            if (!aktif || durum == null || odaKutulari.Count < 2) return null;
+            var adimlar = Adimlar(durum); if (adimlar.Length == 0) return null;
+            var a = adimlar[SiradakiAdim(adimlar)];
+            if (string.IsNullOrEmpty(a.yer) || AdimTamam(a)) return null;
+            if (IpucuEsyasi(a.esya) is not SurukleEsya e || !e.Suruklenebilir) return null;
+            var y = a.yer == "cocuk" ? (cocuk != null ? cocuk.transform : null) : Etkilesimli.Bul(a.yer)?.transform;
+            if (y == null) return null;
+            hedefOda = OdaNo(y.position);
+            return hedefOda != EsyaOdasi(e) ? e : null;
+        }
+
         /// Eşyanın sürükleme kutusu hangi odanın (kutusu eşleşmiyorsa bulunduğu yere göre).
         public int EsyaOdasi(SurukleEsya e)
         {

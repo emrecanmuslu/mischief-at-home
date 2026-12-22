@@ -203,6 +203,44 @@ namespace Yaramaz
             hedefTaban = p; // kalkıklık ve tutuş payı FixedUpdate'te eklenir
         }
 
+        /// İki oda (A3b, 2026-12-22): eşya KAM düğmesiyle öbür odaya geçti. Sürükleme kutusu o odanınki olur; tutuluyorsa parmağın
+        /// yeni kameradaki yerine (kutunun içinde) ışınlanır, kalkık duruşla parmakta kalır; küçük pof ve nabız. ekran null: kutunun ortası
+        /// (test). Duvarın içinden geçmez: konum doğrudan verilir, fizik hızı sıfırlanır.
+        public void OdayaGec(Vector4 kutu, Vector2? ekran)
+        {
+            odaSiniri = kutu;
+            Vector3 merkez = new((kutu.x + kutu.y) * 0.5f, 0f, (kutu.z + kutu.w) * 0.5f), p = merkez;
+            if (ekran.HasValue && kamera != null)
+            {
+                // parmak sol alttaki düğmede: eşya parmağın biraz sağ üstünde görünür (düğmenin ve parmağın altında kalmaz); sürükledikçe
+                // bu pay korunur. Görüntünün dışına düşerse odanın ortasına doğru çekilir.
+                var hedefEkran = ekran.Value + new Vector2(Screen.width * 0.14f, Screen.height * 0.16f);
+                ekranOfset = hedefEkran - ekran.Value;
+                if (Esle(hedefEkran, 0f, out var q, out _, out _)) p = q;
+            }
+            p.x = Mathf.Clamp(p.x, kutu.x + yaricap, kutu.y - yaricap);
+            p.z = Mathf.Clamp(p.z, kutu.z + yaricap, kutu.w - yaricap);
+            if (kamera != null)
+                for (int i = 0; i < 4; i++)
+                {
+                    var vp = kamera.WorldToViewportPoint(p + Vector3.up * boy * 0.5f);
+                    if (vp.z > 0f && vp.x > 0.06f && vp.x < 0.94f && vp.y > 0.12f && vp.y < 0.92f) break;
+                    p = Vector3.Lerp(p, merkez, 0.5f);
+                }
+            if (bulundugu != null) { bulundugu.dolu = null; bulundugu = null; }
+            oturma.Stop(); havaTw.Stop();
+            if (transform.parent != ilkEbeveyn) transform.SetParent(ilkEbeveyn, true);
+            var h = p + Vector3.up * (tutuluyor ? FizikKalkis : 0.02f);
+            rb.position = h; transform.position = h;
+            rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            hedefTaban = p; tutmaOfset = Vector3.zero; hedef = oncekiHedef = h; parmakHizi = Vector3.zero; oncekiKonum = h; takilma = 0f;
+            tutmaBaslangic = Time.unscaledTime - KalkisSuresi; aday = null; BalonYuvasi(null);
+            if (iz != null && tutuluyor) IzGuncelle();
+            Physics.SyncTransforms();
+            Tween.PunchScale(transform, basOlcek * 0.22f, 0.3f, 7, useUnscaledTime: true);
+            Parcacik.Tutam(h + Vector3.up * boy * 0.5f, new Color(1f, 0.92f, 0.7f), 6, 0.25f, Mathf.Clamp(yaricap, 0.12f, 0.3f), 0.03f, 0.8f);
+        }
+
         /// Parmağın gösterdiği yer: eşyanın tabanı parmak ışınının değdiği yüzeyde (dik yüzeyde önünde). duzlemY: hiçbir şeye
         /// değmezse kullanılan yatay düzlem.
         bool Esle(Vector2 ekran, float duzlemY, out Vector3 p, out Collider vurulan, out Ray r)

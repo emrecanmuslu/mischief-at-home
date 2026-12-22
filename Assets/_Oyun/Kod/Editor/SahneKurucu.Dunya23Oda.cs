@@ -822,6 +822,9 @@ namespace Yaramaz.Editor
             Kutu(oda, "PencereCerceve", new Vector3(1.04f, 0.94f, 0.05f), 0.06f, KM.Duz, Color.white, new Vector3(0.55f, 1.55f, R + 0.01f), false);
             YanOdaDekor(oda, R);
             Carpisma(oda, "Pencere", "Derz", "Dekor");
+            // ana odaya açılan kapı (A3b, 2026-12-22: çocuk kapıdan yan odaya yürür; BolumYoneticisi.Gecit). Sol duvarda, KAM 2'nin
+            // arkasında: kasa iç yüzle aynı hizada; kanat geçitte dışarı açılır
+            KapiTak(oda, "Kapi_Ic_082", 'L', 0f, false, IcKapiRengi, out _, duvarOrta: -R - 0.085f);
             PencereSusu(oda, "Pencere_Cati", new Vector3(0.55f, 1.55f, R - 0.06f), new Vector2(0.9f, 0.8f), new Color(0.66f, 0.54f, 0.40f));
             var y = Ekle<Yuva>(oda, "YanOdaYer", Vector3.zero); y.kimlik = "yanOdaYer"; y.serbest = true; y.alan = new Vector2(1.4f, 1.4f);
             return oda;

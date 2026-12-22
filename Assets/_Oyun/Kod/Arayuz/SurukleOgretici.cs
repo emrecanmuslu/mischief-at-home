@@ -20,6 +20,7 @@ namespace Yaramaz
         public TMP_Text yazi;
 
         Transform kaynak, hedef; float kaynakYuk, hedefYuk; Camera kam; RectTransform tuval; float t; bool acik;
+        RectTransform hedefArayuz; // hedef bir arayüz düğmesi (iki oda öğreticisi: eşyayı KAM düğmesine sürükle, A3b)
         const float Dongu = 2.4f;
 
         void Awake() { tuval = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform; kok.gameObject.SetActive(false); }
@@ -28,7 +29,7 @@ namespace Yaramaz
         public void Goster(Transform kaynakT, float kaynakYukseklik, Transform hedefT, float hedefYukseklik, string metin)
         {
             if (kaynakT == null || hedefT == null) return;
-            kaynak = kaynakT; hedef = hedefT; kaynakYuk = kaynakYukseklik; hedefYuk = hedefYukseklik; kam = Camera.main;
+            kaynak = kaynakT; hedef = hedefT; kaynakYuk = kaynakYukseklik; hedefYuk = hedefYukseklik; kam = Camera.main; hedefArayuz = null;
             yazi.text = metin;
             acik = true; t = 0f;
             kok.gameObject.SetActive(true);
@@ -36,6 +37,14 @@ namespace Yaramaz
             Tween.Scale(balon, Vector3.one, 0.35f, Ease.OutBack, startDelay: 0.2f, useUnscaledTime: true);
             Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f);
             Izle();
+        }
+
+        /// Dünyadaki eşyadan bir arayüz düğmesine sürükleme (iki oda öğreticisi).
+        public void GosterArayuz(Transform kaynakT, float kaynakYukseklik, RectTransform dugme, string metin)
+        {
+            if (dugme == null) return;
+            Goster(kaynakT, kaynakYukseklik, kaynakT, 0f, metin);
+            hedefArayuz = dugme;
         }
 
         public bool Acik => acik;
@@ -70,7 +79,10 @@ namespace Yaramaz
         {
             if (kam == null) kam = Camera.main;
             if (kam == null) return;
-            if (!Ekran(kaynak.position + Vector3.up * kaynakYuk, out var a) || !Ekran(hedef.position + Vector3.up * hedefYuk, out var b))
+            Vector2 b = default;
+            bool hedefVar = hedefArayuz != null ? hedefArayuz.gameObject.activeInHierarchy : Ekran(hedef.position + Vector3.up * hedefYuk, out b);
+            if (hedefArayuz != null && hedefVar) b = tuval.InverseTransformPoint(hedefArayuz.TransformPoint(hedefArayuz.rect.center));
+            if (!Ekran(kaynak.position + Vector3.up * kaynakYuk, out var a) || !hedefVar)
             { el.gameObject.SetActive(false); iz.gameObject.SetActive(false); return; }
             float f = t % Dongu;
             float bas = Mathf.Clamp01(f / 0.35f), yol = Mathf.Clamp01((f - 0.35f) / 1.1f), birak = Mathf.Clamp01((f - 1.45f) / 0.3f), son = Mathf.Clamp01((f - 1.75f) / 0.3f);

@@ -458,6 +458,7 @@ namespace Yaramaz
         public void SonucOdak(bool ac)
         {
             sonucOdak = ac; if (!ac) sonucIkinci = null;
+            if (ac && KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocugaGec(); // iki oda (A3b): çocuk öbür odadaysa oraya geç
             if (ac) { tutuluyor = false; hizYaw = hizPitch = 0; } // zoom'a dokunmaz (otomatik zoom yok)
         }
 

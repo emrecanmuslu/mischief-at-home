@@ -29,6 +29,7 @@ namespace Yaramaz
 
         void Update()
         {
+            if (gecitVar) GecitGuncelle(); // iki oda geçidi (A3b)
             if (ekSureBekliyor) return; // "+10 sn" teklifi açık
             if (anneAktif) AnneGuncelle();
             if (dusenHedef != null) DusenYokla();
@@ -331,6 +332,8 @@ namespace Yaramaz
                         bool verildi = g.olay == OlayTuru.Konuldu && g.yer == "cocuk";
                         durum = null; // tepki süresince yeni hamle beklenmez
                         cocuk.Bozuldu(uzgun, verildi);
+                        // uzaktan etki (A3b, D3-20: 93, 100, 118, 120): oyuncu öbür odadaysa çocuğun tepkisi kısa süre gösterilir
+                        if (KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocuguKisaGoster();
                         // takas (2026-12-14): verilen eşyayı gidip alır (elindekini bırakır), sonra yeni planına geçer
                         if (g.alir && verildi && Etkilesimli.Bul(g.esya) is SurukleEsya ver) { AlipDevam(ver, g.sonraki); break; }
                         Tween.Delay(this, 1.4f, t => { if (t.aktif) t.DurumaGir(g.sonraki); });

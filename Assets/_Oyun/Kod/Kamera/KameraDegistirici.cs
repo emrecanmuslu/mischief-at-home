@@ -32,6 +32,8 @@ namespace Yaramaz
             // açık hava odasının (veranda, plaj avlu) yan manzara resmi iki kameranın arasındaysa yan odanın kamerasını kapatır:
             // KAM 2'deyken gizlenir, KAM 1'e dönünce geri gelir (2026-12-19)
             arayaGiren = ManzaraArada(kok, v)?.gameObject;
+            // iki oda (A3b): her kameranın gösterdiği oda (odağına göre); farklıysa eşya KAM düğmesine sürüklenince öbür odaya geçer
+            oda[0] = y.KameraOdasi(v.kameraYeri, v.kameraOdak); oda[1] = y.KameraOdasi(v.kamera2Yeri, v.kamera2Odak);
         }
 
         /// Açık hava odasının yan manzara resmi KAM 2'yi kapatıyor mu: iki kameranın arasında ya da KAM 2 ile odağının arasında
@@ -57,36 +59,160 @@ namespace Yaramaz
                 bool goster = yon != null && yon.Aktif && Time.timeScale > 0f;
                 if (goster && dugme == null) DugmeKur();
                 if (dugme != null && dugme.gameObject.activeSelf != goster) dugme.gameObject.SetActive(goster);
+                if (!goster && ogretiyor) OgretimKapat();
                 if (dugme != null && goster) dugme.anchoredPosition = SolAltYer(dugme.sizeDelta); // kadraj girişte kayarak gelir: yer izlenir
                 if (dugme != null && goster && Time.unscaledTime - sonDurtuBakis > 1f) { sonDurtuBakis = Time.unscaledTime; DurtuBak(); }
                 yield return w;
             }
         }
 
-        void OnDestroy() { durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); if (Etkin == this) Etkin = null; }
+        void OnDestroy() { if (ogretiyor) OgretimKapat(); uzakTw.Stop(); vurguTw.Stop(); durtu.Stop(); if (dugme != null) Destroy(dugme.gameObject); if (Etkin == this) Etkin = null; }
 
         /// Bölümdeki kamera değiştirici (yoksa null).
         public static KameraDegistirici Etkin { get; private set; }
-        public bool OdayaTasiyabilir(int oda) => false; // A3b öncesi: odalar arası taşıma yok
-        public void TestTasi(SurukleEsya e, int oda) { }
+
+        // ---------------- iki oda (A3b, 2026-12-22, kullanıcı kararı) ----------------
+        // Eşya tutulurken parmak KAM düğmesinin üstüne gelir ve ~0,35 sn kalırsa kamera öbür odaya geçer, eşya parmakta öbür odaya
+        // gelir (sürükleme kutusu o odanınkine devredilir). Düğmede vurgu (büyür, sarı halka), geçişte parazit, tık + titreşim ve eşyada
+        // küçük pof. Parmak düğmeden çıkmadan ikinci geçiş olmaz. Çocuk öbür odadayken sonuç anında (başarı/kaza) kamera kendiliğinden
+        // onun odasına geçer; uzaktan etki (öbür odadaki çocuk yeni plana geçti) kısa süre gösterilir, sonra oyuncunun kamerasına dönülür.
+        readonly int[] oda = new int[2];
+        /// İki kamera ayrı odaları mı gösteriyor.
+        public bool OdalarFarkli => oda[0] != oda[1];
+        /// Etkin kameranın gösterdiği oda.
+        public int EtkinOda => oda[etkin];
+        public bool OdayaTasiyabilir(int o) => OdalarFarkli && (oda[0] == o || oda[1] == o);
+
+        const float UstundeBekle = 0.35f, DugmePayi = 36f;
+        Camera dugmeKam; bool dugmeKamVar;
+        SurukleEsya ustundeki; float ustundeBas; bool cikmaBekle, vurgulu; Tween vurguTw;
+
+        /// Parmak (eşya tutarken) taşıma düğmesinin üstünde mi (yalnız iki ayrı oda varken).
+        public bool TasimaDugmesinde(Vector2 ekran) => OdalarFarkli && DugmeUstunde(ekran);
+
+        bool DugmeUstunde(Vector2 ekran)
+        {
+            if (dugme == null || !dugme.gameObject.activeInHierarchy) return false;
+            if (!dugmeKamVar) { var cv = dugme.GetComponentInParent<Canvas>().rootCanvas; dugmeKam = cv.renderMode == RenderMode.ScreenSpaceOverlay ? null : cv.worldCamera; dugmeKamVar = true; }
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(dugme, ekran, dugmeKam, out var l)) return false;
+            var r = dugme.rect; float p = DugmePayi;
+            return l.x >= r.xMin - p && l.x <= r.xMax + p && l.y >= r.yMin - p && l.y <= r.yMax + p;
+        }
+
+        /// Dokunma her karede (eşya tutulurken) çağırır: parmak düğmede bekleyince eşya öbür odaya taşınır.
+        public void SurukleUstunde(SurukleEsya e, Vector2 ekran)
+        {
+            bool ust = e != null && OdalarFarkli && yon != null && yon.Aktif && DugmeUstunde(ekran);
+            if (!ust) { cikmaBekle = false; Vurgula(false); ustundeki = null; return; }
+            if (cikmaBekle) return;
+            if (ustundeki != e) { ustundeki = e; ustundeBas = Time.unscaledTime; Vurgula(true); return; }
+            if (Time.unscaledTime - ustundeBas < UstundeBekle) return;
+            cikmaBekle = true; Vurgula(false);
+            Tasi(e, ekran);
+        }
+
+        /// Parmak kalktı (eşya bırakıldı).
+        public void SurukleBitti() { ustundeki = null; cikmaBekle = false; Vurgula(false); }
+
+        void Vurgula(bool ac)
+        {
+            if (ac == vurgulu || dugme == null) return;
+            vurgulu = ac;
+            vurguTw.Stop();
+            vurguTw = Tween.Scale(dugme, ac ? 1.16f : 1f, ac ? 0.18f : 0.15f, ac ? Ease.OutBack : Ease.OutQuad, useUnscaledTime: true);
+            HalkaKur();
+            halka.gameObject.SetActive(ac || durtuyor);
+            if (ac) { Ses.Cal(Ses.Tur.Tik, 0.6f, 1.5f); Titresim.Cal(Titresim.Tur.Secim); }
+        }
+
+        /// Eşyayı parmakta öbür kameranın odasına taşır (kamera geçer; eşya o odanın sürükleme kutusuna devredilir).
+        void Tasi(SurukleEsya e, Vector2 ekran)
+        {
+            int eski = oda[etkin];
+            GecIc(true);
+            KameraEsle();
+            if (oda[etkin] != eski) e.OdayaGec(yon.OdaKutusu(oda[etkin]), ekran);
+            Ses.Cal(Ses.Tur.Sur, 0.7f, 0.9f); Titresim.Cal(Titresim.Tur.Orta, 0.7f);
+            OgretimBitti();
+        }
+
+        /// Asıl kamera (Cinemachine beyni) sanal kameranın yeni yerine bir sonraki karede gelir; parmak ışını bu karede yeni odadan
+        /// atılsın diye hemen eşlenir (beyin aynı pozu yeniden yazar).
+        void KameraEsle()
+        {
+            var c = Camera.main; var ek = yon.evKamerasi.transform;
+            if (c != null && c.transform != ek) c.transform.SetPositionAndRotation(ek.position, ek.rotation);
+        }
+
+        /// Test (SeviyeTest): eşyayı verilen odaya taşır (kamera o odaya geçer).
+        public void TestTasi(SurukleEsya e, int o)
+        {
+            if (!OdayaTasiyabilir(o)) return;
+            if (oda[etkin] != o) GecIc(true);
+            KameraEsle();
+            var k = yon.OdaKutusu(o);
+            e.OdayaGec(k, null);
+        }
+
+        /// Sonuç anı (başarı/kaza; EvKamerasi.SonucOdak): çocuk görünmeyen odadaysa kamera onun odasına geçer.
+        public void CocugaGec()
+        {
+            if (!OdalarFarkli || yon == null || yon.cocuk == null) return;
+            uzakTw.Stop();
+            if (oda[etkin] != yon.OdaNo(yon.cocuk.transform.position)) GecIc(false);
+        }
+
+        Tween uzakTw;
+        /// Uzaktan etki (oyuncu öbür odada iş yaptı, çocuk yeni plana geçti): çocuğun odası kısa süre gösterilir, sonra oyuncunun
+        /// kamerasına dönülür. Oyuncu bu arada düğmeye basarsa ya da eşya tutuyorsa geri dönülmez.
+        public void CocuguKisaGoster(float sure = 2.4f)
+        {
+            if (!OdalarFarkli || yon == null || yon.cocuk == null) return;
+            if (oda[etkin] == yon.OdaNo(yon.cocuk.transform.position)) return;
+            if (ustundeki != null || (yon.evKamerasi != null && yon.evKamerasi.esyaTutuluyor)) return; // eşya elde: kamera kaçmaz
+            int geri = etkin;
+            GecIc(false);
+            int isaret = ++gecisSayaci;
+            uzakTw.Stop();
+            uzakTw = Tween.Delay(this, sure, k =>
+            {
+                if (k.gecisSayaci != isaret || k.etkin == geri || k.yon == null || !k.yon.Aktif) return;
+                if (k.ustundeki != null || (k.yon.evKamerasi != null && k.yon.evKamerasi.esyaTutuluyor)) return;
+                k.GecIc(false);
+            }, useUnscaledTime: true);
+        }
+        int gecisSayaci;
+
+        // ---- ilk karşılaşma öğreticisi: sıradaki adımın eşyası bu odada, yeri öbür odadaysa el eşyadan KAM düğmesine sürükler
+        const string OgretimAnahtari = "ogret.kamTasi";
+        SurukleOgretici ogretici; bool ogretiyor;
+        void OgretimBak()
+        {
+            if (!OdalarFarkli || PlayerPrefs.GetInt(OgretimAnahtari, 0) == 1) { if (ogretiyor) OgretimKapat(); return; }
+            var e = yon.OdalarArasiAdim(out int hedefOda);
+            bool goster = e != null && !e.Tutuluyor && yon.EsyaOdasi(e) == oda[etkin] && hedefOda != oda[etkin] && dugme != null;
+            if (goster == ogretiyor) return;
+            if (!goster) { OgretimKapat(); return; }
+            if (ogretici == null) { var oa = FindFirstObjectByType<OyunAkisi>(); ogretici = oa != null ? oa.surukleOgretici : null; }
+            if (ogretici == null || ogretici.Acik) return;
+            ogretiyor = true;
+            ogretici.GosterArayuz(e.transform, e.boy * 0.5f, dugme, Dil.T("ogretim.kamTasi", "Eşyayı KAM düğmesine sürükle: öbür odaya geçer"));
+        }
+        void OgretimKapat() { ogretiyor = false; if (ogretici != null) ogretici.Gizle(); }
+        void OgretimBitti() { PlayerPrefs.SetInt(OgretimAnahtari, 1); if (ogretiyor) OgretimKapat(); }
 
         /// Sıradaki adımın eşyası öbür kameraya daha yakınsa (o kameranın bölgesinde) düğme dürter; bu kameradaysa durur.
         void DurtuBak()
         {
+            OgretimBak();
             var h = yon.SiradakiAdimHedefi();
-            bool ob = h.HasValue && (h.Value - yer[1 - etkin]).sqrMagnitude < (h.Value - yer[etkin]).sqrMagnitude;
+            bool ob = h.HasValue && (OdalarFarkli ? yon.OdaNo(h.Value) != oda[etkin]
+                : (h.Value - yer[1 - etkin]).sqrMagnitude < (h.Value - yer[etkin]).sqrMagnitude);
             if (ob == durtuyor) return;
             durtuyor = ob;
-            if (halka == null)
-            {
-                halka = Mekanik.Kece("Durtu", dugme, dugme.sizeDelta + new Vector2(32, 32), new Color(1f, 0.82f, 0.25f, 0.9f), 58, false, false);
-                halka.SetAsFirstSibling(); halka.anchoredPosition = Vector2.zero;
-                var ok = Mekanik.Yazi("Ok", halka, new Vector2(60, 60), new Vector2(dugme.sizeDelta.x * 0.5f + 40f, 0), 48, new Color(1f, 0.82f, 0.25f), "<");
-                ok.raycastTarget = false;
-                foreach (var g in halka.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
-            }
+            HalkaKur();
             durtu.Stop();
-            halka.gameObject.SetActive(ob);
+            halka.gameObject.SetActive(ob || vurgulu);
             if (ob)
             {
                 durtu = Sequence.Create(cycles: -1, useUnscaledTime: true)
@@ -95,6 +221,19 @@ namespace Yaramaz
                     .ChainDelay(0.6f);
                 Mekanik.Durt(dugme, 0.12f, 0.4f, 5);
                 Ses.Cal(Ses.Tur.Tik, 0.4f, 1.4f);
+            }
+        }
+
+        void HalkaKur()
+        {
+            if (halka == null)
+            {
+                halka = Mekanik.Kece("Durtu", dugme, dugme.sizeDelta + new Vector2(32, 32), new Color(1f, 0.82f, 0.25f, 0.9f), 58, false, false);
+                halka.SetAsFirstSibling(); halka.anchoredPosition = Vector2.zero;
+                var ok = Mekanik.Yazi("Ok", halka, new Vector2(60, 60), new Vector2(dugme.sizeDelta.x * 0.5f + 40f, 0), 48, new Color(1f, 0.82f, 0.25f), "<");
+                ok.raycastTarget = false;
+                foreach (var g in halka.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+                halka.gameObject.SetActive(false);
             }
         }
 
@@ -166,6 +305,14 @@ namespace Yaramaz
         public void Gec()
         {
             if (yon == null || !yon.Aktif || yon.evKamerasi == null) return;
+            gecisSayaci++; uzakTw.Stop(); // oyuncu seçti: kısa gösterimden geri dönülmez
+            GecIc(true);
+        }
+
+        /// Kamerayı öbürüne geçirir. oyuncu: oyuncunun isteği (düğme, eşya taşıma); değilse kendiliğinden (sonuç, uzaktan etki).
+        void GecIc(bool oyuncu)
+        {
+            if (yon == null || yon.evKamerasi == null) return;
             var ek = yon.evKamerasi;
             ek.BaslangicTakipKapat(); // oyuncu kamera seçti: bölüm başı takibi yeni kamerayı çocuğa çevirmesin (mobil test 3, S23)
             bakis[etkin] = ek.BakisAl(); bakisVar[etkin] = true; // ayrılınan kameranın son bakışı
@@ -179,10 +326,10 @@ namespace Yaramaz
             else if (etkin == 1) ek.Odakla(veri.kamera2Odak != Vector3.zero ? veri.kamera2Odak : c);
             else if (veri.kameraOdak != Vector3.zero) ek.Odakla(c, veri.kameraOdak);
             else ek.Odakla(c);
-            Ses.Cal(Ses.Tur.Tik, 0.8f); Titresim.Cal(Titresim.Tur.Secim);
-            Mekanik.Durt(dugme, 0.12f, 0.25f, 6);
+            Ses.Cal(Ses.Tur.Tik, oyuncu ? 0.8f : 0.5f); if (oyuncu) Titresim.Cal(Titresim.Tur.Secim);
+            if (dugme != null) Mekanik.Durt(dugme, 0.12f, 0.25f, 6);
             Yaz();
-            durtuyor = false; sonDurtuBakis = 0f; durtu.Stop(); if (halka != null) halka.gameObject.SetActive(false);
+            durtuyor = false; sonDurtuBakis = 0f; durtu.Stop(); if (halka != null) halka.gameObject.SetActive(vurgulu);
         }
     }
 }

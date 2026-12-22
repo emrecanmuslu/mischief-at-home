@@ -14,6 +14,8 @@ namespace Yaramaz
         public Transform[] hedefler;
         /// Şu an parmakla tutulan eşya (o da hedef sayılır).
         public static Transform Tutulan;
+        /// Bu noktadaki hedef için hiçbir şey saydamlaşmaz (iki oda, A3b: geçitteki ya da öbür odadaki çocuk duvarı açmasın).
+        public static System.Func<Vector3, bool> Atla;
         [Range(0.05f, 1f)] public float saydamlik = 0.28f;
         public LayerMask katman = ~0;
 
@@ -55,7 +57,7 @@ namespace Yaramaz
             for (int hi = 0; hi <= hedefler.Length; hi++)
             {
                 var h = hi < hedefler.Length ? hedefler[hi] : Tutulan;
-                if (h == null || !h.gameObject.activeInHierarchy) continue;
+                if (h == null || !h.gameObject.activeInHierarchy || (Atla != null && Atla(h.position))) continue;
                 Vector3 yon = h.position - k; float mesafe = yon.magnitude - 0.35f;
                 if (mesafe <= 0) continue;
                 int n = Physics.SphereCastNonAlloc(k, 0.12f, yon.normalized, isabet, mesafe, katman, QueryTriggerInteraction.Ignore);

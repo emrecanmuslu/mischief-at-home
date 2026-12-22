@@ -113,8 +113,13 @@ namespace Yaramaz
                 }
                 if (suruklenen != null)
                 {
-                    if (evKamerasi != null) evKamerasi.KenarIt(ikinciParmak >= 0 ? Vector2.zero : KenarYonu(yer));
+                    // KAM düğmesinin üstünde (iki oda taşıması bekleniyor) kenar kaydırma yok
+                    bool kamUstu = KameraDegistirici.Etkin != null && KameraDegistirici.Etkin.TasimaDugmesinde(yer);
+                    if (kamUstu) { kenarSure = 0f; OkGoster(Vector2.zero); }
+                    if (evKamerasi != null) evKamerasi.KenarIt(ikinciParmak >= 0 || kamUstu ? Vector2.zero : KenarYonu(yer));
                     suruklenen.Surukle(yer + ParmakPayi() * PayGecisi());
+                    // iki oda (A3b): eşya KAM düğmesine sürüklenirse öbür odaya taşınır
+                    if (suruklenen is SurukleEsya se && KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.SurukleUstunde(se, yer);
                 }
                 else if (cevriliyor) evKamerasi.Surukle(yer - sonYer);
                 sonYer = yer;
@@ -136,6 +141,7 @@ namespace Yaramaz
                     }
                     dokunulacak = null;
                 }
+                if (suruklenen != null && KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.SurukleBitti();
                 if (suruklenen != null) { var s = suruklenen; suruklenen = null; s.Birak(yer); IkinciBirak(); OkGoster(Vector2.zero); kenarSure = 0f; if (evKamerasi != null) evKamerasi.esyaTutuluyor = false; }
                 if (cevriliyor) { cevriliyor = false; evKamerasi.Birak(); }
                 if (dokunulacak != null && !Kilitli && !YakinBakis.Acik && (yer - basYer).magnitude < DokunusPayi)

@@ -795,7 +795,7 @@ namespace Yaramaz
             DonusKes(); Dur();
             bool klipOlur = KlipleDonebilir; // (dizi kurulmadan: kurulunca 'yürüyor' sayılır)
             var bas = transform.position;
-            float uzunluk = YolBulucu.Bul(bas, hedef, noktalar);
+            float uzunluk = YolBulucu.Bul(bas, hedef, noktalar, gecit: true);
             bool sureVerildi = sure > 0f;
             // koşu (mobil test 2, 2026-12-21): süre tepe hızdan (kosuTepe) kurulur, ortalamadan değil (kalkış/frende tepe aşmasın)
             if (sure <= 0f) sure = Mathf.Max(0.2f, kosarak ? TepeSure(uzunluk, profil.kosuTepe * hizCarpani) : uzunluk / (hiz * hizCarpani));
@@ -865,14 +865,14 @@ namespace Yaramaz
         /// ve tavan hızla daha geç vardığı için efekt erken başlıyordu. Yürüyüşün kendi yol listesine dokunmaz.
         public float VarisTahmini(Vector3 hedef, bool kosarak = true)
         {
-            float L = YolBulucu.Bul(transform.position, hedef, tahminYol);
+            float L = YolBulucu.Bul(transform.position, hedef, tahminYol, gecit: true);
             float v = Mathf.Min(kosarak ? profil.kosuTepe : hiz, profil.hizEnCok);
             return Mathf.Max(0.2f, TepeSure(L, v)); // viraj yavaşlaması yok sayılır (yürüyüşün yol durumuna dokunmamak için): en fazla birkaç onda bir erken
         }
         readonly System.Collections.Generic.List<Vector3> tahminYol = new();
 
         /// Kalan yol (metre, düz çizgi değil köşelerle).
-        public float KalanYol(Vector3 hedef) => YolBulucu.Bul(transform.position, hedef, noktalar);
+        public float KalanYol(Vector3 hedef) => YolBulucu.Bul(transform.position, hedef, noktalar, gecit: true);
 
         float sonAdim, adimArasi = 0.42f, adimSes = 0.65f;
         /// Yer tutucu beden (ayak kemiği yok): sabit aralıklı adım.
