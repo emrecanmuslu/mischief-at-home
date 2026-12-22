@@ -386,6 +386,8 @@ namespace Yaramaz
             var ry = Mekanik.Yazi("Yazi", rozet, new Vector2(440, 80), new Vector2(22, 0), 40, Color.white, Dil.T("kayit.oynuyor", "KAYIT · 4 sn önce"));
             ry.enableAutoSizing = true; ry.fontSizeMin = 22; ry.fontSizeMax = 40;
             rozet.localScale = Vector3.one * 0.6f; Tween.Scale(rozet, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            // görev kartı iki-üç satıra açılınca rozete biniyordu (S40, A2 notu): rozet kartın altında kalır, kart küçülünce geri çıkar
+            var kac = rozet.gameObject.AddComponent<UstKartaBinme>(); kac.kart = OyunAkisi.GorevKartiRT; kac.tabanY = -470f;
 
             // alt bant: Oynat/Durdur, sürüklenebilir işaretli şerit ve sayaç, CANLI
             var bant = Mekanik.Kece("Bant", ekran, new Vector2(960, 150), new Color(0.2f, 0.16f, 0.14f, 0.88f), 40);
@@ -445,5 +447,29 @@ namespace Yaramaz
             sarildi?.Invoke((p.x - serit.rect.xMin) / Mathf.Max(1f, serit.rect.width));
         }
 
+    }
+
+    /// Üst rozet (ör. "KAYIT · 4 sn önce") üstteki görev kartının altında durur: kart açılıp uzayınca yumuşakça aşağı iner,
+    /// kart küçülünce yerine (tabanY) döner. Yalnız rozet var olduğu sürece (kayıt bölümü) çalışır; bellek ayırmaz.
+    public class UstKartaBinme : MonoBehaviour
+    {
+        public RectTransform kart; public float tabanY, bosluk = 18f;
+        readonly Vector3[] kose = new Vector3[4];
+
+        void LateUpdate()
+        {
+            var r = (RectTransform)transform; var ust = r.parent as RectTransform;
+            float hedef = tabanY;
+            if (kart != null && ust != null && kart.gameObject.activeInHierarchy)
+            {
+                kart.GetWorldCorners(kose);
+                float kartAlt = ust.InverseTransformPoint(kose[0]).y; // kartın alt kenarı, üst katmanın yerelinde
+                float yarim = r.rect.height * 0.5f;
+                hedef = Mathf.Min(tabanY, kartAlt - ust.rect.yMax - bosluk - yarim);
+            }
+            var p = r.anchoredPosition;
+            p.y = Mathf.Abs(p.y - hedef) < 0.5f ? hedef : Mathf.Lerp(p.y, hedef, 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+            r.anchoredPosition = p;
+        }
     }
 }

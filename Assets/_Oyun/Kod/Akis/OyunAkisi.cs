@@ -147,7 +147,11 @@ namespace Yaramaz
             Ayarlar.Yukle();
             Performans.PanoSorgu = PerfPanoAcik;
             Performans.KameraKaydet(dunyaKamera); // MSAA'lı kademede FXAA kapanır
+            GorevKartiRT = gorevKarti != null ? (RectTransform)gorevKarti.transform : null;
         }
+
+        /// Üstteki görev (plan) kartı: mekanik katmanındaki üst rozetler (kayıt "4 sn önce") ona binmesin diye altına dizilir.
+        public static RectTransform GorevKartiRT { get; private set; }
 
         /// Oyun içinde tam dikkat isteyen pano açık mı (mola, ayarlar, emek, günlük panoları, bitiş ve kaza panoları): açıkken 30 kare.
         bool PerfPanoAcik() => PanoAcikMi
