@@ -78,7 +78,7 @@ namespace Yaramaz.Editor
                         YpVer("elma", Sonuc.Basari, gizli: true).BitisIle("yn03.bitis.elma", "Şekeri unuttu, elmayı kıtır kıtır kemiriyor!"),
                     },
                     istek = new[] { "tatli", "meyve" },
-                    ipucuAdimlari = new[] { new IpucuAdim("ortu", "sepet", new Metin("yn03.ipucu.ortuRaf", "Raftaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("ortu", "sepet", new Metin("yn03.ipucu.ortuKanca", "Kancadaki örtüyü tut, sepetin üstüne bırak: göremediği şekere koşamaz!")) },
                 },
                 new Durum
                 {
