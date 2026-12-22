@@ -27,16 +27,31 @@ namespace Yaramaz.Editor
         const string GozAgiYolu = CocukKlasor + "/Cocuk_GovdeGoz.asset";
 
         /// Prefab kurulurken: ağın göz kapaklı kopyasını pişirir, takar, kırpma bileşenini ekler.
+        /// Kaynak her zaman FBX'teki özgün ağdır: takılı ağ zaten pişmiş göz ağıysa (Cocuk_GovdeGoz.asset) FBX'teki aynı adlı ağ
+        /// alınır. (Görsel denetim 2026-12-22: Unity ana nesnenin adını dosya adına çevirdiği için "_Goz" ad denetimi kaçıyordu;
+        /// pişmiş ağ ikinci kez pişmiş, iki kat kapak, iki kat geri itilmiş göz ve %39 iri iris → uykulu/katmanlı bakış.)
         static void CocukGozuTak(SkinnedMeshRenderer smr)
         {
             if (smr == null) return;
-            var kaynak = smr.sharedMesh;
-            if (kaynak.name.EndsWith("_Goz")) return;
+            var kaynak = CocukOzgunAg(smr.sharedMesh);
+            if (kaynak == null) { Debug.LogWarning("Göz ağı: FBX'teki özgün çocuk ağı bulunamadı"); return; }
+            foreach (var eski in smr.GetComponents<GozKirpma>()) Object.DestroyImmediate(eski);
             var ag = CocukGozAgi(kaynak, smr.sharedMaterials, GozVarsayilan, GozAgiYolu);
             if (ag == null) return;
             smr.sharedMesh = ag;
             var k = smr.gameObject.AddComponent<GozKirpma>();
             k.ag = smr; k.sekil = ag.GetBlendShapeIndex("Kirp");
+        }
+
+        /// Takılı ağın FBX'teki özgün hali (göz ağı değilse kendisi).
+        static Mesh CocukOzgunAg(Mesh m)
+        {
+            if (m == null) return null;
+            if (AssetDatabase.GetAssetPath(m) != GozAgiYolu) return m;
+            Mesh tek = null;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(CocukKlasor + "/Cocuk.fbx"))
+                if (o is Mesh f && f.subMeshCount == m.subMeshCount) { if (f.name == "Cocuk_Govde") return f; tek ??= f; }
+            return tek;
         }
 
         /// Var olan çocuk prefabına göz kapaklarını takar (tam yeniden kurmadan; CocukModeli de aynı adımı yapar).
@@ -49,12 +64,6 @@ namespace Yaramaz.Editor
             try
             {
                 var smr = kok.GetComponentInChildren<SkinnedMeshRenderer>(true);
-                foreach (var eski in smr.GetComponents<GozKirpma>()) Object.DestroyImmediate(eski);
-                if (smr.sharedMesh.name.EndsWith("_Goz"))
-                {
-                    var fbx = AssetDatabase.LoadAllAssetsAtPath(CocukKlasor + "/Cocuk.fbx");
-                    foreach (var o in fbx) if (o is Mesh m && m.name == smr.sharedMesh.name.Replace("_Goz", "")) smr.sharedMesh = m;
-                }
                 CocukGozuTak(smr);
                 PrefabUtility.SaveAsPrefabAsset(kok, yol);
             }
@@ -286,7 +295,7 @@ namespace Yaramaz.Editor
             }
 
             var m = Object.Instantiate(kaynak);
-            m.name = kaynak.name + "_Goz";
+            m.name = System.IO.Path.GetFileNameWithoutExtension(string.IsNullOrEmpty(yol) ? kaynak.name + "_Goz" : yol); // varlık adıyla aynı
             m.ClearBlendShapes();
             m.SetVertices(v); m.SetNormals(nr); if (tgVar) m.SetTangents(tg); m.SetUVs(0, uv);
             m.boneWeights = bw.ToArray();
@@ -308,6 +317,9 @@ namespace Yaramaz.Editor
             if (eski != null) { EditorUtility.CopySerialized(m, eski); Object.DestroyImmediate(m); m = eski; EditorUtility.SetDirty(m); }
             else AssetDatabase.CreateAsset(m, yol);
             AssetDatabase.SaveAssets();
+            // yerinde değişen ağın bellekteki GPU tamponları eski tepe sayısında kalıyordu (çocuk Play'de görünmez oluyordu):
+            // bellekten atılır, diskten taze yüklenir
+            if (eski != null) { Resources.UnloadAsset(m); m = AssetDatabase.LoadAssetAtPath<Mesh>(yol); }
             return m;
         }
     }
