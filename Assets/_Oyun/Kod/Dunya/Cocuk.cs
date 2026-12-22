@@ -83,9 +83,14 @@ namespace Yaramaz
             KollariUzat(false, 0f);
         }
 
+        /// O5 (kod incelemesi 2026-12-22): Eylem'in gecikmeli geri çağrıları bu sayaçla eskir; Dur() (her yeni hareket, yürüyüş,
+        /// Yerles) sayacı artırır, eski eylemin "Bosta"sı sonraki koşunun ortasına düşmez.
+        int eylemNo;
+
         /// Her hareketi keser, bedeni boşta sallanmaya döndürür.
         public void Dur()
         {
+            eylemNo++;
             // adımlı dönüş sürerken kesilmez (2026-12-16): ardından gelen hareket dönüş bitince oynar (Oynat erteler)
             hareket.Stop(); uzanma.Stop(); if (!DonuyorKlip) donus.Stop(); hizTw.Stop(); hizOlcek = 1f;
             tirmaniyor = false;
@@ -238,25 +243,29 @@ namespace Yaramaz
             switch (ad)
             {
                 case "Dans":
-                    Hareket("Heyecan", 0.15f);
-                    Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.8f, 1f, 12f);
-                    Tween.Delay(this, 0.9f, k => { k.Hareket("Alkis", 0.15f); k.Zipla(0.3f); });
-                    Tween.Delay(this, 1.8f, k => { k.Hareket("Sevinc", 0.15f); Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine); });
-                    Tween.Delay(this, 2.5f, k => Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine));
-                    return 3.1f;
+                    {
+                        Hareket("Heyecan", 0.15f);
+                        int no = eylemNo; // kendi Hareket çağrıları sayacı artırır: ardından yeniden yazılır
+                        Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.8f, 1f, 12f);
+                        Tween.Delay(this, 0.9f, k => { if (k.eylemNo != no) return; k.Hareket("Alkis", 0.15f); k.eylemNo = no; k.Zipla(0.3f); });
+                        Tween.Delay(this, 1.8f, k => { if (k.eylemNo != no) return; k.Hareket("Sevinc", 0.15f); k.eylemNo = no; Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine); });
+                        Tween.Delay(this, 2.5f, k => { if (k.eylemNo != no) return; Tween.Rotation(k.transform, k.transform.rotation * Quaternion.Euler(0f, 180f, 0f), 0.5f, Ease.InOutSine); });
+                        return 3.1f;
+                    }
                 case "Sev":
                 case "Ara":
                     {
                         if (animator == null) { if (beden != null) beden.Zipla(0.2f); return 1.2f; }
                         // Egil: kalça en alçakta 0,25 (klip 9,57 sn); oraya iner, bir an kalır (okşar / altına bakar), sonra hızla kalkar
                         Dur(); KollariUzat(false, 0.1f);
+                        int no = eylemNo;
                         const float boy = 9.57f, bas = 0.08f, dip = 0.25f, hizK = 1.7f;
                         animator.speed = hizK;
                         animator.CrossFadeInFixedTime(Durum("Egil"), 0.15f, 0, bas * boy);
                         float in_ = (dip - bas) * boy / hizK, kal = ad == "Sev" ? 1.6f : 1.1f;
-                        Tween.Delay(this, in_, k => { if (k.animator != null) k.animator.speed = 0.04f; if (ad == "Sev") Ses.Cal3B(Ses.Tur.Kedi, k.transform.position + Vector3.up * 0.3f, 0.45f, 0.8f, 8f); else Ses.Cal3B(Ses.Tur.Tepki, k.transform.position + Vector3.up * 0.5f, 0.5f, 1.2f, 9f); });
-                        Tween.Delay(this, in_ + kal, k => { if (k.animator != null) k.animator.speed = 2.2f; });
-                        Tween.Delay(this, in_ + kal + 1.3f, k => { if (k.animator != null) k.animator.speed = 1f; k.Oynat("Bosta", 0.3f); });
+                        Tween.Delay(this, in_, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 0.04f; if (ad == "Sev") Ses.Cal3B(Ses.Tur.Kedi, k.transform.position + Vector3.up * 0.3f, 0.45f, 0.8f, 8f); else Ses.Cal3B(Ses.Tur.Tepki, k.transform.position + Vector3.up * 0.5f, 0.5f, 1.2f, 9f); });
+                        Tween.Delay(this, in_ + kal, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 2.2f; });
+                        Tween.Delay(this, in_ + kal + 1.3f, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 1f; k.Oynat("Bosta", 0.3f); });
                         return in_ + kal + 1.4f;
                     }
                 case "Uzan":

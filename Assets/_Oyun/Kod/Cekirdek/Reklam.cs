@@ -52,12 +52,13 @@ namespace Yaramaz
         // ödüllü yükleme başarısızsa artan arayla yeniden denenir (10, 30, 60, 120 sn...); başarıda sıfırlanır
         static readonly float[] Yeniden = { 10f, 30f, 60f, 120f };
         static int yenidenSira; static bool odulluYukleniyor; static Tween yenidenTw;
+        static int gecisSira; static bool gecisYukleniyor; static Tween gecisTw;
         /// Gizlilik seçenekleri düğmesi gerekli mi (Avrupa'da izin formu yeniden açılabilmeli)?
         public static bool GizlilikSecenegiVar =>
             basladi && ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { basladi = hazir = false; Ag = new AdMobAgi(); seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; }
+        static void Sifirla() { basladi = hazir = false; Ag = new AdMobAgi(); seviyeSayaci = 0; sonGecis = -999f; Gosteriyor = false; OdulluYuklendi = null; yenidenSira = 0; odulluYukleniyor = false; yenidenTw = default; gecisSira = 0; gecisYukleniyor = false; gecisTw = default; }
 
         /// Açılışta bir kez: izin bilgisi güncellenir, gerekirse form gösterilir, sonra reklamlar yüklenir.
         public static void Baslat()
@@ -121,10 +122,21 @@ namespace Yaramaz
         }
 
         // ---------------- geçiş ----------------
+        /// O1 (kod incelemesi 2026-12-22): yüklenemezse ödüllüdeki gibi artan arayla yeniden denenir (bir kez başarısızlıkta
+        /// oturum boyu geçiş reklamsız kalınmasın); bayatlamış reklam GecisDene'de yenilenir.
         static void GecisYukle()
         {
-            if (!hazir || Magaza.Reklamsiz) return;
-            Ag.GecisYukle();
+            if (!hazir || Magaza.Reklamsiz || gecisYukleniyor) return;
+            gecisTw.Stop();
+            gecisYukleniyor = true;
+            Ag.GecisYukle(oldu =>
+            {
+                gecisYukleniyor = false;
+                if (oldu) { gecisSira = 0; return; }
+                float bekle = Yeniden[Mathf.Min(gecisSira, Yeniden.Length - 1)] * 2f; gecisSira++;
+                gecisTw.Stop();
+                gecisTw = Tween.Delay(bekle, GecisYukle, useUnscaledTime: true);
+            });
         }
 
         /// Bir seviye bitti (bitiş ekranı): sayaç ilerler.
@@ -136,7 +148,11 @@ namespace Yaramaz
         {
             bool uygun = !Magaza.Reklamsiz && KuralUyar(tamamlanan, seviyeSayaci, Time.realtimeSinceStartup - sonGecis, KurulumGunuMu)
                          && hazir && Ag.GecisHazir;
-            if (!uygun) { sonra?.Invoke(); return; }
+            if (!uygun)
+            {
+                if (hazir && !Magaza.Reklamsiz && !Ag.GecisHazir) GecisYukle(); // bayat ya da hiç yüklenmemiş: sonraki fırsata hazır olsun
+                sonra?.Invoke(); return;
+            }
             seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;
             Analiz.GecisGosterildi(tamamlanan);
             Gosteriyor = true; SesKis(true);

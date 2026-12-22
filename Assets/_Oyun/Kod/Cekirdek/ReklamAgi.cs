@@ -18,7 +18,8 @@ namespace Yaramaz
         /// Gösterir; kapanınca 'kazandi' (ödül hak edildi mi: reklam sonuna dek izlendi).
         void OdulluGoster(Action<bool> kapandi);
         bool GecisHazir { get; }
-        void GecisYukle();
+        /// Yükler; bitince 'sonuc' (yüklendi mi). Yeniden denemeyi çağıran yapar.
+        void GecisYukle(Action<bool> sonuc);
         void GecisGoster(Action kapandi);
         void GecisBirak();
     }
@@ -76,13 +77,13 @@ namespace Yaramaz
 
         public bool GecisHazir => gecis != null && gecis.CanShowAd();
 
-        public void GecisYukle()
+        public void GecisYukle(Action<bool> sonuc)
         {
             GecisBirak();
             InterstitialAd.Load(GecisBirim, new AdRequest(), (ad, hata) => Ana(() =>
             {
-                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] geçiş yüklenemedi: " + hata?.GetMessage()); return; }
-                gecis = ad;
+                if (hata != null || ad == null) { Debug.LogWarning("[Reklam] geçiş yüklenemedi: " + hata?.GetMessage()); sonuc?.Invoke(false); return; }
+                GecisBirak(); gecis = ad; sonuc?.Invoke(true);
             }));
         }
 

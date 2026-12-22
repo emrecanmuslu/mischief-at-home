@@ -48,6 +48,7 @@ namespace Yaramaz
                     var ri = ai.assetBundle.LoadAssetAsync<TMP_FontAsset>("Dil_" + kod);
                     ri.completed += ___ =>
                     {
+                        if (istenen != kod && ai.assetBundle != paket) { if (yukleniyor == kod) yukleniyor = null; ai.assetBundle.Unload(true); yeniOdr.Dispose(); return; } // O4: dil değişti
                         var eskiPaket = paket; var eskiOdr = odr;
                         paket = ai.assetBundle; odr = yeniOdr;
                         Geldi(kod, ri.asset as TMP_FontAsset);
@@ -58,9 +59,19 @@ namespace Yaramaz
             };
 #else
             var h = Addressables.LoadAssetAsync<TMP_FontAsset>("Dil_" + kod);
+            // O4 (kod incelemesi 2026-12-22): sıra dışı biten yükleme takılı fontun tutamağını bırakmaz; başarısızlıkta tutamak
+            // bırakılır ve dil hâlâ isteniyorsa 5 sn sonra yeniden denenir (ağsız ilk deneme oturum boyu eksik glif bırakmasın).
             h.Completed += o =>
             {
-                if (o.Status != AsyncOperationStatus.Succeeded) { Debug.LogWarning("[DilFontu] yüklenemedi: " + kod); yukleniyor = null; return; }
+                if (yukleniyor == kod) yukleniyor = null;
+                if (o.Status != AsyncOperationStatus.Succeeded)
+                {
+                    Debug.LogWarning("[DilFontu] yüklenemedi: " + kod);
+                    if (o.IsValid()) Addressables.Release(o);
+                    if (istenen == kod) PrimeTween.Tween.Delay(5f, () => { if (istenen == kod && (ekli == null || ekli.name != "Dil_" + kod)) Uygula(kod); }, useUnscaledTime: true);
+                    return;
+                }
+                if (istenen != kod) { Addressables.Release(o); return; } // bu arada dil değişti: takılı fonta dokunma
                 var eski = tutamak; tutamak = o;
                 Geldi(kod, o.Result);
                 if (eski.IsValid()) Addressables.Release(eski);

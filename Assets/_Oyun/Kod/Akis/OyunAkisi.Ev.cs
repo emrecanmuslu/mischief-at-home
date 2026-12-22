@@ -122,7 +122,7 @@ namespace Yaramaz
         {
             if (Mesgul()) return;
             Ses.Cal(Ses.Tur.Tik, 0.6f); Titresim.Cal(Titresim.Tur.Secim);
-            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
+            AnaEkraniGotur();
             // Meta Ev modelleri (Addressables) geçiş sürerken eşzamansız yüklenir; geçiş bitince hazırsa hemen, değilse bitince açılır
             // (yerel paket: genelde geçişten önce biter). 1,5 sn'de bitmezse eksikler kurulumda eşzamanlı tamamlanır (donma değil, yedek).
             bool gecti = false, acildi = false;
@@ -162,6 +162,7 @@ namespace Yaramaz
         {
             if (evEkran == null) return false;
             if (Dokunma.Kilitli || KutuAcik) return true;
+            if (dukkanPano != null && dukkanPano.Acik) { DukkanKapat(); return true; } // O8: yıldız dükkânı Evim'in üstünde: önce o kapanır
             if (evKartpostal != null) { EvKartpostalKapat(); return true; }
             if (Deneniyor) { SekilVazgec(); return true; }
             if (duzen != null && duzen.Oturum) { duzen.Vazgec(); return true; }
@@ -937,6 +938,7 @@ namespace Yaramaz
             if (evGunes == null) { evGunes = RenderSettings.sun; if (evGunes == null) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { evGunes = l; break; } }
             if (!evIsikSaklandi)
             {
+                if (yonetici != null) yonetici.IsiklariAc(); // O7: gece bölümü/karartan kaza ışığı kısık bıraktıysa "asıl" ışık o sanılmasın
                 evIsikSaklandi = true; evAmbient = RenderSettings.ambientSkyColor; evAmbientEkvator = RenderSettings.ambientEquatorColor; evAmbientYer = RenderSettings.ambientGroundColor;
                 if (evGunes != null) { evGunesRenk = evGunes.color; evGunesGuc = evGunes.intensity; }
             }

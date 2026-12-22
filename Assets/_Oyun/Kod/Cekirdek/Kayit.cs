@@ -77,6 +77,10 @@ namespace Yaramaz
         public static long Damga => long.TryParse(PlayerPrefs.GetString(KDamga, "0"), out long t) ? t : 0;
 
         // ---------------- paket (bulut kaydı) ----------------
+        /// O3 (kod incelemesi 2026-12-22): mağaza işlem sayaçları cihaza (mağazanın anonim kullanıcısına) özgüdür; pakete girmez,
+        /// başka cihazın paketi uygulanınca da silinmez/değişmez (yoksa tüketilmiş alım yeniden verilir ya da yarım alım verilmez).
+        static bool CihazYerel(string k) => k == "magaza.taban" || k.StartsWith("magaza.verilen.", StringComparison.Ordinal);
+
         [Serializable] class Paket { public int surum; public long damga; public List<Oge> ogeler = new(); }
         [Serializable] class Oge { public string k; public int t; public string v; } // t: 0 int, 1 string, 2 float
 
@@ -86,7 +90,7 @@ namespace Yaramaz
             var p = new Paket { surum = PaketSurum, damga = Damga };
             foreach (var k in Dizin)
             {
-                if (!PlayerPrefs.HasKey(k)) continue;
+                if (!PlayerPrefs.HasKey(k) || CihazYerel(k)) continue;
                 // PlayerPrefs türü sormaya izin vermez: önce int, sonra float, sonra metin olarak denenir
                 const int Yok = int.MinValue + 7;
                 int i = PlayerPrefs.GetInt(k, Yok);
@@ -106,11 +110,16 @@ namespace Yaramaz
             if (p == null || p.ogeler == null || p.surum > PaketSurum) return false;
             var yeni = new HashSet<string>();
             foreach (var o in p.ogeler) if (!string.IsNullOrEmpty(o.k)) yeni.Add(o.k);
-            foreach (var k in new List<string>(Dizin)) if (!yeni.Contains(k)) PlayerPrefs.DeleteKey(k);
-            dizin = new HashSet<string>();
+            var yerel = new List<string>();
+            foreach (var k in new List<string>(Dizin))
+            {
+                if (CihazYerel(k)) { yerel.Add(k); continue; }
+                if (!yeni.Contains(k)) PlayerPrefs.DeleteKey(k);
+            }
+            dizin = new HashSet<string>(yerel);
             foreach (var o in p.ogeler)
             {
-                if (string.IsNullOrEmpty(o.k)) continue;
+                if (string.IsNullOrEmpty(o.k) || CihazYerel(o.k)) continue;
                 dizin.Add(o.k);
                 if (o.t == 0 && int.TryParse(o.v, out int i)) PlayerPrefs.SetInt(o.k, i);
                 else if (o.t == 2 && float.TryParse(o.v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f)) PlayerPrefs.SetFloat(o.k, f);

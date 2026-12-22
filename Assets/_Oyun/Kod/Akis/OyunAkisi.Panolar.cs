@@ -159,7 +159,7 @@ namespace Yaramaz
             // açılsaydı kilitli dokunma yüzünden "Devam"a basılamaz, zaman 0'da kalırdı
             if (duraklatildi || duraklatEkrani == null || !bolumEkrani.gameObject.activeSelf || Acik(kazaEkrani) || Acik(bitisEkrani)
                 || (Dokunma.Kilitli && !KayitGeriSar.Acik) || bitisBekliyor
-                || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor) return; // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
+                || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor || dukkanZamanDurdu) return; // O9: ipucu dükkânı zamanı zaten durdurdu (satın alma penceresi arka plana atınca mola dükkânın üstüne binmesin) // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
             duraklatildi = true;
             KayitGeriSar.MolaVerildi(); // kayıt açıksa kapanır (zaman + dokunma kilidi kayıttan önceki hâline döner), mola düğmeleri basılır
             if (Dokunma.Kilitli) Dokunma.Kilitli = false; // güvence: mola panosu hiçbir yolda kilit altında açılmaz (Y3)
@@ -177,7 +177,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.kontrol = true;
         }
 
-        void ZamanAc() { duraklatildi = false; Mekanik.MolaGizle(false); Time.timeScale = 1f; } // kayıt mola açılırken kapandı (Y3)
+        void ZamanAc() { duraklatildi = false; Mekanik.MolaGizle(false); Time.timeScale = dukkanZamanDurdu ? 0f : 1f; } // kayıt mola açılırken kapandı (Y3)
 
         void AyarlariAc()
         {

@@ -544,7 +544,9 @@ namespace Yaramaz
         /// Bitiş sırası bitti: çubuk dolduysa sandık orada açılır.
         void SandikBitisAc()
         {
-            if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf) return;
+            // Y2 (kod incelemesi 2026-12-22): bu arada Devam/Tekrar/Ev'e basıldıysa (geçiş kilidi) sandık yeni ekranın üstünde
+            // açılmaz; hak kayıttan hesaplandığı için kaybolmaz, ana menüdeki sandık düğmesinden açılır.
+            if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf || Dokunma.Kilitli) return;
             sandikBitisteAcilacak = false;
             SandikAc(sandikSerit, () =>
             {

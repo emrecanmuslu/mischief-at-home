@@ -65,8 +65,19 @@ namespace Yaramaz
                 Analiz.SeviyeTerk(bolumNo + 1, Mathf.RoundToInt(bolumSure), seviyeKaza);
         }
 
+        /// Y1 (kod incelemesi 2026-12-22): ana menüyü gizleyen gecikmeli geri çağrılar sürüm denetler. Menü bu arada yeniden
+        /// açıldıysa (Bölümler/Evim açılırken hemen geri) eski geri çağrı menüyü gizlemez: boş ekranda kalınmaz.
+        int menuSurum;
+        void AnaEkraniGotur(bool haritaSarti = false)
+        {
+            if (!anaEkran.gameObject.activeSelf) return;
+            int s = menuSurum;
+            Gotur(anaEkran, () => { if (s == menuSurum && (!haritaSarti || harita == null || harita.gameObject.activeSelf)) anaEkran.gameObject.SetActive(false); });
+        }
+
         void AnaEkranaDon(bool ilk = false)
         {
+            menuSurum++;
             if (!ilk) TerkOlc();
             MenuGoster(true);
             OynaYazisi();
@@ -129,7 +140,7 @@ namespace Yaramaz
             if (Mesgul()) return;
             if (harita != null) harita.istenenDunya = dunya;
             if (harita == null) { Dokunma.Kilitli = false; SeviyeSec(acik); return; }
-            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
+            AnaEkraniGotur();
             Tween.Delay(this, 0.2f, t => t.HaritaAc(), useUnscaledTime: true);
         }
 
@@ -149,7 +160,7 @@ namespace Yaramaz
             YildizTopla();
             harita.gameObject.SetActive(true);
             // ana menü açık kalmışsa (açılış canlandırması sırasında dokunuş vb.) haritanın arkasında görünüp üst üste binmesin
-            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => { if (harita.gameObject.activeSelf) anaEkran.gameObject.SetActive(false); });
+            AnaEkraniGotur(true);
             AlbumRozetYenile();
             harita.Goster(acik, YildizOku, OnizlemeSimgesi);
             YildizSayaclariYaz(); // üst sayaç seviye toplamı değil harcanabilir yıldız (ana ekran ve Evim ile aynı)
@@ -172,7 +183,7 @@ namespace Yaramaz
             bolumNo = Mathf.Clamp(no, 0, Mathf.Min(acik, l.bolumler.Length - 1));
             KayitBolumYaz();
             if (harita != null && harita.gameObject.activeSelf) Gotur((RectTransform)harita.transform, () => harita.gameObject.SetActive(false));
-            if (anaEkran.gameObject.activeSelf) Gotur(anaEkran, () => anaEkran.gameObject.SetActive(false));
+            AnaEkraniGotur();
             // Revize 4b: yükleme ekranı menünün üstüne gelir, varlıklar o sürede yüklenir, bölüm örtünün arkasında kurulur
             BolumeGir(true);
         }

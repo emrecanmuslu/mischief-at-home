@@ -84,7 +84,7 @@ namespace Yaramaz
             if (Mesgul()) return;
             Reklam.OdulluGoster("atla", izledi =>
             {
-                if (!izledi) { Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
+                if (!izledi) { Dokunma.Kilitli = false; Bildir(Dil.T("ipucu.reklamYok", "Reklam şu an açılamadı, biraz sonra yeniden dene.")); return; }
                 Analiz.Olay("level_skip", ("level_name", "sv" + (bolumNo + 1).ToString("00")), ("kaza", seviyeKaza));
                 KazaKapat();
                 if (yonetici != null) yonetici.oncekiIpucu = true; // atlanan seviye ipucusuz ödülü/yıldızı vermez

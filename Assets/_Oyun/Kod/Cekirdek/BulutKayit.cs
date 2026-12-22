@@ -47,13 +47,19 @@ namespace Yaramaz
 #endif
         }
 
+        /// K2 (kod incelemesi 2026-12-22): buluttaki daha ileri paket bekletilirken buluta YAZILMAZ (yoksa yerel taze kayıt
+        /// ileri kaydı ezer). Paket uygulanabilir olunca yeniden karşılaştırılır (O2: arada yerel ilerlemiş olabilir).
         internal static void Tik()
         {
-            if (bekleyenPaket != null && (Uygulanabilir == null || Uygulanabilir())) { var p = bekleyenPaket; bekleyenPaket = null; Uygula(p); }
+            if (bekleyenPaket != null)
+            {
+                if (Uygulanabilir == null || Uygulanabilir()) { var p = bekleyenPaket; bekleyenPaket = null; Geldi(p); }
+                return;
+            }
             if (bekliyor && okundu && Time.realtimeSinceStartup - sonDegisim > Bekleme) Gonder();
         }
 
-        internal static void ArkaPlan() { if (bekliyor && okundu) Gonder(); }
+        internal static void ArkaPlan() { if (bekleyenPaket == null && bekliyor && okundu) Gonder(); }
 
         /// Buluttan gelen paket: hangisi daha ileriyse o kazanır.
         internal static void Geldi(string json)
@@ -64,7 +70,7 @@ namespace Yaramaz
             {
                 if (Uygulanabilir == null || Uygulanabilir()) Uygula(json); else bekleyenPaket = json;
             }
-            else if (yerel > bulut) Gonder();
+            else if (yerel > bulut) Gonder(true);
         }
 
         static void Uygula(string json)
@@ -104,7 +110,9 @@ namespace Yaramaz
 #endif
         }
 
-        static void Gonder()
+        /// zorla: içerik karşılaştırması zaten yapıldı (Geldi). Değilse Android'de buluttaki kaydın ilerlemesi (oynama süresi
+        /// alanına yazılı) yerelden büyükse yazılmaz; önce okunup karşılaştırılır (K2 ek emniyeti).
+        static void Gonder(bool zorla = false)
         {
             bekliyor = false;
             if (silindi) return;
@@ -118,6 +126,15 @@ namespace Yaramaz
             c.OpenWithAutomaticConflictResolution(Ad, DataSource.ReadCacheOrNetwork, ConflictResolutionStrategy.UseLongestPlaytime, (d, m) =>
             {
                 if (d != SavedGameRequestStatus.Success) { bekliyor = true; return; }
+                if (!zorla && m.TotalTimePlayed.TotalSeconds > ilerleme)
+                {
+                    c.ReadBinaryData(m, (d3, b) =>
+                    {
+                        if (d3 == SavedGameRequestStatus.Success && b != null && b.Length > 0) Geldi(Encoding.UTF8.GetString(b));
+                        else bekliyor = true;
+                    });
+                    return;
+                }
                 // çakışmada en çok "oynama süresi" kazanır: süre yerine ilerleme puanı yazılır, böylece en ileri kayıt seçilir
                 var g = new SavedGameMetadataUpdate.Builder().WithUpdatedPlayedTime(TimeSpan.FromSeconds(ilerleme)).WithUpdatedDescription("Mischief at Home").Build();
                 c.CommitUpdate(m, g, Encoding.UTF8.GetBytes(json), (d2, m2) => { if (d2 != SavedGameRequestStatus.Success) bekliyor = true; });
