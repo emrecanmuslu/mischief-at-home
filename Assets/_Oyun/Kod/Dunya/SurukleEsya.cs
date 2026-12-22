@@ -612,6 +612,8 @@ namespace Yaramaz
         }
 
         bool verildi;
+        [Tooltip("Nokta yuvaya otururken yuvanın yönüne eklenen açı (derece): eşyanın önü yuvanın önüne bakmıyorsa düzeltir")]
+        public float yuvaAciOfseti;
 
         /// Bölüm başındaki yeri (bu kadar yakına geri bırakılırsa hamle sayılmaz).
         Vector3 ilkKonum; const float YerindePayi = 0.3f; Transform ilkEbeveyn;
@@ -648,18 +650,56 @@ namespace Yaramaz
             {
                 // nokta yuva: dik ve tam yerine oturur (duvar yuvası kendi yönünü verir)
                 rb.isKinematic = true;
-                var aci = y.duvar ? y.transform.rotation : dikAci;
+                // açı (mobil test 3): yuvanın yönüne en yakın adımla döner (eskiden bölüm başındaki açıya: raf 90° dönükken eşya yan otururdu);
+                // dönüş büyükse süre uzar, sonunda hafif taşıp yerine oturur
+                var aci = y.HedefAci(this, transform.rotation, dikAci);
                 float kayma = Mathf.Clamp(Vector3.Distance(rb.position, oturmaNoktasi) * 0.6f, 0.2f, 0.34f); // uzaktan bırakılınca da yumuşak kayar
+                float donus = Mathf.Max(kayma, Mathf.Clamp(Quaternion.Angle(transform.rotation, aci) / 360f * 0.8f, 0.2f, 0.45f));
                 oturma = Sequence.Create()
                     .Chain(Tween.Position(transform, rb.position, oturmaNoktasi, kayma, Ease.OutCubic))
-                    .Group(Tween.Rotation(transform, aci, kayma, Ease.OutCubic))
+                    .Group(Tween.Rotation(transform, aci, donus, Ease.OutBack))
                     .Chain(Tween.Scale(transform, new Vector3(basOlcek.x * 1.12f, basOlcek.y * 0.88f, basOlcek.z * 1.12f), 0.08f, Ease.OutQuad))
                     .Chain(Tween.Scale(transform, basOlcek, 0.3f, Ease.OutElastic))
                     .ChainCallback(() => { if (!y.kalici) rb.isKinematic = false; });
                 Ses.Cal3B(Ses.Tur.Birak, oturmaNoktasi);
                 Titresim.Cal(Titresim.Tur.Orta, 0.8f);
             }
+            else if (yayinla) SerbestHizala(y);
             if (yayinla) Olaylar.Yayinla(OlayTuru.Konuldu, kimlik, y.kimlik);
+        }
+
+        static readonly Collider[] hizalaKomsu = new Collider[16];
+
+        /// Serbest yuvada (raf, sepet, kanepe oturağı; yer ve halı değil) eşya durunca yuvanın yönüne en yakın adıma kısaca döner
+        /// (mobil test 3: rafa yan/çapraz kalıyordu). Yalnız dik duran eşya, en çok 50°; dönünce bir komşuya ya da duvara yandan
+        /// girecekse dönmez (iç içe geçme yok). Fizik dönüş bitince geri verilir.
+        void SerbestHizala(Yuva y)
+        {
+            if (y.aciKipi != Yuva.AciKipi.Otomatik || y.transform.position.y < 0.2f || kirik || tutuluyor || rb.isKinematic) return;
+            if (Vector3.Angle(transform.up, dikAci * Vector3.up) > 10f) return; // devrik eşya olduğu gibi kalır
+            var hedefAci = y.HedefAci(this, transform.rotation, dikAci);
+            float fark = Quaternion.Angle(transform.rotation, hedefAci);
+            if (fark < 2f || fark > 50f) return;
+            var donus = hedefAci * Quaternion.Inverse(transform.rotation);
+            Vector3 merkez = rb.position;
+            foreach (var c in carpistiricilar)
+            {
+                if (c == null || c.isTrigger || !c.enabled) continue;
+                var cPos = merkez + donus * (c.transform.position - merkez);
+                var cRot = donus * c.transform.rotation;
+                int n = Physics.OverlapSphereNonAlloc(cPos, c.bounds.extents.magnitude + 0.02f, hizalaKomsu, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var o = hizalaKomsu[i];
+                    if (o == null || o.attachedRigidbody == rb) continue;
+                    if (Physics.ComputePenetration(c, cPos, cRot, o, o.transform.position, o.transform.rotation, out var yon, out var mesafe)
+                        && mesafe > 0.006f && yon.y < 0.7f) return; // yandan girecek: dönmez (alttaki yüzey yukarı iter, sayılmaz)
+                }
+            }
+            rb.isKinematic = true;
+            oturma.Stop(); // tutulunca Basla() bunu durdurur
+            oturma = Sequence.Create(Tween.Rotation(transform, hedefAci, Mathf.Clamp(fark / 360f * 0.8f + 0.12f, 0.18f, 0.3f), Ease.OutBack))
+                .ChainCallback(this, e => { if (!e.tutuluyor && !e.kirik && (e.bulundugu == null || !e.bulundugu.kalici)) e.rb.isKinematic = false; });
         }
 
         void OnCollisionEnter(Collision c)

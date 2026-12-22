@@ -26,6 +26,31 @@ namespace Yaramaz
         [Tooltip("İpucunda parlayan işaret (yoksa gizli)")]
         public Transform isaret;
 
+        /// Oturan eşyanın açısı (mobil test 3, S20 ve bütün yuvalar). Otomatik: nokta yuvada eşya yuvanın yönüne döner ('donusAdimi'
+        /// 360 = tek doğru açı: eşyanın önü mobilyanın önüne bakar; 180 = önü/arkası fark etmez; eşyanın şimdiki yönüne en yakın adım
+        /// seçilir); takma yerinde (verBalonu: pil) doğduğu açı. Serbest yuvada (raf, sepet; yer değil) durunca yuvanın eksenlerine
+        /// en yakın 90° adıma kısaca döner. Dogdugu = bölüm başındaki açı (eski davranış). Serbest = yalnız dikleşir, yön değişmez.
+        /// Duvar yuvası her zaman kendi yönünü verir.
+        public enum AciKipi { Otomatik, Dogdugu, Serbest }
+        [Tooltip("Oturan eşyanın açısı: Otomatik = yuvanın yönüne döner (serbest yuvada en yakın 90°); takma yerinde doğduğu açı")]
+        public AciKipi aciKipi;
+        [Tooltip("Nokta yuvada hizalama adımı (derece): 360 = tek doğru açı, 180 = iki yön, 90 = dört yön")]
+        public float donusAdimi = 360f;
+
+        public Quaternion HedefAci(SurukleEsya e, Quaternion simdi, Quaternion dik)
+        {
+            if (duvar) return transform.rotation;
+            if (aciKipi == AciKipi.Dogdugu || (aciKipi == AciKipi.Otomatik && verBalonu)) return dik;
+            var de = dik.eulerAngles; float yaw = simdi.eulerAngles.y;
+            float adim = serbest ? 90f : donusAdimi;
+            if (aciKipi == AciKipi.Otomatik && adim > 0f)
+            {
+                float baz = transform.eulerAngles.y + (e != null ? e.yuvaAciOfseti : 0f);
+                yaw = baz + Mathf.Round(Mathf.DeltaAngle(baz, yaw) / adim) * adim;
+            }
+            return Quaternion.Euler(de.x, yaw, de.z);
+        }
+
         [System.NonSerialized] public SurukleEsya dolu;
         public static readonly List<Yuva> Hepsi = new();
         Vector3 isaretOlcek; Tween vurguTw;
