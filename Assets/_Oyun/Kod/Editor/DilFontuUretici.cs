@@ -34,7 +34,7 @@ namespace Yaramaz.Editor
                 // o dilin sütunundaki harfler + temel ASCII (sayı, noktalama); Latin harfleri Baloo'dan gelir ama yedek de bulundursun
                 var harf = new HashSet<char>();
                 for (char c = ' '; c <= '~'; c++) harf.Add(c);
-                foreach (var c in "…“”‘’«»—–·•★！？。、，：；（）「」『』～・％") harf.Add(c);
+                foreach (var c in "…“”‘’«»—–·•★！？。、，：；（）「」『』～・％×") harf.Add(c); // × : ebeveyn kapısı sorusu (A3e)
                 int sutun = baslik.IndexOf(kod);
                 foreach (var c in Sutun(tum, sutun)) if (!char.IsControl(c)) harf.Add(c);
                 var sb = new StringBuilder(); foreach (var c in harf) sb.Append(c);
