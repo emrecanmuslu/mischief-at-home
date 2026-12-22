@@ -168,6 +168,33 @@ namespace Yaramaz
             KadrajDisiSayac.Guncelle(gorunur, kalanSaniye, yon, gorunur && kalanSaniye <= 5f);
         }
 
+        /// Süre cezası (D3-7 dedektör, kullanıcı kararı 2026-12-22: yanlış tepecik açmak süreden düşer). Anne sayacı varsa ondan;
+        /// ağır çekimdeyse ağır çekim sayacından (çocuk kalan yolu yeni sürede alır); çocuk henüz ağır çekime girmediyse ceza
+        /// bekletilir, sıradaki ağır çekim başlayınca düşülür (bölüm biterse düşer). Sayaçta en az 1 sn kalır: ceza tek başına
+        /// kaza doğurmaz. sahip: bekleyen cezanın eş yordamını taşıyan bölüm nesnesi (bölüm yeniden kurulunca onunla silinir, ceza
+        /// sonraki denemeye taşınmaz). Dönüş: ceza sayıldı mı (bölüm oynanmıyorsa false).
+        public bool SureCezasi(float sn, MonoBehaviour sahip)
+        {
+            if (!aktif || sn <= 0f) return false;
+            if (anneAktif) { anneKalan = Kalan(anneKalan); anneSon = -1; return true; }
+            if (agirAktif) { AgirDus(0.3f, 0.3f); return true; }
+            if (sahip == null || !sahip.isActiveAndEnabled) return false;
+            sahip.StartCoroutine(Bekle());
+            return true;
+
+            float Kalan(float k) => Mathf.Max(Mathf.Min(k, 1f), k - sn);
+            void AgirDus(float pay, float rampa)
+            {
+                kalanSaniye = Kalan(kalanSaniye);
+                if (!ogretimDurdu) cocuk.Yavasla(Mathf.Clamp((cocuk.KalanSure - 0.3f) / Mathf.Max(pay + 0.2f, kalanSaniye - pay), 0.0005f, 1f), rampa);
+            }
+            System.Collections.IEnumerator Bekle()
+            {
+                while (aktif && !agirAktif) yield return null;
+                if (aktif && agirAktif) AgirDus(0.8f, 0.8f); // AgirBasla'nın oranıyla aynı (0,8 sn'de yavaşlar)
+            }
+        }
+
         void AgirBitir(bool hemen = false)
         {
             KadrajDisiSayac.Gizle();

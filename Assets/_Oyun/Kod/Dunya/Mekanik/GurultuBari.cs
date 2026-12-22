@@ -7,13 +7,21 @@ namespace Yaramaz
     /// Uyuyan babanın gürültü barı (Dünya 1 yeni plan, mekanik 9; Seviye 36). Başının üstünde keçe çubuk (0–100) kameraya bakar.
     /// Gürültülü eşya (gurultululer) sert zemine konunca +yerSes, sandığa konunca +sandikSes eklenir; yumuşak eşya (minder)
     /// yakınındaysa (yalitimYaricap) yalnız +yumusakSes. Müzik kutusu çalarken bar saniyede ninni kadar düşer, kendiliğinden de
-    /// yavaşça iner. 100 olunca baba sıçrar: "Dokunuldu kimlik uyandi". Update yalnız bar doluyken ya da ninni çalarken iş yapar.
+    /// yavaşça iner. 100 olunca baba sıçrar: "Dokunuldu kimlik uyandi". Update bar yalnız doluyken ya da ninni çalarken iner;
+    /// her kare yalnız kenar göstergesinin görünürlüğüne bakar (bölüm oynanırken).
+    /// D3-4 (kullanıcı kararı 2026-12-22, bölüm 120): (a) eşyayı bir yuvaya takmak/oturtmak (nokta yuva, ör. anahtar → kapiKilidi)
+    /// sessizdir; yere/mobilyaya (serbest yuva) bırakmak gürültülü kalır. (b) Gürültü uyuyana uzaklıkla azalır: 1 m içinde tam,
+    /// 6 m ve ötesinde %25, arası yumuşak eğri (bütün kaynaklar: eşya, tuzak tepeciği, pop-up). (c) Uyuyan ekranda değilken
+    /// (öbür odada ya da kadraj dışında) ekran kenarında, onun yönünde küçük bir gösterge (GurultuGostergesi) çubuğu gösterir.
     /// </summary>
     public class GurultuBari : Etkilesimli, IBaslangicDurumu
     {
         public string[] gurultululer = { "ordek", "tavuk" };
         public string sandikKimlik = "sandikIci", minderKimlik = "minder", muzikKimlik = "muzikKutusu";
         public float yerSes = 45f, sandikSes = 15f, yumusakSes = 8f, yalitimYaricap = 0.6f, ninni = 25f, sonum = 3f;
+        [Tooltip("Uzaklık sönümü: bu mesafe (m) içinde gürültü tam, 'uzak' ve ötesinde 'uzakOran' katı; arası yumuşak eğri")]
+        public float yakin = 1f, uzak = 6f, uzakOran = 0.25f;
+        public bool uzaklikSonumu = true;
         [Tooltip("Çubuğun dolan parçası (x ekseninde ölçeklenir, sol kenardan)")]
         public Transform dolgu; public Kutu3B dolguKutu;
         public float deger; bool muzik, uyandi;
@@ -21,6 +29,7 @@ namespace Yaramaz
         Vector3 dolguOlcek;
 
         /// Yerleşim durumu (2026-12-19): "gurultululer=ordek,anahtar;sandik=..;minder=..;muzik=..;yerSes=45".
+        /// "uzaklik=0": uzaklık sönümü kapalı (eski davranış: her gürültü tam sayılır).
         public void BaslangicDurumu(string durum)
         {
             var d = DurumMetni.Ayir(durum);
@@ -29,11 +38,12 @@ namespace Yaramaz
             if (d.TryGetValue("minder", out v)) minderKimlik = v;
             if (d.TryGetValue("muzik", out v)) muzikKimlik = v;
             if (d.TryGetValue("yerSes", out v)) yerSes = DurumMetni.Sayi(v, yerSes);
+            if (d.TryGetValue("uzaklik", out v)) uzaklikSonumu = DurumMetni.Evet(v);
         }
 
         void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); }
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; }
+        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; GurultuGostergesi.Gizle(); }
 
         void Duy(Olay o)
         {
@@ -44,6 +54,8 @@ namespace Yaramaz
             bool sandikta = o.yer != null && o.yer.StartsWith("sandik");
             sonYer.TryGetValue(o.esya, out var onceki); sonYer[o.esya] = o.yer;
             if (sandikta && onceki != null && onceki.StartsWith("sandik")) return;
+            // yuvaya takma/oturtma sessiz (D3-4a): nokta yuva (kilit, priz, takma yeri) gürültü yapmaz; serbest yuva (yer, raf, kanepe) yapar
+            if (!sandikta && Etkilesimli.Bul(o.yer) is Yuva yv && !yv.serbest) return;
             var e = Etkilesimli.Bul(o.esya);
             bool yumusak = false;
             if (e != null && Etkilesimli.Bul(minderKimlik) is Etkilesimli m)
@@ -56,13 +68,27 @@ namespace Yaramaz
             Ekle(ek, e != null ? e.transform.position : transform.position);
         }
 
+        /// Gürültü ekler (kaynak: sesin çıktığı yer). Uyuyana uzaklıkla azalır (UzaklikCarpani); çarpma sesi kaynağın kendi gürlüğüyle
+        /// çalar (uzaklık sönümünü 3B ses zaten yapar). Uyandıktan sonra yeni gürültü sayılmaz (uyanma bir kez).
         public void Ekle(float ek, Vector3 kaynak)
         {
-            deger = Mathf.Min(100f, deger + ek);
+            if (uyandi || ek <= 0f) return;
             Ses.Cal3B(Ses.Tur.CarpmaPlastik, kaynak, Mathf.Clamp01(ek / 60f), 0.8f);
-            Tween.PunchScale(transform, transform.localScale * 0.1f, 0.3f, 6);
+            ek *= UzaklikCarpani(kaynak);
+            deger = Mathf.Min(100f, deger + ek);
+            Tween.PunchScale(transform, transform.localScale * 0.1f * Mathf.Clamp01(ek / 30f + 0.3f), 0.3f, 6);
+            GurultuGostergesi.Salla(ek);
             Ciz();
             if (deger >= 100f) Uyan();
+        }
+
+        /// Gürültünün uyuyana ulaşan payı: 'yakin' m içinde 1, 'uzak' m ve ötesinde 'uzakOran', arası smoothstep (yatay uzaklık).
+        public float UzaklikCarpani(Vector3 kaynak)
+        {
+            if (!uzaklikSonumu) return 1f;
+            var d = kaynak - transform.position; d.y = 0f;
+            float t = Mathf.InverseLerp(yakin, Mathf.Max(yakin + 0.01f, uzak), d.magnitude);
+            return Mathf.Lerp(1f, uzakOran, t * t * (3f - 2f * t));
         }
 
         void Uyan()
@@ -75,9 +101,29 @@ namespace Yaramaz
 
         void Update()
         {
-            if (uyandi || (deger <= 0f && !muzik)) return;
-            deger = Mathf.Max(0f, deger - (sonum + (muzik ? ninni : 0f)) * Time.deltaTime);
-            Ciz();
+            if (!uyandi && (deger > 0f || muzik))
+            {
+                deger = Mathf.Max(0f, deger - (sonum + (muzik ? ninni : 0f)) * Time.deltaTime);
+                Ciz();
+            }
+            GostergeGuncelle();
+        }
+
+        // ---------------- ekran kenarı göstergesi (D3-4c, 2026-12-22) ----------------
+        // Uyuyan görünmüyorsa (iki odalı bölümde öbür odada ya da kadraj dışında) ekran kenarında, onun yönünde küçük çubuk + uyku
+        // simgesi; uyuyan görünürken dünyadaki çubuk yeter. Yalnız bölüm oynanırken (bu bileşen yalnız uyuyanlı bölümde var).
+        // Her kare bir oda karşılaştırması (2-3 kutu) ve tek WorldToViewportPoint; raycast/Find yok.
+        void GostergeGuncelle()
+        {
+            var y = BolumYoneticisi.Etkin; var k = Mekanik.Kamera;
+            if (uyandi || y == null || !y.Oynaniyor || k == null) { GurultuGostergesi.Gizle(); return; }
+            var kd = KameraDegistirici.Etkin;
+            bool baskaOda = kd != null && kd.OdalarFarkli && y.OdaNo(transform.position) != kd.EtkinOda;
+            var p = dolgu != null && dolgu.parent != null ? dolgu.parent.position : transform.position + Vector3.up;
+            var v = k.WorldToViewportPoint(p);
+            bool gorunur = !baskaOda && v.z > 0f && v.x > 0.03f && v.x < 0.97f && v.y > 0.03f && v.y < 0.97f;
+            if (gorunur) { GurultuGostergesi.Gizle(); return; }
+            GurultuGostergesi.Guncelle(v, deger / 100f);
         }
 
         void Ciz()

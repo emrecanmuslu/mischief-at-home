@@ -34,10 +34,27 @@ namespace Yaramaz
 
         System.Collections.IEnumerator SonraGizle() { yield return null; if (!acildi && gizliSabit != null) gizliSabit.SetActive(false); }
 
+        /// Yanlış (tuzaklı) tepeciği açmanın bedeli: çocuğun sayacından düşen süre (sn). Kullanıcı kararı 2026-12-22 (D3-7):
+        /// açmak serbest kalır ama her tepeciğe sırayla dokunup dedektörü atlamak pahalıya patlar.
+        public const float CezaSaniye = 3f;
+
         public void Dokun()
         {
-            if (acildi) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
+            if (acildi) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; } // açılmış tepecik: ceza yok
+            bool tuzakli = !hedef;
             Ac();
+            if (tuzakli) Ceza();
+        }
+
+        /// Oyuncu tuzaklı tepeciği açtı: süreden CezaSaniye düşer (oyuncu öbür odadayken de), sayacın yanında kısa kırmızı
+        /// "-3 sn" belirir, kamera kısaca sarsılır (Ayarlar → efekt azalt açıksa sarsıntı yok; EvKamerasi.Sars uyar).
+        /// Yalnız oyuncunun dokunuşunda: Ac()'ı doğrudan çağıran test/kurulum yolları ceza almaz.
+        void Ceza()
+        {
+            var y = BolumYoneticisi.Etkin;
+            if (y == null || !y.Oynaniyor) return;
+            if (y.SureCezasi(CezaSaniye, this)) SureCezaYazisi.Goster(Mathf.RoundToInt(CezaSaniye));
+            if (EvKamerasi.Etkin != null) EvKamerasi.Etkin.Sars(0.6f);
         }
 
         public void Ac()
