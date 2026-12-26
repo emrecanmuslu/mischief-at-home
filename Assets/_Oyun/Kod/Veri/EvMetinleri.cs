@@ -24,12 +24,14 @@ namespace Yaramaz
             Dil.T("ev.esya.mutfak.kavanoz", "Kurabiye kavanozu");
             Dil.T("ev.esya.mutfak.baharatlik", "Baharatlık");
             Dil.T("ev.esya.mutfak.papatya", "Papatya demeti");
+            Dil.T("ev.esya.mutfak.kilim", "Mutfak kilimi");
             Dil.T("ev.oda.salon", "Salon");
             Dil.T("ev.sekil.l", "L tipi");
             Dil.T("ev.sekil.cumba", "Cumbalı");
             Dil.T("ev.sekil.kesik", "Köşesi kesik");
             Dil.T("ev.esya.salon.kanepe", "Kanepe");
             Dil.T("ev.esya.salon.koltuk", "Koltuk");
+            Dil.T("ev.esya.salon.tvunitesi", "TV ünitesi");
             Dil.T("ev.esya.salon.televizyon", "Televizyon");
             Dil.T("ev.esya.salon.kitaplik", "Kitaplık");
             Dil.T("ev.esya.salon.kucukdolap", "Küçük dolap");
