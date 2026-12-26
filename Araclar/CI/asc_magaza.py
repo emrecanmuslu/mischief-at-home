@@ -131,11 +131,12 @@ def istek(yontem, yol, govde=None, params=None):
     raise son
 
 
-def hepsi(yol, params=None):
-    """Sayfalı GET: bütün data öğeleri + included."""
+def hepsi(yol, params=None, limit=200):
+    """Sayfalı GET: bütün data öğeleri + included. limit=None: 'limit' kabul etmeyen uçlar için."""
     veri, dahil = [], []
     url, p = yol, dict(params or {})
-    p.setdefault("limit", 200)
+    if limit:
+        p.setdefault("limit", limit)
     while url:
         g = istek("GET", url, params=p)
         veri.extend(g.get("data", []))
@@ -203,7 +204,7 @@ def komut_yetenek(args):
     if not bid:
         sys.exit(f"Bundle ID kaynağı bulunamadı: {BUNDLE_ID}")
     print(f"Bundle ID: {BUNDLE_ID} (platform {bid['attributes'].get('platform')}, id {bid['id']})")
-    yet, _ = hepsi(f"/v1/bundleIds/{bid['id']}/bundleIdCapabilities")
+    yet, _ = hepsi(f"/v1/bundleIds/{bid['id']}/bundleIdCapabilities", limit=None)
     turler = sorted({y["attributes"].get("capabilityType") or "?" for y in yet})
     print(f"Mevcut yetenekler ({len(turler)}):")
     for t in turler:
