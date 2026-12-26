@@ -27,7 +27,7 @@ jobs:
   testflight:
     runs-on: ${{ github.event.inputs.makine || 'macos-26' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             Araclar/CI
@@ -126,7 +126,7 @@ jobs:
 
       - name: IPA'yı sakla
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MischiefAtHome-ipa
           path: ${{ runner.temp }}/ipa/*.ipa
