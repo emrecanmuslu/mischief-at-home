@@ -1,0 +1,99 @@
+# App Store Connect — iOS ilk sürüm hazırlığı (Araclar/CI/asc_magaza.py). İncelemeye GÖNDERMEZ.
+# yetenek: Declared Age Range yeteneği (API'de belgelenmiş değer yoksa yalnız listeler; yetenek_turu verilirse onu dener)
+# metin:   1.0.0 sürümü + Tasarim/Magaza/Metinler/appstore_<dil>.md → sürüm ve uygulama bilgisi yerelleştirmeleri
+# gorsel:  gorsel_etiket Release'indeki magaza_gorsel.zip (kökte ios_tr/, ios_en/; 1290×2796 PNG) → APP_IPHONE_67
+# derleme: geçerli derlemeyi sürüme bağlar (derleme_no boşsa o sürümün en yeni VALID derlemesi; ≤30 dk bekler)
+# kuru: true → hiçbir şey değiştirmez, yalnız ne yapılacağını yazar.
+# Gizli ayarlar: APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID, APP_STORE_CONNECT_API_KEY_BASE64
+name: ASC mağaza hazırlığı
+
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: 'Yapılacak iş'
+        required: true
+        type: choice
+        options: [yetenek, metin, gorsel, derleme, hepsi]
+        default: metin
+      gorsel_etiket:
+        description: 'magaza_gorsel.zip bulunan Release etiketi (gorsel/hepsi için)'
+        required: false
+        default: ''
+      surum:
+        description: 'App Store sürümü'
+        required: false
+        default: '1.0.0'
+      derleme_no:
+        description: 'Bağlanacak derleme numarası (boş: en yeni geçerli)'
+        required: false
+        default: ''
+      yetenek_turu:
+        description: 'Denenecek capabilityType (boş: yalnız listele)'
+        required: false
+        default: ''
+      kuru:
+        description: 'Kuru çalıştırma (değişiklik yapma)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  hazirlik:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            Araclar/CI
+            Tasarim/Magaza/Metinler
+            .github
+
+      - name: Python bağımlılıkları
+        run: python3 -m pip install --quiet pyjwt cryptography requests
+
+      - name: Görselleri indir
+        if: inputs.islem == 'gorsel' || (inputs.islem == 'hepsi' && inputs.gorsel_etiket != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIKET: ${{ inputs.gorsel_etiket }}
+        run: |
+          if [ -z "$ETIKET" ]; then echo "::error::gorsel için gorsel_etiket gerekli"; exit 1; fi
+          gh release download "$ETIKET" -p 'magaza_gorsel.zip' -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/gorsel" && cd "$RUNNER_TEMP/gorsel" && unzip -q ../magaza_gorsel.zip
+          ls -R | head -50
+
+      - name: ASC
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          ISLEM: ${{ inputs.islem }}
+          SURUM: ${{ inputs.surum || '1.0.0' }}
+          DERLEME_NO: ${{ inputs.derleme_no }}
+          YETENEK_TURU: ${{ inputs.yetenek_turu }}
+          KURU: ${{ inputs.kuru }}
+          ETIKET: ${{ inputs.gorsel_etiket }}
+        run: |
+          B=Araclar/CI/asc_magaza.py
+          K=(); [ "$KURU" = "true" ] && K=(--kuru)
+          T=(); [ -n "$YETENEK_TURU" ] && T=(--tur "$YETENEK_TURU")
+          N=(); [ -n "$DERLEME_NO" ] && N=(--derleme-no "$DERLEME_NO")
+          HATA=0
+          calis() { echo "::group::$1"; python3 -u "$B" "$@" "${K[@]}" || HATA=1; echo "::endgroup::"; }
+          case "$ISLEM" in
+            yetenek) calis yetenek "${T[@]}" ;;
+            metin)   calis metin --surum "$SURUM" ;;
+            gorsel)  calis gorsel "$RUNNER_TEMP/gorsel" --surum "$SURUM" ;;
+            derleme) calis derleme --surum "$SURUM" "${N[@]}" ;;
+            hepsi)
+              calis yetenek "${T[@]}"
+              calis metin --surum "$SURUM"
+              if [ -n "$ETIKET" ]; then calis gorsel "$RUNNER_TEMP/gorsel" --surum "$SURUM"; else echo "gorsel atlandı (etiket yok)"; fi
+              calis derleme --surum "$SURUM" "${N[@]}"
+              ;;
+          esac
+          exit $HATA
