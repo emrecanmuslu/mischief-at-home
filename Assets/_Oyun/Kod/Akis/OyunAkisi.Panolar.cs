@@ -170,7 +170,8 @@ namespace Yaramaz
             // açılsaydı kilitli dokunma yüzünden "Devam"a basılamaz, zaman 0'da kalırdı
             if (duraklatildi || duraklatEkrani == null || !bolumEkrani.gameObject.activeSelf || Acik(kazaEkrani) || Acik(bitisEkrani)
                 || (Dokunma.Kilitli && !KayitGeriSar.Acik) || bitisBekliyor
-                || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor || dukkanZamanDurdu) return; // O9: ipucu dükkânı zamanı zaten durdurdu (satın alma penceresi arka plana atınca mola dükkânın üstüne binmesin) // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
+                || TeklifKarti.Acik || YuklemeEkrani.Acik || planSuruyor || dukkanZamanDurdu
+                || (yonetici != null && yonetici.SonucSuruyor)) return; // kaza/başarı dizisi sürerken de yok (2026-12-26): pano molanın altında açılıp Baştan'dan sonra ekranda kalıyordu // O9: ipucu dükkânı zamanı zaten durdurdu (satın alma penceresi arka plana atınca mola dükkânın üstüne binmesin) // teklif kartı kendi kararını bekler (mola altında süresi dolup zamanı açmasın) // kayıt izlerken de mola verilebilir (2026-12-16)
             duraklatildi = true;
             KayitGeriSar.MolaVerildi(); // kayıt açıksa kapanır (zaman + dokunma kilidi kayıttan önceki hâline döner), mola düğmeleri basılır
             if (Dokunma.Kilitli) Dokunma.Kilitli = false; // güvence: mola panosu hiçbir yolda kilit altında açılmaz (Y3)
@@ -189,6 +190,17 @@ namespace Yaramaz
         }
 
         void ZamanAc() { duraklatildi = false; Mekanik.MolaGizle(false); Time.timeScale = dukkanZamanDurdu ? 0f : 1f; } // kayıt mola açılırken kapandı (Y3)
+
+        /// Bölüm değişirken (Baştan, Tekrar dene, sonraki bölüm, bölüm seçimi, harita, ana menü) açık kalmış geçiş pencereleri
+        /// kapanır (2026-12-26, "Başarısız penceresi kalıyor"): mola, kaza ve bitiş panosu, yakın bakış, sürükleme öğreticisi.
+        void GecisPencereleriKapat()
+        {
+            if (duraklatildi) { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); }
+            if (Acik(kazaEkrani) && !kazaKapaniyor) KazaKapat();
+            if (Acik(bitisEkrani) && !bitisKapaniyor) BitisiKapat();
+            YakinKapat(true);
+            if (surukleOgretici != null) surukleOgretici.Gizle();
+        }
 
         void AyarlariAc()
         {

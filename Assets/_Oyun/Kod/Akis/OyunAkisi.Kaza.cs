@@ -11,8 +11,12 @@ namespace Yaramaz
     public partial class OyunAkisi
     {
         // ---------------- Kaza ----------------
+        bool kazaKapaniyor;
+
         void KazaGoster(Kaza k)
         {
+            if (duraklatildi) DevamEt(); // güvence: kaza panosu molanın altında açılmaz
+            Tween.StopAll(kazaPaneli); kazaKapaniyor = false; // kapanış yarımsa onun sonu yeni panoyu gizlemesin
             Analiz.Kaza(bolumNo + 1);
             Dokunma.Kilitli = true;
             BildirimKapat();
@@ -222,10 +226,11 @@ namespace Yaramaz
 
         void KazaKapat()
         {
+            kazaKapaniyor = true;
             AnneYakalar.Kaldir(); // kaza sonu sahnesi biter, güvenlik kamerasına dönülür
             KazaHissi.FotoBuyukBirak(); // paylaşım yalnız bu panodan: büyük foto belleği bırakılır
             Tween.Custom(this, 0.5f, 0f, 0.25f, (t, a) => t.kazaKarartma.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
-            Tween.Scale(kazaPaneli, Vector3.zero, 0.25f, Ease.InBack, useUnscaledTime: true).OnComplete(this, t => t.kazaEkrani.gameObject.SetActive(false));
+            Tween.Scale(kazaPaneli, Vector3.zero, 0.25f, Ease.InBack, useUnscaledTime: true).OnComplete(this, t => { t.kazaKapaniyor = false; t.kazaEkrani.gameObject.SetActive(false); });
         }
     }
 }

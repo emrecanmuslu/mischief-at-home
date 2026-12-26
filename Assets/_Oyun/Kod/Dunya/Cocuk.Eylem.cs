@@ -86,7 +86,9 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.CocukRet, sk, 0.7f, 0.98f, 10f);
                 return;
             }
-            Oynat("KafaSalla", 0.15f);
+            // "hayır": boşta duruşta baş iki yana döner (2026-12-26: KafaSalla klibi başı öne eğip yana yatırıyordu, onay gibi görünüyordu)
+            Oynat(H_Bosta, 0.15f);
+            BasSalla();
             Ses.Cal3B(Ses.Tur.CocukRet, sk, 0.8f, 1f, 10f);
         }
 
@@ -488,13 +490,19 @@ namespace Yaramaz
             int reddetOnce = animator != null && animator.isActiveAndEnabled ? animator.GetCurrentAnimatorStateInfo(0).shortNameHash : 0;
             float donSure = !hareket.isAlive ? BakDon(esya) : 0f;
             // eşyaya göre kendi tepkisi (2026-12-15, oda eşyaları): kitaba düşünüp vazgeçer, kaşığa/terliğe somurtur, topu iter
-            string tepki = kimlik switch { "defter" => "Dusun", "kasik" => "Somurt", "babaTerlik" => "Somurt", _ => "KafaSalla" };
+            string tepki = kimlik switch { "defter" => "Dusun", "kasik" => "Somurt", "babaTerlik" => "Somurt", _ => null }; // null: "hayır" baş sallaması
             // ses tek çocuk gibi kalsın (2026-12-17): eşyaya göre perde farkı yalnız ±%2 (Ses sıkıştırır), çeşit klip sayısından
             float perde = kimlik switch { "defter" => 0.98f, "kasik" => 1.02f, "babaTerlik" => 0.98f, "top" => 1.02f, _ => 1f };
             if (kimlik == "top") Itele();
             Ses.Cal3B(Ses.Tur.CocukRet, SesKonumu, 0.85f, perde, 10f);
             if (balon.gameObject.activeSelf) BalonSalla();
-            // dururken (2026-12-14): bütün bedeniyle "hayır" (KafaSalla), sonra önceki duruşuna (uzanma/boşta) döner; yürürken yalnız baş sallanır
+            // "hayır" (2026-12-26): duruş değişmez, baş gövdenin dikey ekseni çevresinde iki yana döner; dururken önce eşyaya dönülür
+            if (tepki == null)
+            {
+                if (donSure > 0.05f) Tween.Delay(this, donSure, c => c.BasSalla()); else BasSalla();
+                return;
+            }
+            // öbür tepkiler dururken bütün bedenle (Düşün, Somurt), sonra önceki duruşuna (uzanma/boşta) döner; yürürken yalnız baş sallanır
             if (!hareket.isAlive && !alma.isAlive && !kucakta && animator != null && animator.isActiveAndEnabled)
             {
                 int once = reddetOnce;
@@ -507,7 +515,7 @@ namespace Yaramaz
                 });
                 return;
             }
-            basSallaSure = 0.75f;
+            BasSalla();
         }
 
         /// İsteğine uyan ama şimdi işe yaramayan eşya verildi (ilgi etiketi, 2026-12-14): merakla bakar ("?"), reddetmez.

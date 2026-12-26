@@ -61,7 +61,7 @@ namespace Yaramaz
                 return;
             }
             AgirBitir(hemen: true);
-            aktif = false; durum = null; Kilitle(); IpucuKapat();
+            aktif = false; durum = null; Kilitle(); IpucuKapat(); sonucSuruyor = true;
             var kapi = Veri.anneYeri;
             // ayak sesleri kapıya yaklaşır, sonra kapı açılır (dünya sesi: kapının yerinden); yetişkin adımı, uyarı: çocuğun
             // ayak sesinden ~8 dB gür (Ses.Kazanc3B ayak sesini kısar, 2026-12-22)
@@ -95,6 +95,8 @@ namespace Yaramaz
             Kilitle();
             IpucuKapat();
             Tween.StopAll(this);
+            // sonuç dizisi yarıda kesildi (2026-12-26): gecikmiş sonuç panosu açılmaz; kaza fotoğrafının dondurduğu zaman çözülür
+            sonucSuruyor = false; ZamaniCoz();
             if (cocuk != null) { cocuk.Dur(); cocuk.KollariUzat(false, 0f); cocuk.ilgiHedef = null; }
             if (evKamerasi != null) evKamerasi.SonucOdak(false);
         }

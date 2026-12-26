@@ -249,6 +249,7 @@ namespace Yaramaz
 
         void YenidenDene(bool bedavaIpucu = false)
         {
+            GecisPencereleriKapat();
             Dokunma.Kilitli = true;
             if (!bedavaIpucu && ZorSeviyeIpucu()) bedavaIpucu = true; // Seviye 8: ilk kazadan sonra ipucu kendiliğinden (A3 ilk oturum)
             // öğretim bölgesinde kazadan sonraki deneme temiz başlar: Temiz ev yıldızı yeniden kazanılabilir

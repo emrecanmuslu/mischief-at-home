@@ -25,6 +25,7 @@ namespace Yaramaz
             var v = Veri; if (v == null) return;
             int no = ++girisNo;
             BildirimKapat();
+            GecisPencereleriKapat(); // açık kalmış mola/kaza/bitiş panosu yeni denemeye taşınmaz (2026-12-26)
             Dokunma.Kilitli = true;
             PlanBitir();
             if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();

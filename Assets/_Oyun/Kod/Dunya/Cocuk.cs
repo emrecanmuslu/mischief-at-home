@@ -61,7 +61,7 @@ namespace Yaramaz
             if (animator != null)
             {
                 katYuru = animator.GetLayerIndex("Yuruyus"); katKol = animator.GetLayerIndex("Kollar"); katTut = animator.GetLayerIndex("Tut");
-                if (animator.isHuman) { ayak = new CocukAyak(); ayak.Kur(animator, transform); }
+                if (animator.isHuman) { ayak = new CocukAyak(); ayak.Kur(animator, transform); boyun = animator.GetBoneTransform(HumanBodyBones.Neck); }
             }
             HareketKemikleri();
             CanlilikBaslat();
@@ -292,8 +292,23 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.Firlat, r.position, 0.8f);
         }
 
-        // baş sallama "hayır": animatör kemikleri her karede yazdığı için LateUpdate'te üstüne eklenir; yalnız sallanırken iş yapar
-        float basSallaSure;
+        // baş sallama "hayır": animatör kemikleri her karede yazdığı için LateUpdate'te üstüne eklenir; yalnız sallanırken iş yapar.
+        // Baş boynun üstünde gövdenin dikey ekseni çevresinde sağa sola döner (2026-12-26 düzeltme): eskiden kemiğin yerel Y ekseninde
+        // dönüyordu; bu modelde o eksen yana bakıyor, baş sallamak yerine eğiliyordu ("evet" gibi). Dönüşün bir payını boyun taşır.
+        float basSallaSure, basSallaUzun = 0.9f;
+        Transform boyun;
+
+        /// "Hayır" baş sallaması (planı bozulunca, istemediği eşya verilince): bedenin duruşu değişmez, yalnız baş iki yana döner.
+        public void BasSalla(float sure = 0.9f) { basSallaUzun = sure; basSallaSure = sure; }
+
+        /// Başı (bir payını boyna vererek) gövdenin dikey ekseni çevresinde döndürür.
+        void BasDondur(float aci)
+        {
+            var ek = transform.up;
+            if (boyun != null && boyun != bas) { boyun.rotation = Quaternion.AngleAxis(aci * 0.35f, ek) * boyun.rotation; aci *= 0.65f; }
+            bas.rotation = Quaternion.AngleAxis(aci, ek) * bas.rotation;
+        }
+
         void LateUpdate()
         {
             if (planda && !hareket.isAlive && !ekSur.isAlive && !donus.isAlive) PlandanCik(); // sürücüsü dışarıdan kesilen plan
@@ -304,12 +319,13 @@ namespace Yaramaz
             {
                 basOnculuk -= Time.deltaTime;
                 float u = 1f - Mathf.Clamp01(basOnculuk / 0.32f);
-                bas.localRotation *= Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI) * basOnculukAci, 0f);
+                BasDondur(Mathf.Sin(u * Mathf.PI) * basOnculukAci); // dönüşte baş önden gider (yaw)
             }
             if (basSallaSure <= 0f || bas == null) return;
             basSallaSure -= Time.deltaTime;
-            float t = 0.75f - basSallaSure, guc = Mathf.Clamp01(basSallaSure / 0.25f) * Mathf.Clamp01(t / 0.1f);
-            bas.localRotation *= Quaternion.Euler(0f, Mathf.Sin(t * 24f) * 22f * guc, 0f);
+            // ~3 kez sağa sola (0,9 sn), başta ve sonda yumuşak
+            float t = basSallaUzun - basSallaSure, guc = Mathf.Clamp01(basSallaSure / 0.25f) * Mathf.Clamp01(t / 0.12f);
+            BasDondur(Mathf.Sin(t * 21f) * 26f * guc);
         }
     }
 }

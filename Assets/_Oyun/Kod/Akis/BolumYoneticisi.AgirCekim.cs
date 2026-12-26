@@ -373,7 +373,7 @@ namespace Yaramaz
                     GidipAl(al);
                     break;
                 case Sonuc.Basari:
-                    aktif = false; durum = null; Kilitle();
+                    aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
                     if (evKamerasi != null) evKamerasi.SonucOdak(true); // çocuk kadrajda: tepkisi görülsün
                     cocuk.Saskin();
                     cocuk.ElindekiniAt();
@@ -408,7 +408,7 @@ namespace Yaramaz
         /// Oyuncu artık eşyayı geri alamaz (verdi, vazgeçemez).
         void GidipAl(SurukleEsya e)
         {
-            aktif = false; durum = null; Kilitle();
+            aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
             e.kilitli = true;
             if (evKamerasi != null) evKamerasi.SonucOdak(true);
             cocuk.Heyecanlan(); // sevdiği şey geldi

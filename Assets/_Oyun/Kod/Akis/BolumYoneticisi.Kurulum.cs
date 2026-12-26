@@ -111,7 +111,7 @@ namespace Yaramaz
                 var bas = basYer + Vector3.up * 0.6f;
                 // ilk adımın aracı (oyuncunun ilk sürükleyeceği eşya; dış inceleme 2026-12-21): mümkünse o da ilk karede
                 var arac = IlkArac(ilk, h);
-                if (h != null && arac != null) evKamerasi.OdaklaArac(bas, GorselMerkez(h.transform), GorselMerkez(arac.transform));
+                if (h != null && arac != null) evKamerasi.OdaklaArac(bas, GorselMerkez(h.transform), GorselMerkez(arac.transform), arac is AkisKonisi ak ? ak.IlkHedef() : null);
                 else if (h != null) evKamerasi.Odakla(bas, GorselMerkez(h.transform)); // uzun eşyada (kitaplık) pivot tabanda: görünen gövdenin ortası
                 else if (arac != null) evKamerasi.OdaklaArac(bas, v.kameraOdak != Vector3.zero ? v.kameraOdak : bas, GorselMerkez(arac.transform)); // hedefsiz bölüm (Seviye 15 deliller)
                 else if (v.kameraOdak != Vector3.zero) evKamerasi.Odakla(bas, v.kameraOdak);

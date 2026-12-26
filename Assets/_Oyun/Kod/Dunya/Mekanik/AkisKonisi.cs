@@ -7,8 +7,10 @@ namespace Yaramaz
 
     /// <summary>
     /// Basılı tut ve nişan al (Dünya 1 yeni plan, mekanik 3 ve 8; Seviye 10, 26, 27): saç kurutma makinesi (hava) ya da bahçe hortumu
-    /// (kavisli su). Nesneye basılı tutulunca parmak bırakılana dek akış açılır; nişan, parmağın "nisanY" yüksekliğindeki düzlemdeki
-    /// izdüşümüdür. Alet nişana döner; hava keçe nefes topçuklarıyla, su kavisli bir çizgi ve sıçrayan damlalarla görünür.
+    /// (kavisli su). Nesneye basılı tutulunca parmak bırakılana dek akış açılır. Parmağın ekrandaki ışını etkin bir hedefin üstünden
+    /// geçiyorsa (yüksekteki daldaki top dahil) nişan o hedefe kilitlenir; değilse nişan, parmağın "nisanY" yüksekliğindeki düzlemdeki
+    /// izdüşümüdür (2026-12-26: yalnız düzlem izdüşümüyle yüksekteki hedef vurulamıyordu, Seviye 27 geçilemiyordu).
+    /// Alet nişana döner; hava keçe nefes topçuklarıyla, su kavisli bir çizgi ve sıçrayan damlalarla görünür.
     /// Hedefin üstünde yeterince tutulunca hedef tetiklenir. Su çocuğun üstüne tutulursa "Dokunuldu kimlik cocukIslandi" (kaza).
     /// Update yalnız akış açıkken iş yapar.
     /// </summary>
@@ -26,17 +28,22 @@ namespace Yaramaz
         [Tooltip("Görseli başka bileşen çiziyor (Hortum: fizikli hortum + su jeti); buradaki keçe damlalar çizilmez")]
         public bool disGorsel;
         bool akiyor; Vector3 nisan; float cocukSure, sonPuf, sonSes; bool cocukOldu;
+        Vector2 sonEkran; Ray isin; bool isinVar;
+        AkisHedefi kilit; // parmağın ışınının üstünden geçtiği hedef (nişan ona kilitli)
         public bool Akiyor => akiyor;
         public Vector3 Nisan => nisan;
+
+        bool Uygun(AkisHedefi h) => h != null && h.etkin && !h.bitti && (suModu ? h.su : h.hava);
 
         /// Suyun gerçekten gittiği nokta: nişan etkin bir hedefin üstündeyse hedefin kendisi (daldaki top yüksekte), değilse nişan.
         public Vector3 GorselHedef
         {
             get
             {
+                if (Uygun(kilit)) return kilit.Merkez;
                 foreach (var h in AkisHedefi.Hepsi)
                 {
-                    if (!h.etkin || h.bitti || (suModu ? !h.su : !h.hava)) continue;
+                    if (!Uygun(h)) continue;
                     var d = h.Merkez - nisan; d.y = 0;
                     if (d.magnitude <= h.yaricap) return h.Merkez;
                 }
@@ -44,6 +51,61 @@ namespace Yaramaz
             }
         }
         Vector3 Uc => uc != null ? uc.position : transform.position + Vector3.up * 0.2f;
+
+        /// Açılış kadrajı için: aletin ilk (etkin, tuzak olmayan) hedefinin merkezi; yoksa null.
+        public Vector3? IlkHedef()
+        {
+            foreach (var h in AkisHedefi.Hepsi) if (Uygun(h) && !h.tuzak) return h.Merkez;
+            return null;
+        }
+
+        /// Işının "yaricap" kadar yakınından geçtiği, aletin menzilindeki uygun hedeflerden kameraya en yakını (su ilk ona çarpar).
+        AkisHedefi IsinHedefi(Ray r)
+        {
+            AkisHedefi en = null; float enT = float.MaxValue;
+            foreach (var h in AkisHedefi.Hepsi)
+            {
+                if (!Uygun(h)) continue;
+                var v = h.Merkez - r.origin; float t = Vector3.Dot(v, r.direction);
+                if (t <= 0f || t >= enT || (v - r.direction * t).magnitude > h.yaricap) continue;
+                var m = h.Merkez - Uc; m.y = 0;
+                if (m.magnitude > menzil + h.yaricap) continue;
+                en = h; enT = t;
+            }
+            return en;
+        }
+
+        /// Parmak (ışın) çocuğun bedeninin üstünde mi: ayaktan başa uzanan çizgiye ışının en yakın uzaklığı (yüzüne tutmak dahil).
+        bool CocugaTutuyor(Cocuk cocuk)
+        {
+            var c = cocuk.transform.position - nisan; c.y = 0;
+            if (c.magnitude < 0.4f) return true; // eski düzlem sınaması (alçak nişan)
+            if (!isinVar) return false;
+            Vector3 a = cocuk.transform.position + Vector3.up * 0.2f, b = cocuk.SesKonumu;
+            if (b.y < a.y + 0.2f) b = a + Vector3.up * 0.8f;
+            // ışın ile doğru parçası arasındaki en yakın uzaklık (parça üzerinde birkaç örnek yeter: beden kısa)
+            for (int i = 0; i <= 4; i++)
+            {
+                var p = Vector3.Lerp(a, b, i / 4f);
+                var v = p - isin.origin; float t = Vector3.Dot(v, isin.direction);
+                if (t > 0f && (v - isin.direction * t).magnitude < 0.3f) return true;
+            }
+            return false;
+        }
+
+        /// Nişanı son parmak konumuna göre yeniden bulur (kamera kaydıysa ya da kilitli hedef bittiyse kilit çözülür).
+        void Hedefle(Vector2 ekran)
+        {
+            var kam = Mekanik.Kamera;
+            isinVar = kam != null;
+            if (isinVar) isin = kam.ScreenPointToRay(ekran);
+            kilit = isinVar ? IsinHedefi(isin) : null;
+            if (kilit != null) { nisan = kilit.Merkez; return; }
+            if (!Mekanik.Duzlem(ekran, nisanY, out var n)) return;
+            var d = n - Uc; d.y = 0;
+            if (d.magnitude > menzil) n = Uc + d.normalized * menzil + Vector3.up * (nisanY - Uc.y);
+            nisan = n;
+        }
 
         public bool Bas(Vector2 ekran)
         {
@@ -57,10 +119,8 @@ namespace Yaramaz
 
         public void Surukle(Vector2 ekran)
         {
-            if (!Mekanik.Duzlem(ekran, nisanY, out var n)) return;
-            var d = n - Uc; d.y = 0;
-            if (d.magnitude > menzil) n = Uc + d.normalized * menzil + Vector3.up * (nisanY - Uc.y);
-            nisan = n;
+            sonEkran = ekran;
+            Hedefle(ekran);
             if (donen != null)
             {
                 var y = nisan - donen.position; y.y = 0;
@@ -74,7 +134,7 @@ namespace Yaramaz
             }
         }
 
-        public void Birak(Vector2 ekran) { akiyor = false; cocukSure = 0f; }
+        public void Birak(Vector2 ekran) { akiyor = false; cocukSure = 0f; kilit = null; }
 
         public void TestCoz()
         {
@@ -95,20 +155,22 @@ namespace Yaramaz
         {
             if (!akiyor) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) { Birak(default); return; }
+            Hedefle(sonEkran); // parmak durgunken de: biten hedefin kilidi çözülür (çamura düşen topa ayrıca nişan alınır)
             if (!disGorsel) Gorsel();
             foreach (var h in AkisHedefi.Hepsi)
             {
-                if (!h.etkin || h.bitti || (suModu ? !h.su : !h.hava)) continue;
-                var d = h.Merkez - nisan; d.y = 0;
-                if (d.magnitude > h.yaricap) { h.Sogut(Time.deltaTime); continue; }
+                if (!Uygun(h)) continue;
+                bool ustunde;
+                if (kilit != null) ustunde = h == kilit; // kilitliyken yalnız ışının üstünden geçtiği hedef dolar
+                else { var d = h.Merkez - nisan; d.y = 0; ustunde = d.magnitude <= h.yaricap; }
+                if (!ustunde) { h.Sogut(Time.deltaTime); continue; }
                 if (Time.time - sonSes > 0.25f) { sonSes = Time.time; Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
                 if (!h.Biriktir(Time.deltaTime)) continue;
                 break;
             }
             if (suModu && !cocukOldu && !string.IsNullOrEmpty(cocukOlay) && BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.cocuk != null)
             {
-                var c = BolumYoneticisi.Etkin.cocuk.transform.position - nisan; c.y = 0;
-                cocukSure = c.magnitude < 0.4f ? cocukSure + Time.deltaTime : 0f;
+                cocukSure = kilit == null && CocugaTutuyor(BolumYoneticisi.Etkin.cocuk) ? cocukSure + Time.deltaTime : 0f;
                 if (cocukSure > 0.6f) { cocukOldu = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, cocukOlay); }
             }
         }
@@ -131,6 +193,6 @@ namespace Yaramaz
             }
         }
 
-        protected override void OnDisable() { base.OnDisable(); akiyor = false; }
+        protected override void OnDisable() { base.OnDisable(); akiyor = false; kilit = null; }
     }
 }

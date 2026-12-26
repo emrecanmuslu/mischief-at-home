@@ -41,12 +41,19 @@ namespace Yaramaz
             return KazaHissi.Oyna(Veri != null ? Veri.name : null, cocuk, basariEsya, basariYeri, this);
         }
 
+        // Sonuç dizisi (2026-12-26, "Başarısız penceresi kalıyor" düzeltmesi): bölüm bitti (kaza ya da başarı), sonuç panosu
+        // henüz açılmadı. Bu arada mola açılmaz (OyunAkisi.Duraklat); bölüm durdurulduysa (Baştan, harita) gecikmiş pano açılmaz.
+        bool sonucSuruyor;
+        public bool SonucSuruyor => sonucSuruyor;
+        bool SonucBitti() { if (!sonucSuruyor) return false; sonucSuruyor = false; return true; }
+
         void Kutlayip()
         {
+            sonucSuruyor = true;
             float ek = BasariHissi();
             foreach (var k in bolumKok.GetComponentsInChildren<IBasariKutlamasi>()) ek = Mathf.Max(ek, k.Kutla(cocuk));
-            if (ek <= 0f) { Basarildi?.Invoke(Yildiz()); return; }
-            Tween.Delay(this, ek, t => t.Basarildi?.Invoke(t.Yildiz()));
+            if (ek <= 0f) { if (SonucBitti()) Basarildi?.Invoke(Yildiz()); return; }
+            Tween.Delay(this, ek, t => { if (t.SonucBitti()) t.Basarildi?.Invoke(t.Yildiz()); });
         }
 
         int Yildiz()
@@ -67,6 +74,7 @@ namespace Yaramaz
             if (evKamerasi != null) evKamerasi.SonucOdak(true); // kaza kadrajda olsun
             var k = Veri.KazaBul(id);
             if (k == null) { Debug.LogError($"[Bölüm] kaza yok: {id}"); return; }
+            sonucSuruyor = true;
             k = YerdeKaza(k, yerdeki); // hedef yerdeyse tırmanmaz (eskiden yerdeki kavanoza da tabure taşıyıp tırmanıyordu)
             kazaSayisi++;
             var kirilan = Etkilesimli.Bul(k.kirilan) as SurukleEsya;
@@ -285,7 +293,7 @@ namespace Yaramaz
                     KazaHissi.FotoCek(AnneYakalar.Kamera);
                     Ses.Cal(Ses.Tur.Tik, 0.9f, 0.55f); // deklanşör
                     if (!t.dondu) { t.dondu = true; t.donmaOnce = Time.timeScale; Time.timeScale = 0f; }
-                    Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
+                    Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); if (u.SonucBitti()) u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
                 });
                 return;
             }
@@ -296,7 +304,7 @@ namespace Yaramaz
                 KazaHissi.FotoCek();
                 Ses.Cal(Ses.Tur.Tik, 0.9f, 0.55f); // deklanşör
                 if (!t.dondu) { t.dondu = true; t.donmaOnce = Time.timeScale; Time.timeScale = 0f; }
-                Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
+                Tween.Delay(t, 0.4f, u => { u.ZamaniCoz(); if (u.SonucBitti()) u.KazaOldu?.Invoke(k); }, useUnscaledTime: true);
             });
         }
 

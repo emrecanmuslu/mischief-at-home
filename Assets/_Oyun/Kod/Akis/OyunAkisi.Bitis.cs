@@ -39,9 +39,13 @@ namespace Yaramaz
             Titresim.Cal(Titresim.Tur.Uyari);
         }
 
+        bool bitisKapaniyor;
+
         void BitisiGoster(int kazanilan)
         {
             bitisBekliyor = false;
+            if (duraklatildi) DevamEt(); // güvence: bitiş panosu molanın altında açılmaz
+            Tween.StopAll(bitisPaneli); bitisKapaniyor = false;
             Analiz.SeviyeBitti(bolumNo + 1, kazanilan, Mathf.RoundToInt(bolumSure), yonetici != null && yonetici.IpucuKullanildi);
             BolumuKapat();
             var v = Veri;
@@ -268,8 +272,9 @@ namespace Yaramaz
 
         void BitisiKapat()
         {
+            bitisKapaniyor = true;
             Tween.Custom(this, 0.55f, 0f, 0.3f, (t, a) => t.karartma.color = KararmaRengi + new Color(0, 0, 0, a), useUnscaledTime: true);
-            Tween.Scale(bitisPaneli, Vector3.zero, 0.28f, Ease.InBack, useUnscaledTime: true).OnComplete(this, t => t.bitisEkrani.gameObject.SetActive(false));
+            Tween.Scale(bitisPaneli, Vector3.zero, 0.28f, Ease.InBack, useUnscaledTime: true).OnComplete(this, t => { t.bitisKapaniyor = false; t.bitisEkrani.gameObject.SetActive(false); });
         }
 
         /// Bitişten haritaya (Ev düğmesi ve Android geri tuşu aynı yol: seyrek geçiş reklamı da burada denenir).

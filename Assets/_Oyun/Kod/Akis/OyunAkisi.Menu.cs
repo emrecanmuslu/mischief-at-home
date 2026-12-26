@@ -78,7 +78,7 @@ namespace Yaramaz
         void AnaEkranaDon(bool ilk = false)
         {
             menuSurum++;
-            if (!ilk) TerkOlc();
+            if (!ilk) { GecisPencereleriKapat(); TerkOlc(); }
             MenuGoster(true);
             OynaYazisi();
             YildizSayaclariYaz(); AnaIpucuYaz();
@@ -148,6 +148,7 @@ namespace Yaramaz
         /// Seviyeden (Ev / durdur / son seviye) haritaya dönüş.
         void HaritayaDon()
         {
+            GecisPencereleriKapat();
             TerkOlc();
             if (kameraFiltresi != null) kameraFiltresi.Parazit();
             MenuGoster(true);

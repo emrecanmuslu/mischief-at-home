@@ -355,9 +355,19 @@ namespace Yaramaz
         /// Bölüm başı (Ertelenen iş 1 eki, dış level design incelemesi 2026-12-21): çocuk + ilk hedef birlikte ortalanır; ilk adımın
         /// aracı (oyuncunun ilk sürükleyeceği eşya) da sığıyorsa üçü birlikte ortalanır. Sığmıyorsa bakış, çocuk (ve kadrajdaysa hedef)
         /// kadrajdan çıkmadan araca doğru olabildiğince kaydırılır (araç kenara yaklaşır). Zoom değişmez. Dönüş: araç ilk karede mi.
-        public bool OdaklaArac(Vector3 cocuk, Vector3 hedef, Vector3 arac)
+        public bool OdaklaArac(Vector3 cocuk, Vector3 hedef, Vector3 arac, Vector3? nisan = null)
         {
             var k = transform.position;
+            // nişan aletinin ilk hedefi (2026-12-26, Seviye 27 daldaki top): dördü birlikte sığıyorsa dördü ortalanır;
+            // hortumla hedefi aynı karede görülmezse parmak hedefe sürüklenemez
+            if (nisan.HasValue)
+            {
+                var n4 = new[] { cocuk, hedef, arac, nisan.Value };
+                OdakAcisi(k, n4, out float y4, out float p4);
+                bool sigar = true;
+                foreach (var p in n4) if (!KaredeMi(k, y4, p4, p, 2f)) { sigar = false; break; }
+                if (sigar) { Odakla(n4); return true; }
+            }
             OdakAcisi(k, new[] { cocuk, hedef, arac }, out float y3, out float p3);
             if (KaredeMi(k, y3, p3, cocuk, 2f) && KaredeMi(k, y3, p3, hedef, 2f) && KaredeMi(k, y3, p3, arac, 2f)) { Odakla(cocuk, hedef, arac); return true; }
             Odakla(cocuk, hedef);

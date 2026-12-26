@@ -81,7 +81,7 @@ namespace Yaramaz
                     return;
                 }
                 // bulamadı: somurtur, omuz silker; bölüm biter
-                t.aktif = false; t.durum = null; t.Kilitle(); t.IpucuKapat();
+                t.aktif = false; t.durum = null; t.Kilitle(); t.IpucuKapat(); t.sonucSuruyor = true;
                 if (t.evKamerasi != null) t.evKamerasi.SonucOdak(true);
                 t.cocuk.BalonGizle();
                 t.cocuk.Hareket("Somurt", 0.2f);
