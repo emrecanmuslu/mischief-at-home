@@ -352,6 +352,11 @@ namespace Yaramaz
             return Mathf.Abs(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg) <= yariH - pay && Mathf.Abs(Mathf.Atan2(l.y, l.z) * Mathf.Rad2Deg) <= yariV - pay;
         }
 
+        /// Bölüm başı kadrajı (merkez bakış, zoom 1) bu noktayı en dar yaygın dikey telefon karesinde (9:19,5), kenardan 'pay'
+        /// derece içeride gösteriyor mu. Hedef bakışı kuralı (2026-12-26, Seviye 64) ilk hedefin açılış karesine sığıp sığmadığını
+        /// buna sorar.
+        public bool AcilisKaresinde(Vector3 p, float pay = 2f) => KaredeMi(transform.position, merkezYaw, merkezPitch, p, pay);
+
         /// Bölüm başı (Ertelenen iş 1 eki, dış level design incelemesi 2026-12-21): çocuk + ilk hedef birlikte ortalanır; ilk adımın
         /// aracı (oyuncunun ilk sürükleyeceği eşya) da sığıyorsa üçü birlikte ortalanır. Sığmıyorsa bakış, çocuk (ve kadrajdaysa hedef)
         /// kadrajdan çıkmadan araca doğru olabildiğince kaydırılır (araç kenara yaklaşır). Zoom değişmez. Dönüş: araç ilk karede mi.

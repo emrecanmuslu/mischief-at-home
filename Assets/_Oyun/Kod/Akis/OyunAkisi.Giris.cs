@@ -104,9 +104,11 @@ namespace Yaramaz
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (evKamerasi != null) evKamerasi.IceriSuzul(0.5f);
             // bölüm başı kamera akışı: görüntü hedefe süzülür (son kadraj saklanır; PlanBaslat → AcilisKamerasi döner)
-            acilisVar = false;
+            acilisVar = acilisDisarida = false;
             if (yeniDeneme && evKamerasi != null && yonetici.AcilisHedefi(out acilisNokta, out acilisH))
             {
+                // hedef bakışı kuralı (2026-12-26, Seviye 64): ilk hedef çocuğun açılış karesine (kurulumdaki son kadraj) sığıyor mu
+                acilisDisarida = !evKamerasi.AcilisKaresinde(acilisNokta);
                 acilisSon = evKamerasi.BakisAl(); acilisVar = true;
                 evKamerasi.BakisYukle(evKamerasi.NoktaBakisi(acilisNokta));
             }
@@ -133,7 +135,7 @@ namespace Yaramaz
         {
             if (!yeniDeneme) { PlanKartiAc(false); OyunuBaslat(false); return; }
             bool kisa = YildizOku(bolumNo) > 0; // daha önce bitirildi: kısa sürüm (madde 2)
-            if (acilisVar) { AcilisKamerasi(acilisNokta, acilisH, kisa); return; }
+            if (acilisVar) { AcilisKamerasi(acilisNokta, acilisH, kisa, acilisDisarida); return; }
             float toplam = yonetici.PlanAni(kisa, out float uzanma);
             planSuruyor = true;
             planKartTw = Tween.Delay(this, uzanma, t => t.PlanKartiAc(true), useUnscaledTime: true);
@@ -144,9 +146,11 @@ namespace Yaramaz
         /// hedef 1,2 sn vurgulanır, kamera 0,9 sn'de yumuşakça kurulumdaki son kadraja (çocuk + hedef) döner; dönüşün sonunda çocuk
         /// hedefe uzanır, plan kartı açılır, sonra dokunma açılır. Tekrar oynanan bölümde 0,5 + 0,5 sn, kıkırdama yok. Dokununca
         /// atlanır (PlanAtla: kamera anında son kadraja). Hedef son kadrajdan zaten görünüyorsa da aynı akış (vurgu yerinde).
-        void AcilisKamerasi(Vector3 nokta, Etkilesimli h, bool kisa)
+        /// Hedef bakışı kuralı (2026-12-26, Seviye 64): ilk hedef çocuğun karesine sığmıyorsa (disarida) kısa sürüm de hedefte
+        /// okunacak kadar durur: 0,8 + 0,8 sn (eskiden 0,5 + 0,5; hedef bir an görünüp kayboluyordu).
+        void AcilisKamerasi(Vector3 nokta, Etkilesimli h, bool kisa, bool disarida = false)
         {
-            float vurgu = kisa ? 0.5f : 1.2f, donus = kisa ? 0.5f : 0.9f;
+            float vurgu = kisa ? (disarida ? 0.8f : 0.5f) : 1.2f, donus = kisa ? (disarida ? 0.8f : 0.5f) : 0.9f;
             planSuruyor = true;
             yonetici.AcilisVurgu(h, nokta, kisa);
             planTw = Tween.Delay(this, vurgu, t =>
@@ -156,7 +160,7 @@ namespace Yaramaz
                 t.planTw = Tween.Delay(t, donus + 0.3f, a => { a.acilisVar = false; a.OyunuBaslat(false); }, useUnscaledTime: true);
             }, useUnscaledTime: true);
         }
-        EvKamerasi.Bakis acilisSon; bool acilisVar; Vector3 acilisNokta; Etkilesimli acilisH;
+        EvKamerasi.Bakis acilisSon; bool acilisVar, acilisDisarida; Vector3 acilisNokta; Etkilesimli acilisH;
 
         /// Plan anı sürerken ekrana dokunulursa geçilir (madde 2): çocuğun hareketi kesilir, kart açılır, oyun başlar.
         /// Dokunma kilitliyken çalışır; geçen dokunuş oyuna (eşya tutma) karışmasın diye kilit bir an sonra açılır.
