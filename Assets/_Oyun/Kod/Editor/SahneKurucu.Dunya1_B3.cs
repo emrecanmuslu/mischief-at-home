@@ -506,14 +506,14 @@ namespace Yaramaz.Editor
                 new Durum
                 {
                     planYazisi = new Metin("sv20.plan.cicek", "Gerçek bir çiçek! Ayakkabıları bırakıp onu sulayacak."), kimlik = "cicek", niyetSimge = saksi, niyetRenk = B3Yaprak,
-                    hedef = "saksi", yaklasma = 0.45f, hizCarpani = 0.9f, varinca = Varis.Basari,
+                    hedef = "saksi", yaklasma = 0.45f, hizCarpani = 0.9f, varinca = Varis.Basari, varisHareketi = "Sula", // 2026-12-27: çiçeği gerçekten sular, sonra bitiş
                     gecisler = cicek.ToArray(),
                     ipucuEsya = "saksi", ipucuYer = "yer", ipucuYazisi = new Metin("sv20.ipucu.bekle", "Saksıyı yerde bırak: çiçek suyunu bekliyor."),
                 },
                 new Durum
                 {
                     planYazisi = new Metin("sv20.plan.kap", "Kedinin su kabı bomboş! Doldurmaya koşuyor."), kimlik = "kap", niyetSimge = kedi, niyetRenk = new Color(0.93f, 0.55f, 0.30f),
-                    hedef = "suKabi", yaklasma = 0.4f, kosar = true, varinca = Varis.Basari, gecisler = new Gecis[0],
+                    hedef = "suKabi", yaklasma = 0.4f, kosar = true, varinca = Varis.Basari, varisHareketi = "Sula", gecisler = new Gecis[0],
                 },
             };
             b.kazalar = new[]

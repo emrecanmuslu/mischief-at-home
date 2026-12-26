@@ -798,6 +798,20 @@ def cizme():
         h = halka('Bant', 0.0545, 0.0035, 32, 6); donustur(h, (x, 0.02, 0.23), (0, 0, 0), (1, 1.05, 1))
     for ad in ('Konc', 'Ic', 'Ayak', 'Taban', 'Bant'): birlestir(ad)
 
+def ayakkabi_cift():
+    # babanın bir çift kahverengi deri ayakkabısı (Sv20 ayakkabılığı, 2026-12-27): yuvarlak burunlu gövde (burun -Y), koyu kalın taban,
+    # topuk, arkada koyu ağız, üstte bağcıklar; teki 26 cm, çift arası 2 cm
+    for x in (-0.056, 0.056):
+        elips('Ust', 0.06, (x, -0.004, 0.034), (0.8, 2.1, 0.58), 12, 28, 0)
+        o = kalip('Taban', [(px, py - 0.004) for px, py in taban_cevre(0.262, 0.1, 0.086)], 0.0, 0.014, 0)
+        m = o.modifiers.new('B', 'BEVEL'); m.width = 0.003; m.segments = 2; donustur(o, (x, 0, 0))
+        kutu('Topuk', (0.07, 0.05, 0.02), (x, 0.094, 0.01), 0.4, 2)
+        elips('Ic', 0.05, (x, 0.05, 0.063), (0.56, 0.95, 0.12), 6, 18, 0)
+        for i, y in enumerate((-0.034, -0.016, 0.002)):
+            z = 0.034 + 0.0348 * math.sqrt(max(0.0, 1 - ((y + 0.004) / 0.126) ** 2)) + 0.001
+            boru('Bag', [(x - 0.021, y, z - 0.003), (x, y + 0.002, z + 0.001), (x + 0.021, y, z - 0.003)], 0.0022, 6)
+    for ad in ('Ust', 'Taban', 'Topuk', 'Ic', 'Bag'): birlestir(ad)
+
 def resim_defteri():
     # spiralli resim defteri 34 x 48 cm, düz yatar, spiral +Y: karton kapak, krem sayfa (üstünde güneşli ev çizimi), tel spiral, köşe bantları
     kutu('Kapak', (0.34, 0.48, 0.006), (0, 0, 0.003), 0.2, 2)
@@ -1711,7 +1725,7 @@ if __name__ == '__main__':
                   ('Kavanoz', kavanoz), ('TahtaKasik', tahta_kasik), ('EkmekKutusuGovde', ekmek_govde), ('EkmekKutusuKapak', ekmek_kapak), ('MeyveSuyu', meyve_suyu),
                   ('Deterjan', deterjan), ('TozDeterjan', toz_deterjan), ('Sabun', sabun), ('Kurabiye', kurabiye), ('Elma', elma),
                   ('ArabaGovde', araba_govde), ('ArabaTeker', araba_teker), ('KurmaAnahtari', kurma_anahtari), ('KupSusu', kup_susu), ('KoliBandi', koli_bandi),
-                  ('SihirSapkasi', sihir_sapkasi), ('Vazo', vazo), ('CayTepsisi', cay_tepsisi), ('Cizme', cizme), ('ResimDefteri', resim_defteri), ('ElCantasi', el_cantasi),
+                  ('SihirSapkasi', sihir_sapkasi), ('Vazo', vazo), ('CayTepsisi', cay_tepsisi), ('Cizme', cizme), ('AyakkabiCift', ayakkabi_cift), ('ResimDefteri', resim_defteri), ('ElCantasi', el_cantasi),
                   ('KucukTop', kucuk_top), ('Yumak', yumak), ('Ucurtma', ucurtma), ('SandikGovde', sandik_govde), ('SandikKapak', sandik_kapak),
                   ('MuzikKutusuGovde', muzik_govde), ('MuzikKutusuKapak', muzik_kapak), ('MuzikAy', muzik_ay), ('MuzikKol', muzik_kol),
                   ('VanaGovde', vana_govde), ('AnaVanaGovde', ana_vana_govde), ('VanaKol', vana_kol), ('KlozetVanasi', klozet_vanasi), ('DugmeKapagi', dugme_kapagi),

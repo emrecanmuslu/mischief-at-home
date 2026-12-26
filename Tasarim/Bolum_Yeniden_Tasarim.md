@@ -651,6 +651,7 @@ Gece teması (T7): odanın gündüz temasının (T2/T3) `gece = true` ile karart
 
 ### Seviye 31 — Sulama Kabı (Koridor A · T4) · kaynak `Sv20` (koru)
 - Sv20 aynen; tema T4 uygulanır. Doğru: raftaki gerçek saksıyı indir, yoluna koy. Gizli: kedinin boş su kabı.
+- **TestFlight düzeltmesi (2026-12-27):** ayakkabılıkta ayakkabı görünür (alt raf babanın kahverengi ve siyah ayakkabıları, orta raf annenin kırmızı topukluları ve çocuğun lacivert ayakkabıları; Blender `AyakkabiCift` + `Topuklu`; model dönüşümü eski kutu ayakkabıları silmişti). Saksı ya da su kabı konunca çocuk oraya gider ve **gerçekten sular** (`varisHareketi = "Sula"`: kabı hedefin üstüne uzatır, emziği aşağı eğer, su damlaları akar, şırıltı 3B), bölüm sulama bitince biter.
 
 ### Seviye 32F — Yağmur Geliyor (Bahçe C + hol · yağmur, Bölüm 4 finali) · kaynak `Sv32`
 - **Yerleşim:** Seviye 27'nin ön bahçe kamerası (C); hol kapının içinde, kamera çocuğu izler (sistem 13: takip).

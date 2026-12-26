@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using UnityEditor;
+using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
 
 namespace Yaramaz.Editor
@@ -187,6 +188,40 @@ namespace Yaramaz.Editor
             S04Cift(k, new Vector3(-0.18f, 0.2975f, -0.03f), 0.22f, 0.075f, 0.04f, new Color(0.50f, 0.60f, 0.46f), new Color(0.30f, 0.26f, 0.22f));
             S04Cift(k, new Vector3(0.18f, 0.2975f, -0.04f), 0.17f, 0.07f, 0.17f, new Color(0.36f, 0.55f, 0.72f), new Color(0.22f, 0.28f, 0.36f));
             Kaydet(k, "Mobilya/KrdAyakkabilik");
+        }
+
+        /// Ayakkabılık rafındaki ayakkabılar (TestFlight, 2026-12-27, Seviye 31 "Sulama Kabı": çocuk ayakkabıları sulamaya gidiyordu ama
+        /// rafta ayakkabı yoktu). Küp mobilyalar modele çevrilince (KutuModelDonustur) S04Cift'in kutu ayakkabıları da görselleriyle
+        /// birlikte silinmiş, geride boş Taban/Ust/Burun düğümleri kalmıştı; yeni tezgah modelinde (Mob_Ayakkabilik) ayakkabı yok.
+        /// Artık Blender modelleri (esya_modelle.py: AyakkabiCift, Topuklu) raflara konur: alt rafta (0,13 m) babanın kahverengi ve siyah
+        /// ayakkabıları, orta rafta (0,29 m) annenin kırmızı topukluları ve çocuğun lacivert ayakkabıları. Burunlar öne (-z), süs (çarpışmasız).
+        /// Model dönüşümü yeniden koşulursa da çağrılır (ayakkabılar kaybolmaz).
+        [MenuItem("Yaramaz/Entegrasyon/Ayakkabılığa ayakkabıları koy")]
+        public static string AyakkabilikAyakkabilari()
+        {
+            const string yol = PrefabKok + "/Mobilya/KrdAyakkabilik.prefab";
+            var kok = PrefabUtility.LoadPrefabContents(yol);
+            try
+            {
+                var k = kok.transform; int silinen = 0;
+                for (int i = k.childCount - 1; i >= 0; i--)
+                {
+                    var c = k.GetChild(i);
+                    bool eskiBos = (c.name == "Taban" || c.name == "Ust" || c.name == "Burun") && c.childCount == 0 && c.GetComponents<Component>().Length == 1;
+                    if (eskiBos || c.name == "Ayakkabilar") { Object.DestroyImmediate(c.gameObject); silinen++; }
+                }
+                var g = new GameObject("Ayakkabilar").transform; g.SetParent(k, false);
+                Color kahve = new(0.45f, 0.30f, 0.20f), siyah = new(0.22f, 0.20f, 0.19f), taban = new(0.20f, 0.15f, 0.12f), lacivert = new(0.30f, 0.38f, 0.55f);
+                void Cift(Vector3 yer, float aci, float olcek, Color ust) =>
+                    ModelEkle(g, "AyakkabiCift", yer, aci, olcek, MD("Ust", ust), MD("Taban", taban), MD("Topuk", taban), MD("Ic", ust * 0.45f), MD("Bag", ust * 0.6f));
+                Cift(new Vector3(-0.19f, 0.13f, -0.01f), 4f, 1f, kahve);
+                Cift(new Vector3(0.19f, 0.13f, 0f), -3f, 1f, siyah);
+                ModelEkle(g, "Topuklu", new Vector3(-0.17f, 0.29f, 0f), 3f, 1f, MD("Taban", S04Koyu * 0.6f), MP("Burun", S04Kirmizi), MP("Topuk", S04Koyu * 0.6f), MP("Arka", S04Kirmizi));
+                Cift(new Vector3(0.19f, 0.29f, 0.01f), -5f, 0.72f, lacivert);
+                PrefabUtility.SaveAsPrefabAsset(kok, yol);
+                return $"Ayakkabılık: {silinen} eski boş düğüm silindi, 4 çift kondu";
+            }
+            finally { PrefabUtility.UnloadPrefabContents(kok); }
         }
 
         /// Bir çift süs ayakkabı (taban + üst + burun; burunlar öne -z). 'yuk' 0,12'den büyükse çizme.

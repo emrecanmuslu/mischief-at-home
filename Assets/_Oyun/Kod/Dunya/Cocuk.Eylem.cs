@@ -63,10 +63,74 @@ namespace Yaramaz
                     Uzan(bak);
                     Ses.Cal3B(Ses.Tur.Tepki, c, 0.5f, 1.2f, 9f);
                     return 1.3f;
+                case "Sula":
+                    return Sula(bak);
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
             }
+        }
+
+        static readonly Color SulamaSuyu = new(0.52f, 0.70f, 0.82f);
+
+        /// Sulama (TestFlight, 2026-12-27, Seviye 31 "Sulama Kabı": çiçeğe varınca hiçbir şey yapmadan bölüm bitiyordu): elindeki kapla
+        /// hedefin üstüne uzanır, kabı emziği aşağı gelecek yönde eğer, emzikten hedefe su damlaları akar (şırıltı hedeften, 3B),
+        /// sonra kabı doğrultup boşta durur. Elinde kap yoksa (yer tutucu) yalnız uzanır. Süresini döndürür (başarı ondan sonra gelir).
+        float Sula(Vector3 bak)
+        {
+            var hedefUst = bak + Vector3.up * 0.38f;
+            Uzan(hedefUst);
+            int no = eylemNo;
+            var kap = elindeki != null ? elindeki.transform : null;
+            var uc = kap != null ? kap.Find("Suzgec") : null;
+            var ilk = kap != null ? kap.localRotation : Quaternion.identity;
+            var tut = kap != null ? kap.Find("Tutamak") : null;
+            var ilkP = kap != null ? kap.localPosition : Vector3.zero;
+            if (kap != null && uc != null)
+            {
+                // emzik aşağı: tutamaktan süzgece giden yön 45° aşağı döner; kap avuçtaki tutamak noktası çevresinde eğilir (elden kopmaz)
+                Tween.Delay(this, 0.35f, k =>
+                {
+                    if (k.eylemNo != no || kap == null) return;
+                    var ust = kap.parent; var p0 = tut != null ? tut.position : kap.position;
+                    var yon = uc.position - p0; var asagi = Vector3.RotateTowards(yon, Vector3.down, 45f * Mathf.Deg2Rad, 0f);
+                    var hedefR = Quaternion.Inverse(ust.rotation) * (Quaternion.FromToRotation(yon, asagi) * kap.rotation);
+                    var basR = kap.localRotation; var basP = kap.localPosition;
+                    Tween.Custom(k, 0f, 1f, 0.45f, (c, v) => c.KabiEg(kap, tut, basR, basP, hedefR, v), Ease.InOutSine);
+                });
+            }
+            for (int i = 0; i < 34; i++)
+            {
+                int n = i;
+                Tween.Delay(this, 0.8f + n * 0.05f, k =>
+                {
+                    if (k.eylemNo != no) return;
+                    var a = uc != null ? uc.position : k.SesKonumu;
+                    var b = hedefUst + new Vector3(Random.Range(-0.04f, 0.04f), -0.28f, Random.Range(-0.04f, 0.04f));
+                    Parcacik.Ucur(a, b, n % 2 == 0 ? SulamaSuyu : SulamaSuyu * 1.12f, 0.03f, 0.3f, 0.02f);
+                    if (n % 6 == 0) Ses.Cal3B(Ses.Tur.Sur, b, 0.45f, 1.7f + n * 0.01f, 8f);
+                });
+            }
+            Tween.Delay(this, 2.55f, k =>
+            {
+                if (k.eylemNo != no) return;
+                if (kap == null) return;
+                var basR = kap.localRotation; var basP = kap.localPosition;
+                Tween.Custom(k, 0f, 1f, 0.35f, (c, v) => { if (kap == null) return; kap.localRotation = Quaternion.Slerp(basR, ilk, v); kap.localPosition = Vector3.Lerp(basP, ilkP, v); }, Ease.InOutSine);
+                k.UzanmaBirak(); k.Oynat("Bosta", 0.3f);
+            });
+            return 2.95f;
+        }
+
+        /// Elindeki kabı v oranında hedef açıya döndürür; tutamak noktası ebeveyne göre yerinde kalır (dönme ekseni avuç).
+        void KabiEg(Transform kap, Transform tut, Quaternion basR, Vector3 basP, Quaternion hedefR, float v)
+        {
+            if (kap == null) return;
+            var ust = kap.parent;
+            kap.localRotation = basR; kap.localPosition = basP;
+            var sabit = tut != null ? ust.InverseTransformPoint(tut.position) : basP;
+            kap.localRotation = Quaternion.Slerp(basR, hedefR, v);
+            if (tut != null) kap.localPosition += sabit - ust.InverseTransformPoint(tut.position);
         }
 
         /// Planı bozuldu (oyuncu engelledi): "?" balonu ve tepki. uzgun: hedefi elinden alındı (somurtur, bazen kısacık ağlar);

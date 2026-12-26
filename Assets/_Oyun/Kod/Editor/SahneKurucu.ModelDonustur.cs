@@ -21,6 +21,7 @@ namespace Yaramaz.Editor
                 ("KediKulesi", "mobilya_yenileme", "Mob_KediKulesi", 0f, true) };
             var sb = new System.Text.StringBuilder();
             foreach (var (prefab, klasor, fbx, aci, oturt) in liste) sb.AppendLine(Donustur(prefab, klasor, fbx, aci, oturt));
+            sb.AppendLine(AyakkabilikAyakkabilari()); // tezgah modelinde ayakkabı yok: rafa Blender ayakkabıları (2026-12-27)
             // duvar askılığı (mobil test 3: yeni model doğru ölçekte; eski kutu sınırına germe yok, modelin kendi yerinde: arka yüz duvarda)
             sb.AppendLine(Donustur("KrdPortmanto", "acilir_mobilyalar_revize", "Yapi_DuvarPortmanto", 0f, false, yerinde: true));
             // Aşama 2 kalan (2026-12-19, uret_kalan.py): Yuva altındaki işaretler kendiliğinden korunur.
