@@ -62,13 +62,13 @@ namespace Yaramaz.Editor
             var eski = kutu.Find("Arti"); if (eski != null) Object.DestroyImmediate(eski.gameObject);
             var d = kutu.GetComponent<KeceDugme>(); if (d == null) d = DugmeYap(kutu, false);
             var ay = ArayuzAyarlari.Ornek;
-            var arti = Kece(kutu, "Arti", ay.turuncu, new Vector2(48, 48), AltSol, new Vector2(6, 8), 24);
+            var arti = Kece(kutu, "Arti", ay.turuncu, Vector2.one * ArayuzOlcu.Arti, AltSol, ArayuzOlcu.ArtiYer, ArayuzOlcu.ArtiYaricap);
             // süs rozeti (dokunuşu sayaç düğmesi alır): dokunmaz, yoksa Kece her yeniden kuruluşta gövdeyi dokunur yapar ve sahne kurucunun çıktısından sapardı
             var ak = arti.GetComponent<Kece>(); if (ak != null) { ak.dikis = false; ak.golgeKayma = 3; ak.dokunmaz = true; ak.Kur(); }
-            Yazi(arti, "Yazi", null, "+", 38, Color.white, true, new Vector2(0, 2), new Vector2(44, 44));
+            Yazi(arti, "Yazi", null, "+", ArayuzOlcu.ArtiYazi, Color.white, true, new Vector2(0, 2), ArayuzOlcu.ArtiYaziBoy);
             foreach (var g in arti.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
             // dokunma alanı en az 120 px yüksek (mobil test denetimi 2026-12-22): sayaç 100 px; görünmez alan üstten/alttan 10 px taşar
-            var r = kutu.rect.size; DokunmaAlani(kutu, new Vector2(Mathf.Max(120f, r.x), Mathf.Max(120f, r.y)), Vector2.zero);
+            var r = kutu.rect.size; DokunmaAlani(kutu, Vector2.Max(r, Vector2.one * ArayuzOlcu.DokunmaMin), Vector2.zero);
             return d;
         }
     }

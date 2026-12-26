@@ -386,9 +386,9 @@ namespace Yaramaz.Editor
             var eskiE = tuval.Find("AlbumEkrani"); if (eskiE != null) Object.DestroyImmediate(eskiE.gameObject);
             // Bölümler (harita) ekranında, başlığın altında ortada (kullanıcı 2026-12-15: ana menüde değil, simetrik);
             // simge ile sayı arası ~10 px, sayı sola hizalı
-            var alr = Kece(rozetKok, "AlbumRozeti", ay.kiremit, new Vector2(230, 90), UstOrta, new Vector2(0, -205), 45); // başlığın tam altında ortada: üst çubuk simetrik
-            Simge(alr, "Kamera", "kamera", 58, new Vector2(-75, 2), beyaz);
-            var alrY = Yazi(alr, "Sayi", null, "0/0", 46, beyaz, true, new Vector2(38, 0), new Vector2(150, 80)); alrY.fontSizeMin = 24;
+            var alr = Kece(rozetKok, "AlbumRozeti", ay.kiremit, ArayuzOlcu.Rozet, UstOrta, new Vector2(0, -ArayuzOlcu.RozetMerkez), ArayuzOlcu.RozetYaricap); // başlığın tam altında ortada: üst çubuk simetrik
+            Simge(alr, "Kamera", "kamera", ArayuzOlcu.RozetSimge, new Vector2(-75, 2), beyaz);
+            var alrY = Yazi(alr, "Sayi", null, "0/0", ArayuzOlcu.RozetYazi, beyaz, true, new Vector2(38, 0), new Vector2(150, 80)); alrY.fontSizeMin = 24;
             alrY.alignment = TextAlignmentOptions.Left;
             akis.albumRozeti = alr; akis.albumRozetYazi = alrY; akis.albumRozetDugme = DugmeYap(alr, false);
             // pano (ortak pano kalıbıyla aynı: krem panel, renkli şerit, sağ üstte kapat)

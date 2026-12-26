@@ -358,13 +358,15 @@ namespace Yaramaz.Editor
             sr.content = null;
 
             // ---- üst çubuk
-            var geri = YuvarlakDugme(kok, "GeriDugmesi", ay.mor, "ev", 120, UstSol, new Vector2(36 + 60, -90));
-            var baslik = Kece(kok, "Baslik", ay.krem, new Vector2(520, 112), UstOrta, new Vector2(0, -90), 56);
+            // ölçüler ortak kaynaktan (ArayuzOlcu, 2026-12-26): ana menü ve Evim aynı değerleri kullanır
+            const float my = ArayuzOlcu.UstMerkez, ke = ArayuzOlcu.Kenar;
+            var geri = YuvarlakDugme(kok, "GeriDugmesi", ay.mor, "ev", ArayuzOlcu.GeriCap, UstSol, new Vector2(ke + ArayuzOlcu.GeriCap / 2f, -my));
+            var baslik = Kece(kok, "Baslik", ay.krem, ArayuzOlcu.Baslik, UstOrta, new Vector2(0, -my), ArayuzOlcu.BaslikYaricap);
             DikisRengi(baslik, new Color(0.67f, 0.47f, 0.35f, 0.6f));
-            Yazi(baslik, "Yazi", "harita.baslik", "Yaramaz Ev", 60, ay.yaziKahve, true, new Vector2(0, 2), new Vector2(460, 90));
-            var top = Kece(kok, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -90), 50);
-            Simge(top, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
-            var topSayi = Yazi(top, "Sayi", null, "0", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            Yazi(baslik, "Yazi", "harita.baslik", "Yaramaz Ev", ArayuzOlcu.BaslikYazi, ay.yaziKahve, true, new Vector2(0, 2), ArayuzOlcu.BaslikYaziBoy);
+            var top = Kece(kok, "Yildizlar", ay.camgobegi, ArayuzOlcu.Sayac, UstSag, new Vector2(-ke - ArayuzOlcu.Sayac.x / 2f, -my), ArayuzOlcu.SayacYaricap);
+            Simge(top, "Yildiz", "yildiz3B", ArayuzOlcu.SayacSimge, ArayuzOlcu.SayacSimgeYer, Color.white);
+            var topSayi = Yazi(top, "Sayi", null, "0", ArayuzOlcu.SayacYazi, beyaz, true, ArayuzOlcu.SayacYaziYer, ArayuzOlcu.SayacYaziBoy);
 
             h.kaydirma = sr; h.geriDugmesi = geri; h.toplamYildiz = topSayi; h.yildizDugmesi = YildizSayacDugmesi(top); // dokununca yıldız dükkânı (2026-12-21)
             h.grupIlk = grupIlk; h.grupAdet = grupAdet; h.gruplar = gruplar;

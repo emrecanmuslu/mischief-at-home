@@ -78,6 +78,9 @@ namespace Yaramaz
             duzen = o.gameObject.AddComponent<EvDuzenle>(); duzen.oda = o; duzen.kam = evKam;
             duzen.SatinAl = EvSatinAl;
             duzen.Secildi += OturumDegisti; duzen.Degisti += EvDuzenDegisti; duzen.Konuldu += EvCocukBak;
+            duzen.EnvantereDondu += n => EvBildir(Dil.F("ev.envantereDondu", "{0} eşya envantere alındı", n));
+            // şekil/kâğıt denerken, kartpostal/kutu/dükkân açıkken, dokunma kilidinde ya da köprünün sonunda dokunuş eşyaya gitmez
+            duzen.Engel = () => Deneniyor || evKartpostal != null || Dokunma.Kilitli || KutuAcik || (dukkanPano != null && dukkanPano.Acik) || KopruOyna;
             KatalogYenile();
         }
 
@@ -402,7 +405,7 @@ namespace Yaramaz
             evEylemYildiz.gameObject.SetActive(fiyat >= 0);
             float tw = Mathf.Min(Mathf.Ceil(MetinEn(evEylemYazi)), 330f), ye = fiyat >= 0 ? 56f + 8f : 0f;
             float sol = 34f; foreach (Transform c in evEylem) if (c != evEylemOnay && c.gameObject.activeSelf && c.GetComponent<Button>() != null) sol += 156f + 24f;
-            float azami = EylemEn - sol - 32f, en = Mathf.Clamp(44f + 62f + 14f + tw + ye + 44f, 300f, azami);
+            float azami = EylemEn - sol - 32f, en = Mathf.Min(Mathf.Max(44f + 62f + 14f + tw + ye + 44f, 300f), azami); // dar ekranda azami üst sınır önce gelir
             tw = Mathf.Min(tw, en - (44f + 62f + 14f + ye + 44f)); // dar ekranda yazı küçülür, hap dışına çıkmaz
             evEylemOnay.sizeDelta = new Vector2(en, 156f); evEylemOnay.GetComponent<Kece>().Kur();
             float g = 62f + 14f + tw + ye, x0 = -en * 0.5f + (en - g) * 0.5f;
@@ -436,7 +439,7 @@ namespace Yaramaz
         /// Denenirken üstte (ilerleme hapının altında) krem not: simge + "Ad · sürükle" / desen ya da şekil adı. Yazıya göre genişler.
         void YerNotKur()
         {
-            evYerNot = EvKece("YerNot", evDuzenKok, new Vector2(600, 92), Ay(a => a.krem, Mekanik.KeceKrem), new Vector2(0.5f, 1f), new Vector2(0f, -270f), 46f);
+            evYerNot = EvKece("YerNot", evDuzenKok, new Vector2(600, 92), Ay(a => a.krem, Mekanik.KeceKrem), new Vector2(0.5f, 1f), new Vector2(0f, -(EvUstAlt + 20f)), 46f);
             evYerNotSimge = EvSimgeKoy(evYerNot, null, 54f, Vector2.zero, Ay(a => a.yaziKahve, Mekanik.KeceKahve));
             evYerNotYazi = Mekanik.Yazi("Yazi", evYerNot, new Vector2(900, 70), Vector2.zero, 42, Ay(a => a.yaziKahve, Mekanik.KeceKahve), "");
             evYerNotYazi.textWrappingMode = TextWrappingModes.NoWrap; evYerNotYazi.fontSizeMin = 24; evYerNotYazi.margin = Vector4.zero;
@@ -449,9 +452,10 @@ namespace Yaramaz
             Tween.StopAll(evYerNot);
             evYerNotYazi.text = metin; evYerNotSimge.sprite = simge; evYerNotSimge.gameObject.SetActive(simge != null);
             evYerNotYazi.rectTransform.sizeDelta = new Vector2(900f, 70f);
-            float tw = Mathf.Min(Mathf.Ceil(MetinEn(evYerNotYazi)), 860f), se = simge != null ? 54f + 14f : 0f, en = 44f + se + tw + 44f;
+            float se = simge != null ? 54f + 14f : 0f, tw = Mathf.Min(Mathf.Ceil(MetinEn(evYerNotYazi)), 860f, EvTuvalEn - 40f - 88f - se), en = 44f + se + tw + 44f; // hap tuvale sığar, yazı hap içinde kalır
             evYerNotYazi.rectTransform.sizeDelta = new Vector2(tw + 4f, 70f);
-            evYerNot.sizeDelta = new Vector2(Mathf.Min(EvTuvalEn - 40f, en), 92f); evYerNot.GetComponent<Kece>().Kur();
+            evYerNot.anchoredPosition = new Vector2(0f, -(EvUstAlt + 20f));
+            evYerNot.sizeDelta = new Vector2(en, 92f); evYerNot.GetComponent<Kece>().Kur();
             evYerNotSimge.rectTransform.anchoredPosition = new Vector2(-en * 0.5f + 44f + 27f, 0f);
             evYerNotYazi.rectTransform.anchoredPosition = new Vector2(-en * 0.5f + 44f + se + tw * 0.5f, 0f);
             evYerNot.gameObject.SetActive(true); evYerNot.localScale = new Vector3(1f, 0f, 1f);
@@ -492,7 +496,7 @@ namespace Yaramaz
         {
             var l = DuvarDesenListesi.Ornek;
             kartlar.Add(DesenKarti(o, null));
-            if (l != null && l.desenler != null) foreach (var d in l.desenler) if (d != null) kartlar.Add(DesenKarti(o, d));
+            if (l != null && l.desenler != null) foreach (var d in l.desenler) if (d != null) { kartlar.Add(DesenKarti(o, d)); EvVarliklari.DesenYukle(d.kimlik); } // önden eşzamansız: ilk denemede takılma yok
         }
 
         /// Desen kartı: keçe çerçevede desen resmi, ad, alt hap (Seçili / Seç / n★). d == null: odanın kendi rengi.
@@ -662,16 +666,22 @@ namespace Yaramaz
         RectTransform evKartpostal; RenderTexture evFoto;
 
         /// Oda bitti: çocuk sevinir, kutu açılışıyla +2 ipucu, sonra oda kartpostalı.
+        string evKutlanan; // kutlaması sürmekte olan oda (0,9 sn içinde ikinci değişiklik ikinci kutlama açmaz)
         void EvOdaBitti(EvOdasi oda)
         {
-            Ev.KutlamaVerildi(oda);
-            if (evCocuk != null) Tween.LocalPositionY(evCocuk, 0f, 0.3f, 0.25f, Ease.OutQuad, cycles: 4, cycleMode: CycleMode.Yoyo, useUnscaledTime: true);
+            if (evKutlanan == oda.kimlik) return;
+            evKutlanan = oda.kimlik;
+            if (evCocuk != null) { Tween.StopAll(evCocuk); var lp = evCocuk.localPosition; lp.y = 0f; evCocuk.localPosition = lp; Tween.LocalPositionY(evCocuk, 0f, 0.3f, 0.25f, Ease.OutQuad, cycles: 4, cycleMode: CycleMode.Yoyo, useUnscaledTime: true); }
             Ses.Cal(Ses.Tur.Basari, 0.7f);
+            int n = oda.ipucuOdulu > 0 ? oda.ipucuOdulu : OdaIpucu;
             Tween.Delay(this, 0.9f, a =>
             {
-                if (a.evEkran == null) return;
-                a.OdulGoster(KutuAcilisi.Tur.Hediye, Dil.F("ev.odaBitti", "{0} tamam!", oda.Ad), Dil.F("odul.ipucu", "+{0} ipucu", oda.ipucuOdulu > 0 ? oda.ipucuOdulu : OdaIpucu),
-                    oda.ipucuOdulu > 0 ? oda.ipucuOdulu : OdaIpucu, 1, () => { if (a.evEkran != null) a.EvKartpostalAc(oda, true); });
+                a.evKutlanan = null;
+                if (!Ev.KutlamaBekliyor(oda)) return;
+                Ev.KutlamaVerildi(oda); // ödül verilirken yazılır: arada çıkılsa da ödül yanmaz
+                if (a.evEkran == null) { a.ipucu += n; a.IpucuKaydet(); if (a.ipucuSayisi != null) a.ipucuSayisi.text = a.ipucu.ToString(); return; } // Evim kapandı: ödül sessizce verilir
+                a.OdulGoster(KutuAcilisi.Tur.Hediye, Dil.F("ev.odaBitti", "{0} tamam!", oda.Ad), Dil.F("odul.ipucu", "+{0} ipucu", n),
+                    n, 1, () => { if (a.evEkran != null) a.EvKartpostalAc(oda, true); });
             }, useUnscaledTime: true);
         }
 
@@ -681,7 +691,9 @@ namespace Yaramaz
         void EvKartpostalAc(EvOdasi oda, bool yeni)
         {
             if (evEkran == null || evKartpostal != null) return;
-            var ay = AyEv; var eo = OdakOda; if (eo == null) return;
+            // fotoğraf tamamlanan odadan (arada başka odaya geçilmiş olsa da)
+            var ay = AyEv; EvOda eo = null; foreach (var e in evOdalari) if (e != null && e.Oda == oda) { eo = e; break; }
+            if (eo == null || !eo.AcikOda) eo = OdakOda; if (eo == null) return;
             evFoto = EvFotoCek(eo);
             evKartpostal = Tam("Kartpostal", evEkran);
             var kar = evKartpostal.gameObject.AddComponent<Image>(); kar.color = new Color(0.16f, 0.10f, 0.06f, 0f); kar.raycastTarget = true;
@@ -699,7 +711,7 @@ namespace Yaramaz
             float bt = Mathf.Min(MetinEn(by), 380f); bant.sizeDelta = new Vector2(bt + 70f, 78f); by.rectTransform.sizeDelta = new Vector2(bt + 4f, 62f); bant.GetComponent<Kece>().Kur();
             // Paylaş (panonun altında, başparmak bölgesinde)
             var pay = EvDugme("Paylas", pano, new Vector2(560, 160), Ay(a => a.turuncu, Mekanik.KeceKirmizi), new Vector2(0.5f, 0f), new Vector2(0f, 80f), 80f,
-                () => PaylasimKarti.OdaPaylas(evFoto, oda.Ad, oda.kimlik, ay != null ? ay.baslikYazi : null));
+                () => PaylasimKarti.OdaPaylas(evFoto, oda.Ad, oda.kimlik, ay != null ? ay.baslikYazi : null, yeni));
             if (!PaylasimKarti.Acik) pay.gameObject.SetActive(false); // 13 altında paylaşım yok (A3d yayın uyumluluğu)
             var py = Mekanik.Yazi("Yazi", pay, new Vector2(360, 100), new Vector2(40f, 0f), 66, Color.white, Dil.T("ev.paylas", "Paylaş"));
             py.textWrappingMode = TextWrappingModes.NoWrap; py.margin = Vector4.zero; py.fontSizeMin = 34;
@@ -723,11 +735,14 @@ namespace Yaramaz
             if (yeni) Analiz.Olay("room_postcard", ("oda", oda.kimlik));
         }
 
-        void EvKartpostalKapat()
+        /// hemen: Evim kapanıyor (pano bu kare yok edilir; fotoğraf dokusu animasyonu beklemeden bırakılır).
+        void EvKartpostalKapat() => EvKartpostalKapat(false);
+        void EvKartpostalKapat(bool hemen)
         {
-            if (evKartpostal == null) return;
+            if (evKartpostal == null) { if (evFoto != null) { evFoto.Release(); Destroy(evFoto); evFoto = null; } return; }
             var k = evKartpostal; evKartpostal = null;
             var f = evFoto; evFoto = null;
+            if (hemen) { Destroy(k.gameObject); if (f != null) { f.Release(); Destroy(f); } return; }
             Tween.Scale(k, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(() => { if (k != null) Destroy(k.gameObject); if (f != null) { f.Release(); Destroy(f); } });
             Ses.Cal(Ses.Tur.Tik, 0.5f, 0.9f);
         }
@@ -736,6 +751,7 @@ namespace Yaramaz
         RenderTexture EvFotoCek(EvOda oda)
         {
             var rt = new RenderTexture(1024, 768, 24, RenderTextureFormat.ARGB32) { name = "EvFoto", antiAliasing = 2 };
+            var ada = oda.transform.parent; bool adaKapali = ada != null && !ada.gameObject.activeSelf; if (adaKapali) ada.gameObject.SetActive(true); // karuselde gizli tabla
             var t = evKam.transform; var p = t.position; var r = t.rotation; var m = evKam.projectionMatrix;
             evKam.ResetProjectionMatrix(); evKam.aspect = 4f / 3f;
             var yon = Quaternion.Euler(34f, -45f, 0f) * Vector3.forward;
@@ -743,8 +759,10 @@ namespace Yaramaz
             float yatay = Mathf.Atan(Mathf.Tan(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad) * evKam.aspect);
             float d = rad / Mathf.Sin(Mathf.Min(evKam.fieldOfView * 0.5f * Mathf.Deg2Rad, yatay) * 0.9f);
             t.SetPositionAndRotation(oda.Merkez + Vector3.up * 0.5f - yon * d, Quaternion.LookRotation(yon));
+            EvGokUydur(); // keçe pano 4:3 fotoğraf kadrajını da tam kaplar
             evKam.targetTexture = rt; evKam.Render(); evKam.targetTexture = null;
-            t.SetPositionAndRotation(p, r); evKam.ResetAspect(); evKam.projectionMatrix = m;
+            t.SetPositionAndRotation(p, r); evKam.ResetAspect(); evKam.projectionMatrix = m; EvGokUydur();
+            if (adaKapali) ada.gameObject.SetActive(false);
             return rt;
         }
     }

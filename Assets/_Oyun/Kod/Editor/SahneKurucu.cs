@@ -123,17 +123,18 @@ namespace Yaramaz.Editor
             Color beyaz = Color.white;
 
             // ===== ANA EKRAN (tur1 · C) =====
-            var kalpler = Kece(anaEkran, "Kalpler", ay.kiremit, new Vector2(350, 100), UstSol, new Vector2(36 + 175, -30 - 50), 50);
+            const float am = ArayuzOlcu.AnaMenuMerkez, ake = ArayuzOlcu.Kenar; // ortak üst çubuk ölçüleri (ArayuzOlcu)
+            var kalpler = Kece(anaEkran, "Kalpler", ay.kiremit, new Vector2(350, ArayuzOlcu.Sayac.y), UstSol, new Vector2(ake + 175, -am), ArayuzOlcu.SayacYaricap);
             var kalpResim = new Image[5];
             for (int i = 0; i < 5; i++) kalpResim[i] = Simge(kalpler, "Kalp" + i, "kalp", 54, new Vector2(-116 + i * 58, 2), beyaz);
-            var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, new Vector2(210, 100), UstSag, new Vector2(-36 - 105, -80), 50);
-            Simge(yildizR, "Yildiz", "yildiz3B", 64, new Vector2(-48, 2), Color.white);
-            var yildizSayi = Yazi(yildizR, "Sayi", null, "7", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            var yildizR = Kece(anaEkran, "Yildizlar", ay.camgobegi, ArayuzOlcu.Sayac, UstSag, new Vector2(-ake - ArayuzOlcu.Sayac.x / 2f, -am), ArayuzOlcu.SayacYaricap);
+            Simge(yildizR, "Yildiz", "yildiz3B", ArayuzOlcu.SayacSimge, ArayuzOlcu.SayacSimgeYer, Color.white);
+            var yildizSayi = Yazi(yildizR, "Sayi", null, "7", ArayuzOlcu.SayacYazi, beyaz, true, ArayuzOlcu.SayacYaziYer, ArayuzOlcu.SayacYaziBoy);
             var anaYildizD = YildizSayacDugmesi(yildizR); // dokununca yıldız dükkânı (2026-12-21)
             // ipucu sayacı (2026-12-15, kullanıcı): yıldızın solunda; dokununca ipucu dükkânı açılır
-            var ipucuR = Kece(anaEkran, "Ipucular", ay.hardal, new Vector2(210, 100), UstSag, new Vector2(-36 - 210 - 24 - 105, -80), 50);
-            Simge(ipucuR, "Ampul", "ampul", 60, new Vector2(-48, 2), beyaz);
-            var anaIpucuSayi = Yazi(ipucuR, "Sayi", null, "3", 58, beyaz, true, new Vector2(30, 0), new Vector2(100, 80));
+            var ipucuR = Kece(anaEkran, "Ipucular", ay.hardal, ArayuzOlcu.Sayac, UstSag, new Vector2(-ake - ArayuzOlcu.Sayac.x - ArayuzOlcu.SayacAra - ArayuzOlcu.Sayac.x / 2f, -am), ArayuzOlcu.SayacYaricap);
+            Simge(ipucuR, "Ampul", "ampul", 60, ArayuzOlcu.SayacSimgeYer, beyaz);
+            var anaIpucuSayi = Yazi(ipucuR, "Sayi", null, "3", ArayuzOlcu.SayacYazi, beyaz, true, ArayuzOlcu.SayacYaziYer, ArayuzOlcu.SayacYaziBoy);
             var anaIpucuD = YildizSayacDugmesi(ipucuR); // köşede turuncu "+" (yıldız sayacıyla aynı; mobil test 2, 2026-12-21)
             // ana menü tur4 · A "Pano ve pencere" (kullanıcı seçimi 2026-12-13): logo panosu, altında odaya açılan dikişli pencere
             // resmî oyun logosu (kullanıcı kararı 2026-12-17/18): şeffaf keçe-ahşap logo, panosuz
