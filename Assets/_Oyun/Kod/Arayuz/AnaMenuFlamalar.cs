@@ -128,7 +128,7 @@ namespace Yaramaz
             YayKur(d, bas);
             KutlamaBekliyor = yeniDunya || tikPop >= 0;
             if (KutlamaBekliyor) { YayDol(d, bas, b, 0.35f); anRutin = StartCoroutine(Kutlama(c, yeniDunya, tikPop, biten)); }
-            else { YayDol(d, bas, b, ilk ? 0.45f : 0.3f); Kayit.SetInt(KYay, d * 1000 + b); }
+            else { YayDol(d, bas, b, ilk ? 0.8f : 0.85f); Kayit.SetInt(KYay, d * 1000 + b); } // dolum, orta alan Getir sırasında belirdikten sonra (OyunAkisi.Getir: yukarıdan aşağı 5. öğe)
             IgneBekle();
         }
 

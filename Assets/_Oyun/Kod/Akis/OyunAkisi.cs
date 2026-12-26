@@ -592,19 +592,29 @@ namespace Yaramaz
         }
 
         // ---------------- Ortak giriş/çıkış ----------------
-        /// Ekrandaki öğeleri sırayla "pıt pıt" getirir (ekran kökünün doğrudan çocukları).
+        /// Ekrandaki öğeleri sırayla "pıt pıt" getirir (ekran kökünün doğrudan çocukları), eşit aralıkla.
+        /// Sıra ekrandaki yere göre (2026-12-26, ana menü düğme sırası): yukarıdan aşağı, aynı sırada soldan sağa. Eskiden hiyerarşi
+        /// sırasıydı: sonradan kurulan öğeler (sıralama rozeti, ipucu sayacı, Evim kartı) alt düğme sırasından SONRA geliyordu.
         static void Getir(RectTransform kok, float gecikme)
         {
             BildirimKapat();
-            int i = 0;
+            getirSira.Clear();
             foreach (Transform c in kok)
             {
                 if (!c.gameObject.activeSelf) continue;
+                Vector2 m = c is RectTransform r ? (Vector2)r.localPosition + r.rect.center : (Vector2)c.localPosition;
+                getirSira.Add((c, Mathf.RoundToInt(m.y / 40f), m.x)); // 40 birimlik bant: aynı sıradaki öğeler bir arada
+            }
+            getirSira.Sort((a, b) => a.bant != b.bant ? b.bant.CompareTo(a.bant) : a.x.CompareTo(b.x));
+            for (int i = 0; i < getirSira.Count; i++)
+            {
+                var c = getirSira[i].t;
                 c.localScale = Vector3.zero;
                 Tween.Scale(c, Vector3.one, 0.45f, Ease.OutBack, startDelay: gecikme + i * 0.07f, useUnscaledTime: true);
-                i++;
             }
+            getirSira.Clear();
         }
+        static readonly System.Collections.Generic.List<(Transform t, int bant, float x)> getirSira = new();
 
         static void Gotur(RectTransform kok, System.Action bitti)
         {

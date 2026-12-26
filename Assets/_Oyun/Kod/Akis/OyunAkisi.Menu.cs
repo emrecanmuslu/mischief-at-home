@@ -87,7 +87,7 @@ namespace Yaramaz
             EvYeniOdaKontrol(); // seviye ilerleyince açılan oda: bir kez bildirim, kartta rozet
             anaEkran.gameObject.SetActive(true);
             AnaFlamaGoster(ilk);
-            Getir(anaEkran, ilk ? 0.25f : 0.45f);
+            Getir(anaEkran, ilk ? 0.35f : 0.45f); // ilk: stüdyo logosunun kararması (0,35 sn) bitince başlar, ilk öğeler örtü altında kalmaz
             KilidiAc(0.4f);
             // flamanın açılış anı (tik dikilir / kilit düşer) sürerken kendiliğinden açılan pano biraz bekler
             float panoGecikme = (ilk ? 1.0f : 0.8f) + (anaFlamalar != null && anaFlamalar.KutlamaBekliyor ? 1.6f : 0f);
