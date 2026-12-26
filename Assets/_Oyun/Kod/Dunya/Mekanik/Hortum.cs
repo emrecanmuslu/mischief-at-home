@@ -5,8 +5,8 @@ namespace Yaramaz
     /// <summary>
     /// Fizikli bahçe hortumu + su jeti (Seviye 27, 2026-12-16; kullanıcı: "gerçek fizikle uzanan ve gerçek su fışkırtan bir hortum").
     /// AkisKonisi'nin nişanını kullanır, görseli kendisi çizer:
-    ///  - Tabanca: basılı tutulunca makaradan kalkar, görünmez bir el onu nişana doğru tutar (tepme titremesi, ağzı suyun çıkış yönünde);
-    ///    bırakınca makaraya geri oturur.
+    ///  - Tabanca: basılı tutulunca makaradaki yuvasından azıcık kalkar, ağzı nişana döner (tepme titremesi, ağzı suyun çıkış yönünde);
+    ///    havada süzülmez (2026-12-26, test 27-120: görünmez bir elle havada tutuluyordu). Bırakınca yuvasına oturur.
     ///  - Hortum: makaranın çıkışından tabancanın arkasına ip benzetimi (Verlet; düğümler arası uzunluk korunur, yere değer, sürüklenir,
     ///    sallanır). Makara uzaklığa göre hortum salar/toplar. Boru biçiminde örgü her karede yeniden yazılır (küçük: 20 halka x 8 köşe).
     ///  - Su: tabancadan hedefe balistik yay (yerçekimi), yay boyunca giderek genişleyen titrek bir su borusu; açılınca ucu ilerler,
@@ -27,7 +27,7 @@ namespace Yaramaz
         public float kalinlik = 0.022f, enAzUzunluk = 0.45f, enCokUzunluk = 2.6f, sarkma = 1.35f;
 
         [Header("Tutuş ve su")]
-        [Tooltip("Tabanca makaradan nişana doğru bu kadar öne (m) ve bu yüksekliğe tutulur")] public float tutOne = 0.75f, tutYukseklik = 0.75f;
+        [Tooltip("Eski: tabanca havada tutuluyordu (2026-12-26'dan beri kullanılmıyor; tabanca makaradaki yuvasında döner)")] public float tutOne = 0.75f, tutYukseklik = 0.75f;
         public float suKalinlik = 0.034f, suYayilma = 0.05f;
 
         AkisKonisi akis;
@@ -119,7 +119,8 @@ namespace Yaramaz
                 var yon = hedef - kok; yon.y = 0f;
                 float yatay = yon.magnitude;
                 yon = yatay > 0.01f ? yon / yatay : transform.forward;
-                var tut = kok + yon * Mathf.Min(tutOne, yatay * 0.6f) + Vector3.up * tutYukseklik;
+                // makaradaki yuvasında kalır: 4 cm kalkar, nişana doğru 5 cm eğilir (makaraya gömülmeden döner)
+                var tut = tabancaEbeveyn.TransformPoint(dinlenYer) + Vector3.up * 0.04f + yon * 0.05f;
                 tut += Random.insideUnitSphere * 0.004f; // tepme: su basıncı tabancayı hafif titretir
                 tYer = Vector3.SmoothDamp(tYer, tut, ref tHiz, 0.12f, 6f, dt);
                 tabanca.position = tYer;

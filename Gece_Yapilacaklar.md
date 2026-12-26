@@ -11,6 +11,7 @@
 5. Bitince tek commit: "Çeviri: <anahtar grubu> 9 dil".
 
 ## Bekleyen çeviriler (yalnız Türkçe/İngilizce hazır; 9 dil eksik)
+- **Bekleme ipuçları (2026-12-26, test 27–120) — 9 dil çevirisi bekliyor** (tr+en hazır, `Arayuz.csv`): `yn30.ipucu.hazir`, `yp36.ipucu.ninni`, `yp36.ipucu.uyku`, `yp38.ipucu.kuru`, `yp38.ipucu.kuruKlozet` (bekleme durumunda ipucu düğmesinin gösterdiği kısa "bekle" yazıları). `python -I Araclar/Dil/dil_google.py` ile doldurulur. Not: `en_ceviri.py` eski 3 sütunlu yazıyor; 11 sütunlu tabloda çalıştırılırsa tabloyu boşaltır, İngilizce elle eklendi.
 ✅ - `ayarlar.testSifirla`: "Test: her şeyi sıfırla" (geçici özellik; mağazadan önce kaldırılacağı için düşük öncelik) (çevrildi 2026-12-20)
 ✅ - `ayarlar.testSifirlaOnay`: "Emin misin? Tekrar dokun" (geçici) (çevrildi 2026-12-20)
 ✅ - `ayarlar.testSifirlandi`: "Sıfırlandı. Uygulama kapanıyor..." (geçici) (çevrildi 2026-12-20)

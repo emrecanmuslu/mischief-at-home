@@ -281,7 +281,8 @@ namespace Yaramaz.Editor
             Color h = YpHasir;
             var m = ModelEkle(k, "Sepet", Vector3.zero, 0f, 1.25f, ("Govde", h, KM.Ahsap), ("Cubuk", h * 0.86f, KM.Ahsap), ("Serit", h * 0.74f, KM.Ahsap),
                 ("Kenar", h * 0.7f, KM.Ahsap), ("Kulp", h * 0.66f, KM.Ahsap));
-            var tb = Bos("Taban", k, new Vector3(0, -0.02f, 0), 0).gameObject.AddComponent<BoxCollider>(); tb.size = new Vector3(0.62f, 0.08f, 0.62f);
+            // taban yere gömülmesin (2026-12-26, test 27-120: 6 cm zemine giriyordu): -0,02..0,06
+            var tb = Bos("Taban", k, new Vector3(0, 0.02f, 0), 0).gameObject.AddComponent<BoxCollider>(); tb.size = new Vector3(0.62f, 0.08f, 0.62f);
             for (int i = 0; i < 10; i++)
             {
                 float a = i * 36f;
@@ -429,7 +430,23 @@ namespace Yaramaz.Editor
             var boyalar = new System.Collections.Generic.List<Renderer>(topM.GetComponentsInChildren<Renderer>());
             top.gameObject.AddComponent<Etkilesimli>().kimlik = "top";
             var camur = Bos("Camur", k, new Vector3(-0.5f, 0.005f, -0.12f), 0);
-            for (int i = 0; i < 5; i++) Kutu(camur, "Camur", new Vector3(0.28f - i * 0.03f, 0.02f, 0.22f + i * 0.02f), 0.5f, KM.Duz, new Color(0.42f, 0.31f, 0.22f), new Vector3(-0.1f + i * 0.05f, 0.01f, (i % 2) * 0.05f));
+            // çamur birikintisi (2026-12-26, test 27-120: yassı kareler gibiydi): bahçe çamurunun organik, kabarık leke ağları küçültülür
+            // (disk değil), ortası sulu ve parlak, kenarında küçük topaklar
+            foreach (var (ad, yer) in new[] { ("CamurLeke", new Vector3(0, 0.004f, 0)), ("CamurSu", new Vector3(0.03f, 0.008f, 0.02f)) })
+            {
+                var g = new GameObject(ad, typeof(MeshFilter), typeof(MeshRenderer)).transform; g.SetParent(camur, false);
+                g.localPosition = yer; g.localEulerAngles = new Vector3(90f, 0f, 0f); g.localScale = new Vector3(0.33f, 0.33f, 0.6f);
+                g.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{BhcAgKlasor}/Bhc_{ad}.asset");
+                var mr = g.GetComponent<MeshRenderer>(); mr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{Kok}/Malzemeler/Bhc_{(ad == "CamurLeke" ? "Camur" : "CamurSu")}.mat");
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var rTopak = new System.Random(7);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI * 2f / 6f + (float)rTopak.NextDouble() * 0.5f, kk = 0.9f + (float)rTopak.NextDouble() * 0.2f;
+                var p = new Vector3(Mathf.Cos(a) * 0.22f * kk, 0.012f, Mathf.Sin(a) * 0.16f * kk);
+                BhcDon(Kutu(camur, "Topak" + i, new Vector3(0.05f + (float)rTopak.NextDouble() * 0.03f, 0.025f, 0.04f), 0.5f, KM.Duz, BhcCamurRengi * 0.92f, p, true), new Vector3(0, a * Mathf.Rad2Deg, 0));
+            }
             var h1 = Bos("DaldakiTop", k, top.localPosition, 0).gameObject.AddComponent<AkisHedefi>(); h1.hava = false; h1.sure = 1.2f; h1.yaricap = 0.35f; h1.olayEsya = "top"; h1.olayYer = "dustu"; h1.sonraki = "CamurdakiTop";
             var h2 = Bos("CamurdakiTop", k, camur.localPosition + Vector3.up * 0.15f, 0).gameObject.AddComponent<AkisHedefi>(); h2.hava = false; h2.sure = 1.0f; h2.yaricap = 0.4f; h2.olayEsya = "top"; h2.olayYer = "temizlendi"; h2.etkin = false;
             // tetik: hedef nesnelerine sonuç betiği (TopAkis kökte; hedefler çocuk olduğu için GetComponentsInChildren bulmaz → hedeflere de koy)

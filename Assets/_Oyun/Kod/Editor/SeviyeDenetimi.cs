@@ -146,7 +146,8 @@ namespace Yaramaz.Editor
                     if (g.sonuc == Sonuc.Kaza && !g.erken && !kazalar.Contains(g.kaza ?? "")) H.Add(gs + $"kaza '{g.kaza}' yok");
                     if (g.sonuc == Sonuc.SonrakiDurum && !g.erken && !durumlar.ContainsKey(g.sonraki ?? "")) H.Add(gs + $"sonraki durum '{g.sonraki}' yok");
                 }
-                bool ipucu = (d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0) || !string.IsNullOrEmpty(d.ipucuEsya) || !string.IsNullOrEmpty(d.ipucuYer);
+                // bekleme durumunda yalnız ipucu yazısı da ipucudur ("bekle" ipucu; Sv02, 2026-12-26: Yn30/Yp36/Yp38)
+                bool ipucu = (d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0) || !string.IsNullOrEmpty(d.ipucuEsya) || !string.IsNullOrEmpty(d.ipucuYer) || !string.IsNullOrEmpty(d.ipucuYazisi?.turkce);
                 bool bitis = d.varinca == Varis.Basari && (d.gecisler == null || d.gecisler.Length == 0);
                 if (!ipucu && !bitis) U.Add(on + "ipucu yok");
                 if (d.ipucuAdimlari != null)
