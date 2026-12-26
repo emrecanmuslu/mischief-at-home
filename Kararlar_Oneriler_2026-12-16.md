@@ -41,3 +41,17 @@ Kaynak: `oneriler.txt` (kullanıcı notları + değerlendirme stüdyosu, genel 6
 2. **Meta odası:** kullanıcıyla soru-cevapla tasarım ve plan (oda, eşya alma, yerleştirme mekaniği, albüm).
 3. **Büyük işler:** mimari bölme + seviye düzenleyici, font paketleri (Addressables onayı), bulut kayıt, Reklam.cs ara katmanı.
 4. **Görsel:** pop-up keçe sprite'ları, ortak malzeme geçişi, mikro hikâye kartpostalları.
+
+## Durum (2026-12-26, kodda bakıldı)
+- ✅ 1 Yaş ekranı: `YasKapisi` (13 altı kişiselleştirilmemiş reklam, ebeveyn kapısı).
+- ✅ 2 Meta: Evim (Meta Ev, `OyunAkisi.Ev*`, oda/eşya/şekil/duvar kâğıdı) ve Yaramazlık albümü (`OyunAkisi.Album`).
+- ✅ 3 Ödüllü yerleşimler: devam/ek süre, seviyeyi geç, sandık 2 katı kodda var (`OyunAkisi.Bitis/Kaza/Gunluk`).
+- ✅ 4 Reklam ara katmanı: `ReklamAgi` (mediation soft launch sonrası, karar aynı).
+- ✅ 5 Boyut: CJK+RU fontları Android Play Asset Delivery, iOS On-Demand Resources (`DilFontPaketi`); bölüm varlıkları Addressables (`BolumPaket`).
+- ◐ 6 Mimari: BolumYoneticisi/OyunAkisi kısmi sınıflara bölündü, seviyeler JSON ile düzenlenebiliyor (`SeviyeMetni`, `SeviyeMetinleri/*.json`); ayrı OdaKurucu/DurumMakinesi sınıfı yok.
+- ✅ 7 Bulut kayıt: `BulutKayit` (Play Games / iCloud).
+- ? 8 Mikro hikâye kartpostalları: kodda bölüm geçişi kartpostalı bulunamadı (Evim kartpostalı ayrı şey) — durumu kullanıcıyla netleştirilecek.
+- ? 9 Pop-up keçe sprite'ları: doğrulanmadı.
+- ✅ 10 Ortak malzeme: `Yaramaz/Görsel/Ortak malzemeyi uygula`.
+- ✅ 11 Analitik: hint_used, rewarded_offer/complete, interstitial_shown, shop_opened, iap_click/success, seviye terk (`Analiz`).
+- ✅ Açılış videosu kaldırıldı (projede .mp4 yok). Kullanılmayan bölümler `Assets/_Oyun/Arsiv`'e taşındı; oyunda 120 bölüm var.

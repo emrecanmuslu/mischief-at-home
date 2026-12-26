@@ -1,4 +1,4 @@
-"""İngilizce çevirileri Arayuz.csv'ye yazar (boş olanları doldurur). Kullanım: python -I Araclar/Dil/en_ceviri.py"""
+"""İngilizce çevirileri Arayuz.csv'ye yazar (yalnız boş "en" hücrelerini doldurur; öbür 10 dil sütunu korunur). Kullanım: python -I Araclar/Dil/en_ceviri.py"""
 import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
@@ -112,12 +112,18 @@ EN = {
 "ev.desen.puantiye": "Polka dots", "ev.desen.kareli": "Gingham", "ev.desen.cicekli": "Little flowers", "ev.desen.ekose": "Tartan",
 "ev.desen.zikzak": "Zigzag", "ev.desen.dalga": "Waves", "ev.desen.yildizli": "Little stars", "ev.desen.lambri": "Wainscot + paper",
 }
-satir = list(csv.DictReader(open(CSV, encoding="utf-8-sig", newline="")))
+# Tablo 11 dil sütunludur (anahtar, tr, en, de, …): sütunlar okunduğu gibi korunur, yalnız boş "en" hücreleri doldurulur.
+# Önce geçici dosyaya yazılır, sonra yerine konur (yazma yarıda kalırsa tablo boşalmaz). BOM'lu utf-8 (utf-8-sig).
+with open(CSV, encoding="utf-8-sig", newline="") as fh:
+    okuyucu = csv.DictReader(fh); alanlar = okuyucu.fieldnames; satir = list(okuyucu)
+assert alanlar and alanlar[0] == "anahtar" and "en" in alanlar, "Arayuz.csv başlığı beklenmedik: %r" % alanlar
 eksik = []
 for r in satir:
     if not r["en"]:
         if r["anahtar"] in EN: r["en"] = EN[r["anahtar"]]
         else: eksik.append(r["anahtar"])
-with open(CSV, "w", encoding="utf-8-sig", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=["anahtar", "tr", "en"]); w.writeheader(); w.writerows(satir)
+gecici = CSV + ".tmp"
+with open(gecici, "w", encoding="utf-8-sig", newline="") as fh:
+    w = csv.DictWriter(fh, fieldnames=alanlar, lineterminator="\n"); w.writeheader(); w.writerows(satir)
+os.replace(gecici, CSV)
 print("İngilizcesi eksik:", eksik)
