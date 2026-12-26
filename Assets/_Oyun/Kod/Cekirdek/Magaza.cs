@@ -215,6 +215,7 @@ namespace Yaramaz
             rc.PurchasePackage(paket, s =>
             {
                 Analiz.SatinAlmaBitti("reklamsiz", s.Error == null && !s.UserCancelled);
+                SonIptal = s.UserCancelled; // S4: vazgeçmede hata yazısı çıkmaz, gerçek hatada çıkar
                 if (s.Error != null && !s.UserCancelled) Debug.LogWarning("[Mağaza] alım olmadı: " + s.Error.Message);
                 if (s.Error == null) Isle(s.CustomerInfo, false);
                 sonuc?.Invoke(Reklamsiz);

@@ -3,7 +3,9 @@
 // (UnityFramework hedefi) kopyalar, DeclaredAgeRange çatısını zayıf bağlar ve com.apple.developer.declared-age-range yetkisini ekler.
 // C# tarafı: Assets/_Oyun/Kod/Cekirdek/YasSinyali.cs (AppleSaglayici).
 //
-// Davranış: iOS 26 altında ya da kişi düzenlenen bir bölgede değilse (isEligibleForAgeFeatures == false) hiçbir pencere açmadan
+// 2026-12-26: isEligibleForAgeFeatures iOS 26.2'de geldi (Apple belgesi: `var isEligibleForAgeFeatures: Bool { get async throws }`,
+// iOS 26.2+); requestAgeRange(ageGates:_:_:in:) iOS 26.0+. Bu yüzden köprü iOS 26.2+ ister; 26.0–26.1'de pencere açılmaz.
+// Davranış: iOS 26.2 altında ya da kişi düzenlenen bir bölgede değilse (isEligibleForAgeFeatures == false) hiçbir pencere açmadan
 // (-1, -1) döner. Düzenlenen bölgede sistemin paylaşım sayfası açılır (yaş eşikleri 13 ve 18); paylaşılırsa (alt, üst) sınırları,
 // paylaşılmazsa ya da hata olursa (-1, -1) döner. Sınır yoksa -1 (alt yoksa 13 altı demektir: alt = 0 gönderilir).
 // Geri çağrı ana iş parçacığında yapılır.
@@ -19,7 +21,7 @@ public typealias YasAraligiGeri = @convention(c) (Int32, Int32) -> Void
 @_cdecl("YasAraligi_Iste")
 public func YasAraligi_Iste(_ geri: @escaping YasAraligiGeri) {
 #if canImport(DeclaredAgeRange)
-    if #available(iOS 26.0, *) {
+    if #available(iOS 26.2, *) {
         Task { @MainActor in
             let (alt, ust) = await yasAraligiSor()
             geri(alt, ust)
@@ -31,7 +33,7 @@ public func YasAraligi_Iste(_ geri: @escaping YasAraligiGeri) {
 }
 
 #if canImport(DeclaredAgeRange)
-@available(iOS 26.0, *)
+@available(iOS 26.2, *)
 @MainActor
 private func yasAraligiSor() async -> (Int32, Int32) {
     do {

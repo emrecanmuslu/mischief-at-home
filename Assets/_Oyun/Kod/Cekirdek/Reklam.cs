@@ -234,7 +234,14 @@ namespace Yaramaz
             seviyeSayaci = 0; sonGecis = Time.realtimeSinceStartup;
             Analiz.GecisGosterildi(tamamlanan);
             Gosteriyor = true; SesKis(true);
-            Ag.GecisGoster(() => { Kapandi(); GecisYukle(); sonra?.Invoke(); });
+            // R9 (2026-12-26): reklam açılırken ve kapatma dokunuşunun ardından 0,35 sn oyun düğmeleri kilitli: reklam ekrana gelene
+            // dek ya da kapatma (X) dokunuşu Unity'ye geçerse alttaki düğmeye (Sonraki, Harita) yanlışlıkla basılmasın.
+            bool kilitBizden = !Dokunma.Kilitli; if (kilitBizden) Dokunma.Kilitli = true;
+            Ag.GecisGoster(() =>
+            {
+                Kapandi(); GecisYukle();
+                Tween.Delay(0.35f, () => { if (kilitBizden) Dokunma.Kilitli = false; sonra?.Invoke(); }, useUnscaledTime: true);
+            });
         }
 
         /// Reklamsız satın alındı: hazır bekleyen geçiş reklamı bırakılır.

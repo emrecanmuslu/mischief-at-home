@@ -49,6 +49,11 @@ namespace Yaramaz
         /// Paylaşım açık mı: 13 yaş altında paylaşım (sosyal ağa çıkış) kapalı, düğmeler gizlenir (A3d yayın uyumluluğu, 2026-12-22).
         public static bool Acik => !YasKapisi.Cocuk;
 
+        /// Paylaşım metnindeki mağaza bağlantısı (P4, 2026-12-26): Android Play sayfası, iOS App Store sayfası (Apple ID 6846827587).
+        static string MagazaBaglantisi =>
+            Application.platform == RuntimePlatform.Android ? "https://play.google.com/store/apps/details?id=" + Application.identifier :
+            Application.platform == RuntimePlatform.IPhonePlayer ? "https://apps.apple.com/app/id" + Ayarlar.IosUygulamaKimligi : "";
+
         /// Kartı üretir, sistemin paylaşım menüsünü açar.
         public static void Paylas(Texture foto, KazaHissi.Tur tur, TMP_FontAsset font)
         {
@@ -56,7 +61,7 @@ namespace Yaramaz
             string baslik = Baslik(tur);
             string yol = Uret(foto, baslik, font);
             if (yol == null) return;
-            string link = Application.platform == RuntimePlatform.Android ? "https://play.google.com/store/apps/details?id=" + Application.identifier : "";
+            string link = MagazaBaglantisi;
             string metin = Dil.F("paylas.metin", "{0} {1}'da sen de dene!", baslik, OyunAdi) + (link.Length > 0 ? " " + link : "");
             Analiz.Olay("kaza_paylas", ("tur", tur.ToString()));
 #if UNITY_EDITOR
@@ -73,7 +78,7 @@ namespace Yaramaz
             string baslik = Dil.F("paylas.oda", "{0} hazır, gel de gör!", odaAd);
             string yol = Uret(foto, baslik, font, Dil.T("paylas.odaMuhur", "YENİ ODA!"), "mischief_oda.jpg");
             if (yol == null) return;
-            string link = Application.platform == RuntimePlatform.Android ? "https://play.google.com/store/apps/details?id=" + Application.identifier : "";
+            string link = MagazaBaglantisi;
             string metin = Dil.F("paylas.metin", "{0} {1}'da sen de dene!", baslik, OyunAdi) + (link.Length > 0 ? " " + link : "");
             Analiz.Olay("room_share", ("oda", kimlik));
 #if UNITY_EDITOR

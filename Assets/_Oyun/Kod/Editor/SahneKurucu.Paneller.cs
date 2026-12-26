@@ -133,7 +133,7 @@ namespace Yaramaz.Editor
             akis.ayarlarEkrani = ayr; akis.ayarlarKarartma = ayrKar; akis.ayarlarPaneli = ayrPanel; akis.ayarKapatDugmesi = kapat;
             akis.ayarSesDugmesi = ses; akis.ayarSesYazi = sesY; akis.ayarSesSimge = sesS; akis.ayarEfektDugmesi = efekt; akis.ayarEfektYazi = efektY;
             akis.ayarTitresimDugmesi = titresim; akis.ayarTitresimYazi = titresimY;
-            akis.ayarBildirimSimge = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Simgeler/zil.png");
+            akis.ayarBildirimSimge = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Simgeler/zil.png"); akis.ayarDestekSimge = AssetDatabase.LoadAssetAtPath<Sprite>($"{Kok}/Arayuz/Doku/Simgeler/zarf.png"); // "Bize yaz" (2026-12-26)
             akis.ayarEmekDugmesi = emek; akis.ayarGizlilikDugmesi = gizlilik; akis.ayarReklamIzinDugmesi = reklamIzin;
             akis.ayarReklamsizDugmesi = reklamsiz; akis.ayarReklamsizYazi = reklamsizY; akis.ayarGeriYukleDugmesi = geriYukle;
             akis.surumYazisi = surum; akis.ayarDilDugmesi = dil; akis.ayarDilYazi = dilY;

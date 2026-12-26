@@ -37,6 +37,7 @@ namespace Yaramaz
                 // yalnız Google'ın izin formu gereken bölgede (Avrupa vb.) görünür
                 ayarGizlilikDugmesi.gameObject.SetActive(!string.IsNullOrEmpty(Ayarlar.GizlilikAdresi));
                 ayarGizlilikDugmesi.tiklandi.AddListener(() => Application.OpenURL(Ayarlar.GizlilikAdresi));
+                DestekSatiriKur(); // "Bize yaz" (2026-12-26): Gizlilik satırının hemen altı, e-posta
                 if (ayarReklamIzinDugmesi != null)
                     ayarReklamIzinDugmesi.tiklandi.AddListener(() => { if (Reklam.GizlilikSecenegiVar) Reklam.GizlilikFormu(); else Application.OpenURL(Ayarlar.GizlilikAdresi); });
                 if (ayarReklamsizDugmesi != null) ayarReklamsizDugmesi.tiklandi.AddListener(ReklamsizAl);
@@ -66,6 +67,7 @@ namespace Yaramaz
             if (ayarTitresimYazi != null) ayarTitresimYazi.text = Ayarlar.Titresim ? Dil.T("ayarlar.titresimAcik", "Titreşim: Açık") : Dil.T("ayarlar.titresimKapali", "Titreşim: Kapalı");
             if (ayarEfektYazi != null) ayarEfektYazi.text = Ayarlar.EfektAzalt ? Dil.T("ayarlar.efektAz", "Kamera efektleri: Az") : Dil.T("ayarlar.efektTam", "Kamera efektleri: Tam");
             BildirimSatiriYaz();
+            DestekYazisi();
             SatirlariEsitle();
         }
 
@@ -156,7 +158,12 @@ namespace Yaramaz
         {
             if (Magaza.Reklamsiz) { Bildir(Dil.T("magaza.reklamsizVar", "Reklamsız: teşekkürler!")); return; }
             if (!Magaza.Hazir) { Bildir(Dil.T("magaza.baglantiYok", "Mağazaya bağlanılamadı. İnternetini kontrol et.")); return; }
-            Magaza.ReklamsiziAl(alindi => { if (alindi) { Bildir(Dil.T("magaza.tesekkur", "Teşekkürler! Artık araya reklam girmeyecek.")); Ses.Cal(Ses.Tur.Odul); } });
+            // S4 (2026-12-26): alım olmazsa (vazgeçme ya da ebeveyn kapısından dönme dışında) dükkândaki gibi hata yazısı
+            Magaza.ReklamsiziAl(alindi =>
+            {
+                if (alindi) { Bildir(Dil.T("magaza.tesekkur", "Teşekkürler! Artık araya reklam girmeyecek.")); Ses.Cal(Ses.Tur.Odul); }
+                else if (!Magaza.SonIptal) Bildir(Dil.T("magaza.alimOlmadi", "Satın alma tamamlanamadı. Biraz sonra yeniden dene."));
+            });
         }
 
         bool Acik(RectTransform r) => r != null && r.gameObject.activeSelf;
@@ -227,6 +234,7 @@ namespace Yaramaz
                 ayarSatirlari.Sort((a, b) => b.anchoredPosition.y.CompareTo(a.anchoredPosition.y));
             }
             int n = 0; foreach (var r in ayarSatirlari) if (r.gameObject.activeSelf) n++;
+            AyarPanoBoyu(n); // 11'den fazla satırda pano uzar (2026-12-26, "Bize yaz")
             const float aralik = 128f, merkez = (668f - 612f) / 2f;
             float y = merkez + (n - 1) * aralik / 2f;
             foreach (var r in ayarSatirlari)

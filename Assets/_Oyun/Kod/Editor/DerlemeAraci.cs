@@ -399,6 +399,34 @@ namespace Yaramaz.Editor
         }
 #endif
 
+        /// Android yerel hata ayıklama sembolleri (2026-12-26, yayın hazırlığı): "Public" (SymbolTable) + AAB'nin içine (IncludeInBundle)
+        /// ve zip; Play Console ve Crashlytics yerel çökme yığınlarını çözebilsin. Unity 6'da EditorUserBuildSettings.androidCreateSymbols
+        /// eskidi; yeni API UnityEditor.Android.UserBuildSettings.DebugSymbols (Android modülü yoksa derleme bozulmasın diye yansımayla).
+        internal static void AndroidSembolleri()
+        {
+            var t = Type.GetType("UnityEditor.Android.UserBuildSettings+DebugSymbols, UnityEditor.Android.Extensions");
+            if (t == null) { Debug.LogWarning("[Derleme] Android sembol ayarı bulunamadı"); return; }
+            var seviye = t.GetProperty("level"); var bicim = t.GetProperty("format");
+            seviye.SetValue(null, Enum.Parse(seviye.PropertyType, "SymbolTable"));
+            bicim.SetValue(null, Enum.Parse(bicim.PropertyType, "Zip, IncludeInBundle"));
+        }
+
+        /// google-services-desktop.json (2026-12-26): Firebase'in editör/masaüstü için StreamingAssets'e ürettiği dosya mobil derlemeye
+        /// girmesin. Dosya editörde kalır (Firebase editörde onunla çalışır); yalnız çıkan projeden silinir: iOS'ta Data/Raw, Android'de
+        /// Gradle projesinin assets klasörü (YayinUyumAndroid).
+        const string MasaustuFirebase = "google-services-desktop.json";
+        internal static void MasaustuFirebaseSil(string klasor)
+        {
+            string f = Path.Combine(klasor, MasaustuFirebase);
+            if (File.Exists(f)) { File.Delete(f); Debug.Log("[Derleme] " + MasaustuFirebase + " derlemeden çıkarıldı"); }
+        }
+
+        [UnityEditor.Callbacks.PostProcessBuild(130)]
+        static void IosMasaustuFirebase(BuildTarget hedef, string yol)
+        {
+            if (hedef == BuildTarget.iOS) MasaustuFirebaseSil(Path.Combine(yol, "Data", "Raw"));
+        }
+
         /// Android imzalı AAB, Play kapalı test derlemesi: FPS göstergesi + test sıfırla var (debuggable DEĞİL).
         [MenuItem("Yaramaz/Derle/Android AAB (imzalı, test derlemesi)")]
         public static void AndroidAab() => AndroidAab(true);
@@ -428,6 +456,7 @@ namespace Yaramaz.Editor
                 PlayerSettings.Android.keystoreName = imza; PlayerSettings.Android.keystorePass = parola;
                 PlayerSettings.Android.keyaliasName = "mischief"; PlayerSettings.Android.keyaliasPass = parola;
                 EditorUserBuildSettings.buildAppBundle = true;
+                AndroidSembolleri(); // Crashlytics / Play çökme raporları okunabilsin (2026-12-26)
                 // her AAB'de sürüm kodu bir artar (Play aynı kodu ikinci kez kabul etmez; 2026-12-14)
                 PlayerSettings.Android.bundleVersionCode++;
                 AssetDatabase.SaveAssets();
@@ -464,6 +493,7 @@ namespace Yaramaz.Editor
         public void OnPostGenerateGradleAndroidProject(string path)
         {
             DerlemeAraci.AndroidManifestYaz(path);
+            DerlemeAraci.MasaustuFirebaseSil(Path.Combine(path, "src", "main", "assets"));
         }
     }
 }

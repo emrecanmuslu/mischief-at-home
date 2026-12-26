@@ -12,6 +12,10 @@ namespace Yaramaz
         const string AnSes = "ayar.ses", AnEfekt = "ayar.efektAzalt", AnTitresim = "ayar.titresim", AnMuzik = "ayar.muzik";
         /// Gizlilik politikası adresi (GitHub Pages; boşsa Ayarlar'daki bağlantı gizlenir).
         public const string GizlilikAdresi = "https://emrecanmuslu.github.io/mischief-at-home-gizlilik/";
+        /// Destek e-postası (Ayarlar → "Bize yaz"; gizlilik politikasındaki ve mağazalardaki iletişim adresiyle aynı; kullanıcı kararı 2026-12-26).
+        public const string DestekAdresi = "support@adenababy.com";
+        /// App Store Connect'teki sayısal Apple ID (paylaşım bağlantısı apps.apple.com/app/id…; 2026-12-26 API'den okundu).
+        public const string IosUygulamaKimligi = "6846827587";
 
         public static bool Ses { get; private set; } = true;
         public static bool EfektAzalt { get; private set; }

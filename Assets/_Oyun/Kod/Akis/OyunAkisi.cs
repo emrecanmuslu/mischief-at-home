@@ -489,24 +489,57 @@ namespace Yaramaz
             Tween.Scale(bildirim, Vector3.zero, 0.2f, Ease.InBack, startDelay: kal, useUnscaledTime: true).OnComplete(bildirim, b => b.gameObject.SetActive(false));
         }
 
+        /// Emeği geçenler + lisanslar (2026-12-26, yayın hazırlığı): CREDITS.md'deki bütün CC-BY atıfları (eser adı, yazar, kaynak,
+        /// lisans; uyarlandığı belirtilir) ve kütüphane bildirimleri (MIT tam metni bir kez, Apache 2.0 bildirimi). Hukuki metinler
+        /// (lisans adları ve metinleri) çevrilmez. Yazı kaydırma alanında; içerik boyu yazıya göre uzar, panodan taşmaz.
         string EmekMetni()
         {
             string B(string t) => "<size=46><b>" + t + "</b></size>\n";
-            return B("Mischief at Home") + "Mekansuz Games\n\n" +
+            string K(string t) => "<size=30>" + t + "</size>\n";
+            return B("Mischief at Home") + "Mekansuz Games\n" + K(Dil.T("ayarlar.bizeYaz", "Bize yaz") + ": " + Ayarlar.DestekAdresi) + "\n" +
                 B(Dil.T("emek.yazi", "Yazı tipi")) + "Baloo 2 · Ek Type, Noto Sans · Google (SIL Open Font License 1.1)\n\n" +
                 B(Dil.T("emek.model", "Modeller")) +
-                Dil.T("emek.cocuk", "Çocuk karakteri") + ": Guilherme Navarro (CC BY 4.0, Sketchfab)\n" +
-                Dil.T("emek.kedi", "Kedi") + ": blam (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.cocuk", "Çocuk karakteri") + ": \"Kid-character-fully-rigged\" · Guilherme Navarro (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.anne", "Anne karakteri") + ": \"02_mujer_m\" · mgruosso (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.baba", "Baba karakteri") + ": \"Casual Man Character\" · Bogdan Strielecki (CC BY 4.0, Sketchfab)\n" +
+                Dil.T("emek.kedi", "Kedi") + ": \"cat animation\" · blam (CC BY 4.0, Sketchfab)\n" +
                 Dil.T("emek.mobilya", "Mobilyalar") + ": KayKit Furniture Bits · Kay Lousberg (CC0)\n\n" +
                 B(Dil.T("emek.animasyon", "Animasyonlar")) + "Mixamo (Adobe)\n\n" +
                 B(Dil.T("emek.ses", "Sesler")) + "Kenney: Impact, Interface, RPG, Digital Audio (CC0)\n" +
-                Dil.T("emek.cocukSesi", "Çocuk sesi") + ": wolfdoctor (CC BY 4.0, Freesound); SkyRaeVoicing (CC BY 3.0, Freesound); datari, OBXJohn, Nakhas, SpliceSound, royal.cline1, CuboRodante (CC0, Freesound)\n" +
-                Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo (CC0, Freesound)\n" +
+                Dil.T("emek.cocukSesi", "Çocuk sesi") + ": \"Child Giggle\" · wolfdoctor (CC BY 4.0, Freesound); SkyRaeVoicing (#363579, CC BY 3.0, Freesound); datari, OBXJohn, Nakhas, SpliceSound, royal.cline1, CuboRodante, annapesceart (CC0, Freesound)\n" +
+                Dil.T("emek.kediSesi", "Kedi sesleri") + ": RaspberryTickle, FunWithSound, medyk3D, skymary, PolterKaist, tuberatanka, Zabuhailo, Breviceps (CC0, Freesound)\n" +
                 Dil.T("emek.konfeti", "Kutlama sesleri") + ": audiosmedia, Qvantor (CC0, Freesound)\n" +
-                Dil.T("emek.efekt", "Tepki sesleri") + ": \"Slide Whistle, Descending, A\" · InspectorJ, www.jshaw.co.uk (CC BY 4.0, Freesound); magnuswaker, craigsmith (CC0, Freesound)\n\n" +
-                B(Dil.T("emek.muzik", "Müzik")) + "\"Curious Critters\", \"Deliciously Sour\" · Matthew Pablo, www.matthewpablo.com (CC BY 3.0, OpenGameArt)\n\n" +
-                B(Dil.T("emek.arac", "Araçlar")) + "Unity · PrimeTween\n";
+                Dil.T("emek.efekt", "Tepki sesleri") + ": \"Slide Whistle, Descending, A\" · InspectorJ, www.jshaw.co.uk (CC BY 4.0, Freesound); magnuswaker, craigsmith (CC0, Freesound)\n" +
+                Dil.T("emek.evSesi", "Ev ve kaza sesleri") + ": Freesound, OpenGameArt (CC0)\n\n" +
+                B(Dil.T("emek.muzik", "Müzik")) + "\"Curious Critters\", \"Deliciously Sour\" · Matthew Pablo, www.matthewpablo.com (CC BY 3.0, OpenGameArt)\n" +
+                "Music box · Aureolus_Omicron (CC0, OpenGameArt)\n\n" +
+                K(Dil.T("emek.uyarlama", "Bazı modeller ve sesler oyuna uyarlandı (ölçek, renk, kesim, ses düzeyi).") + " creativecommons.org/licenses/by/4.0 · /by/3.0") + "\n" +
+                B(Dil.T("emek.arac", "Araçlar")) + "Unity\n\n" +
+                B(Dil.T("emek.lisanslar", "Lisanslar")) + LisansMetni;
         }
+
+        /// Kütüphane bildirimleri: hukuki metin, çevrilmez.
+        const string LisansMetni =
+            "<size=32>" +
+            "<b>MIT License</b>\n" +
+            "NativeShare — Copyright (c) 2017 Süleyman Yasir KULA\n" +
+            "UniTask — Copyright (c) 2019 Yoshifumi Kawai / Cysharp, Inc.\n" +
+            "RevenueCat Purchases — Copyright (c) 2018 RevenueCat, Inc.\n" +
+            "NaughtyAttributes — Copyright (c) 2017 Denis Rizov\n\n" +
+            "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n" +
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n" +
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\n" +
+            "<b>Apache License 2.0</b>\n" +
+            "Firebase SDK (App, Analytics, Crashlytics) — Copyright Google LLC\n" +
+            "Google Mobile Ads Unity Plugin — Copyright Google LLC\n" +
+            "Google Play Games Plugin for Unity — Copyright Google LLC\n" +
+            "External Dependency Manager for Unity — Copyright Google LLC / Unity Technologies\n\n" +
+            "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use these files except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n" +
+            "Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.\n\n" +
+            "<b>PrimeTween</b> — Copyright (c) Kyrylo Kuzyk (PrimeTween license)\n" +
+            "<b>Google Mobile Ads SDK, User Messaging Platform</b> — Google (Google terms)\n" +
+            "<b>Unity</b> — Unity Technologies\n" +
+            "</size>";
 
         /// Android geri tuşu (Input System'de Escape): açık panoyu kapatır, bölümde mola verir, haritadan ana ekrana döner,
         /// ana ekranda iki kez basınca çıkar.
