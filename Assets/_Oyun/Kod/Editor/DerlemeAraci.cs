@@ -114,12 +114,33 @@ namespace Yaramaz.Editor
             string plist = Path.Combine(yol, "Info.plist");
             var doc = new UnityEditor.iOS.Xcode.PlistDocument(); doc.ReadFromFile(plist);
             doc.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            doc.root.SetString("CFBundleDisplayName", SimgeAdi); // ana ekranda simge altı ad (mağaza adı productName'de kalır)
             foreach (var (anahtar, deger) in IosFirebaseVarsayilan) doc.root.SetBoolean(anahtar, deger);
             doc.root.SetString("NSUserTrackingUsageDescription", IzlemeMetni["en"]);
             foreach (var a in FotoAnahtarlari) doc.root.SetString(a, FotoMetni["en"]);
             var diller = doc.root.CreateArray("CFBundleLocalizations");
             foreach (var d in Diller) diller.AddString(d);
             doc.WriteToFile(plist);
+        }
+
+        /// Simge altı ad (kullanıcı kararı 2026-12-26): "Mischief at Home" iOS ana ekranında sığmıyor, iOS boşlukları silip bitişik
+        /// gösteriyordu. Her dilde aynı; productName ve mağaza adları "Mischief at Home" kalır. iOS: CFBundleDisplayName (IosPlist),
+        /// Android: launcher app_name (AndroidSimgeAdi).
+        internal const string SimgeAdi = "Mischief Home";
+
+        /// Android launcher etiketi: Unity'nin yazdığı app_name kaynağının üzerine yazılır (manifest @string/app_name'i kullanır).
+        internal static void AndroidSimgeAdi(string unityLibraryYolu)
+        {
+            string res = Path.Combine(Directory.GetParent(unityLibraryYolu).FullName, "launcher", "src", "main", "res");
+            if (!Directory.Exists(res)) { Debug.LogWarning("[Derleme] launcher res yok: " + res); return; }
+            int n = 0;
+            foreach (var f in Directory.GetFiles(res, "strings.xml", SearchOption.AllDirectories))
+            {
+                string s = File.ReadAllText(f);
+                string y = System.Text.RegularExpressions.Regex.Replace(s, "(<string name=\"app_name\">)[^<]*(</string>)", "${1}" + SimgeAdi + "${2}");
+                if (y != s) { File.WriteAllText(f, y); n++; }
+            }
+            if (n == 0) Debug.LogWarning("[Derleme] app_name bulunamadı; simge altı ad değişmedi");
         }
 
         /// Oyunun 11 dili (Dil.cs ile aynı kodlar; Apple .lproj adları da bunlar).
@@ -493,6 +514,7 @@ namespace Yaramaz.Editor
         public void OnPostGenerateGradleAndroidProject(string path)
         {
             DerlemeAraci.AndroidManifestYaz(path);
+            DerlemeAraci.AndroidSimgeAdi(path);
             DerlemeAraci.MasaustuFirebaseSil(Path.Combine(path, "src", "main", "assets"));
         }
     }
