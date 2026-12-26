@@ -12,6 +12,7 @@
 3. **Doku, Malzeme ve Renk Bütünlüğü:** Eski kalan eşyalar + yeni mobilyalar + Dünya 1–3 + Meta Ev + Kaza İzleri tek bir ortak URP/Lit (veya oyunun ortak mat-keçe/pastel) materyal ailesi, tutarlı pürüzlülük (keçe mat `~0.85–0.95`, ahşap `~0.68–0.80`, porselen/seramik `~0.18–0.28`) ve sıcak pastel-keçe renk paletiyle entegre edilir (`Tasarim/Oda_Sekilleri_ve_Yerlesim_Sistemi.md` §7.2).
 4. **Resmî Oyun Logosu:** Hem mağazada hem oyun içi ana menü/açılışta şeffaf logo `Tasarim/Magaza/Logo_MischiefAtHome.png` kullanılır.
 5. **Oda Şekilleri & %0 Kör Nokta Kuralı:** 6 temel oda × 4 özgün kat planı = 24 oda düzeni (`Tasarim/Oda_Sekilleri_ve_Yerlesim_Sistemi.md`). Tek kamera (`KAM 1`) ile kör nokta kalmamalıdır; kör nokta oluşturan bölme varsa `KAM 2` zorunludur.
+6. **Açılır Kapak, Çekmece & İçi Oyuk Gövde Standardı (2026-12-18):** Kapaklı, çekmeceli veya yuvalı 14 mobilya FBX'inin tamamı hem kendi klasörlerinde günceldir hem de topluca `Araclar/Blender/acilir_mobilyalar_revize/` altında bulunur (`onizleme/galeri.html`). Hepsi içi oyuk gövde, menteşe-pivotlu kapaklar (`Kapak_*`, `FirinKapak`, `Kapak` — kulplar/cam/ayna child olarak bağlı) ve 3B içi oyuk çekmeceler (`Cekmece_*` + `*_IcKutu` + `*_Kulp`) ile hazırlanmıştır (`bake_space_transform=False`). `Acilir.cs` (`Tur.Kapak` / `Tur.Cekmece`) ve iç `Yuva` doğrudan bu alt nesnelere bağlanır.
 
 ---
 
@@ -21,8 +22,8 @@ Tüm FBX'ler `esya_modelle.py` standardındadır: **1 birim = 1 m**, taban `z = 
 
 | Paket | Klasör Yolu | Adet | İçerik / Kullanım | Katalog & 4 Açılı Galeri |
 |---|---|---:|---|---|
-| **Primitif Mobilya Yenileme** | `Araclar/Blender/mobilya_yenileme/` | **13 FBX** | Mevcut oyundaki son 13 primitif mobilyanın (`Kanepe`, `Kitaplik`, `KediKulesi`, `Masa`, `Sandalye`, `Gardirop`, `CekmeceliDolap`, `Klozet`, `Kuvet`, `BahceBanki`, `BahceKumHavuzu`, `OyuncakSandigi`, `Ayakkabilik`) FBX karşılıkları | `README.md` · `onizleme/galeri.html` |
-| **Oda Şekilleri Yapı & Mobilya** | `Araclar/Blender/oda_yapilari/` | **18 FBX** | 24 oda kat planı için yeni mimari yapılar (merdiven, pergola, mutfak adası, kahvaltı barı, sebze tarhı, havuz, cam duş, spa küvet) + yenilenen 8 büyük mobilya | `README.md` · `onizleme/galeri.html` |
+| **Primitif Mobilya Yenileme** | `Araclar/Blender/mobilya_yenileme/` | **13 FBX** | Mevcut oyundaki son 13 primitif mobilyanın FBX karşılıkları (`Mob_Kitaplik`, `Mob_Gardirop`, `Mob_CekmeceliDolap`, `Mob_OyuncakSandigi` açılır/içi oyuk revize) | `README.md` · `onizleme/galeri.html` |
+| **Oda Şekilleri Yapı & Mobilya** | `Araclar/Blender/oda_yapilari/` | **22 FBX** | 24 oda kat planı yapıları + yenilenen büyük mobilyalar + tekil 1-1 mutfak/banyo/koridor prefabları (`Yapi_MutfakTezgahTekil`, `Yapi_MutfakOcakFirin`, `Yapi_AynaDolabi`, `Yapi_DuvarPortmanto`). Toplu revize kopyaları: `Araclar/Blender/acilir_mobilyalar_revize/` (15 FBX) | `README.md` · `onizleme/galeri.html` · `onizleme_acilir/galeri.html` |
 | **Çocuk Kaza İzleri (Dünya 1–3)** | `Araclar/Blender/kaza_izi/` | **25 FBX** | `Head` / `Spine2` / `Spine3` / `RightHand` kemik-pivotlu kaza aksesuarları (17 Dünya 1 + 8 Dünya 2 & 3) | `README.md` · `onizleme/galeri.html` |
 | **Dünya 2 Eşya & Dekor** | `Araclar/Blender/dunya2/` | **30 FBX** | Seviye 41–80 için 28 etkileşimli eşya/mobilya + 2 kiler dekoru (`D2_UtuMasasi`, `D2_KurutmaAski`) | `README.md` · `onizleme/galeri.html` |
 | **Dünya 3 Eşya & Dekor** | `Araclar/Blender/dunya3/` | **27 FBX** | Seviye 81–120 için 24 etkileşimli eşya/mobilya (`D3_UyuyanBuyukanne` ve düzeltilmiş `D3_OyuncakYengec` dahil) + 3 yazlık dekor (`D3_PlajSemsiyesi`, `D3_CanSimidiDiregi`, `D3_PorselenVitrin`) | `README.md` · `onizleme/galeri.html` |
