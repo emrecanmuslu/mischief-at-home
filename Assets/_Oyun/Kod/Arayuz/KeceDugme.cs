@@ -10,7 +10,7 @@ namespace Yaramaz
     /// Aynı nesnede Kece bileşeni olur.
     /// </summary>
     [RequireComponent(typeof(Kece))]
-    public class KeceDugme : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
+    public class KeceDugme : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler, IGirisDinleyici
     {
         public bool nabiz;
         /// Nabız yerine dikkat çekme (2026-12-16): birkaç saniyede bir büyüyüp titrer (ör. alınmamış günlük hediye).
@@ -24,7 +24,15 @@ namespace Yaramaz
             kece = GetComponent<Kece>(); kayma = kece.golgeKayma;
             if (kece.Govde != null) kece.Govde.raycastTarget = true; // düğmenin gövdesi her zaman dokunuş alır (Kece listede süsleri kapatır)
         }
-        void OnEnable() { transform.localScale = Vector3.one; if (nabiz) NabizBaslat(); }
+        void OnEnable()
+        {
+            if (GirisAnimasyonu.Suruyor(transform)) return; // ekran girişi sürüyor: ölçeği giriş yönetir, nabız giriş bitince
+            transform.localScale = Vector3.one; if (nabiz) NabizBaslat();
+        }
+
+        // ekran giriş animasyonu (OyunAkisi.Getir): nabız/dikkat girişi ezmesin, giriş bitince başlasın (2026-12-26)
+        public void GirisBasladi() => NabizDur();
+        public void GirisBitti() { if (nabiz && isActiveAndEnabled && !basili) NabizBaslat(); }
         void OnDisable() { NabizDur(); Tween.StopAll(transform); basili = false; }
 
         /// Nabzı açar/kapatır (düğme açıkken de hemen etkili).
@@ -32,7 +40,7 @@ namespace Yaramaz
         {
             if (nabiz == a) return;
             nabiz = a;
-            if (!isActiveAndEnabled || basili) return;
+            if (!isActiveAndEnabled || basili || GirisAnimasyonu.Suruyor(transform)) return;
             if (a) NabizBaslat();
             else { NabizDur(); transform.localScale = Vector3.one; }
         }
@@ -64,6 +72,7 @@ namespace Yaramaz
         public void OnPointerDown(PointerEventData e)
         {
             if (Dokunma.Kilitli && !kilitteDe) return;
+            GirisAnimasyonu.Birak(transform); // girişin ortasında basıldı: bırakınca yaylanıp kendi akışına döner
             basili = true; NabizDur(); Tween.StopAll(transform);
             Tween.Scale(transform, new Vector3(1.05f, 0.9f, 1f), 0.08f, Ease.OutQuad, useUnscaledTime: true);
             GolgeAyarla(kayma * 0.3f);

@@ -609,8 +609,13 @@ namespace Yaramaz
             for (int i = 0; i < getirSira.Count; i++)
             {
                 var c = getirSira[i].t;
+                // öğenin kendi ölçek animasyonu (Oyna nabzı, Günlük kutusu) girişi ezmesin (2026-12-26 soğuk açılış): kökteki tween'ler
+                // durur, bileşenler giriş bitene dek köke dokunmaz; giriş başlangıç değeri açıkça 0 (aradaki yazmalar sayılmaz)
+                Tween.StopAll(c);
                 c.localScale = Vector3.zero;
-                Tween.Scale(c, Vector3.one, 0.45f, Ease.OutBack, startDelay: gecikme + i * 0.07f, useUnscaledTime: true);
+                GirisAnimasyonu.Basla(c);
+                Tween.Scale(c, Vector3.zero, Vector3.one, 0.45f, Ease.OutBack, startDelay: gecikme + i * 0.07f, useUnscaledTime: true)
+                    .OnComplete(c, GirisAnimasyonu.Bitti);
             }
             getirSira.Clear();
         }
@@ -626,6 +631,7 @@ namespace Yaramaz
             {
                 if (!c.gameObject.activeSelf) continue;
                 int no = i;
+                if (GirisAnimasyonu.Suruyor(c)) { Tween.StopAll(c); GirisAnimasyonu.Birak(c); } // giriş yarıda: çıkışla çakışmasın
                 Tween.Scale(c, Vector3.zero, 0.22f, Ease.InBack, startDelay: i * 0.04f, useUnscaledTime: true).OnComplete(() => { if (no == n - 1) bitti?.Invoke(); });
                 i++;
             }

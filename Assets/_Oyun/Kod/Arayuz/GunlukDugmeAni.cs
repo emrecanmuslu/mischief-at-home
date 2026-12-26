@@ -12,7 +12,7 @@ namespace Yaramaz
     /// ✓ rozeti ve geri sayım hapı çıkar; sonra hiçbir şey kıpırdamaz. Yeni gün: takvim kıpırdar, kutu çıkar (bir kerelik uyanma).
     /// Süre ve yumuşatmalar taslaktan (ms). Update yok: tek döngülü sıra; menü kapanınca (OnDisable) durur. Sayaç OyunAkisi.TeklifSaati'nden.
     /// </summary>
-    public class GunlukDugmeAni : MonoBehaviour
+    public class GunlukDugmeAni : MonoBehaviour, IGirisDinleyici
     {
         public RectTransform hediye, govde, kapak, fiyonk, takvim, tik, hap, nokta, hale;
         public RectTransform[] parilti, kirinti;
@@ -92,6 +92,14 @@ namespace Yaramaz
             bool degisti = hazir != Hazir;
             Hazir = hazir;
             if (!isActiveAndEnabled) return; // OnEnable yeniden kurar
+            // menü giriş animasyonu sürüyor (2026-12-26): düğme kökünün ölçeğine dokunulmaz (eskiden BekliyorDur/HazirSifirla
+            // düğmeyi girişten önce tam boyuta çekiyordu); yalnız simge duruşu ayarlanır, döngü/uyanma giriş bitince
+            if (GirisAnimasyonu.Suruyor(transform))
+            {
+                if (hazir) { if (gecis && (degisti || uyan)) bekleyenUyan = true; Durdur(); HazirSifirla(); }
+                else { bekleyenUyan = false; BekliyorDur(); }
+                return;
+            }
             if (hazir)
             {
                 if (gecis && (degisti || uyan)) { Uyan(); return; }
@@ -123,7 +131,33 @@ namespace Yaramaz
         /// Sayaç hapının yazısı (OyunAkisi her saniye).
         public void Sayac(string yazi) { if (hapYazi != null && !Hazir && hapYazi.text != yazi) hapYazi.text = yazi; }
 
-        void OnEnable() { Kur(); if (Hazir) { if (kapakYok) KapakGeri(); else HazirDongu(); } else BekliyorDur(); }
+        void OnEnable()
+        {
+            Kur();
+            if (GirisAnimasyonu.Suruyor(transform)) { if (Hazir) HazirSifirla(); else BekliyorDur(); return; }
+            if (Hazir) { if (kapakYok) KapakGeri(); else HazirDongu(); } else BekliyorDur();
+        }
+
+        // ---------- menü giriş animasyonu (OyunAkisi.Getir) ----------
+        bool bekleyenUyan, uyanSuruyor;
+        public void GirisBasladi()
+        {
+            Kur();
+            // menü açılırken başlamış yeni gün uyanışı yarıda kesilmez: baştan duruşa döner, giriş bitince baştan oynar
+            if (uyanSuruyor && Hazir) bekleyenUyan = true;
+            Durdur();
+            if (bekleyenUyan) BekliyorDur();
+        }
+        public void GirisBitti()
+        {
+            if (!isActiveAndEnabled) return;
+            if (Hazir && bekleyenUyan) { bekleyenUyan = false; Uyan(); return; }
+            bekleyenUyan = false;
+            if (Hazir) { if (kapakYok) KapakGeri(); else HazirDongu(); } else BekliyorDur();
+        }
+
+        /// Düğme kökünün ölçek/dönüşünü sıfırlar; giriş sürüyorsa dokunmaz (girişin ölçeği).
+        void DugmeSifirla() { if (!GirisAnimasyonu.Suruyor(transform)) pDugme.Uygula(new K(0)); }
         void OnDisable() { Durdur(); }
 
         // ---------- hâller ----------
@@ -131,7 +165,7 @@ namespace Yaramaz
         {
             pHediye?.Uygula(new K(0)); pGovde?.Uygula(new K(0)); pKapak?.Uygula(new K(0)); pFiyonk?.Uygula(new K(0));
             pTakvim?.Uygula(new K(0, sx: 0, a: 0)); pTik?.Uygula(new K(0, sx: 0)); pHap?.Uygula(new K(0, sx: 0)); pNokta?.Uygula(new K(0));
-            pHale?.Uygula(new K(0, a: 0)); pDugme.Uygula(new K(0));
+            pHale?.Uygula(new K(0, a: 0)); DugmeSifirla();
             foreach (var p in pParilti) p?.Uygula(new K(0, sx: 0, a: 0));
             foreach (var p in pKirinti) p?.Uygula(new K(0, sx: 0, a: 0));
         }
@@ -139,7 +173,7 @@ namespace Yaramaz
         /// Hazır: 4 sn döngü (3,3 sn durgun + 0,7 sn vurgu; taslakta vurgu döngü başında, burada sonunda: menü açılınca önce sakin).
         void HazirDongu()
         {
-            Durdur(); HazirSifirla(); kapakYok = false;
+            Durdur(); HazirSifirla(); kapakYok = false; uyanSuruyor = false;
             var s = sira = Sequence.Create(-1, useUnscaledTime: true);
             const float b = 3.3f;
             Vurgu(s, b);
@@ -171,9 +205,9 @@ namespace Yaramaz
         /// Alınmış (bekliyor): takvim, ✓ ve sayaç hapı; kıpırtı yok.
         void BekliyorDur()
         {
-            Durdur(); kapakYok = false;
+            Durdur(); kapakYok = false; uyanSuruyor = false;
             pHediye?.Uygula(new K(0, sx: 0, a: 0)); pTakvim?.Uygula(new K(0)); pTik?.Uygula(new K(0)); pHap?.Uygula(new K(0));
-            pNokta?.Uygula(new K(0, sx: 0)); pHale?.Uygula(new K(0, a: 0)); pDugme.Uygula(new K(0));
+            pNokta?.Uygula(new K(0, sx: 0)); pHale?.Uygula(new K(0, a: 0)); DugmeSifirla();
             foreach (var p in pParilti) p?.Uygula(new K(0, sx: 0, a: 0));
             foreach (var p in pKirinti) p?.Uygula(new K(0, sx: 0, a: 0));
         }
@@ -198,6 +232,7 @@ namespace Yaramaz
         {
             Durdur(); kapakYok = false;
             BekliyorDur();
+            uyanSuruyor = true;
             var s = sira = Sequence.Create(useUnscaledTime: true);
             Iz(s, 0, pTakvim, new K(0), new K(600), new K(680, 0, -3, -10, e: oq), new K(760, 0, -3, 9, e: sn), new K(840, 0, -3, -8, e: sn), new K(920, 0, -3, 6, e: sn), new K(1000, e: sn), new K(1150, sx: 0, a: 0, e: ib));
             Iz(s, 0, pTik, new K(0), new K(650), new K(830, sx: 0, e: ib));
