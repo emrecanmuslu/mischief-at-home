@@ -153,3 +153,12 @@ Mekanik notu: anne çocuktan biraz yavaş olmalı (yarış gerilimi), engelleri 
   - Küçük eşyalar (paspas altındaki üfleme çubuğu, pil, anahtar) telefonda görünmüyor ve tutulamıyordu: en küçük boy kuralı kondu (bkz. §4).
   - Yuvarlak eşyalar dönüp durduğu için yerine konmuş sayılmıyordu: yere değince dönme söner, yavaşlamış eşya yuvanın üstündeyse yerine oturur.
   - Kamera filtresi (balık gözü, kumlanma, ağır çekim renk/kayma) gözü yoruyordu: hepsi yarıya indi.
+
+- **Gece testi 27–120 (2026-12-26, `Tasarim/Test_27_120_Raporu.md`):**
+  - Nişan aletleri (hortum, saç kurutma) parmağı yer düzlemine yansıtarak ölçerse yüksekteki hedef (daldaki top) parmakla vurulamaz: hedef parmağın ekrandaki ışınıyla seçilir (ışın hedefin yarıçapından geçiyorsa kilit), düzlem yalnız yedek. Tuzak hedef (açık kapı) da ışınla seçilir; gerçek hedefin önüne geçmesin diye kameraya en yakın hedef alınır.
+  - Alet ve ilk hedefi telefonun dikey karesine (yatay yarı görüş ~17°) birlikte sığmalı; sığmıyorsa oyuncu hedefi göremez, bölüm "geçilemiyor" sanılır. Açılış kadrajı aletle birlikte hedefini de hesaba katar.
+  - Otomatik çocuk başlangıcı, aletin/tuzağın dibini seçebilir (S27'de kapı önü): aletin yanından geçen ya da tuzağa yakın başlangıçta `sabitBaslangic` kullan.
+  - Kaza türü (`iz`) açık yazılmazsa tahmin "toz" olabilir; su/çamur kazasında iz elle verilir.
+  - Mixamo "KafaSalla" klibi yalnız başı öne eğip yana yatırıyor ("evet" gibi okunuyor). "Hayır" baş sallaması klip değil kodla: boyun ve baş, gövdenin dikey ekseni çevresinde döndürülür (bu modelde baş kemiğinin yerel ekseni yan yatık, yerel Y'ye döndürmek başı eğer).
+  - Pano akışı: kaza/başarı dizisi sürerken (pano gelmeden) mola açılmamalı; bölüm değişen her yol (Baştan, Tekrar dene, sonraki bölüm, bölüm seçimi, harita, ana menü) açık panoları kapatır. Panonun kapanma animasyonu sürerken yeni pano açılırsa eski animasyon durdurulur, yoksa yeni panoyu kapatır.
+  - Kuşbakışı denetiminin "havada" uyarısı kumaş/ağ çarpıştırıcısı üstündeki eşyada yanlış çıkabilir (S90 hamak): çalışırken eşyanın yüksekliği ölçülerek doğrulanır.
