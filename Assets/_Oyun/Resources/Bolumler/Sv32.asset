@@ -16,7 +16,8 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: sv32.gorev
-    turkce: "Ya\u011Fmur geliyor! \xC7ocuk \xE7amura dalmak i\xE7in f\u0131rsat kolluyor."
+    turkce: "Ya\u011Fmur geliyor! \xC7ocuk ipteki \xE7ar\u015Faf\u0131 pelerin yap\u0131p
+      \xE7amura u\xE7acak."
   gorevSimge: {fileID: 21300000, guid: 35f3fdca3ef80aa48a8fe7d5331c13f2, type: 3}
   bitisYazisi:
     anahtar: sv32.bitis
@@ -64,7 +65,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: bos
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 9c9cefba74fcb864ea45d1033cc5e381
@@ -764,11 +765,11 @@ MonoBehaviour:
     - olay: 0
       esya: yumak
       yer: yer
-      sonuc: 2
-      sonraki: 
-      kaza: yumakCamur
+      sonuc: 0
+      sonraki: kediYumak
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -782,11 +783,11 @@ MonoBehaviour:
     - olay: 0
       esya: yumak
       yer: alcak
-      sonuc: 2
-      sonraki: 
-      kaza: yumakCamur
+      sonuc: 0
+      sonraki: kediYumak
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -800,11 +801,11 @@ MonoBehaviour:
     - olay: 0
       esya: yumak
       yer: kum
-      sonuc: 2
-      sonraki: 
-      kaza: yumakCamur
+      sonuc: 0
+      sonraki: kediYumak
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -818,11 +819,11 @@ MonoBehaviour:
     - olay: 0
       esya: yumak
       yer: tarh
-      sonuc: 2
-      sonraki: 
-      kaza: yumakCamur
+      sonuc: 0
+      sonraki: kediYumak
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -836,11 +837,11 @@ MonoBehaviour:
     - olay: 0
       esya: yumak
       yer: sepet
-      sonuc: 2
-      sonraki: 
-      kaza: yumakCamur
+      sonuc: 0
+      sonraki: kediYumak
+      kaza: 
       gizli: 0
-      hemen: 1
+      hemen: 0
       karartir: 0
       alir: 0
       erken: 0
@@ -862,6 +863,176 @@ MonoBehaviour:
       anahtar: sv32.plan.kedi
       turkce: "Ayaklar temiz. Ama kedi ya\u011Fmurda: onu kovalay\u0131p \xE7amura
         dalacak!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: kediYumak
+    niyetSimge: {fileID: 21300000, guid: 8ea69a25c1e814c4ab3f105eefa2ee6a, type: 3}
+    niyetRenk: {r: 0.85, g: 0.55, b: 0.3, a: 1}
+    hedef: kedi
+    yaklasma: 0.45
+    kosar: 1
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 12
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: yumakCamur
+    gecisler:
+    - olay: 0
+      esya: yumak
+      yer: evIci
+      sonuc: 0
+      sonraki: icerde
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: cocuk
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumak
+      yer: yer
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 1
+    - olay: 0
+      esya: yumak
+      yer: alcak
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 1
+    - olay: 0
+      esya: yumak
+      yer: kum
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 1
+    - olay: 0
+      esya: yumak
+      yer: tarh
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 1
+    - olay: 0
+      esya: yumak
+      yer: sepet
+      sonuc: 2
+      sonraki: 
+      kaza: yumakCamur
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 1
+    ipucuEsya: yumak
+    ipucuYer: evIci
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: sv32.ipucu.yumak
+      turkce: "Banktaki yuma\u011F\u0131 a\xE7\u0131k kap\u0131dan i\xE7eri, hole
+        at: kedi pe\u015Finden girer."
+    planYazisi:
+      anahtar: sv32.plan.kediYumak
+      turkce: "Yumak bah\xE7ede kald\u0131! Kedi onunla oynuyor, \xE7ocuk yine kedinin
+        pe\u015Finde: yumak i\xE7eride olmal\u0131."
     istek: []
     varincaAl: 
     bedel: 0

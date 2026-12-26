@@ -8,7 +8,7 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "sv32.gorev",
-            "turkce": "Yağmur geliyor! Çocuk çamura dalmak için fırsat kolluyor."
+            "turkce": "Yağmur geliyor! Çocuk ipteki çarşafı pelerin yapıp çamura uçacak."
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/b4Bulut.png#b4Bulut:Sprite",
         "bitisYazisi": {
@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "bos",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -1123,11 +1123,11 @@
                         "olay": 0,
                         "esya": "yumak",
                         "yer": "yer",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yumakCamur",
+                        "sonuc": 0,
+                        "sonraki": "kediYumak",
+                        "kaza": "",
                         "gizli": false,
-                        "hemen": true,
+                        "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
@@ -1146,11 +1146,11 @@
                         "olay": 0,
                         "esya": "yumak",
                         "yer": "alcak",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yumakCamur",
+                        "sonuc": 0,
+                        "sonraki": "kediYumak",
+                        "kaza": "",
                         "gizli": false,
-                        "hemen": true,
+                        "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
@@ -1169,11 +1169,11 @@
                         "olay": 0,
                         "esya": "yumak",
                         "yer": "kum",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yumakCamur",
+                        "sonuc": 0,
+                        "sonraki": "kediYumak",
+                        "kaza": "",
                         "gizli": false,
-                        "hemen": true,
+                        "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
@@ -1192,11 +1192,11 @@
                         "olay": 0,
                         "esya": "yumak",
                         "yer": "tarh",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yumakCamur",
+                        "sonuc": 0,
+                        "sonraki": "kediYumak",
+                        "kaza": "",
                         "gizli": false,
-                        "hemen": true,
+                        "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
@@ -1215,11 +1215,11 @@
                         "olay": 0,
                         "esya": "yumak",
                         "yer": "sepet",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yumakCamur",
+                        "sonuc": 0,
+                        "sonraki": "kediYumak",
+                        "kaza": "",
                         "gizli": false,
-                        "hemen": true,
+                        "hemen": false,
                         "karartir": false,
                         "alir": false,
                         "erken": false,
@@ -1245,6 +1245,224 @@
                 "planYazisi": {
                     "anahtar": "sv32.plan.kedi",
                     "turkce": "Ayaklar temiz. Ama kedi yağmurda: onu kovalayıp çamura dalacak!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "kediYumak",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kedi.png#kedi:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.550000011920929,
+                    "b": 0.30000001192092898,
+                    "a": 1.0
+                },
+                "hedef": "kedi",
+                "yaklasma": 0.44999998807907107,
+                "kosar": true,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 12.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "yumakCamur",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "evIci",
+                        "sonuc": 0,
+                        "sonraki": "icerde",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "cocuk",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "yer",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": true
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "alcak",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": true
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "kum",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": true
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "tarh",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": true
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumak",
+                        "yer": "sepet",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "yumakCamur",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": true
+                    }
+                ],
+                "ipucuEsya": "yumak",
+                "ipucuYer": "evIci",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "sv32.ipucu.yumak",
+                    "turkce": "Banktaki yumağı açık kapıdan içeri, hole at: kedi peşinden girer."
+                },
+                "planYazisi": {
+                    "anahtar": "sv32.plan.kediYumak",
+                    "turkce": "Yumak bahçede kaldı! Kedi onunla oynuyor, çocuk yine kedinin peşinde: yumak içeride olmalı."
                 },
                 "istek": [],
                 "varincaAl": "",

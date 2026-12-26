@@ -740,7 +740,7 @@ namespace Yaramaz.Editor
             var bulut = B4Simge("b4Bulut"); var ev = Sprite_("Simgeler/ev"); var kedi = Sprite_("Simgeler/kedi") ?? bulut; var kalp = Sprite_("Simgeler/kalp");
             Color yagmurRenk = new(0.45f, 0.52f, 0.70f), camurRenk = new(0.58f, 0.40f, 0.26f), kediRenk = new(0.85f, 0.55f, 0.30f);
             b.tur = BolumTuru.Zincirleme;
-            b.gorev = new Metin("sv32.gorev", "Yağmur geliyor! Çocuk çamura dalmak için fırsat kolluyor.");
+            b.gorev = new Metin("sv32.gorev", "Yağmur geliyor! Çocuk ipteki çarşafı pelerin yapıp çamura uçacak."); // mesaj = ilk vurgu (çarşaf), 2026-12-27
             b.gorevSimge = bulut;
             b.bitisYazisi = new Metin("sv32.bitis", "Çarşaf kuru, halı temiz, kedi içeride: yağmur dışarıda kaldı!");
             b.oda = Prefab("Oda/Bahce");
@@ -753,7 +753,7 @@ namespace Yaramaz.Editor
             {
                 B4Yer("Esya/B4_Yagmur", Vector3.zero),
                 // çamaşır ipi ve üstünde çarşaf (ip x 2,06; 1,79 m); sepet ipten uzakta, üstünde havlu
-                B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f)),
+                B4Yer("Mobilya/BahceCamasirIpi", new Vector3(2.2f, 0, -0.85f), durum: "bos"), // TestFlight 2026-12-27: ipte yalnız çarşaf (süs çamaşırlar gizli)
                 B4Yer("Esya/B4_Carsaf", new Vector3(2.06f, 1.39f, -0.3f)),
                 B4Yer("Mobilya/BahceCamasirSepeti", new Vector3(1.2f, 0, 0.35f), 10f),
                 B4Yer("Esya/B4_SepetYeri", new Vector3(1.2f, 0, 0.35f), 10f),
@@ -795,7 +795,15 @@ namespace Yaramaz.Editor
                 B4Koy("yumak", "evIci", Sonuc.SonrakiDurum, "icerde"),
                 B4Koy("yumak", "cocuk", Sonuc.Kaza, kaza: "yumakCamur", hemen: true),
             };
-            foreach (var y in new[] { "yer", "alcak", "kum", "tarh", "sepet" }) g3.Add(B4Koy("yumak", y, Sonuc.Kaza, kaza: "yumakCamur", hemen: true));
+            // yanlış yer (TestFlight 2026-12-27): ilk seferde kaza değil, ikinci şans ("kediYumak": kedi yumakla oyalanır, plan kartı
+            // yumağın içeride olması gerektiğini söyler, kısa ağır çekim). İkinci şansta yanlış yer kazadır (bekler: balon sallanır, geri alınabilir).
+            foreach (var y in new[] { "yer", "alcak", "kum", "tarh", "sepet" }) g3.Add(B4Koy("yumak", y, Sonuc.SonrakiDurum, "kediYumak"));
+            var g3b = new List<Gecis>
+            {
+                B4Koy("yumak", "evIci", Sonuc.SonrakiDurum, "icerde"),
+                B4Koy("yumak", "cocuk", Sonuc.Kaza, kaza: "yumakCamur", hemen: true),
+            };
+            foreach (var y in new[] { "yer", "alcak", "kum", "tarh", "sepet" }) { var gy = B4Koy("yumak", y, Sonuc.Kaza, kaza: "yumakCamur"); gy.bekler = true; g3b.Add(gy); }
             b.durumlar = new[]
             {
                 new Durum
@@ -830,6 +838,14 @@ namespace Yaramaz.Editor
                     agirCekim = 16f, // A4 zorluk 2026-12-22: final grubun tepesi (son durumdan önce süre kısıldı, 20 → 16)
                     agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kediCamur",
                     gecisler = g3.ToArray(),
+                    ipucuEsya = "yumak", ipucuYer = "evIci", ipucuYazisi = new Metin("sv32.ipucu.yumak", "Banktaki yumağı açık kapıdan içeri, hole at: kedi peşinden girer."),
+                },
+                new Durum
+                {
+                    planYazisi = new Metin("sv32.plan.kediYumak", "Yumak bahçede kaldı! Kedi onunla oynuyor, çocuk yine kedinin peşinde: yumak içeride olmalı."),
+                    kimlik = "kediYumak", niyetSimge = kedi, niyetRenk = kediRenk, hedef = "kedi", yaklasma = 0.45f, kosar = true,
+                    agirCekim = 12f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "yumakCamur",
+                    gecisler = g3b.ToArray(),
                     ipucuEsya = "yumak", ipucuYer = "evIci", ipucuYazisi = new Metin("sv32.ipucu.yumak", "Banktaki yumağı açık kapıdan içeri, hole at: kedi peşinden girer."),
                 },
                 new Durum

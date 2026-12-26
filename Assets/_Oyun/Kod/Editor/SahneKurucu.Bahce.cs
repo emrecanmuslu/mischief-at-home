@@ -491,6 +491,7 @@ namespace Yaramaz.Editor
             Asili("Corap2", new Vector3(0.02f, 0.2f, 0.07f), new Color(0.85f, 0.38f, 0.32f), 0.0f);
             Asili("Elbise", new Vector3(0.02f, 0.4f, 0.3f), new Color(0.62f, 0.78f, 0.62f), 0.35f, 0.14f);
             Asili("Mendil", new Vector3(0.02f, 0.2f, 0.2f), new Color(0.98f, 0.85f, 0.45f), 0.72f, 0.14f);
+            k.gameObject.AddComponent<CamasirIpi>(); // durum "bos": süs çamaşırlar gizlenir (Seviye 32)
             Kaydet(k, "Mobilya/BahceCamasirIpi");
         }
 
