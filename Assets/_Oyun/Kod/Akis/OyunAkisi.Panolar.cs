@@ -254,7 +254,13 @@ namespace Yaramaz
             {
                 emekYazi.text = EmekMetni();
                 Canvas.ForceUpdateCanvases();
-                var sr = emekYazi.GetComponentInParent<ScrollRect>(); if (sr != null) sr.verticalNormalizedPosition = 1f; // en baştan
+                var sr = emekYazi.GetComponentInParent<ScrollRect>();
+                if (sr != null)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content); // boy önce otursun, yoksa kaydırma ortada kalır
+                    sr.StopMovement(); sr.verticalNormalizedPosition = 1f; // en baştan
+                    Tween.Delay(0.05f, () => { if (sr != null) { sr.StopMovement(); sr.verticalNormalizedPosition = 1f; } }, useUnscaledTime: true);
+                }
             }
             PanoAc(emekEkrani, emekKarartma, emekPaneli);
         }

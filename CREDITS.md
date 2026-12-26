@@ -36,3 +36,13 @@ Oyunda kullanılan dış varlıklar (CC0, CC-BY, Mixamo, OFL fontlar) burada lis
 | Sesler: plaj dalgaları ("Beach Ocean Waves", alkaibeach kaydı #18363; 4 tek dalga, tek kanal) | [OpenGameArt](https://opengameart.org/content/beach-ocean-waves) · [Freesound #18363](https://freesound.org/s/18363/) | jasinski (OpenGameArt'ta qubodup paylaştı) | CC0 1.0 |
 | Müzik: müzik kutusu ezgisi ("4 Music Box Tracks" — musicbox2_cute_tune; ilk 15 sn, sonu yumuşak sönüşlü, tek kanal) | [OpenGameArt](https://opengameart.org/content/4-music-box-tracks) | Aureolus_Omicron | CC0 1.0 |
 - **NativeShare** — Süleyman Yasir Kula (yasirkula), MIT Lisansı — https://github.com/yasirkula/UnityNativeShare
+- **UniTask** — Yoshifumi Kawai / Cysharp, Inc., MIT Lisansı — https://github.com/Cysharp/UniTask
+- **RevenueCat Purchases (Unity)** — RevenueCat, Inc., MIT Lisansı — https://github.com/RevenueCat/purchases-unity
+- **NaughtyAttributes** — Denis Rizov, MIT Lisansı — https://github.com/dbrizov/NaughtyAttributes
+- **Firebase Unity SDK (App, Analytics, Crashlytics)** — Google LLC, Apache 2.0 — https://github.com/firebase/firebase-unity-sdk
+- **Google Mobile Ads Unity Plugin** — Google LLC, Apache 2.0 — https://github.com/googleads/googleads-mobile-unity
+- **Google Play Games Plugin for Unity** — Google LLC, Apache 2.0 — https://github.com/playgameservices/play-games-plugin-for-unity
+- **External Dependency Manager for Unity** — Google LLC / Unity Technologies, Apache 2.0 / Unity Companion License
+- **PrimeTween** — Kyrylo Kuzyk, PrimeTween lisansı (oyunlarda ücretsiz/ticari; npm ile kurulu, kaynak dağıtılmaz)
+
+> Oyun içinde: Ayarlar → Emeği geçenler (2026-12-26): yukarıdaki bütün CC-BY atıfları ve "Lisanslar" bölümü (MIT tam metni, Apache 2.0 bildirimi) `OyunAkisi.EmekMetni` / `LisansMetni` içinde gösterilir. Yeni CC-BY varlık ya da kütüphane eklenince oraya da yazılır.
