@@ -375,10 +375,11 @@ namespace Yaramaz
         /// Zemin doluluğu (şeklin dışı, yapılar ve zemine konmuş eşyaların izleri). haric: taşınan eşya.
         /// Zemin doluluğu. Halılar (kategori Zemin) ayrı katmandır: mobilya halının üstüne konur, halı mobilyanın altına girer;
         /// hali=true yalnız halıları, false yalnız öbür zemin eşyalarını sayar.
-        public bool[,] ZeminDolu(string haric = null, bool hali = false)
+        /// yukselti=true: spa platformunun döşemesi (yükseltilmiş zemin) boş sayılır; üstündeki eşyalar yine doldurur.
+        public bool[,] ZeminDolu(string haric = null, bool hali = false, bool yukselti = false)
         {
             var d = new bool[Oda.boyut.x, Oda.boyut.y];
-            for (int i = 0; i < Oda.boyut.x; i++) for (int j = 0; j < Oda.boyut.y; j++) d[i, j] = !Oda.Hucre(i, j);
+            for (int i = 0; i < Oda.boyut.x; i++) for (int j = 0; j < Oda.boyut.y; j++) d[i, j] = !Oda.Hucre(i, j) && !(yukselti && Yukseltide(i, j));
             foreach (var y in Ev.Esyalar(Oda))
             {
                 if (!y.konuldu || y.e == haric || y.yuzey != (int)EvYuzey.Zemin) continue;
@@ -421,6 +422,7 @@ namespace Yaramaz
                 ParlamaCevir(t);
                 return;
             }
+            if (yuzey == EvYuzey.Zemin) h = ZeminY(e, x, y, yon); // zemin eşyası: spa platformunun üstündeyse döşeme yüksekliğinde
             t.localPosition = new Vector3((x + iz.x * 0.5f) * H, h, (y + iz.y * 0.5f) * H);
             // yön standardı (2026-12-26): modelin ön yüzü -Z (duvar eşyaları ve eski seviye modelleriyle aynı); yon 0 → ön yüz odanın önüne (kameraya)
             t.localRotation = Quaternion.Euler(0f, yon * 90f, 0f);
@@ -436,9 +438,13 @@ namespace Yaramaz
             var o = Oda;
             if (yz == EvYuzey.Zemin)
             {
-                var iz = Iz(e, yon, yz); var d = ZeminDolu(haric, e.kategori == EvKategori.Zemin);
+                var iz = Iz(e, yon, yz); var d = ZeminDolu(haric, e.kategori == EvKategori.Zemin, true); int yk = 0;
                 for (int i = x; i < x + iz.x; i++) for (int j = y; j < y + iz.y; j++)
+                {
                     if (i < 0 || j < 0 || i >= o.boyut.x || j >= o.boyut.y || d[i, j]) return false;
+                    if (Yukseltide(i, j)) yk++;
+                }
+                if (yk > 0 && yk < iz.x * iz.y) return false; // yarısı platformda yarısı yerde olmaz (platform sınırları içinde)
             }
             else if (yz == EvYuzey.Duvar)
             {
@@ -466,10 +472,10 @@ namespace Yaramaz
         }
 
         /// Üst yüzey yeri: adayın gerçek kutusu (dönmüş) bir ev sahibinin kullanılabilir üst yüzey dikdörtgeninin içinde mi
-        /// (ev sahibinin kendi ekseninde, ±3 cm pay). h: yüzeyin oda yerelindeki yüksekliği; ev: ev sahibi kimliği.
+        /// (ev sahibinin kendi ekseninde, ±4,5 cm pay). h: yüzeyin oda yerelindeki yüksekliği; ev: ev sahibi kimliği.
         public bool UstYeri(EvEsyasi e, int x, int y, int yon, string haric, out float h, out string ev)
         {
-            h = 0f; ev = null; const float Pay = 0.03f;
+            h = 0f; ev = null; const float Pay = 0.045f; // 4,5 cm taşma payı (yaprakları sınır kutusunu büyüten saksı TV ünitesine sığsın, 2026-12-26)
             var ak = AdayKutu(e, x, y, yon, EvYuzey.Ust, 0f, false);
             foreach (var k in Ev.Esyalar(Oda))
             {
@@ -537,6 +543,51 @@ namespace Yaramaz
             if (!nesneler.TryGetValue(kimlik, out var g) || g == null || !g.activeSelf) return new Bounds();
             var b = Sinir(kimlik); var t = g.transform;
             return new Bounds(t.localPosition + t.localRotation * b.center, DonmusBoy(t.localRotation, b.size));
+        }
+
+        // ================= yükseltilmiş zemin (spa platformu, kullanıcı kararı 2026-12-26) =================
+        /// Platform döşemesinin üst yüksekliği (YapiKur "platform": döşeme 0,18 m).
+        public const float PlatformY = 0.18f;
+        bool[,] yukselti; bool yukseltiVar;
+        /// Hücre platform döşemesinin tamamen içinde mi (önündeki basamak satırı hariç). Şekil değişince oda yeniden kurulur.
+        public bool Yukseltide(int i, int j)
+        {
+            if (yukselti == null) YukseltiKur();
+            return yukseltiVar && i >= 0 && j >= 0 && i < Oda.boyut.x && j < Oda.boyut.y && yukselti[i, j];
+        }
+        public bool YukseltiVar { get { if (yukselti == null) YukseltiKur(); return yukseltiVar; } }
+
+        void YukseltiKur()
+        {
+            yukselti = new bool[Oda.boyut.x, Oda.boyut.y]; yukseltiVar = false;
+            var sk = Oda.Sekil; if (sk?.yapilar == null) return;
+            const float P = 0.01f;
+            foreach (var y in sk.yapilar)
+            {
+                if (y == null || y.tur != "platform" || !PrefabRef.Bos(y.model)) continue; // hazır modelli yapının döşemesi bilinmez
+                var iz = y.yon % 2 == 0 ? y.iz : new Vector2Int(y.iz.y, y.iz.x);
+                var m = new Vector3((y.hucre.x + iz.x * 0.5f) * H, 0f, (y.hucre.y + iz.y * 0.5f) * H);
+                var ters = Quaternion.Inverse(Quaternion.Euler(0f, 180f + y.yon * 90f, 0f));
+                float w = y.iz.x * H, d = y.iz.y * H;
+                for (int i = y.hucre.x; i < y.hucre.x + iz.x; i++)
+                    for (int j = y.hucre.y; j < y.hucre.y + iz.y; j++)
+                    {
+                        if (i < 0 || j < 0 || i >= Oda.boyut.x || j >= Oda.boyut.y) continue;
+                        var l = ters * (new Vector3((i + 0.5f) * H, 0f, (j + 0.5f) * H) - m);
+                        // döşeme yerelde x: ±w/2, z: -d/2 … d/2 - 0,12 (önde basamak)
+                        if (Mathf.Abs(l.x) + H * 0.5f <= w * 0.5f + P && l.z - H * 0.5f >= -d * 0.5f - P && l.z + H * 0.5f <= d * 0.5f - 0.12f + P)
+                        { yukselti[i, j] = true; yukseltiVar = true; }
+                    }
+            }
+        }
+
+        /// Zemin eşyasının taban yüksekliği: izi tamamen platformdaysa döşeme, değilse yer (0).
+        public float ZeminY(EvEsyasi e, int x, int y, int yon)
+        {
+            if (!YukseltiVar) return 0f;
+            var iz = Iz(e, yon, EvYuzey.Zemin);
+            for (int i = x; i < x + iz.x; i++) for (int j = y; j < y + iz.y; j++) if (!Yukseltide(i, j)) return 0f;
+            return PlatformY;
         }
 
         Transform gecici;

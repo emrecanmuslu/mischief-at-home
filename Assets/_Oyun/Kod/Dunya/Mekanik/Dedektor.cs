@@ -51,9 +51,14 @@ namespace Yaramaz
             }
         }
 
+        /// Otomatik test: önce şu anki durumun asıl geçişini açan hedef (Seviye 116: robotlu tepe3; pusulalı tepe2 gizli bitiştir),
+        /// yoksa ilk açılmamış hedef. Eskiden listedeki ilk hedef açılıyordu: gizli bitiş noktası açılınca adım "yapıldı ama tamam
+        /// sayılmıyor" görünüyordu (ipucu denetimi, 2026-12-26).
         public void TestCoz()
         {
-            foreach (var n in new List<DedektorNokta>(DedektorNokta.Hepsi)) if (n.hedef && !n.acildi) { n.Ac(); break; }
+            var y = BolumYoneticisi.Etkin; var l = new List<DedektorNokta>(DedektorNokta.Hepsi);
+            if (y != null) foreach (var n in l) if (n.hedef && !n.acildi && y.AsilGecis(n.kimlik, "bulundu")) { n.Ac(); return; }
+            foreach (var n in l) if (n.hedef && !n.acildi) { n.Ac(); return; }
         }
     }
 }

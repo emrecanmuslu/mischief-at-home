@@ -59,7 +59,7 @@ namespace Yaramaz
             if (Deneniyor) SekilVazgec();
             if (duzen != null) { if (duzen.Oturum) duzen.Vazgec(); Destroy(duzen); duzen = null; }
             if (evDuzenKok != null) { Destroy(evDuzenKok.gameObject); evDuzenKok = null; }
-            evCekmece = null; katalogIcerik = null; evEylem = null; evYerNot = null;
+            evCekmece = null; katalogIcerik = null; evSekmeIcerik = null; evSekmeKaydir = null; evEylem = null; evYerNot = null;
             foreach (var t in evPlanDokulari) if (t != null) Destroy(t); evPlanDokulari.Clear();
             evDuzenModu = false;
             evPano.gameObject.SetActive(true); Getir(evPano, 0.1f);
@@ -97,11 +97,21 @@ namespace Yaramaz
 
         static string CapaAd(EvOdasi o) { if (o.esyalar != null) foreach (var c in o.esyalar) if (c != null && c.capa) return c.Ad; return ""; }
 
+        /// Eşyayı envantere al. Bitmiş oda bununla eksik kalırsa oyuncu bir kez uyarılır (oda bitmesi yerleştirmeye bağlı; ödül tekrar verilmez).
+        void EvEnvantereAl()
+        {
+            if (duzen == null) return;
+            var od = OdakOda; bool tam = od != null && Ev.Tamam(od.Oda);
+            duzen.EnvantereAl();
+            if (tam && !Ev.Tamam(od.Oda)) EvBildir(Dil.T("ev.odaEksik", "Odayı bitirmek için bütün eşyaları odaya yerleştir"));
+        }
+
         void EvDuzenDegisti()
         {
             KatalogYenile(); EvUstYaz();
             var o = OdakOda; if (o == null) return;
             o.Isiklar(EvSaatFaz != 0, evKam.transform.rotation);
+            EvLambaTepki(o);
             if (evIlerleme != null) Tween.PunchScale(evIlerleme, Vector3.one * 0.12f, 0.3f, 5, useUnscaledTime: true);
             if (Ev.KutlamaBekliyor(o.Oda)) EvOdaBitti(o.Oda);
         }
@@ -157,14 +167,24 @@ namespace Yaramaz
             // sekmeler: ana menü alt düğmeleri gibi yuvarlak (126) + altında ad
             evSekmeler.Clear();
             var turler = new[] { 0, 1, 2, 3, SekmeSekil, SekmeKagit };
-            float sekmeOlcek = Mathf.Min(1f, (EvTuvalEn - 40f) / turler.Length / 172f);
+            // sekme şeridi (2026-12-26, kullanıcı bildirimi: sekmeler ekrandan taşıyordu): ekran içinde başlar/biter (iki yanda
+            // ArayuzOlcu.Kenar); sığarsa eşit aralıklı, sığmazsa yatay parmakla kaydırılan ataletli şerit (SeritKaydir). Sekmeler
+            // küçültülmez (dokunma alanı 166×190 ≥ 120); seçili sekme görünür alana kayar.
+            float sk = ArayuzOlcu.Kenar;
+            var sg = new GameObject("SekmeGorunum", typeof(RectTransform), typeof(RectMask2D), typeof(Image)).GetComponent<RectTransform>(); sg.SetParent(evCekmece, false);
+            sg.anchorMin = new Vector2(0f, 1f); sg.anchorMax = new Vector2(1f, 1f); sg.pivot = new Vector2(0.5f, 1f);
+            sg.sizeDelta = new Vector2(-2f * sk, 214f); sg.anchoredPosition = new Vector2(0f, -74f);
+            sg.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.004f);
+            sg.GetComponent<RectMask2D>().padding = new Vector4(0f, 0f, 0f, -8f); // seçili sekmenin büyümesi üstte kesilmesin
+            evSekmeIcerik = new GameObject("Sekmeler", typeof(RectTransform)).GetComponent<RectTransform>(); evSekmeIcerik.SetParent(sg, false);
+            evSekmeIcerik.anchorMin = new Vector2(0f, 0f); evSekmeIcerik.anchorMax = new Vector2(0f, 1f); evSekmeIcerik.pivot = new Vector2(0f, 0.5f);
+            evSekmeKaydir = SeritKaydir.Kur(sg, evSekmeIcerik);
             var simgeler = EvS != null ? new[] { EvS.sekmeMobilya, EvS.sekmeSus, EvS.sekmeDuvar, EvS.sekmeZemin, EvS.sekmeSekil, EvS.sekmeKagit } : new Sprite[6];
             for (int i = 0; i < turler.Length; i++)
             {
                 int t = turler[i];
-                var kol = new GameObject("Sekme" + i, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>(); kol.SetParent(evCekmece, false);
-                kol.anchorMin = kol.anchorMax = new Vector2((i + 0.5f) / turler.Length, 1f); kol.pivot = new Vector2(0.5f, 1f); kol.sizeDelta = new Vector2(166, 190); kol.anchoredPosition = new Vector2(0f, -84f);
-                kol.localScale = Vector3.one * sekmeOlcek; // dar/uzun ekranda (tuval < 1040) altısı sığsın
+                var kol = new GameObject("Sekme" + i, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>(); kol.SetParent(evSekmeIcerik, false);
+                kol.anchorMin = kol.anchorMax = new Vector2(0f, 1f); kol.pivot = new Vector2(0.5f, 1f); kol.sizeDelta = new Vector2(SekmeEn, 190);
                 kol.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.004f); // dokunma alanı (yuvarlak + ad)
                 var d = Mekanik.Kece("Yuvarlak", kol, new Vector2(126, 126), krem, 63f, false);
                 d.anchorMin = d.anchorMax = new Vector2(0.5f, 1f); d.anchoredPosition = new Vector2(0f, -63f);
@@ -174,6 +194,7 @@ namespace Yaramaz
                 kol.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (evSekme == t) return; evSekme = t; Ses.Cal(Ses.Tur.Tik, 0.45f, 1.05f); Titresim.Cal(Titresim.Tur.Hafif, 0.3f); Tween.PunchScale(d, Vector3.one * 0.1f, 0.25f, 5, useUnscaledTime: true); KatalogYenile(); });
                 evSekmeler.Add((d.GetComponent<Kece>(), sim, y, t));
             }
+            evSekmeKaydir.Yerlesim = SekmeDiz; SekmeDiz();
             // görünüm (kartlar): sekmelerin altından rafın görünen alt kenarına
             var vp = new GameObject("Gorunum", typeof(RectTransform), typeof(RectMask2D), typeof(Image)).GetComponent<RectTransform>();
             vp.SetParent(evCekmece, false); vp.anchorMin = Vector2.zero; vp.anchorMax = Vector2.one; vp.offsetMin = new Vector2(24f, CekmeceAlt + 30f); vp.offsetMax = new Vector2(-24f, -300f);
@@ -182,6 +203,41 @@ namespace Yaramaz
             katalogIcerik = new GameObject("Icerik", typeof(RectTransform)).GetComponent<RectTransform>(); katalogIcerik.SetParent(vp, false);
             katalogKaydir = evCekmece.gameObject.AddComponent<ScrollRect>(); katalogKaydir.viewport = vp; katalogKaydir.content = katalogIcerik; katalogKaydir.movementType = ScrollRect.MovementType.Elastic;
             katalogKaydir.scrollSensitivity = 30f;
+        }
+
+        const float SekmeEn = 166f;
+        RectTransform evSekmeIcerik; SeritKaydir evSekmeKaydir;
+
+        /// Sekmeleri görünüm enine göre dizer: sığarsa eşit aralıklı ve şerit kilitli, sığmazsa kaydırılabilir şerit.
+        void SekmeDiz()
+        {
+            if (evSekmeIcerik == null || evSekmeKaydir == null) return;
+            float vw = ((RectTransform)evSekmeIcerik.parent).rect.width; int sn = evSekmeIcerik.childCount;
+            bool sigar = sn * SekmeEn <= vw; float ara = (vw - sn * SekmeEn) / Mathf.Max(1, sn);
+            if (!sigar)
+            {
+                // sığmıyorsa son görünen sekme yarım görünür (kaydırılabildiği belli olsun); kenarlar yumuşak solar
+                int k = Mathf.Max(1, Mathf.FloorToInt(vw / (SekmeEn + 12f)));
+                ara = Mathf.Max(12f, (vw - (k - 0.5f) * SekmeEn) / (k + 0.5f));
+            }
+            var mask = evSekmeIcerik.parent.GetComponent<RectMask2D>(); if (mask != null) mask.softness = new Vector2Int(sigar ? 0 : 36, 0);
+            evSekmeIcerik.sizeDelta = new Vector2(sigar ? vw : sn * (SekmeEn + ara) + ara, 0f);
+            for (int i = 0; i < sn; i++) ((RectTransform)evSekmeIcerik.GetChild(i)).anchoredPosition = new Vector2((sigar ? ara * 0.5f : ara) + SekmeEn * 0.5f + i * (SekmeEn + ara), -10f);
+            evSekmeKaydir.StopMovement(); evSekmeKaydir.enabled = !sigar;
+            if (sigar) evSekmeIcerik.anchoredPosition = Vector2.zero; else SekmeGoster(true);
+        }
+
+        /// Seçili sekme şeritte görünmüyorsa (kaydırılabilir şerit) görünür alana kayar.
+        void SekmeGoster(bool hemen)
+        {
+            if (evSekmeKaydir == null || !evSekmeKaydir.enabled || evSekmeIcerik == null) return;
+            RectTransform kol = null; foreach (var (k, _, _, t) in evSekmeler) if (t == evSekme && k != null) kol = (RectTransform)k.transform.parent;
+            if (kol == null) return;
+            float vw = ((RectTransform)evSekmeIcerik.parent).rect.width, x = evSekmeIcerik.anchoredPosition.x, cx = kol.anchoredPosition.x, pay = 20f;
+            float sol = cx - SekmeEn * 0.5f - pay, sag = cx + SekmeEn * 0.5f + pay, hedef = x;
+            if (sol + x < 0f) hedef = -sol; else if (sag + x > vw) hedef = vw - sag;
+            hedef = Mathf.Clamp(hedef, Mathf.Min(0f, vw - evSekmeIcerik.rect.width), 0f);
+            if (Mathf.Abs(hedef - x) > 0.5f) evSekmeKaydir.Konum(hedef, hemen);
         }
 
         static string SekmeAd(int t) => t switch
@@ -217,6 +273,7 @@ namespace Yaramaz
                 if (sim != null) sim.color = sec ? Color.white : koyu;
                 if (y != null) { var c = krem; c.a = sec ? 1f : 0.75f; y.color = c; }
             }
+            SekmeGoster(false);
             foreach (var t in evPlanDokulari) if (t != null) Destroy(t); evPlanDokulari.Clear();
             var o = OdakOda; if (o == null) return;
             var kartlar = new List<RectTransform>();
@@ -353,7 +410,7 @@ namespace Yaramaz
             }
             Yuvarlak("Vazgec", Ay(a => a.kiremit, Mekanik.KeceKirmizi), EvS != null ? (EvS.iptal ?? EvS.kapat) : null, Color.white, () => { if (Deneniyor) SekilVazgec(); else if (duzen != null) duzen.Vazgec(); });
             evEylemDondur = Yuvarlak("Dondur", Ay(a => a.hardal, Mekanik.KeceSari), EvS != null ? (EvS.dondurInce ?? EvS.dondur) : null, new Color(0.353f, 0.227f, 0.063f), () => { if (duzen != null) duzen.Dondur(); });
-            evEylemKaldir = Yuvarlak("Kaldir", Ay(a => a.mor, Mekanik.KeceKahve), EvS != null ? (EvS.kaldir ?? EvS.kutu) : null, Color.white, () => { if (duzen != null) duzen.EnvantereAl(); });
+            evEylemKaldir = Yuvarlak("Kaldir", Ay(a => a.mor, Mekanik.KeceKahve), EvS != null ? (EvS.kaldir ?? EvS.kutu) : null, Color.white, () => EvEnvantereAl());
             evEylemOnay = EvDugme("Onay", evEylem, new Vector2(420, 156), Ay(a => a.camgobegi, Mekanik.KeceYesil), new Vector2(1f, 0.5f), new Vector2(-32f, 0f), 78f, () => { if (Deneniyor) SekilOnay(); else HapOnay(); });
             evEylemOnay.pivot = new Vector2(1f, 0.5f);
             evEylemOnaySimge = EvSimgeKoy(evEylemOnay, EvS != null ? (EvS.onay ?? EvS.tik) : null, 62f, Vector2.zero, Color.white);

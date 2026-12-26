@@ -82,8 +82,19 @@ namespace Yaramaz
         }
 
         public static int AlinanSayi(EvOdasi o) { int n = 0; if (o.esyalar != null) foreach (var e in o.esyalar) if (e != null && Alindi(o, e)) n++; return n; }
-        public static bool Tamam(EvOdasi o) => o != null && Kayit.GetInt(KTamam + o.kimlik, 0) == 1;
-        static bool TamamMi(EvOdasi o) => o.esyalar != null && o.esyalar.Length > 0 && AlinanSayi(o) >= o.esyalar.Length;
+        /// Odaya yerleştirilmiş (envanterde durmayan) eşya sayısı.
+        public static int KonulanSayi(EvOdasi o) { int n = 0; if (o.esyalar != null) foreach (var e in o.esyalar) if (e != null && Bul(o, e.kimlik) is Yer y && y.konuldu) n++; return n; }
+        /// Oda bitti mi (kullanıcı kararı 2026-12-26): bütün eşyaları ODAYA YERLEŞTİRİLMİŞ olmalı; envanterde duran sayılmaz.
+        /// Canlı hesaplanır: eşya envantere alınınca oda "bitmemiş"e döner (ödül bir kez verilir, KBitti geri alınmaz).
+        public static bool Tamam(EvOdasi o) => o != null && o.esyalar != null && o.esyalar.Length > 0 && KonulanSayi(o) >= o.esyalar.Length;
+        /// Özetten (oda varlığı yüklenmeden) aynı kural: listedeki bütün eşyalar odada mı.
+        static bool OzetTamam(EvListesi l, int i)
+        {
+            var oz = l.OzetAl(i);
+            if (oz?.esya == null || oz.esya.Length == 0) return Kayit.GetInt(KTamam + l.odalar[i], 0) == 1; // özet yoksa eski işaret
+            foreach (var e in oz.esya) { var y = Bul(oz.ad, e); if (y == null || !y.konuldu) return false; }
+            return true;
+        }
 
         /// Satın al: bakiye yeter, eşya açık ve alınmamışsa yıldız harcanır, eşya envantere girer.
         public static bool Al(EvOdasi o, EvEsyasi e)
@@ -91,7 +102,6 @@ namespace Yaramaz
             if (o == null || e == null || Alindi(o, e) || !Acik(o, e) || Harcanabilir < e.fiyat) return false;
             Kayit.SetInt(KHarcanan, Harcanan + e.fiyat);
             Oku(o).esyalar.Add(new Yer { e = e.kimlik });
-            if (TamamMi(o)) Kayit.SetInt(KTamam + o.kimlik, 1); // oda bitti: sıradaki oda açılır (odalar yüklenmeden bilinir)
             Kayit.SetString(KSonOda, o.kimlik);
             Analiz.Olay("star_spend", ("adet", e.fiyat), ("esya", e.kimlik));
             Analiz.Olay("item_buy", ("esya", e.kimlik), ("oda", o.kimlik), ("fiyat", e.fiyat));
@@ -150,8 +160,8 @@ namespace Yaramaz
             {
                 var l = EvListesi.Ornek; if (l == null || l.Sayi == 0) return -1;
                 int son = SonAcikOdaNo; string sonOda = Kayit.GetString(KSonOda, "");
-                for (int i = 0; i <= son; i++) if (l.odalar[i] == sonOda && Kayit.GetInt(KTamam + sonOda, 0) == 0) return i;
-                for (int i = 0; i <= son; i++) if (Kayit.GetInt(KTamam + l.odalar[i], 0) == 0) return i;
+                for (int i = 0; i <= son; i++) if (l.odalar[i] == sonOda && !OzetTamam(l, i)) return i;
+                for (int i = 0; i <= son; i++) if (!OzetTamam(l, i)) return i;
                 return son;
             }
         }
@@ -288,11 +298,11 @@ namespace Yaramaz
             return n;
         }
 
-        /// Özetten odanın alınan / toplam eşya sayısı (Evim kartı N/12).
-        public static void OzetIlerleme(int odaNo, out int alinan, out int toplam)
+        /// Özetten odanın yerleştirilmiş / toplam eşya sayısı (Evim kartı N/12; envanterde duran sayılmaz).
+        public static void OzetIlerleme(int odaNo, out int konulan, out int toplam)
         {
-            alinan = toplam = 0; var oz = EvListesi.Ornek?.OzetAl(odaNo); if (oz?.esya == null) return;
-            toplam = oz.esya.Length; foreach (var e in oz.esya) if (Bul(oz.ad, e) != null) alinan++;
+            konulan = toplam = 0; var oz = EvListesi.Ornek?.OzetAl(odaNo); if (oz?.esya == null) return;
+            toplam = oz.esya.Length; foreach (var e in oz.esya) if (Bul(oz.ad, e) is Yer y && y.konuldu) konulan++;
         }
     }
 }

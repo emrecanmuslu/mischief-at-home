@@ -210,6 +210,14 @@ namespace Yaramaz
         /// Şu anki durumun kimliği (yoksa null); mekanikler doğru anda açılmak için bakar (YuzSilme).
         public string DurumKimlik => durum != null ? durum.kimlik : null;
 
+        /// Şu anki durumda bu nesnenin bu tepkisi (ör. tepecik "bulundu") gizli olmayan bir geçişi tetikler mi (asıl yol).
+        public bool AsilGecis(string esya, string yer)
+        {
+            if (durum == null) return false;
+            foreach (var g in durum.gecisler) if (g.olay == OlayTuru.Dokunuldu && !g.gizli && g.esya == esya && g.yer == yer) return true;
+            return false;
+        }
+
         void Parlat(Etkilesimli e) { if (vurgulu.Contains(e)) return; e.Vurgu(true); vurgulu.Add(e); }
 
         void IpucuKapat()

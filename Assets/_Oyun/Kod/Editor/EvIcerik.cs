@@ -44,12 +44,14 @@ namespace Yaramaz.Editor
             new("kavanoz", "Kurabiye kavanozu", "Esya/MtfKavanoz", 2, UY, S),
             new("baharatlik", "Baharatlık", "@Dekor_MutfakBaharatlik", 2, UY, S, donusY: 180f), // model önü +Z: standart -Z için çevrilir
             new("papatya", "Papatya demeti", "Esya/PapatyaDemeti", 2, UY, S),
+            new("kilim", "Mutfak kilimi", "Esya/KucukHali", 4, ZY, Z), // 2026-12-26: Zemin sekmesi (öbür odaların halılarıyla aynı fiyat)
         };
         static readonly T[] Salon =
         {
             new("kanepe", "Kanepe", "Mobilya/Kanepe", 8, ZY, M, capa: true),
             new("koltuk", "Koltuk", "Mobilya/Koltuk", 6, ZY, M),
-            new("televizyon", "Televizyon", "Mobilya/Televizyon", 6, ZY | UY, M, isik: true, isikY: 0.8f),
+            new("tvunitesi", "TV ünitesi", "@Dekor_TvUnitesi", 4, ZY, M, ust: true, olcek: 1.1f), // 2026-12-26: TV ya da saksı üstüne konur (ölçülen üst yüzey; 1,1 ölçek: iz 4×2, çift hücre derinliği saksıyı ızgarada ortalar)
+            new("televizyon", "Televizyon", "@Dekor_Televizyon", 6, ZY | UY, M, isik: true, isikY: 0.35f), // ünitesiz tüp TV (Mobilya/Televizyon'un TV parçası)
             new("kitaplik", "Kitaplık", "Mobilya/Kitaplik", 6, ZY, M, ust: true), // salonda kaktüs/vazo/çay takımına ikinci yüzey
             new("kucukdolap", "Küçük dolap", "Mobilya/KucukDolap", 4, ZY, M, ust: true),
             new("hali", "Oval halı", "Mobilya/OvalHali", 4, ZY, Z),
@@ -134,6 +136,7 @@ namespace Yaramaz.Editor
         static void Kur(bool modeller)
         {
             if (modeller) ModelleriHazirla();
+            TvParcalari(modeller);
             Directory.CreateDirectory(Kok + "/Odalar"); Directory.CreateDirectory(Kok + "/Esyalar"); Directory.CreateDirectory(Kok + "/Resimler");
             var odalar = new List<EvOdasi>
             {
@@ -372,6 +375,47 @@ namespace Yaramaz.Editor
             foreach (var ad in DekorAdlari) Sade(FbxYolu(ad));
             foreach (var ad in DogaAdlari) PrefabYap(MetaFbx + "/" + ad + ".fbx", ad, false);
             foreach (var ad in DekorAdlari) PrefabYap(FbxYolu(ad), ad, true);
+        }
+
+        /// Salon TV ünitesi ve üstüne konan televizyon (kullanıcı kararı 2026-12-26): bölümlerdeki Mobilya/Televizyon tek parçadır
+        /// (konsol + TV); Evim'de ayrı eşya olsunlar diye iki görüntü prefabına bölünür (oyun bileşenleri ve çarpıştırıcılar
+        /// sökülür, ortak prefab değişmez). Taban y=0, ayak izi ortada; prefab yoksa (ya da modeller yeniden kurulurken) üretilir.
+        static void TvParcalari(bool zorla)
+        {
+            string unite = ModelKok + "/Dekor_TvUnitesi.prefab", tv = ModelKok + "/Dekor_Televizyon.prefab";
+            if (!zorla && File.Exists(unite) && File.Exists(tv)) return;
+            var kaynak = AssetDatabase.LoadAssetAtPath<GameObject>(Pre + "Mobilya/Televizyon.prefab");
+            if (kaynak == null) { Debug.LogWarning("[Ev] Mobilya/Televizyon yok"); return; }
+            Directory.CreateDirectory(ModelKok);
+            for (int k = 0; k < 2; k++)
+            {
+                var g = Object.Instantiate(kaynak); g.name = k == 0 ? "Dekor_TvUnitesi" : "Dekor_Televizyon";
+                var tvT = g.transform.Find("Tv");
+                GameObject kok = g;
+                if (k == 0) { if (tvT != null) Object.DestroyImmediate(tvT.gameObject); }
+                else
+                {
+                    if (tvT == null) { Object.DestroyImmediate(g); continue; }
+                    kok = new GameObject("Dekor_Televizyon"); tvT.SetParent(kok.transform, false); tvT.localPosition = Vector3.zero; tvT.localRotation = Quaternion.identity;
+                    Object.DestroyImmediate(g);
+                }
+                var sil = new List<Component>();
+                foreach (var c in kok.GetComponentsInChildren<Component>(true))
+                    if (!(c is Transform || c is MeshFilter || c is Renderer || c is Kutu3B || c is ModelRengi)) sil.Add(c);
+                foreach (var c in sil) if (c is MonoBehaviour) Object.DestroyImmediate(c);
+                foreach (var c in sil) if (c != null) Object.DestroyImmediate(c);
+                // boş kalan çarpıştırıcı tutucuları (YanSol, Taban…) silinir
+                var bos = new List<GameObject>();
+                foreach (Transform c in kok.transform) if (c.GetComponentsInChildren<Renderer>(true).Length == 0) bos.Add(c.gameObject);
+                foreach (var b in bos) Object.DestroyImmediate(b);
+                // taban y=0, ayak izi ortada
+                var sb = new Bounds(); bool ilk = true;
+                foreach (var r in kok.GetComponentsInChildren<Renderer>()) { if (ilk) { sb = r.bounds; ilk = false; } else sb.Encapsulate(r.bounds); }
+                if (!ilk) { var kay = new Vector3(-sb.center.x, -sb.min.y, -sb.center.z); foreach (Transform c in kok.transform) c.localPosition += kay; }
+                PrefabUtility.SaveAsPrefabAsset(kok, k == 0 ? unite : tv);
+                Object.DestroyImmediate(kok);
+            }
+            AssetDatabase.SaveAssets();
         }
 
         static string FbxYolu(string ad) => File.Exists(DekorFbx + "/" + ad + ".fbx") ? DekorFbx + "/" + ad + ".fbx" : MetaFbx + "/" + ad + ".fbx";

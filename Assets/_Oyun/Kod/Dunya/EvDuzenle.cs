@@ -47,7 +47,7 @@ namespace Yaramaz
         string secili; Transform selT; Ev.Yer eski; bool eskiKonuldu;
         int cx, cy, cyon; EvYuzey cyuz; float ch; bool gecerli;
         bool basili, suruk; Vector2 basYer; string basEsya;
-        Transform plaka, izgara; Kutu3B plakaK;
+        Transform plaka, izgara, ok; Kutu3B plakaK; readonly Kutu3B[] okK = new Kutu3B[2];
         /// Ev sahibinin üstündekiler: ev sahibinin kendi eksenindeki konum ve yaw farkı (döndürünce/duvarda doğru taşınır).
         readonly List<(string e, Vector3 yerel, float yaw)> ustundekiler = new();
         const float KipirEsik = 18f;
@@ -246,6 +246,7 @@ namespace Yaramaz
         void OturumBitir()
         {
             if (plaka != null) { Destroy(plaka.gameObject); plaka = null; }
+            if (ok != null) { Destroy(ok.gameObject); ok = null; }
             IzgaraSil();
             secili = null; selT = null; eski = null; Yeni = false; suruk = false; basili = false; ustundekiler.Clear();
             Secildi?.Invoke(null);
@@ -255,7 +256,7 @@ namespace Yaramaz
         void Indir()
         {
             if (selT == null) return;
-            if (cyuz != EvYuzey.Duvar) { var lp = selT.localPosition; lp.y = cyuz == EvYuzey.Ust ? ch : 0f; selT.localPosition = lp; UstundekileriTasi(); }
+            if (cyuz != EvYuzey.Duvar) { var lp = selT.localPosition; lp.y = cyuz == EvYuzey.Ust ? ch : SeciliEsya != null ? oda.ZeminY(SeciliEsya, cx, cy, cyon) : 0f; selT.localPosition = lp; UstundekileriTasi(); if (SeciliEsya != null) PlakaGuncelle(SeciliEsya); } // halı plakanın üstünde kalsın
             Tween.StopAll(selT); selT.localScale = Vector3.one;
             Tween.PunchScale(selT, new Vector3(0.06f, -0.06f, 0.06f), 0.2f, 5, useUnscaledTime: true);
         }
@@ -310,12 +311,19 @@ namespace Yaramaz
                     cy = Mathf.Clamp(Mathf.RoundToInt(nk.y / EvOda.H - e.iz.y * 0.5f), 1, Mathf.Max(1, oda.Oda.duvarYukseklik - e.iz.y));
                 }
             }
-            // 3) zemin
-            if (!bulundu && (e.yuzey & EvYuzey.Zemin) != 0 && new Plane(Vector3.up, Vector3.zero).Raycast(yerel, out float tz))
+            // 3) zemin (önce spa platformunun döşemesi: parmak platformdaysa eşya onun üstüne)
+            Vector3 zn = Vector3.zero; bool zeminde = false;
+            if (!bulundu && (e.yuzey & EvYuzey.Zemin) != 0)
             {
-                var n = yerel.GetPoint(tz); if (cyuz == EvYuzey.Duvar) cyon = 0;
+                if (oda.YukseltiVar && new Plane(Vector3.up, new Vector3(0f, EvOda.PlatformY, 0f)).Raycast(yerel, out float tp))
+                { zn = yerel.GetPoint(tp); zeminde = oda.Yukseltide(Mathf.FloorToInt(zn.x / EvOda.H), Mathf.FloorToInt(zn.z / EvOda.H)); }
+                if (!zeminde && new Plane(Vector3.up, Vector3.zero).Raycast(yerel, out float tz)) { zn = yerel.GetPoint(tz); zeminde = true; }
+            }
+            if (zeminde)
+            {
+                if (cyuz == EvYuzey.Duvar) cyon = 0;
                 var iz = EvOda.Iz(e, cyon, EvYuzey.Zemin);
-                cx = Mathf.RoundToInt(n.x / EvOda.H - iz.x * 0.5f); cy = Mathf.RoundToInt(n.z / EvOda.H - iz.y * 0.5f);
+                cx = Mathf.RoundToInt(zn.x / EvOda.H - iz.x * 0.5f); cy = Mathf.RoundToInt(zn.z / EvOda.H - iz.y * 0.5f);
                 cyuz = EvYuzey.Zemin; bulundu = true;
             }
             if (!bulundu) return;
@@ -558,6 +566,16 @@ namespace Yaramaz
             g.transform.SetParent(oda.transform, false);
             plakaK = g.AddComponent<Kutu3B>(); plakaK.boyut = new Vector3(EvOda.H, 0.02f, EvOda.H); plakaK.kose = 0.01f; plakaK.malzeme = Kutu3B.Malzeme.Duz; plakaK.renk = Yesil;
             g.SetActive(true); plaka = g.transform;
+            // yön oku (kullanıcı kararı 2026-12-26): plakanın ön kenarında, aynı renk ve malzemeyle sade keçe "^" (iki çubuk)
+            ok = new GameObject("YonOku").transform; ok.SetParent(oda.transform, false);
+            for (int i = 0; i < 2; i++)
+            {
+                var c = new GameObject(i == 0 ? "Sol" : "Sag", typeof(MeshFilter), typeof(MeshRenderer)); c.SetActive(false);
+                c.transform.SetParent(ok, false);
+                c.transform.localPosition = new Vector3(i == 0 ? -0.057f : 0.057f, 0f, 0.018f); c.transform.localRotation = Quaternion.Euler(0f, i == 0 ? -55f : 55f, 0f); // 70° sivri uç
+                var k = c.AddComponent<Kutu3B>(); k.boyut = new Vector3(0.2f, 0.02f, 0.05f); k.kose = 0.4f; k.malzeme = Kutu3B.Malzeme.Duz; k.renk = Yesil;
+                c.SetActive(true); okK[i] = k;
+            }
         }
 
         void PlakaGuncelle(EvEsyasi e)
@@ -574,13 +592,26 @@ namespace Yaramaz
                 var boyW = new Vector3((e.iz.x) * EvOda.H + 0.06f, e.iz.y * EvOda.H + 0.06f, 0.02f);
                 if (plakaK.boyut != boyW || plakaK.renk != renk) { plakaK.boyut = boyW; plakaK.renk = renk; plakaK.Kur(); }
                 if (izgara != null) izgara.gameObject.SetActive(false);
+                if (ok != null) ok.gameObject.SetActive(false); // duvar eşyası hep odaya bakar: yön oku yok
                 return;
             }
             plaka.localRotation = Quaternion.identity;
+            // ince eşya (halı, paspas): plaka halıyı örtmesin; halı taşınırken plakanın üstünde hafifçe yükselir
+            bool ince = b.size.y < 0.06f;
+            if (ince && selT != null) { var sp = selT.localPosition; sp.y = Mathf.Max(sp.y, b.min.y + 0.024f); selT.localPosition = sp; }
             plaka.localPosition = new Vector3(b.center.x, b.min.y + 0.012f, b.center.z);
             var boy = new Vector3(b.size.x + 0.06f, 0.02f, b.size.z + 0.06f);
             if (plakaK.boyut != boy || plakaK.renk != renk) { plakaK.boyut = boy; plakaK.renk = renk; plakaK.Kur(); }
             if (izgara != null) izgara.gameObject.SetActive(cyuz == EvYuzey.Zemin);
+            if (ok != null)
+            {   // ön yüz -Z (yön standardı); ok plakanın ön kenarının ortasında, dışa bakar
+                var on = Quaternion.Euler(0f, cyon * 90f, 0f) * Vector3.back;
+                float uz = Mathf.Abs(on.x) * b.extents.x + Mathf.Abs(on.z) * b.extents.z + 0.03f + 0.05f;
+                ok.gameObject.SetActive(true);
+                ok.localPosition = new Vector3(b.center.x, b.min.y + 0.012f, b.center.z) + on * (uz + 0.04f);
+                ok.localRotation = Quaternion.LookRotation(on);
+                foreach (var k in okK) if (k != null && k.renk != renk) { k.renk = renk; k.Kur(); }
+            }
         }
 
         /// Zeminde noktalı keçe ızgara (yalnız oturumda): oda şeklinin her zemin hücresinin ortasında küçük nokta.
@@ -610,6 +641,7 @@ namespace Yaramaz
         {
             if (Oturum) Vazgec();
             if (plaka != null) Destroy(plaka.gameObject);
+            if (ok != null) Destroy(ok.gameObject);
             IzgaraSil();
         }
 
