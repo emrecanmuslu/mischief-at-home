@@ -3,6 +3,9 @@ import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
+    "ayarlar.bizeYaz": "Contact us", "ayarlar.bizeYazGovde": "Hello,", "emek.anne": "Mom character", "emek.baba": "Dad character",
+    "emek.evSesi": "Home and accident sounds", "emek.lisanslar": "Licenses",
+    "emek.uyarlama": "Some models and sounds were adapted for the game (scale, color, trimming, volume).",
     "ayarlar.geriYukle": "Restore purchases",
     "magaza.alimOlmadi": "The purchase didn't go through. Please try again in a moment.",
     "ipucu.reklam": "Out of hints! Tap again to watch a short ad and get +1 hint.",
