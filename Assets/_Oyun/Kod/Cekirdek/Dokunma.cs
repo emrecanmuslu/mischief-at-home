@@ -77,23 +77,8 @@ namespace Yaramaz
             if (YakalamaIsle(p, yer)) return;
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
-                ISuruklenir s = null; dokunulacak = null; bekleyen = null;
-                if (DunyaIsini(yer, out var h))
-                {
-                    s = h.collider.GetComponentInParent<ISuruklenir>();
-                    dokunulacak = h.collider.GetComponentInParent<IDokunulur>();
-                }
-                if (Gorunur != null)
-                {
-                    bool karanlik = false;
-                    if (s is Component sc && !Gorunur(sc)) { s = null; karanlik = true; }
-                    if (dokunulacak is Component dc && !Gorunur(dc)) { dokunulacak = null; karanlik = true; }
-                    if (karanlik && s == null && dokunulacak == null) KaranlikDokunus?.Invoke(h.point);
-                }
-                KucukHedefSec(yer, ref s, ref dokunulacak);
-                // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
-                // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
-                if ((s == null || !s.Suruklenebilir) && (dokunulacak == null || dokunulacak is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulacak = null; } }
+                bekleyen = null;
+                HedefBul(yer, out var s, out dokunulacak, true);
                 if (s != null && s.Suruklenebilir)
                 {
                     // aynı eşya dokunulabiliyorsa (kumanda: tutup taşınır, kısa dokunuşta kullanılır) dokunuş da beklenir
@@ -162,6 +147,31 @@ namespace Yaramaz
         // Yalnız basış anında çalışır (her kare değil); tampon önbellekli.
         const int GecirgenKatman = 2; // Ignore Raycast
         static readonly RaycastHit[] isinTampon = new RaycastHit[24];
+        /// Ekrandaki bir noktaya basılınca seçilen hedef: dokunuş ışını, görünürlük (karanlık), küçük hedef seçimi ve parmak mıknatısı.
+        /// Oyuncunun basışı da test aracının gerçek dokunuş denetimi de (SeviyeTest, TestFlight 1.0.0 (34), 2026-12-27) bunu kullanır;
+        /// böylece test, eşyayı doğrudan çağırmak yerine oyuncunun parmağının gerçekten neye değeceğini sınar.
+        public void HedefBul(Vector2 yer, out ISuruklenir s, out IDokunulur dokunulan, bool olaylar = false)
+        {
+            s = null; dokunulan = null;
+            if (dunyaKamera == null) return;
+            if (DunyaIsini(yer, out var h))
+            {
+                s = h.collider.GetComponentInParent<ISuruklenir>();
+                dokunulan = h.collider.GetComponentInParent<IDokunulur>();
+            }
+            if (Gorunur != null)
+            {
+                bool karanlik = false;
+                if (s is Component sc && !Gorunur(sc)) { s = null; karanlik = true; }
+                if (dokunulan is Component dc && !Gorunur(dc)) { dokunulan = null; karanlik = true; }
+                if (olaylar && karanlik && s == null && dokunulan == null) KaranlikDokunus?.Invoke(h.point);
+            }
+            KucukHedefSec(yer, ref s, ref dokunulan);
+            // parmak mıknatısı: ışın sürüklenebilir eşya bulamadıysa parmağa yakın en yakın eşya seçilir
+            // (uzak kameradan küçük eşyalar - priz kapağı, fare - birkaç piksel görünür; telefonda parmakla tutulabilsin)
+            if ((s == null || !s.Suruklenebilir) && (dokunulan == null || dokunulan is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulan = null; } }
+        }
+
         bool DunyaIsini(Vector2 yer, out RaycastHit isabet)
         {
             isabet = default;

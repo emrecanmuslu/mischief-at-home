@@ -471,7 +471,9 @@ namespace Yaramaz.Editor
             var musluk = Bos("Musluk", k, new Vector3(0, 0.25f, -0.15f), 0); // ağzı 1,9 kat büyütülmüş bardağın ağzıyla aynı boyda
             ModelEkle(musluk, "SebilMusluk", Vector3.zero, 0f, 1f, MP("Govde", YpGri), MP("Agiz", YpGri), MP("Mandal", YpKirmizi));
             var mc = musluk.gameObject.AddComponent<BoxCollider>(); mc.size = new Vector3(0.14f, 0.16f, 0.14f); mc.isTrigger = true; // dokunma alanı; bardağı itip devirmesin
-            var pt = musluk.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "bardak"; pt.olayYer = "doldu"; pt.onKosulEsya = "bardak"; pt.onKosulYer = "muslukYuvasi"; pt.etkiKimlik = "bardak";
+            // dolum tetiği kökte (2026-12-27, TestFlight 1.0.0 (34)): sebilin neresine basılırsa (musluk, cam hazne, kaide) dolum açılır.
+            // Musluktayken gövde kutusu musluğun önünü örtüyor, tabladaki bardak da musluğu kapatıyordu: parmak musluğa ulaşamıyordu.
+            var pt = k.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "bardak"; pt.olayYer = "doldu"; pt.onKosulEsya = "bardak"; pt.onKosulYer = "muslukYuvasi"; pt.etkiKimlik = "bardak";
             // bardak tablanın ızgarasına oturur (2026-12-27: eskiden musluğun önünde havada, masa kenarının dışında kalıp düşüyordu)
             var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.034f, -0.24f), 0).gameObject.AddComponent<Yuva>();
             y.kimlik = "muslukYuvasi"; y.yaricap = 0.18f; y.kabul = new[] { "bardak" }; y.isaret = B4Halka(y.transform, new Vector3(0, 0.002f, 0), 0.4f);

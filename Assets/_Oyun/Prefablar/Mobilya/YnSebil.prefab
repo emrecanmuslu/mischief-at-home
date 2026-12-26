@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6848738442351289255}
+  m_Father: {fileID: 3274782116853083255}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1337777056550780629
 MeshFilter:
@@ -104,7 +104,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.ModelRengi
   renk: {r: 0.72, g: 0.74, b: 0.76, a: 1}
---- !u!1 &156892574188035707
+--- !u!1 &1716246360314446713
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,8 +112,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 796307142302757885}
-  - component: {fileID: 1471597872628007559}
+  - component: {fileID: 194707612375244415}
+  - component: {fileID: 3124137793629513372}
   m_Layer: 0
   m_Name: Tabla
   m_TagString: Untagged
@@ -121,13 +121,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &796307142302757885
+--- !u!4 &194707612375244415
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 156892574188035707}
+  m_GameObject: {fileID: 1716246360314446713}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.017, z: -0.24}
@@ -136,13 +136,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2487906146175028321}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1471597872628007559
+--- !u!65 &3124137793629513372
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 156892574188035707}
+  m_GameObject: {fileID: 1716246360314446713}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -157,40 +157,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.24, y: 0.034, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &1528138112422156811
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6848738442351289255}
-  m_Layer: 0
-  m_Name: Model
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6848738442351289255
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1528138112422156811}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6547710828466391459}
-  - {fileID: 3162462535120621837}
-  - {fileID: 9215597659454342126}
-  m_Father: {fileID: 5048659287982982346}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2412540909825114120
 GameObject:
   m_ObjectHideFlags: 0
@@ -201,7 +167,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5048659287982982346}
   - component: {fileID: 7329700829020778926}
-  - component: {fileID: 754482733785277981}
   m_Layer: 0
   m_Name: Musluk
   m_TagString: Untagged
@@ -222,7 +187,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6848738442351289255}
+  - {fileID: 3274782116853083255}
   m_Father: {fileID: 2487906146175028321}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &7329700829020778926
@@ -246,52 +211,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.14, y: 0.16, z: 0.14}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &754482733785277981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2412540909825114120}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 287f1ba794f291f4aa275a483d3defe3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.PopUpTetik
-  mod: 3
-  olayEsya: bardak
-  olayYer: doldu
-  onKosulEsya: bardak
-  onKosulYer: muslukYuvasi
-  etkiKimlik: bardak
-  hedefAci: 135
-  bant: {x: 0.75, y: 0.9}
-  sivi: {r: 0.98, g: 0.62, b: 0.22, a: 1}
-  dogru: 0
-  renkler: kirmizi,mavi,sari
-  simgeler: muzik,tv,balik
-  tohum: 1
-  sessiz: 0
-  fermuarAc: 0
-  sikisik: 0
-  yon: -1
-  ipucu: gulen
-  ipucuAci: 135
-  tamBonus: 0
-  hedefler: sandik,pencere,dolap
-  okEski: 0
-  frekans: 0.78
-  gizliFrekans: -1
-  tuzakFrekans: -1
-  kuleSure: 3.5
-  salinim: 1
-  bilye: 0
-  cikar: 
-  gizliHedef: 0
-  kadranGorunum: 
-  bantHedef: 
-  yakin: 
-  yakinMesafe: 0.45
 --- !u!1 &3319989065207724158
 GameObject:
   m_ObjectHideFlags: 0
@@ -428,7 +347,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6848738442351289255}
+  m_Father: {fileID: 3274782116853083255}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4313506848670053399
 MeshFilter:
@@ -925,6 +844,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2487906146175028321}
+  - component: {fileID: 5377854113563330956}
   - component: {fileID: 6705640276477007314}
   - component: {fileID: 4210782090169913896}
   m_Layer: 0
@@ -950,9 +870,55 @@ Transform:
   - {fileID: 1993436551283070784}
   - {fileID: 5048659287982982346}
   - {fileID: 6198783588713458303}
-  - {fileID: 796307142302757885}
+  - {fileID: 194707612375244415}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5377854113563330956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6051261689958526018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 287f1ba794f291f4aa275a483d3defe3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.PopUpTetik
+  mod: 3
+  olayEsya: bardak
+  olayYer: doldu
+  onKosulEsya: bardak
+  onKosulYer: muslukYuvasi
+  etkiKimlik: bardak
+  hedefAci: 135
+  bant: {x: 0.75, y: 0.9}
+  sivi: {r: 0.98, g: 0.62, b: 0.22, a: 1}
+  dogru: 0
+  renkler: kirmizi,mavi,sari
+  simgeler: muzik,tv,balik
+  tohum: 1
+  sessiz: 0
+  fermuarAc: 0
+  sikisik: 0
+  yon: -1
+  ipucu: gulen
+  ipucuAci: 135
+  tamBonus: 0
+  hedefler: sandik,pencere,dolap
+  okEski: 0
+  frekans: 0.78
+  gizliFrekans: -1
+  tuzakFrekans: -1
+  kuleSure: 3.5
+  salinim: 1
+  bilye: 0
+  cikar: 
+  gizliHedef: 0
+  kadranGorunum: 
+  bantHedef: 
+  yakin: 
+  yakinMesafe: 0.45
 --- !u!65 &6705640276477007314
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1422,7 +1388,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6848738442351289255}
+  m_Father: {fileID: 3274782116853083255}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4710101557946469702
 MeshFilter:
@@ -1800,3 +1766,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.ModelRengi
   renk: {r: 0.52, g: 0.54, b: 0.58, a: 1}
+--- !u!1 &8898953754076272460
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3274782116853083255}
+  m_Layer: 0
+  m_Name: Model
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3274782116853083255
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8898953754076272460}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6547710828466391459}
+  - {fileID: 3162462535120621837}
+  - {fileID: 9215597659454342126}
+  m_Father: {fileID: 5048659287982982346}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

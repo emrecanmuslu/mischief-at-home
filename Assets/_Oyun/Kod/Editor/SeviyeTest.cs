@@ -443,7 +443,7 @@ namespace Yaramaz.Editor
         {
             if (!Application.isPlaying) return "Play değil";
             Application.runInBackground = true;
-            rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true; rIpucuHataTop = 0;
+            rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true; rIpucuHataTop = 0; rDokunusHataTop = 0;
             Application.logMessageReceived -= HataSay; Application.logMessageReceived += HataSay;
             EditorApplication.update -= RegAdim; EditorApplication.update += RegAdim;
             rHazir = false; rMenuZamani = 0; rBekliyor = true;
@@ -468,7 +468,7 @@ namespace Yaramaz.Editor
         static void SeviyeyiBaslat()
         {
             rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rErkenYapildi = false;
-            rIpucuHata = 0; rYapilan = null; rBekleDurum = null;
+            rIpucuHata = 0; rYapilan = null; rBekleDurum = null; rDokunusHata = 0;
             rBas = EditorApplication.timeSinceStartup; rAdimZamani = rBas + 1.0;
             try { Ac(rNo); } catch (System.Exception e) { rRapor.AppendLine($"{rNo:00} AÇILMADI {e.Message}"); Sonraki(); }
         }
@@ -481,7 +481,7 @@ namespace Yaramaz.Editor
             {
                 RegresyonSuruyor = false;
                 EditorApplication.update -= RegAdim; Application.logMessageReceived -= HataSay;
-                rRapor.Insert(0, $"İPUCU DENETİMİ: toplam ipucuHata={rIpucuHataTop}\n");
+                rRapor.Insert(0, $"İPUCU DENETİMİ: toplam ipucuHata={rIpucuHataTop}\nDOKUNUŞ DENETİMİ: toplam dokunusHata={rDokunusHataTop}\n");
                 System.IO.File.WriteAllText(Klasor + "regresyon.txt", rRapor.ToString());
                 return;
             }
@@ -491,8 +491,8 @@ namespace Yaramaz.Editor
         static void Bitir(string sonuc)
         {
             var y = Y;
-            rRapor.AppendLine($"{rNo:00} {(y != null && y.Veri != null ? y.Veri.name : "?")} {sonuc} hata={rHata} ipucuHata={rIpucuHata} sure={EditorApplication.timeSinceStartup - rBas:F0}s");
-            rIpucuHataTop += rIpucuHata;
+            rRapor.AppendLine($"{rNo:00} {(y != null && y.Veri != null ? y.Veri.name : "?")} {sonuc} hata={rHata} ipucuHata={rIpucuHata} dokunusHata={rDokunusHata} sure={EditorApplication.timeSinceStartup - rBas:F0}s");
+            rIpucuHataTop += rIpucuHata; rDokunusHataTop += rDokunusHata;
             Sonraki();
         }
 
@@ -554,7 +554,7 @@ namespace Yaramaz.Editor
             {
                 if (string.IsNullOrEmpty(a.yer) && Etkilesimli.Bul(esya) is Acilir kp && !kp.acik && kp.icYuva != null && kp.icYuva.dolu != null)
                     sonuc = "zaten kapalı " + esya; // eşyayı koyarken kapatıldı (Koy)
-                else if (string.IsNullOrEmpty(a.yer)) { sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
+                else if (string.IsNullOrEmpty(a.yer)) { DokunusDenetle(d, esya); sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
                 else if (a.yer == "cocuk") sonuc = Koy(esya, "cocuk");
                 else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
                 else { sonuc = Dokun(esya); if (Etkilesimli.Bul(a.yer) != null) sonuc += " / " + Dokun(a.yer); }
@@ -564,6 +564,78 @@ namespace Yaramaz.Editor
             if (sonuc.StartsWith(Bekle)) { rAdim--; return; } // kap açılıyor: aynı adım bir sonraki turda
             rYapilan = a; rYapilanDurum = d.kimlik; rYapilanZaman = t;
             if (sonuc.StartsWith(Erisilemez)) { Bitir("KALDI erişim: " + sonuc.Substring(Erisilemez.Length)); return; }
+        }
+
+        // ---------------- gerçek dokunuş denetimi (TestFlight 1.0.0 (34), 2026-12-27) ----------------
+        // Seviye 29: yeni sebilin arkası kameraya dönüktü, oyuncu musluğa basamıyordu; regresyon yine GEÇTİ diyordu, çünkü çözücü
+        // dokunma adımını eşyanın metoduyla (TestCoz/Dokun) doğrudan çağırıyor, eşyanın ekranda parmakla erişilebilir olup olmadığını
+        // hiç sınamıyordu. Artık dokunmadan önce çözücünün çağıracağı bileşenin çarpıştırıcısı oyun kamerasından ekrana izdüşürülür ve
+        // oyuncunun basışıyla AYNI hedef seçimi (Dokunma.HedefBul: ışın, karanlık, küçük hedef, parmak mıknatısı) koşulur. Hiçbir
+        // noktadan o bileşene ulaşılamıyorsa "DOKUNUŞ" satırı ve dokunusHata sayacı (rapor başında toplam).
+        static int rDokunusHata, rDokunusHataTop;
+        static Component CozumBileseni(Etkilesimli e)
+        {
+            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is ITestCozum) return c;
+            if (e is IDokunulur) return e;
+            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is IDokunulur) return c;
+            return null;
+        }
+        static void DokunusDenetle(Durum d, string kimlik)
+        {
+            var e = Etkilesimli.Bul(kimlik); if (e == null) return;
+            var hedef = CozumBileseni(e);
+            if (hedef == null || !(hedef is IDokunulur || hedef is ISuruklenir)) return; // pencere/yakalayıcı gibi başka yolla kullanılanlar sınanmaz
+            var dk = Object.FindFirstObjectByType<Dokunma>(); if (dk == null || dk.dunyaKamera == null) return;
+            if (ParmakNoktasi(dk, e, hedef, out _, out _, out int denenen)) return;
+            // kamera o an çocuğu izliyor olabilir: oyuncu gibi kamerayı eşyaya çevirip bir kez daha denenir (aynı karede geri alınır)
+            var kt = dk.dunyaKamera.transform; var eski = kt.rotation;
+            kt.LookAt(hedef.GetComponentInChildren<Collider>() is Collider hc ? hc.bounds.center : hedef.transform.position);
+            bool cevrilince = ParmakNoktasi(dk, e, hedef, out _, out _, out int denenen2);
+            kt.rotation = eski;
+            if (cevrilince) return;
+            denenen += denenen2;
+            rDokunusHata++;
+            rRapor.AppendLine($"   {rNo:00} DOKUNUŞ [{d.kimlik}] {kimlik}: oyun kamerasından {dk.dunyaKamera.transform.position.ToString("F2")} parmak {hedef.name} ({hedef.GetType().Name}) bileşenine ulaşamıyor ({denenen} ekran noktası denendi)");
+        }
+        /// Hedef bileşenin çarpıştırıcılarından ekrana izdüşen noktalar sırayla denenir; oyuncunun basışı (HedefBul) o bileşeni seçiyorsa nokta döner.
+        static bool ParmakNoktasi(Dokunma dk, Etkilesimli e, Component hedef, out Vector2 nokta, out IDokunulur secilen, out int denenen)
+        {
+            nokta = default; secilen = null; denenen = 0;
+            var kam = dk.dunyaKamera;
+            var cs = hedef.GetComponentsInChildren<Collider>(); if (cs.Length == 0) cs = e.GetComponentsInChildren<Collider>();
+            foreach (var c in cs)
+            {
+                if (!c.enabled || !c.gameObject.activeInHierarchy) continue;
+                var b = c.bounds;
+                for (int i = 0; i < 9; i++)
+                {
+                    var o = i == 0 ? Vector3.zero : Vector3.Scale(b.extents * 0.6f, new Vector3((i & 1) != 0 ? 1 : -1, (i & 2) != 0 ? 1 : -1, (i & 4) != 0 ? 1 : -1));
+                    var sp = kam.WorldToScreenPoint(b.center + o);
+                    if (sp.z <= 0f || sp.x < 0f || sp.y < 0f || sp.x > Screen.width || sp.y > Screen.height) continue;
+                    denenen++;
+                    dk.HedefBul(sp, out var s, out var dd);
+                    if (Ulasir(hedef, e, s, dd)) { nokta = sp; secilen = dd; return true; }
+                }
+            }
+            return false;
+        }
+        /// Gerçek dokunuş (2026-12-27): eşyaya oyuncu gibi ekrandan basılır; parmağın seçtiği hedefin Dokun'u çağrılır (bırakış gibi).
+        public static string GercekDokun(string kimlik)
+        {
+            var e = Etkilesimli.Bul(kimlik); if (e == null) return "yok: " + kimlik;
+            var hedef = CozumBileseni(e); if (hedef == null) return "dokunulamaz: " + kimlik;
+            var dk = Object.FindFirstObjectByType<Dokunma>(); if (dk == null || dk.dunyaKamera == null) return "Dokunma yok";
+            if (!ParmakNoktasi(dk, e, hedef, out var n, out var secilen, out int denenen)) return $"ULAŞILAMIYOR {kimlik} ({denenen} nokta, kamera {dk.dunyaKamera.transform.position.ToString("F2")})";
+            if (secilen == null) return $"sürüklenir eşya parmakta: {kimlik} @ {n}";
+            secilen.Dokun(); EditorApplication.QueuePlayerLoopUpdate();
+            return $"gerçek dokunuş {kimlik} @ ekran {n.ToString("F0")} → {((Component)secilen).name}";
+        }
+        static bool Ulasir(Component hedef, Etkilesimli e, ISuruklenir s, IDokunulur dd)
+        {
+            var dc = dd as Component;
+            if (dc != null && (dc == hedef || dc.gameObject == hedef.gameObject))
+                return s == null || !s.Suruklenebilir || (s is Component sc && sc.gameObject == dc.gameObject); // başka eşya tutulursa dokunuş düşer
+            return dc == null && s is Component sk && s.Suruklenebilir && hedef is ISuruklenir && sk.GetComponentInParent<Etkilesimli>() == e;
         }
 
         // ---------------- ipucu denetimi (2026-12-26, kullanıcı bildirimi: yapılmış adımın ipucu yeniden gösteriliyordu) ----------------
