@@ -83,7 +83,9 @@ namespace Yaramaz
 
         static bool Ayni(Material m, Material a) => m == a || (a != null && m.name == a.name);
 
-        static Material SaydamEsi(Material m)
+        /// Malzemenin yarı saydam eşi (ortak keçe malzemeleri hazır eşine, dokulu URP/Lit bir kez üretilen önbellekli eşine; yoksa null).
+        /// Evim önizlemesi de kullanır (EvDuzenle.Saydam). Renk eşi verilirse önce Parca.Esas ile asıl malzemeye çevrilmeli.
+        public static Material SaydamEsi(Material m)
         {
             var ay = ArayuzAyarlari.Ornek; if (ay == null || m == null) return null;
             // bölüm eşyaları Addressables paketinden gelir (Revize 4): ortak malzemenin paket kopyası da adından tanınır

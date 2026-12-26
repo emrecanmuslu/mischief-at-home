@@ -79,6 +79,10 @@ Shader "Yaramaz/DuvarDesen"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
+            // Evim (2026-12-26): 1 iken U nesnenin kendi merkezinden ölçülür; oda karuselde kayarken desen duvarla birlikte gider
+            // (dünya x'inden okununca duvarın üstünde akıyordu). Bölümlerde 0 (statik birleştirme: dünya uzayı). OyunAkisi.Ev ayarlar.
+            float _DesenNesne;
+
             Varyings DuvarVertex(Attributes input)
             {
                 Varyings o = LitPassVertex(input);
@@ -86,7 +90,8 @@ Shader "Yaramaz/DuvarDesen"
                 float3 n = TransformObjectToWorldNormal(input.normalOS);
                 float2 t = float2(-n.z, n.x);
                 float l = length(t);
-                float u = l > 0.3 ? dot(w.xz, t / l) : w.x; // tepe/alt yüz: x
+                float3 wr = w - TransformObjectToWorld(float3(0, 0, 0)) * _DesenNesne;
+                float u = l > 0.3 ? dot(wr.xz, t / l) : wr.x; // tepe/alt yüz: x
                 // V çizicinin tabanından (unity_RendererBounds_Min): yüzen Evim adası süzülürken desen duvarla birlikte gider
                 o.uv = float2(u, w.y - unity_RendererBounds_Min.y) * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 return o;

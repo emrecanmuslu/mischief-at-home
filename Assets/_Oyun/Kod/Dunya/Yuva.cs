@@ -59,6 +59,15 @@ namespace Yaramaz
 
         void Awake() { if (isaret != null) { isaretOlcek = isaret.localScale; isaret.gameObject.SetActive(false); } }
 
+        /// Modelin yalnız görüntüsü kullanılırken (Evim kopyası, katalog resmi, boyut ölçümü) Yuva işaret halkaları gizlenir:
+        /// oyun bileşenleri sökülünce Awake çalışmaz, halka açık kalır ve boyut hesabına girer. Yuva bileşenleri sökülmeden önce çağrılır.
+        public static void IsaretleriGizle(GameObject kok)
+        {
+            if (kok == null) return;
+            foreach (var y in kok.GetComponentsInChildren<Yuva>(true))
+                if (y.isaret != null && !y.transform.IsChildOf(y.isaret)) y.isaret.gameObject.SetActive(false);
+        }
+
         /// Duvar yuvasının durduğu yüzeyin normali (odaya bakan): bir kez, yakındaki dik yüzeye dört yatay ışınla bulunur.
         Vector3 DuvarNormali()
         {

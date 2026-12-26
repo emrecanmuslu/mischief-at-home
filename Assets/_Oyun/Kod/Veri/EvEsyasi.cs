@@ -20,7 +20,8 @@ namespace Yaramaz
         public EvYuzey yuzey = EvYuzey.Zemin;
         [Tooltip("Izgara izi (hücre; x en, y derinlik). Duvar eşyasında y = yükseklik.")] public Vector2Int iz = new(1, 1);
         [Tooltip("Üstüne başka eşya konabilir (masa, raf, dolap).")] public bool ustuneKonur;
-        [Tooltip("Üst yüzeyin yerden yüksekliği (m), ustuneKonur için.")] public float ustYukseklik = 0.8f;
+        [Tooltip("Üst yüzeyin tabandan yüksekliği (m), ustuneKonur için. Editör aracı modelin gerçek yüzeyinden ölçer (yatakta yorgan, rafta raf tahtası).")] public float ustYukseklik = 0.8f;
+        [Tooltip("Üst yüzeyin kullanılabilir dikdörtgeni (m; eşyanın kendi ekseninde, taban-orta noktasına göre x/z). Boşsa sınır kutusunun tepesi.")] public Rect ustAlan;
         [Tooltip("Odanın çapa eşyası: önce bu alınır, öbürleri ondan sonra açılır.")] public bool capa;
         [Tooltip("Model (seviyelerdeki prefab olabilir; oyun bileşenleri menüde sökülür). Addressables bağlantısı: Evim açılınca EvVarliklari yükler.")] public PrefabRef model;
         [Tooltip("Modelin dönüş/ölçek düzeltmesi.")] public Vector3 donus; public float olcek = 1f;

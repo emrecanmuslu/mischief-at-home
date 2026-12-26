@@ -60,9 +60,23 @@ namespace Yaramaz
         {
             get
             {
-                var s = Sekil; if (s != null && s.kontur != null && s.kontur.Length >= 3) return s.kontur;
+                var s = Sekil; if (s != null && s.kontur != null && s.kontur.Length >= 3) return Ayikla(s.kontur);
                 return new[] { Vector2.zero, new Vector2(boyut.x, 0), new Vector2(boyut.x, boyut.y), new Vector2(0, boyut.y) };
             }
+        }
+
+        /// Ardışık (ve ilk-son) aynı noktaları ayıklar: sıfır uzunluklu kenar zemin kabartmasını ve maskeyi bozar (Cumba 14×14'te
+        /// (7,17) iki kez üretiliyordu). Tekrar yoksa aynı dizi döner (ayırma yok).
+        public static Vector2[] Ayikla(Vector2[] k)
+        {
+            if (k == null || k.Length < 2) return k;
+            bool tekrar = false;
+            for (int i = 0; i < k.Length && !tekrar; i++) if ((k[i] - k[(i + 1) % k.Length]).sqrMagnitude < 1e-6f) tekrar = true;
+            if (!tekrar) return k;
+            var l = new List<Vector2>(k.Length);
+            foreach (var v in k) if (l.Count == 0 || (l[l.Count - 1] - v).sqrMagnitude >= 1e-6f) l.Add(v);
+            while (l.Count > 1 && (l[0] - l[l.Count - 1]).sqrMagnitude < 1e-6f) l.RemoveAt(l.Count - 1);
+            return l.ToArray();
         }
 
         bool[,] maske;

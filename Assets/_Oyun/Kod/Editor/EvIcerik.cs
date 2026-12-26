@@ -22,9 +22,9 @@ namespace Yaramaz.Editor
         /// Eşya tanımı. yol: "Mobilya/X" / "Esya/X" (Prefablar) ya da "@Dekor_X" (Resources/Ev/Modeller).
         struct T
         {
-            public string k, tr, yol; public int f; public EvYuzey y; public EvKategori kat; public bool capa, ust, isik; public float isikY; public Vector3 donus;
-            public T(string k, string tr, string yol, int f, EvYuzey y, EvKategori kat, bool capa = false, bool ust = false, bool isik = false, float isikY = 1f, float donusY = 0f)
-            { this.k = k; this.tr = tr; this.yol = yol; this.f = f; this.y = y; this.kat = kat; this.capa = capa; this.ust = ust; this.isik = isik; this.isikY = isikY; donus = new Vector3(0f, donusY, 0f); }
+            public string k, tr, yol; public int f; public EvYuzey y; public EvKategori kat; public bool capa, ust, isik; public float isikY, olcek; public Vector3 donus;
+            public T(string k, string tr, string yol, int f, EvYuzey y, EvKategori kat, bool capa = false, bool ust = false, bool isik = false, float isikY = 1f, float donusY = 0f, float olcek = 0f)
+            { this.k = k; this.tr = tr; this.yol = yol; this.f = f; this.y = y; this.kat = kat; this.capa = capa; this.ust = ust; this.isik = isik; this.isikY = isikY; donus = new Vector3(0f, donusY, 0f); this.olcek = olcek; }
         }
         const EvKategori M = EvKategori.Mobilya, S = EvKategori.Sus, D = EvKategori.Duvar, Z = EvKategori.Zemin;
         const EvYuzey ZY = EvYuzey.Zemin, DY = EvYuzey.Duvar, UY = EvYuzey.Ust;
@@ -42,7 +42,7 @@ namespace Yaramaz.Editor
             new("ekmek", "Ekmek kutusu", "Esya/MtfEkmekKutusu", 2, UY, S),
             new("tencere", "Tencere", "Esya/MtfTencere", 2, UY, S),
             new("kavanoz", "Kurabiye kavanozu", "Esya/MtfKavanoz", 2, UY, S),
-            new("baharatlik", "Baharatlık", "@Dekor_MutfakBaharatlik", 2, UY, S),
+            new("baharatlik", "Baharatlık", "@Dekor_MutfakBaharatlik", 2, UY, S, donusY: 180f), // model önü +Z: standart -Z için çevrilir
             new("papatya", "Papatya demeti", "Esya/PapatyaDemeti", 2, UY, S),
         };
         static readonly T[] Salon =
@@ -50,7 +50,7 @@ namespace Yaramaz.Editor
             new("kanepe", "Kanepe", "Mobilya/Kanepe", 8, ZY, M, capa: true),
             new("koltuk", "Koltuk", "Mobilya/Koltuk", 6, ZY, M),
             new("televizyon", "Televizyon", "Mobilya/Televizyon", 6, ZY | UY, M, isik: true, isikY: 0.8f),
-            new("kitaplik", "Kitaplık", "Mobilya/Kitaplik", 6, ZY, M),
+            new("kitaplik", "Kitaplık", "Mobilya/Kitaplik", 6, ZY, M, ust: true), // salonda kaktüs/vazo/çay takımına ikinci yüzey
             new("kucukdolap", "Küçük dolap", "Mobilya/KucukDolap", 4, ZY, M, ust: true),
             new("hali", "Oval halı", "Mobilya/OvalHali", 4, ZY, Z),
             new("lamba", "Ayaklı lamba", "Mobilya/Lamba", 4, ZY, M, isik: true, isikY: 1.5f),
@@ -64,8 +64,8 @@ namespace Yaramaz.Editor
         static readonly T[] Cocuk =
         {
             new("yatak", "Yatak", "Mobilya/Yatak", 8, ZY, M, capa: true),
-            new("kitaplikmini", "Küçük kitaplık", "@Dekor_KitaplikMini", 6, ZY, M, ust: true),
-            new("oyuncaksandigi", "Oyuncak sandığı", "@Dekor_OyuncakSandigi", 6, ZY, M, ust: true),
+            new("kitaplikmini", "Küçük kitaplık", "@Dekor_KitaplikMini", 6, ZY, M, ust: true, donusY: 180f), // model önü +Z
+            new("oyuncaksandigi", "Oyuncak sandığı", "@Dekor_OyuncakSandigi", 6, ZY, M, ust: true, donusY: 180f), // model önü +Z
             new("komodin", "Komodin", "Mobilya/KucukDolap", 4, ZY, M, ust: true),
             new("lambader", "Lambader", "@Dekor_Lambader", 5, ZY, M, isik: true, isikY: 1.4f),
             new("puf", "Puf", "@Dekor_Puf", 4, ZY, M),
@@ -82,8 +82,8 @@ namespace Yaramaz.Editor
         {
             new("konsol", "Konsol", "Mobilya/KrdKonsol", 8, ZY, M, capa: true, ust: true),
             new("ayakkabilik", "Ayakkabılık", "Mobilya/KrdAyakkabilik", 6, ZY, M, ust: true),
-            new("portmanto", "Portmanto", "Mobilya/KrdPortmanto", 6, ZY | DY, M),
-            new("buyuksaksi", "Büyük saksı", "Mobilya/B4_BuyukSaksi", 4, ZY, S),
+            new("portmanto", "Portmanto", "Mobilya/KrdPortmanto", 6, DY, D), // ayaksız duvar askısı: yalnız duvara (boyutu duvar yüksekliğiyle)
+            new("buyuksaksi", "Büyük saksı", "@Dekor_SaksiMonstera", 4, ZY, S, olcek: 1.5f), // B4_BuyukSaksi bir bölümün dağınık bahçe saksıları (yerde toprak topakları): ev bitkisi değil
             new("lamba", "Ayaklı lamba", "Mobilya/Lamba", 4, ZY, M, isik: true, isikY: 1.5f),
             new("hali", "Kilim", "Esya/KucukHali", 4, ZY, Z),
             new("tablo", "Tablo", "Mobilya/Tablo", 3, DY, D),
@@ -100,7 +100,7 @@ namespace Yaramaz.Editor
             new("klozet", "Klozet", "Mobilya/Klozet", 6, ZY, M),
             new("camasirmakinesi", "Çamaşır makinesi", "Mobilya/YnCamasirMakinesi", 6, ZY, M, ust: true),
             new("aynadolabi", "Ayna dolabı", "Mobilya/AynaDolabi", 4, DY, D),
-            new("raf", "Banyo rafı", "Mobilya/BanyoRafi", 4, DY, D, ust: true),
+            new("raf", "Banyo rafı", "Mobilya/BanyoRafi", 4, DY, D, ust: true, donusY: -90f), // model boyu Z'de: duvara paralel olsun, dudak duvarda
             new("havluaskisi", "Havlu askısı", "Mobilya/HavluAskisi", 3, DY, D),
             new("sepet", "Çamaşır sepeti", "Mobilya/CamasirSepeti", 3, ZY, M),
             new("paspas", "Banyo paspası", "Esya/BanyoPaspasi", 2, ZY, Z),
@@ -110,7 +110,7 @@ namespace Yaramaz.Editor
         };
         static readonly T[] Yatak =
         {
-            new("yatak", "Çift kişilik yatak", "Mobilya/Yatak", 8, ZY, M, capa: true),
+            new("yatak", "Çift kişilik yatak", "Mobilya/D2_CiftYatak", 8, ZY, M, capa: true, ust: true), // yastık yorganın üstüne konur
             new("gardirop", "Gardırop", "Mobilya/Gardirop", 8, ZY, M),
             new("sifonyer", "Şifonyer", "Mobilya/CekmeceliDolap", 6, ZY, M, ust: true),
             new("komodin", "Komodin", "Mobilya/KucukDolap", 4, ZY, M, ust: true),
@@ -125,9 +125,15 @@ namespace Yaramaz.Editor
         };
 
         [MenuItem("Yaramaz/Ev/İçeriği kur (Meta Ev: modeller, odalar, şekiller, resimler)")]
-        public static void Kur()
+        public static void Kur() => Kur(true);
+
+        /// Modelleri (FBX → prefab) yeniden üretmeden oda/eşya verisini, şekilleri ve katalog resimlerini günceller (prefab dosyaları değişmez).
+        [MenuItem("Yaramaz/Ev/Veriyi güncelle (modeller hariç: odalar, eşyalar, yüzeyler, resimler)")]
+        public static void VeriGuncelle() => Kur(false);
+
+        static void Kur(bool modeller)
         {
-            ModelleriHazirla();
+            if (modeller) ModelleriHazirla();
             Directory.CreateDirectory(Kok + "/Odalar"); Directory.CreateDirectory(Kok + "/Esyalar"); Directory.CreateDirectory(Kok + "/Resimler");
             var odalar = new List<EvOdasi>
             {
@@ -174,7 +180,8 @@ namespace Yaramaz.Editor
         static Vector2[] V(params float[] p) { var v = new Vector2[p.Length / 2]; for (int i = 0; i < v.Length; i++) v[i] = new Vector2(p[i * 2], p[i * 2 + 1]); return v; }
         static Vector2[] Dikdortgen(int w, int d) => V(0, 0, w, 0, w, d, 0, d);
         static Vector2[] LSekli(int w, int d) { int a = Mathf.RoundToInt(w * 0.38f), b = Mathf.RoundToInt(d * 0.38f); return V(0, 0, w - a, 0, w - a, b, w, b, w, d, 0, d); }
-        static Vector2[] Cumba(int w, int d) { float bw = Mathf.Max(6, Mathf.RoundToInt(w * 0.46f)), cx = w * 0.5f, x1 = cx + bw * 0.5f, x0 = cx - bw * 0.5f; return V(0, 0, w, 0, w, d, x1, d, x1 - 3, d + 3, x0 + 3, d + 3, x0, d, 0, d); }
+        // dar odada (14) cumbanın iki üst köşesi çakışır: ardışık aynı nokta ayıklanır (yoksa zemin kabartması bozulur)
+        static Vector2[] Cumba(int w, int d) { float bw = Mathf.Max(6, Mathf.RoundToInt(w * 0.46f)), cx = w * 0.5f, x1 = cx + bw * 0.5f, x0 = cx - bw * 0.5f; return EvOdasi.Ayikla(V(0, 0, w, 0, w, d, x1, d, x1 - 3, d + 3, x0 + 3, d + 3, x0, d, 0, d)); }
         static Vector2[] KoseKesik(int w, int d, int k = 5) => V(0, 0, w, 0, w, d - k, w - k, d, 0, d);
         static Vector2[] Sekizgen(int w, int d, int k = 2) => V(k, 0, w - k, 0, w, k, w, d - k, w - k, d, k, d, 0, d - k, 0, k);
 
@@ -196,7 +203,7 @@ namespace Yaramaz.Editor
         static EvSekil[] SekillerMutfak(int w, int d, EvOdasi o) => new[]
         {
             Sk("klasik", "Klasik", 0, Dikdortgen(w, d)),
-            Sk("ada", "Ada tezgâhlı", 10, Dikdortgen(w, d), YModel("Mobilya/MtfTezgahCekmeceli", w / 2 - 3, d / 2 - 1), YModel("Esya/MtfTabure", w / 2 - 2, d / 2 - 4), YModel("Esya/MtfTabure", w / 2 + 1, d / 2 - 4)),
+            Sk("ada", "Ada tezgâhlı", 10, Dikdortgen(w, d), YModel("Mobilya/MtfTezgahCekmeceli", w / 2 - 3, d / 2 - 1), YModel("Esya/MtfTabure", w / 2 - 3, d / 2 - 4), YModel("Esya/MtfTabure", w / 2 + 1, d / 2 - 4)), // tabureler tezgâh ortasına göre simetrik
             Sk("kiler", "Kiler nişli", 15, V(0, 0, w, 0, w, d + 3, w - 5, d + 3, w - 5, d, 0, d)),
             Sk("galeri", "Uzun galeri + bar", 20, Dikdortgen(w + 4, d - 2), YModel("Mobilya/MtfTezgahCekmeceli", w - 2, 2, 1), YModel("Esya/MtfTabure", w - 5, 2), YModel("Esya/MtfTabure", w - 5, 5)),
         };
@@ -235,13 +242,16 @@ namespace Yaramaz.Editor
                 string ey = Kok + "/Esyalar/" + ad + "_" + t.k + ".asset";
                 var e = AssetDatabase.LoadAssetAtPath<EvEsyasi>(ey);
                 if (e == null) { e = ScriptableObject.CreateInstance<EvEsyasi>(); AssetDatabase.CreateAsset(e, ey); }
-                e.kimlik = ad.ToLowerInvariant() + "." + t.k; e.adAnahtar = "ev.esya." + e.kimlik; // oda başına (aynı kısa ad farklı odada farklı eşya) e.adTr = t.tr; e.fiyat = t.f; e.yuzey = t.y; e.kategori = t.kat;
-                e.capa = t.capa; e.ustuneKonur = t.ust; e.isik = t.isik; e.isikYukseklik = t.isikY; e.model = pre; e.donus = t.donus; if (e.olcek <= 0f) e.olcek = 1f;
+                e.kimlik = ad.ToLowerInvariant() + "." + t.k; e.adAnahtar = "ev.esya." + e.kimlik; // oda başına (aynı kısa ad farklı odada farklı eşya)
+                e.adTr = t.tr; e.fiyat = t.f; e.yuzey = t.y; e.kategori = t.kat;
+                e.capa = t.capa; e.ustuneKonur = t.ust; e.isik = t.isik; e.isikYukseklik = t.isikY; e.model = pre; e.donus = t.donus; if (t.olcek > 0f) e.olcek = t.olcek; else if (e.olcek <= 0f) e.olcek = 1f;
                 var b = Sinir(pre, e.olcek, e.donus);
                 bool duvarda = (t.y & EvYuzey.Duvar) != 0 && (t.y & EvYuzey.Zemin) == 0;
                 e.iz = duvarda ? new Vector2Int(Mathf.Max(1, Mathf.CeilToInt(b.size.x / Hucre - 0.1f)), Mathf.Max(1, Mathf.CeilToInt(b.size.y / Hucre - 0.1f)))
                                : new Vector2Int(Mathf.Max(1, Mathf.CeilToInt(b.size.x / Hucre - 0.1f)), Mathf.Max(1, Mathf.CeilToInt(b.size.z / Hucre - 0.1f)));
-                e.ustYukseklik = b.max.y;
+                // üst yüzey: modelin gerçek yüzeyi (yatakta yorgan, rafta tahta, lavaboda tezgâh kenarı); ölçülemezse sınır kutusunun tepesi
+                if (t.ust && UstYuzey(pre, e.olcek, e.donus, out float uy, out Rect ua)) { e.ustYukseklik = uy; e.ustAlan = ua; }
+                else { e.ustYukseklik = b.size.y; e.ustAlan = default; }
                 EditorUtility.SetDirty(e); es.Add(e);
             }
             o.esyalar = es.ToArray(); EditorUtility.SetDirty(o);
@@ -253,10 +263,98 @@ namespace Yaramaz.Editor
         {
             var g = (GameObject)PrefabUtility.InstantiatePrefab(pre);
             g.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(donus)); g.transform.localScale *= olcek;
+            Yuva.IsaretleriGizle(g); // bulmaca hedef halkası boyuta girmez (Evim kopyasında da gizli: EvOda.GorselKopya)
             var b = new Bounds(Vector3.zero, Vector3.zero); bool ilk = true;
             foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!r.enabled || r is ParticleSystemRenderer) continue; if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
             Object.DestroyImmediate(g);
             return b;
+        }
+
+        /// Üstüne konabilen eşyanın gerçek üst yüzeyi (2026-12-26): bağlantısız geçici kopyanın görünen ağlarına çarpıştırıcı eklenir,
+        /// yukarıdan 2 cm aralıklı ışınlarla taranır. Yukarı bakan isabetlerin en geniş alanlı yükseklik katmanı yüzeydir; o katmandaki
+        /// en büyük dikdörtgen kullanılabilir alan (yerleşik kavanoz/kitap/yastık ve başlık hariç kalır). Değerler eşyanın kendi ekseninde,
+        /// taban-orta noktasına göre (EvOda.GorselKopya ile aynı pivot).
+        public static bool UstYuzey(GameObject pre, float olcek, Vector3 donus, out float yuk, out Rect alan)
+        {
+            yuk = 0f; alan = default;
+            if (pre == null) return false;
+            var yer = new Vector3(3000f, 0f, 3000f);
+            var g = Object.Instantiate(pre);
+            try
+            {
+                g.transform.SetPositionAndRotation(yer, Quaternion.Euler(donus)); g.transform.localScale = pre.transform.localScale * (olcek > 0f ? olcek : 1f);
+                Yuva.IsaretleriGizle(g);
+                foreach (var c in g.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                foreach (var ps in g.GetComponentsInChildren<ParticleSystem>(true)) ps.gameObject.SetActive(false);
+                var b = new Bounds(yer, Vector3.zero); bool ilk = true;
+                foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!r.enabled || r is ParticleSystemRenderer) continue; if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
+                if (ilk) return false;
+                var piv = new Vector3(b.center.x, b.min.y, b.center.z);
+                var bizim = new HashSet<Collider>();
+                foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+                {
+                    var r = mf.GetComponent<Renderer>(); if (mf.sharedMesh == null || r == null || !r.enabled) continue;
+                    var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; bizim.Add(mc);
+                }
+                Physics.SyncTransforms();
+                const float A = 0.02f;
+                int nx = Mathf.Max(1, Mathf.CeilToInt(b.size.x / A)), nz = Mathf.Max(1, Mathf.CeilToInt(b.size.z / A));
+                var h = new float[nx, nz]; var var_ = new bool[nx, nz]; var liste = new List<float>();
+                for (int i = 0; i < nx; i++)
+                    for (int j = 0; j < nz; j++)
+                    {
+                        var o = new Vector3(b.min.x + (i + 0.5f) * A, b.max.y + 0.5f, b.min.z + (j + 0.5f) * A);
+                        float enD = float.MaxValue; RaycastHit en = default; bool oldu = false;
+                        foreach (var hit in Physics.RaycastAll(o, Vector3.down, b.size.y + 1f, ~0, QueryTriggerInteraction.Ignore))
+                            if (bizim.Contains(hit.collider) && hit.distance < enD) { enD = hit.distance; en = hit; oldu = true; }
+                        if (!oldu) continue;
+                        // katman yalnız yukarı bakan isabetlerden seçilir; alan için eğik kenar (ocak gözü halkası) da yüksekliğiyle sayılır
+                        h[i, j] = en.point.y - piv.y; var_[i, j] = true; if (en.normal.y >= 0.9f) liste.Add(h[i, j]);
+                    }
+                if (liste.Count == 0) return false;
+                // en kalabalık yükseklik katmanı (±2,5 cm: ocak gözü/tabla, yorgan kıvrımı tek yüzey sayılır)
+                liste.Sort(); float L = liste[0]; int enSay = 0;
+                for (int a = 0, z = 0; a < liste.Count; a++)
+                {
+                    while (liste[a] - liste[z] > 0.05f) z++;
+                    if (a - z + 1 > enSay) { enSay = a - z + 1; L = (liste[a] + liste[z]) * 0.5f; }
+                }
+                // o katmandaki en büyük dikdörtgen; tabla alanının %35'inden küçükse (ocak gözleri, lavabo kenarı) katman ±6 cm genişletilir
+                EnBuyuk(h, var_, nx, nz, L, 0.03f, out int bi, out int bj, out int bw, out int bd, out int enAlan);
+                if (enAlan * A * A < 0.35f * b.size.x * b.size.z)
+                {
+                    EnBuyuk(h, var_, nx, nz, L, 0.06f, out int bi2, out int bj2, out int bw2, out int bd2, out int enAlan2);
+                    if (enAlan2 > enAlan) { bi = bi2; bj = bj2; bw = bw2; bd = bd2; enAlan = enAlan2; }
+                }
+                if (enAlan * A * A < 0.01f) return false; // 10×10 cm'den küçük: yüzey sayılmaz
+                alan = new Rect(b.min.x + bi * A - piv.x, b.min.z + bj * A - piv.z, bw * A, bd * A);
+                float mx = L; for (int i = bi; i < bi + bw; i++) for (int j = bj; j < bj + bd; j++) mx = Mathf.Max(mx, h[i, j]);
+                yuk = mx;
+                return true;
+            }
+            finally { Object.DestroyImmediate(g); }
+        }
+
+        /// Izgarada |h − L| ≤ tol olan hücrelerin en büyük dikdörtgeni (sütun yükseklikleri yöntemi). i: x, j: z.
+        static void EnBuyuk(float[,] h, bool[,] var_, int nx, int nz, float L, float tol, out int bi, out int bj, out int bw, out int bd, out int enAlan)
+        {
+            bi = bj = bw = bd = enAlan = 0;
+            var yuks = new int[nz]; var yigin = new Stack<int>();
+            for (int i = 0; i < nx; i++)
+            {
+                for (int j = 0; j < nz; j++) yuks[j] = var_[i, j] && Mathf.Abs(h[i, j] - L) <= tol ? yuks[j] + 1 : 0;
+                yigin.Clear();
+                for (int j = 0; j <= nz; j++)
+                {
+                    int cur = j < nz ? yuks[j] : 0;
+                    while (yigin.Count > 0 && yuks[yigin.Peek()] > cur)
+                    {
+                        int yk = yuks[yigin.Pop()]; int sol = yigin.Count > 0 ? yigin.Peek() + 1 : 0; int gen = j - sol;
+                        if (yk * gen > enAlan) { enAlan = yk * gen; bi = i - yk + 1; bw = yk; bj = sol; bd = gen; }
+                    }
+                    if (j < nz) yigin.Push(j);
+                }
+            }
         }
 
         // ================= modeller =================
@@ -424,11 +522,11 @@ namespace Yaramaz.Editor
                         var g = (GameObject)PrefabUtility.InstantiatePrefab(e.model.Kaynak);
                         g.transform.SetPositionAndRotation(yer, Quaternion.Euler(e.donus)); g.transform.localScale *= e.olcek;
                         foreach (var p in g.GetComponentsInChildren<ParticleSystem>(true)) p.gameObject.SetActive(false);
+                        Yuva.IsaretleriGizle(g); // bulmacanın sarı hedef halkası kart resmine girmez
                         var b = new Bounds(yer, Vector3.zero); bool ilk = true;
                         foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!r.enabled || r is ParticleSystemRenderer) continue; if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
-                        bool duvar = e.yuzey == EvYuzey.Duvar;
-                        // ön yüz: zemin eşyası +z (oda içinde 180° döner), duvar eşyası -z
-                        var bak = Quaternion.Euler(20f, duvar ? 25f : 180f + 25f, 0f);
+                        // yön standardı (2026-12-26): her eşyanın ön yüzü -Z (zemin ve duvar); kart 3/4 önden çekilir
+                        var bak = Quaternion.Euler(20f, 25f, 0f);
                         float rad = b.extents.magnitude; float d = rad / Mathf.Sin(kam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.98f;
                         kam.transform.SetPositionAndRotation(b.center - bak * Vector3.forward * d, bak);
                         kam.Render();

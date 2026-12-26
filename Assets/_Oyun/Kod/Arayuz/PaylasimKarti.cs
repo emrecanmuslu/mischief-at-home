@@ -72,11 +72,12 @@ namespace Yaramaz
         }
 
         /// Meta ev oda kartpostalı (Aşama 5): bitmiş odanın fotoğrafı + "{oda} hazır!" başlığı + "YENİ ODA!" mühürü.
-        public static void OdaPaylas(Texture foto, string odaAd, string kimlik, TMP_FontAsset font)
+        /// yeni: oda yeni bitti (mühür "YENİ ODA!"); sonradan açılan kartpostalda "TAMAM!".
+        public static void OdaPaylas(Texture foto, string odaAd, string kimlik, TMP_FontAsset font, bool yeni = true)
         {
             if (!Acik) return;
             string baslik = Dil.F("paylas.oda", "{0} hazır, gel de gör!", odaAd);
-            string yol = Uret(foto, baslik, font, Dil.T("paylas.odaMuhur", "YENİ ODA!"), "mischief_oda.jpg");
+            string yol = Uret(foto, baslik, font, yeni ? Dil.T("paylas.odaMuhur", "YENİ ODA!") : Dil.T("yas.tamam", "TAMAM") + "!", "mischief_oda.jpg");
             if (yol == null) return;
             string link = MagazaBaglantisi;
             string metin = Dil.F("paylas.metin", "{0} {1}'da sen de dene!", baslik, OyunAdi) + (link.Length > 0 ? " " + link : "");

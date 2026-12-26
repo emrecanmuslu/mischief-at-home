@@ -31,6 +31,10 @@ namespace Yaramaz
         public event Action Degisti;
         /// Eşya yerine oturdu (dünya konumu): çocuk koşup bakar.
         public event Action<Vector3> Konuldu;
+        /// Taşınan/döndürülen ev sahibinin üstündekilerden yeni yerde sığmayıp envantere dönenler (adet): oyuncuya bildirilir.
+        public event Action<int> EnvantereDondu;
+        /// Dokunuş dünyaya gitmesin (şekil/kâğıt denemesi, kartpostal, kutu açılışı, dükkân, dokunma kilidi): OyunAkisi verir.
+        public Func<bool> Engel;
 
         public bool Oturum => secili != null;
         public string Secili => secili;
@@ -44,13 +48,15 @@ namespace Yaramaz
         int cx, cy, cyon; EvYuzey cyuz; float ch; bool gecerli;
         bool basili, suruk; Vector2 basYer; string basEsya;
         Transform plaka, izgara; Kutu3B plakaK;
-        readonly List<(string e, int dx, int dy)> ustundekiler = new();
+        /// Ev sahibinin üstündekiler: ev sahibinin kendi eksenindeki konum ve yaw farkı (döndürünce/duvarda doğru taşınır).
+        readonly List<(string e, Vector3 yerel, float yaw)> ustundekiler = new();
         const float KipirEsik = 18f;
         static readonly Color Yesil = new(0.45f, 0.80f, 0.45f, 1f), Kirmizi = new(0.90f, 0.35f, 0.30f, 1f);
 
         void Update()
         {
             var p = Pointer.current; if (p == null || oda == null || kam == null) return;
+            if (Engel != null && Engel()) { basili = false; if (suruk) { suruk = false; Indir(); } return; }
             var yer = p.position.ReadValue();
             if (p.press.wasPressedThisFrame && !ArayuzUstunde(yer))
             {
@@ -71,7 +77,7 @@ namespace Yaramaz
                 return;
             }
             basili = false;
-            if (suruk) { suruk = false; if (selT != null) Tween.PunchScale(selT, new Vector3(0.06f, -0.06f, 0.06f), 0.2f, 5, useUnscaledTime: true); return; }
+            if (suruk) { suruk = false; Indir(); return; }
             // dokunuş (kıpırdamadan): oturum yokken eşya seçer
             if (!Oturum && basEsya != null) Sec(basEsya);
         }
@@ -100,7 +106,7 @@ namespace Yaramaz
             g.SetActive(true); if (Yeni) Saydam(g);
             ustundekiler.Clear();
             OturumGorsel(e);
-            Tween.Scale(selT, Vector3.one * 0.6f, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            Tween.StopAll(selT); Tween.Scale(selT, Vector3.one * 0.6f, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true);
             Ses.Cal(Ses.Tur.Zipla, 0.4f, 1.3f); Titresim.Cal(Titresim.Tur.Secim);
             Secildi?.Invoke(secili);
             return true;
@@ -119,12 +125,17 @@ namespace Yaramaz
             ustundekiler.Clear();
             if (e.ustuneKonur)
             {
-                var b = oda.KutuYerel(kimlik);
+                var ht = g.transform; var ters = Quaternion.Inverse(ht.localRotation); var alan = oda.UstAlan(e); float uy = oda.UstY(e);
                 foreach (var y in Ev.Esyalar(oda.Oda))
-                    if (y.konuldu && y.e != kimlik && y.yuzey == (int)EvYuzey.Ust && Ustunde(oda.KutuYerel(y.e), b)) ustundekiler.Add((y.e, y.x - k.x, y.y - k.y));
+                {
+                    if (!y.konuldu || y.e == kimlik || y.yuzey != (int)EvYuzey.Ust || !oda.nesneler.TryGetValue(y.e, out var ug) || ug == null || !ug.activeSelf) continue;
+                    var lp = ters * (ug.transform.localPosition - ht.localPosition);
+                    if (Mathf.Abs(lp.y - uy) > 0.05f || lp.x < alan.xMin - 0.05f || lp.x > alan.xMax + 0.05f || lp.z < alan.yMin - 0.05f || lp.z > alan.yMax + 0.05f) continue;
+                    ustundekiler.Add((y.e, lp, Mathf.DeltaAngle(ht.localEulerAngles.y, ug.transform.localEulerAngles.y)));
+                }
             }
             OturumGorsel(e);
-            Tween.PunchScale(selT, Vector3.one * 0.08f, 0.25f, 6, useUnscaledTime: true);
+            Mekanik.Durt(selT, 0.08f, 0.25f, 6);
             Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f); Titresim.Cal(Titresim.Tur.Secim);
             Secildi?.Invoke(secili);
         }
@@ -152,16 +163,20 @@ namespace Yaramaz
             Ev.Koy(oda.Oda, kim, cx, cy, cyon, cyuz, cyuz == EvYuzey.Ust ? ch : 0f);
             // görüntü baştan (saydam önizleme malzemesi kalmasın)
             oda.EsyaSil(kim); var g = oda.EsyaKur(Ev.Bul(oda.Oda, kim));
-            // üstündekiler yeni yere
-            foreach (var (u, dx, dy) in ustundekiler)
-            {
-                var ue = oda.Esya(u); var uk = Ev.Bul(oda.Oda, u); if (ue == null || uk == null) continue;
-                int nx = cx + dx, ny = cy + dy;
-                if (cyuz != EvYuzey.Duvar && cyon == (eski != null ? eski.yon : cyon) && oda.Uygun(ue, nx, ny, uk.yon, EvYuzey.Ust, out float uh, u))
-                { Ev.Koy(oda.Oda, u, nx, ny, uk.yon, EvYuzey.Ust, uh); oda.EsyaKur(Ev.Bul(oda.Oda, u)); }
-                else { Ev.Kaldir(oda.Oda, u); oda.EsyaSil(u); }
-            }
+            // üstündekiler yeni yere: ev sahibiyle aynı göreli konum ve dönüşe en yakın uygun hücre; hiç sığmayan envantere (bildirilir)
+            int donen = 0;
+            if (g != null)
+                foreach (var (u, yerel, yaw) in ustundekiler)
+                {
+                    var ue = oda.Esya(u); var uk = Ev.Bul(oda.Oda, u); if (ue == null || uk == null) continue;
+                    var hp = g.transform.localPosition + g.transform.localRotation * yerel;
+                    int uyon = ((Mathf.RoundToInt((g.transform.localEulerAngles.y + yaw) / 90f) % 4) + 4) % 4;
+                    if (UstYakin(ue, u, hp, uyon, out int nx, out int ny, out int nyon, out float uh))
+                    { Ev.Koy(oda.Oda, u, nx, ny, nyon, EvYuzey.Ust, uh); oda.EsyaKur(Ev.Bul(oda.Oda, u)); }
+                    else { Ev.Kaldir(oda.Oda, u); oda.EsyaSil(u); donen++; }
+                }
             OturumBitir();
+            if (donen > 0) EnvantereDondu?.Invoke(donen);
             if (g != null) { Oturt(g.transform); Konuldu?.Invoke(g.transform.position); }
             Degisti?.Invoke();
             return true;
@@ -176,6 +191,7 @@ namespace Yaramaz
             {
                 oda.EsyaKur(eski);
                 foreach (var (u, _, _) in ustundekiler) { var uk = Ev.Bul(oda.Oda, u); if (uk != null && uk.konuldu) oda.EsyaKur(uk); }
+                if (selT != null) { Tween.StopAll(selT); selT.localScale = Vector3.one; }
             }
             else oda.EsyaSil(kim);
             Ses.Cal(Ses.Tur.Tik, 0.4f, 0.8f);
@@ -188,7 +204,12 @@ namespace Yaramaz
             if (!Oturum || Yeni) return;
             string kim = secili;
             foreach (var (u, _, _) in ustundekiler) { Ev.Kaldir(oda.Oda, u); oda.EsyaSil(u); }
-            if (selT != null) { var t = selT; Tween.Scale(t, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(() => { if (t != null) oda.EsyaSil(kim); }); }
+            if (selT != null)
+            {   // nesne sözlükten hemen çıkar: küçülme sürerken aynı eşya yeniden konarsa yenisi silinmez
+                var go = selT.gameObject; oda.nesneler.Remove(kim);
+                Tween.StopAll(selT); Tween.Scale(selT, Vector3.zero, 0.2f, Ease.InBack, useUnscaledTime: true).OnComplete(go, x => Destroy(x));
+            }
+            else oda.EsyaSil(kim);
             Ev.Kaldir(oda.Oda, kim);
             Ses.Cal(Ses.Tur.Tik, 0.5f, 0.8f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
             ustundekiler.Clear(); selT = null;
@@ -201,14 +222,24 @@ namespace Yaramaz
             var e = SeciliEsya; if (e == null) return;
             int yon = cyuz == EvYuzey.Duvar ? (cyon + 1) % Mathf.Max(1, oda.Duvarlar.Count) : (cyon + 1) % 4;
             int x = cx, y = cy;
-            if (cyuz == EvYuzey.Duvar) x = Mathf.Clamp(x, 0, Mathf.Max(0, oda.Duvarlar[yon].hucre - e.iz.x));
+            if (cyuz == EvYuzey.Duvar)
+            {   // sıradaki duvar: aynı yükseklikte o duvarın ortasına en yakın uygun yer; yoksa ondan sonraki duvarlar; hiçbiri olmazsa sıkıştırılmış yer (kırmızı)
+                int n = Mathf.Max(1, oda.Duvarlar.Count); bool bulundu = false;
+                for (int d = 0; d < n && !bulundu; d++)
+                {
+                    int w = (cyon + 1 + d) % n; if (DuvardaYakin(e, w, cy, out int bx, out int by)) { yon = w; x = bx; y = by; bulundu = true; }
+                }
+                if (!bulundu) x = Mathf.Clamp(x, 0, Mathf.Max(0, oda.Duvarlar[yon].hucre - e.iz.x));
+            }
             else if (cyuz == EvYuzey.Zemin && !oda.Uygun(e, x, y, yon, cyuz, out _, secili)) YakinUygun(e, yon, ref x, ref y);
+            else if (cyuz == EvYuzey.Ust && !oda.Uygun(e, x, y, yon, cyuz, out _, secili)) UstYakin(e, secili, selT.localPosition, yon, out x, out y, out _, out _, true);
             cx = x; cy = y; cyon = yon;
             gecerli = oda.Uygun(e, cx, cy, cyon, cyuz, out ch, secili);
+            if (!gecerli && cyuz == EvYuzey.Ust) ch = selT.localPosition.y;
             oda.Yerlestir(selT, e, cx, cy, cyon, cyuz, cyuz == EvYuzey.Ust ? ch : 0f);
             UstundekileriTasi();
             PlakaGuncelle(e);
-            Tween.PunchScale(selT, new Vector3(0.08f, -0.05f, 0.08f), 0.25f, 6, useUnscaledTime: true);
+            Mekanik.Durt(selT, 0.08f, 0.25f, 6);
             Ses.Cal(Ses.Tur.Tik, 0.45f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f);
         }
 
@@ -218,6 +249,15 @@ namespace Yaramaz
             IzgaraSil();
             secili = null; selT = null; eski = null; Yeni = false; suruk = false; basili = false; ustundekiler.Clear();
             Secildi?.Invoke(null);
+        }
+
+        /// Sürükleme bitti: taşırken kaldırılan eşya yüzeyine iner (pıt), üstündekiler onunla.
+        void Indir()
+        {
+            if (selT == null) return;
+            if (cyuz != EvYuzey.Duvar) { var lp = selT.localPosition; lp.y = cyuz == EvYuzey.Ust ? ch : 0f; selT.localPosition = lp; UstundekileriTasi(); }
+            Tween.StopAll(selT); selT.localScale = Vector3.one;
+            Tween.PunchScale(selT, new Vector3(0.06f, -0.06f, 0.06f), 0.2f, 5, useUnscaledTime: true);
         }
 
         void Salla()
@@ -242,15 +282,16 @@ namespace Yaramaz
                 float enT = float.MaxValue;
                 foreach (var y in Ev.Esyalar(oda.Oda))
                 {
-                    if (!y.konuldu || y.e == secili) continue; var ev = oda.Esya(y.e); if (ev == null || !ev.ustuneKonur) continue;
-                    var b = oda.KutuYerel(y.e); if (b.size == Vector3.zero) continue;
-                    if (!new Plane(Vector3.up, new Vector3(0f, b.max.y, 0f)).Raycast(yerel, out float t) || t > enT) continue;
-                    var n = yerel.GetPoint(t);
-                    if (n.x < b.min.x || n.x > b.max.x || n.z < b.min.z || n.z > b.max.z) continue;
+                    if (!y.konuldu || y.e == secili || Ustundeki(y.e)) continue; var ev = oda.Esya(y.e); if (ev == null || !ev.ustuneKonur) continue;
+                    if (!oda.nesneler.TryGetValue(y.e, out var hg) || hg == null || !hg.activeSelf) continue;
+                    var ht = hg.transform; float yh = ht.localPosition.y + oda.UstY(ev);
+                    if (!new Plane(Vector3.up, new Vector3(0f, yh, 0f)).Raycast(yerel, out float t) || t > enT) continue;
+                    var n = yerel.GetPoint(t); var a = oda.UstAlan(ev); var lp = Quaternion.Inverse(ht.localRotation) * (n - ht.localPosition);
+                    if (lp.x < a.xMin - 0.04f || lp.x > a.xMax + 0.04f || lp.z < a.yMin - 0.04f || lp.z > a.yMax + 0.04f) continue;
                     if (cyuz != EvYuzey.Zemin && cyuz != EvYuzey.Ust) cyon = 0;
                     var iz = EvOda.Iz(e, cyon, EvYuzey.Zemin);
                     cx = Mathf.RoundToInt(n.x / EvOda.H - iz.x * 0.5f); cy = Mathf.RoundToInt(n.z / EvOda.H - iz.y * 0.5f);
-                    cyuz = EvYuzey.Ust; bulundu = true; enT = t;
+                    cyuz = EvYuzey.Ust; bulundu = true; enT = t; ustH = yh;
                 }
             }
             // 2) duvar (tam yükseklikteki duvarlar; en yakın)
@@ -280,6 +321,7 @@ namespace Yaramaz
             if (!bulundu) return;
             bool once = gecerli;
             gecerli = oda.Uygun(e, cx, cy, cyon, cyuz, out ch, secili);
+            if (!gecerli && cyuz == EvYuzey.Ust) ch = ustH; // yüzeyin kenarından taşınca masa hizasında kırmızı kalır (yere ışınlanmaz)
             oda.Yerlestir(selT, e, cx, cy, cyon, cyuz, cyuz == EvYuzey.Ust ? ch : 0f);
             if (cyuz != EvYuzey.Duvar) selT.localPosition += Vector3.up * 0.06f; // taşınırken hafif havada
             UstundekileriTasi();
@@ -287,21 +329,61 @@ namespace Yaramaz
             if (once != gecerli && !gecerli) Titresim.Cal(Titresim.Tur.Hafif, 0.25f);
         }
 
-        /// Taşınan ev sahibinin üstündekiler görüntüde onunla gider (kayıt onayda).
+        float ustH;
+        bool Ustundeki(string kim) { foreach (var (u, _, _) in ustundekiler) if (u == kim) return true; return false; }
+
+        /// Taşınan/döndürülen ev sahibinin üstündekiler görüntüde onunla gider: ev sahibinin ekseninde aynı göreli konum ve dönüş
+        /// (duvar rafında da; kayıt onayda hücreye çevrilir).
         void UstundekileriTasi()
         {
             if (ustundekiler.Count == 0 || selT == null) return;
-            var b = oda.Sinir(secili); float tepe = selT.localPosition.y + b.size.y;
-            foreach (var (u, dx, dy) in ustundekiler)
+            foreach (var (u, yerel, yaw) in ustundekiler)
             {
-                var ue = oda.Esya(u); var uk = Ev.Bul(oda.Oda, u); if (ue == null || uk == null || !oda.nesneler.TryGetValue(u, out var g) || g == null) continue;
-                oda.Yerlestir(g.transform, ue, cx + dx, cy + dy, uk.yon, EvYuzey.Ust, tepe);
+                if (!oda.nesneler.TryGetValue(u, out var g) || g == null) continue;
+                g.transform.localPosition = selT.localPosition + selT.localRotation * yerel;
+                g.transform.localRotation = selT.localRotation * Quaternion.Euler(0f, yaw, 0f);
             }
+        }
+
+        /// Üst yüzeyde istenen noktaya (oda yerelinde, eşyanın taban-orta noktası) en yakın uygun hücre; önce istenen yön, sonra 90° dönmüşü.
+        /// yalnizYer: yalnız istenen yön (Döndür).
+        bool UstYakin(EvEsyasi e, string kim, Vector3 hedef, int yon, out int x, out int y, out int nyon, out float h, bool yalnizYer = false)
+        {
+            x = y = 0; nyon = yon; h = 0f; float en = float.MaxValue; bool oldu = false; var o = oda.Oda;
+            for (int r = 0; r < (yalnizYer ? 1 : 2); r++)
+            {
+                int ry = (yon + r) % 4; var iz = EvOda.Iz(e, ry, EvYuzey.Zemin);
+                int ox = Mathf.RoundToInt(hedef.x / EvOda.H - iz.x * 0.5f), oy = Mathf.RoundToInt(hedef.z / EvOda.H - iz.y * 0.5f);
+                for (int i = ox - 3; i <= ox + 3; i++)
+                    for (int j = oy - 3; j <= oy + 3; j++)
+                    {
+                        if (i < 0 || j < 0 || i >= o.boyut.x || j >= o.boyut.y) continue;
+                        float u = r * 0.5f + (i - ox) * (i - ox) + (j - oy) * (j - oy); if (u >= en) continue;
+                        if (!oda.Uygun(e, i, j, ry, EvYuzey.Ust, out float hh, kim)) continue;
+                        en = u; x = i; y = j; nyon = ry; h = hh; oldu = true;
+                    }
+            }
+            return oldu;
+        }
+
+        /// Duvarın (w) ortasına en yakın uygun yer; yükseklik y korunmaya çalışılır.
+        bool DuvardaYakin(EvEsyasi e, int w, int y0, out int x, out int y)
+        {
+            x = y = 0; float en = float.MaxValue; bool oldu = false; var d = oda.Duvarlar[w];
+            for (int yy = 1; yy + e.iz.y <= oda.Oda.duvarYukseklik; yy++)
+                for (int xx = 0; xx + e.iz.x <= d.hucre; xx++)
+                {
+                    float u = Mathf.Abs(yy - y0) * 100f + Mathf.Abs(xx + e.iz.x * 0.5f - d.hucre * 0.5f); if (u >= en) continue;
+                    if (!oda.Uygun(e, xx, yy, w, EvYuzey.Duvar, out _, secili)) continue;
+                    en = u; x = xx; y = yy; oldu = true;
+                }
+            return oldu;
         }
 
         /// Pıt diye oturma: yaylanma + ses + titreşim.
         void Oturt(Transform t)
         {
+            Tween.StopAll(t); t.localScale = Vector3.one;
             Tween.PunchScale(t, new Vector3(0.12f, -0.12f, 0.12f), 0.3f, 6, useUnscaledTime: true);
             Ses.Cal(Ses.Tur.Birak, 0.5f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.6f);
         }
@@ -315,16 +397,19 @@ namespace Yaramaz
             // dönük oturur; halı, masa, sandalye, puf gibi orta eşyalar ve küçük süsler eskisi gibi odanın ortasına. Yer yoksa eski yol.
             if ((e.yuzey & EvYuzey.Zemin) != 0 && Yaslanir(e) && DuvaraYasla(e, s.center, out x, out y, out yon)) { yz = EvYuzey.Zemin; return true; }
             if ((e.yuzey & EvYuzey.Zemin) != 0)
-            {
-                x = Mathf.RoundToInt(s.center.x - e.iz.x * 0.5f); y = Mathf.RoundToInt(s.center.y - e.iz.y * 0.5f);
-                if (YakinUygun(e, 0, ref x, ref y)) { yz = EvYuzey.Zemin; return true; }
-            }
+                for (int r = 0; r < 2; r++) // dik sığmazsa 90° dönmüşü
+                {
+                    var iz = EvOda.Iz(e, r, EvYuzey.Zemin);
+                    x = Mathf.RoundToInt(s.center.x - iz.x * 0.5f); y = Mathf.RoundToInt(s.center.y - iz.y * 0.5f);
+                    if (YakinUygun(e, r, ref x, ref y)) { yon = r; yz = EvYuzey.Zemin; return true; }
+                }
             if ((e.yuzey & EvYuzey.Duvar) != 0 && DuvaraAs(e, s.center, out x, out y, out yon)) { yz = EvYuzey.Duvar; h = 0f; return true; }
             if ((e.yuzey & EvYuzey.Ust) != 0)
-                for (int xx = 0; xx < o.boyut.x; xx++)
-                    for (int yy = 0; yy < o.boyut.y; yy++)
-                        if (oda.Uygun(e, xx, yy, 0, EvYuzey.Ust, out h, e.kimlik)) { x = xx; y = yy; yz = EvYuzey.Ust; return true; }
-            return false;
+                for (int r = 0; r < 2; r++)
+                    for (int xx = 0; xx < o.boyut.x; xx++)
+                        for (int yy = 0; yy < o.boyut.y; yy++)
+                            if (oda.Uygun(e, xx, yy, r, EvYuzey.Ust, out h, e.kimlik)) { x = xx; y = yy; yon = r; yz = EvYuzey.Ust; return true; }
+            x = y = yon = 0; return false;
         }
 
         /// Orta eşyası (masa, sandalye, tabure, puf) ya da halı/paspas: duvara yaslanmaz. Küçük süs (2x2'den küçük) de yaslanmaz.
@@ -347,7 +432,7 @@ namespace Yaramaz
             foreach (var w in oda.Duvarlar)
             {
                 var dir = (w.b - w.a) / w.uzun;
-                // önü duvarın iç normaline en çok bakan yön (Yerlestir: yon 0 → ön yüz -Z)
+                // önü duvarın iç normaline en çok bakan yön (yön standardı: model ön yüzü -Z; Yerlestir yon r → Euler(r·90)·(-Z) = Euler(180+r·90)·(+Z))
                 int sy = -1; float iyi = 0.9f;
                 for (int r = 0; r < 4; r++)
                 {
@@ -416,36 +501,53 @@ namespace Yaramaz
             x = enX; y = enY; return true;
         }
 
-        static bool Ustunde(Bounds ust, Bounds alt) =>
-            ust.size != Vector3.zero && Mathf.Abs(ust.min.y - alt.max.y) < 0.08f && ust.center.x > alt.min.x && ust.center.x < alt.max.x && ust.center.z > alt.min.z && ust.center.z < alt.max.z;
-
         /// Parmağın altındaki (en yakın) konulmuş eşya.
         string EsyaAltinda(Vector2 ekran)
         {
             var isin = kam.ScreenPointToRay(ekran);
             var yerel = new Ray(oda.transform.InverseTransformPoint(isin.origin), oda.transform.InverseTransformDirection(isin.direction));
-            string en = null; float enT = float.MaxValue;
+            // önce gerçek kutuya isabet (en yakın); yoksa genişletilmiş kutular arasında en küçük eşya: masa/halı üstündeki küçük eşyaya
+            // dokunmak alttakini seçmez, küçük eşyaya dokunmak yine kolay
+            string en = null; float enT = float.MaxValue, enHacim = float.MaxValue; string genis = null;
             foreach (var y in Ev.Esyalar(oda.Oda))
             {
                 if (!y.konuldu) continue; var b = oda.KutuYerel(y.e); if (b.size == Vector3.zero) continue;
-                b.Expand(0.06f); // küçük eşyaya parmakla dokunmak kolay olsun
                 if (b.IntersectRay(yerel, out float t) && t < enT) { enT = t; en = y.e; }
+                var bg = b; bg.Expand(new Vector3(0.12f, 0.06f, 0.12f));
+                float hacim = b.size.x * b.size.y * b.size.z;
+                if (bg.IntersectRay(yerel) && hacim < enHacim) { enHacim = hacim; genis = y.e; }
             }
-            return en;
+            if (en != null && genis != null && genis != en && oda.Sinir(genis).size.sqrMagnitude < oda.Sinir(en).size.sqrMagnitude * 0.25f) return genis; // küçük eşya büyüğün üstünde
+            return en ?? genis;
         }
 
         // ================= görsel yardımcılar =================
         /// Önizleme: malzemeler yarı saydam eşlerine geçer (yalnız bu kopya; onayda görüntü baştan kurulur).
+        /// Ortak keçe malzemeleri hazır saydam eşine, dokulu modeller (KayKit, tablo, halı…) önbellekli saydam eşine geçer
+        /// (Saydamlastirici.SaydamEsi); çok malzemeli çizicide her malzeme kendi rengini korur.
+        static MaterialPropertyBlock saydamMpb;
         static void Saydam(GameObject g)
         {
-            var ay = ArayuzAyarlari.Ornek; if (ay == null) return;
+            saydamMpb ??= new MaterialPropertyBlock();
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
-                var m = r.sharedMaterial; if (m == null) continue; var esas = Parca.Esas(m);
-                Material s = esas == ay.plastik ? ay.plastikSaydam : esas == ay.ahsap ? ay.ahsapSaydam : esas == ay.duzRenk ? ay.duzSaydam : null;
-                if (s == null) continue;
-                var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white; c.a = 0.55f;
-                r.sharedMaterial = s; Parca.CanliBoya(r, c);
+                if (r is ParticleSystemRenderer || r is SpriteRenderer) continue;
+                var ms = r.sharedMaterials; if (ms == null || ms.Length == 0) continue;
+                var renkler = new Color[ms.Length]; bool degisti = false;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    var m = ms[i]; if (m == null) continue;
+                    var s = Saydamlastirici.SaydamEsi(Parca.Esas(m)); if (s == null) continue;
+                    renkler[i] = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white; renkler[i].a = 0.55f;
+                    ms[i] = s; degisti = true;
+                }
+                if (!degisti) continue;
+                r.sharedMaterials = ms;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (renkler[i].a <= 0f) continue;
+                    r.GetPropertyBlock(saydamMpb, i); saydamMpb.SetColor("_BaseColor", renkler[i]); r.SetPropertyBlock(saydamMpb, i);
+                }
             }
         }
 

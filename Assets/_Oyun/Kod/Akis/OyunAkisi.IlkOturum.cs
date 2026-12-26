@@ -138,6 +138,7 @@ namespace Yaramaz
         bool EvKopruAc()
         {
             if (bolumNo < EvKopruSeviye || bolumNo > IlkHediyeSeviye || Kayit.GetInt(KEvKopru, 0) != 0) return false;
+            Ev.Kazanilan = yildiz; // ardışık Devam'da bitişte kazanılan yıldız Evim bakiyesine işlenmiş olsun
             var o = KopruOda(); var e = KopruEsya(o);
             if (o == null || e == null || !Ev.OdaAcik(o) || Ev.Alindi(o, e)) { Kayit.SetInt(KEvKopru, 1); Kayit.Save(); return false; }
             if (Ev.Harcanabilir < e.fiyat) return false; // yıldız yetmiyor: sonraki bitişte (en geç 5. seviye) yeniden bakılır

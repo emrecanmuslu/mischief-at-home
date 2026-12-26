@@ -138,7 +138,7 @@ namespace Yaramaz
             }
             if (odulMiktar != null) odulMiktar.text = "+" + yeni;
             odul.gameObject.SetActive(yeni > 0); // tekrar oynayınca yıldız artmadıysa "+0" gösterilmez
-            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; _ = SandikRekor; });
+            sira.InsertCallback(t0 + 0.35f, () => { Ses.Cal(Ses.Tur.Odul); yildiz += yeni; Ev.Kazanilan = yildiz; _ = SandikRekor; }); // Evim bakiyesi de (ardışık Devam'da menü tazelemesi yok)
             sira.InsertCallback(0.5f, () => { konfeti.Patlat(bonus); Ses.Cal(Ses.Tur.Konfeti, 0.75f); Ses.Cal(Ses.Tur.Isilti, 0.65f); }); // kullanıcı seçimi 2026-12-13: parti düdüğü + ışıltı
             if (bonus)
             {
