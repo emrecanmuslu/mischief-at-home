@@ -463,16 +463,20 @@ namespace Yaramaz.Editor
         static void SebilKur()
         {
             var k = YpKok("YnSebil");
-            // Blender modeli (esya_modelle.py: Sebil/SebilMusluk): ahşap ayak, cam hazne (altı portakal suyu, yüzeyde dilimler), kapak ve topuz (2026-12-15)
+            // Blender modeli (esya_modelle.py: Sebil/SebilMusluk; yenilendi 2026-12-27, TestFlight 32): ahşap kaide, fıçı cam hazne (altı portakal
+            // suyu, yüzeyde dilimler), metal çemberler, kapak ve topuz; önde musluğun altında damlama tablası ve ızgarası
             ModelEkle(k, "Sebil", Vector3.zero, 0f, 1f, MD("Ayak", new Color(0.55f, 0.38f, 0.25f)), MP("Meyve", new Color(0.98f, 0.62f, 0.22f)), MP("Cam", new Color(0.80f, 0.92f, 0.96f)),
-                MP("Yuzey", new Color(0.98f, 0.66f, 0.26f)), MD("Dilim", new Color(0.98f, 0.75f, 0.30f)), MP("Kapak", YpTuruncu), MP("Topuz", YpTuruncu));
-            var musluk = Bos("Musluk", k, new Vector3(0, 0.14f, -0.15f), 0);
+                MP("Yuzey", new Color(0.98f, 0.66f, 0.26f)), MD("Dilim", new Color(0.98f, 0.75f, 0.30f)), MP("Kapak", YpTuruncu), MP("Topuz", YpTuruncu),
+                MP("Bant", YpGri), MP("Tabla", YpGri), MP("Izgara", new Color(0.52f, 0.54f, 0.58f)));
+            var musluk = Bos("Musluk", k, new Vector3(0, 0.25f, -0.15f), 0); // ağzı 1,9 kat büyütülmüş bardağın ağzıyla aynı boyda
             ModelEkle(musluk, "SebilMusluk", Vector3.zero, 0f, 1f, MP("Govde", YpGri), MP("Agiz", YpGri), MP("Mandal", YpKirmizi));
-            var mc = musluk.gameObject.AddComponent<BoxCollider>(); mc.size = new Vector3(0.14f, 0.16f, 0.14f);
+            var mc = musluk.gameObject.AddComponent<BoxCollider>(); mc.size = new Vector3(0.14f, 0.16f, 0.14f); mc.isTrigger = true; // dokunma alanı; bardağı itip devirmesin
             var pt = musluk.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "bardak"; pt.olayYer = "doldu"; pt.onKosulEsya = "bardak"; pt.onKosulYer = "muslukYuvasi"; pt.etkiKimlik = "bardak";
-            var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.07f, -0.2f), 0).gameObject.AddComponent<Yuva>();
+            // bardak tablanın ızgarasına oturur (2026-12-27: eskiden musluğun önünde havada, masa kenarının dışında kalıp düşüyordu)
+            var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.034f, -0.24f), 0).gameObject.AddComponent<Yuva>();
             y.kimlik = "muslukYuvasi"; y.yaricap = 0.18f; y.kabul = new[] { "bardak" }; y.isaret = B4Halka(y.transform, new Vector3(0, 0.002f, 0), 0.4f);
-            var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.25f, 0); bc.size = new Vector3(0.28f, 0.5f, 0.28f);
+            var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.3f, 0); bc.size = new Vector3(0.3f, 0.6f, 0.28f);
+            var tc = Bos("Tabla", k, new Vector3(0, 0.017f, -0.24f), 0).gameObject.AddComponent<BoxCollider>(); tc.size = new Vector3(0.24f, 0.034f, 0.2f); // bardağın bastığı katı tabla
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "sebil";
             Kaydet(k, "Mobilya/YnSebil");
         }

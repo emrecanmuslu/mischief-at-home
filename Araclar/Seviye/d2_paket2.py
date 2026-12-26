@@ -65,7 +65,7 @@ def s53():
     s = Seviye(53, 'D2_53_BalkonCicek', 'Balkon', 'B', 'T10',
                'Ters gün! Anneye çiçek hediye edecek: kurdeleyi kesip çiçeği sulamak istiyor.',
                'Kurdele kesildi, çiçek sulandı: anne çocuğa sımsıkı sarıldı!', 'b4Cicek', ozel=1)
-    s.yer(Y('Masa', 0.3, 0, 0.5), Y('YnSebil', 0.3, 0.73, 0.65, 180),
+    s.yer(Y('Masa', 0.3, 0, 0.5), Y('YnSebil', 0.3, 0.72, 0.5, 180),
           Y('YnBardak', -1.4, 0, 1.15, 0, 'bardak'),
           Y('BahceSaksi1', 1.25, 0, -0.1, 0, 'saksi'),
           Y('YnMakas', -0.05, 0.73, 0.35, 30, 'makas', 'mod=Kes;olayEsya=kurdele;olayYer=kesildi'),

@@ -306,7 +306,7 @@ def s110():
                'Ters gün! Büyükanneye doğum günü sürprizi: krema taşmak üzere, pasta sallanıyor!',
                'Krema dolu, pasta dengede: büyükanne gözyaşları içinde!', 'kek', ozel=1)  # A4 zorluk 2026-12-22: Frekans (radyo) adımı çıktı
     s.yer(Y('MtfBuzdolabi', -1.85, 0, 1.9), Y('MtfOcak', -1.1, 0, 1.93), Y('KapakliDolap', -0.1, 0, 2.03),
-          Y('Masa', -0.5, 0, -0.4), Y('YnSebil', -0.5, 0.72, -0.3, 180, 'sebil'),
+          Y('Masa', -0.5, 0, -0.4), Y('YnSebil', -0.5, 0.74, -0.4, 180, 'sebil'),
           Y('YnBardak', -1.6, 0, -0.9, 0, 'bardak'),
           Y('Masa', 1.0, 0, 0.5), Y('D3_FincanKulesi', 1.0, 0.72, 0.5, 0, 'pasta', 'sure=3.4;salinim=1.1'),
           Y('MtfKurabiye', 1.6, 0, -1.3, 0, 'kurabiye'))

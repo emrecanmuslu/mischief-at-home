@@ -411,7 +411,7 @@ namespace Yaramaz.Editor
             var y = MtfOrtakYerlesim("MtfTezgahCekmeceli");
             y.AddRange(new[]
             {
-                YpY("Mobilya/YnSebil", new Vector3(-0.7f, 0.725f, -0.25f), 180),
+                YpY("Mobilya/YnSebil", new Vector3(-0.7f, 0.74f, -0.52f), 180), // masanın (z -0,76..-0,04) içinde: tabla ve bardak masanın üstünde kalır (2026-12-27)
                 YpY("Esya/YnBardak", new Vector3(1.85f, 0.93f, 0.2f)),
                 YpY("Esya/B4_MamaPaketi", new Vector3(0.1f, 1.57f, 2.115f), 0, "mama"),
                 YpY("Esya/KediKabiTasinir", new Vector3(-1.5f, 0, -1.4f), 0, "kediKabi"),

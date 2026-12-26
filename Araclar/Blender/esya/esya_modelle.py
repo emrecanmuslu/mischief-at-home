@@ -1091,16 +1091,28 @@ def hortum_tabanca():
     boru('Hortum', [(0, -0.045, -0.115), (0, -0.06, -0.16), (0, -0.1, -0.2)], 0.011, 10)
 
 def sebil():
-    # meyve suyu sebili: ahşap ayak, cam hazne (alt kısmı portakal suyu dolu, yüzeyde dilimler), turuncu kapak ve topuz
-    kutu('Ayak', (0.3, 0.26, 0.06), (0, 0, 0.03), 0.25, 2)
-    torna('Meyve', [(0, 0.062), (0.12, 0.062), (0.13, 0.1), (0.13, 0.3)], 32, False)
-    torna('Cam', [(0.13, 0.3), (0.13, 0.42), (0.112, 0.458), (0.1, 0.462)], 32, False)
-    torna('Yuzey', [(0, 0.29), (0.1295, 0.29)], 32, False)
+    # meyve suyu sebili (yenilendi 2026-12-27, TestFlight 32 bulgusu: "çok basit"): ahşap kaide üstünde fıçı biçimli cam hazne
+    # (alt kısmı portakal suyu, yüzeyde dilimler), hazne alt/üstünde metal çember, turuncu kapak ve topuz; önde musluğun altında
+    # bardağın oturduğu metal damlama tablası ve ızgarası. Musluk ayrı model (SebilMusluk), Unity'de (0, 0.25, -0.15).
+    kutu('Ayak', (0.30, 0.28, 0.12), (0, 0, 0.06), 0.22, 2)
+    kutu('Ayak', (0.32, 0.30, 0.02), (0, 0, 0.01), 0.3, 2)        # kaide alt pervazı
+    torna('Meyve', [(0, 0.122), (0.112, 0.122), (0.124, 0.135), (0.132, 0.2), (0.135, 0.3), (0.135, 0.36)], 32)
+    torna('Cam', [(0.135, 0.36), (0.134, 0.44), (0.128, 0.5), (0.114, 0.53), (0.104, 0.536)], 32)
+    torna('Yuzey', [(0, 0.355), (0.134, 0.355)], 32, False)
     for i in range(3):
-        a = i * 2.2; o = torna('Dilim', [(0, 0), (0.03, 0), (0.032, 0.006), (0, 0.007)], 16); donustur(o, (math.cos(a) * 0.06, math.sin(a) * 0.06, 0.288))
-    torna('Kapak', [(0, 0.455), (0.104, 0.455), (0.106, 0.47), (0.095, 0.49), (0, 0.495)], 32)
-    torna('Topuz', [(0, 0.49), (0.012, 0.49), (0.016, 0.505), (0.01, 0.515), (0, 0.516)], 16)
+        a = i * 2.2 + 0.4; o = torna('Dilim', [(0, 0), (0.03, 0), (0.032, 0.006), (0, 0.007)], 16); donustur(o, (math.cos(a) * 0.065, math.sin(a) * 0.065, 0.353))
     birlestir('Dilim')
+    for z, R in ((0.14, 0.127), (0.36, 0.137)):
+        o = halka('Bant', R, 0.007, 24, 6); donustur(o, (0, 0, z))
+    birlestir('Bant')
+    torna('Kapak', [(0, 0.53), (0.108, 0.53), (0.111, 0.546), (0.098, 0.566), (0, 0.572)], 32)
+    torna('Topuz', [(0, 0.566), (0.013, 0.566), (0.018, 0.582), (0.011, 0.594), (0, 0.596)], 16)
+    # damlama tablası: kaidenin önünde, musluğun tam altında; üstte ince ızgara çubukları (bardak bunun üstüne oturur)
+    kutu('Tabla', (0.24, 0.2, 0.028), (0, -0.24, 0.014), 0.35, 2)
+    kutu('Tabla', (0.22, 0.012, 0.04), (0, -0.336, 0.02), 0.4, 1)   # ön dudak
+    for i in range(7):
+        kutu('Izgara', (0.21, 0.01, 0.006), (0, -0.155 - i * 0.028, 0.031), 0.4, 1)
+    birlestir('Tabla'); birlestir('Izgara'); birlestir('Ayak')
 
 def sebil_musluk():
     # sebil musluğu (orijin haznenin önü): gri gövde -Y, aşağı ağız, kırmızı basmalı mandal

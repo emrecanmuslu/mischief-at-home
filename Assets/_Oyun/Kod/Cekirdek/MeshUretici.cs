@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Yaramaz
@@ -258,27 +258,47 @@ namespace Yaramaz
         public static Mesh KabartOnbellekli(string ad, List<Vector2> cevre, float kalinlik, float kenar, int adim = 3)
             => Al($"kabart_{ad}_{kalinlik:F3}_{kenar:F3}", () => Kabart(cevre, Vector2.zero, kalinlik, kenar, adim));
 
-        // ---------------- Çanak (döndürme yüzeyi: vazo, saksı) ----------------
+        // ---------------- Çanak (döndürme yüzeyi: vazo, saksı, bardak) ----------------
+        // Yüz yönü (TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 29: bardağın içi dışarıyı gösteriyordu): eskiden her üçgen
+        // eksenden dışa (radyal) bakacak biçimde çevriliyordu; kalın profilli kapta (dış duvar → ağız → iç duvar → iç taban) iç duvar
+        // ve iç taban da dışa/yana çevrilip arka yüz olarak atılıyordu. Artık yön profilin kendi normalinden gelir (profil + eksen
+        // kapalı çokgen sayılır, dönüş yönü alanın işaretinden): iç duvar içe, iç taban yukarı bakar. Ağzı açık tek duvarlı profil
+        // (son ya da ilk nokta eksende değil: saksı, kova) iki yüzlü üretilir, içi de görünür.
         public static Mesh Canak(Vector2[] profil, int dilim = 24)
         {
-            string a = "canak_" + profil.Length + "_" + profil[profil.Length - 1].ToString("F3") + "_" + profil[profil.Length / 2].ToString("F3") + "_" + dilim;
+            string a = "canak2_" + profil.Length + "_" + profil[profil.Length - 1].ToString("F3") + "_" + profil[profil.Length / 2].ToString("F3") + "_" + dilim;
             return Al(a, () =>
             {
                 var v = new List<Vector3>(); var t = new List<int>();
                 int P = profil.Length;
-                for (int s = 0; s <= dilim; s++)
+                // profil + eksen (son → eksen → ilk) kapalı çokgeninin işaretli alanı: pozitifse (r, y) düzleminde dışa normal (dy, -dx)
+                float alan = 0f;
+                var kapali = new List<Vector2>(profil) { new Vector2(0f, profil[P - 1].y), new Vector2(0f, profil[0].y) };
+                for (int i = 0; i < kapali.Count; i++) { var p0 = kapali[i]; var p1 = kapali[(i + 1) % kapali.Count]; alan += p0.x * p1.y - p1.x * p0.y; }
+                float isaret = alan >= 0f ? 1f : -1f;
+                bool ikiYuz = profil[0].x > 1e-4f || profil[P - 1].x > 1e-4f;
+                for (int kat = 0; kat < (ikiYuz ? 2 : 1); kat++)
                 {
-                    float aci = s * Mathf.PI * 2 / dilim;
-                    for (int i = 0; i < P; i++) v.Add(new Vector3(Mathf.Cos(aci) * profil[i].x, profil[i].y, Mathf.Sin(aci) * profil[i].x));
-                }
-                for (int s = 0; s < dilim; s++)
-                    for (int i = 0; i < P - 1; i++)
+                    int taban = v.Count; float yon = kat == 0 ? isaret : -isaret;
+                    for (int s = 0; s <= dilim; s++)
                     {
-                        int a0 = s * P + i, a1 = a0 + 1, b0 = a0 + P, b1 = b0 + 1;
-                        Vector3 orta = (v[a0] + v[b1]) * .5f; Vector3 dis = new Vector3(orta.x, 0, orta.z);
-                        if (dis.sqrMagnitude < 1e-8f) dis = Vector3.down;
-                        Ucgen(t, v, a0, a1, b0, dis); Ucgen(t, v, a1, b1, b0, dis);
+                        float aci = s * Mathf.PI * 2 / dilim;
+                        for (int i = 0; i < P; i++) v.Add(new Vector3(Mathf.Cos(aci) * profil[i].x, profil[i].y, Mathf.Sin(aci) * profil[i].x));
                     }
+                    for (int s = 0; s < dilim; s++)
+                    {
+                        float aci = (s + 0.5f) * Mathf.PI * 2 / dilim; var radyal = new Vector3(Mathf.Cos(aci), 0f, Mathf.Sin(aci));
+                        for (int i = 0; i < P - 1; i++)
+                        {
+                            int a0 = taban + s * P + i, a1 = a0 + 1, b0 = a0 + P, b1 = b0 + 1;
+                            var d = profil[i + 1] - profil[i];
+                            var n2 = new Vector2(d.y, -d.x) * yon; // (r, y) düzleminde istenen yüz normali
+                            var istenen = radyal * n2.x + Vector3.up * n2.y;
+                            if (istenen.sqrMagnitude < 1e-12f) istenen = radyal * yon;
+                            Ucgen(t, v, a0, a1, b0, istenen); Ucgen(t, v, a1, b1, b0, istenen);
+                        }
+                    }
+                }
                 var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
                 return m;
             });

@@ -40,7 +40,7 @@ def s82():
     s = Seviye(82, 'D3_82_LimonataTezgah', 'Veranda', 'A', 'T22',
                'Büyükannenin limonata sebili verandada: çocuk onu kucaklayıp limonata dükkânı açacak!',
                'Kurdele kesildi, bardak doldu: çocuk limonatasını yudumluyor!', 'kupa')
-    s.yer(Y('Masa', 0.35, D, 0.75), Y('YnSebil', 0.35, D + 0.72, 0.85, 180),
+    s.yer(Y('Masa', 0.35, D, 0.75), Y('YnSebil', 0.35, D + 0.72, 0.75, 180),
           Y('Sandalye', 0.35, D, 1.45, 180),
           Y('YnMakas', -0.05, D + 0.72, 0.55, 30, 'makas', 'mod=Kes;olayEsya=kurdele;olayYer=kesildi'),
           Y('YnBardak', -1.5, D, 1.2, 0, 'bardak'),
