@@ -548,6 +548,7 @@ namespace Yaramaz.Editor
             string esya = (a.esya ?? "").Split('|')[0];
             foreach (var alt in (a.esya ?? "").Split('|'))
                 if (!string.IsNullOrEmpty(a.yer) && !y.AdimTamam(new IpucuAdim(alt, a.yer))) { esya = alt; break; }
+            if (string.IsNullOrEmpty(a.yer) && Etkilesimli.Bul(esya) is AkisKonisi ak) AracAraDenetle(y, d, ak);
             string sonuc;
             try
             {
@@ -571,6 +572,24 @@ namespace Yaramaz.Editor
         // sürüyorsa ipucu "bekle" demeli (-1), yapılmış adımı göstermemeli. Her ihlal "İPUCU" satırı ve ipucuHata sayacı.
         static int rIpucuHata, rIpucuHataTop; static IpucuAdim rYapilan; static string rYapilanDurum, rBekleDurum; static double rYapilanZaman;
         static void IpucuHata(string m) { rIpucuHata++; rRapor.AppendLine($"   {rNo:00} İPUCU {m}"); }
+
+        // Nişan aleti ara durumları (2026-12-27, TestFlight 32, Seviye 27: top daldan düşünce ipucu "bekle" dedi, oyuncu kaybetti).
+        // Çözücü aleti tek hamlede (TestCoz) bitirdiği için ara durum hiç görülmüyordu. Artık önce oyuncunun yapacağı ara hamleler
+        // taklit edilir: (1) alete basmak ("calisti"), (2) zincirli hedeflerde yalnız ilk hedefi vurmak. Durum sürüyorsa ipucu
+        // "bekle" dememeli (kalan adım var); derse ipucuHata.
+        static bool DurumAyni(BolumYoneticisi y, Durum d) => y.Aktif && typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) == d;
+        static void AracAraDenetle(BolumYoneticisi y, Durum d, AkisKonisi ak)
+        {
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, ak.kimlik, "calisti");
+            if (DurumAyni(y, d) && y.IpucuSiradakiIndeks() == -1) IpucuHata($"[{d.kimlik}] alet ({ak.kimlik}) yalnız çalıştırıldı, ipucu 'bekle' dedi");
+            AkisHedefi ilk = null;
+            foreach (var h in AkisHedefi.Hepsi) if (h != null && h.etkin && !h.bitti && !h.tuzak && (ak.suModu ? h.su : h.hava)) { ilk = h; break; }
+            if (ilk == null || string.IsNullOrEmpty(ilk.sonraki)) return; // tek hedef: ara durum yok
+            ilk.Biriktir(ilk.sure + 0.01f);
+            if (!DurumAyni(y, d)) return;
+            if (y.IpucuSiradakiIndeks() == -1) IpucuHata($"[{d.kimlik}] zincirin ilk hedefi ({ilk.name}) vuruldu, kalan hedef varken ipucu 'bekle' dedi");
+            else rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] ara: {ilk.name} vuruldu, ipucu kalan adımı gösteriyor");
+        }
 
         static void IpucuDenetle(BolumYoneticisi y, Durum d, IpucuAdim[] adimlar, double t)
         {

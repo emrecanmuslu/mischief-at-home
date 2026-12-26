@@ -134,6 +134,10 @@ namespace Yaramaz
                     // bu durumun geçişi bu nesnenin belli bir durumunu bekliyorsa ona bakılır (TV açıldıysa tamam, kapatıldıysa değil)
                     var bek = BeklenenDurum(alt);
                     if (bek != null) { if (ds == bek) return true; continue; }
+                    // nişan aleti (hortum, saç kurutma; TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 27): aleti bir kez çalıştırmak
+                    // ("calisti") adımı bitirmez; adım, aletin bu durumda sonucu beklenen hedeflerinin hepsi vurulunca biter. Eskiden hortuma
+                    // basınca adım bitmiş sayılıyor, top daldan düşünce ipucu "bekle" diyordu; çamurdaki topa su tutmak kalmıştı.
+                    if (Etkilesimli.Bul(alt) is AkisKonisi ak && AletHedefleri(ak, out bool kalan)) { if (!kalan) return true; continue; }
                     // kapanınca saklayan kap (sandık, dolap: kapaliYer dolu) için adım "kapat"tır; öbürleri için "aç/çalıştır"
                     if (Etkilesimli.Bul(alt) is Acilir ac && !string.IsNullOrEmpty(ac.kapaliYer)) { if (ds == "kapali") return true; continue; }
                     if (ds == "acik" || ds == "calisti" || ds == "acildi" || ds == "izlendi" || ds == "temizledi") return true;
@@ -150,6 +154,23 @@ namespace Yaramaz
                 if (yuva != null && yuva.dolu != null && yuva.dolu.kimlik == alt) return true;
             }
             return false;
+        }
+
+        /// Nişan aletinin bu durumda sonucu beklenen hedefleri (olay eşyası kaza dışı bir geçişte geçen, tuzak olmayan, aletin türüne
+        /// uyan AkisHedefi). Varsa true; kalan: aralarında henüz vurulmamış (zincirde sırası gelmemiş dahil) hedef var mı.
+        bool AletHedefleri(AkisKonisi ak, out bool kalan)
+        {
+            kalan = false; bool var_ = false;
+            foreach (var h in AkisHedefi.Hepsi)
+            {
+                if (h == null || h.tuzak || !(ak.suModu ? h.su : h.hava)) continue;
+                var k = string.IsNullOrEmpty(h.olayEsya) ? h.name : h.olayEsya;
+                bool ilgili = false;
+                foreach (var g in durum.gecisler) if (g.sonuc != Sonuc.Kaza && !string.IsNullOrEmpty(g.esya) && ListedeVar(g.esya, k)) { ilgili = true; break; }
+                if (!ilgili) continue;
+                var_ = true; if (!h.bitti) kalan = true;
+            }
+            return var_;
         }
 
         /// Sıradaki (tamamlanmamış ilk) ipucu adımının dünyadaki yeri: önce eşya, yoksa gideceği yer (Dünya 2 KAM 1↔KAM 2 dürtüsü,
