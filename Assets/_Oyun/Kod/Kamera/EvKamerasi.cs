@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -445,6 +445,7 @@ namespace Yaramaz
             yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             pitch = Mathf.Clamp(Mathf.Atan2(-d.y, Mathf.Max(0.1f, yatay)) * Mathf.Rad2Deg, pitchAralik.x, pitchAralik.y);
             hizYaw = hizPitch = 0; tutuluyor = false; sonElle = Time.unscaledTime + ekBekleme;
+            OtoOdakAyarla(nokta, elleBekleme + ekBekleme); // kendiliğinden dönüş: arada kalan duvar/mobilya saydamlaşır
             // otomatik kamera yalnız döner, asla yakınlaştırmaz/uzaklaştırmaz (kullanıcı kuralı 2026-12-13): zoom oyuncunun
             // elinde; zoom parametresi eski çağrılar için durur, kullanılmaz
         }
@@ -459,6 +460,7 @@ namespace Yaramaz
             if (KaredeMi(transform.position, yaw, pitch, nokta, 4f)) return false;
             float eskiYaw = yaw, eskiPitch = pitch;
             YakinBak(nokta, Zoom, bekle + 1f);
+            OtoOdakAyarla(nokta, bekle + 0.4f);
             float isaret = sonElle;
             uzakTw.Stop();
             uzakTw = Tween.Delay(this, bekle, k =>
@@ -470,13 +472,44 @@ namespace Yaramaz
         }
         Tween uzakTw;
 
-        /// Sonuç anında çocuk yerine kadraja alınacak kişi (anne geliyor: kapıdan giren anne). Null: çocuk.
+        /// Sonuç anında çocuk yerine kadraja alınacak kişi (anne geliyor: kapıdan giren anne). Null: çocuk. IkinciOdak ile verilir.
         [System.NonSerialized] public Transform sonucIkinci;
+        Vector3 ikinciVaris; bool ikinciVarisVar;
+
+        /// Sonuç anında kadraja alınacak kişiyi verir (anne gelişi). varis: kişinin odada duracağı yer (saydamlaştırma ve açı seçimi
+        /// buna göre: kişi kapının ardındaki koridordayken kapı duvarı saydamlaşıp sahne hilesi görünmesin). İki kamerası olan
+        /// bölümde varış yeri şimdiki kameradan duvar ardında kalıyorsa öbür kameraya geçilir (KameraDegistirici.OdagaGoreSec).
+        public void IkinciOdak(Transform kisi, Vector3 varis)
+        {
+            sonucIkinci = kisi; ikinciVaris = varis; ikinciVarisVar = kisi != null;
+            if (kisi != null && KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.OdagaGoreSec(varis + Vector3.up * 1.1f);
+        }
+
+        // ---- otomatik kamera odağı (TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 23 KAM 2) ----
+        // Kamera kendiliğinden bir yere döndüğünde (anne gelişi, uzaktan etki, yakın bakış) Saydamlastirici kamera ile o odak arasını
+        // saydamlaştırır. Süreli odaklar (uzaktan etki, yakın bakış) gerçek saatle biter; anne odağı sonuç anı boyunca sürer.
+        Vector3 otoNokta; float otoBitis = -1f;
+        void OtoOdakAyarla(Vector3 nokta, float sure) { otoNokta = nokta; otoBitis = Time.unscaledTime + Mathf.Max(0.5f, sure); }
+
+        /// Şu an süren otomatik odak: p nokta (kişide ayak yeri), sahip odağın kendisi (saydamlaşmaz), kisi: boylu boyunca bir kişi mi.
+        public bool OtoOdak(out Vector3 p, out Transform sahip, out bool kisi)
+        {
+            p = default; sahip = null; kisi = false;
+            if (!kontrol) return false;
+            if (sonucOdak && sonucIkinci != null)
+            {
+                sahip = sonucIkinci; kisi = true;
+                p = ikinciVarisVar ? ikinciVaris : sonucIkinci.position;
+                return true;
+            }
+            if (Time.unscaledTime < otoBitis) { p = otoNokta; return true; }
+            return false;
+        }
 
         /// Sonuç anında çocuğu ortalar (başarı/kaza); bölüm başı/sonunda kapatılır.
         public void SonucOdak(bool ac)
         {
-            sonucOdak = ac; if (!ac) sonucIkinci = null;
+            sonucOdak = ac; if (!ac) { sonucIkinci = null; ikinciVarisVar = false; otoBitis = -1f; }
             if (ac && KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocugaGec(); // iki oda (A3b): çocuk öbür odadaysa oraya geç
             if (ac) { tutuluyor = false; hizYaw = hizPitch = 0; } // zoom'a dokunmaz (otomatik zoom yok)
         }

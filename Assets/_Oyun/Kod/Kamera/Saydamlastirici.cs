@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Kamera ile hedefler (çocuk, tutulan eşya) arasına giren duvar/mobilyayı yumuşakça yarı saydam yapar.
+    /// Kamera ile hedefler (çocuk, tutulan eşya) ve otomatik kamera odağı (EvKamerasi.OtoOdak: anne gelişi, uzaktan etki, yakın bakış)
+    /// arasına giren duvar/mobilyayı yumuşakça yarı saydam yapar.
     /// Saydamken malzeme saydam eşine geçer, renk MaterialPropertyBlock ile; çıkınca eski haline döner.
     /// Işın sorgusu saniyede 10 kez yapılır (her kare değil).
     /// </summary>
@@ -58,26 +59,42 @@ namespace Yaramaz
             {
                 var h = hi < hedefler.Length ? hedefler[hi] : Tutulan;
                 if (h == null || !h.gameObject.activeInHierarchy || (Atla != null && Atla(h.position))) continue;
-                Vector3 yon = h.position - k; float mesafe = yon.magnitude - 0.35f;
-                if (mesafe <= 0) continue;
-                int n = Physics.SphereCastNonAlloc(k, 0.12f, yon.normalized, isabet, mesafe, katman, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < n; i++)
+                Isin(k, h.position, h, 0.12f);
+            }
+            // otomatik kamera dönüşü (TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 23 KAM 2: anne gelince kamera ona döndü ama
+            // arada bölme duvarı vardı, oyuncu duvarı gördü). Genel kural: kamera kendiliğinden bir odağa döndüğünde (anne gelişi,
+            // uzaktan etki, yakın bakış) kamera ile odak arasındaki her şey saydamlaşır; dönüş bitince eski haline yumuşakça döner.
+            // Sorgu yalnız odak sürerken ve yine saniyede 10 kez yapılır; odak kişiyse (anne) gövdesi boyunca iki ışın.
+            var ek = EvKamerasi.Etkin;
+            if (ek != null && ek.OtoOdak(out var p, out var sahip, out bool kisi))
+            {
+                if (kisi) { Isin(k, p + Vector3.up * 1.35f, sahip, 0.18f); Isin(k, p + Vector3.up * 0.6f, sahip, 0.18f); }
+                else Isin(k, p, sahip, 0.12f);
+            }
+        }
+
+        /// Kameradan hedef noktaya küre taraması: aradaki çiziciler saydam istenir (hedefin kendisi ve onu taşıyan atlanır).
+        void Isin(Vector3 k, Vector3 hedef, Transform h, float yaricap)
+        {
+            Vector3 yon = hedef - k; float mesafe = yon.magnitude - 0.35f;
+            if (mesafe <= 0) return;
+            int n = Physics.SphereCastNonAlloc(k, yaricap, yon.normalized, isabet, mesafe, katman, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = isabet[i].collider;
+                if (h != null && (c.transform.IsChildOf(h) || h.IsChildOf(c.transform))) continue;
+                var r = c.GetComponent<Renderer>(); if (r == null) continue;
+                if (!durumlar.TryGetValue(r, out var d))
                 {
-                    var c = isabet[i].collider;
-                    if (c.transform.IsChildOf(h) || h.IsChildOf(c.transform)) continue;
-                    var r = c.GetComponent<Renderer>(); if (r == null) continue;
-                    if (!durumlar.TryGetValue(r, out var d))
-                    {
-                        var saydam = SaydamEsi(Parca.Esas(r.sharedMaterial)); if (saydam == null) continue;
-                        var kutu = c.GetComponent<Kutu3B>();
-                        var asil = r.sharedMaterial;
-                        var renk = kutu != null ? kutu.renk : asil.HasProperty(BaseColor) ? asil.GetColor(BaseColor) : Color.white;
-                        d = new Durum { r = r, asil = asil, renk = renk };
-                        r.sharedMaterial = saydam;
-                        durumlar[r] = d;
-                    }
-                    d.istenen = true;
+                    var saydam = SaydamEsi(Parca.Esas(r.sharedMaterial)); if (saydam == null) continue;
+                    var kutu = c.GetComponent<Kutu3B>();
+                    var asil = r.sharedMaterial;
+                    var renk = kutu != null ? kutu.renk : asil.HasProperty(BaseColor) ? asil.GetColor(BaseColor) : Color.white;
+                    d = new Durum { r = r, asil = asil, renk = renk };
+                    r.sharedMaterial = saydam;
+                    durumlar[r] = d;
                 }
+                d.istenen = true;
             }
         }
 

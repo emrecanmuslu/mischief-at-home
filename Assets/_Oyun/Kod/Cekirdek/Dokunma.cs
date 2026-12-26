@@ -78,7 +78,7 @@ namespace Yaramaz
             if (p.press.wasPressedThisFrame && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
                 ISuruklenir s = null; dokunulacak = null; bekleyen = null;
-                if (Physics.Raycast(dunyaKamera.ScreenPointToRay(yer), out var h, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide))
+                if (DunyaIsini(yer, out var h))
                 {
                     s = h.collider.GetComponentInParent<ISuruklenir>();
                     dokunulacak = h.collider.GetComponentInParent<IDokunulur>();
@@ -154,13 +154,37 @@ namespace Yaramaz
             }
         }
 
+        // ---- dokunuş ışını: geçirgen gövdeler (TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 21 çamaşır makinesi) ----
+        // Çocuk, kedi gövdesi, tutulan eşya, görünmez sınırlar ve statik süsler "Ignore Raycast" katmanındadır: tasarım gereği ışına
+        // görünmezler. Ama dokunuş maskesi "Everything" olduğundan bu katman da ışına giriyordu: ağır çekimde makinenin önünde duran
+        // çocuğun gövdesi kapağa giden her ışını yutuyor, kapak kapatılamıyordu. Artık bu katmandaki çarpıştırıcı yalnız kendisi
+        // etkileşimliyse (dokunma alanı, sürüklenir, yakalayıcı) dokunuşu alır; değilse ışın onun arkasındaki ilk nesneye geçer.
+        // Yalnız basış anında çalışır (her kare değil); tampon önbellekli.
+        const int GecirgenKatman = 2; // Ignore Raycast
+        static readonly RaycastHit[] isinTampon = new RaycastHit[24];
+        bool DunyaIsini(Vector2 yer, out RaycastHit isabet)
+        {
+            isabet = default;
+            int n = Physics.RaycastNonAlloc(dunyaKamera.ScreenPointToRay(yer), isinTampon, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide);
+            float en = float.MaxValue; bool bulundu = false;
+            for (int i = 0; i < n; i++)
+            {
+                var h = isinTampon[i];
+                if (h.distance >= en || Gecirgen(h.collider)) continue;
+                en = h.distance; isabet = h; bulundu = true;
+            }
+            return bulundu;
+        }
+        static bool Gecirgen(Collider c) => c.gameObject.layer == GecirgenKatman && c.GetComponentInParent<ISuruklenir>() == null
+            && c.GetComponentInParent<IDokunulur>() == null && c.GetComponentInParent<IGirisYakalayici>() == null;
+
         /// Yakalayan mod: basışta önce genel yakalayıcı, sonra dokunulan nesnedeki yakalayıcı sorulur.
         bool YakalamaIsle(Pointer p, Vector2 yer)
         {
             if (p.press.wasPressedThisFrame && yakalayan == null && !Kilitli && !ArayuzUstunde() && dunyaKamera != null)
             {
                 if (Yakalayici != null && Yakalayici.Bas(yer)) yakalayan = Yakalayici;
-                else if (Physics.Raycast(dunyaKamera.ScreenPointToRay(yer), out var h, 1000f, dunyaKatmani, QueryTriggerInteraction.Collide))
+                else if (DunyaIsini(yer, out var h))
                 {
                     var y = h.collider.GetComponentInParent<IGirisYakalayici>();
                     if (y != null && (Gorunur == null || !(y is Component c) || Gorunur(c)) && y.Bas(yer)) yakalayan = y;

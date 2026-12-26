@@ -170,6 +170,27 @@ namespace Yaramaz
             SonucBak();
         }
 
+        /// Otomatik odak için açı seçimi (TestFlight 1.0.0 (32) bulgusu, 2026-12-27, Seviye 23: KAM 2'deyken anne geldi, kamera ona
+        /// döndü ama arada bölme duvarı vardı). İki kamera aynı odadaysa ve odak şimdiki kameradan boy boyu bir engelin (duvar, bölme,
+        /// dolap) ardında kalıyor, öbür kameradan açık görünüyorsa kamera öbür köşeye geçer (parazitle, kendiliğinden). Kalan alçak
+        /// engeller (masa, sandalye) Saydamlastirici ile saydamlaşır. İki oda (A3b) bölümünde çocuğun odası önceliklidir (CocugaGec).
+        /// Yalnız odak anında birkaç ışın; her kare sorgu yok.
+        public void OdagaGoreSec(Vector3 p)
+        {
+            if (OdalarFarkli || yon == null || yon.evKamerasi == null) return;
+            if (Engel(yer[etkin], p) > 0 && Engel(yer[1 - etkin], p) == 0) { uzakGeri = -1; GecIc(false); }
+        }
+
+        static readonly RaycastHit[] engelTampon = new RaycastHit[12];
+        /// Kameradan noktaya boy boyu (>1,2 m) görünür engel sayısı (Ignore Raycast katmanı: çocuk, süs, görünmez sınır sayılmaz).
+        static int Engel(Vector3 k, Vector3 p)
+        {
+            var d = p - k; float m = d.magnitude - 0.3f; if (m <= 0f) return 0;
+            int n = Physics.RaycastNonAlloc(k, d.normalized, engelTampon, m, ~(1 << 2), QueryTriggerInteraction.Ignore), say = 0;
+            for (int i = 0; i < n; i++) { var c = engelTampon[i].collider; if (c.bounds.size.y > 1.2f && c.GetComponent<Renderer>() != null) say++; }
+            return say;
+        }
+
         bool sonucTakip;
         void SonucBak()
         {

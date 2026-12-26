@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 namespace Yaramaz
@@ -89,8 +89,10 @@ namespace Yaramaz
                 var ms = ar.materials;
                 foreach (var m in ms) { if (m.renderQueue < 2450) m.renderQueue = 2004; ag.uretilen.Add(m); }
             }
-            var kam = Object.FindAnyObjectByType<EvKamerasi>(); if (kam != null) { kam.SonucOdak(true); kam.sonucIkinci = anne.transform; }
-            ag.StartCoroutine(ag.Akis(anne.transform, bas, new Vector3(kapiOrta.x, zemin, kapiOrta.z) + normal * mesafe));
+            var varis = new Vector3(kapiOrta.x, zemin, kapiOrta.z) + normal * mesafe;
+            // kamera anneye döner; arada duvar/mobilya varsa saydamlaşır, iki kameralı bölümde duvar ardındaysa öbür köşeye geçer (2026-12-27)
+            var kam = EvKamerasi.Etkin; if (kam != null) { kam.SonucOdak(true); kam.IkinciOdak(anne.transform, varis); }
+            ag.StartCoroutine(ag.Akis(anne.transform, bas, varis));
             return 0.5f + (BasGeri + mesafe) / YuruHiz + 0.35f;
         }
 
