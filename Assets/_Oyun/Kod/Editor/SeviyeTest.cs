@@ -443,7 +443,7 @@ namespace Yaramaz.Editor
         {
             if (!Application.isPlaying) return "Play değil";
             Application.runInBackground = true;
-            rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true;
+            rNo = bas; rSon = son; rRapor = new System.Text.StringBuilder(); RegresyonSuruyor = true; rIpucuHataTop = 0;
             Application.logMessageReceived -= HataSay; Application.logMessageReceived += HataSay;
             EditorApplication.update -= RegAdim; EditorApplication.update += RegAdim;
             rHazir = false; rMenuZamani = 0; rBekliyor = true;
@@ -468,6 +468,7 @@ namespace Yaramaz.Editor
         static void SeviyeyiBaslat()
         {
             rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rErkenYapildi = false;
+            rIpucuHata = 0; rYapilan = null; rBekleDurum = null;
             rBas = EditorApplication.timeSinceStartup; rAdimZamani = rBas + 1.0;
             try { Ac(rNo); } catch (System.Exception e) { rRapor.AppendLine($"{rNo:00} AÇILMADI {e.Message}"); Sonraki(); }
         }
@@ -480,6 +481,7 @@ namespace Yaramaz.Editor
             {
                 RegresyonSuruyor = false;
                 EditorApplication.update -= RegAdim; Application.logMessageReceived -= HataSay;
+                rRapor.Insert(0, $"İPUCU DENETİMİ: toplam ipucuHata={rIpucuHataTop}\n");
                 System.IO.File.WriteAllText(Klasor + "regresyon.txt", rRapor.ToString());
                 return;
             }
@@ -489,7 +491,8 @@ namespace Yaramaz.Editor
         static void Bitir(string sonuc)
         {
             var y = Y;
-            rRapor.AppendLine($"{rNo:00} {(y != null && y.Veri != null ? y.Veri.name : "?")} {sonuc} hata={rHata} sure={EditorApplication.timeSinceStartup - rBas:F0}s");
+            rRapor.AppendLine($"{rNo:00} {(y != null && y.Veri != null ? y.Veri.name : "?")} {sonuc} hata={rHata} ipucuHata={rIpucuHata} sure={EditorApplication.timeSinceStartup - rBas:F0}s");
+            rIpucuHataTop += rIpucuHata;
             Sonraki();
         }
 
@@ -535,6 +538,7 @@ namespace Yaramaz.Editor
                 : (!string.IsNullOrEmpty(d.ipucuEsya) ? new[] { new IpucuAdim(d.ipucuEsya, d.ipucuYer) } : null);
             if (adimlar == null) return; // bekleme durumu (süre, arama)
             while (rAdim < adimlar.Length && y.AdimTamam(adimlar[rAdim])) rAdim++; // yapılmış adım yinelenmez (Seviye 31: saksıyı yeniden kaldırıyordu)
+            IpucuDenetle(y, d, adimlar, t);
             if (rAdim >= adimlar.Length)
             {
                 if (t - rDurumZamani > 14 && rDeneme < 1) { rDeneme++; rAdim = 0; rDurumZamani = t; } // durum değişmediyse bir kez daha
@@ -557,7 +561,48 @@ namespace Yaramaz.Editor
             catch (System.Exception e) { sonuc = "istisna " + e.Message; }
             rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] {esya}→{a.yer}: {sonuc}");
             if (sonuc.StartsWith(Bekle)) { rAdim--; return; } // kap açılıyor: aynı adım bir sonraki turda
+            rYapilan = a; rYapilanDurum = d.kimlik; rYapilanZaman = t;
             if (sonuc.StartsWith(Erisilemez)) { Bitir("KALDI erişim: " + sonuc.Substring(Erisilemez.Length)); return; }
+        }
+
+        // ---------------- ipucu denetimi (2026-12-26, kullanıcı bildirimi: yapılmış adımın ipucu yeniden gösteriliyordu) ----------------
+        // Her turda gerçek ipucu yolu (BolumYoneticisi.IpucuVer) çağrılır: (1) gösterilen adım yapılmamış olmalı ve yazısı o adımın
+        // yazısı olmalı; (2) uygulanan adım ~1,5 sn sonra (durum değişmediyse) yapılmış sayılmalı; (3) bütün adımlar yapılıp durum
+        // sürüyorsa ipucu "bekle" demeli (-1), yapılmış adımı göstermemeli. Her ihlal "İPUCU" satırı ve ipucuHata sayacı.
+        static int rIpucuHata, rIpucuHataTop; static IpucuAdim rYapilan; static string rYapilanDurum, rBekleDurum; static double rYapilanZaman;
+        static void IpucuHata(string m) { rIpucuHata++; rRapor.AppendLine($"   {rNo:00} İPUCU {m}"); }
+
+        static void IpucuDenetle(BolumYoneticisi y, Durum d, IpucuAdim[] adimlar, double t)
+        {
+            if (rYapilan != null && t - rYapilanZaman >= 1.5)
+            {
+                if (rYapilanDurum == d.kimlik && !y.AdimTamam(rYapilan))
+                {
+                    // geçişi nesnenin belli bir durumunu bekleyen dokunma adımı: çok dokunuşlu (Sv38 saati 7→8→9) ya da anlık tepki
+                    // (D2-73 müzik kutusu "kuruldu", gizli bitiş) bir dokunuşla kalıcı "yapıldı" olmaz, ipucu yine onu gösterir; hata değil
+                    bool sayac = false;
+                    if (string.IsNullOrEmpty(rYapilan.yer)) foreach (var g in d.gecisler) if (g.olay == OlayTuru.Dokunuldu && g.sonuc != Sonuc.Kaza && g.esya == rYapilan.esya && !string.IsNullOrEmpty(g.yer)) sayac = true;
+                    if (sayac) rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] ipucu: dokunma adımı sürüyor ({rYapilan.esya})");
+                    else IpucuHata($"[{d.kimlik}] adım yapıldı ama tamam sayılmıyor: {rYapilan.esya}→{rYapilan.yer}");
+                }
+                rYapilan = null;
+            }
+            int i = y.IpucuSiradakiIndeks();
+            bool verildi;
+            try { verildi = y.IpucuVer(); } catch (System.Exception e) { IpucuHata($"[{d.kimlik}] IpucuVer istisna {e.Message}"); return; }
+            if (i == -2) return;
+            if (i == -1)
+            {
+                if (rAdim < adimlar.Length) IpucuHata($"[{d.kimlik}] ipucu 'bekle' dedi ama {adimlar[rAdim].esya}→{adimlar[rAdim].yer} yapılmamış");
+                else if (verildi) IpucuHata($"[{d.kimlik}] hepsi yapılmışken ipucu yine adım gösterdi");
+                else if (rBekleDurum != d.kimlik) { rBekleDurum = d.kimlik; rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] ipucu bekle: «{y.IpucuYazisi}»"); }
+                return;
+            }
+            var a = adimlar[i];
+            if (y.AdimTamam(a)) { IpucuHata($"[{d.kimlik}] ipucu yapılmış adımı gösteriyor: {a.esya}→{a.yer}"); return; }
+            var bek = a.yazi != null && !string.IsNullOrEmpty(a.yazi.turkce) ? a.yazi.ToString() : null;
+            if (bek != null && y.IpucuYazisi != bek) IpucuHata($"[{d.kimlik}] ipucu yazısı adımın yazısı değil: «{y.IpucuYazisi}»");
+            if (i != rAdim && rAdim < adimlar.Length) rRapor.AppendLine($"   {rNo:00} [{d.kimlik}] ipucu adım {i} (çözücü {rAdim})");
         }
     }
 }

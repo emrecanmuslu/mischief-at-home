@@ -53,7 +53,8 @@ namespace Yaramaz
             hedefOda = -1;
             if (!aktif || durum == null || odaKutulari.Count < 2) return null;
             var adimlar = Adimlar(durum); if (adimlar.Length == 0) return null;
-            var a = adimlar[SiradakiAdim(adimlar)];
+            int si = SiradakiAdim(adimlar); if (si < 0) return null;
+            var a = adimlar[si];
             if (string.IsNullOrEmpty(a.yer) || AdimTamam(a)) return null;
             if (IpucuEsyasi(a.esya) is not SurukleEsya e || !e.Suruklenebilir) return null;
             var y = a.yer == "cocuk" ? (cocuk != null ? cocuk.transform : null) : Etkilesimli.Bul(a.yer)?.transform;

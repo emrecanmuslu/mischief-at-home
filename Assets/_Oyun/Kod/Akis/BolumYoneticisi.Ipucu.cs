@@ -15,14 +15,20 @@ namespace Yaramaz
         /// Bir kademe ipucu verir; verilemezse (son kademe ya da oyun yok) false.
         public bool IpucuVer()
         {
-            if (!aktif || durum == null) return false;
+            // durum geçişinin kısa boşluğunda (adım yapıldı, sıradaki durum ~0,6 sn sonra kurulur) eski adımın yazısı kalmasın:
+            // "Vazoyu rafa kaldır" vazo raftayken yeniden görünüyordu (2026-12-26) → "bekle" yazısı, hak düşmez
+            if (!aktif || durum == null) { IpucuYazisi = aktif ? BeklemeYazisi() : null; return false; }
             // adım listesi (2026-12-13): tamamlanmamış ilk adım; adım değişince kademe baştan
             var adimlar = Adimlar(durum);
             int n = SiradakiAdim(adimlar);
+            // bütün adımlar yapıldı (2026-12-26 kullanıcı bildirimi: pasta dolaptayken ipucu yine "pastayı dolaba sakla" diyordu):
+            // yapılmış adım yeniden gösterilmez; çocuğun gelmesi/araması/tetik beklenir → "bekle" yazısı, parlama yok, hak düşmez
+            if (n < 0) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; IpucuYazisi = BeklemeYazisi(); return false; }
             if (n != ipucuAdim) { IpucuKapat(); ipucuKademe = 0; ipucuAdim = n; }
             var yz = adimlar[n].yazi;
             IpucuYazisi = yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
-            if (ipucuKademe >= 3) return false;
+            // aynı adımın parlaması sürüyorsa yeniden verilmez; söndüyse (adım yapılıp geri alındı, erken eşya) yeniden tam gösterilir
+            if (ipucuKademe >= 3 && vurgulu.Count > 0) return false;
             var esya = IpucuEsyasi(adimlar[n].esya);
             // eşya kapalı bir çekmecede / dolapta / kutudaysa önce onun kapağı parlar
             if (esya is SurukleEsya se && Kabi(se) is Etkilesimli kap) esya = kap;
@@ -43,8 +49,9 @@ namespace Yaramaz
             return true;
         }
 
-        /// Gösterilecek adım (erken adım, karar 1, 2026-12-20): yapılmış en ileri adımdan sonraki ilk yapılmamış adım; ilerisi
-        /// yapılmışsa geri alınan önceki adım (ör. kapanan kapak) yeniden gösterilmez. Hepsi yapılmışsa ilk yapılmamış, o da yoksa son adım.
+        /// Gösterilecek adım, her basışta dünya durumuna bakılarak (erken adım, karar 1, 2026-12-20): yapılmış en ileri adımdan sonraki
+        /// ilk yapılmamış adım; ilerisi yapılmışsa geri alınan önceki adım (ör. kapanan kapak) önce atlanır, ilerisi bitince o gösterilir
+        /// (geri alınan yerleştirme yeniden ipucu olur). Hepsi yapılmışsa -1 (2026-12-26: yapılmış adım asla yeniden gösterilmez → bekle).
         int SiradakiAdim(IpucuAdim[] adimlar)
         {
             int son = -1;
@@ -52,7 +59,27 @@ namespace Yaramaz
             for (int i = 0; i < adimlar.Length; i++) if (tamam[i] = AdimTamam(adimlar[i])) son = i;
             for (int i = son + 1; i < adimlar.Length; i++) if (!tamam[i]) return i;
             for (int i = 0; i < adimlar.Length; i++) if (!tamam[i]) return i;
-            return adimlar.Length - 1;
+            return -1;
+        }
+
+        /// Bütün adımlar yapılmışken ipucu yazısı: durumun kendi bekleme yazısı (adım listesinin yanında ipucuYazisi), arama
+        /// durumunda "sakladın, bekle", öbürlerinde genel "bekle".
+        string BeklemeYazisi()
+        {
+            var d = durum;
+            if (d != null && d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 && d.ipucuYazisi != null && !string.IsNullOrEmpty(d.ipucuYazisi.turkce))
+                return d.ipucuYazisi.ToString();
+            if (d != null && d.arama != null && d.arama.Length > 0)
+                return Dil.T("ipucu.bekleAra", "Güzel sakladın! Şimdi bekle: bakalım bulabilecek mi?");
+            return Dil.T("ipucu.bekle", "Gereken her şeyi yaptın! Şimdi bekle ve olanları izle.");
+        }
+
+        /// Test/denetim için: ipucunun şu an göstereceği adımın sırası (-1: hepsi yapılmış, bekle; -2: oyun yok ya da adım yok).
+        public int IpucuSiradakiIndeks()
+        {
+            if (!aktif || durum == null) return -2;
+            var a = Adimlar(durum);
+            return a.Length == 0 ? -2 : SiradakiAdim(a);
         }
 
         /// Bu eşya şu anki durumun beklenen eşyası mı (ipucu adımlarında ya da kaza dışı bir geçişte adı geçiyor). Küçük hedefe
@@ -133,7 +160,7 @@ namespace Yaramaz
             var adimlar = Adimlar(durum);
             if (adimlar.Length == 0) return null;
             int i = SiradakiAdim(adimlar);
-            if (AdimTamam(adimlar[i])) return null;
+            if (i < 0) return null;
             var e = IpucuEsyasi(adimlar[i].esya);
             if (e is SurukleEsya se && se.Tutuluyor) e = null; // eşya zaten elde: gideceği yer önemli
             if (e == null) e = Etkilesimli.Bul(adimlar[i].yer);

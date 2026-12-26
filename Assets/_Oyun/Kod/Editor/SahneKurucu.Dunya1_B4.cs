@@ -820,7 +820,8 @@ namespace Yaramaz.Editor
                     planYazisi = new Metin("sv32.plan.silin", "Paspas! Ayaklarını silip öyle girecek."),
                     kimlik = "silin", niyetSimge = kalp, niyetRenk = camurRenk, hedef = "paspas", yaklasma = 0.12f, varinca = Varis.Bekle,
                     gecisler = new[] { B4Dokun("paspas", "silindi", Sonuc.SonrakiDurum, "kedi") },
-                    ipucuEsya = "paspas", ipucuYazisi = new Metin("sv32.ipucu.silin", "Ayaklarını siliyor: biraz bekle."),
+                    // yalnız bekleme yazısı (2026-12-26): oyuncunun yapacağı iş yok, paspas parlamaz, ipucu hakkı düşmez
+                    ipucuYazisi = new Metin("sv32.ipucu.silin", "Ayaklarını siliyor: biraz bekle."),
                 },
                 new Durum
                 {

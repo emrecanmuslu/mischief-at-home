@@ -461,6 +461,7 @@ namespace Yaramaz
             var adimlar = Adimlar(durum);
             if (adimlar.Length == 0) return null;
             int n = SiradakiAdim(adimlar);
+            if (n < 0) return BeklemeYazisi(); // hepsi yapılmış: bekle (yapılmış adım yeniden söylenmez)
             var yz = adimlar[n].yazi;
             return yz != null && !string.IsNullOrEmpty(yz.turkce) ? yz.ToString() : null;
         }
