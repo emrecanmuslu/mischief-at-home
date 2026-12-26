@@ -138,14 +138,9 @@ namespace Yaramaz.Editor
         {
             const float w = 0.56f, h = 0.6f, d = 0.16f;
             var k = new GameObject("AynaDolabi").transform;
-            Govde(k, w, h, d, new Color(0.93f, 0.92f, 0.88f), 0.33f);
-            // üst rafta babanın süs eşyaları (krem kavanozu, tıraş fırçası, diş fırçası bardağı): sabit, çarpışmalı
-            Kutu(k, "Krem", new Vector3(0.07f, 0.06f, 0.07f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.95f, 0.86f, 0.70f), new Vector3(0.15f, 0.3675f, 0f), false);
-            Kutu(k, "FircaSap", new Vector3(0.03f, 0.07f, 0.03f), 0.4f, Kutu3B.Malzeme.Plastik, new Color(0.62f, 0.45f, 0.32f), new Vector3(0.04f, 0.3725f, 0f), false);
-            Kutu(k, "FircaKil", new Vector3(0.04f, 0.04f, 0.04f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.90f, 0.86f, 0.78f), new Vector3(0.04f, 0.4275f, 0f), false);
-            Kutu(k, "Bardak", new Vector3(0.06f, 0.09f, 0.06f), 0.35f, Kutu3B.Malzeme.Plastik, new Color(0.55f, 0.75f, 0.70f), new Vector3(-0.14f, 0.3825f, 0f), false);
-            Kutu(k, "DisFircasi", new Vector3(0.012f, 0.12f, 0.012f), 0.4f, Kutu3B.Malzeme.Plastik, BnyTuruncu, new Vector3(-0.13f, 0.44f, 0f), false);
-            Carpisma(k, "DisFircasi", "FircaKil"); // gövde + süsler (kapak sonra kendi çarpıştırıcısıyla eklenir)
+            // iç raf yok (kullanıcı kararı 2026-12-26: raflar arasına eşya sığmıyordu): içi tek bölme, eşya tabana konur.
+            // Eski üst raf süsleri (krem, fırça, bardak) de kalktı: görseli modele geçince yalnız görünmez çarpıştırıcıları kalmıştı.
+            Govde(k, w, h, d, new Color(0.93f, 0.92f, 0.88f));
             // ayna kapak: beyaz çerçeve, içinde ayna, küçük tutamak
             var a = BnyKapak(k, w, h, d, 0.005f, new Color(0.95f, 0.95f, 0.92f), "aynaDolabi", "aynaKapali", "aynaIci", 0.06f, new Vector2(0.22f, 0.05f),
                              new Vector3(0, h / 2, 0), new Vector3(w - 0.06f, h - 0.08f, d - 0.03f));

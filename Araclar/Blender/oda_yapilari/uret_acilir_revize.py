@@ -240,7 +240,7 @@ def m_banyo_lavabo():
     parca_pivot("AynaDolabi_Cam", bm_a, m_cam, pivot=(-0.40, 0.05, 1.50), parent=ak, yumusak=False)
     return lambda: (ac_kap("Kapak_Sol", deg_z=-95), ac_kap("Kapak_Sag", deg_z=95), ac_kap("AynaDolabi_Kapak", deg_z=-85))
 
-# 8. Yapi_AynaDolabi (Tekil AynaDolabi.prefab 1-1: ici oyuk + 2 raf + sol menteseli kapak + ayna child!)
+# 8. Yapi_AynaDolabi (Tekil AynaDolabi.prefab 1-1: ici oyuk, rafsiz (2026-12-26) + sol menteseli kapak + ayna child!)
 def m_ayna_dolabi():
     m_ahsap = mat("Ahsap",(0.70,0.52,0.34),0.74)
     m_krem  = mat("Krem",(0.96,0.93,0.86),0.72)
@@ -248,8 +248,7 @@ def m_ayna_dolabi():
     m_cam   = mat("Cam",(0.76,0.90,0.96),0.08,coat=0.95)
     bm = bmesh.new()
     add_hollow_box(bm, (0, 0, 0.37), (0.78, 0.20, 0.74), wall=0.024, open_front=True, bevel=0.008)
-    add_box(bm, (0, 0.01, 0.25), (0.72, 0.15, 0.02))
-    add_box(bm, (0, 0.01, 0.49), (0.72, 0.15, 0.02))
+    # ic raf yok (kullanici karari 2026-12-26: raflar arasina esya sigmiyordu): ici tek bolme, esya tabana konur
     parca("Govde", bm, m_krem)
     ak = yap_kapak("Kapak", (0, -0.105, 0.37), (0.76, 0.028, 0.72), "sol", m_ahsap, m_alt, kulp_taraf="sag", kulp_tip="topuz", kulp_z_off=-0.10)
     bm_a = bmesh.new(); add_box(bm_a, (0, -0.122, 0.37), (0.66, 0.012, 0.62))
@@ -398,7 +397,10 @@ TUM_ACILIR = [
     (MOB_DIR,  PREV_MOB,  "mob_12_oyuncak_sandigi.png",     "Mob_OyuncakSandigi",     m_oyuncak_sandigi),
 ]
 
+# tek model yeniden uretimi (2026-12-26): ACILIR_SADECE=Yapi_AynaDolabi blender -b -P uret_acilir_revize.py
+SADECE = os.environ.get("ACILIR_SADECE")
 for fbx_dir, prev_dir, png_ad, fbx_ad, fn in TUM_ACILIR:
+    if SADECE and fbx_ad != SADECE: continue
     temizle()
     ac_fn = fn()
     disa_aktar_hiyerarsi(fbx_dir, fbx_ad)
