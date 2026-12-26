@@ -63,14 +63,14 @@ namespace Yaramaz.Editor
             foreach (var te in liste)
             {
                 var x = te;
-                SurukleEsya e = null; GameObject elde = null; Texture2D tuval = null;
+                SurukleEsya e = null; Texture2D tuval = null;
                 int an = 0; float tAn = 0f; bool alBitti = false, yuruyor = false, bitti = false; float tAl = 0f, tYuru = 0f;
                 l.Add(new Kosul
                 {
                     ad = "tutus_" + x.ad, kurBekle = 0.6f, enCok = 16f, sonBekle = 0.05f,
                     kur = () =>
                     {
-                        an = 0; tAn = 0f; alBitti = yuruyor = bitti = false; elde = null; e = null;
+                        an = 0; tAn = 0f; alBitti = yuruyor = bitti = false; e = null;
                         tuval = new Texture2D(TkBoy * 3, TkBoy * 2, TextureFormat.RGB24, false);
                         var gri = Enumerable.Repeat(new Color(0.25f, 0.25f, 0.25f), TkBoy * 3 * TkBoy * 2).ToArray(); tuval.SetPixels(gri);
                         c.Yerles(C - yan * 0.7f, A(yan));

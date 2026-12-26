@@ -108,14 +108,13 @@ namespace Yaramaz
         /// Bildirime basılarak açıldıysa ilgili ekran (menü hazır olunca).
         void BildirimleAcildi()
         {
-            var tur = Bildirimler.AcanTur(); if (string.IsNullOrEmpty(tur)) return;
-            Tween.Delay(this, 1.2f, a =>
+            StartCoroutine(Bildirimler.AcanTur(tur => Tween.Delay(this, 1.2f, a =>
             {
                 if (!a.MenuSakin) return; // bildirimle açılsa da yalnız sakin ana menüde (geçiş, kart, pano yokken)
                 if (tur == "takvim") a.TakvimAc();
                 else if (tur == "sandik") a.SandikAc();
                 else if (tur == "ev") a.EvimAc();
-            }, useUnscaledTime: true);
+            }, useUnscaledTime: true)));
         }
 
         /// 5. seviyeden sonra bir kez (reddederse 7 gün sonra bir kez daha): kendi kartımız, "Evet" → sistem izni. Kapanınca devam.

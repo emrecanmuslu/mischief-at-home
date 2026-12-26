@@ -21,7 +21,10 @@ namespace Yaramaz
     /// </summary>
     public static class Analiz
     {
-        static bool hazir, basladi, firebaseHazir;
+        static bool hazir, basladi;
+#pragma warning disable CS0414 // yalnız cihaz derlemesinde okunur (#if !UNITY_EDITOR); editörde "kullanılmıyor" uyarısı yanıltıcı
+        static bool firebaseHazir;
+#pragma warning restore CS0414
         static readonly List<System.Action> bekleyen = new List<System.Action>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

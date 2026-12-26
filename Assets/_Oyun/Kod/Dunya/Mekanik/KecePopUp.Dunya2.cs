@@ -111,7 +111,6 @@ namespace Yaramaz
                 case PopUpModu.Kablo: FisBirak(); break;
                 case PopUpModu.TahtaCiz: TahtaBirak(); break;
                 case PopUpModu.Frekans: FrekansBirak(); break;
-                case PopUpModu.Fermuar: fermuarHizSon = float.NaN; break;
             }
         }
 
@@ -218,7 +217,7 @@ namespace Yaramaz
 
         // ------------------------------------------------------------------ Fermuar (M2-2a)
         // Başlık parmağı izler (yalnız ileri); geçtiği dişler kilitlenir (kapat) ya da açılır. Sessiz modda hızlı çekiş gürültü yapar.
-        readonly List<RectTransform> disUst = new(), disAlt = new(); RectTransform icAralik, surgu; float fermuarHizSon = float.NaN, sonGurultu = -10f;
+        readonly List<RectTransform> disUst = new(), disAlt = new(); RectTransform icAralik, surgu; float sonGurultu = -10f;
         bool takildi, takilmaGecti; RectTransform canta;
         const float FermY = -10f;
 

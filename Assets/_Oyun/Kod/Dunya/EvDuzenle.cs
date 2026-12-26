@@ -226,16 +226,6 @@ namespace Yaramaz
             if (selT != null) Tween.ShakeLocalPosition(selT, Vector3.right * 0.05f, 0.3f, useUnscaledTime: true);
         }
 
-        /// Seçili eşyanın tepesinin ekran noktası (yüzen hap barı buraya oturur).
-        public bool TepeEkran(out Vector2 ekran)
-        {
-            ekran = default; var e = SeciliEsya; if (selT == null || e == null) return false;
-            var b = oda.Sinir(secili);
-            var p = selT.position + Vector3.up * (b.size.y + 0.15f);
-            var s = kam.WorldToScreenPoint(p); if (s.z < 0f) return false;
-            ekran = s; return true;
-        }
-
         /// Seçili eşyanın dünya merkezi.
         public Vector3 SeciliMerkez => selT != null ? selT.position : oda.Merkez;
 

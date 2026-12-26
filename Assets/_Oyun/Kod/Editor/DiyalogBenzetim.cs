@@ -36,7 +36,7 @@ namespace Yaramaz.Editor
             var eskiDepo = DiyalogSirasi.Depo; var eskiSaat = DiyalogSirasi.Saat;
             var rs = new System.Random(tohum);
             var rapor = new StringBuilder();
-            int hataAra = 0, hataOturum = 0, cozulmeyen = 0, gosterim = 0, anlikGosterim = 0, anlikFirsat = 0, anlikAc = 0;
+            int hataAra = 0, hataOturum = 0, cozulmeyen = 0, gosterim = 0, anlikGosterim = 0, anlikFirsat = 0;
             int enUzunBekleme = 0, enCokFirsat = 0; long toplamBekleme = 0; int beklemeSay = 0, enUzunAnlikAclik = 0;
             var turSay = new Dictionary<DiyalogSirasi.Tur, int>();
             string ilkHata = null;

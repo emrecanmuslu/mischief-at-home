@@ -384,7 +384,7 @@ namespace Yaramaz.Editor
         // Her seviyeyi açar, her durumda ipucu adımlarını (asıl çözüm) uygular; bitiş panosu = geçti, kaza / süre aşımı / hata = kaldı.
         // Sonuç Kontrol/regresyon.txt'ye yazılır. Play'de: SeviyeTest.Regresyon(1, 40).
         static int rNo, rSon, rHata; static double rBas, rAdimZamani, rDurumZamani; static string rDurum; static int rAdim, rDeneme;
-        static System.Text.StringBuilder rRapor; static bool rAcildi;
+        static System.Text.StringBuilder rRapor;
         public static bool RegresyonSuruyor { get; private set; }
         public static string RegresyonRaporu => rRapor == null ? "" : rRapor.ToString();
 
@@ -467,7 +467,7 @@ namespace Yaramaz.Editor
 
         static void SeviyeyiBaslat()
         {
-            rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rAcildi = false; rErkenYapildi = false;
+            rHata = 0; rDurum = null; rAdim = 0; rDeneme = 0; rErkenYapildi = false;
             rBas = EditorApplication.timeSinceStartup; rAdimZamani = rBas + 1.0;
             try { Ac(rNo); } catch (System.Exception e) { rRapor.AppendLine($"{rNo:00} AÇILMADI {e.Message}"); Sonraki(); }
         }
@@ -522,7 +522,6 @@ namespace Yaramaz.Editor
             // plan anı (Revize 4b): oyuncu gibi dokunarak geçilir (atlama yolu da sınanır, süre kısalır)
             if (!aktif && (bool)typeof(OyunAkisi).GetField("planSuruyor", F).GetValue(oa)) { typeof(OyunAkisi).GetMethod("PlanAtla", F).Invoke(oa, null); return; }
             if (!aktif) return;
-            rAcildi = true;
             var d = typeof(BolumYoneticisi).GetField("durum", F).GetValue(y) as Durum;
             if (d == null) return;
             if (rErken && !rErkenYapildi) { rErkenYapildi = true; ErkenAdimlar(); return; }

@@ -128,17 +128,20 @@ namespace Yaramaz
             NotificationCenter.ClearBadge();
         }
 
-        /// Oyunu açan bildirimin türü (yoksa null); bir kez okunur.
-        public static string AcanTur()
+        /// Oyunu açan bildirimin türü (yoksa geri çağrılmaz); bir kez okunur. Eskimiş LastRespondedNotification yerine
+        /// QueryLastRespondedNotification (Mobile Notifications 2.4+, sorgu yerel tarafta beklenir).
+        public static IEnumerator AcanTur(Action<string> sonuc)
         {
-            if (!Destekli || !kuruldu) return null;
-            var n = NotificationCenter.LastRespondedNotification;
-            if (!n.HasValue) return null;
-            string tur = n.Value.Data;
-            if (n.Value.Identifier.HasValue && Kayit.GetInt("bildirim.sonAcan", 0) == n.Value.Identifier.Value) return null; // aynısını iki kez sayma
-            if (n.Value.Identifier.HasValue) Kayit.SetInt("bildirim.sonAcan", n.Value.Identifier.Value);
+            if (!Destekli || !kuruldu) yield break;
+            var op = NotificationCenter.QueryLastRespondedNotification();
+            yield return op;
+            if (op.State != QueryLastRespondedNotificationState.HaveRespondedNotification) yield break;
+            var n = op.Notification;
+            string tur = n.Data;
+            if (n.Identifier.HasValue && Kayit.GetInt("bildirim.sonAcan", 0) == n.Identifier.Value) yield break; // aynısını iki kez sayma
+            if (n.Identifier.HasValue) Kayit.SetInt("bildirim.sonAcan", n.Identifier.Value);
             Analiz.Olay("notif_open", ("tur", tur ?? ""));
-            return tur;
+            if (!string.IsNullOrEmpty(tur)) sonuc?.Invoke(tur);
         }
     }
 }
