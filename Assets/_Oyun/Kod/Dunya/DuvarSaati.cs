@@ -1,15 +1,17 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
 {
     /// <summary>
     /// Pilli duvar saati (Seviye 10, 2026-12-13; ters köşe "zamanı kullan"): pili bitmiş, durmuş. Pil, saatin pil yerine
-    /// (duvar yuvası) bırakılınca içine girer, saniye kolu döner. Pilliyken saate her dokunuş akrebi bir saat ileri alır
-    /// (yelkovan bir tur döner) ve "Dokunuldu saat → &lt;saat&gt;" yayınlanır (ör. "9"). Pilsizken dokunuş boş tıklar ("pilsiz").
+    /// (duvar yuvası) bırakılınca içine girer, saniye kolu döner. Pilliyken saate dokununca keçe saat penceresi açılır
+    /// (Seviye 34, 2026-12-27 kullanıcı isteği: saat kendiliğinden dönmesin): oyuncu yelkovanı daire çizerek çevirir, akrep
+    /// orantılı döner; çalma saatine gelince kollar oturur, pencere kapanır, dünyadaki saat o saate döner ve
+    /// "Dokunuldu saat → &lt;saat&gt;" yayınlanır (ör. "9"). Pilsizken dokunuş boş tıklar ("pilsiz").
     /// Kollar yerel z ekseninde döner; saatin önü yerel -z. Update yok.
     /// </summary>
-    public class DuvarSaati : Etkilesimli, IDokunulur, IBaslangicDurumu
+    public class DuvarSaati : Etkilesimli, IDokunulur, IBaslangicDurumu, ITestCozum
     {
         public Transform akrep, yelkovan, saniye;
         [Tooltip("Pilin bırakıldığı yer (saatin çocuğu, duvar yuvası; yalnız pili kabul eder)")]
@@ -82,12 +84,25 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "pilsiz");
                 return;
             }
-            saat = saat % 12 + 1;
+            if (KecePopUp.Acik) return;
+            if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
+            if (saat == calma) { Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 4f), 0.25f, 10); Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.6f, 1.1f, 8f); return; }
+            KecePopUp.Ac(PopUpModu.Kadran, r => { if (r == 1 && this != null) SaatAyarla(calma); }, ayar: new PopUpAyar { kadran = "saat", saatBas = saat, saatHedef = calma });
+        }
+
+        /// Otomatik çözücü (SeviyeTest): pencere açmadan saati çalma saatine getirir.
+        public void TestCoz() { if (pilli && saat != calma) SaatAyarla(calma); }
+
+        /// Dünyadaki saat yeni saate döner (yelkovan aradaki turları atar), çalma saatinde çan çalar, olay yayınlanır.
+        void SaatAyarla(int yeni)
+        {
+            int tur = Mathf.Abs(yeni - saat); if (tur > 6) tur = 12 - tur;
+            saat = yeni;
             ayar.Stop();
             var hedef = Quaternion.Euler(0, 0, -saat * 30f);
             ayar = Sequence.Create();
             if (akrep != null) ayar.Group(Tween.LocalRotation(akrep, hedef, 0.35f, Ease.OutBack));
-            if (yelkovan != null) ayar.Group(Tween.Custom(this, 0f, 1f, 0.35f, (s, t) => s.yelkovan.localRotation = Quaternion.Euler(0, 0, -360f * t)));
+            if (yelkovan != null) ayar.Group(Tween.Custom(this, 0f, 1f, 0.35f, (s, t) => s.yelkovan.localRotation = Quaternion.Euler(0, 0, -360f * Mathf.Max(1, tur) * t)));
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 1.1f, 8f);
             if (saat == calma)
             {

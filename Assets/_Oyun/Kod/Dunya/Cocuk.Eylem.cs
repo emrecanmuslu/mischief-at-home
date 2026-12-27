@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -65,10 +65,57 @@ namespace Yaramaz
                     return 1.3f;
                 case "Sula":
                     return Sula(bak);
+                case "Yat":
+                    return Yat(bak);
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
             }
+        }
+
+        /// Kanepeye yatma (TestFlight, 2026-12-27, Seviye 34 "Saat": "uykusu geldi" deyip kanepenin yanında duruyordu): kanepenin
+        /// oturma yerine tırmanır (Basamak), sonra yan yatıp kıvrılır: beden kanepenin uzun ekseni boyunca, yüzü odaya dönük, kalçadan
+        /// hafif bükük (Egil klibinin bir karesi, dondurulur); kanepeye yumuşak "puf" sesi. Oturma yüksekliği kanepenin çarpıştırıcısına
+        /// yukarıdan ışınla bulunur (içine geçmez). Kanepe bulunamazsa yalnız esner gibi durur. Süresini döndürür (bitiş ondan sonra).
+        float Yat(Vector3 bak)
+        {
+            var kn = Etkilesimli.Bul("kanepe"); // oturak yuvası (OturakYeri): kanepe modelinin çocuğu, oturma yüzeyinde
+            if (kn == null) { Hareket("Dusun", 0.2f); return 1.6f; }
+            var T = kn.transform.parent != null ? kn.transform.parent : kn.transform; // eksenler ve çarpıştırıcı kanepe modelinden
+            Vector3 uzun = Vector3.ProjectOnPlane(T.right, Vector3.up).normalized, derin = Vector3.ProjectOnPlane(T.forward, Vector3.up).normalized;
+            var ben = transform.position; var mrk = kn.transform.position;
+            var on = Vector3.Dot(ben - mrk, derin) >= 0f ? derin : -derin; // oturma yeri çocuğun geldiği yanda (sırtlık arkada)
+            var bas = Vector3.Dot(ben - mrk, uzun) >= 0f ? -uzun : uzun;    // baş çocuğun uzak ucunda: ayakları geldiği yanda
+            var orta = mrk; // oturak yuvası oturma yerinin ortasında
+            float oturma = float.NegativeInfinity;
+            var isin = new Ray(orta + Vector3.up * 2f, Vector3.down);
+            foreach (var c in T.GetComponentsInChildren<Collider>())
+                if (c.enabled && !c.isTrigger && c.Raycast(isin, out var h, 3f)) oturma = Mathf.Max(oturma, h.point.y);
+            orta.y = float.IsNegativeInfinity(oturma) ? mrk.y : oturma;
+            float boy = 1.1f;
+            var smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (smr != null) boy = Mathf.Max(0.6f, smr.bounds.size.y);
+            var tir = Tirman(orta - bas * 0.15f, orta + bas);
+            float tSure = tir.isAlive ? tir.durationTotal : 0.9f;
+            int no = eylemNo;
+            // yan yatış: bedenin "yukarısı" başa, önü odaya; ayak ucu kanepenin ayak tarafında, gövde kalınlığı kadar yukarıda
+            var yatR = Quaternion.LookRotation(on, bas);
+            var yatP = orta - bas * (boy * 0.48f) + Vector3.up * (boy * 0.11f) - on * (boy * 0.06f);
+            Tween.Delay(this, tSure + 0.1f, k =>
+            {
+                if (k.eylemNo != no) return;
+                k.tirmaniyor = true; k.yatiyor = true; // ayaklar klipten (yerde kilitlenmez); bitiş tepkisi kaldırmaz
+                if (k.animator != null) { k.animator.speed = 1f; k.Oynat(Durum("Egil"), 0.35f, 0.15f * 9.57f); }
+                var p0 = k.transform.position; var r0 = k.transform.rotation;
+                Tween.Custom(k, 0f, 1f, 0.75f, (c, v) =>
+                {
+                    float e = v * v * (3f - 2f * v);
+                    var p = Vector3.Lerp(p0, yatP, e); p.y += Mathf.Sin(v * Mathf.PI) * 0.06f;
+                    c.transform.SetPositionAndRotation(p, Quaternion.Slerp(r0, yatR, e));
+                });
+                Tween.Delay(k, 0.4f, u => { if (u.eylemNo == no && u.animator != null) u.animator.speed = 0f; }); // kıvrık poz donar
+                Tween.Delay(k, 0.7f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, yatP, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
+            });
+            return tSure + 0.1f + 0.75f + 1.3f;
         }
 
         static readonly Color SulamaSuyu = new(0.52f, 0.70f, 0.82f);
@@ -168,6 +215,7 @@ namespace Yaramaz
         /// Bölüm kazanıldı, çocuk mutlu: sevinç (kucağında eşya varsa sarılıp kıkırdar).
         public void Sevin()
         {
+            if (yatiyor) { Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.35f, 0.8f, 8f); return; } // uykusunda tatlı bir kıkırtı
             if (kucakta || animator == null) { Kikir(); return; }
             Dur(); KollariUzat(false, 0.2f);
             BalonGizle();
@@ -531,6 +579,7 @@ namespace Yaramaz
         /// Planı bozulunca: "?" balonu, şaşırma.
         public void Saskin()
         {
+            if (yatiyor) return; // kanepede uyuyor (Yat): bitiş tepkisi onu kaldırmaz
             Dur(); KollariUzat(false, 0.2f);
             BalonIcerik(simge: false, unlemVar: false, soruVar: true, sayacVar: false);
             if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);

@@ -158,6 +158,7 @@ namespace Yaramaz
 
         string KadranBaslik()
         {
+            if (ayar.kadran == "saat") return Dil.F("popup.saat", "Yelkovanı daire çizerek çevir: saat {0} olsun!", ayar.saatHedef);
             if (ayar.kadran == "radyo")
                 return ayar.gizliHedef ? Dil.T("popup.kadranRadyoGizli", "Radyoyu doğru istasyona çevir!") : Dil.T("popup.kadranRadyo", "Radyoyu yeşil istasyona çevir!");
             return ayar.gizliHedef ? Dil.T("popup.kadranGizli", "Kadranı doğru ayara çevir!") : Dil.T("popup.kadran", "Kadranı kilit simgesine çevir!");
@@ -165,6 +166,7 @@ namespace Yaramaz
 
         void KadranKur()
         {
+            if (ayar.kadran == "saat") { SaatKur(); return; }
             bool gizli = ayar.gizliHedef; kadranRadyo = ayar.kadran == "radyo";
             if (kadranRadyo) Dunya23Ses.Hazirla();
             var kt = Cizim("kadran_Tabla");
@@ -329,6 +331,7 @@ namespace Yaramaz
             {
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
+                if (saatKip) saatOnceki = float.NaN;
                 if (mod == PopUpModu.Kadran) { kadranTuttu = (y - kadranMerkez).magnitude < 300f; kadranDondu = false; }
                 if (YeniModMu) YeniBasti(y);
                 if (mod == PopUpModu.Bant) BantBasti(y);
@@ -341,7 +344,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Kes: Kes(y); break;
                 case PopUpModu.Bant: Bantla(y); break;
-                case PopUpModu.Kadran: Cevir(y); break;
+                case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else Cevir(y); break;
                 case PopUpModu.Vana: VanaCevir(y); break;
                 case PopUpModu.Sil: Sil(y); break;
                 default: Doldur(); break;
@@ -614,6 +617,83 @@ namespace Yaramaz
             }
         }
 
+        // ------------------------------------------------------------------ duvar saati (Seviye 34, 2026-12-27)
+        // Kullanıcı isteği: saat kendiliğinden dönmesin, oyuncu kendisi çevirsin. Keçe saat kadranı: 12 rakam, hedef rakam yeşil.
+        // Parmak yelkovanı daire çizerek döndürür (vana gibi birikimli açı; iki yöne), akrep yelkovanın 1/12'si kadar döner. Her
+        // 5 dakikada tık + hafif titreşim, her saat başında tok tık. Hedef saate ±8° gelince kollar yerine oturur ve başarı; parmak
+        // ±30° içinde kalkarsa yine oturur, uzaktaysa yelkovan hafifçe sallanır (yerinde kalır).
+        bool saatKip; float saatOnceki = float.NaN, saatHedefAci; RectTransform akrepR;
+
+        void SaatKur()
+        {
+            saatKip = true;
+            var tabla = Mekanik.Kece("Tabla", alan, new Vector2(540, 540), new Color(0.93f, 0.89f, 0.80f), 270);
+            tabla.anchoredPosition = new Vector2(0, -30); kadranMerkez = tabla.anchoredPosition;
+            int bas = Mathf.Clamp(ayar.saatBas, 1, 12), hedef = Mathf.Clamp(ayar.saatHedef, 1, 12);
+            for (int i = 0; i < 60; i++)
+            {
+                if (i % 5 == 0) continue;
+                float a = i * 6f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                var c = Mekanik.Duz("Dakika", tabla, new Vector2(5, 14), new Color(0.45f, 0.36f, 0.28f, 0.55f));
+                c.anchoredPosition = yon * 238f; c.localEulerAngles = new Vector3(0, 0, -a);
+            }
+            for (int h = 1; h <= 12; h++)
+            {
+                float a = h * 30f; var yon = new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+                bool hd = h == hedef;
+                if (hd) { var k = Mekanik.Kece("Hedef", tabla, new Vector2(96, 96), Mekanik.KeceYesil, 48, true, false); k.anchoredPosition = yon * 192f; }
+                var y = Mekanik.Yazi("Rakam", tabla, new Vector2(90, 70), yon * 192f, hd ? 50 : 42, hd ? Color.white : Mekanik.KeceKahve, h.ToString());
+                y.raycastTarget = false;
+            }
+            akrepR = Mekanik.Duz("Akrep", tabla, new Vector2(28, 130), Mekanik.KeceKahve); akrepR.pivot = new Vector2(0.5f, 0.1f); akrepR.anchoredPosition = Vector2.zero;
+            ibre = Mekanik.Duz("Yelkovan", tabla, new Vector2(18, 205), Mekanik.KeceKirmizi); ibre.pivot = new Vector2(0.5f, 0.08f); ibre.anchoredPosition = Vector2.zero;
+            Mekanik.Kece("Gobek", tabla, new Vector2(64, 64), Mekanik.KeceKahve, 32);
+            // hedefe en kısa yol (ileri ya da geri); oyuncu iki yöne de çevirebilir
+            int fark = hedef - bas; if (fark > 6) fark -= 12; else if (fark < -6) fark += 12;
+            saatHedefAci = fark * 360f;
+            ilerleme = 0f; SaatKollari();
+        }
+
+        void SaatKollari()
+        {
+            ibre.localEulerAngles = new Vector3(0, 0, -ilerleme);
+            akrepR.localEulerAngles = new Vector3(0, 0, -(Mathf.Clamp(ayar.saatBas, 1, 12) * 30f + ilerleme / 12f));
+        }
+
+        void SaatCevir(Vector2 y)
+        {
+            if (kapaniyor) return;
+            var d = y - kadranMerkez; if (d.magnitude < 45f) { saatOnceki = float.NaN; return; }
+            float a = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; // saat yönü artı
+            if (float.IsNaN(saatOnceki)) { saatOnceki = a; return; }
+            float fark = Mathf.DeltaAngle(saatOnceki, a); saatOnceki = a;
+            float eski = ilerleme;
+            ilerleme = Mathf.Clamp(ilerleme + fark, -6f * 360f, 6f * 360f);
+            SaatKollari();
+            if (Mathf.FloorToInt(ilerleme / 360f) != Mathf.FloorToInt(eski / 360f)) { Ses.Cal(Ses.Tur.Tik, 0.8f, 0.8f); Titresim.Cal(Titresim.Tur.Orta, 0.6f); }
+            else if (Mathf.FloorToInt(ilerleme / 30f) != Mathf.FloorToInt(eski / 30f)) { Ses.Cal(Ses.Tur.Tik, 0.5f, 1.25f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
+            if (Mathf.Abs(ilerleme - saatHedefAci) < 8f) SaatOtur();
+        }
+
+        void SaatBirakti()
+        {
+            saatOnceki = float.NaN;
+            if (kapaniyor) return;
+            if (Mathf.Abs(ilerleme - saatHedefAci) < 30f) SaatOtur();
+            else if (ibre != null) Tween.ShakeLocalRotation(ibre, new Vector3(0, 0, 5f), 0.2f, 10, useUnscaledTime: true);
+        }
+
+        /// Kollar hedefe tık diye oturur (kısa yaylanma), çift tık + titreşim, sonra başarı.
+        void SaatOtur()
+        {
+            if (kapaniyor) return;
+            basili = false; ilerleme = saatHedefAci; SaatKollari();
+            Tween.PunchScale(ibre, Vector3.one * 0.15f, 0.25f, 6, useUnscaledTime: true);
+            Tween.PunchScale(akrepR, Vector3.one * 0.15f, 0.25f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Tik, 0.9f, 1.5f); Titresim.Cal(Titresim.Tur.Orta);
+            Basardi();
+        }
+
         /// Gizli hedefte parmak kalkınca: ibre en yakın dilime oturur; doğruysa başarı, yanlışsa kısa ret ve -1 (olay "tasti").
         void KadranGizliBirakti()
         {
@@ -653,6 +733,7 @@ namespace Yaramaz
         {
             if (YeniModMu) { YeniBirakti(y); return; }
             if (mod == PopUpModu.Bant) { BantBirakti(); return; }
+            if (mod == PopUpModu.Kadran && saatKip) { SaatBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {
                 if (ayar.gizliHedef) KadranGizliBirakti();

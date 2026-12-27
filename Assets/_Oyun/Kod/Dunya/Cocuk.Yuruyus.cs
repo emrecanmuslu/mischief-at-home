@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -138,7 +138,7 @@ namespace Yaramaz
         /// dönüş fren bitince başlar (süre ona göre).
         public float BakDon(Vector3 nokta, bool adimli = true)
         {
-            if (hareket.isAlive) return 0f;
+            if (hareket.isAlive || yatiyor) return 0f; // kanepede uyurken (Yat) kameraya/hedefe dönmez
             var d = nokta - transform.position; d.y = 0f;
             if (d.sqrMagnitude < 0.0001f) return 0f;
             float hedefYaw = Quaternion.LookRotation(-d).eulerAngles.y;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
@@ -30,7 +30,8 @@ namespace Yaramaz
         public bool bilye;                           // DengeLabirent: tuzak bilye
         public Action<float> gurultu;                // sessiz fermuar / bilye: gürültü barına ekle
         public bool gizliHedef;                      // Kadran: hedef dilim işaretsiz (ayar ipucudan öğrenilir); yanlış dilim "tasti"
-        public string kadran = "";                   // Kadran görünümü: "" çamaşır makinesi, "radyo" frekans kadranı
+        public string kadran = "";                   // Kadran görünümü: "" çamaşır makinesi, "radyo" frekans kadranı, "saat" duvar saati
+        public int saatBas = 7, saatHedef = 9;       // Kadran "saat" (Seviye 34, 2026-12-27): başlangıç ve hedef saat (1..12)
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
         public string ek;                            // çıktı

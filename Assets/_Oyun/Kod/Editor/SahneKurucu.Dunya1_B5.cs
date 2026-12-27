@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
@@ -310,6 +310,9 @@ namespace Yaramaz.Editor
             new Gecis { olay = OlayTuru.Dokunuldu, esya = esya, yer = yer, sonuc = s, sonraki = sonraki, kaza = kaza, hemen = hemen, gizli = gizli, alir = alir };
 
         /// Uyku durumu: çocuk esner, ağır ağır hedefe (yatak, kanepe) gider; varınca başarı.
+        /// Varınca kanepeye tırmanıp yan yatar (Cocuk.Yat; TestFlight 2026-12-27, Seviye 34: kanepenin yanında durup bitiyordu).
+        static Durum Yatarak(Durum d) { d.varisHareketi = "Yat"; return d; }
+
         static Durum B5Uyku(string kimlik, string hedef, Metin plan, float yaklasma = 0.6f) => new Durum
         {
             kimlik = kimlik, planYazisi = plan, niyetSimge = Sv8Simge("ay"), niyetRenk = B5Gece, hedef = hedef, yaklasma = yaklasma, hizCarpani = 0.6f,
@@ -507,9 +510,9 @@ namespace Yaramaz.Editor
                         B5Dokun("kumanda", "calisti", Sonuc.Kaza, kaza: "tv", hemen: true),
                         B5Koy("kumanda", "cocuk", Sonuc.Kaza, kaza: "kumandaVer", hemen: true),
                     },
-                    ipucuAdimlari = new[] { new IpucuAdim("saat", null, new Metin("sv38.ipucu.saat2", "Duvar saatine dokunarak ilerlet: uyku çizelgesindeki saate getir.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("saat", null, new Metin("sv38.ipucu.saat2", "Duvar saatine dokun, yelkovanı çevirerek uyku çizelgesindeki saate getir.")) },
                 },
-                B5Uyku("uyku", "kanepe", new Metin("sv38.plan.uyku", "Saat dokuz olmuş! Esneyerek kanepeye kıvrıldı."), 0.5f),
+                Yatarak(B5Uyku("uyku", "kanepe", new Metin("sv38.plan.uyku", "Saat dokuz olmuş! Esneyerek kanepeye kıvrıldı."), 0.5f)),
             };
             b.kazalar = new[]
             {

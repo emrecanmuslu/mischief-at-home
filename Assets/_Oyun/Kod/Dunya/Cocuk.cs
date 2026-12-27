@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -90,6 +90,8 @@ namespace Yaramaz
         /// O5 (kod incelemesi 2026-12-22): Eylem'in gecikmeli geri çağrıları bu sayaçla eskir; Dur() (her yeni hareket, yürüyüş,
         /// Yerles) sayacı artırır, eski eylemin "Bosta"sı sonraki koşunun ortasına düşmez.
         int eylemNo;
+        /// Kanepede yatıyor (Eylem "Yat"): bitiş tepkileri (şaşırma, sevinç) onu ayağa kaldırmaz; yeni hareket sıfırlar.
+        bool yatiyor;
 
         /// Her hareketi keser, bedeni boşta duruşa döndürür. Yürürken çağrılırsa çocuk olduğu yerde donmaz: kısa bir frenle (bir iki
         /// kapanış adımı) durur; yerinde dönüş sürerken kesilmez (ardından gelen tepki dönerken oynar). İki oda arasındaki görünmez
@@ -108,7 +110,7 @@ namespace Yaramaz
         {
             eylemNo++;
             uzanma.Stop(); hizTw.Stop(); hizOlcek = 1f;
-            tirmaniyor = false;
+            tirmaniyor = false; yatiyor = false;
             UzanmaBirak();
             if (beden != null) beden.Sifirla();
             animHiz = 1f; if (animator != null) animator.speed = 1f;
