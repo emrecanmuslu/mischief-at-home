@@ -13,6 +13,8 @@ namespace Yaramaz
     //    (ilk çentik sert, "tık" sonra cızırtı). Cırcır: geri çevirmek kurmayı bozmaz.
     //  - Ayna: küçük pencere ekranın altında, dünya görünür kalır. Aynayı yana sürükleyerek açısını ayarla; dünyadaki ayna ve
     //    ışık lekesi parmakla canlı kayar (ayar.aynaOnizle). 4 çentikte tık + titreşim, bırakınca en yakın çentiğe oturur.
+    //  - CatiKapagi (2026-12-28, Seviye 71): açık çatı kapağını parmakla aşağı çek (yaylı, dirençli; sona yaklaşınca "tok" diye
+    //    kasaya oturur), sonra yandaki sürgüyü sağa kaydırıp kilitle ("çıt"). Yarıda bırakılan kapak geri yaylanır.
     //  - Kadran "zamanlayici" (KadranKur'dan): domates zamanlayıcının kadranını sağa çevir; en az 10 dakika kurulunca oturur.
     public partial class KecePopUp
     {
@@ -28,6 +30,7 @@ namespace Yaramaz
                 "radyo" => Dil.T("popup.kurmaRadyo", "Radyonun düğmesini sağa çevir!"),
                 _ => Dil.T("popup.kurmaKutu", "Kolu daire çizerek çevir, müzik kutusunu kur!"),
             },
+            PopUpModu.CatiKapagi => Dil.T("popup.catiKapagi", "Kapağı aşağı çek, sonra sürgüyü sağa kaydır!"),
             _ => Dil.T("popup.ayna", "Aynayı yana sürükle: ışığın düştüğü yere bak!"),
         };
 
@@ -37,6 +40,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Salter: SalterKur(); break;
                 case PopUpModu.Kurma: KurmaKur(); break;
+                case PopUpModu.CatiKapagi: CatiKur(); break;
                 default: AynaKur(); break;
             }
         }
@@ -47,6 +51,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Salter: SalterBasti(y); break;
                 case PopUpModu.Kurma: kurmaOnceki = float.NaN; kurmaBekle = -1f; break;
+                case PopUpModu.CatiKapagi: CatiBasti(y); break;
                 default: aynaBasX = y.x; aynaBasU = aynaU; aynaYay.Stop(); break;
             }
         }
@@ -59,6 +64,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Salter: SalterCek(y); break;
                 case PopUpModu.Kurma: KurmaCevir(y); break;
+                case PopUpModu.CatiKapagi: CatiCek(y); break;
                 default: AynaSurukle(y); break;
             }
         }
@@ -69,6 +75,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Salter: SalterBirakti(); break;
                 case PopUpModu.Kurma: KurmaBirakti(); break;
+                case PopUpModu.CatiKapagi: CatiBirakti(); break;
                 default: AynaBirakti(); break;
             }
         }
@@ -85,6 +92,115 @@ namespace Yaramaz
         }
 
         static Vector2 Yon(float a) => new(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad));
+
+        // ------------------------------------------------------------------ çatı kapağı (Seviye 71)
+        RectTransform catiKapak, catiSurgu; readonly System.Collections.Generic.List<RectTransform> catiOklar = new();
+        float catiP, surguP, catiOnceki; int catiAsama; bool catiTut; Tween catiYay;
+        const float CatiY = 70f, CatiUst = 300f, SurguBas = 150f, SurguSon = 250f;
+        float CatiKapakY => Mathf.Lerp(CatiY + CatiUst, CatiY, catiP);
+
+        void CatiKur()
+        {
+            // kasa ve çatıdaki delik (gökyüzü); kapak delikten yukarı açık durur
+            Mekanik.Kece("Kasa", alan, new Vector2(420, 330), new Color(0.50f, 0.36f, 0.24f), 26).anchoredPosition = new Vector2(-40, CatiY);
+            Mekanik.Kece("Delik", alan, new Vector2(350, 262), new Color(0.48f, 0.66f, 0.82f), 18, false, false).anchoredPosition = new Vector2(-40, CatiY);
+            Mekanik.Kece("Bulut", alan, new Vector2(120, 46), new Color(0.95f, 0.96f, 0.97f), 23, false, false).anchoredPosition = new Vector2(-90, CatiY + 50);
+            catiKapak = Mekanik.Duz("Kapak", alan, new Vector2(10, 10), new Color(0, 0, 0, 0));
+            Mekanik.Kece("Tahta", catiKapak, new Vector2(350, 262), new Color(0.78f, 0.58f, 0.38f), 18);
+            foreach (float yy in new[] { -70f, 0f, 70f }) Mekanik.Duz("Cizgi", catiKapak, new Vector2(320, 6), new Color(0.64f, 0.46f, 0.30f)).anchoredPosition = new Vector2(0, yy);
+            var ip = Mekanik.Duz("Ip", catiKapak, new Vector2(6, 90), new Color(0.90f, 0.86f, 0.74f)); ip.anchoredPosition = new Vector2(0, -176);
+            Mekanik.Kece("Halka", catiKapak, new Vector2(56, 56), Mekanik.KeceKirmizi, 28).anchoredPosition = new Vector2(0, -226);
+            // sürgü yuvası kasanın sağında; sürgü kapak oturunca görünür
+            Mekanik.Kece("SurguYuva", alan, new Vector2(170, 54), new Color(0.40f, 0.40f, 0.42f), 14, false, false).anchoredPosition = new Vector2(SurguBas + 10, CatiY - 100);
+            Mekanik.Kece("Karsilik", alan, new Vector2(54, 70), new Color(0.32f, 0.32f, 0.34f), 12, false, false).anchoredPosition = new Vector2(SurguSon + 40, CatiY - 100);
+            catiSurgu = Mekanik.Duz("Surgu", alan, new Vector2(10, 10), new Color(0, 0, 0, 0));
+            Mekanik.Kece("Demir", catiSurgu, new Vector2(150, 30), new Color(0.66f, 0.68f, 0.72f), 14, false, false);
+            Mekanik.Kece("Topuz", catiSurgu, new Vector2(46, 46), Mekanik.KeceSari, 23).anchoredPosition = new Vector2(-30, 0);
+            catiP = 0f; surguP = 0f; catiAsama = 0; catiTut = false;
+            CatiGuncelle(); CatiOklar(true);
+        }
+
+        void CatiOklar(bool dikey)
+        {
+            foreach (var o in catiOklar) if (o != null) Object.Destroy(o.gameObject);
+            catiOklar.Clear();
+            for (int i = 0; i < 5; i++)
+            {
+                var o = Mekanik.Kece("Ok", alan, Vector2.one * (20f + i * 4f), Mekanik.KeceSari, 13f, false, false);
+                o.anchoredPosition = dikey ? new Vector2(230, CatiY + 230 - i * 55f) : new Vector2(-170 + i * 55f, CatiY - 190);
+                catiOklar.Add(o);
+            }
+        }
+
+        void CatiGuncelle()
+        {
+            if (catiKapak != null) catiKapak.anchoredPosition = new Vector2(-40, CatiKapakY);
+            if (catiSurgu != null) { catiSurgu.anchoredPosition = new Vector2(Mathf.Lerp(SurguBas, SurguSon, surguP), CatiY - 100); catiSurgu.gameObject.SetActive(catiAsama > 0); }
+        }
+
+        void CatiBasti(Vector2 y)
+        {
+            catiTut = catiAsama == 0
+                ? Mathf.Abs(y.x + 40f) < 220f && y.y < CatiKapakY + 150f && y.y > CatiKapakY - 280f
+                : catiAsama == 1 && Mathf.Abs(y.x - Mathf.Lerp(SurguBas, SurguSon, surguP)) < 140f && Mathf.Abs(y.y - (CatiY - 100f)) < 90f;
+            if (catiTut) { catiYay.Stop(); catiOnceki = catiAsama == 0 ? y.y : y.x; Ses.Cal(Ses.Tur.Tik, 0.3f, 1.2f); }
+        }
+
+        void CatiCek(Vector2 y)
+        {
+            if (!catiTut) return;
+            if (catiAsama == 0)
+            {
+                float dy = catiOnceki - y.y; catiOnceki = y.y; // aşağı çekmek ilerletir
+                float eski = catiP;
+                catiP = Mathf.Clamp01(catiP + dy * (catiP < 0.2f ? 0.45f : 0.85f) / CatiUst); // menteşe ilk başta sert
+                CatiGuncelle();
+                if (Mathf.FloorToInt(catiP * 5f) != Mathf.FloorToInt(eski * 5f)) { Ses.Cal(Ses.Tur.Tik, 0.3f, 0.7f + catiP * 0.3f); Titresim.Cal(Titresim.Tur.Hafif, 0.3f + catiP * 0.3f); }
+                if (catiP >= 0.9f) CatiOtur();
+            }
+            else if (catiAsama == 1)
+            {
+                float dx = y.x - catiOnceki; catiOnceki = y.x;
+                float eski = surguP;
+                surguP = Mathf.Clamp01(surguP + dx * 0.9f / (SurguSon - SurguBas));
+                CatiGuncelle();
+                if (Mathf.FloorToInt(surguP * 4f) != Mathf.FloorToInt(eski * 4f)) { Ses.Cal(Ses.Tur.Tik, 0.35f, 1.3f); Titresim.Cal(Titresim.Tur.Hafif, 0.4f); }
+                if (surguP >= 0.95f) CatiSurguldu();
+            }
+        }
+
+        void CatiBirakti()
+        {
+            if (kapaniyor || !catiTut) return;
+            catiTut = false;
+            if (catiAsama == 0 && catiP > 0f && catiP < 0.9f)
+            {
+                // yaylı menteşe: yarıda bırakılan kapak geri kalkar
+                catiYay = Tween.Custom(this, catiP, 0f, 0.35f, (s, v) => { s.catiP = v; s.CatiGuncelle(); }, Ease.OutBack, useUnscaledTime: true);
+                Ses.Cal(Ses.Tur.Tik, 0.4f, 0.7f);
+            }
+        }
+
+        /// Kapak kasaya "tok" diye oturur: ağır tahta sesi, toz, orta titreşim; sürgü belirir.
+        void CatiOtur()
+        {
+            catiTut = false; catiAsama = 1; catiP = 1f; CatiGuncelle();
+            Tween.PunchScale(catiKapak, Vector3.one * 0.06f, 0.25f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.KapiKapanma, 0.9f, 0.9f); Titresim.Cal(Titresim.Tur.Orta);
+            catiSurgu.localScale = Vector3.zero; Tween.Scale(catiSurgu, Vector3.one, 0.22f, Ease.OutBack, useUnscaledTime: true);
+            CatiOklar(false);
+        }
+
+        void CatiSurguldu()
+        {
+            if (kapaniyor) return;
+            basili = false; catiTut = false; catiAsama = 2; surguP = 1f; CatiGuncelle();
+            foreach (var o in catiOklar) if (o != null) o.gameObject.SetActive(false);
+            Tween.PunchScale(catiSurgu, Vector3.one * 0.15f, 0.2f, 6, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Kapak, 0.9f, 1.35f); Titresim.Cal(Titresim.Tur.Orta);
+            DamgaBas(Dil.T("popup.catiSurgulendi", "SÜRGÜLENDİ!"), new Vector2(180, -230));
+            Basardi();
+        }
 
         // ------------------------------------------------------------------ şalter
         RectTransform salterKol, ampul, ampulIsik; float salterP; bool salterTut; Tween salterYay;

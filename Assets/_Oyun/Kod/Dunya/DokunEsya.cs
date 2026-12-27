@@ -28,8 +28,8 @@ namespace Yaramaz
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
         /// Elle yapılan iş (2026-12-27, kullanıcı kuralı): şalter kolu aşağı çekilir / yukarı itilir (KecePopUp Salter), mutfak
         /// zamanlayıcısının kadranı çevrilir (Kadran "zamanlayici"). Kimlikten: dünyadaki her şalter ve zamanlayıcı aynı pencereyi açar.
-        enum ElIs { Yok, Salter, Zamanlayici }
-        ElIs ElIsTuru => kimlik == "salter" ? ElIs.Salter : kimlik == "zamanlayici" ? ElIs.Zamanlayici : ElIs.Yok;
+        enum ElIs { Yok, Salter, Zamanlayici, CatiKapagi }
+        ElIs ElIsTuru => kimlik == "salter" ? ElIs.Salter : kimlik == "zamanlayici" ? ElIs.Zamanlayici : kimlik == "catiKapagi" ? ElIs.CatiKapagi : ElIs.Yok;
         /// Bölüm verisi (D3-8, A3b): "kilit=kimlik" başka bir eşyanın kilidine bağlı (ör. vana dolabının kilidi açılmadan vana dönmez;
         /// kilit açılınca kendiliğinden dönmez, oyuncu dokunur). "fiskiye=x,z" açıkken o noktada fıskiye su saçar.
         string bagliKilit; Vector2? fiskiyeYeri; FiskiyeSuyu fiskiye;
@@ -101,6 +101,10 @@ namespace Yaramaz
                     KecePopUp.Ac(PopUpModu.Salter, new PopUpAyar { salterIndir = indir }, s => { if (s > 0 && this != null && acik == indir) Degistir(); });
                     return;
                 }
+                case ElIs.CatiKapagi when acik: // çatı kapağı (2026-12-28, S71): aşağı çekilir, sürgülenir
+                    if (KecePopUp.Acik) return;
+                    KecePopUp.Ac(PopUpModu.CatiKapagi, new PopUpAyar(), s => { if (s > 0 && this != null && acik) Degistir(); });
+                    return;
                 case ElIs.Zamanlayici when !acik:
                     if (KecePopUp.Acik) return;
                     KecePopUp.Ac(PopUpModu.Kadran, s => { if (s > 0 && this != null && !acik) Degistir(); }, ayar: new PopUpAyar { kadran = "zamanlayici" });

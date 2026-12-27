@@ -20,6 +20,8 @@ namespace Yaramaz
         public string olayEsya;
         public string olayYer = "tamam";
         public string onKosulEsya, onKosulYer;
+        [Tooltip("İkinci ön koşul (gece denetimi 2, 2026-12-28): ör. limonata sebili musluğundaki kurdele kesilmeden (kurdele → kesildi) dolum açılmaz")]
+        public string onKosul2Esya, onKosul2Yer;
         [Tooltip("Başarıda haber verilen nesnenin kimliği (IMekanikSonucu)")]
         public string etkiKimlik;
         public float hedefAci = 135f;
@@ -38,6 +40,8 @@ namespace Yaramaz
         public float frekans = 0.78f, gizliFrekans = -1f, tuzakFrekans = -1f;
         [Tooltip("Denge: yeşilde tutma süresi, salınım çarpanı; labirentte tuzak bilye")]
         public float kuleSure = 3.5f, salinim = 1f; public bool bilye;
+        [Tooltip("Denge görünümü (2026-12-28): \"\" fincan kulesi, pasta, recel, dondurma")]
+        public string kuleGorunum = "";
         [Tooltip("Başarıda içinden çıkan eşya (başta gizli; ör. kumbaradaki anahtar, plaj çantasındaki saç kurutma; Dünya 3)")]
         public string cikar;
         [Tooltip("Kadran (2026-12-22, D2-5): gizliHedef işaretsiz hedef (yanlış ayarda 'tasti'); kadranGorunum boş = çamaşır makinesi, 'radyo'")]
@@ -74,7 +78,8 @@ namespace Yaramaz
         {
             if (bitti || KecePopUp.Acik) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
-            if (!string.IsNullOrEmpty(onKosulEsya) && !(son.TryGetValue(onKosulEsya, out var y) && y == onKosulYer))
+            if ((!string.IsNullOrEmpty(onKosulEsya) && !(son.TryGetValue(onKosulEsya, out var y) && y == onKosulYer))
+                || (!string.IsNullOrEmpty(onKosul2Esya) && !(son.TryGetValue(onKosul2Esya, out var y2) && y2 == onKosul2Yer)))
             {
                 Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 7f), 0.3f, 10);
                 Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.6f);
@@ -118,7 +123,7 @@ namespace Yaramaz
                 bant = mod == PopUpModu.Pompa && bant == new Vector2(0.75f, 0.9f) ? new Vector2(0.72f, 0.90f) : bant,
                 dogru = dogru, renkler = Liste(renkler), simgeler = Liste(simgeler), tohum = tohum, sessiz = sessiz, ac = fermuarAc, sikisik = sikisik, yon = yon,
                 ipucu = ipucu, ipucuAci = ipucuAci, tamBonus = tamBonus, hedefler = Liste(hedefler), okEski = okEski,
-                hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye,
+                hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye, kule = kuleGorunum,
                 gizliHedef = gizliHedef, kadran = kadranGorunum, bantHedef = bantHedef, hedefKimlik = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya,
             };
             var konum = transform.position;
@@ -214,6 +219,7 @@ namespace Yaramaz
                     case "cikar": cikar = v; break;
                     case "gizliHedef": gizliHedef = B(); break;
                     case "kadran": kadranGorunum = v; break;
+                    case "kule": kuleGorunum = v; break;
                     case "bantHedef": bantHedef = v; break;
                     case "yakin": yakin = v; break;
                     case "yakinMesafe": yakinMesafe = F(); break;

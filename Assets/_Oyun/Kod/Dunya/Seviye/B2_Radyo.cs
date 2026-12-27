@@ -13,8 +13,11 @@ namespace Yaramaz
     /// Bölüm sökülünce (nesne yok olunca) ses kendiliğinden biter. Update yok: ritim tek bir döngü dizisiyle (0,45 sn) işler.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
-    public class B2_Radyo : MonoBehaviour, IDokunulur
+    public class B2_Radyo : MonoBehaviour, IDokunulur, IBaslangicDurumu
     {
+        /// Gece denetimi 2 (2026-12-28, Seviye 52): yerleşim durumu "calar=1" radyo bölüm başında açık çalar (cızırtılı yayın, 3B);
+        /// fişi çekilince ("Dokunuldu priz kabloCekildi"; "fis=" ile başka eşya) ses kısılıp kesilir, kadran ışığı söner, notalar durur.
+        string fisEsya = "priz"; bool cizirti; Color kadranIlk;
         [Tooltip("Frekans kadranı (açılınca sıcak ışık yanar)")]
         public Kutu3B kadran;
         public Color kadranAcik = new(1f, 0.86f, 0.52f);
@@ -39,11 +42,32 @@ namespace Yaramaz
             if (notalar != null) foreach (var n in notalar) if (n != null) n.gameObject.SetActive(false);
         }
 
-        void OnEnable() => Ayarlar.Degisti += AyarDegisti;
+        void OnEnable() { Ayarlar.Degisti += AyarDegisti; Olaylar.Oldu += OlayGeldi; }
+
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("fis", out var f)) fisEsya = f;
+            if (d.TryGetValue("calar", out var c) && DurumMetni.Evet(c)) { cizirti = true; Tween.Delay(this, 0.5f, r => r.Ac(false)); }
+        }
+
+        void OlayGeldi(Olay o)
+        {
+            if (!acik || !cizirti || o.tur != OlayTuru.Dokunuldu) return;
+            if (!(o.esya == fisEsya && o.yer == "kabloCekildi") && !(o.esya == "salter" && o.yer == "kapali")) return; // fiş ya da şalter
+            // fiş çekildi: yayın son bir cızırtıyla kesilir
+            acik = false;
+            nabiz.Stop(); hopTw.Stop();
+            if (hoparlor != null) Tween.Scale(hoparlor, hopOlcek, 0.2f);
+            if (kadran != null) kadran.RenkCanli(kadranIlk);
+            Dunya23Ses.Cal3B("radyo_parazit", Ses.Tur.Sur, transform.position, 0.35f, 0.7f, erisim);
+            Sustur();
+            Tween.PunchScale(transform, transform.localScale * 0.05f, 0.25f, 6);
+        }
 
         void OnDisable()
         {
-            Ayarlar.Degisti -= AyarDegisti;
+            Ayarlar.Degisti -= AyarDegisti; Olaylar.Oldu -= OlayGeldi;
             nabiz.Stop(); hopTw.Stop(); sesTw.Stop();
             if (notalar != null) foreach (var n in notalar) if (n != null) { Tween.StopAll(n); n.gameObject.SetActive(false); }
             if (kaynak != null) kaynak.Stop();
@@ -64,10 +88,13 @@ namespace Yaramaz
             KecePopUp.Ac(PopUpModu.Kurma, new PopUpAyar { kurma = "radyo" }, s => { if (s > 0 && this != null && !acik) Ac(); });
         }
 
-        void Ac()
+        void Ac() => Ac(true);
+
+        void Ac(bool yayinla)
         {
             if (esya == null || esya.kirikMi || acik) return;
             acik = true;
+            if (kadran != null) kadranIlk = kadran.renk;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.8f, 8f);
             if (kadran != null) kadran.RenkCanli(kadranAcik);
             if (hoparlor != null) hopTw = Tween.Scale(hoparlor, hopOlcek * 1.06f, ritim * 0.5f, Ease.InOutSine, -1, CycleMode.Yoyo);
@@ -75,7 +102,7 @@ namespace Yaramaz
             Parcacik.Sac(transform.position + Vector3.up * 0.25f, new Color(0.95f, 0.80f, 0.45f), 4, 0.3f);
             Calistir();
             nabiz = Sequence.Create(-1).ChainDelay(ritim).ChainCallback(this, r => r.Vurus());
-            Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "calisti");
+            if (yayinla) Olaylar.Yayinla(OlayTuru.Dokunuldu, esya.kimlik, "calisti");
         }
 
         void AyarDegisti() { if (acik) Calistir(); }
@@ -135,6 +162,8 @@ namespace Yaramaz
                 else if (!sustu && !kaynak.isPlaying) Calistir();
             }
             if (notalar != null && notalar.Length > 0 && vurus % 2 == 0) NotaUcur(notalar[(vurus / 2) % notalar.Length]);
+            // eski yayın (calar=1): ara sıra istasyon cızırtısı radyonun yerinden
+            if (cizirti && vurus % 9 == 4) Dunya23Ses.Cal3B("radyo_parazit", Ses.Tur.Sur, transform.position, 0.16f, 0.85f + Random.value * 0.3f, erisim);
             var y = BolumYoneticisi.Etkin;
             if (zipla < 3 && vurus % 2 == 1 && y != null && y.Oynaniyor && y.cocuk != null)
             {

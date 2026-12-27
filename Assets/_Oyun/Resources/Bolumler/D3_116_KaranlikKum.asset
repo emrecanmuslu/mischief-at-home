@@ -16,7 +16,7 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d3_116.gorev
-    turkce: "Karanl\u0131k! Kumda unuttu\u011Fu \u0131\u015F\u0131kl\u0131 robotu
+    turkce: "Karanl\u0131k! Pili bitik \u0131\u015F\u0131kl\u0131 robotunu kumda
       ararken b\xFCy\xFCkannenin \xE7i\xE7ek saks\u0131s\u0131n\u0131 devirecek!"
   gorevSimge: {fileID: 21300000, guid: ecbaad7ceeb838140b8e328cf11a7a22, type: 3}
   bitisYazisi:
@@ -171,6 +171,19 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 4267b7ced5d8f0b43b44f6dabb4bb6a5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: pil
+    konum: {x: 0.85, y: 0, z: -0.9}
+    aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 1.25, y: 1.25, z: 1.25}
   cocukYeri: {x: -0.2, y: 0, z: -0.6}
   sabitBaslangic: 0
   cocukAci: 30
@@ -387,10 +400,10 @@ MonoBehaviour:
     sureDolunca: fener
     gecisler:
     - olay: 0
-      esya: robot
-      yer: cocuk
-      sonuc: 1
-      sonraki: 
+      esya: pil
+      yer: robotPil
+      sonuc: 0
+      sonraki: izle
       kaza: 
       gizli: 0
       hemen: 0
@@ -426,18 +439,19 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: robot
-      yer: cocuk
+    - esya: pil
+      yer: robotPil
       yazi:
         anahtar: d3_116.ipucu.ver.1
-        turkce: "I\u015F\u0131kl\u0131 robotu \xE7ocu\u011Fa ver."
+        turkce: "Fenerin yan\u0131ndaki pili \u0131\u015F\u0131kl\u0131 robotun s\u0131rt\u0131na
+          tak."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: d3_116.plan.ver
-      turkce: "I\u015F\u0131kl\u0131 robot kumdan \xE7\u0131kt\u0131! \xC7ocu\u011Fa
-        ver."
+      turkce: "Robot kumdan \xE7\u0131kt\u0131 ama \u0131\u015F\u0131klar\u0131 yanm\u0131yor:
+        pili bitmi\u015F! Fenerin yan\u0131ndaki pili robota tak."
     istek: []
     varincaAl: 
     bedel: 0
@@ -448,6 +462,49 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: izle
+    niyetSimge: {fileID: 21300000, guid: c00d0a90712581a4991874db9a033dd8, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: robot
+    yaklasma: 0.7
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler: []
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_116.plan.izle
+      turkce: "Robotun \u0131\u015F\u0131klar\u0131 yand\u0131, kumda y\xFCr\xFCyor:
+        saks\u0131 unutuldu!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Heyecan
     arama: []
     aranan: 
     saklanma: []

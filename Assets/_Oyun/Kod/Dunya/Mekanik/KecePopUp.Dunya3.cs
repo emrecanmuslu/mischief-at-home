@@ -139,6 +139,21 @@ namespace Yaramaz
             }
             kuleIbre = Nokta("Ibre", alan, new Vector2(0, 230), 34f, new Color(0.30f, 0.22f, 0.18f));
             kule = Mekanik.Duz("Kule", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); kule.anchoredPosition = new Vector2(0, -230);
+            switch (ayar.kule)
+            {
+                case "pasta": KulePasta(); break;
+                case "recel": KuleRecel(); break;
+                case "dondurma": KuleDondurma(); break;
+                default: KuleFincan(); break;
+            }
+            var cer = Mekanik.Kece("Sure", alan, new Vector2(420, 30), new Color(0.86f, 0.84f, 0.78f), 15); cer.anchoredPosition = new Vector2(0, -300);
+            kuleDolu = Mekanik.Duz("Dolu", cer, new Vector2(0, 20), Mekanik.KeceYesil); kuleDolu.anchorMin = kuleDolu.anchorMax = new Vector2(0f, 0.5f); kuleDolu.pivot = new Vector2(0f, 0.5f); kuleDolu.anchoredPosition = new Vector2(5, 0);
+            kuleAci = Random.value < 0.5f ? -4f : 4f; kuleHiz = 0f; kuleYesil = 0f;
+        }
+
+        // fincan kulesi: tepsi, dört tabak + fincan
+        void KuleFincan()
+        {
             Mekanik.Kece("Tepsi", kule, new Vector2(320, 26), new Color(0.82f, 0.70f, 0.40f), 12).anchoredPosition = new Vector2(0, 13);
             Color[] renk = { new(0.36f, 0.70f, 0.72f), new(0.94f, 0.56f, 0.46f), new(0.96f, 0.94f, 0.88f), new(0.36f, 0.70f, 0.72f) };
             float yy = 30f;
@@ -147,9 +162,66 @@ namespace Yaramaz
                 Mekanik.Kece("Tabak", kule, new Vector2(170 - i * 14, 16), new Color(0.97f, 0.95f, 0.90f), 8, false).anchoredPosition = new Vector2(0, yy + 8); yy += 16f;
                 var f = Mekanik.Kece("Fincan", kule, new Vector2(100 - i * 8, 62), renk[i], 18); f.anchoredPosition = new Vector2(i % 2 == 0 ? -6 : 6, yy + 31); yy += 62f;
             }
-            var cer = Mekanik.Kece("Sure", alan, new Vector2(420, 30), new Color(0.86f, 0.84f, 0.78f), 15); cer.anchoredPosition = new Vector2(0, -300);
-            kuleDolu = Mekanik.Duz("Dolu", cer, new Vector2(0, 20), Mekanik.KeceYesil); kuleDolu.anchorMin = kuleDolu.anchorMax = new Vector2(0f, 0.5f); kuleDolu.pivot = new Vector2(0f, 0.5f); kuleDolu.anchoredPosition = new Vector2(5, 0);
-            kuleAci = Random.value < 0.5f ? -4f : 4f; kuleHiz = 0f; kuleYesil = 0f;
+        }
+
+        // üç katlı pasta (Seviye 110, 2026-12-28): ahşap altlık, krem katlar, aralarda krema, çilekler, tepede mumlar
+        void KulePasta()
+        {
+            Mekanik.Kece("Tepsi", kule, new Vector2(320, 24), new Color(0.80f, 0.62f, 0.42f), 12).anchoredPosition = new Vector2(0, 12);
+            var krem = new Color(0.96f, 0.86f, 0.66f); var krema = new Color(0.98f, 0.97f, 0.94f); var cilek = new Color(0.84f, 0.24f, 0.24f);
+            float yy = 24f;
+            for (int i = 0; i < 3; i++)
+            {
+                float en = 250 - i * 60, boy = 82;
+                Mekanik.Kece("Kat", kule, new Vector2(en, boy), krem, 20).anchoredPosition = new Vector2(i == 1 ? 4 : 0, yy + boy / 2);
+                Mekanik.Kece("Krema", kule, new Vector2(en + 12, 18), krema, 9, false).anchoredPosition = new Vector2(i == 1 ? 4 : 0, yy + boy);
+                Nokta("Cilek", kule, new Vector2(-en * 0.28f, yy + boy * 0.45f), 24f, cilek);
+                Nokta("Cilek", kule, new Vector2(en * 0.22f, yy + boy * 0.5f), 24f, cilek);
+                yy += boy + 6f;
+            }
+            for (int m = -1; m <= 1; m++)
+            {
+                Mekanik.Duz("Mum", kule, new Vector2(10, 44), new Color(0.50f, 0.68f, 0.86f)).anchoredPosition = new Vector2(m * 30, yy + 22);
+                Nokta("Alev", kule, new Vector2(m * 30, yy + 52), 16f, new Color(1f, 0.70f, 0.25f));
+            }
+        }
+
+        // reçel kavanozları (Seviye 105): ahşap tepsi, yukarı doğru küçülen üç kavanoz; kumaş örtü, krem etiket
+        void KuleRecel()
+        {
+            Mekanik.Kece("Tepsi", kule, new Vector2(320, 24), new Color(0.62f, 0.42f, 0.28f), 12).anchoredPosition = new Vector2(0, 12);
+            Color[] recel = { new(0.78f, 0.22f, 0.22f), new(0.92f, 0.52f, 0.20f), new(0.46f, 0.24f, 0.44f) };
+            var cam = new Color(0.82f, 0.92f, 0.96f); var ortu = new Color(0.84f, 0.30f, 0.28f); var etiket = new Color(0.96f, 0.90f, 0.74f);
+            float yy = 24f;
+            for (int i = 0; i < 3; i++)
+            {
+                float en = 170 - i * 22, boy = 92 - i * 8, x = i == 1 ? -6 : i == 2 ? 5 : 0;
+                Mekanik.Kece("Cam", kule, new Vector2(en, boy), cam, 22).anchoredPosition = new Vector2(x, yy + boy / 2);
+                Mekanik.Kece("Recel", kule, new Vector2(en - 14, boy - 22), recel[i], 18, false).anchoredPosition = new Vector2(x, yy + boy / 2 - 2);
+                Mekanik.Kece("Etiket", kule, new Vector2(en * 0.5f, boy * 0.32f), etiket, 6, false).anchoredPosition = new Vector2(x - en * 0.1f, yy + boy * 0.45f);
+                Mekanik.Kece("Ortu", kule, new Vector2(en + 14, 22), ortu, 8).anchoredPosition = new Vector2(x, yy + boy + 4);
+                yy += boy + 16f;
+            }
+        }
+
+        // dondurma tepsisi (Seviye 117): mavi tepsi, iki kâse; direkli üst tabakta iki toplu kâse, çikolata sosu
+        void KuleDondurma()
+        {
+            var tepsi = new Color(0.48f, 0.66f, 0.78f); var kase = new Color(0.97f, 0.95f, 0.90f); var sos = new Color(0.36f, 0.22f, 0.16f);
+            Color pembe = new(0.94f, 0.58f, 0.64f), kahve = new(0.52f, 0.32f, 0.22f), vanilya = new(0.98f, 0.90f, 0.64f);
+            Mekanik.Kece("Tepsi", kule, new Vector2(330, 24), tepsi, 12).anchoredPosition = new Vector2(0, 12);
+            foreach (var (x, top) in new[] { (-90f, pembe), (90f, vanilya) })
+            {
+                Mekanik.Kece("Kase", kule, new Vector2(100, 46), kase, 18).anchoredPosition = new Vector2(x, 24 + 23);
+                Nokta("Top", kule, new Vector2(x, 24 + 46 + 26), 70f, top);
+            }
+            Mekanik.Duz("Direk", kule, new Vector2(14, 170), new Color(0.62f, 0.66f, 0.70f)).anchoredPosition = new Vector2(0, 24 + 85);
+            Mekanik.Kece("UstTabak", kule, new Vector2(220, 20), tepsi, 10).anchoredPosition = new Vector2(0, 24 + 170 + 10);
+            float yy = 24 + 190;
+            Mekanik.Kece("Kase", kule, new Vector2(96, 44), kase, 18).anchoredPosition = new Vector2(4, yy + 22);
+            Nokta("Top", kule, new Vector2(2, yy + 44 + 28), 72f, kahve);
+            Nokta("Top", kule, new Vector2(8, yy + 44 + 84), 64f, pembe);
+            Mekanik.Kece("Sos", kule, new Vector2(54, 18), sos, 9, false).anchoredPosition = new Vector2(8, yy + 44 + 112);
         }
 
         void KuleKare(Vector2 y, bool bas, float dt)

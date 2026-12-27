@@ -34,7 +34,7 @@ namespace Yaramaz.Editor
                 ("D2_BuharliCam", D2BuharliCam), ("D2_KaraTahta", D2KaraTahta), ("D2_LavantaKesesi", D2LavantaKesesi), ("D2_KampCadir", D2KampCadir),
                 // ---- Dünya 2 mobilya
                 ("D2_CiftYatak", D2CiftYatak), ("D2_MakyajMasasi", D2MakyajMasasi), ("D2_CalismaTezgahi", D2CalismaTezgahi), ("D2_KilerRafi", D2KilerRafi),
-                ("D2_UtuMasasi", () => D23Dekor("D2_UtuMasasi")), ("D2_KurutmaAski", () => D23Dekor("D2_KurutmaAski")),
+                ("D2_UtuMasasi", () => { D23Dekor("D2_UtuMasasi"); UtuMasasiFisli(); }), ("D2_KurutmaAski", () => D23Dekor("D2_KurutmaAski")),
                 ("D2_Kosul", D2Kosul),
                 ("D2_KopukMakinesi", D2KopukMakinesi), ("D2_KopukGolu", D2KopukGolu), ("D2_BaloncukAsasi", D2BaloncukAsasi), // Seviye 44 (2026-12-27): çamaşır odası
                 ("D2_AcikYemlik", D2AcikYemlik), ("D2_BalkonMasasi", D2BalkonMasasi), // Seviye 45 (2026-12-27): balkon masası, üstünde açık yemlik + serçeler
@@ -492,7 +492,12 @@ namespace Yaramaz.Editor
         static void D3OyuncakYengec() => D23Kaydet(D23BasitTasinir("D3_OyuncakYengec", "oyuncakYengec", 0.12f, D23Plastik, "Govde"), "Esya/D3_OyuncakYengec");
         static void D3PelusTavsan() => D23Kaydet(D23BasitTasinir("D3_PelusTavsan", "tavsan", 0.12f, D23Kumas, "Govde"), "Oyuncak/D3_PelusTavsan");
         static void D3PelusBalina() => D23Kaydet(D23BasitTasinir("D3_PelusBalina", "balina", 0.14f, D23Kumas, "Govde"), "Oyuncak/D3_PelusBalina");
-        static void D3PlastikTekne() => D23Kaydet(D23BasitTasinir("D3_PlastikTekne", "tekne", 0.10f, D23Plastik, "Govde"), "Oyuncak/D3_PlastikTekne");
+        static void D3PlastikTekne()
+        {
+            var k = D23BasitTasinir("D3_PlastikTekne", "tekne", 0.10f, D23Plastik, "Govde");
+            k.gameObject.AddComponent<YuzenOyuncak>(); // "yuzer=1": suda salınır, telsizle tur atar (Seviye 112, 2026-12-28)
+            D23Kaydet(k, "Oyuncak/D3_PlastikTekne");
+        }
         static void D3DenizKabugu() => D23Kaydet(D23BasitTasinir("D3_DenizKabugu", "denizKabugu", 0.12f, D23Seramik, "Kabuk"), "Esya/D3_DenizKabugu");
         static void D3GunesSapkasi() => D23Kaydet(D23BasitTasinir("D3_GunesSapkasi", "gunesSapkasi", 0.08f, D23Kumas, "Hasir"), "Esya/D3_GunesSapkasi");
 
@@ -557,7 +562,18 @@ namespace Yaramaz.Editor
             s.altY = 0.12f; s.ustY = 0.46f;
             s.suYuzeyi = BhcSaydam(k, "SuYuzeyi", new Vector3(w - 2 * t - 0.03f, 0.025f, l - 2 * t - 0.03f), new Color(0.45f, 0.72f, 0.92f, 0.55f), new Vector3(0, s.altY, 0)).transform;
             var y = D23Yuva(k, "Gider", "gider", new Vector3(0f, 0.11f, l / 2 - 0.25f), 0.14f, "tipa"); y.kalici = true;
+            KuvetMuslugu(k, l);
             D23Kaydet(k, "Esya/D3_Kuvet");
+        }
+
+        /// Küvetin kendi bataryası (gece denetimi 2, 2026-12-28, Seviye 101/111): duvardaki ayrı vana yerine küvetin musluğu
+        /// kollu vana penceresinde elle çevrilip açılır ("kuvetMuslugu acik"); su ağızdan küvete akar (SuKaldirma "MuslukAgzi").
+        public static void KuvetMuslugu(Transform k, float l)
+        {
+            var mu = Bos("KuvetMuslugu", k, new Vector3(0f, 0.62f, l / 2 - 0.05f), k.gameObject.layer);
+            var c = mu.gameObject.AddComponent<BoxCollider>(); c.size = new Vector3(0.30f, 0.16f, 0.16f);
+            var d = mu.gameObject.AddComponent<DokunEsya>(); d.kimlik = "kuvetMuslugu"; d.acik = false; d.tekSefer = true; d.kolluVana = true;
+            Bos("MuslukAgzi", k, new Vector3(0f, 0.62f, l / 2 - 0.11f), k.gameObject.layer);
         }
 
         /// Dar boru (72 cm): içi boş; hortum suyu ("Dokunuldu darBoru su") yüzeyi yükseltir, eşya ağızdan öne fırlar.

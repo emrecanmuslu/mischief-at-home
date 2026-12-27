@@ -27,6 +27,7 @@ namespace Yaramaz
         public int okEski;                           // TahtaCiz: eski okun gösterdiği hedef
         public float hedef = 0.78f, gizli = -1f, tuzak = -1f; // Frekans (0..1; -1 yok)
         public float kuleSure = 3.5f, salinim = 1f;  // DengeKule
+        public string kule = "";                     // DengeKule görünümü (2026-12-28): "" fincan kulesi, "pasta" üç katlı pasta, "recel" reçel kavanozları, "dondurma" dondurma tepsisi
         public bool bilye;                           // DengeLabirent: tuzak bilye
         public Action<float> gurultu;                // sessiz fermuar / bilye: gürültü barına ekle
         public bool gizliHedef;                      // Kadran: hedef dilim işaretsiz (ayar ipucudan öğrenilir); yanlış dilim "tasti"
@@ -60,7 +61,13 @@ namespace Yaramaz
             PopUpModu.BuharSil => Dil.T("popup.buhar", "Buğuyu parmağınla sil!"),
             PopUpModu.TahtaCiz => Dil.T("popup.tahta", "Eski oku sil, sonra yeni oku çiz!"),
             PopUpModu.Frekans => Dil.T("popup.frekans", "Düğmeyi kaydır: dalgaları üst üste getir!"),
-            PopUpModu.DengeKule => Dil.T("popup.kule", "Eğ ya da parmağınla kaydır: kuleyi dengede tut!"),
+            PopUpModu.DengeKule => ayar.kule switch
+            {
+                "pasta" => Dil.T("popup.kulePasta", "Eğ ya da parmağınla kaydır: pastayı dengede tut!"),
+                "recel" => Dil.T("popup.kuleRecel", "Eğ ya da parmağınla kaydır: kavanozları dengede tut!"),
+                "dondurma" => Dil.T("popup.kuleDondurma", "Eğ ya da parmağınla kaydır: dondurma tepsisini dengede tut!"),
+                _ => Dil.T("popup.kule", "Eğ ya da parmağınla kaydır: kuleyi dengede tut!"),
+            },
             _ => Dil.T("popup.labirent", "Eğ ya da parmağınla kaydır: anahtarı deliğe götür!"),
         };
 

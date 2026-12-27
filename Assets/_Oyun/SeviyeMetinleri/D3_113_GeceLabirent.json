@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_113.gorev",
-            "turkce": "Gece! Ranzadan inip pencereden balkona çıkacak: fenerin pili şeffaf kumbaranın içinde!"
+            "turkce": "Gece! Ranzadan inip balkona çıkacak: tavana yıldız yansıtan saatin pili şeffaf kumbaranın içinde!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/yildiz.png#yildiz:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_113.bitis",
-            "turkce": "Fener yandı, oda ışıl ışıl: çocuk fenerine sarılıp uyudu!"
+            "turkce": "Saat tavana yıldız yansıttı: çocuk yıldız sayarken uyudu!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/CocukOdasi.prefab",
         "kameraYeri": {
@@ -144,12 +144,12 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/B5_Fener.prefab",
-                "kimlik": "fener",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_ProjeksiyonSaati.prefab",
+                "kimlik": "saat",
                 "konum": {
                     "x": 0.30000001192092898,
                     "y": 0.0,
-                    "z": 1.5
+                    "z": 1.4500000476837159
                 },
                 "aci": 200.0,
                 "renk": {
@@ -418,7 +418,7 @@
             },
             {
                 "kimlik": "pil",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/b5Fener.png#b5Fener:Sprite",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/b5Saat.png#b5Saat:Sprite",
                 "niyetRenk": {
                     "r": 0.8500000238418579,
                     "g": 0.4399999976158142,
@@ -442,9 +442,9 @@
                 "sureDolunca": "balkon",
                 "gecisler": [
                     {
-                        "olay": 2,
-                        "esya": "fener",
-                        "yer": "calisti",
+                        "olay": 0,
+                        "esya": "pil",
+                        "yer": "saatPil",
                         "sonuc": 0,
                         "sonraki": "uyku",
                         "kaza": "",
@@ -493,18 +493,10 @@
                 "ipucuAdimlari": [
                     {
                         "esya": "pil",
-                        "yer": "fenerPil",
+                        "yer": "saatPil",
                         "yazi": {
                             "anahtar": "d3_113.ipucu.pil.1",
-                            "turkce": "Pili fenere tak."
-                        }
-                    },
-                    {
-                        "esya": "fener",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d3_113.ipucu.pil.2",
-                            "turkce": "Fenere dokun: oda aydınlansın."
+                            "turkce": "Pili yıldız yansıtan saatin pil yerine tak: tavan yıldızlarla dolsun."
                         }
                     }
                 ],
@@ -545,7 +537,7 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "fener",
+                "hedef": "saat",
                 "yaklasma": 0.699999988079071,
                 "kosar": false,
                 "hizCarpani": 1.0,

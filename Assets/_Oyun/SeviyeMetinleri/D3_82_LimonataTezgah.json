@@ -75,8 +75,8 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/YnSebil.prefab",
-                "kimlik": "",
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D3_LimonataSebili.prefab",
+                "kimlik": "sebil",
                 "konum": {
                     "x": 0.44999998807907107,
                     "y": 0.7599999904632568,
@@ -351,52 +351,6 @@
                         "bekler": false
                     },
                     {
-                        "olay": 2,
-                        "esya": "bardak",
-                        "yer": "doldu",
-                        "sonuc": 0,
-                        "sonraki": "kes",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "bardak",
-                        "yer": "tasti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "yapis",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
                         "olay": 0,
                         "esya": "gunesSapkasi",
                         "yer": "cocuk",
@@ -428,7 +382,7 @@
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_82.ipucu.kurdele.1",
-                            "turkce": "Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes."
+                            "turkce": "Masadaki makasla sebilin musluğuna bağlı kurdeleyi kes: musluk açılsın."
                         }
                     }
                 ],
@@ -585,118 +539,6 @@
                 "planYazisi": {
                     "anahtar": "d3_82.plan.doldur",
                     "turkce": "Kurdele kesildi! Şimdi sebili kucaklamaya gidiyor."
-                },
-                "istek": [],
-                "varincaAl": "",
-                "bedel": false,
-                "bedelEsya": "",
-                "bedelSimge": {
-                    "instanceID": 0
-                },
-                "bitis": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "varincaTetik": "",
-                "varisHareketi": "",
-                "arama": [],
-                "aranan": "",
-                "saklanma": [],
-                "bulunca": "",
-                "buluncaYuksek": "",
-                "anneKaza": ""
-            },
-            {
-                "kimlik": "kes",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/fiyonk.png#fiyonk:Sprite",
-                "niyetRenk": {
-                    "r": 0.8500000238418579,
-                    "g": 0.4399999976158142,
-                    "b": 0.3100000023841858,
-                    "a": 1.0
-                },
-                "hedef": "sebil",
-                "yaklasma": 0.75,
-                "kosar": false,
-                "hizCarpani": 1.0,
-                "varinca": 2,
-                "agirCekim": 18.0,
-                "agirCekimMesafe": 2.5,
-                "hayvan": "",
-                "hayvanHedef": "",
-                "hayvanKovalar": false,
-                "sanilan": {
-                    "instanceID": 0
-                },
-                "sure": 0.0,
-                "sureDolunca": "devirdi",
-                "gecisler": [
-                    {
-                        "olay": 2,
-                        "esya": "kurdele",
-                        "yer": "kesildi",
-                        "sonuc": 0,
-                        "sonraki": "ic",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 0,
-                        "esya": "gunesSapkasi",
-                        "yer": "cocuk",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": true,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d3_82.bitis.gunesSapkasi",
-                            "turkce": "Hasır şapkayı taktı: limonatacı amca gibi müşteri bekliyor!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    }
-                ],
-                "ipucuEsya": "",
-                "ipucuYer": "",
-                "ipucuAdimlari": [
-                    {
-                        "esya": "makas",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d3_82.ipucu.kes.1",
-                            "turkce": "Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes."
-                        }
-                    }
-                ],
-                "ipucuYazisi": {
-                    "anahtar": "",
-                    "turkce": ""
-                },
-                "planYazisi": {
-                    "anahtar": "d3_82.plan.kes",
-                    "turkce": "Bardak dolu ama kurdeleli kapağı açmak istiyor!"
                 },
                 "istek": [],
                 "varincaAl": "",

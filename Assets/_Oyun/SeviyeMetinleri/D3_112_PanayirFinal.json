@@ -8,7 +8,7 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_112.gorev",
-            "turkce": "Final! Yazlık panayırı: balonlu sepete asılacak, limonata kulesine çarpacak, sonra kumanda için kumu kazacak!"
+            "turkce": "Final! Yazlık panayırı: balonlu sepete asılacak, fincan kulesine çarpacak, sonra kumanda için kumu kazacak!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Telsiz.png#d3Telsiz:Sprite",
         "bitisYazisi": {
@@ -259,12 +259,35 @@
                 }
             },
             {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SismeHavuz.prefab",
+                "kimlik": "havuz",
+                "konum": {
+                    "x": 1.25,
+                    "y": 0.0,
+                    "z": -1.25
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "sisik=1;dolu=1;etkin=0",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/D3_PlastikTekne.prefab",
                 "kimlik": "tekne",
                 "konum": {
-                    "x": 1.5,
-                    "y": 0.0,
-                    "z": -1.2000000476837159
+                    "x": 1.25,
+                    "y": 0.11500000208616257,
+                    "z": -1.25
                 },
                 "aci": 40.0,
                 "renk": {
@@ -274,7 +297,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "yuzer=1",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -285,9 +308,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/MuzikKutusu.prefab",
                 "kimlik": "muzikKutusu",
                 "konum": {
-                    "x": 1.7999999523162842,
+                    "x": 1.9500000476837159,
                     "y": 0.0,
-                    "z": -1.899999976158142
+                    "z": -1.9500000476837159
                 },
                 "aci": 20.0,
                 "renk": {
@@ -588,7 +611,7 @@
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_112.ipucu.kule.1",
-                            "turkce": "Limonata kulesine dokun, yeşil ortada dengede tut."
+                            "turkce": "Fincan kulesine dokun, yeşil ortada dengede tut."
                         }
                     }
                 ],
@@ -598,7 +621,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_112.plan.kule",
-                    "turkce": "Balonlar havalandı! Şimdi limonata kulesine koşuyor."
+                    "turkce": "Balonlar havalandı! Şimdi fincan kulesine koşuyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -895,7 +918,7 @@
                 "kimlik": "kule",
                 "yazi": {
                     "anahtar": "d3_112.kaza.kule",
-                    "turkce": "Limonata kulesi devrildi: fincanlar güvertede, limonata her yerde!"
+                    "turkce": "Fincan kulesi devrildi: fincanlar çimde, çay her yerde!"
                 },
                 "kirilan": "",
                 "nereye": "kule",
@@ -939,7 +962,7 @@
                 "kimlik": "cizirti",
                 "yazi": {
                     "anahtar": "d3_112.kaza.cizirti",
-                    "turkce": "Yanlış kanal: telsiz cızırdadı, tekne fincan tepsisine daldı!"
+                    "turkce": "Yanlış kanal: telsiz cızırdadı, tekne havuzun kenarına tosladı, su fincanlara sıçradı!"
                 },
                 "kirilan": "",
                 "nereye": "telsiz",

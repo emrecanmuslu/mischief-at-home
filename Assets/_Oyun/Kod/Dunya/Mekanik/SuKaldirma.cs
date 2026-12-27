@@ -57,6 +57,12 @@ namespace Yaramaz
                 return;
             }
             if (suYuzeyi != null) Tween.LocalPositionY(suYuzeyi, ustY, 1.6f, Ease.InOutSine);
+            // musluk ağzı varsa (küvet bataryası, 2026-12-28): su ağızdan yüzeye damla damla akar (1,6 sn)
+            var agiz = transform.Find("MuslukAgzi");
+            if (agiz != null)
+                for (int i = 0; i < 14; i++)
+                    Tween.Delay(this, i * 0.11f, k => { var a = agiz.position; var h = new Vector3(a.x, k.transform.position.y + (k.suYuzeyi != null ? k.suYuzeyi.localPosition.y : k.altY), a.z - 0.03f);
+                        Parcacik.Ucur(a, h, new Color(0.62f, 0.82f, 0.98f, 0.9f), 0.03f, 0.25f); });
             Dunya23Ses.Cal3B("su_dolum", Ses.Tur.Sur, transform.position, 0.8f, 1f, 10f);
             if (esya != null)
             {

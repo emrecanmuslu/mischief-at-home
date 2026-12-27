@@ -9,7 +9,7 @@ namespace Yaramaz
 {
     // Dünya 2/3 (Aşama 6, 2026-12-19): Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz (KecePopUp.Dunya2.cs), Frekans, DengeKule,
     // DengeLabirent (KecePopUp.Dunya3.cs). Sıra değişmez (bölüm verisinde sayı olarak yazılı).
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent, Salter, Kurma, Ayna }
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent, Salter, Kurma, Ayna, CatiKapagi }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -77,7 +77,7 @@ namespace Yaramaz
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle lekeleri sil!"),
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
-                PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna => ElIsBaslik(),
+                PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna or PopUpModu.CatiKapagi => ElIsBaslik(),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             // başlık: keçe dikişinden ve kapat düğmesinden uzak, iç kenar boşluklu (2026-12-19 onay sayfası: ilk harf kesiliyordu)
@@ -91,7 +91,7 @@ namespace Yaramaz
                 case PopUpModu.Vana: if (ayar.vanaKolu) VanaKoluKur(); else VanaKur(); break;
                 case PopUpModu.Sil: SilKur(); break;
                 case PopUpModu.Dolum: DolumKur(); break;
-                case PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna: ElIsKur(); break;
+                case PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna or PopUpModu.CatiKapagi: ElIsKur(); break;
                 default: YeniKur(); break;
             }
             panel.localScale = Vector3.one * 0.6f;
