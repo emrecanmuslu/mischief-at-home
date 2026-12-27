@@ -443,29 +443,6 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_BuharliCam.prefab",
-                "kimlik": "buharliAyna",
-                "konum": {
-                    "x": 6.599999904632568,
-                    "y": 1.0,
-                    "z": 1.4700000286102296
-                },
-                "aci": 0.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B3_KapiKilidi.prefab",
                 "kimlik": "",
                 "konum": {
@@ -701,7 +678,7 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "buharliAyna",
+                "hedef": "kapiKilidi",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -776,14 +753,6 @@
                         }
                     },
                     {
-                        "esya": "buharliAyna",
-                        "yer": "",
-                        "yazi": {
-                            "anahtar": "d2_80.ipucu.balkon.2",
-                            "turkce": "KAM 2 ile balkona geç, buğulu cam kapıyı sil."
-                        }
-                    },
-                    {
                         "esya": "anahtar",
                         "yer": "kapiKilidi",
                         "yazi": {
@@ -829,7 +798,7 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "minder",
+                "hedef": "yatak",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -1001,7 +970,7 @@
                     "instanceID": 0
                 },
                 "sure": 0.0,
-                "sureDolunca": "yatakZipla",
+                "sureDolunca": "minderZipla",
                 "gecisler": [
                     {
                         "olay": 2,
@@ -1091,7 +1060,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_80.plan.lavanta",
-                    "turkce": "Minder yumuşacık! Ama çocuk hâlâ zıplamak istiyor."
+                    "turkce": "Minder şişti! Yatak yerine mindere koşuyor, üstünde zıplayacak!"
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -1147,7 +1116,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_80.plan.son",
-                    "turkce": "Lavanta kokusu… Minderde uykuya dalıyor."
+                    "turkce": "Lavanta kokusu… Esneyip minderin üstünde kıvrılıyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -1200,7 +1169,7 @@
                     "turkce": "Balkon kapısını açtı: gece yarısı balkonda pijama partisi!"
                 },
                 "kirilan": "",
-                "nereye": "buharliAyna",
+                "nereye": "kapiKilidi",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",
@@ -1222,7 +1191,7 @@
                     "turkce": "Yatakta zıpladı: baba havaya uçtu!"
                 },
                 "kirilan": "",
-                "nereye": "minder",
+                "nereye": "yatak",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",
@@ -1280,6 +1249,28 @@
                     "z": 0.0
                 },
                 "iz": "Ter"
+            },
+            {
+                "kimlik": "minderZipla",
+                "yazi": {
+                    "anahtar": "d2_80.kaza.minderZipla",
+                    "turkce": "Şişme minderde tepine tepine zıpladı: gıcırtılar babayı uyandırdı!"
+                },
+                "kirilan": "",
+                "nereye": "minder",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Minder"
             }
         ],
         "hizHedef": 0.0,

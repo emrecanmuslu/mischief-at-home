@@ -232,7 +232,7 @@ namespace Yaramaz
             // ön adım yapıldı ama hedef aynı (TestFlight 2026-12-27, Seviye 37: kurabiye dolaba kalkınca çocuk hiçbir şey olmamış gibi
             // ağır çekimde buzdolabına yürümeyi sürdürüyordu, "zincir ilerlemiyor" sanıldı): adımın işe yaradığı görünsün diye çocuk
             // durup şaşırır (ağır çekim durum değişiminde biter), sonra yeni planla yola çıkar; ipucu sıradaki gerçek adımı gösterir
-            if (onceki != null && onceki != d && onceki.hedef == d.hedef)
+            if (onceki != null && onceki != d && onceki.hedef == d.hedef && d.varinca != Varis.Basari) // son adım (başarı: ör. uykuya dalma) şaşırmaz, sakin düşünüp gider
             {
                 // ara adım tepkisi (gece denetimi 2, 2026-12-28): ilk ara adımda durup şaşırır; aynı hedefe giden zincir uzadıkça
                 // (ikinci, üçüncü ara adım) sabırsızlanır: surat asar, ayağını yere vurur — tepki her adımda değişsin
