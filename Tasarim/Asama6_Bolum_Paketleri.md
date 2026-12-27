@@ -41,7 +41,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 41 | ``D2_41_SismeYatak`` | Ebeveyn A · T9 | — | **YENİ:** Pompa Pop-up (`Pompa`) | `PatlakSimit` *(yeni)* |
 | 42 | ``D2_42_BalkonSepeti`` | Balkon A · T10 | — | **REMİKS:** Makas Pop-up (`Kes`) + Balon | `Hediye` |
 | 43 | ``D2_43_TatilValizi`` | Ebeveyn B (L) · T13 | — | **YENİ:** Fermuar Pop-up (`Fermuar`) + Kilit | `Bant` *(yeni)* |
-| 44 | ``D2_44_KilerRuzgar`` | Banyo A · T11 | — | **REMİKS:** Duvar musluğu (vana kolu, akan su + köpüklü leğen; 2026-12-27) + Saç Kurutma (`Ufleyici`) | `Pudra` |
+| 44 | ``D2_44_KilerRuzgar`` | Çamaşır odası (Banyo) A · T11 | — | **REMİKS (2026-12-27):** köpük taşıran çamaşır makinesi → duvar vanası (vana kolu) → yerdeki köpük gölüne saç kurutma (`Ufleyici`; makine çalışırken tutarsan köpük savrulur = tuzak); gizli: köpük balonu asası | `Pudra` |
 | 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`) | `Kirilma` |
 | 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil | `BoyaKovasi` *(yeni)* |
 | 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`) | `Un` |

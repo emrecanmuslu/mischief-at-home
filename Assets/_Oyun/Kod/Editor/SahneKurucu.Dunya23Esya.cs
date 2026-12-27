@@ -36,7 +36,7 @@ namespace Yaramaz.Editor
                 ("D2_CiftYatak", D2CiftYatak), ("D2_MakyajMasasi", D2MakyajMasasi), ("D2_CalismaTezgahi", D2CalismaTezgahi), ("D2_KilerRafi", D2KilerRafi),
                 ("D2_UtuMasasi", () => D23Dekor("D2_UtuMasasi")), ("D2_KurutmaAski", () => D23Dekor("D2_KurutmaAski")),
                 ("D2_Kosul", D2Kosul),
-                ("D2_DuvarMuslugu", D2DuvarMuslugu), ("D2_KopukluLegen", D2KopukluLegen), // Seviye 44 (2026-12-27): görünür musluk + köpüklü leğen
+                ("D2_KopukMakinesi", D2KopukMakinesi), ("D2_KopukGolu", D2KopukGolu), ("D2_BaloncukAsasi", D2BaloncukAsasi), // Seviye 44 (2026-12-27): çamaşır odası
                 // ---- Dünya 3 eşyaları
                 ("D3_LastikTipa", D3LastikTipa), ("D3_SuKovasiDerin", D3SuKovasi), ("D3_DarBoru", D3DarBoru), ("D3_Dedektor", D3Dedektor),
                 ("D3_KumTepecigi", D3KumTepecigi), ("D3_OyuncakYengec", D3OyuncakYengec), ("D3_YayliPalyaco", D3YayliPalyaco), ("D3_EskiRadyo", D3EskiRadyo),
