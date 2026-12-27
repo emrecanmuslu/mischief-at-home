@@ -336,13 +336,15 @@ namespace Yaramaz.Editor
             TutmaKatmani(ac);
         }
 
-        /// Elde tutma pozu (kullanıcı 2026-12-13): sağ kol gevşek, ~30° öne; dirsek hafif bükük, parmaklar kapalı (sapı kavrar).
-        /// Sol kol yürüyüşte serbest sallanır. Değerler modelde denenerek seçildi (Captures görüntüleriyle).
+        /// Elde tutma pozu (kullanıcı 2026-12-13; dirsek düzeltmesi 2026-12-27): üst kol omuzdan doğal biçimde aşağı iner, dirsek
+        /// gövdenin yanında, omzun altında durur (karnın önüne kaçmaz); ön kol eşyayı tutacak kadar öne bükülür, parmaklar kapalı
+        /// (sapı kavrar). Eskiden kol bükümü 0'dı: ön kol karnın önünden içeri kıvrılıyordu; Arm Twist +0,45 ön kolu öne çevirir.
+        /// Sol kol yürüyüşte serbest sallanır. Değerler modelde denenerek seçildi (önden/yandan/oyun açısından görüntülerle).
         public static readonly (string kas, float deger)[] TutmaKaslari =
         {
             ("Right Shoulder Down-Up", 0f), ("Right Shoulder Front-Back", 0f),
-            ("Right Arm Down-Up", -0.92f), ("Right Arm Front-Back", -0.25f), ("Right Arm Twist In-Out", 0f),
-            ("Right Forearm Stretch", 0.55f), ("Right Forearm Twist In-Out", 0f),
+            ("Right Arm Down-Up", -0.85f), ("Right Arm Front-Back", 0f), ("Right Arm Twist In-Out", 0.45f),
+            ("Right Forearm Stretch", 0f), ("Right Forearm Twist In-Out", 0f),
             ("Right Hand Down-Up", 0.1f), ("Right Hand In-Out", 0f),
             ("RightHand.Thumb.1 Stretched", -0.2f), ("RightHand.Thumb.2 Stretched", -0.3f), ("RightHand.Thumb.3 Stretched", -0.3f),
             ("RightHand.Index.1 Stretched", -0.8f), ("RightHand.Index.2 Stretched", -0.9f), ("RightHand.Index.3 Stretched", -0.8f),
