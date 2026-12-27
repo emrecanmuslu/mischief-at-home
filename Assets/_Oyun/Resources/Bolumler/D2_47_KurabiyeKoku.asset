@@ -16,12 +16,13 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d2_47.gorev
-    turkce: "Masadaki yumurtaya ko\u015Fuyor: una k\u0131r\u0131p pasta yapacak!"
+    turkce: "Pasta yapacak: masadaki yumurtay\u0131 kap\u0131p tezg\xE2htaki una
+      k\u0131racak!"
   gorevSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
   bitisYazisi:
     anahtar: d2_47.bitis
-    turkce: "Kurabiye kokusu yay\u0131ld\u0131: \xE7ocuk burnunu kald\u0131r\u0131p
-      masaya oturdu!"
+    turkce: "Vantilat\xF6r kurabiye kokusunu \xFCfledi: \xE7ocuk pastay\u0131 unutup
+      kurabiyelere ko\u015Ftu!"
   oda:
     m_AssetGUID: e7d23fa07fa5e8c45a30397ed77e3d27
     m_SubObjectName: 
@@ -116,7 +117,7 @@ MonoBehaviour:
     aci: 73
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: acik=1
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 6b0e05bf3a548394ca23af0b323d655e
@@ -196,6 +197,19 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 8e093d9eca0f0e34796bf43155d4b568
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: un
+    konum: {x: 1.85, y: 0.9, z: 0.7}
+    aci: 90
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: sabit
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 1.0009001, y: 0, z: -1.902665}
   sabitBaslangic: 0
   cocukAci: 330
@@ -221,9 +235,9 @@ MonoBehaviour:
   dedektorCeza: 0
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
-  ilkDurum: sogan
+  ilkDurum: yumurta
   durumlar:
-  - kimlik: sogan
+  - kimlik: yumurta
     niyetSimge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
     hedef: yumurta
@@ -241,10 +255,10 @@ MonoBehaviour:
     sureDolunca: pasta
     gecisler:
     - olay: 0
-      esya: sogan
-      yer: dolapIci
+      esya: yumurta
+      yer: buzdolabi1
       sonuc: 0
-      sonraki: yumurta
+      sonraki: un
       kaza: 
       gizli: 0
       hemen: 0
@@ -259,10 +273,46 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
     - olay: 0
-      esya: sogan
+      esya: yumurta
+      yer: buzdolabi2
+      sonuc: 0
+      sonraki: un
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumurta
+      yer: dolapIci
+      sonuc: 0
+      sonraki: un
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: yumurta
       yer: dolap
       sonuc: 0
-      sonraki: yumurta
+      sonraki: un
       kaza: 
       gizli: 0
       hemen: 0
@@ -351,12 +401,11 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: sogan
-      yer: dolapIci
+    - esya: yumurta
+      yer: buzdolabi1
       yazi:
-        anahtar: d2_47.ipucu.sogan
-        turkce: "\xD6nce so\u011Fan sepetini kapakl\u0131 dolaba kald\u0131r: k\xF6t\xFC
-          koku vantilat\xF6re kar\u0131\u015Fmas\u0131n!"
+        anahtar: d2_47.ipucu.yumurta.1
+        turkce: "Masadaki yumurtay\u0131 buzdolab\u0131na kald\u0131r."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -381,10 +430,10 @@ MonoBehaviour:
     bulunca: 
     buluncaYuksek: 
     anneKaza: 
-  - kimlik: yumurta
+  - kimlik: un
     niyetSimge: {fileID: 21300000, guid: edd5f950f9f2be24c9557d10389be5b6, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: yumurta
+    hedef: un
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
@@ -396,7 +445,7 @@ MonoBehaviour:
     hayvanKovalar: 0
     sanilan: {fileID: 0}
     sure: 0
-    sureDolunca: pasta
+    sureDolunca: unSavur
     gecisler:
     - olay: 2
       esya: koku
@@ -422,24 +471,6 @@ MonoBehaviour:
       sonuc: 2
       sonraki: 
       kaza: hapsu
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 3
-      esya: yumurta
-      yer: 
-      sonuc: 2
-      sonraki: 
-      kaza: kirildi
       gizli: 0
       hemen: 1
       karartir: 0
@@ -476,15 +507,15 @@ MonoBehaviour:
     - esya: kurabiyeTepsi
       yer: vantilatorOnu
       yazi:
-        anahtar: d2_47.ipucu.yumurta.1
-        turkce: "Ocaktaki s\u0131cak kurabiye tepsisini vantilat\xF6r\xFCn \xF6n\xFCne
-          koy."
+        anahtar: d2_47.ipucu.un.1
+        turkce: "Ocaktaki s\u0131cak kurabiye tepsisini yerdeki vantilat\xF6r\xFCn
+          \xF6n\xFCne koy: r\xFCzg\xE2r kokuyu \xE7ocu\u011Fa ta\u015F\u0131s\u0131n."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: d2_47.plan.yumurta
-      turkce: "So\u011Fanlar dolapta! Ama \xE7ocuk h\xE2l\xE2 yumurtaya ko\u015Fuyor."
+      anahtar: d2_47.plan.un
+      turkce: "Yumurta buzdolab\u0131nda! \xC7ocuk bu kez tezg\xE2htaki una y\xF6neldi."
     istek:
     - yiyecek
     - koku
@@ -506,8 +537,8 @@ MonoBehaviour:
   - kimlik: kokuyaGit
     niyetSimge: {fileID: 21300000, guid: 0b7667aef547b7d4498468130e5d5aea, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: vantilator
-    yaklasma: 0.7
+    hedef: kurabiyeTepsi
+    yaklasma: 0.6
     kosar: 1
     hizCarpani: 1
     varinca: 1
@@ -549,7 +580,8 @@ MonoBehaviour:
   - kimlik: pasta
     yazi:
       anahtar: d2_47.kaza.pasta
-      turkce: "Pasta zaman\u0131! Yumurtay\u0131 una k\u0131rd\u0131, mutfak bembeyaz!"
+      turkce: "Pasta zaman\u0131! Yumurtay\u0131 masada k\u0131rd\u0131: her yer
+        yap\u0131\u015F yap\u0131\u015F!"
     kirilan: 
     nereye: yumurta
     yaklasma: 0.55
@@ -560,13 +592,14 @@ MonoBehaviour:
     basina: 0
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
-    iz: Un
+    iz: Kirilma
   - kimlik: hapsu
     yazi:
       anahtar: d2_47.kaza.hapsu
-      turkce: "So\u011Fan bulutu! HAP\u015EUUU: yumurta masadan z\u0131plad\u0131!"
+      turkce: "Vantilat\xF6r so\u011Fan kokusunu \xFCfledi: HAP\u015EUUU! \xC7ocu\u011Fun
+        g\xF6zleri ya\u015Fard\u0131!"
     kirilan: 
-    nereye: yumurta
+    nereye: 
     yaklasma: 0.55
     efekt: 0
     tasi: 
@@ -575,7 +608,7 @@ MonoBehaviour:
     basina: 0
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
-    iz: Un
+    iz: Toz
   - kimlik: kirildi
     yazi:
       anahtar: d2_47.kaza.kirildi
@@ -591,6 +624,21 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
     iz: Kirilma
+  - kimlik: unSavur
+    yazi:
+      anahtar: d2_47.kaza.unSavur
+      turkce: "Un paketini kapt\u0131, sallad\u0131: mutfak bembeyaz!"
+    kirilan: un
+    nereye: un
+    yaklasma: 0.5
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Un
   hizHedef: 0
   ogretEsya: 
   ogretYer: 

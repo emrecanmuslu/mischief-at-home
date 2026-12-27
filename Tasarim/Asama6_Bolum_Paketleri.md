@@ -43,8 +43,8 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 43 | ``D2_43_TatilValizi`` | Ebeveyn B (L) · T13 | — | **YENİ:** Fermuar Pop-up (`Fermuar`) + Kilit | `Bant` *(yeni)* |
 | 44 | ``D2_44_KilerRuzgar`` | Çamaşır odası (Banyo) A · T11 | — | **REMİKS (2026-12-27):** köpük taşıran çamaşır makinesi → duvar vanası (vana kolu) → yerdeki köpük gölüne saç kurutma (`Ufleyici`; makine çalışırken tutarsan köpük savrulur = tuzak); gizli: köpük balonu asası | `Pudra` |
 | 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`). Bitiş (2026-12-27): oyuncu balkon masasındaki yem kabını korkuluğa takılı açık yemliğe döker, iki serçe konup gagalar; çocuk kapıdan balkona çıkıp korkulukta kuşları izlerken kazanılır (KAM 2 açısı değişmedi) | `Kirilma` |
-| 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil | `BoyaKovasi` *(yeni)* |
-| 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`) | `Un` |
+| 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil; pil takılınca robot uyanıp tezgâhtan hoplar, çocuğa doğru yürür (2026-12-27) | `BoyaKovasi` *(yeni)* |
+| 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`). Akış (2026-12-27): yumurta buzdolabına → çocuk una yönelir → kurabiye tepsisi çalışan vantilatörün önüne, rüzgâr kokuyu savurur; soğan tuzak (hapşırık) | `Un` |
 | 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida | `Bant` *(yeni)* |
 | 49 | ``D2_49_SismeHavuz`` | Balkon A · T10 | — | Pompa + Hortum (`Hortum`) | `PatlakSimit` *(yeni)* |
 | 50 | ``D2_50_CatiBonus`` | Çatı/Garaj A · T14 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (Balonlu/Hızlı) | `Kitap` |

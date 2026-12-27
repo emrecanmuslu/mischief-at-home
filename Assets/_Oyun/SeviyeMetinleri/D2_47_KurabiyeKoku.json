@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d2_47.gorev",
-            "turkce": "Masadaki yumurtaya koşuyor: una kırıp pasta yapacak!"
+            "turkce": "Pasta yapacak: masadaki yumurtayı kapıp tezgâhtaki una kıracak!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
         "bitisYazisi": {
             "anahtar": "d2_47.bitis",
-            "turkce": "Kurabiye kokusu yayıldı: çocuk burnunu kaldırıp masaya oturdu!"
+            "turkce": "Vantilatör kurabiye kokusunu üfledi: çocuk pastayı unutup kurabiyelere koştu!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak_B.prefab",
         "kameraYeri": {
@@ -182,7 +182,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "acik=1",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -326,6 +326,29 @@
                     "y": 0.0,
                     "z": 0.0
                 }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/MtfUnPaketi.prefab",
+                "kimlik": "un",
+                "konum": {
+                    "x": 1.850000023841858,
+                    "y": 0.8999999761581421,
+                    "z": 0.699999988079071
+                },
+                "aci": 90.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "sabit",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
             }
         ],
         "cocukYeri": {
@@ -385,16 +408,17 @@
         "duvarDesen": "",
         "odaDurumu": "",
         "caliBoyu": 1.0,
+        "dedektorCeza": 0.0,
         "anneSure": 0.0,
         "anneYeri": {
             "x": 0.0,
             "y": 0.0,
             "z": 0.0
         },
-        "ilkDurum": "sogan",
+        "ilkDurum": "yumurta",
         "durumlar": [
             {
-                "kimlik": "sogan",
+                "kimlik": "yumurta",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
                 "niyetRenk": {
                     "r": 0.8500000238418579,
@@ -420,10 +444,10 @@
                 "gecisler": [
                     {
                         "olay": 0,
-                        "esya": "sogan",
-                        "yer": "dolapIci",
+                        "esya": "yumurta",
+                        "yer": "buzdolabi1",
                         "sonuc": 0,
-                        "sonraki": "yumurta",
+                        "sonraki": "un",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -443,10 +467,56 @@
                     },
                     {
                         "olay": 0,
-                        "esya": "sogan",
+                        "esya": "yumurta",
+                        "yer": "buzdolabi2",
+                        "sonuc": 0,
+                        "sonraki": "un",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumurta",
+                        "yer": "dolapIci",
+                        "sonuc": 0,
+                        "sonraki": "un",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "yumurta",
                         "yer": "dolap",
                         "sonuc": 0,
-                        "sonraki": "yumurta",
+                        "sonraki": "un",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -561,11 +631,11 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "sogan",
-                        "yer": "dolapIci",
+                        "esya": "yumurta",
+                        "yer": "buzdolabi1",
                         "yazi": {
-                            "anahtar": "d2_47.ipucu.sogan",
-                            "turkce": "Önce soğan sepetini kapaklı dolaba kaldır: kötü koku vantilatöre karışmasın!"
+                            "anahtar": "d2_47.ipucu.yumurta.1",
+                            "turkce": "Masadaki yumurtayı buzdolabına kaldır."
                         }
                     }
                 ],
@@ -601,7 +671,7 @@
                 "anneKaza": ""
             },
             {
-                "kimlik": "yumurta",
+                "kimlik": "un",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
                 "niyetRenk": {
                     "r": 0.8500000238418579,
@@ -609,7 +679,7 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "yumurta",
+                "hedef": "un",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
@@ -623,7 +693,7 @@
                     "instanceID": 0
                 },
                 "sure": 0.0,
-                "sureDolunca": "pasta",
+                "sureDolunca": "unSavur",
                 "gecisler": [
                     {
                         "olay": 2,
@@ -655,29 +725,6 @@
                         "sonuc": 2,
                         "sonraki": "",
                         "kaza": "hapsu",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 3,
-                        "esya": "yumurta",
-                        "yer": "",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "kirildi",
                         "gizli": false,
                         "hemen": true,
                         "karartir": false,
@@ -725,8 +772,8 @@
                         "esya": "kurabiyeTepsi",
                         "yer": "vantilatorOnu",
                         "yazi": {
-                            "anahtar": "d2_47.ipucu.yumurta.1",
-                            "turkce": "Ocaktaki sıcak kurabiye tepsisini vantilatörün önüne koy."
+                            "anahtar": "d2_47.ipucu.un.1",
+                            "turkce": "Ocaktaki sıcak kurabiye tepsisini yerdeki vantilatörün önüne koy: rüzgâr kokuyu çocuğa taşısın."
                         }
                     }
                 ],
@@ -735,8 +782,8 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "d2_47.plan.yumurta",
-                    "turkce": "Soğanlar dolapta! Ama çocuk hâlâ yumurtaya koşuyor."
+                    "anahtar": "d2_47.plan.un",
+                    "turkce": "Yumurta buzdolabında! Çocuk bu kez tezgâhtaki una yöneldi."
                 },
                 "istek": [
                     "yiyecek",
@@ -770,8 +817,8 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "vantilator",
-                "yaklasma": 0.699999988079071,
+                "hedef": "kurabiyeTepsi",
+                "yaklasma": 0.6000000238418579,
                 "kosar": true,
                 "hizCarpani": 1.0,
                 "varinca": 1,
@@ -823,7 +870,7 @@
                 "kimlik": "pasta",
                 "yazi": {
                     "anahtar": "d2_47.kaza.pasta",
-                    "turkce": "Pasta zamanı! Yumurtayı una kırdı, mutfak bembeyaz!"
+                    "turkce": "Pasta zamanı! Yumurtayı masada kırdı: her yer yapış yapış!"
                 },
                 "kirilan": "",
                 "nereye": "yumurta",
@@ -839,16 +886,16 @@
                     "y": 0.0,
                     "z": 0.0
                 },
-                "iz": "Un"
+                "iz": "Kirilma"
             },
             {
                 "kimlik": "hapsu",
                 "yazi": {
                     "anahtar": "d2_47.kaza.hapsu",
-                    "turkce": "Soğan bulutu! HAPŞUUU: yumurta masadan zıpladı!"
+                    "turkce": "Vantilatör soğan kokusunu üfledi: HAPŞUUU! Çocuğun gözleri yaşardı!"
                 },
                 "kirilan": "",
-                "nereye": "yumurta",
+                "nereye": "",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",
@@ -861,7 +908,7 @@
                     "y": 0.0,
                     "z": 0.0
                 },
-                "iz": "Un"
+                "iz": "Toz"
             },
             {
                 "kimlik": "kirildi",
@@ -884,6 +931,28 @@
                     "z": 0.0
                 },
                 "iz": "Kirilma"
+            },
+            {
+                "kimlik": "unSavur",
+                "yazi": {
+                    "anahtar": "d2_47.kaza.unSavur",
+                    "turkce": "Un paketini kaptı, salladı: mutfak bembeyaz!"
+                },
+                "kirilan": "un",
+                "nereye": "un",
+                "yaklasma": 0.5,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Un"
             }
         ],
         "hizHedef": 0.0,

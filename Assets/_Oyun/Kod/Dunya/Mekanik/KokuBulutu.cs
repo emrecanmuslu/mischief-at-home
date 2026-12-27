@@ -8,7 +8,11 @@ namespace Yaramaz
     /// Görünür koku bulutu (Dünya 2, M2-4, 2026-12-19): vantilatörün/kurutma makinesinin önündeki yuvaya bir koku kaynağı konunca
     /// (ya da kaynak boşsa nesneye dokununca) kaynaktan çocuğun burnuna doğru kavisli, dalgalı koku topakları süzülür (~3 sn).
     /// İyi koku (kurabiye, lavanta) "kokuCekti", kötü koku (soğan, sirke) yeşil bulut + hapşırık "kotuKoku" yayınlar.
-    /// Ağır parçacık sistemi yok: ortak havuzlu topaklar (Parcacik.Ucur). Update yok.
+    /// Ağır parçacık sistemi yok: ortak havuzlu topaklar (Parcacik.Ucur).
+    /// Masa vantilatörü (pervaneli; Seviye 47 kullanıcı bildirimi 2026-12-27: "açılıyor ama ne pervane dönüyor ne rüzgâr var"): dokununca
+    /// açılır/kapanır; açıkken pervane hızlanarak döner, önünden çizgi film rüzgârı akar (ortak RuzgarCizgileri), motor uğultusu
+    /// pervaneden 3B gelir. Önündeki yuvaya kaynak konunca kendiliğinden açılır; kaynağın buharı/kokusu rüzgârla savrulup çocuğa gider.
+    /// Yerleşim durumu "acik=1": başta çalışır. Update yalnız pervane dönerken/çizgi varken iş yapar.
     /// </summary>
     public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum, IBaslangicDurumu
     {
@@ -18,10 +22,65 @@ namespace Yaramaz
         [Tooltip("Yayınlanan olayın eşya adı")] public string olayEsya = "koku";
         [Tooltip("Dokununca açılan kokunun türü (kaynakYuva boşsa)")] public bool dokununcaIyi = true;
         [Tooltip("Pervane (döner; boş olabilir)")] public Transform pervane;
+        [Tooltip("Başta çalışıyor (yerleşim durumu \"acik=1\")")] public bool acikBaslar;
         bool bitti; Sequence akis;
+        bool acik, basladi; float pervaneHiz, sonCizgi, sonTutam; DonguSesi motor; RuzgarCizgileri ruzgar;
+        Etkilesimli onundeki; bool onundekiIyi;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop(); }
+        protected override void OnDisable()
+        {
+            base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop();
+            motor?.Durdur(); ruzgar?.Gizle(); acik = false; pervaneHiz = 0f;
+        }
+        void OnDestroy() => ruzgar?.Yok();
+
+        void Start() { basladi = true; if (acikBaslar) Ac(false); }
+
+        bool Pervaneli => pervane != null;
+        /// Rüzgâr yönü: vantilatörün önü (modelin önü yerel -z).
+        Vector3 RuzgarYonu { get { var f = -transform.forward; f.y = 0f; return f.sqrMagnitude > 0.0001f ? f.normalized : Vector3.forward; } }
+        Vector3 Agiz => (pervane != null ? pervane.position : transform.position + Vector3.up * 0.2f) + RuzgarYonu * 0.06f;
+
+        /// Vantilatör açılır: pervane hızlanır, rüzgâr çizgileri başlar, motor uğultusu yükselir (3B, pervaneden).
+        void Ac(bool tik = true)
+        {
+            if (acik || !Pervaneli) return;
+            acik = true;
+            motor ??= new DonguSesi(transform, "Sesler/SacKurutma", 0.3f, 0.8f, 7f);
+            motor.Perde(0.72f); motor.Ac(0.7f); motor.Konum(Agiz);
+            if (tik) { Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 1.1f, 8f); Tween.PunchScale(transform, Vector3.one * 0.04f, 0.22f, 6); }
+        }
+
+        void Kapa()
+        {
+            if (!acik) return;
+            acik = false; motor?.Kapa(0.8f);
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.9f, 8f); Tween.PunchScale(transform, Vector3.one * 0.03f, 0.2f, 6);
+        }
+
+        void Update()
+        {
+            if (!Pervaneli || (!acik && pervaneHiz <= 0f && (ruzgar == null || !ruzgar.Etkin))) return;
+            float dt = Time.deltaTime;
+            // pervane: açılınca ~1,2 sn'de tam hıza çıkar, kapanınca yavaşlayarak durur
+            pervaneHiz = Mathf.MoveTowards(pervaneHiz, acik ? 1100f : 0f, (acik ? 900f : 650f) * dt);
+            if (pervaneHiz > 0f) pervane.Rotate(0f, 0f, pervaneHiz * dt, Space.Self);
+            if (acik && pervaneHiz > 500f)
+            {
+                if (Time.time - sonCizgi > 0.17f) { sonCizgi = Time.time; ruzgar ??= new RuzgarCizgileri(transform.parent, 1.5f, 6); ruzgar.Dogur(Agiz, RuzgarYonu); }
+                // önündeki kaynağın buharı / kokusu rüzgârla savrulur: ne işe yaradığı görünür
+                if (onundeki != null && onundeki.isActiveAndEnabled && Time.time - sonTutam > 0.2f)
+                {
+                    sonTutam = Time.time;
+                    var k = onundeki.transform.position + Vector3.up * 0.06f;
+                    var yan = Vector3.Cross(Vector3.up, RuzgarYonu) * Random.Range(-0.12f, 0.12f);
+                    var renk = onundekiIyi ? new Color(1f, 0.97f, 0.9f, 0.6f) : kotuRenk;
+                    Parcacik.Ucur(k, k + RuzgarYonu * Random.Range(0.7f, 1.0f) + Vector3.up * Random.Range(0.12f, 0.3f) + yan, renk, 0.035f, 0.9f, 0.12f);
+                }
+            }
+            ruzgar?.Oynat(dt);
+        }
 
         /// Yerleşim durumu (Dünya 2 seviyeleri, 2026-12-19): "iyi=kupa,lavanta;kotu=sogan" (verilen liste eskisinin yerine geçer).
         public void BaslangicDurumu(string durum)
@@ -29,6 +88,7 @@ namespace Yaramaz
             var d = DurumMetni.Ayir(durum);
             if (d.TryGetValue("iyi", out var v)) iyiKaynaklar = DurumMetni.Liste(v);
             if (d.TryGetValue("kotu", out v)) kotuKaynaklar = DurumMetni.Liste(v);
+            if (d.TryGetValue("acik", out v) && DurumMetni.Evet(v)) { acikBaslar = true; if (basladi) Ac(false); }
             // kaynak yuvası yeni kaynakları da kabul etsin
             foreach (var y in GetComponentsInChildren<Yuva>(true))
             {
@@ -49,6 +109,7 @@ namespace Yaramaz
 
         public void Dokun()
         {
+            if (Pervaneli && !string.IsNullOrEmpty(kaynakYuva)) { if (acik) Kapa(); else Ac(); return; } // vantilatör: aç / kapa
             if (!string.IsNullOrEmpty(kaynakYuva) || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
             Yay(dokununcaIyi, null);
         }
@@ -56,11 +117,15 @@ namespace Yaramaz
         void Yay(bool iyi, Etkilesimli kaynak)
         {
             if (iyi) bitti = true;
+            Ac(); // kaynak önüne konunca vantilatör kendiliğinden çalışır
+            // vantilatör kadrajda değilse kamera kısa süre ona döner: rüzgârın kokuyu savurduğu görülsün (Kumanda → TV kalıbı)
+            if (Pervaneli && EvKamerasi.Etkin != null) EvKamerasi.Etkin.UzakEtkiGoster(transform.position + Vector3.up * 0.2f + RuzgarYonu * 0.4f, 2.4f);
+            if (kaynak != null) { onundeki = kaynak; onundekiIyi = iyi; }
             var yn = BolumYoneticisi.Etkin; var cocuk = yn != null ? yn.cocuk : null;
-            var bas = (kaynak != null ? kaynak.transform.position : transform.position) + Vector3.up * 0.15f;
+            // koku şeridi kaynaktan rüzgâr yönünde çıkar (vantilatör üflüyor), sonra çocuğun burnuna kıvrılır
+            var bas = (kaynak != null ? kaynak.transform.position : transform.position) + Vector3.up * 0.15f + (Pervaneli ? RuzgarYonu * 0.3f : Vector3.zero);
             Transform burun = cocuk != null ? (cocuk.bas != null ? cocuk.bas : cocuk.transform) : null;
             var renk = iyi ? iyiRenk : kotuRenk;
-            if (pervane != null) Tween.LocalEulerAngles(pervane, Vector3.zero, new Vector3(0, 0, 360f), 0.35f, Ease.Linear, 9);
             // dalgalı koku şeridi: 3 sn boyunca sık topaklar, her biri kavisle süzülür; yan sapması dalga verir
             int n = 0;
             akis.Stop();

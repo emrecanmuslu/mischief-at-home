@@ -47,9 +47,10 @@ namespace Yaramaz
         public virtual void Vurgu(bool acik) { }
 
         /// Çocuğun bu nesneye uzanmak için duracağı yer (yerde, nesnenin çocuğa bakan yanında).
+        /// Yürüyen nesne (IVarisYeri, ör. pil takılınca yürüyen robot) duracağı yere göre hesaplanır.
         public virtual Vector3 Yaklasma(Vector3 kimden, float mesafe)
         {
-            var p = transform.position; var d = kimden - p; d.y = 0;
+            var p = TryGetComponent<IVarisYeri>(out var vy) ? vy.VarisYeri : transform.position; var d = kimden - p; d.y = 0;
             if (d.sqrMagnitude < 0.0001f) d = Vector3.back;
             return new Vector3(p.x, 0, p.z) + d.normalized * mesafe;
         }

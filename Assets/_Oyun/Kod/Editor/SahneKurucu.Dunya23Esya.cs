@@ -351,7 +351,7 @@ namespace Yaramaz.Editor
             D23Kaydet(k, "Esya/D2_Tornavida");
         }
 
-        /// Kurmalı robot: taşınır; sırtındaki pil kapağına dokununca Vida penceresi; pil takılınca Kumanda gibi çalışır.
+        /// Kurmalı robot: taşınır; sırtındaki pil kapağına dokununca Vida penceresi; pil takılınca Kumanda gibi çalışır ve uyanıp yürür (RobotYuruyus).
         static void D2MekanikRobot()
         {
             var k = YpKok("D2_MekanikRobot"); var m = D23Model(k, "D2_MekanikRobot");
@@ -363,6 +363,11 @@ namespace Yaramaz.Editor
             var p = D23PopUp(kap, PopUpModu.Vida); p.yon = -1; p.olayEsya = "robotKapak";
             var py = Ekle<Yuva>(k, "PilYeri", new Vector3(0, b.center.y, b.max.z + 0.02f)); py.kimlik = "robotPil"; py.yaricap = 0.14f; py.kalici = true; py.kabul = new[] { "pil" }; py.verBalonu = true;
             var ku = k.gameObject.AddComponent<Kumanda>(); ku.pilYuva = py; ku.televizyon = "";
+            // pil takılınca uyanıp çocuğa doğru yürür (2026-12-27): ışıklar göz paneli, kurma anahtarı döner
+            var ry = k.gameObject.AddComponent<RobotYuruyus>();
+            var goz = D23Parca(m, "GozPanel", "D2_MekanikRobot"); var gr = goz != null ? goz.GetComponent<Renderer>() : null;
+            ry.isiklar = gr != null ? new[] { gr } : new Renderer[0];
+            ry.kurma = D23Pivot(k, m, "KurmaMil", null, "Kurma");
             D23Kaydet(k, "Esya/D2_MekanikRobot");
         }
 
