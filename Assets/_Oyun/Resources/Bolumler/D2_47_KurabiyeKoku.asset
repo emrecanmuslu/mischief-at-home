@@ -100,21 +100,21 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: kurabiyeTepsi
-    konum: {x: -1.1, y: 0.91, z: 1.85}
+    konum: {x: 0.85, y: 0.9, z: 1.92}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
-      m_AssetGUID: e9eb4cfb350e42a42b298ba7a08968cc
+      m_AssetGUID: c86bc9393251116418d554069582ac1e
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: vantilator
-    konum: {x: -0.6, y: 0, z: 1.25}
-    aci: 0
+    konum: {x: 0.05, y: 0.92, z: 0.3}
+    aci: 40
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: acik=1
@@ -208,7 +208,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: sabit
+    durum: 
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.4, y: 0, z: 1.3}
   sabitBaslangic: 1
@@ -447,6 +447,101 @@ MonoBehaviour:
     sure: 0
     sureDolunca: unSavur
     gecisler:
+    - olay: 0
+      esya: un
+      yer: yuksek
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d2_47.bitis.un
+        turkce: "Un ortadan kalkt\u0131: un yoksa pasta da yok! \xC7ocuk omuz silkip
+          pasta plan\u0131ndan vazge\xE7ti."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: un
+      yer: dolapIci
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d2_47.bitis.un
+        turkce: "Un ortadan kalkt\u0131: un yoksa pasta da yok! \xC7ocuk omuz silkip
+          pasta plan\u0131ndan vazge\xE7ti."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: un
+      yer: buzdolabi2
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d2_47.bitis.un
+        turkce: "Un ortadan kalkt\u0131: un yoksa pasta da yok! \xC7ocuk omuz silkip
+          pasta plan\u0131ndan vazge\xE7ti."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: un
+      yer: buzdolabi1
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d2_47.bitis.un
+        turkce: "Un ortadan kalkt\u0131: un yoksa pasta da yok! \xC7ocuk omuz silkip
+          pasta plan\u0131ndan vazge\xE7ti."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: un
+      yer: dolapKapali
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d2_47.bitis.un
+        turkce: "Un ortadan kalkt\u0131: un yoksa pasta da yok! \xC7ocuk omuz silkip
+          pasta plan\u0131ndan vazge\xE7ti."
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
     - olay: 2
       esya: koku
       yer: kokuCekti
@@ -504,18 +599,19 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: kurabiyeTepsi
-      yer: vantilatorOnu
+    - esya: vantilator
+      yer: kurabiyeTepsi
       yazi:
         anahtar: d2_47.ipucu.un.1
-        turkce: "Ocaktaki s\u0131cak kurabiye tepsisini yerdeki vantilat\xF6r\xFCn
-          \xF6n\xFCne koy: r\xFCzg\xE2r kokuyu \xE7ocu\u011Fa ta\u015F\u0131s\u0131n."
+        turkce: "Vantilat\xF6r\xFC tezg\xE2htaki kurabiyelerin yan\u0131na ta\u015F\u0131:
+          r\xFCzg\xE2r kokuyu \xE7ocu\u011Fa ula\u015Ft\u0131rs\u0131n."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: d2_47.plan.un
-      turkce: "Yumurta buzdolab\u0131nda! \xC7ocuk bu kez tezg\xE2htaki una y\xF6neldi."
+      turkce: "Yumurta buzdolab\u0131nda! \xC7ocuk bu kez tezg\xE2htaki una y\xF6neldi:
+        unu da kald\u0131rabilir ya da kurabiye kokusuyla akl\u0131n\u0131 \xE7elebilirsin."
     istek:
     - yiyecek
     - koku

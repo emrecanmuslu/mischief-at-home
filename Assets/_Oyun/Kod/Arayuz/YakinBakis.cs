@@ -153,7 +153,7 @@ namespace Yaramaz
             var et = hedef.GetComponentInParent<Etkilesimli>();
             var se = hedef.GetComponentInParent<SurukleEsya>();
             if (se != null) et = se;
-            if (d is Etkilesimli de) et = de; // çekmece, vana: kendi kimliği
+            if (d is Etkilesimli de && !string.IsNullOrEmpty(de.kimlik)) et = de; // çekmece, vana: kendi kimliği (taşınır vantilatörün düğmesi kimliksiz: eşyanınki)
             string kimlik = et != null ? et.kimlik : null;
             string model = (se != null ? se.gameObject : hedef.gameObject).name;
             adYazi.text = EsyaBilgisi.Ad(kimlik, model);

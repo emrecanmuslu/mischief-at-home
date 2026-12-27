@@ -14,6 +14,10 @@ namespace Yaramaz
     /// pervaneden 3B gelir. Önündeki yuvaya kaynak konunca kendiliğinden açılır; kaynağın buharı/kokusu rüzgârla savrulup çocuğa gider.
     /// Yerleşim durumu "acik=1": başta çalışır. "fis=priz": fişi o prizde; prizden kablosu çekilince ("Dokunuldu priz kabloCekildi",
     /// Seviye 68) pervane yavaşlayıp durur, rüzgâr ve uğultu kesilir; fişsizken dokununca açılmaz, kısa "fişi takılı değil" tepkisi verir.
+    /// Taşınır masa vantilatörü (D2_MasaVantilatorTasinir, Seviye 47 kullanıcı bildirimi 2026-12-27: "tezgâhta değil, taşınamıyor"):
+    /// yakinMenzil > 0 iken kaynak yuvası yoktur; oyuncu vantilatörü sürükleyip bırakınca vantilatör kısa bir dönüşle çocuğa yönelir
+    /// (sade yön kuralı: bırakıldığı yerde hep çocuğa bakar). Yakınında (yakinMenzil) bir koku kaynağı varsa ve önü çocuğa dönükse
+    /// kaynağın kokusu rüzgârla savrulup çocuğa ulaşır. Kaynak vantilatörün yanına taşınsa da aynısı olur. En yakın kaynak sayılır.
     /// Update yalnız pervane dönerken/çizgi varken iş yapar.
     /// </summary>
     public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum, IBaslangicDurumu
@@ -31,16 +35,19 @@ namespace Yaramaz
         bool bitti; Sequence akis;
         bool acik, basladi; float pervaneHiz, sonCizgi, sonTutam; DonguSesi motor; RuzgarCizgileri ruzgar;
         Etkilesimli onundeki; bool onundekiIyi;
+        [Tooltip("Taşınır vantilatör: bu kadar yakındaki (m, yatay) koku kaynağını savurur; 0 = yalnız kaynak yuvası")]
+        public float yakinMenzil;
+        SurukleEsya tasinir; Tween donus;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable()
         {
-            base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop();
+            base.OnDisable(); Olaylar.Oldu -= Dinle; akis.Stop(); donus.Stop();
             motor?.Durdur(); ruzgar?.Gizle(); acik = false; pervaneHiz = 0f;
         }
         void OnDestroy() => ruzgar?.Yok();
 
-        void Start() { basladi = true; if (acikBaslar) Ac(false); }
+        void Start() { basladi = true; tasinir = GetComponent<SurukleEsya>(); if (acikBaslar) Ac(false); }
 
         bool Pervaneli => pervane != null;
         /// Rüzgâr yönü: vantilatörün önü (modelin önü yerel -z).
@@ -126,6 +133,18 @@ namespace Yaramaz
         {
             if (!fisCekik && !string.IsNullOrEmpty(fisPriz) && o.tur == OlayTuru.Dokunuldu && o.esya == fisPriz && o.yer == "kabloCekildi") { FisCekildi(); return; }
             if (fisCekik && Pervaneli) return; // fişsiz vantilatör üflemez
+            if (yakinMenzil > 0f && !bitti)
+            {
+                if (tasinir != null && o.esya == tasinir.kimlik)
+                {
+                    // eline alındı: dönüş yarıda kalır, eski kaynağın buharı artık savrulmaz; bırakılınca çocuğa döner
+                    if (o.tur == OlayTuru.Alindi) { donus.Stop(); onundeki = null; }
+                    else if (o.tur == OlayTuru.Konuldu) CocugaDon();
+                    return;
+                }
+                if (o.tur == OlayTuru.Konuldu && (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0 || System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0)) KaynakAra();
+                return;
+            }
             if (bitti || o.tur != OlayTuru.Konuldu || string.IsNullOrEmpty(kaynakYuva) || o.yer != kaynakYuva) return;
             if (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0) Yay(true, Bul(o.esya));
             else if (System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0) Yay(false, Bul(o.esya));
@@ -134,7 +153,7 @@ namespace Yaramaz
         public void Dokun()
         {
             if (Pervaneli && fisCekik) { FisYok(); return; }
-            if (Pervaneli && !string.IsNullOrEmpty(kaynakYuva)) { if (acik) Kapa(); else Ac(); return; } // vantilatör: aç / kapa
+            if (Pervaneli) { if (acik) Kapa(); else { Ac(); if (yakinMenzil > 0f) KaynakAra(); } return; } // vantilatör: aç / kapa
             if (!string.IsNullOrEmpty(kaynakYuva) || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
             Yay(dokununcaIyi, null);
         }
@@ -174,6 +193,52 @@ namespace Yaramaz
                 }
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, k.olayEsya, iyi ? "kokuCekti" : "kotuKoku");
             });
+        }
+
+        /// Bırakılan vantilatör çocuğa döner (önü yerel -z): kısa, hafif taşan dönüş + tık; dönüş bitince yakındaki kaynağa bakar.
+        void CocugaDon()
+        {
+            var yn = BolumYoneticisi.Etkin; var c = yn != null ? yn.cocuk : null;
+            var yon = (c != null ? c.transform.position : Vector3.zero) - transform.position; yon.y = 0f;
+            if (yon.sqrMagnitude < 0.01f) { KaynakAra(); return; }
+            var hedef = Quaternion.Euler(0f, Quaternion.LookRotation(-yon.normalized, Vector3.up).eulerAngles.y, 0f);
+            donus.Stop();
+            if (Quaternion.Angle(transform.rotation, hedef) < 3f) { if (tasinir != null) tasinir.DikAci = hedef; KaynakAra(); return; }
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.25f, 6f);
+            donus = Tween.Rotation(transform, hedef, 0.45f, Ease.OutBack).OnComplete(this, k =>
+            {
+                if (k.tasinir != null) { if (k.tasinir.Tutuluyor) return; k.tasinir.DikAci = hedef; }
+                k.KaynakAra();
+            });
+        }
+
+        /// Taşınır vantilatörün yakınındaki en yakın koku kaynağı (elde tutulmayan); önü çocuğa dönükse kokusu ona savrulur.
+        void KaynakAra()
+        {
+            if (bitti || fisCekik || yakinMenzil <= 0f || (tasinir != null && tasinir.Tutuluyor)) return;
+            Etkilesimli en = null; bool enIyi = false; float enD = yakinMenzil * yakinMenzil;
+            void Bak(string[] liste, bool iyi)
+            {
+                foreach (var k in liste)
+                {
+                    var e = Bul(k);
+                    if (e == null || !e.isActiveAndEnabled || (e is SurukleEsya se && se.Tutuluyor)) continue;
+                    var d = e.transform.position - transform.position;
+                    if (Mathf.Abs(d.y) > 0.4f) continue;
+                    d.y = 0f;
+                    if (d.sqrMagnitude <= enD) { enD = d.sqrMagnitude; en = e; enIyi = iyi; }
+                }
+            }
+            Bak(iyiKaynaklar, true); Bak(kotuKaynaklar, false);
+            if (en == null) return;
+            // rüzgâr çocuğa esmiyorsa koku ona ulaşmaz (bırakınca kendiliğinden döndüğü için ancak dönüş yarım kalırsa olur)
+            var yn = BolumYoneticisi.Etkin; var c = yn != null ? yn.cocuk : null;
+            if (c != null)
+            {
+                var yc = c.transform.position - transform.position; yc.y = 0f;
+                if (yc.sqrMagnitude > 0.01f && Vector3.Dot(yc.normalized, RuzgarYonu) < 0.5f) return;
+            }
+            Yay(enIyi, en);
         }
 
         public void TestCoz() { bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, olayEsya, "kokuCekti"); }

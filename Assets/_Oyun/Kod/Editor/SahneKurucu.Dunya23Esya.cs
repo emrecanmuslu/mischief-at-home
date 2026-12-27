@@ -29,7 +29,7 @@ namespace Yaramaz.Editor
                 ("D2_ElPompasi", D2ElPompasi), ("D2_SismeMinder", D2SismeMinder), ("D2_SismeHavuz", D2SismeHavuz), ("D2_ParfumSisesi", D2Parfum),
                 ("D2_UykuMaskesi", D2UykuMaskesi), ("D2_Firilak", D2Firilak), ("D2_TatilValizi", D2TatilValizi), ("D2_GunesGozlugu", D2GunesGozlugu),
                 ("D2_RuzgarCani", D2RuzgarCani), ("D2_MandalKutu", D2MandalKutu), ("D2_MaketGemi", D2MaketGemi), ("D2_KusYemligi", D2KusYemligi),
-                ("D2_Tornavida", D2Tornavida), ("D2_MekanikRobot", D2MekanikRobot), ("D2_BoyaKutusu", D2BoyaKutusu), ("D2_MasaVantilator", D2MasaVantilator),
+                ("D2_Tornavida", D2Tornavida), ("D2_MekanikRobot", D2MekanikRobot), ("D2_BoyaKutusu", D2BoyaKutusu), ("D2_MasaVantilator", D2MasaVantilator), ("D2_MasaVantilatorTasinir", D2MasaVantilatorTasinir),
                 ("D2_KurabiyeTepsi", D2KurabiyeTepsi), ("D2_SoganSepeti", D2SoganSepeti), ("D2_MakyajCantasi", D2MakyajCantasi), ("D2_UcluPriz", D2UcluPriz),
                 ("D2_BuharliCam", D2BuharliCam), ("D2_KaraTahta", D2KaraTahta), ("D2_LavantaKesesi", D2LavantaKesesi), ("D2_KampCadir", D2KampCadir),
                 // ---- Dünya 2 mobilya
@@ -383,6 +383,20 @@ namespace Yaramaz.Editor
             var y = D23Yuva(k, "VantilatorOnu", "vantilatorOnu", new Vector3(0, 0.005f, b.min.z - 0.2f), 0.22f);
             y.kabul = new[] { "kurabiyeTepsi", "lavanta", "tarcinSut", "pogaca", "sogan", "sirke" };
             D23Kaydet(k, "Esya/D2_MasaVantilator");
+        }
+
+        /// Taşınır masa vantilatörü (Seviye 47, 2026-12-27): aynı model (26 x 34 x 19 cm), sürüklenir (1,2 kg plastik); kaynak yuvası yok. Bırakılınca çocuğa
+        /// döner, yakınındaki (0,8 m) koku kaynağının kokusunu ona savurur (KokuBulutu.yakinMenzil). Düğme (dokunuş) aç/kapa; KokuBulutu
+        /// kimliksizdir, kimlik ("vantilator") sürüklenen eşyanındır (iki bileşen aynı kimliği paylaşmasın).
+        static void D2MasaVantilatorTasinir()
+        {
+            var k = YpKok("D2_MasaVantilatorTasinir"); var m = D23Model(k, "D2_MasaVantilator");
+            D23Tasinir(k, m, "vantilator", 1.2f, D23Plastik, new Color(0.55f, 0.78f, 0.72f));
+            D23Parca(m, "Pervane", "D2_MasaVantilator");
+            var pervane = D23Pivot(k, m, "PervaneMil", null, "Pervane");
+            var kb = k.gameObject.AddComponent<KokuBulutu>(); kb.kimlik = ""; kb.kaynakYuva = ""; kb.pervane = pervane; kb.yakinMenzil = 0.8f;
+            kb.iyiKaynaklar = new[] { "kurabiyeTepsi", "lavanta", "tarcinSut", "pogaca" }; kb.kotuKaynaklar = new[] { "sogan", "sirke" };
+            D23Kaydet(k, "Esya/D2_MasaVantilatorTasinir");
         }
 
         /// Görünmez koşul birleştirici (Dünya 2 "üç iş birden" bölümleri, 2026-12-19): koşullar yerleşim durumundan gelir

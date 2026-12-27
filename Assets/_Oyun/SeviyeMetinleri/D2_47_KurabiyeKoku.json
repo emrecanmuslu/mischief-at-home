@@ -147,9 +147,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KurabiyeTepsi.prefab",
                 "kimlik": "kurabiyeTepsi",
                 "konum": {
-                    "x": -1.100000023841858,
-                    "y": 0.9100000262260437,
-                    "z": 1.850000023841858
+                    "x": 0.8500000238418579,
+                    "y": 0.8999999761581421,
+                    "z": 1.9199999570846558
                 },
                 "aci": 0.0,
                 "renk": {
@@ -167,14 +167,14 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_MasaVantilator.prefab",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_MasaVantilatorTasinir.prefab",
                 "kimlik": "vantilator",
                 "konum": {
-                    "x": -0.6000000238418579,
-                    "y": 0.0,
-                    "z": 1.25
+                    "x": 0.05000000074505806,
+                    "y": 0.9200000166893005,
+                    "z": 0.30000001192092898
                 },
-                "aci": 0.0,
+                "aci": 40.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -343,7 +343,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "sabit",
+                "durum": "",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -696,6 +696,121 @@
                 "sureDolunca": "unSavur",
                 "gecisler": [
                     {
+                        "olay": 0,
+                        "esya": "un",
+                        "yer": "yuksek",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.un",
+                            "turkce": "Un ortadan kalktı: un yoksa pasta da yok! Çocuk omuz silkip pasta planından vazgeçti."
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "un",
+                        "yer": "dolapIci",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.un",
+                            "turkce": "Un ortadan kalktı: un yoksa pasta da yok! Çocuk omuz silkip pasta planından vazgeçti."
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "un",
+                        "yer": "buzdolabi2",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.un",
+                            "turkce": "Un ortadan kalktı: un yoksa pasta da yok! Çocuk omuz silkip pasta planından vazgeçti."
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "un",
+                        "yer": "buzdolabi1",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.un",
+                            "turkce": "Un ortadan kalktı: un yoksa pasta da yok! Çocuk omuz silkip pasta planından vazgeçti."
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "un",
+                        "yer": "dolapKapali",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d2_47.bitis.un",
+                            "turkce": "Un ortadan kalktı: un yoksa pasta da yok! Çocuk omuz silkip pasta planından vazgeçti."
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
                         "olay": 2,
                         "esya": "koku",
                         "yer": "kokuCekti",
@@ -769,11 +884,11 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "kurabiyeTepsi",
-                        "yer": "vantilatorOnu",
+                        "esya": "vantilator",
+                        "yer": "kurabiyeTepsi",
                         "yazi": {
                             "anahtar": "d2_47.ipucu.un.1",
-                            "turkce": "Ocaktaki sıcak kurabiye tepsisini yerdeki vantilatörün önüne koy: rüzgâr kokuyu çocuğa taşısın."
+                            "turkce": "Vantilatörü tezgâhtaki kurabiyelerin yanına taşı: rüzgâr kokuyu çocuğa ulaştırsın."
                         }
                     }
                 ],
@@ -783,7 +898,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_47.plan.un",
-                    "turkce": "Yumurta buzdolabında! Çocuk bu kez tezgâhtaki una yöneldi."
+                    "turkce": "Yumurta buzdolabında! Çocuk bu kez tezgâhtaki una yöneldi: unu da kaldırabilir ya da kurabiye kokusuyla aklını çelebilirsin."
                 },
                 "istek": [
                     "yiyecek",
