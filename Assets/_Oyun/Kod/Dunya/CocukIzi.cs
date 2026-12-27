@@ -175,6 +175,11 @@ namespace Yaramaz
                     BindTak("Kaza_Kitap_Sapka", bas, c);
                     if (BindTak("Kaza_Yildiz_Halka", bas, c)) Dondur(nesneler[nesneler.Count - 1].transform, 2.4f); // halka başın üstünde kendi dik ekseninde döner
                     break;
+                case KazaHissi.Tur.Sapka: // şapka kulesi başına yıkıldı (Seviye 48): başında yamuk, gözüne düşmüş hasır şapka; üstü hafif tozlu
+                    Kat(smr, new Color(0.62f, 0.58f, 0.50f), new Vector4(0.3f, 0.45f, 0.4f, 0.4f), new Vector2(0.4f, 0.4f), 0.7f, 0.12f, 0.4f, 0f, 0.5f);
+                    if (ModelTak("Kaza_D2_Sapka", bas, Vector3.up * 0.155f + Vector3.forward * 0.015f))
+                        nesneler[nesneler.Count - 1].transform.Rotate(14f, 0f, -16f, Space.Self); // saçın üstüne düşmüş, öne ve yana kaymış
+                    break;
                 case KazaHissi.Tur.Corap: // başında tek kırmızı çorap
                     BindTak("Kaza_Kirmizi_Corap", bas, c);
                     break;

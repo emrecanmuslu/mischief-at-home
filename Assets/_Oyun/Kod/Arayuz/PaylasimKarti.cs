@@ -43,6 +43,7 @@ namespace Yaramaz
             KazaHissi.Tur.YosunYengec => Dil.T("paylas.yosunYengec", "Yengeç yeni arkadaşım oldu!"),
             KazaHissi.Tur.KumKovasi => Dil.T("paylas.kumKovasi", "Kum kalesi başıma yıkıldı!"),
             KazaHissi.Tur.Fincan => Dil.T("paylas.fincan", "Fincan kulesi biraz sallandı..."),
+            KazaHissi.Tur.Sapka => Dil.T("paylas.sapka", "Şapka kulesi bana çok yakıştı!"),
             _ => Dil.T("paylas.toz", "Toz bulutundan sağ çıktım!"),
         };
 

@@ -11,6 +11,11 @@ namespace Yaramaz
     ///    sallanır). Makara uzaklığa göre hortum salar/toplar. Boru biçiminde örgü her karede yeniden yazılır (küçük: 20 halka x 8 köşe).
     ///  - Su: tabancadan hedefe balistik yay (yerçekimi), yay boyunca giderek genişleyen titrek bir su borusu; açılınca ucu ilerler,
     ///    kapanınca kuyruğu kopup düşer. Değdiği yerde sıçrama ve damlalar (Parcacik havuzu).
+    /// Çekme (kullanıcı bildirimi 2026-12-27, Seviye 49: "su doğrudan parmağın gittiği yere geliyor"): basılı tutup sürükleyince tabanca
+    /// makaradan kopup yerde parmağa doğru çekilir, hortum makaradan uzar (tambur döner, cırcır tıkırdar, sarılı hortum incelir); tabanca
+    /// nişanın "puskurtme" kadar gerisinde durur, su tabancanın ağzından nişana yay çizer. Uzama sınırında (enCokCekme ya da önündeki
+    /// mobilya) hortum gerilir: dümdüz olur, tabanca titrer, makara sarsılır, gerilme sesi ve titreşim. Bırakınca tabanca yerde sürünerek
+    /// makaraya döner, hortum sarılır (kurma sesi, tambur ters döner). Nişan ve hedef vurma AkisKonisi'nde, değişmedi.
     /// Performans: hortum yalnız hareket ederken (akış ya da bırakıştan sonraki 2,5 sn) hesaplanır; durunca Update boş döner.
     /// </summary>
     [RequireComponent(typeof(AkisKonisi))]
@@ -29,6 +34,13 @@ namespace Yaramaz
         [Header("Tutuş ve su")]
         [Tooltip("Eski: tabanca havada tutuluyordu (2026-12-26'dan beri kullanılmıyor; tabanca makaradaki yuvasında döner)")] public float tutOne = 0.75f, tutYukseklik = 0.75f;
         public float suKalinlik = 0.034f, suYayilma = 0.05f;
+
+        [Header("Çekme (2026-12-27)")]
+        [Tooltip("Tabancanın makaradan yerde en uzak gidebileceği yatay mesafe (m)")] public float enCokCekme = 2.1f;
+        [Tooltip("Tabanca nişanın bu kadar gerisinde durur: su bu mesafeyi uçar")] public float puskurtme = 0.9f;
+        [Tooltip("Çekiş hızı (m/sn)")] public float cekHiz = 2.6f;
+        [Tooltip("Yerde duran tabancanın kök yüksekliği (sapı yere değer)")] public float yerYukseklik = 0.19f;
+        Transform tambur, sargi; float oncekiBoy, sonTikBoy, sonGerSes; bool gergin;
 
         AkisKonisi akis;
         Vector3 dinlenYer; Quaternion dinlenAci; Transform tabancaEbeveyn;
@@ -52,7 +64,8 @@ namespace Yaramaz
             d = new Vector3[dugum]; dOnce = new Vector3[dugum];
             AgKur(ref hortumAg, "HortumAg", hortumMalzeme, dugum, out hk, out hn);
             AgKur(ref suAg, "SuAg", suMalzeme, SuHalka, out sk, out sn);
-            uzunluk = enAzUzunluk;
+            uzunluk = oncekiBoy = sonTikBoy = enAzUzunluk;
+            TamburKur();
             DugumleriSer();
             HortumYaz();
             uyanik = 0.5f;
@@ -77,6 +90,34 @@ namespace Yaramaz
             g.GetComponent<MeshFilter>().sharedMesh = ag;
             var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (ad == "SuAg") { r.enabled = false; suR = r; }
+        }
+
+        /// Makaranın tamburu (çark, mil, kol, sarılı hortum) çalışırken tek pivotta döner; sarılı hortum ayrı pivotta incelir/kalınlaşır.
+        /// Model parçalarının kökü yerde, tambur ekseni yerel z, 0,2 m yükseklikte (HortumMakara modeli).
+        void TamburKur()
+        {
+            var model = transform.Find("Model"); if (model == null) return;
+            var merkez = transform.TransformPoint(new Vector3(0f, 0.2f, 0f));
+            tambur = new GameObject("Tambur").transform; tambur.SetParent(transform, false); tambur.position = merkez;
+            sargi = new GameObject("Sargi").transform; sargi.SetParent(tambur, false);
+            foreach (var ad in new[] { "Cark", "Mil", "Kol", "Hortum" })
+            {
+                var t = model.Find(ad); if (t == null) continue;
+                t.SetParent(ad == "Hortum" ? sargi : tambur, true);
+            }
+        }
+
+        /// Hortum boyu değişince tambur döner (çevre ~0,12 m yarıçap), sarılı hortum incelir, her 18 cm'de cırcır tıkırdar.
+        void TamburDondur()
+        {
+            float fark = uzunluk - oncekiBoy; oncekiBoy = uzunluk;
+            if (tambur != null && Mathf.Abs(fark) > 1e-5f) tambur.Rotate(0f, 0f, fark / 0.12f * Mathf.Rad2Deg, Space.Self);
+            if (sargi != null) { float o = Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(enAzUzunluk, enCokUzunluk, uzunluk)); sargi.localScale = new Vector3(o, o, 1f); }
+            if (Mathf.Abs(uzunluk - sonTikBoy) > 0.18f)
+            {
+                bool cikiyor = uzunluk > sonTikBoy; sonTikBoy = uzunluk;
+                Ses.Cal3B(Ses.Tur.Tik, Cikis, 0.32f, cikiyor ? 1.35f : 1.05f, 5f);
+            }
         }
 
         Vector3 Cikis => transform.TransformPoint(cikisYerel);
@@ -104,6 +145,7 @@ namespace Yaramaz
             if (uyanik <= 0f) return;
             uyanik -= dt;
             HortumAdim(dt);
+            TamburDondur();
             HortumYaz();
         }
 
@@ -113,36 +155,92 @@ namespace Yaramaz
             if (tabanca == null) return;
             if (ak)
             {
-                dinlende = false;
+                if (dinlende) { dinlende = false; Ses.Cal3B(Ses.Tur.Tik, tabanca.position, 0.6f, 1.2f, 6f); } // tabanca yuvasından kalktı
                 var hedef = akis.GorselHedef;
                 var kok = transform.position;
                 var yon = hedef - kok; yon.y = 0f;
                 float yatay = yon.magnitude;
                 yon = yatay > 0.01f ? yon / yatay : transform.forward;
-                // makaradaki yuvasında kalır: 4 cm kalkar, nişana doğru 5 cm eğilir (makaraya gömülmeden döner)
-                var tut = tabancaEbeveyn.TransformPoint(dinlenYer) + Vector3.up * 0.04f + yon * 0.05f;
-                tut += Random.insideUnitSphere * 0.004f; // tepme: su basıncı tabancayı hafif titretir
-                tYer = Vector3.SmoothDamp(tYer, tut, ref tHiz, 0.12f, 6f, dt);
-                tabanca.position = tYer;
+                // tabanca nişanın gerisinde, yerde; yakın nişanda makaradan biraz çıkar
+                float ist = yatay - puskurtme;
+                if (ist < 0.35f) ist = Mathf.Min(0.35f, yatay * 0.5f);
+                float sinir = enCokCekme;
+                // önündeki alçak mobilyanın içinden geçmez: hortum orada gerilir (yalnız çekerken, kare başına tek tarama)
+                var bas = kok + Vector3.up * 0.15f + yon * 0.3f;
+                int n = Physics.SphereCastNonAlloc(bas, 0.06f, yon, tarama, sinir, ~0, QueryTriggerInteraction.Ignore);
+                for (int k = 0; k < n; k++)
+                {
+                    var h = tarama[k];
+                    if (h.collider.transform.IsChildOf(transform) || h.distance <= 0f) continue;
+                    sinir = Mathf.Min(sinir, h.distance + 0.3f - 0.15f);
+                }
+                sinir = Mathf.Max(0.3f, sinir);
+                // gerginlik yalnız hortum boyu yetmeyince (mobilya önünde tabanca durur ama hortum gerilmez: su yine yetişir)
+                bool ger = ist >= enCokCekme - 0.02f;
+                ist = Mathf.Min(ist, sinir);
+                var yer = kok + yon * ist; yer.y = kok.y + yerYukseklik;
+                var v = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.Veri : null;
+                if (v != null && v.odaSiniri != Vector4.zero)
+                {
+                    var s4 = v.odaSiniri; float x0 = yer.x, z0 = yer.z;
+                    yer.x = Mathf.Clamp(yer.x, s4.x + 0.2f, s4.y - 0.2f); yer.z = Mathf.Clamp(yer.z, s4.z + 0.2f, s4.w - 0.2f);
+                    if (Mathf.Abs(x0 - yer.x) + Mathf.Abs(z0 - yer.z) > 0.01f) ger = true;
+                }
+                Gerginlik(ger);
+                tYer = Vector3.SmoothDamp(tYer, yer, ref tHiz, 0.16f, cekHiz, dt);
+                // tepme: su basıncı tabancayı titretir; gerginken daha çok (hortum çekiştirir)
+                tabanca.position = tYer + Random.insideUnitSphere * (gergin ? 0.009f : 0.003f);
+                // ağız suyun çıkış yönüne bakar; yerde durduğundan en çok 45° yukarı kalkar
                 var cikis = suHiz.sqrMagnitude > 0.01f ? suHiz.normalized : (hedef - tYer).normalized;
-                tAci = Quaternion.Slerp(tAci, Quaternion.LookRotation(cikis, Vector3.up), 1f - Mathf.Exp(-14f * dt));
+                var duz = new Vector3(cikis.x, 0f, cikis.z); duz = duz.sqrMagnitude > 1e-4f ? duz.normalized : yon;
+                float egim = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(cikis.y, -1f, 1f)) * Mathf.Rad2Deg, -10f, 45f);
+                tAci = Quaternion.Slerp(tAci, Quaternion.LookRotation(duz, Vector3.up) * Quaternion.Euler(-egim, 0f, 0f), 1f - Mathf.Exp(-12f * dt));
                 tabanca.rotation = tAci;
             }
             else if (!dinlende)
             {
-                // makaraya geri döner
-                var yer = tabancaEbeveyn.TransformPoint(dinlenYer); var aci = tabancaEbeveyn.rotation * dinlenAci;
-                tYer = Vector3.SmoothDamp(tYer, yer, ref tHiz, 0.16f, 5f, dt);
-                tAci = Quaternion.Slerp(tAci, aci, 1f - Mathf.Exp(-10f * dt));
+                if (gergin) Gerginlik(false);
+                // bırakıldı: tabanca yerde sürünerek makaraya döner, en son yuvasına kalkar; hortum sarılır
+                if (!geriSariyor) { geriSariyor = true; Ses.Cal3B(Ses.Tur.Kurma, transform.TransformPoint(new Vector3(0f, 0.2f, 0f)), 0.6f, 1.15f, 8f); }
+                var yuva = tabancaEbeveyn.TransformPoint(dinlenYer); var aci = tabancaEbeveyn.rotation * dinlenAci;
+                var yatay = tYer - transform.position; yatay.y = 0f;
+                // makaraya 35 cm'den uzaktaysa yerde kalır (sürünür), yakına gelince yuvasına kalkar
+                var hedef = yatay.magnitude > 0.35f ? new Vector3(yuva.x, transform.position.y + yerYukseklik, yuva.z) : yuva;
+                tYer = Vector3.SmoothDamp(tYer, hedef, ref tHiz, 0.2f, 2.4f, dt);
+                tAci = Quaternion.Slerp(tAci, aci, 1f - Mathf.Exp(-8f * dt));
                 tabanca.SetPositionAndRotation(tYer, tAci);
-                if ((tYer - yer).sqrMagnitude < 0.0001f)
+                uyanik = 2.5f;
+                if ((tYer - yuva).sqrMagnitude < 0.0001f)
                 {
-                    dinlende = true;
+                    dinlende = true; geriSariyor = false;
                     tabanca.localPosition = dinlenYer; tabanca.localRotation = dinlenAci;
                     Ses.Cal3B(Ses.Tur.Tik, tYer, 0.5f, 0.8f, 6f);
+                    if (tambur != null) PrimeTween.Tween.PunchLocalRotation(tambur, new Vector3(0f, 0f, 8f), 0.25f, 6);
                 }
             }
             else { tYer = tabanca.position; tAci = tabanca.rotation; tHiz = Vector3.zero; }
+        }
+
+        readonly RaycastHit[] tarama = new RaycastHit[8];
+        bool geriSariyor;
+
+        /// Uzama sınırı (boy ya da oda sınırı): hortum gerilir (dümdüz), makara sarsılır, tok gerilme sesi + orta titreşim; gergin kaldıkça hafif titreşim.
+        void Gerginlik(bool ger)
+        {
+            if (ger && !gergin)
+            {
+                Ses.Cal3B(Ses.Tur.CarpmaPlastik, Cikis, 0.55f, 0.6f, 7f);
+                Titresim.Cal(Titresim.Tur.Orta, 0.7f);
+                if (tambur != null) PrimeTween.Tween.ShakeLocalRotation(tambur, new Vector3(0f, 0f, 10f), 0.25f, 18);
+                sonGerSes = Time.time;
+            }
+            else if (ger && Time.time - sonGerSes > 0.45f)
+            {
+                sonGerSes = Time.time;
+                Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+                Ses.Cal3B(Ses.Tur.Tik, Cikis, 0.25f, 0.7f, 5f); // makara zorlanıyor
+            }
+            gergin = ger;
         }
 
         // ---------------- hortum (Verlet ip) ----------------
@@ -150,10 +248,11 @@ namespace Yaramaz
         {
             Vector3 a = Cikis, b = Giris;
             // makara uzaklığa göre hortum salar/toplar (gerilmesin, yerde biraz bolluk kalsın)
-            float hedefBoy = Mathf.Clamp(Vector3.Distance(a, b) * sarkma, enAzUzunluk, enCokUzunluk);
-            uzunluk = Mathf.MoveTowards(uzunluk, hedefBoy, dt * 3f);
+            // gerginken hortum dümdüz (boy = uzaklık); sarılırken daha hızlı toplanır
+            float hedefBoy = Mathf.Clamp(Vector3.Distance(a, b) * (gergin ? 1.01f : sarkma), enAzUzunluk, enCokUzunluk);
+            uzunluk = Mathf.MoveTowards(uzunluk, hedefBoy, dt * (geriSariyor ? 4f : 3f));
             float parca = uzunluk / (dugum - 1);
-            float zemin = kalinlik * 0.5f;
+            float zemin = transform.position.y + kalinlik * 0.5f;
             var g = G * (dt * dt);
             for (int i = 1; i < dugum - 1; i++)
             {
@@ -202,6 +301,8 @@ namespace Yaramaz
                 }
             }
             ag.vertices = k; ag.normals = n;
+            // sınır kutusu da yenilenir: hortum makaradan uzaklaşınca (çekme) eski kutu kadraj dışında kalıp örgü görünmez oluyordu
+            ag.RecalculateBounds();
         }
 
         // ---------------- su ----------------
@@ -268,6 +369,7 @@ namespace Yaramaz
         void OnDisable()
         {
             if (tabanca != null && tabancaEbeveyn != null) { tabanca.localPosition = dinlenYer; tabanca.localRotation = dinlenAci; dinlende = true; }
+            gergin = geriSariyor = false;
             suAcik = false; if (suR != null) suR.enabled = false;
         }
 

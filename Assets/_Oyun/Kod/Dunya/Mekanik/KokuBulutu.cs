@@ -15,9 +15,9 @@ namespace Yaramaz
     /// Yerleşim durumu "acik=1": başta çalışır. "fis=priz": fişi o prizde; prizden kablosu çekilince ("Dokunuldu priz kabloCekildi",
     /// Seviye 68) pervane yavaşlayıp durur, rüzgâr ve uğultu kesilir; fişsizken dokununca açılmaz, kısa "fişi takılı değil" tepkisi verir.
     /// Taşınır masa vantilatörü (D2_MasaVantilatorTasinir, Seviye 47 kullanıcı bildirimi 2026-12-27: "tezgâhta değil, taşınamıyor"):
-    /// yakinMenzil > 0 iken kaynak yuvası yoktur; oyuncu vantilatörü sürükleyip bırakınca vantilatör kısa bir dönüşle çocuğa yönelir
-    /// (sade yön kuralı: bırakıldığı yerde hep çocuğa bakar). Yakınında (yakinMenzil) bir koku kaynağı varsa ve önü çocuğa dönükse
-    /// kaynağın kokusu rüzgârla savrulup çocuğa ulaşır. Kaynak vantilatörün yanına taşınsa da aynısı olur. En yakın kaynak sayılır.
+    /// yakinMenzil > 0 iken kaynak yuvası yoktur. Koku kaynağı vantilatörün yanına konunca (ya da vantilatör kaynağın yanına taşınınca;
+    /// yakinMenzil içinde, en yakın kaynak) sıra görünür biçimde işler (Seviye 47, 2026-12-27): vantilatör kendiliğinden açılır, pervane
+    /// hızlanırken gövde yavaşça çocuğa döner, dönüş bitince kokuyu rüzgârla çocuğa savurur. Kaynaksız bırakılan vantilatör olduğu gibi kalır.
     /// Update yalnız pervane dönerken/çizgi varken iş yapar.
     /// </summary>
     public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum, IBaslangicDurumu
@@ -37,7 +37,7 @@ namespace Yaramaz
         Etkilesimli onundeki; bool onundekiIyi;
         [Tooltip("Taşınır vantilatör: bu kadar yakındaki (m, yatay) koku kaynağını savurur; 0 = yalnız kaynak yuvası")]
         public float yakinMenzil;
-        SurukleEsya tasinir; Tween donus;
+        SurukleEsya tasinir; Sequence donus;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable()
@@ -139,7 +139,7 @@ namespace Yaramaz
                 {
                     // eline alındı: dönüş yarıda kalır, eski kaynağın buharı artık savrulmaz; bırakılınca çocuğa döner
                     if (o.tur == OlayTuru.Alindi) { donus.Stop(); onundeki = null; }
-                    else if (o.tur == OlayTuru.Konuldu) CocugaDon();
+                    else if (o.tur == OlayTuru.Konuldu) KaynakAra();
                     return;
                 }
                 if (o.tur == OlayTuru.Konuldu && (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0 || System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0)) KaynakAra();
@@ -195,24 +195,7 @@ namespace Yaramaz
             });
         }
 
-        /// Bırakılan vantilatör çocuğa döner (önü yerel -z): kısa, hafif taşan dönüş + tık; dönüş bitince yakındaki kaynağa bakar.
-        void CocugaDon()
-        {
-            var yn = BolumYoneticisi.Etkin; var c = yn != null ? yn.cocuk : null;
-            var yon = (c != null ? c.transform.position : Vector3.zero) - transform.position; yon.y = 0f;
-            if (yon.sqrMagnitude < 0.01f) { KaynakAra(); return; }
-            var hedef = Quaternion.Euler(0f, Quaternion.LookRotation(-yon.normalized, Vector3.up).eulerAngles.y, 0f);
-            donus.Stop();
-            if (Quaternion.Angle(transform.rotation, hedef) < 3f) { if (tasinir != null) tasinir.DikAci = hedef; KaynakAra(); return; }
-            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.5f, 1.25f, 6f);
-            donus = Tween.Rotation(transform, hedef, 0.45f, Ease.OutBack).OnComplete(this, k =>
-            {
-                if (k.tasinir != null) { if (k.tasinir.Tutuluyor) return; k.tasinir.DikAci = hedef; }
-                k.KaynakAra();
-            });
-        }
-
-        /// Taşınır vantilatörün yakınındaki en yakın koku kaynağı (elde tutulmayan); önü çocuğa dönükse kokusu ona savrulur.
+        /// Taşınır vantilatörün yakınındaki en yakın koku kaynağı (elde tutulmayan): vantilatör açılır, çocuğa döner, sonra kokuyu savurur.
         void KaynakAra()
         {
             if (bitti || fisCekik || yakinMenzil <= 0f || (tasinir != null && tasinir.Tutuluyor)) return;
@@ -231,14 +214,33 @@ namespace Yaramaz
             }
             Bak(iyiKaynaklar, true); Bak(kotuKaynaklar, false);
             if (en == null) return;
-            // rüzgâr çocuğa esmiyorsa koku ona ulaşmaz (bırakınca kendiliğinden döndüğü için ancak dönüş yarım kalırsa olur)
+            var kaynak = en; bool kIyi = enIyi;
+            onundeki = kaynak; onundekiIyi = kIyi; // pervane hızlanırken kaynağın buharı savrulmaya başlar
+            Ac(); // kendiliğinden açılır (tık + pervane hızlanır)
+            CocugaDon(() => Yay(kIyi, kaynak));
+        }
+
+        /// Vantilatör çocuğa döner (önü yerel -z): pervane hızlanırken kısa bir bekleme, sonra yavaş, görünür dönüş; bitince sonra().
+        /// Dönüş sırasında oyuncu vantilatörü eline alırsa yarıda kalır (koku savrulmaz; bırakınca yeniden denenir).
+        void CocugaDon(System.Action sonra)
+        {
             var yn = BolumYoneticisi.Etkin; var c = yn != null ? yn.cocuk : null;
-            if (c != null)
-            {
-                var yc = c.transform.position - transform.position; yc.y = 0f;
-                if (yc.sqrMagnitude > 0.01f && Vector3.Dot(yc.normalized, RuzgarYonu) < 0.5f) return;
-            }
-            Yay(enIyi, en);
+            var yon = (c != null ? c.transform.position : Vector3.zero) - transform.position; yon.y = 0f;
+            donus.Stop();
+            if (yon.sqrMagnitude < 0.01f) { sonra(); return; }
+            var hedef = Quaternion.Euler(0f, Quaternion.LookRotation(-yon.normalized, Vector3.up).eulerAngles.y, 0f);
+            float aci = Quaternion.Angle(transform.rotation, hedef);
+            if (aci < 3f) { if (tasinir != null) tasinir.DikAci = hedef; donus = Sequence.Create().ChainDelay(0.4f).ChainCallback(sonra); return; }
+            donus = Sequence.Create()
+                .ChainDelay(0.45f)
+                .ChainCallback(this, k => Ses.Cal3B(Ses.Tur.Tik, k.transform.position, 0.5f, 0.8f, 6f)) // döner tablanın tıkırtısı
+                .Chain(Tween.Rotation(transform, hedef, Mathf.Lerp(0.5f, 1.1f, aci / 180f), Ease.InOutSine))
+                .ChainCallback(() =>
+                {
+                    if (tasinir != null) { if (tasinir.Tutuluyor) return; tasinir.DikAci = hedef; }
+                    Tween.PunchLocalRotation(transform, new Vector3(0f, 4f, 0f), 0.2f, 6);
+                    sonra();
+                });
         }
 
         public void TestCoz() { bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, olayEsya, "kokuCekti"); }

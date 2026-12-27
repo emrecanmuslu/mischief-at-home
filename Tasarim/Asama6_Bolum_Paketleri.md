@@ -44,9 +44,9 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 44 | ``D2_44_KilerRuzgar`` | Çamaşır odası (Banyo) A · T11 | — | **REMİKS (2026-12-27):** köpük taşıran çamaşır makinesi → duvar vanası (vana kolu) → yerdeki köpük gölüne saç kurutma (`Ufleyici`; makine çalışırken tutarsan köpük savrulur = tuzak); gizli: köpük balonu asası | `Pudra` |
 | 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`). Bitiş (2026-12-27): oyuncu balkon masasındaki yem kabını korkuluğa takılı açık yemliğe döker, iki serçe konup gagalar; çocuk kapıdan balkona çıkıp korkulukta kuşları izlerken kazanılır (KAM 2 açısı değişmedi) | `Kirilma` |
 | 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil; pil takılınca robot uyanıp tezgâhtan hoplar, çocuğa doğru yürür (2026-12-27) | `BoyaKovasi` *(yeni)* |
-| 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`). Akış (2026-12-27): yumurta buzdolabına → çocuk una yönelir → taşınır vantilatör tezgâhtaki kurabiyelerin yanına (bırakınca çocuğa döner, rüzgâr kokuyu savurur) ya da un buzdolabı üstüne/dolaba kaldırılır (pasta iptal); soğan tuzak (hapşırık) | `Un` |
-| 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida | `Bant` *(yeni)* |
-| 49 | ``D2_49_SismeHavuz`` | Balkon A · T10 | — | Pompa + Hortum (`Hortum`) | `PatlakSimit` *(yeni)* |
+| 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`). Akış (2026-12-27): yumurta buzdolabına → çocuk una yönelir → kurabiye tepsisi kapalı taşınır vantilatörün yanına (ya da vantilatör tepsinin yanına): vantilatör açılır, çocuğa döner, kokuyu savurur ya da un buzdolabı üstüne/dolaba kaldırılır (pasta iptal); soğan tuzak (hapşırık) | `Un` |
+| 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida; gardırobun üstünde şapka kulesi (2026-12-27) | `Sapka` *(yeni, 2026-12-27; eskiden `Bant`)* |
+| 49 | ``D2_49_SismeHavuz`` | Balkon A · T10 | — | Pompa + Hortum (`Hortum`; 2026-12-27'den beri hortum makaradan çekilir, su ucundan çıkar) | `PatlakSimit` *(yeni)* |
 | 50 | ``D2_50_CatiBonus`` | Çatı/Garaj A · T14 | **BONUS #1** | **REMİKS:** Sepetle Yakalama (Balonlu/Hızlı) | `Kitap` |
 ### Paket 2 · Dünya 2 · Seviye 51–60 — ✅ 2026-12-19
 

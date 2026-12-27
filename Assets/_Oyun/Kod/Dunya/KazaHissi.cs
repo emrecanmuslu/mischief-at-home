@@ -15,7 +15,9 @@ namespace Yaramaz
     {
         public enum Tur { Toz, Kirilma, Minder, Kedi, Un, Pudra, Kopuk, Buhar, Camur, Su, Cizim, Sigorta, Abajur, Rulo, Yem, Krema, Hediye, Kitap, Corap, Ter,
             // Dünya 2/3 (Aşama 6, 2026-12-19)
-            BoyaKovasi, PatlakSimit, Kablo, Bant, Dondurma, YosunYengec, KumKovasi, Fincan }
+            BoyaKovasi, PatlakSimit, Kablo, Bant, Dondurma, YosunYengec, KumKovasi, Fincan,
+            // Seviye 48 şapka kulesi (2026-12-27): başına düşen hasır şapka (eskiden koli bandı izi yanlış görünüyordu)
+            Sapka }
 
         public static Tur TurBul(Kaza k)
         {
@@ -97,7 +99,7 @@ namespace Yaramaz
                 case Tur.BoyaKovasi: Ses.Cal(Ses.Tur.IslakPat, 0.9f, 0.9f); break;
                 case Tur.Dondurma: Ses.Cal(Ses.Tur.IslakPat, 0.8f, 1.12f); break;
                 case Tur.Rulo: case Tur.Hediye: Ses.Cal(Ses.Tur.Kagit, 0.8f); break;
-                case Tur.Kitap: Ses.Cal(Ses.Tur.KitapDusme, 0.9f); break;
+                case Tur.Kitap: case Tur.Sapka: Ses.Cal(Ses.Tur.KitapDusme, 0.9f, 1.15f); break;
                 case Tur.KumKovasi: Ses.Cal(Ses.Tur.KumDokulme, 0.8f); break;
                 case Tur.Bant: Ses.Cal(Ses.Tur.BantCekme, 0.8f); break;
                 case Tur.PatlakSimit: Dunya23Ses.Cal("pompa_patla", Ses.Tur.Kaza, 0.7f); break;
@@ -204,6 +206,11 @@ namespace Yaramaz
                 case Tur.Hediye: // paket kâğıdı yırtıldı
                     Parcacik.Sac(hedef + Vector3.up * 0.3f, new Color(0.90f, 0.80f, 0.52f), 8, 0.4f);
                     Ses.Cal3B(Ses.Tur.Kagit, hedef + Vector3.up * 0.3f, 0.8f, 1f, 12f);
+                    return true;
+                case Tur.Sapka: // şapka kulesi devrildi: hasır şapkalar hışırdayarak döküldü, hafif toz
+                    Parcacik.Sac(hedef + Vector3.up * 1.1f, new Color(0.90f, 0.80f, 0.55f), 10, 0.45f);
+                    Ses.Cal3B(Ses.Tur.KitapDusme, hedef + Vector3.up * 1f, 0.7f, 1.2f, 12f);
+                    Ses.Cal3B(Ses.Tur.Kagit, hedef + Vector3.up * 1f, 0.5f, 0.8f, 10f);
                     return true;
                 case Tur.Bant: // koli bandı cırrt diye söküldü
                     Ses.Cal3B(Ses.Tur.BantCekme, hedef + Vector3.up * 0.3f, 0.8f, 1f, 12f);
