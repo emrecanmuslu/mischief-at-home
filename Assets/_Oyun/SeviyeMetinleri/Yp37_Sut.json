@@ -8,7 +8,7 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "yn36.gorev",
-            "turkce": "Gece yarısı acıktı: çatalla buzdolabındaki pastaya gidiyor!"
+            "turkce": "Gece yarısı acıktı, elinde çatal: önce tezgâhtaki kurabiye, sonra buzdolabındaki pasta!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
         "bitisYazisi": {
@@ -395,15 +395,38 @@
                     "y": 0.0,
                     "z": 0.0
                 }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B3_Kek.prefab",
+                "kimlik": "pasta",
+                "konum": {
+                    "x": -1.850000023841858,
+                    "y": 0.7200000286102295,
+                    "z": 1.9299999475479127
+                },
+                "aci": 0.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "sabit",
+                "olcek": {
+                    "x": 0.800000011920929,
+                    "y": 0.800000011920929,
+                    "z": 0.800000011920929
+                }
             }
         ],
         "cocukYeri": {
-            "x": 1.5,
+            "x": -1.2999999523162842,
             "y": 0.0,
-            "z": -1.2999999523162842
+            "z": -0.8999999761581421
         },
         "sabitBaslangic": false,
-        "cocukAci": 300.0,
+        "cocukAci": 70.0,
         "cocukElinde": "@Assets/_Oyun/Prefablar/Esya/Catal.prefab",
         "gece": true,
         "tema": {
@@ -465,15 +488,15 @@
         "durumlar": [
             {
                 "kimlik": "kurabiye",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kek.png#kek:Sprite",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kurabiye.png#kurabiye:Sprite",
                 "niyetRenk": {
                     "r": 0.8600000143051148,
                     "g": 0.6200000047683716,
                     "b": 0.5199999809265137,
                     "a": 1.0
                 },
-                "hedef": "buzdolabi",
-                "yaklasma": 0.6000000238418579,
+                "hedef": "kurabiye",
+                "yaklasma": 0.5,
                 "kosar": false,
                 "hizCarpani": 0.699999988079071,
                 "varinca": 2,
@@ -486,7 +509,7 @@
                     "instanceID": 0
                 },
                 "sure": 0.0,
-                "sureDolunca": "pasta",
+                "sureDolunca": "seker",
                 "gecisler": [
                     {
                         "olay": 0,
@@ -583,29 +606,6 @@
                     {
                         "olay": 2,
                         "esya": "kupa",
-                        "yer": "doldu",
-                        "sonuc": 0,
-                        "sonraki": "kupa",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "kupa",
                         "yer": "tasti",
                         "sonuc": 2,
                         "sonraki": "",
@@ -614,29 +614,6 @@
                         "hemen": true,
                         "karartir": false,
                         "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 0,
-                        "esya": "sut",
-                        "yer": "cocuk",
-                        "sonuc": 0,
-                        "sonraki": "sut",
-                        "kaza": "",
-                        "gizli": false,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": true,
                         "erken": false,
                         "bitis": {
                             "anahtar": "",
@@ -897,7 +874,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "yn36.plan.pasta",
-                    "turkce": "Kurabiye dolapta! Ama çocuk hâlâ buzdolabındaki pastaya gidiyor."
+                    "turkce": "Kurabiye ortadan kalktı! Durdu, düşündü: bu kez buzdolabındaki pastaya yöneldi."
                 },
                 "istek": [
                     "icecek"

@@ -144,7 +144,7 @@ namespace Yaramaz.Editor
             var kek = MtfSimge("kek"); var kalp = Sprite_("Simgeler/kalp");
             Color kekRenk = new(0.86f, 0.62f, 0.52f), sutRenk = new(0.62f, 0.66f, 0.80f);
             b.tur = BolumTuru.Sirali; b.ozel = BolumOzel.Normal; b.gece = true;
-            b.gorev = new Metin("yn36.gorev", "Gece yarısı acıktı: çatalla buzdolabındaki pastaya gidiyor!");
+            b.gorev = new Metin("yn36.gorev", "Gece yarısı acıktı, elinde çatal: önce tezgâhtaki kurabiye, sonra buzdolabındaki pasta!");
             b.gorevSimge = kek;
             b.bitisYazisi = new Metin("yn36.bitis", "Pasta sabaha kaldı, çocuk uykuya daldı.");
             b.oda = Prefab("Oda/Mutfak");

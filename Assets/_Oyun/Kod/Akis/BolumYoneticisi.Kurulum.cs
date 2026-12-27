@@ -75,6 +75,8 @@ namespace Yaramaz
                 if (y.renk.a > 0f && g.TryGetComponent<Kutu3B>(out var k)) k.RenkAyarla(new Color(y.renk.r, y.renk.g, y.renk.b, 1f));
                 else if (y.renk.a > 0f) Boya(g, y.renk); // dokulu model (kanepe): ana rengi tonlanır (2026-12-15, Seviye 8 salonu 1'den ayrı)
                 if (g.TryGetComponent<SurukleEsya>(out var se)) se.kilitli = y.kilitli;
+                // "sabit" (2026-12-27, Seviye 37 buzdolabındaki pasta): hikâyenin parçası olan ama taşınmayan eşya; fizik uyur, yerinden oynamaz
+                if (se != null && y.durum == "sabit") { se.sabit = true; if (se.Govde != null) se.Govde.isKinematic = true; }
                 if (!string.IsNullOrEmpty(y.durum)) foreach (var bd in g.GetComponentsInChildren<IBaslangicDurumu>()) bd.BaslangicDurumu(y.durum);
                 OdaParcaGizle(g.transform, y.durum); // "gizle=Su": suya gerek olmayan bölümde küvet boş (mobil test 3, 2026-12-22)
             }

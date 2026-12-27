@@ -59,5 +59,7 @@
 
 - **El işi mini oyunları (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni keçe pencere metinleri `popup.salterIndir`, `popup.salterKaldir` (başlık), `popup.salterIndi` ("KESİLDİ!"), `popup.salterKalkti` ("IŞIK GELDİ!"), `popup.kurmaKutu`, `popup.kurmaAraba`, `popup.kurmaRadyo`, `popup.zamanlayici`, `popup.ayna` (başlıklar), `popup.kurmaTur` ("{0} TUR" sayaç), `popup.kurmaTurDamga` ("{0} TUR!"), `popup.kuruldu` ("KURULDU!"), `popup.aynaTamam` ("TAMAM!") — damgalar kısa, büyük harf. Metni değişen ipuçları (dokun → dokun, çevir/sürükle): `d3_87.ipucu.yunAyna`, `d3_104.ipucu.aynaTuzak`, `d3_109.ipucu.aynaTuzak`, `d3_96.ipucu.yunAyna`, `sv10.ipucu.radyo`, `sv31.ipucu.araba`, `yn10.ipucu.araba`, `sv28.ipucu.musluk`. ja/ko/ru/zh atlasına harfleri girmeli.
 
+- **Seviye 37 akışı (2026-12-27) — 9 dil çevirisi yenilenecek** (tr+en hazır; 9 dilde eski çeviri duruyor, anlamı eski akışa göre): `yn36.gorev` ("Gece yarısı acıktı, elinde çatal: önce tezgâhtaki kurabiye, sonra buzdolabındaki pasta!" / "Midnight hunger, fork in hand: first the cookie on the counter, then the cake in the fridge!"), `yn36.plan.pasta` ("Kurabiye ortadan kalktı! Durdu, düşündü: bu kez buzdolabındaki pastaya yöneldi." / "The cookie is gone! He stops, thinks, and turns to the cake in the fridge instead.").
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)
