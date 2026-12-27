@@ -253,7 +253,7 @@ namespace Yaramaz.Editor
                 Kutu(k, "Etiket", new Vector3(0.045f, 0.055f, 0.004f), 0.3f, Kutu3B.Malzeme.Duz, etiket, new Vector3(-0.045f, -0.055f, -0.045f)).transform.localEulerAngles = new Vector3(0, 0, 8f);
                 col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0.02f, 0.02f, -0.06f); col.size = new Vector3(0.2f, 0.22f, 0.1f);
             }
-            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = ana ? "anaVana" : "klozetVanasi"; d.acik = true; d.tekSefer = true;
+            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = ana ? "anaVana" : "klozetVanasi"; d.acik = true; d.tekSefer = true; d.kolluVana = true; // 2026-12-27: kol keçe pencerede elle çevrilir
             d.acikGorunum = acik.gameObject; d.kapaliGorunum = kapali.gameObject;
             Kaydet(k, "Esya/" + (ana ? "B2_AnaVana" : "B2_SuVanasi"));
         }
@@ -476,7 +476,7 @@ namespace Yaramaz.Editor
                     kimlik = "sifon", niyetSimge = ordekS, niyetRenk = ordekRenk, hedef = "klozet", yaklasma = 0.5f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "sifon",
                     gecisler = g1.ToArray(),
-                    ipucuEsya = "klozetVanasi", ipucuYazisi = new Metin("sv13.ipucu.klozetVanasi", "Klozetin yanındaki küçük vanayı kapat: sifonun suyu kesilsin."),
+                    ipucuEsya = "klozetVanasi", ipucuYazisi = new Metin("sv13.ipucu.klozetVanasi", "Klozetin yanındaki küçük vanaya dokun, kolunu çevirip sifonun suyunu kes."),
                 },
                 new Durum
                 {
@@ -484,7 +484,7 @@ namespace Yaramaz.Editor
                     kimlik = "lavabo", niyetSimge = ordekS, niyetRenk = lavaboRenk, hedef = "kopukYeri", yaklasma = 0.45f, hizCarpani = 0.85f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "lavaboTasti",
                     gecisler = g2.ToArray(),
-                    ipucuEsya = "lavaboDolabi", ipucuYer = "anaVana", ipucuYazisi = new Metin("sv13.ipucu.anaVana", "Lavabo dolabını aç, içindeki kırmızı kollu ana vanayı kapat."),
+                    ipucuEsya = "lavaboDolabi", ipucuYer = "anaVana", ipucuYazisi = new Metin("sv13.ipucu.anaVana", "Lavabo dolabını aç, içindeki ana vananın kırmızı kolunu çevirip kapat."),
                 },
                 new Durum
                 {

@@ -55,5 +55,7 @@
 
 - **Gürültü kartı başlığı (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): `gurultu.baslik` ("GÜRÜLTÜ" / "NOISE" — uyuyan ekranda değilken çıkan kenar kartında, çubuğun üstünde küçük başlık; kısa kalmalı, en çok ~10 harf, büyük harf). ja/ko/ru/zh atlasına harfleri girmeli.
 
+- **Vana mini oyunu (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni `popup.vanaKapat`, `popup.vanaAc` (keçe pencere başlığı: kolu tut, sağa/sola çevir), `popup.vanaKapandi` ("KAPANDI!"), `popup.vanaAcildi` ("AÇILDI!") — damga, kısa ve büyük harf. Metni değişen ipuçları ("dokun" yerine "dokun, kolunu çevirip …"): `sv13.ipucu.klozetVanasi`, `sv13.ipucu.anaVana`, `d2_44.ipucu.kopuk.1`, `d3_107.ipucu.vana.1`, `d3_81.ipucu.kova.2`. ja/ko/ru/zh atlasına harfleri girmeli.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

@@ -414,7 +414,7 @@ namespace Yaramaz.Editor
             var kd = Bos("KolYatay", kapali, new Vector3(0, 0, -0.073f), 0); kd.localEulerAngles = new Vector3(0, 0, -90f);
             ModelEkle(kd, "VanaKol", Vector3.zero, 0f, 1f, MP("Gobek", kol), MP("Kol", kol));
             var col = k.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, 0.02f, -0.05f); col.size = new Vector3(0.16f, 0.2f, 0.1f);
-            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "vana"; d.acik = true; d.tekSefer = true; // kapanınca kapalı kalır (yeniden dokunmak açmaz)
+            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "vana"; d.acik = true; d.tekSefer = true; d.kolluVana = true; // 2026-12-27: kol keçe pencerede elle çevrilir; // kapanınca kapalı kalır (yeniden dokunmak açmaz)
             d.acikGorunum = acik.gameObject; d.kapaliGorunum = kapali.gameObject;
             Kaydet(k, "Esya/MtfVana");
         }

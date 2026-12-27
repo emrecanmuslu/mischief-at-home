@@ -71,7 +71,7 @@ namespace Yaramaz
                 PopUpModu.Kes => Dil.T("popup.kes", "Kesikli çizgi boyunca parmağını kaydır!"),
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"), // kap bulunamazsa eski düz bant; bulunursa BantBaslik değiştirir
                 PopUpModu.Kadran => KadranBaslik(),
-                PopUpModu.Vana => Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
+                PopUpModu.Vana => ayar.vanaKolu ? VanaKoluBaslik() : Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle lekeleri sil!"),
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
@@ -85,7 +85,7 @@ namespace Yaramaz
                 case PopUpModu.Kes: KesKur(); break;
                 case PopUpModu.Bant: BantKur(); break;
                 case PopUpModu.Kadran: KadranKur(); break;
-                case PopUpModu.Vana: VanaKur(); break;
+                case PopUpModu.Vana: if (ayar.vanaKolu) VanaKoluKur(); else VanaKur(); break;
                 case PopUpModu.Sil: SilKur(); break;
                 case PopUpModu.Dolum: DolumKur(); break;
                 default: YeniKur(); break;
@@ -332,6 +332,7 @@ namespace Yaramaz
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
                 if (saatKip) saatOnceki = float.NaN;
+                if (vanaKolKip) VanaKoluBasti();
                 if (mod == PopUpModu.Kadran) { kadranTuttu = (y - kadranMerkez).magnitude < 300f; kadranDondu = false; }
                 if (YeniModMu) YeniBasti(y);
                 if (mod == PopUpModu.Bant) BantBasti(y);
@@ -339,13 +340,14 @@ namespace Yaramaz
             if (p.press.wasReleasedThisFrame) { basili = false; if (mendil != null) mendil.gameObject.SetActive(false); Birakti(y); return; }
             if (YeniModMu) { YeniKare(y, basili); return; }
             if (mod == PopUpModu.Bant) BantKare();
+            if (vanaKolKip) VanaKoluKare();
             if (!basili) return;
             switch (mod)
             {
                 case PopUpModu.Kes: Kes(y); break;
                 case PopUpModu.Bant: Bantla(y); break;
                 case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else Cevir(y); break;
-                case PopUpModu.Vana: VanaCevir(y); break;
+                case PopUpModu.Vana: if (vanaKolKip) VanaKoluCevir(y); else VanaCevir(y); break;
                 case PopUpModu.Sil: Sil(y); break;
                 default: Doldur(); break;
             }
@@ -734,6 +736,7 @@ namespace Yaramaz
             if (YeniModMu) { YeniBirakti(y); return; }
             if (mod == PopUpModu.Bant) { BantBirakti(); return; }
             if (mod == PopUpModu.Kadran && saatKip) { SaatBirakti(); return; }
+            if (vanaKolKip) { VanaKoluBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {
                 if (ayar.gizliHedef) KadranGizliBirakti();

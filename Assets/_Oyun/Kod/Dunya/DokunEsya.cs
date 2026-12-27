@@ -23,6 +23,8 @@ namespace Yaramaz
         public bool cevirerekAc;
         [Tooltip("Çevirerek açılınca dünyada dönen parça (boş: kilidin anahtarı, ör. takılan musluk kolu)")]
         public Transform donenParca;
+        [Tooltip("Kollu vana (2026-12-27, kullanıcı kuralı: fiziksel iş tek dokunuşla bitmez): açmak da kapamak da keçe pencerede kol elle çevrilerek olur (KecePopUp Vana, vanaKolu)")]
+        public bool kolluVana;
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
         /// Bölüm verisi (D3-8, A3b): "kilit=kimlik" başka bir eşyanın kilidine bağlı (ör. vana dolabının kilidi açılmadan vana dönmez;
         /// kilit açılınca kendiliğinden dönmez, oyuncu dokunur). "fiskiye=x,z" açıkken o noktada fıskiye su saçar.
@@ -34,7 +36,7 @@ namespace Yaramaz
         {
             olcek = transform.localScale; ilkAcik = acik; Gorunum();
             kilit = GetComponent<Kilit>();
-            if (kilit != null && !cevirerekAc) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
+            if (kilit != null && !cevirerekAc && !kolluVana) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
         }
 
         /// Yerleşim durumu (Dünya 2, 2026-12-19): "acik=1" açık başlar (ör. açık duran çatı kapağı/pencere; dokununca kapanır).
@@ -72,6 +74,13 @@ namespace Yaramaz
                 return;
             }
             if (Bitti) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
+            if (kolluVana)
+            {
+                if (KecePopUp.Acik) return;
+                bool kapat = acik;
+                KecePopUp.Ac(PopUpModu.Vana, s => { if (s > 0 && this != null && acik == kapat) Degistir(); }, ayar: new PopUpAyar { vanaKolu = true, vanaKapat = kapat });
+                return;
+            }
             if (cevirerekAc && !acik)
             {
                 if (KecePopUp.Acik) return;
