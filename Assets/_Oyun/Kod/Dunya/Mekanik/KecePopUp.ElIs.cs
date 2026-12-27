@@ -96,7 +96,7 @@ namespace Yaramaz
         // ------------------------------------------------------------------ çatı kapağı (Seviye 71)
         RectTransform catiKapak, catiSurgu; readonly System.Collections.Generic.List<RectTransform> catiOklar = new();
         float catiP, surguP, catiOnceki; int catiAsama; bool catiTut; Tween catiYay;
-        const float CatiY = 70f, CatiUst = 300f, SurguBas = 150f, SurguSon = 250f;
+        const float CatiY = -130f, CatiUst = 300f, SurguBas = 150f, SurguSon = 250f;
         float CatiKapakY => Mathf.Lerp(CatiY + CatiUst, CatiY, catiP);
 
         void CatiKur()
