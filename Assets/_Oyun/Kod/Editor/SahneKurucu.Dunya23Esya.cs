@@ -37,6 +37,7 @@ namespace Yaramaz.Editor
                 ("D2_UtuMasasi", () => D23Dekor("D2_UtuMasasi")), ("D2_KurutmaAski", () => D23Dekor("D2_KurutmaAski")),
                 ("D2_Kosul", D2Kosul),
                 ("D2_KopukMakinesi", D2KopukMakinesi), ("D2_KopukGolu", D2KopukGolu), ("D2_BaloncukAsasi", D2BaloncukAsasi), // Seviye 44 (2026-12-27): çamaşır odası
+                ("D2_AcikYemlik", D2AcikYemlik), ("D2_BalkonMasasi", D2BalkonMasasi), // Seviye 45 (2026-12-27): balkon masası, üstünde açık yemlik + serçeler
                 // ---- Dünya 3 eşyaları
                 ("D3_LastikTipa", D3LastikTipa), ("D3_SuKovasiDerin", D3SuKovasi), ("D3_DarBoru", D3DarBoru), ("D3_Dedektor", D3Dedektor),
                 ("D3_KumTepecigi", D3KumTepecigi), ("D3_OyuncakYengec", D3OyuncakYengec), ("D3_YayliPalyaco", D3YayliPalyaco), ("D3_EskiRadyo", D3EskiRadyo),
@@ -74,7 +75,7 @@ namespace Yaramaz.Editor
         static readonly HashSet<string> D23Ahsap = new()
         {
             "D2_CiftYatak/Iskelet", "D2_CalismaTezgahi/Tabla", "D2_KilerRafi/Direk", "D2_KilerRafi/Raflar", "D2_MaketGemi/Govde", "D2_KaraTahta/Cerceve",
-            "D2_BuharliCam/Cerceve", "D2_RuzgarCani/Govde", "D2_MakyajMasasi/AynaCerceve", "D2_BoyaKutusu/FircaSap", "D2_Firilak/Sap", "D2_KusYemligi/Taban",
+            "D2_BuharliCam/Cerceve", "D2_RuzgarCani/Govde", "D2_MakyajMasasi/AynaCerceve", "D2_BoyaKutusu/FircaSap", "D2_Firilak/Sap", "D2_KusYemligi/Taban", "D2_BalkonMasasi/Ust", "D2_AcikYemlik/Tepsi",
             "D3_Sezlong/Iskelet", "D3_Ranza/Iskelet", "D3_Hamak/Iskelet", "D3_PlajSemsiyesi/Direk", "D3_CanSimidiDiregi/IskeleDiregi", "D3_FincanKulesi/Tepsi",
             "D3_GolgeLambasi/Govde", "D3_EskiRadyo/Govde", "D3_CamFanus/Taban", "D3_UyuyanBuyukanne/Koltuk", "D3_SuKovasiDerin/Tutamak",
         };

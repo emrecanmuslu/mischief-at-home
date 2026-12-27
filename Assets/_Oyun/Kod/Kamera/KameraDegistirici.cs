@@ -203,9 +203,14 @@ namespace Yaramaz
         int uzakGeri = -1, uzakIsaret; float uzakKalan;
         /// Uzaktan etki (oyuncu öbür odada iş yaptı, çocuk yeni plana geçti): çocuğun odası kısa süre gösterilir, sonra oyuncunun
         /// kamerasına dönülür. Oyuncu bu arada düğmeye basarsa ya da eşya tutuyorsa geri dönülmez.
+        /// Uzaktan gösterimi geçici olarak engelleyen bölüm mekaniği (2026-12-27, Seviye 45): oyuncunun odasında bir an oynarken
+        /// (yem dökülür, kuşlar gelir) kamera çocuğa kaçmasın; mekanik bitince çocuğun tepkisi sonraki adımda gösterilir.
+        public static System.Func<bool> UzakEngel;
+
         public void CocuguKisaGoster(float sure = 2.4f)
         {
             if (!OdalarFarkli || yon == null || yon.cocuk == null) return;
+            if (UzakEngel != null && UzakEngel()) return;
             if (oda[etkin] == yon.OdaNo(yon.cocuk.transform.position)) return;
             if (ustundeki != null || (yon.evKamerasi != null && yon.evKamerasi.esyaTutuluyor)) return; // eşya elde: kamera kaçmaz
             int geri = etkin;

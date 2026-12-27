@@ -13,7 +13,7 @@
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d2Gemi.png#d2Gemi:Sprite",
         "bitisYazisi": {
             "anahtar": "d2_45.bitis",
-            "turkce": "Kuşlar balkona geldi: çocuk gemiyi bırakıp kanepeye koştu!"
+            "turkce": "Kuşlar yemliğe kondu: çocuk gemiyi bırakıp balkona çıktı, kuşları izlemeye daldı!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Salon.prefab",
         "kameraYeri": {
@@ -31,14 +31,14 @@
             "turkce": "SALON · KAM 1"
         },
         "kamera2Yeri": {
-            "x": 4.699999809265137,
-            "y": 2.4000000953674318,
-            "z": -1.2999999523162842
+            "x": 7.300000190734863,
+            "y": 2.299999952316284,
+            "z": -1.399999976158142
         },
         "kamera2Odak": {
-            "x": 6.0,
-            "y": 0.6000000238418579,
-            "z": 0.4000000059604645
+            "x": 5.409999847412109,
+            "y": 0.949999988079071,
+            "z": 0.07999999821186066
         },
         "kamera2Adi": {
             "anahtar": "kam.balkon2",
@@ -236,14 +236,37 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KusYemligi.prefab",
-                "kimlik": "kusYemligi",
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_BalkonMasasi.prefab",
+                "kimlik": "balkonMasasi",
                 "konum": {
-                    "x": 6.699999809265137,
+                    "x": 5.300000190734863,
                     "y": 0.0,
-                    "z": 1.0
+                    "z": 0.75
                 },
-                "aci": 0.0,
+                "aci": -43.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_AcikYemlik.prefab",
+                "kimlik": "acikYemlik",
+                "konum": {
+                    "x": 5.300000190734863,
+                    "y": 0.7200000286102295,
+                    "z": 0.75
+                },
+                "aci": -43.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -262,9 +285,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/Sv8BalikYemi.prefab",
                 "kimlik": "yem",
                 "konum": {
-                    "x": 5.599999904632568,
+                    "x": 6.199999809265137,
                     "y": 0.0,
-                    "z": 0.10000000149011612
+                    "z": 0.3499999940395355
                 },
                 "aci": 30.0,
                 "renk": {
@@ -424,7 +447,7 @@
                         "esya": "yem",
                         "yer": "yemlik",
                         "sonuc": 0,
-                        "sonraki": "kuslar",
+                        "sonraki": "dinliyor",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -487,6 +510,29 @@
                             "instanceID": 0
                         },
                         "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "acikYemlik",
+                        "yer": "kuslar",
+                        "sonuc": 0,
+                        "sonraki": "kuslar",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
                     }
                 ],
                 "ipucuEsya": "",
@@ -497,7 +543,7 @@
                         "yer": "yemlik",
                         "yazi": {
                             "anahtar": "d2_45.ipucu.gemi.1",
-                            "turkce": "KAM 2 düğmesiyle balkona geç, yemi kuş yemliğine dök."
+                            "turkce": "KAM 2 düğmesiyle balkona geç, yemi korkuluktaki kuş yemliğine dök."
                         }
                     }
                 ],
@@ -532,6 +578,86 @@
                 "anneKaza": ""
             },
             {
+                "kimlik": "dinliyor",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kalp.png#kalp:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "",
+                "yaklasma": 0.699999988079071,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 0,
+                "agirCekim": 0.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "acikYemlik",
+                        "yer": "kuslar",
+                        "sonuc": 0,
+                        "sonraki": "kuslar",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d2_45.plan.dinle",
+                    "turkce": "Balkondan bir tıkırtı geldi. Çocuk durup kulak kabarttı..."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
                 "kimlik": "kuslar",
                 "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kalp.png#kalp:Sprite",
                 "niyetRenk": {
@@ -540,8 +666,8 @@
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "kanepe",
-                "yaklasma": 0.699999988079071,
+                "hedef": "acikYemlik",
+                "yaklasma": 0.6499999761581421,
                 "kosar": true,
                 "hizCarpani": 1.0,
                 "varinca": 1,
@@ -565,7 +691,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_45.plan.kuslar",
-                    "turkce": "Cik cik! Balkondan kuş sesleri geliyor!"
+                    "turkce": "Cik cik! Kuşlar yemliğe kondu, çocuk balkona koşuyor!"
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -579,7 +705,7 @@
                     "turkce": ""
                 },
                 "varincaTetik": "",
-                "varisHareketi": "EtrafaBak",
+                "varisHareketi": "Heyecan",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],

@@ -48,6 +48,8 @@ CC-BY olanlar ayrıca `CREDITS.md`'dedir.
 | Saat/Dongu.ogg | Ticking Clock | AntumDeluge | https://freesound.org/s/188033/ | CC0 1.0 | 2 tıklık döngü, −0,18 dB |
 | OrtamBahce/Dongu.ogg | Distant suburban children playing | myserval | https://freesound.org/s/274988/ | CC0 1.0 | HQ önizlemeden, 20 sn döngü |
 | Dalga/dalga_1…4.ogg | Beach Ocean Waves (alkaibeach, wave_01…04) | jasinski (OGA: qubodup) | https://opengameart.org/content/beach-ocean-waves | CC0 1.0 | 4 tek dalga |
+| Kus/cik_1…4.ogg | FXSaSc Sparrows Close Chirp Exterior Birds | Profispiesser | https://freesound.org/s/543827/ | CC0 1.0 | HQ önizlemeden, 4 kısa cıvıltı, mono (Seviye 45) |
+| Kus/kanat_1.ogg | Light Wing Flap | TurboFool | https://freesound.org/s/561009/ | CC0 1.0 | HQ önizlemeden, mono (Seviye 45 serçe) |
 | MuzikKutusu/Ezgi.ogg | 4 Music Box Tracks — musicbox2_cute_tune | Aureolus_Omicron | https://opengameart.org/content/4-music-box-tracks | CC0 1.0 | ilk 15 sn, 1,5 sn sönüş |
 | AnneMutlu/hahaha.ogg | VA FR - Mom - Onomatopées - Hahaha | Sadiquecat | https://freesound.org/s/874438/ | CC0 1.0 | ham: Araclar/Ses/anne_ham/874438.mp3 |
 | AnneMutlu/ohhh_hayranlik.ogg | … - Ohhh (admiration) | Sadiquecat | https://freesound.org/s/874442/ | CC0 1.0 | ham: anne_ham/874442.mp3 |
