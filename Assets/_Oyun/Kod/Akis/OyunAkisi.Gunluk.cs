@@ -527,7 +527,7 @@ namespace Yaramaz
 
         void SandikSeridi(Sequence sira, float t, int yeni)
         {
-            sandikBitisteAcilacak = false;
+            sandikBitisteAcilacak = false; BitisDugmeleri(true);
             if (sandikSerit == null) return;
             int rOnce = SandikRekor, rSonra = Mathf.Max(rOnce, yildiz + yeni);
             SandikIlerleme(rOnce, out int icOnce, out int boy);
@@ -541,6 +541,7 @@ namespace Yaramaz
                 for (int i = 0; i < Mathf.Min(6, icSonra - icOnce); i++) { int n = i; sira.InsertCallback(t + 0.35f + i * 0.1f, () => Ses.Cal(Ses.Tur.Tik, 0.3f, 1.1f + n * 0.08f)); }
             }
             sandikBitisteAcilacak = rSonra >= SandikEsik(SandikAcilan);
+            BitisDugmeleri(!sandikBitisteAcilacak); // sandık kazanılacaksa düğmeler sandık akışı bitene kadar kapalı
             if (sandikBitisteAcilacak)
                 sira.InsertCallback(t + 1.0f, () =>
                 {
@@ -554,14 +555,31 @@ namespace Yaramaz
         {
             // Y2 (kod incelemesi 2026-12-22): bu arada Devam/Tekrar/Ev'e basıldıysa (geçiş kilidi) sandık yeni ekranın üstünde
             // açılmaz; hak kayıttan hesaplandığı için kaybolmaz, ana menüdeki sandık düğmesinden açılır.
-            if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf || Dokunma.Kilitli) return;
+            if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf || Dokunma.Kilitli || !SandikHazir)
+            { sandikBitisteAcilacak = false; BitisDugmeleri(true); return; }
             sandikBitisteAcilacak = false;
             SandikAc(sandikSerit, () =>
             {
+                BitisDugmeleri(true); // sandık ve "2 katı" teklifi (reklam dahil) kapandı
                 if (sandikSerit == null) return;
                 SandikIlerleme(SandikRekor, out int ic, out int boy);
                 Tween.Custom(this, 0f, ic, 0.5f, (a, x) => a.SandikCubuk(Mathf.RoundToInt(x), boy, x), Ease.OutCubic, useUnscaledTime: true);
             });
+        }
+
+        /// Bölüm sonu sandık akışı (kullanıcı bulgusu 2026-12-27: sandık açılırken "sonraki bölüm"e basılınca arkada sonraki bölüm
+        /// başlıyordu): bu bitişte sandık kazanılacaksa DEVAM, Tekrar ve Ev düğmeleri bitiş açılır açılmaz soluk ve basılamaz olur;
+        /// sandık ekranı ve "2 katı" teklifi (reklam dahil) kapanınca yeniden etkinleşir. Bayrak Devam/Tekrar/Ev/geri tuşu yolunu da keser.
+        bool sandikAkisi;
+        void BitisDugmeleri(bool etkin)
+        {
+            sandikAkisi = !etkin;
+            foreach (var d in new Component[] { devamDugmesi, tekrarDugmesi, evDugmesi })
+            {
+                if (d == null) continue;
+                if (!d.TryGetComponent<CanvasGroup>(out var cg)) cg = d.gameObject.AddComponent<CanvasGroup>();
+                cg.alpha = etkin ? 1f : 0.4f; cg.interactable = cg.blocksRaycasts = etkin;
+            }
         }
 
         void SandikCubuk(int ic, int boy, float dolgu = -1f)

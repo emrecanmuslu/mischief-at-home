@@ -280,14 +280,14 @@ namespace Yaramaz
         /// Bitişten haritaya (Ev düğmesi ve Android geri tuşu aynı yol: seyrek geçiş reklamı da burada denenir).
         void BitistenEve()
         {
-            if (Mesgul()) return;
+            if (sandikAkisi || Mesgul()) return; // bölüm sonu sandığı açıkken geçiş yok (geri tuşu da buradan)
             BitisiKapat();
             BolumKutlamasi(() => IzinAdimi(() => Reklam.GecisDene(acik, HaritayaDon)));
         }
 
         void Devam()
         {
-            if (Mesgul()) return;
+            if (sandikAkisi || Mesgul()) return; // bölüm sonu sandığı açıkken geçiş yok
             BitisiKapat();
             // seviye arası takvim kancası (2026-12-21'den beri pano açmaz, yalnız Seviye 10 "yarın" notu); sonra reklam denemesi
             // seyrek geçiş reklamı (2026-12-13): yalnız bitiş ekranından sonra, kural uyarsa; kapanınca sonraki seviye
