@@ -61,5 +61,7 @@
 
 - **Seviye 37 akışı (2026-12-27) — 9 dil çevirisi yenilenecek** (tr+en hazır; 9 dilde eski çeviri duruyor, anlamı eski akışa göre): `yn36.gorev` ("Gece yarısı acıktı, elinde çatal: önce tezgâhtaki kurabiye, sonra buzdolabındaki pasta!" / "Midnight hunger, fork in hand: first the cookie on the counter, then the cake in the fridge!"), `yn36.plan.pasta` ("Kurabiye ortadan kalktı! Durdu, düşündü: bu kez buzdolabındaki pastaya yöneldi." / "The cookie is gone! He stops, thinks, and turns to the cake in the fridge instead.").
 
+- **Seviye 42 kurdele (2026-12-27) — 9 dil çevirisi yenilenecek** (tr+en hazır; 9 dilde eski çeviri duruyor): `d2_42.gorev` ("Balonlu şeker sepeti masaya kurdeleyle bağlı: çocuk hepsini kapacak!" / "A balloon candy basket is tied to the table with a ribbon: the kid will grab it all!"), `d2_42.ipucu.sepet.1` ("Saksı rafındaki makasa dokun, sepeti masaya bağlayan kurdeleyi kes: balonlar sepeti uçursun!" / "Tap the scissors on the planter shelf and cut the ribbon tying the basket to the table: let the balloons fly it away!"), `d2_42.bitis` ("Kurdele kesildi: balonlar sepeti tentenin altına uçurdu, çocuk yetişemiyor!" / "Ribbon cut: the balloons carried the basket up under the awning, out of the kid's reach!").
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

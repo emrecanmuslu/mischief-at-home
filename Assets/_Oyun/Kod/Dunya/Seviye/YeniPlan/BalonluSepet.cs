@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Seviye 3 (Uçan Şeker Sepeti): helyum balonlu şeker sepeti, kurdeleyle masa ayağına bağlı. Kurdele kesilince ("kesildi")
+    /// Seviye 3 (Uçan Şeker Sepeti): helyum balonlu şeker sepeti, kurdeleyle masaya bağlı. Kurdele kesilince ("kesildi")
     /// kurdele düşer, balonlar sepeti sallanarak tavana süzer; sepet orada asılı kalır (çocuk aşağıda zıplar).
     /// Balonlar hafifçe salınır (tek döngü tween; Update yok).
     /// </summary>
@@ -17,6 +17,24 @@ namespace Yaramaz
         void Start()
         {
             if (balonlar != null) Tween.LocalRotation(balonlar, Quaternion.Euler(0, 0, 4f), 1.6f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            KurdeleyiGer();
+        }
+
+        /// Seviye 42 (2026-12-27, kullanıcı: "makasla neyi kesiyordum da sepet uçmaya başlıyor?"): sepet masanın biraz üstünde
+        /// balonlarla havada duruyorsa kurdele sepetin dibinden altındaki yüzeye (masaya) gergin iner: sepeti tutan bağ görünür.
+        /// Sepet bir yüzeyde oturuyorsa kurdele eski hâlinde kalır. Tek seferlik ışın (Start).
+        void KurdeleyiGer()
+        {
+            if (kurdele == null || !kurdele.TryGetComponent<Renderer>(out var r)) return;
+            Physics.SyncTransforms();
+            var bas = transform.position + Vector3.up * 0.01f;
+            float en = float.MaxValue;
+            foreach (var h in Physics.RaycastAll(bas, Vector3.down, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(transform) && h.distance < en) en = h.distance;
+            if (en == float.MaxValue || en < 0.06f) return;
+            float boy = en - 0.01f; // sepetin dibinden yüzeye
+            var l = kurdele.localScale; kurdele.localScale = new Vector3(l.x, l.y * boy / Mathf.Max(0.01f, r.bounds.size.y), l.z);
+            var p = kurdele.localPosition; kurdele.localPosition = new Vector3(p.x, -boy * 0.5f, -0.06f); // önde: kameradan görünür
         }
 
         public void MekanikBitti(string olay)
