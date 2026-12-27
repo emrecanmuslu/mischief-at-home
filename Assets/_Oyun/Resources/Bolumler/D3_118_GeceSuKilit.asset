@@ -16,12 +16,13 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d3_118.gorev
-    turkce: "Gece! Kurabiye dolab\u0131na t\u0131rman\u0131yor; veranda kap\u0131s\u0131
-      aral\u0131k, anahtar verandadaki su kovas\u0131n\u0131n dibinde!"
+    turkce: "Gece! Kurabiye dolab\u0131n\u0131n kapaklar\u0131n\u0131 basamak yap\u0131p
+      t\u0131rmanacak: dolab\u0131n anahtar\u0131 verandadaki su kovas\u0131n\u0131n
+      dibinde!"
   gorevSimge: {fileID: 21300000, guid: dab04bdd25205424a82bc1fdc7b058b1, type: 3}
   bitisYazisi:
     anahtar: d3_118.bitis
-    turkce: "Kap\u0131 kilitli, s\u0131cak s\xFCt kokusu: \xE7ocuk kupas\u0131n\u0131
+    turkce: "Dolap kilitli, s\u0131cak s\xFCt kokusu: \xE7ocuk kupas\u0131n\u0131
       al\u0131p esneye esneye yata\u011Fa!"
   oda:
     m_AssetGUID: c3c8f59c17d9b294a85679fa579a5df3
@@ -87,8 +88,8 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: radyo
-    konum: {x: -1.1, y: 0.97, z: 1.9}
-    aci: 0
+    konum: {x: -0.65, y: 0.72, z: -0.45}
+    aci: 20
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: hedef=0.3;tuzak=0.8
@@ -100,8 +101,8 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: 
-    konum: {x: 2.19, y: 1.2, z: -1.4}
-    aci: 90
+    konum: {x: 0, y: 0.45, z: 1.75}
+    aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -219,6 +220,19 @@ MonoBehaviour:
     kimlik: tipa
     konum: {x: 5.6, y: 0, z: -0.3}
     aci: 30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 3596c6310c4c967458e5517fd861f875
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: kavanoz
+    konum: {x: -0.1, y: 0.95, z: 2.03}
+    aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -403,7 +417,7 @@ MonoBehaviour:
       yazi:
         anahtar: d3_118.ipucu.kilit.1
         turkce: "Anahtar\u0131 KAM d\xFC\u011Fmesine s\xFCr\xFCkle, mutfa\u011Fa
-          ge\xE7sin; veranda kap\u0131s\u0131n\u0131n kilidine tak."
+          ge\xE7sin; kurabiye dolab\u0131n\u0131n kilidine tak."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -495,7 +509,7 @@ MonoBehaviour:
       turkce: 
     planYazisi:
       anahtar: d3_118.plan.koku
-      turkce: "Kap\u0131 kilitli! Ama kurabiye kavanozu h\xE2l\xE2 dolapta."
+      turkce: "Dolap kilitli! Ama \xE7ocuk h\xE2l\xE2 kavanoza uzan\u0131yor."
     istek: []
     varincaAl: 
     bedel: 0
@@ -558,8 +572,8 @@ MonoBehaviour:
   - kimlik: kurabiye
     yazi:
       anahtar: d3_118.kaza.kurabiye
-      turkce: "Dolaba t\u0131rmand\u0131: kurabiye kavanozu devrildi, mutfak su ve
-        k\u0131r\u0131nt\u0131!"
+      turkce: "Dolaba t\u0131rmand\u0131: kurabiye kavanozu devrildi, mutfak k\u0131r\u0131nt\u0131
+        i\xE7inde!"
     kirilan: 
     nereye: dolap
     yaklasma: 0.55

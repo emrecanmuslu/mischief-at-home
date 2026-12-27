@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_118.gorev",
-            "turkce": "Gece! Kurabiye dolabına tırmanıyor; veranda kapısı aralık, anahtar verandadaki su kovasının dibinde!"
+            "turkce": "Gece! Kurabiye dolabının kapaklarını basamak yapıp tırmanacak: dolabın anahtarı verandadaki su kovasının dibinde!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Kova.png#d3Kova:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_118.bitis",
-            "turkce": "Kapı kilitli, sıcak süt kokusu: çocuk kupasını alıp esneye esneye yatağa!"
+            "turkce": "Dolap kilitli, sıcak süt kokusu: çocuk kupasını alıp esneye esneye yatağa!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak.prefab",
         "kameraYeri": {
@@ -124,11 +124,11 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_EskiRadyo.prefab",
                 "kimlik": "radyo",
                 "konum": {
-                    "x": -1.100000023841858,
-                    "y": 0.9700000286102295,
-                    "z": 1.899999976158142
+                    "x": -0.6499999761581421,
+                    "y": 0.7200000286102295,
+                    "z": -0.44999998807907107
                 },
-                "aci": 0.0,
+                "aci": 20.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -147,11 +147,11 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/B3_KapiKilidi.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": 2.190000057220459,
-                    "y": 1.2000000476837159,
-                    "z": -1.399999976158142
+                    "x": 0.0,
+                    "y": 0.44999998807907107,
+                    "z": 1.75
                 },
-                "aci": 90.0,
+                "aci": 0.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -359,6 +359,29 @@
                     "z": -0.30000001192092898
                 },
                 "aci": 30.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/MtfKavanoz.prefab",
+                "kimlik": "kavanoz",
+                "konum": {
+                    "x": -0.10000000149011612,
+                    "y": 0.949999988079071,
+                    "z": 2.0299999713897707
+                },
+                "aci": 0.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -642,7 +665,7 @@
                         "yer": "kapiKilidi",
                         "yazi": {
                             "anahtar": "d3_118.ipucu.kilit.1",
-                            "turkce": "Anahtarı KAM düğmesine sürükle, mutfağa geçsin; veranda kapısının kilidine tak."
+                            "turkce": "Anahtarı KAM düğmesine sürükle, mutfağa geçsin; kurabiye dolabının kilidine tak."
                         }
                     }
                 ],
@@ -764,7 +787,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_118.plan.koku",
-                    "turkce": "Kapı kilitli! Ama kurabiye kavanozu hâlâ dolapta."
+                    "turkce": "Dolap kilitli! Ama çocuk hâlâ kavanoza uzanıyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -848,7 +871,7 @@
                 "kimlik": "kurabiye",
                 "yazi": {
                     "anahtar": "d3_118.kaza.kurabiye",
-                    "turkce": "Dolaba tırmandı: kurabiye kavanozu devrildi, mutfak su ve kırıntı!"
+                    "turkce": "Dolaba tırmandı: kurabiye kavanozu devrildi, mutfak kırıntı içinde!"
                 },
                 "kirilan": "",
                 "nereye": "dolap",

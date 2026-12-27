@@ -34,7 +34,21 @@ namespace Yaramaz
 
         void OlayGeldi(Olay o)
         {
-            if (toplandi || esya == null || o.tur != OlayTuru.Alindi || o.esya != esya.kimlik) return;
+            if (toplandi || esya == null) return;
+            // Sv64 (gece denetimi 2026-12-28): makasla çamaşır ipi kesilince çarşaf mandallardan kurtulup yere düşer
+            bool ipKesildi = o.tur == OlayTuru.Dokunuldu && o.esya == "ip" && o.yer == "kesildi";
+            if (!ipKesildi && (o.tur != OlayTuru.Alindi || o.esya != esya.kimlik)) return;
+            Topla();
+            if (ipKesildi && TryGetComponent<Rigidbody>(out var rb))
+            {
+                esya.yerindeSabit = false; rb.isKinematic = false; rb.useGravity = true; rb.WakeUp();
+                rb.AddTorque(new Vector3(0.4f, 0f, 0.6f), ForceMode.VelocityChange);
+                Titresim.Cal(Titresim.Tur.Hafif);
+            }
+        }
+
+        void Topla()
+        {
             toplandi = true;
             salinim.Stop();
             if (asili != null) asili.SetActive(false);
