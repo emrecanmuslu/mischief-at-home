@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -6,20 +6,27 @@ using UnityEngine.Rendering.Universal;
 namespace Yaramaz
 {
     /// <summary>
-    /// Gece görüşü (2026-12-14): gece seviyelerinde ev kamerası kızılötesi kipe geçer. Tek global hacim (ilk kullanımda kurulur):
-    /// renk tamamen solar (hafif serin gri), bebek kamerası gibi aydınlık ve yumuşak, kenarda dairesel karartı, kumlanma yok, lambalar beyaz parlar.
-    /// Karanlık seviyelerde (karanlık oda, elektrik kesik) IR menzili kısa: kenar daha koyu, pozlama düşük, kumlanma fazla — yalnız
-    /// ışık kaynaklarının çevresi okunur, bulmaca bozulmaz. Arayüz (balonlar, kartlar) üst katmanda, etkilenmez.
-    /// Update yok: açılış/kapanış 0,4 sn'lik tek ara geçiş.
+    /// Gece görüşü (2026-12-14; yeşil gece görüşü TestFlight 2026-12-27, Seviye 33: "hiç gece görüşüne benzemiyor"): gece seviyelerinde
+    /// ev kamerası gece görüşü kipine geçer. Tek global hacim (ilk kullanımda kurulur): kanal karıştırıcıyla tek renkli fosfor yeşili,
+    /// koyular açılır, hafif kumlanma, yuvarlak koyu kenar (dürbün hissi), parlak yerlerde yeşil-beyaz parlama. Tarama çizgileri ve
+    /// açılış parlaması KameraFiltresi'nde (arayüzün altında; balonlar, kartlar etkilenmez).
+    /// Açılış: bölüm önce KARANLIK başlar (doğal renkler, pozlama düşük), yükleme örtüsü kalkınca elektronik açılma sesi, kısa yeşil
+    /// parlama + parazit ile gece görüşü açılır; "Gece görüşü" rozeti ilk açılışta ortada büyük çıkar, sonra sol alttaki yerine kayar.
+    /// Aynı oturumda yeniden açılışta (kaza sonrası Yeniden dene) doğrudan açık. Karanlık seviyede (elektrik kesik) menzil kısa.
+    /// Update yok: geçişler tek ara geçiş.
     /// </summary>
     public static class GeceGorusu
     {
         static Volume hacim;
-        static ColorAdjustments renk; static LiftGammaGain gama; static Vignette kenar; static FilmGrain kum; static Bloom parlama;
-        static Tween tw;
+        static ColorAdjustments renk; static LiftGammaGain gama; static Vignette kenar; static FilmGrain kum; static Bloom parlama; static ChannelMixer karistir;
+        static Tween tw, bekle;
         static Camera balonKam; static Transform balon;
+        static bool karanlikKip;
         /// Balon katmanı (adsız, boş katman): gece görüşünde düşünce balonu renkli kalsın diye ayrı, efektsiz üst kamerada çizilir.
         const int BalonKatmani = 10;
+        /// Örtü kalktıktan sonra (OyunAkisi.GirisBaslat) karanlığın görüneceği süre; sonra açılış anı.
+        const float AcilisGecikme = 0.75f;
+        static bool acilisBekliyor;
         public static bool Acik { get; private set; }
 
         /// Düşünce balonu (dünyada, çocuğun başında) IR efektinin dışında kalır: efektsiz üst kamera (kamera yığını) yalnız onu çizer.
@@ -58,46 +65,91 @@ namespace Yaramaz
             hacim = g.AddComponent<Volume>(); hacim.isGlobal = true; hacim.priority = 6; hacim.weight = 0f; // ağır çekim hacminin (5) üstünde: renk geri gelmesin
             var p = ScriptableObject.CreateInstance<VolumeProfile>(); p.name = "GeceGorusu";
             renk = p.Add<ColorAdjustments>();
-            renk.saturation.Override(-100f);
-            renk.colorFilter.Override(new Color(0.94f, 0.98f, 1.04f)); // gerçek IR kamera: gri-beyaz, çok hafif serin (yeşil değil)
-            // gölgeleri kaldıran gama (bebek kamerası gibi: koyular açılır, siyah ezilmez; yalnız pozlama koyuları yeterince açmıyordu)
-            gama = p.Add<LiftGammaGain>(); gama.gamma.Override(new Vector4(1f, 1f, 1f, 0.32f));
-            kenar = p.Add<Vignette>(); kenar.color.Override(Color.black); kenar.rounded.Override(false); // ekranı saran yuvarlak karartı (dikey ekranda "rounded" neredeyse görünmüyordu)
-            kum = p.Add<FilmGrain>(); kum.type.Override(FilmGrainLookup.Medium2); kum.response.Override(0.75f);
-            parlama = p.Add<Bloom>(); parlama.threshold.Override(0.85f); parlama.scatter.Override(0.62f); parlama.tint.Override(Color.white);
+            karistir = p.Add<ChannelMixer>();
+            gama = p.Add<LiftGammaGain>();
+            kenar = p.Add<Vignette>(); kenar.color.Override(Color.black); kenar.rounded.Override(true); kenar.center.Override(new Vector2(0.5f, 0.5f));
+            kum = p.Add<FilmGrain>(); kum.type.Override(FilmGrainLookup.Medium3); kum.response.Override(0.8f);
+            parlama = p.Add<Bloom>(); parlama.threshold.Override(0.8f); parlama.scatter.Override(0.6f); parlama.tint.Override(new Color(0.75f, 1f, 0.75f));
             hacim.profile = p;
             hacim.enabled = false;
         }
 
-        /// Bölüm kurulurken (gece, Revize 4b): karanlik: IR menzili kısa (karanlık oda / elektrik kesik). hemen: yükleme örtüsü
-        /// (ya da kaza sonrası parazit) altında anında tam açılır, tık sesi yok; değilse kısa geçişle.
+        /// g: 0 = karanlık başlangıç (doğal renk, pozlama düşük), 1 = tam gece görüşü. kumEk: açılış parazitinde kumlanma fazlası.
+        static void Uygula(float g, float kumEk = 0f)
+        {
+            // tek renkli fosfor yeşili: her çıkış kanalı parlaklığın (0,30 R + 0,59 G + 0,11 B) bir payı; g ile doğal renkten geçer
+            float r = 0.1f, y = 1.05f, m = 0.18f; // çıkış payları (yeşil ağır, hafif camgöbeği)
+            void Kanal(ChannelMixer c, int i, float pay)
+            {
+                float kR = Mathf.Lerp(i == 0 ? 100f : 0f, 30f * pay, g), kG = Mathf.Lerp(i == 1 ? 100f : 0f, 59f * pay, g), kB = Mathf.Lerp(i == 2 ? 100f : 0f, 11f * pay, g);
+                if (i == 0) { c.redOutRedIn.Override(kR); c.redOutGreenIn.Override(kG); c.redOutBlueIn.Override(kB); }
+                else if (i == 1) { c.greenOutRedIn.Override(kR); c.greenOutGreenIn.Override(kG); c.greenOutBlueIn.Override(kB); }
+                else { c.blueOutRedIn.Override(kR); c.blueOutGreenIn.Override(kG); c.blueOutBlueIn.Override(kB); }
+            }
+            Kanal(karistir, 0, r); Kanal(karistir, 1, y); Kanal(karistir, 2, m);
+            renk.postExposure.Override(Mathf.Lerp(-3.2f, karanlikKip ? 0.9f : 1.2f, g));
+            renk.contrast.Override(Mathf.Lerp(0f, karanlikKip ? 30f : 24f, g));
+            renk.saturation.Override(0f);
+            gama.gamma.Override(new Vector4(1f, 1f, 1f, Mathf.Lerp(0f, 0.12f, g))); // koyular açılır (siyah ezilmez)
+            kenar.intensity.Override(Mathf.Lerp(0.3f, karanlikKip ? 0.9f : 0.85f, g));
+            kenar.smoothness.Override(0.5f);
+            bool efekt = !Performans.Dusuk && !Ayarlar.EfektAzalt;
+            kum.active = efekt;
+            kum.intensity.Override(Mathf.Clamp01(Mathf.Lerp(0f, 0.42f, g) + kumEk));
+            parlama.active = !Performans.Dusuk;
+            parlama.intensity.Override(Mathf.Lerp(0f, karanlikKip ? 1.2f : 0.9f, g));
+        }
+
+        /// Bölüm kurulurken (gece, Revize 4b): karanlik: menzil kısa (karanlık oda / elektrik kesik). hemen: yükleme örtüsü altında
+        /// kurulum: bölüm karanlık başlar, örtü kalkınca açılış anı oynar. Zaten açıksa (Yeniden dene) olduğu gibi kalır.
         public static void Ac(bool karanlik, bool hemen = false)
         {
             Kur();
-            // 2026-12-15 kullanıcı: "bebek kamerası (parlak IR) gibi, dairesel karartı; karıncalanma olmasın": aydınlık, yumuşak
-            // gri-beyaz, kenarda yuvarlak yumuşak karartı, kumlanma yok. Karanlık seviyede bir kademe düşük (ışıksız yer sönük kalsın).
-            renk.postExposure.Override(karanlik ? 1.2f : 1.5f);
-            renk.contrast.Override(karanlik ? 4f : 0f);
-            kenar.intensity.Override(karanlik ? 0.45f : 0.42f);
-            kenar.smoothness.Override(0.45f);
-            kum.active = false;
-            parlama.active = !Performans.Dusuk;
-            parlama.intensity.Override(karanlik ? 1.1f : 0.8f);
+            karanlikKip = karanlik;
             bool zatenAcik = Acik;
             Acik = true;
-            hacim.enabled = true;
-            tw.Stop();
-            if (!zatenAcik && !hemen) Ses.Cal(Ses.Tur.Tik, 0.5f, 0.8f); // kameranın IR kipine geçiş tıkı
+            hacim.enabled = true; hacim.weight = 1f;
             BalonuAyir(true);
-            if (hemen) hacim.weight = 1f;
-            else tw = Tween.Custom(hacim.weight, 1f, 0.4f, w => { if (hacim != null) hacim.weight = w; }, useUnscaledTime: true);
-            if (!zatenAcik && BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.kameraFiltresi != null) BolumYoneticisi.Etkin.kameraFiltresi.GeceModu(true);
+            if (zatenAcik)
+            {
+                if (!acilisBekliyor && !bekle.isAlive && !tw.isAlive) Uygula(1f); // açılış anı sürüyorsa/bekliyorsa bozulmaz
+                return;
+            }
+            tw.Stop(); bekle.Stop();
+            Uygula(0f);
+            if (hemen) acilisBekliyor = true; // örtü altında karanlık kurulur; açılış örtü kalkınca (GirisAcilisi)
+            else AcilisAni();
+        }
+
+        /// Yükleme örtüsü kalktı (OyunAkisi.GirisBaslat) ya da oyun başladı (yedek): karanlık bir an görünür, sonra açılış anı.
+        /// anında: oyun başlamışsa beklemeden.
+        public static void GirisAcilisi(bool aninda = false)
+        {
+            if (!acilisBekliyor || !Acik) return;
+            acilisBekliyor = false;
+            bekle.Stop();
+            if (aninda) AcilisAni();
+            else bekle = Tween.Delay(AcilisGecikme, AcilisAni, useUnscaledTime: true);
+        }
+
+        /// Açılış anı: elektronik açılma sesi (arayüz, 2B), kısa yeşil parlama + parazit, görüntü 0,45 sn'de yeşile döner, rozet ortadan köşeye.
+        static void AcilisAni()
+        {
+            acilisBekliyor = false;
+            if (!Acik || hacim == null) return;
+            Ses.Cal(Ses.Tur.TvAcilis, 0.45f, 1.3f);
+            Ses.Cal(Ses.Tur.Tik, 0.4f, 0.75f);
+            var kf = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.kameraFiltresi : null;
+            if (kf != null) kf.GeceModu(true, acilis: true);
+            tw.Stop();
+            tw = Tween.Custom(0f, 1f, 0.45f, g => { if (hacim != null && Acik) Uygula(g, (1f - g) * 0.6f); }, Ease.OutQuad, useUnscaledTime: true);
         }
 
         /// Bölümden çıkış / yeni kurulum: kapanır (menü ve harita gri kalmaz).
         public static void Kapat(bool hemen = false)
         {
             if (BolumYoneticisi.Etkin != null && BolumYoneticisi.Etkin.kameraFiltresi != null) BolumYoneticisi.Etkin.kameraFiltresi.GeceModu(false);
+            bekle.Stop(); acilisBekliyor = false;
             if (hacim == null) { Acik = false; return; }
             Acik = false;
             BalonuAyir(false);

@@ -777,6 +777,7 @@ namespace Yaramaz
             // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; Revize 4b'den beri kurulumda açılır (Kur),
             // burada yalnız yedek (çift açılmaz)
             if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);
+            if (Veri.gece) GeceGorusu.GirisAcilisi(aninda: true); // açılış henüz oynamadıysa (örtüsüz giriş) oyun başlarken
             // anne geliyor sayacı (sistem 8)
             // D1-22 (kullanıcı kararı 2026-12-22): Dünya 1'in +%20'si anne sayacına da uygulanır (S15 23→27,6; S30 20→24).
             // S23 hariç: orada sayaç pastaya varış için beklenen süredir (uzarsa çocuk erken varır, sayaç anlamını yitirir).

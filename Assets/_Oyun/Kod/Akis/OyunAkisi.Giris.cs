@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -103,6 +103,7 @@ namespace Yaramaz
             if (yukleme) YuklemeEkrani.Kapat();
             if (kameraFiltresi != null) kameraFiltresi.Parazit(0.3f);
             if (evKamerasi != null) evKamerasi.IceriSuzul(0.5f);
+            GeceGorusu.GirisAcilisi(); // gece bölümü karanlık açılır, bir an sonra gece görüşü sesle açılır (2026-12-27)
             // bölüm başı kamera akışı: görüntü hedefe süzülür (son kadraj saklanır; PlanBaslat → AcilisKamerasi döner)
             acilisVar = acilisDisarida = false;
             if (yeniDeneme && evKamerasi != null && yonetici.AcilisHedefi(out acilisNokta, out acilisH))

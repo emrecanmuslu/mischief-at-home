@@ -164,10 +164,55 @@ namespace Yaramaz
 
         RectTransform geceRozet; Graphic sicakTon; Color sicakRenk; bool sicakKayitli;
 
+        RawImage geceTarama; Image geceParlama; static Texture2D taramaDoku; Vector2 rozetYeri;
+
+        /// Gece görüşü tarama çizgileri (2026-12-27): 4 piksellik döşenen doku (1 koyu satır), arayüzün altında; efekt azaltta kapalı.
+        void GeceTarama(bool acik)
+        {
+            if (acik && geceTarama == null)
+            {
+                if (taramaDoku == null)
+                {
+                    taramaDoku = new Texture2D(1, 4, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, name = "GeceTarama" };
+                    taramaDoku.SetPixels(new[] { new Color(0, 0, 0, 0.32f), new Color(0, 0, 0, 0.1f), Color.clear, Color.clear }); taramaDoku.Apply();
+                }
+                geceTarama = new GameObject("GeceTarama", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                var rt = geceTarama.rectTransform; rt.SetParent(transform, false); rt.SetAsFirstSibling();
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+                geceTarama.texture = taramaDoku; geceTarama.raycastTarget = false; geceTarama.color = new Color(0.6f, 1f, 0.6f, 1f);
+                geceParlama = new GameObject("GeceParlama", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var pr = geceParlama.rectTransform; pr.SetParent(transform, false); pr.SetSiblingIndex(1);
+                pr.anchorMin = Vector2.zero; pr.anchorMax = Vector2.one; pr.offsetMin = pr.offsetMax = Vector2.zero;
+                geceParlama.raycastTarget = false; geceParlama.color = new Color(0.78f, 1f, 0.78f, 0f);
+            }
+            if (geceTarama == null) return;
+            geceTarama.gameObject.SetActive(acik && !Ayarlar.EfektAzalt);
+            if (acik)
+            {
+                var r = ((RectTransform)transform).rect; // ekran yüksekliğine göre ~3 px'lik çizgi aralığı (1170 px genişlikte ~4 px)
+                float adim = Mathf.Max(3f, r.height / 600f);
+                geceTarama.uvRect = new Rect(0, 0, 1, Mathf.Max(1f, r.height / adim));
+            }
+            if (!acik && geceParlama != null) { Tween.StopAll(geceParlama); geceParlama.color = new Color(0.78f, 1f, 0.78f, 0f); }
+        }
+
         /// Gece görüşü göstergesi (2026-12-14): sol altta ay simgeli "Gece görüşü" rozeti; sıcak ton serin griye döner.
         /// Rozet ilk kullanımda kamera rozetinden kopyalanır (anne sayacıyla aynı yol).
-        public void GeceModu(bool acik)
+        /// acilis (2026-12-27): açılış anı: kısa yeşil-beyaz parlama + parazit; rozet ekranın ortasında büyük çıkar, ~1 sn kalır,
+        /// sonra küçülerek sol alttaki yerine kayar. Açılışsız çağrıda (Yeniden dene) doğrudan köşede.
+        public void GeceModu(bool acik, bool acilis = false)
         {
+            GeceTarama(acik);
+            if (acik && acilis)
+            {
+                if (geceParlama != null)
+                {
+                    Tween.StopAll(geceParlama);
+                    geceParlama.color = new Color(0.78f, 1f, 0.78f, 0.85f);
+                    Tween.Alpha(geceParlama, 0f, 0.4f, Ease.OutQuad, useUnscaledTime: true);
+                }
+                Parazit(0.45f);
+            }
             if (!sicakKayitli)
             {
                 sicakKayitli = true;
@@ -177,7 +222,7 @@ namespace Yaramaz
             if (sicakTon != null)
             {
                 Tween.StopAll(sicakTon);
-                var hedef = acik ? new Color(0.80f, 0.86f, 0.92f, 0.05f) : sicakRenk;
+                var hedef = acik ? new Color(0.62f, 1f, 0.62f, 0.05f) : sicakRenk; // fosfor yeşili
                 if (sicakTon.color != hedef) Tween.Color(sicakTon, hedef, 0.4f, useUnscaledTime: true);
             }
             if (!acik) { if (geceRozet != null) geceRozet.gameObject.SetActive(false); AnneYeri(); return; }
@@ -189,8 +234,9 @@ namespace Yaramaz
                 geceRozet.anchorMin = geceRozet.anchorMax = new Vector2(1f - kaynak.anchorMin.x, 1f - kaynak.anchorMin.y);
                 geceRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
                 geceRozet.anchoredPosition = -kaynak.anchoredPosition;
+                rozetYeri = geceRozet.anchoredPosition;
                 geceRozet.sizeDelta = new Vector2(kaynak.sizeDelta.x * 0.92f, kaynak.sizeDelta.y);
-                if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.16f, 0.18f, 0.22f, 0.6f); kece.Kur(); } // yarı saydam serin gri hap (IR)
+                if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.08f, 0.2f, 0.1f, 0.7f); kece.Kur(); } // yarı saydam koyu yeşil hap
                 var yazi = geceRozet.GetComponentInChildren<TMP_Text>();
                 if (yazi != null)
                 {
@@ -202,7 +248,7 @@ namespace Yaramaz
                 {
                     var s = new GameObject("Ay", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                     s.transform.SetParent(geceRozet, false); s.sprite = geceSimge; s.preserveAspect = true; s.raycastTarget = false;
-                    s.color = new Color(0.92f, 0.94f, 0.97f);
+                    s.color = new Color(0.75f, 1f, 0.75f);
                     var sr = s.rectTransform; sr.anchorMin = sr.anchorMax = new Vector2(0f, 0.5f); sr.pivot = new Vector2(0f, 0.5f);
                     sr.anchoredPosition = new Vector2(18f, 0f); sr.sizeDelta = new Vector2(40f, 40f);
                 }
@@ -210,8 +256,24 @@ namespace Yaramaz
             var gy = geceRozet.GetComponentInChildren<TMP_Text>();
             if (gy != null) gy.text = Dil.T("kamera.geceGorusu", "Gece görüşü");
             geceRozet.gameObject.SetActive(true);
-            Tween.StopAll(geceRozet); geceRozet.localScale = Vector3.one * 0.85f;
-            Tween.Scale(geceRozet, 1f, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            Tween.StopAll(geceRozet); geceRozet.anchoredPosition = rozetYeri; // yarıda kalmış kayma geri alınır
+            if (gy != null) gy.color = new Color(0.8f, 1f, 0.8f);
+            if (acilis && geceRozet.parent is RectTransform ust)
+            {
+                // ortada büyük (1 sn), sonra yerine küçülerek kayar
+                var yer = geceRozet.localPosition;
+                geceRozet.localPosition = (Vector3)ust.rect.center; geceRozet.localScale = Vector3.one * 0.6f;
+                Sequence.Create(useUnscaledTime: true)
+                    .Chain(Tween.Scale(geceRozet, 1.9f, 0.3f, Ease.OutBack))
+                    .ChainDelay(1f)
+                    .Chain(Tween.LocalPosition(geceRozet, yer, 0.5f, Ease.InOutCubic))
+                    .Group(Tween.Scale(geceRozet, 1f, 0.5f, Ease.InOutCubic));
+            }
+            else
+            {
+                geceRozet.localScale = Vector3.one * 0.85f;
+                Tween.Scale(geceRozet, 1f, 0.3f, Ease.OutBack, useUnscaledTime: true);
+            }
             AnneYeri();
         }
 
