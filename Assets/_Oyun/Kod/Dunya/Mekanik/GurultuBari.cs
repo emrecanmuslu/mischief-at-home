@@ -41,7 +41,20 @@ namespace Yaramaz
             if (d.TryGetValue("uzaklik", out v)) uzaklikSonumu = DurumMetni.Evet(v);
         }
 
-        void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); }
+        void Awake() { if (dolgu != null) dolguOlcek = dolgu.localScale; Ciz(); SesSimgesiEkle(); }
+
+        /// Çubuğun başına küçük ses (hoparlör) simgesi (2026-12-27): ekran kenarındaki gürültü kartıyla aynı simge, ikisinin aynı
+        /// şey olduğu anlaşılsın. Bir kez, kurulurken; çubukla birlikte kameraya döner (KamerayaBak çubuğun kökünde).
+        void SesSimgesiEkle()
+        {
+            var bar = dolgu != null ? dolgu.parent : null; var ay = ArayuzAyarlari.Ornek;
+            if (bar == null || ay == null || ay.sesSimge == null || bar.Find("SesSimge") != null) return;
+            var g = new GameObject("SesSimge"); g.layer = bar.gameObject.layer;
+            g.transform.SetParent(bar, false);
+            g.transform.localPosition = new Vector3(-0.39f, 0f, -0.02f);
+            var sr = g.AddComponent<SpriteRenderer>(); sr.sprite = ay.sesSimge; sr.color = new Color(0.45f, 0.30f, 0.20f);
+            float boy = Mathf.Max(0.001f, sr.sprite.bounds.size.y); g.transform.localScale = Vector3.one * (0.11f / boy);
+        }
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Duy; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Duy; GurultuGostergesi.Gizle(); horlaTw.Stop(); }
 

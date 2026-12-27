@@ -53,5 +53,7 @@
 
 ✅ - **Yayın hazırlığı (2026-12-26)** — yeni anahtarlar 11 dilde: `ayarlar.bizeYaz` ("Bize yaz"), `ayarlar.bizeYazGovde` (e-posta gövdesi selamı), `emek.anne`, `emek.baba`, `emek.evSesi`, `emek.lisanslar`, `emek.uyarlama`. Lisans metinleri (MIT/Apache) hukuki metin olduğu için çevrilmez (`OyunAkisi.LisansMetni`). ja/ko/ru/zh atlasları yeniden üretildi. Tabloda boş hücre: 0.
 
+- **Gürültü kartı başlığı (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): `gurultu.baslik` ("GÜRÜLTÜ" / "NOISE" — uyuyan ekranda değilken çıkan kenar kartında, çubuğun üstünde küçük başlık; kısa kalmalı, en çok ~10 harf, büyük harf). ja/ko/ru/zh atlasına harfleri girmeli.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

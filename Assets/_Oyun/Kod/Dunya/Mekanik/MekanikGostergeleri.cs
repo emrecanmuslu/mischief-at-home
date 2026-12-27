@@ -16,7 +16,10 @@ namespace Yaramaz
     {
         static RectTransform kok, ic, ok; static Image dolgu; static TMP_Text uyku; static bool acik; static float sonOran = -1f;
         static readonly Color Yesil = new(0.45f, 0.72f, 0.42f), Kirmizi = new(0.88f, 0.32f, 0.26f), UykuMavi = new(0.36f, 0.42f, 0.62f);
-        const float Gen = 210f, Boy = 84f;
+        // 2026-12-27 (kullanıcı: çubuğun ne olduğu anlaşılmıyordu): çubuğun üstünde "GÜRÜLTÜ" başlığı, başında ses simgesi
+        // (dünyadaki uyuyanın çubuğunda da aynı simge); kart başlık sığacak kadar yüksek ve geniş
+        const float Gen = 244f, Boy = 120f;
+        static readonly Color SimgeKahve = new(0.45f, 0.30f, 0.20f);
 
         static void Kur()
         {
@@ -26,11 +29,16 @@ namespace Yaramaz
             kok.SetParent(Mekanik.Katman, false); kok.sizeDelta = new Vector2(Gen, Boy);
             ic = Mekanik.Kece("Govde", kok, new Vector2(Gen, Boy), Mekanik.KeceKrem, 42);
             // uyku simgesi (harf değil işaret: çevrilmez)
-            uyku = Mekanik.Yazi("Uyku", ic, new Vector2(70, 70), new Vector2(-62, 4), 44, UykuMavi, "Zz");
-            // çubuk: koyu oluk + soldan dolan dolgu (anne sayacı çubuğuyla aynı keçe doku)
+            uyku = Mekanik.Yazi("Uyku", ic, new Vector2(64, 70), new Vector2(-80, 2), 44, UykuMavi, "Zz");
             var ay = ArayuzAyarlari.Ornek; Sprite yuv = ay != null ? ay.keceSprite : null;
-            var oluk = Mekanik.Duz("Oluk", ic, new Vector2(110, 26), new Color(0.33f, 0.22f, 0.16f, 0.3f));
-            oluk.anchoredPosition = new Vector2(30, 0);
+            // başlık: simge + çubuğun üstünde
+            Mekanik.Yazi("Baslik", ic, new Vector2(160, 42), new Vector2(30, 26), 26, SimgeKahve, Dil.T("gurultu.baslik", "GÜRÜLTÜ"));
+            // ses simgesi (hoparlör): çubuğun başında
+            var sm = Mekanik.Duz("SesSimge", ic, new Vector2(36, 36), SimgeKahve); sm.anchoredPosition = new Vector2(-28, -20);
+            var smi = sm.GetComponent<Image>(); smi.sprite = ay != null ? ay.sesSimge : null; smi.preserveAspect = true;
+            // çubuk: koyu oluk + soldan dolan dolgu (anne sayacı çubuğuyla aynı keçe doku)
+            var oluk = Mekanik.Duz("Oluk", ic, new Vector2(112, 26), new Color(0.33f, 0.22f, 0.16f, 0.3f));
+            oluk.anchoredPosition = new Vector2(52, -20);
             var ol = oluk.GetComponent<Image>(); ol.sprite = yuv; ol.type = Image.Type.Sliced; ol.pixelsPerUnitMultiplier = 96f / 7f;
             var dr = Mekanik.Duz("Dolgu", oluk, Vector2.zero, Yesil);
             dr.anchorMin = Vector2.zero; dr.anchorMax = Vector2.one; dr.offsetMin = new Vector2(3f, 3f); dr.offsetMax = new Vector2(-3f, -3f);
