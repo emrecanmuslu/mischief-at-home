@@ -111,6 +111,32 @@ namespace Yaramaz.Editor
             return mdl;
         }
 
+        /// Çok alt ağlı karakter gövdesi (Anne_kaynak tabanlı büyükanne, karar 2026-12-27): ModelEkle tek renge boyadığı için gövde
+        /// keçe/blob görünüyordu. Her alt ağ FBX'teki kendi rengini taşıyan kalıcı malzemeyi alır (Modeller/Buyukanne/), ModelRengi kalkar.
+        static void D23CokMalzeme(Transform mdl, string parca, string fbx)
+        {
+            var t = mdl.Find(parca); if (t == null) { d23Rapor.Add($"{fbx}: '{parca}' yok (çok malzeme)"); return; }
+            MeshRenderer kaynak = null;
+            foreach (var r in AssetDatabase.LoadAssetAtPath<GameObject>(EsyaModelYolu + fbx + ".fbx").GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name == parca) kaynak = r;
+            if (kaynak == null) return;
+            const string klasor = "Assets/_Oyun/Modeller/Buyukanne";
+            if (!AssetDatabase.IsValidFolder(klasor)) AssetDatabase.CreateFolder("Assets/_Oyun/Modeller", "Buyukanne");
+            var ay = ArayuzAyarlari.Ornek; var km = kaynak.sharedMaterials; var mats = new Material[km.Length];
+            for (int i = 0; i < km.Length; i++)
+            {
+                Color c = km[i].HasProperty("_BaseColor") ? km[i].GetColor("_BaseColor") : km[i].color;
+                bool saydam = c.a < 0.5f;
+                string yol = $"{klasor}/{km[i].name.Replace("Anne_", "Buyukanne_")}.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(yol);
+                if (mat == null) { mat = new Material(saydam ? ay.plastikSaydam : ay.plastik); AssetDatabase.CreateAsset(mat, yol); }
+                mat.SetColor("_BaseColor", saydam ? new Color(c.r, c.g, c.b, 0.25f) : new Color(c.r, c.g, c.b, 1f));
+                EditorUtility.SetDirty(mat); mats[i] = mat;
+            }
+            if (t.TryGetComponent<ModelRengi>(out var mrk)) Object.DestroyImmediate(mrk);
+            var mr = t.GetComponent<MeshRenderer>(); mr.SetPropertyBlock(null); mr.sharedMaterials = mats;
+        }
+
         static Color D23Renk(Transform mdl, string parca)
         {
             var t = mdl.Find(parca); return t != null && t.TryGetComponent<ModelRengi>(out var r) ? r.renk : new Color(0.6f, 0.6f, 0.6f);
@@ -665,6 +691,7 @@ namespace Yaramaz.Editor
         static void D3UyuyanBuyukanne()
         {
             var k = YpKok("D3_UyuyanBuyukanne"); var m = D23Model(k, "D3_UyuyanBuyukanne");
+            D23CokMalzeme(m, "Buyukanne", "D3_UyuyanBuyukanne");
             var b = D23Sinir(k, m);
             D23Kutu(k, "Carpisma", D23Sinir(k, m, "Koltuk", "Minder", "Buyukanne"), true);
             var bar = Bos("GurultuBari", k, new Vector3(0, b.max.y + 0.22f, b.center.z), 0);
