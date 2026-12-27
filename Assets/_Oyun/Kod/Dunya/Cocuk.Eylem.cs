@@ -826,6 +826,21 @@ namespace Yaramaz
             Ses.Cal3B(Ses.Tur.Sasir, SesKonumu, 0.8f, 1f, 10f); // şaşırma: çocuğun kendi sesi (başından)
         }
 
+        /// Sabırsızlanır (gece denetimi 2, 2026-12-28): zincirin ikinci ara adımında hedef yine değişmeyince "?" yerine "!" balonu,
+        /// surat asma ve iki küçük ayak vuruşu; çocuğun "ıh-ıh" sesi. Sonra yeni planla yola çıkar.
+        public void Sabirsiz()
+        {
+            if (yatiyor) return;
+            Dur(); KollariUzat(false, 0.2f);
+            BalonIcerik(simge: false, unlemVar: true, soruVar: false, sayacVar: false);
+            if (!balon.gameObject.activeSelf) BalonAc(); else Tween.PunchScale(balon, balonOlcek * 0.25f, 0.4f, 8, useUnscaledTime: true);
+            if (animator != null) Oynat("Somurt", 0.12f);
+            if (beden != null) { beden.Zipla(0.12f); Tween.Delay(beden, 0.45f, b => b.Zipla(0.12f)); } // ayak vuruşu
+            Tween.Delay(this, 0.1f, c => Ses.Cal3B(Ses.Tur.Adim, c.SesKonumu, 0.6f, 0.8f, 8f));
+            Tween.Delay(this, 0.55f, c => Ses.Cal3B(Ses.Tur.Adim, c.SesKonumu, 0.6f, 0.8f, 8f));
+            Ses.Cal3B(Ses.Tur.CocukRet, SesKonumu, 0.7f, 1.05f, 10f);
+        }
+
         /// Yaramazlığa niyetlenir: hedefe bakar, kıkırdar (balon açık kalır).
         public void Niyetlen(Vector3 hedef)
         {

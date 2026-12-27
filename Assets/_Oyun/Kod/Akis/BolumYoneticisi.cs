@@ -187,12 +187,14 @@ namespace Yaramaz
             return t * sureUzatma;
         }
 
+        int ayniHedefAdim; // üst üste hedefi değişmeyen ara adım sayısı (Saskin → Sabirsiz)
         void DurumaGir(string k, bool giris = false)
         {
             durumBas = Time.time;
             var onceki = durum;
             durum = Veri.DurumBul(k);
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
+            if (onceki == null || onceki.hedef != durum.hedef) ayniHedefAdim = 0;
             IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; erkenOldu = false;
             bekleyenKaza = bekleyenEsya = null;
             var d = durum;
@@ -232,7 +234,11 @@ namespace Yaramaz
             // durup şaşırır (ağır çekim durum değişiminde biter), sonra yeni planla yola çıkar; ipucu sıradaki gerçek adımı gösterir
             if (onceki != null && onceki != d && onceki.hedef == d.hedef)
             {
-                cocuk.Saskin(); cocuk.BakDon(h.transform.position);
+                // ara adım tepkisi (gece denetimi 2, 2026-12-28): ilk ara adımda durup şaşırır; aynı hedefe giden zincir uzadıkça
+                // (ikinci, üçüncü ara adım) sabırsızlanır: surat asar, ayağını yere vurur — tepki her adımda değişsin
+                ayniHedefAdim++;
+                if (ayniHedefAdim >= 2) cocuk.Sabirsiz(); else cocuk.Saskin();
+                cocuk.BakDon(h.transform.position);
                 Tween.Delay(this, 1.5f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
                 return;
             }
