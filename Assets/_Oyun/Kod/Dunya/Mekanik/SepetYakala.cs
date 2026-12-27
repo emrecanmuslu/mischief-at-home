@@ -12,6 +12,9 @@ namespace Yaramaz
     /// kırılır ("Dokunuldu esya dustu" → kaza), kırılmayanı çocuk yeniden alıp atar. Hepsi sepette: "Dokunuldu kimlik hepsiTutuldu".
     /// Balonlu atış (Seviye 50, 2026-12-27): "balonlu" listesindekiler S42 balonuna bağlı yükselip yana kayar; balona dokununca patlar,
     /// oyuncak hızla düşer. Patlatılmazsa tavana yapışır ya da kadrajdan çıkar: "Dokunuldu esya kacti" (oyuncak kayıp → kaza).
+    /// Rüzgârlı atış (Seviye 90 rüzgâr remiksi, gece denetimi 2, 2026-12-28): "ruzgarli" listesindekiler atılmadan önce bahçe
+    /// yanından bir esinti gelir — rüzgâr çanı çınlayıp sallanır, rüzgâr çizgileri ve yapraklar geçer, uğultu yükselir; oyuncak
+    /// uçarken yana savrulur (iniş gölgesi de kayar). Oyuncu işareti görüp sepeti rüzgârın gittiği yana taşır.
     /// FixedUpdate yalnız bölüm oynarken iş yapar (sepet + havadaki birkaç eşya).
     /// </summary>
     public class SepetYakala : Etkilesimli, IGirisYakalayici, ITestCozum, IBaslangicDurumu
@@ -34,6 +37,10 @@ namespace Yaramaz
         [Tooltip("Balona bağlı atılanlar (Seviye 50 balon remiksi, 2026-12-27): yavaşça yükselip yana kayar; balona dokununca patlar, " +
             "oyuncak hızla düşer. Patlatılmadan tavana ya da kadraj dışına kaçarsa \"Dokunuldu esya kacti\" (kaza)")]
         public string[] balonlu = new string[0];
+        [Tooltip("Rüzgârlı atılanlar (Seviye 90 rüzgâr remiksi, 2026-12-28): atıştan önce esinti haber verir, uçarken yana savrulur")]
+        public string[] ruzgarli = new string[0];
+        [Tooltip("Esintiyi haber veren rüzgâr çanının kimliği (boş = çansız)")] public string ruzgarCani = "";
+        [Tooltip("Savrulma (m): rüzgâr oyuncağı atıldığı yerden bu kadar yana iter")] public Vector2 savrulma = new(0.55f, 0.75f);
         // balonun yükselme ve yana kayma hızı (m/sn; üst arayüz bandına ~7 sn), patlayınca düşüşteki yer çekimi (m/sn²; ağır çekimden hızlı)
         const float BalonYukselme = 0.06f, BalonKayma = 0.1f, PatlakCekim = 6.5f;
 
@@ -48,6 +55,8 @@ namespace Yaramaz
             if (d.TryGetValue("tepe", out v)) tepeAraligi = Ikili(v, tepeAraligi);
             if (d.TryGetValue("uzaklik", out v)) uzaklikAraligi = Ikili(v, uzaklikAraligi);
             if (d.TryGetValue("balonlu", out v)) balonlu = DurumMetni.Liste(v);
+            if (d.TryGetValue("ruzgarli", out v)) ruzgarli = DurumMetni.Liste(v);
+            if (d.TryGetValue("can", out v)) ruzgarCani = v;
         }
 
         /// Test (oto oynatma): sepet havadaki ilk eşyanın iniş yerine kendiliğinden gider.
@@ -70,6 +79,10 @@ namespace Yaramaz
         const float IpBoyu = 0.16f; // S42 balonu: ip + düğüm + 20 x 24 cm balon (merkez ipin ucundan 12,5 cm yukarıda)
         static float BalonMerkez => IpBoyu + 0.125f;
         float G(SurukleEsya e) => hizli.Contains(e) ? PatlakCekim : agirCekim;
+        // rüzgârlı atış: uçan oyuncağın yatay rüzgâr ivmesi; esinti görselleri (çizgi havuzu, uğultu) ilk esintide kurulur
+        readonly Dictionary<SurukleEsya, Vector3> ruzgarIvme = new();
+        RuzgarCizgileri ruzgarCizgi; DonguSesi ruzgarSes; float esintiBitis, cizgiSayac; Vector3 ruzgarYon; bool sesAcik;
+        Vector3 Ruzgar(SurukleEsya e) => ruzgarIvme.TryGetValue(e, out var a) ? a : Vector3.zero;
 
         void Start()
         {
@@ -89,6 +102,11 @@ namespace Yaramaz
             if (basladi) return; basladi = true;
             AlanKur(); GolgeKur();
             foreach (var b in balonlu) balonBekleyen.Add(b);
+            if (ruzgarli.Length > 0)
+            {
+                // rüzgâr ekranın sağından (bahçe yanı) sola eser: yandan savrulma telefonda en iyi okunur
+                var kam = Camera.main; ruzgarYon = kam != null ? -kam.transform.right : Vector3.left; ruzgarYon.y = 0f; ruzgarYon.Normalize();
+            }
             foreach (var k in atilacaklar) if (Etkilesimli.Bul(k) is SurukleEsya e) { e.kilitli = true; sira.Enqueue(e); }
             Siradaki();
         }
@@ -107,6 +125,7 @@ namespace Yaramaz
             // sepetten en az 0,55 m uzakta (oyuncu sepeti taşısın)
             var s = transform.position; var cp = Cocuk != null ? Cocuk.transform.position : new Vector3(1f, 0f, 0.8f);
             Vector3 inis = s; int deneme = 0;
+            bool rz = ruzgarYon != Vector3.zero && System.Array.IndexOf(ruzgarli, e.kimlik) >= 0; var kamR = Camera.main;
             while (deneme++ < 30)
             {
                 inis = serbest.Count > 0 ? serbest[Random.Range(0, serbest.Count)] + new Vector3(Random.Range(-0.04f, 0.04f), 0f, Random.Range(-0.04f, 0.04f))
@@ -114,6 +133,8 @@ namespace Yaramaz
                 float u = new Vector2(inis.x - cp.x, inis.z - cp.z).magnitude;
                 if (u < uzaklikAraligi.x || u > uzaklikAraligi.y || Mathf.Abs(u - sonUzaklik) < 0.3f) continue;
                 if (new Vector2(inis.x - s.x, inis.z - s.z).magnitude < 0.55f) continue;
+                // rüzgârlı: atıldığı yer (rüzgârın gerisi) de ekranda kalsın, savrulma görülsün
+                if (rz && kamR != null && deneme < 24 && !Gorunur(kamR, inis - ruzgarYon * savrulma.y + Vector3.up * 1.2f)) continue;
                 sonUzaklik = u; break;
             }
             var c = Cocuk; elde = true;
@@ -123,6 +144,14 @@ namespace Yaramaz
             Vector3 el = c != null ? c.transform.position + Vector3.up * 0.95f : e.transform.position + Vector3.up * 0.5f;
             if (c != null) { var yon = inis - c.transform.position; yon.y = 0f; el += yon.normalized * 0.22f; c.BakDon(inis); c.Kikir(); }
             float gel = Mathf.Clamp(Vector3.Distance(e.transform.position, el) * 0.35f, 0.25f, 0.6f);
+            if (System.Array.IndexOf(ruzgarli, e.kimlik) >= 0)
+            {
+                // önce esinti haber verir (çan, çizgiler, uğultu), çocuk rüzgâra bakar; ~1 sn sonra oyuncağı alıp atar
+                Esinti(2.6f);
+                Tween.Delay(this, 0.9f, y => { if (y.bitti || e == null) { y.elde = false; return; } Tween.Position(e.transform, el, gel, Ease.OutQuad).OnComplete(y, z => z.Firlat(e, inis)); });
+                Zamanla(aralik + 0.9f);
+                return;
+            }
             Tween.Position(e.transform, el, gel, Ease.OutQuad).OnComplete(this, y => y.Firlat(e, inis));
             Zamanla();
         }
@@ -143,6 +172,15 @@ namespace Yaramaz
             float H = Mathf.Max(p0.y + 0.3f, Random.Range(tepeAraligi.x, tepeAraligi.y));
             float vy = Mathf.Sqrt(2f * agirCekim * (H - p0.y));
             float T = (vy + Mathf.Sqrt(vy * vy + 2f * agirCekim * (p0.y - yl))) / agirCekim;
+            // rüzgârlı: oyuncak inişin rüzgâr gerisine atılır, rüzgâr onu inişe taşır (yer değiştirme ½·a·T²; iniş yeri görünür alanda)
+            ruzgarIvme.Remove(e);
+            if (System.Array.IndexOf(ruzgarli, e.kimlik) >= 0 && ruzgarYon != Vector3.zero)
+            {
+                float kay = Random.Range(savrulma.x, savrulma.y);
+                var a = ruzgarYon * (2f * kay / (T * T));
+                ruzgarIvme[e] = a; inis -= ruzgarYon * kay;
+                if (esintiBitis < Time.time + T + 0.3f) Esinti(T + 0.4f);
+            }
             var yatay = new Vector3(inis.x - p0.x, 0f, inis.z - p0.z) / T;
             rb.linearVelocity = yatay + Vector3.up * vy;
             rb.angularVelocity = Random.insideUnitSphere * 5f;
@@ -175,7 +213,7 @@ namespace Yaramaz
                 var erb = e.Govde;
                 if (!erb.useGravity)
                 {
-                    if (erb.position.y > agizYukseklik + 0.02f) erb.AddForce(Vector3.down * G(e), ForceMode.Acceleration);
+                    if (erb.position.y > agizYukseklik + 0.02f) erb.AddForce(Vector3.down * G(e) + Ruzgar(e), ForceMode.Acceleration);
                     else erb.useGravity = true;
                 }
                 if (e.kirikMi) { Kaza(e); return; }
@@ -233,7 +271,7 @@ namespace Yaramaz
                 var rb = e.Govde; var p = rb.position; var v = rb.linearVelocity; float yl = agizYukseklik + 0.04f, g = G(e);
                 if (rb.useGravity || p.y < yl) continue;
                 float t = (v.y + Mathf.Sqrt(v.y * v.y + 2f * g * (p.y - yl))) / g;
-                var L = p + new Vector3(v.x, 0f, v.z) * t;
+                var L = p + new Vector3(v.x, 0f, v.z) * t + Ruzgar(e) * (0.5f * t * t);
                 hedef = EnYakinIzinli(L); hedef.y = transform.position.y;
                 return;
             }
@@ -383,7 +421,7 @@ namespace Yaramaz
             if (e == null) { if (golge.gameObject.activeSelf) golge.gameObject.SetActive(false); return; }
             var rb = e.Govde; var p = rb.position; var v = rb.linearVelocity; float yl = agizYukseklik + 0.04f, g = G(e);
             float t = (v.y + Mathf.Sqrt(Mathf.Max(0f, v.y * v.y + 2f * g * (p.y - yl)))) / g;
-            var L = p + new Vector3(v.x, 0f, v.z) * t;
+            var L = p + new Vector3(v.x, 0f, v.z) * t + Ruzgar(e) * (0.5f * t * t); // rüzgârlıda gölge de savrulmayla kayar
             // yüzey: sepet oradaysa ağzın içi (tabanı), değilse zemin/halı
             float y = 0.012f;
             if (Physics.Raycast(new Vector3(L.x, 2f, L.z), Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore) && h.rigidbody != rb && h.point.y < 1f) y = h.point.y + 0.012f;
@@ -401,6 +439,7 @@ namespace Yaramaz
         void OnDestroy()
         {
             Tween.StopAll(this); if (golge != null) Destroy(golge.gameObject);
+            if (ruzgarSes != null) ruzgarSes.Durdur();
             foreach (var b in balonlar.Values) if (b.model != null) Destroy(b.model.gameObject);
             balonlar.Clear();
         } // bekleyen gecikmeler sessizce düşer (ana menü odası kapanınca uyarı vermesin)
@@ -419,6 +458,59 @@ namespace Yaramaz
             foreach (var u in ucan) if (u != null && u.Govde != null) u.Govde.useGravity = true;
             ucan.Clear();
             Olaylar.Yayinla(OlayTuru.Dokunuldu, e.kimlik, "dustu");
+        }
+
+        // ---------------- rüzgârlı atış (Seviye 90 rüzgâr remiksi, 2026-12-28) ----------------
+        /// Esinti: rüzgâr çanı çınlayıp sallanır, uğultu yükselir, rüzgâr çizgileri ve yapraklar sağdan sola geçer (süre sn).
+        void Esinti(float sure)
+        {
+            bool yeni = esintiBitis < Time.time;
+            esintiBitis = Mathf.Max(esintiBitis, Time.time + sure);
+            if (ruzgarCizgi == null) ruzgarCizgi = new RuzgarCizgileri(transform.parent, 2.4f, 10, new Color(0.56f, 0.76f, 0.96f, 1f));
+            if (ruzgarSes == null) ruzgarSes = new DonguSesi(transform, "Sesler/Fiskiye", 0.32f, 1.5f, 12f);
+            if (!yeni) return;
+            var c = Cocuk; if (c != null) c.BakDon(c.transform.position - ruzgarYon * 2f); // çocuk rüzgârın geldiği yana bakar
+            var kaynak = transform.position - ruzgarYon * 1.6f + Vector3.up * 1.2f;
+            ruzgarSes.Perde(0.5f); ruzgarSes.Ac(0.6f); ruzgarSes.Konum(kaynak); sesAcik = true; // fıskiye hışırtısı alçak perdede: kabaran esinti uğultusu
+            Titresim.Cal(Titresim.Tur.Hafif);
+            if (!string.IsNullOrEmpty(ruzgarCani) && Etkilesimli.Bul(ruzgarCani) is Etkilesimli can) CanSalla(can.transform);
+        }
+
+        void CanSalla(Transform can)
+        {
+            var m = can.childCount > 0 ? can.GetChild(0) : can;
+            var eksen = Vector3.Cross(Vector3.up, ruzgarYon).normalized; // rüzgâr yönünde salınır
+            var ilk = m.localRotation; var pos = can.position + Vector3.up * 0.35f;
+            Tween.StopAll(m);
+            Tween.Custom(m, 0f, 1f, 1.8f, (t, u) => t.localRotation = ilk * Quaternion.AngleAxis(Mathf.Sin(u * 18f) * 16f * (1f - u) + 6f * (1f - u), t.parent != null ? t.parent.InverseTransformDirection(eksen) : eksen))
+                .OnComplete(m, t => t.localRotation = ilk);
+            // çınlama: ışıltı sesi üç tını (tik tik tın), çanın kendi yerinden
+            Ses.Cal3B(Ses.Tur.Isilti, pos, 0.45f, 1.35f, 10f);
+            Tween.Delay(this, 0.22f, s => Ses.Cal3B(Ses.Tur.Isilti, pos, 0.35f, 1.6f, 10f));
+            Tween.Delay(this, 0.5f, s => Ses.Cal3B(Ses.Tur.Isilti, pos, 0.3f, 1.2f, 10f));
+        }
+
+        /// Esinti görselleri: yalnız esinti sürerken ya da çizgi havadayken iş yapar (öbür zamanlar tek karşılaştırma).
+        void Update()
+        {
+            if (ruzgarCizgi == null) return;
+            float dt = Time.deltaTime;
+            if (Time.time < esintiBitis && Oynuyor)
+            {
+                cizgiSayac -= dt;
+                if (cizgiSayac <= 0f)
+                {
+                    cizgiSayac = 0.09f;
+                    // çizgiler oyun alanının sağ kenarından doğar, sola uzanır (yükseklik 0,4-2 m)
+                    var sag = -ruzgarYon; var ileri = Vector3.Cross(sag, Vector3.up);
+                    var o = new Vector3((xAraligi.x + xAraligi.y) * 0.5f, 0f, (zAraligi.x + zAraligi.y) * 0.5f);
+                    var bas = o + sag * 1.5f + ileri * Random.Range(-1.1f, 1.1f) + Vector3.up * Random.Range(0.4f, 2f);
+                    ruzgarCizgi.Dogur(bas, ruzgarYon + Vector3.up * Random.Range(-0.05f, 0.05f));
+                    if (Random.value < 0.18f) Parcacik.Sac(bas + ruzgarYon * 0.6f, new Color(0.45f, 0.62f, 0.30f), 3, 0.5f); // savrulan yaprak
+                }
+            }
+            else if (sesAcik && Time.time >= esintiBitis) { sesAcik = false; ruzgarSes.Kapa(0.7f); }
+            ruzgarCizgi.Oynat(dt);
         }
 
         // ---------------- balonlu atış (Seviye 50 balon remiksi, 2026-12-27) ----------------
