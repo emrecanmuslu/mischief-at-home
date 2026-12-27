@@ -97,25 +97,98 @@ namespace Yaramaz
             var tir = Tirman(orta - bas * 0.15f, orta + bas);
             float tSure = tir.isAlive ? tir.durationTotal : 0.9f;
             int no = eylemNo;
-            // yan yatış: bedenin "yukarısı" başa, önü odaya; ayak ucu kanepenin ayak tarafında, gövde kalınlığı kadar yukarıda
+            // yan yatış: bedenin "yukarısı" başa, önü odaya; gövde ortası oturma yerinin ortasından biraz baş ucuna
             var yatR = Quaternion.LookRotation(on, bas);
-            var yatP = orta - bas * (boy * 0.48f) + Vector3.up * (boy * 0.11f) - on * (boy * 0.06f);
+            var yatP = orta - bas * (boy * (0.5f - YatBasPay)) - on * (boy * 0.03f);
+            float yuzey = orta.y;
             Tween.Delay(this, tSure + 0.1f, k =>
             {
                 if (k.eylemNo != no) return;
                 k.tirmaniyor = true; k.yatiyor = true; // ayaklar klipten (yerde kilitlenmez); bitiş tepkisi kaldırmaz
-                if (k.animator != null) { k.animator.speed = 1f; k.Oynat(Durum("Egil"), 0.35f, 0.15f * 9.57f); }
-                var p0 = k.transform.position; var r0 = k.transform.rotation;
-                Tween.Custom(k, 0f, 1f, 0.75f, (c, v) =>
-                {
-                    float e = v * v * (3f - 2f * v);
-                    var p = Vector3.Lerp(p0, yatP, e); p.y += Mathf.Sin(v * Mathf.PI) * 0.06f;
-                    c.transform.SetPositionAndRotation(p, Quaternion.Slerp(r0, yatR, e));
-                });
-                Tween.Delay(k, 0.4f, u => { if (u.eylemNo == no && u.animator != null) u.animator.speed = 0f; }); // kıvrık poz donar
-                Tween.Delay(k, 0.7f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, yatP, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
+                k.YatPozu(yatP, yatR, yuzey, no, bas);
             });
-            return tSure + 0.1f + 0.75f + 1.3f;
+            return tSure + 0.1f + YatSure + 1.3f;
+        }
+
+        // Yatış pozu ayarları (Humanoid kas değerleri, boştaki duruşa eklenir): kalça bükülmesi, diz, omurga, kol öne, dirsek; kalınlık:
+        // en alttaki kemiğin oturma yüzeyinden yüksekliği (m, et payı); başPay: gövde ortasının yuva ortasından baş ucuna kayması (boy oranı).
+        public static float YatKalca = 0.3f, YatDiz = -0.4f, YatOmurga = 0.1f, YatKol = 0.2f, YatDirsek = -0.25f, YatKalinlik = 0.06f, YatBasPay = 0.12f;
+        const float YatSure = 0.8f;
+        static readonly HumanBodyBones[] YatKemik =
+        {
+            HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
+            HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg,
+            HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
+        };
+
+        /// Kuru provada: en alttaki kemik oturma yüzeyinin YatKalinlik üstüne gelecek kadar bedeni (ve yatP'yi) dikey kaydırır.
+        void YatOturt(Animator an, ref Vector3 yatP, float yuzey)
+        {
+            float alt = float.MaxValue;
+            foreach (var b in YatKemik) { var t = an.GetBoneTransform(b); if (t != null) alt = Mathf.Min(alt, t.position.y); }
+            if (alt == float.MaxValue) return;
+            float dy = yuzey + YatKalinlik - alt; yatP.y += dy; transform.position = yatP;
+        }
+
+        /// Kanepede yan yatış (2026-12-27, kullanıcı: "eğilme karesi değil, düzgün uzansın"; yeni klip yok): animatör durur, Humanoid kas
+        /// değerleriyle sabit bir poz kurulur (boştaki duruştan: kalça ve diz hafif bükük, sırt hafif kıvrık, kollar öne kıvrık; gövde
+        /// düz yatay). Önce hedef poz bir kez kurulup en alttaki kemik ölçülür, beden oturma yüzeyine oturtulur (havada durmaz, içine
+        /// geçmez); sonra 0,8 sn'de duruştan yatışa ara geçiş. Yeni hareket (YeniHareket) animatörü geri açar. Update yok.
+        void YatPozu(Vector3 yatP, Quaternion yatR, float yuzey, int no, Vector3 basYon)
+        {
+            var an = animator;
+            var p0 = transform.position; var r0 = transform.rotation;
+            if (an == null || !an.isHuman || an.avatar == null)
+            {
+                Tween.Custom(this, 0f, 1f, YatSure, (c, v) => c.transform.SetPositionAndRotation(Vector3.Lerp(p0, yatP + Vector3.up * 0.1f, v), Quaternion.Slerp(r0, yatR, v)));
+                return;
+            }
+            var hp = new HumanPoseHandler(an.avatar, an.transform);
+            var bas0 = new HumanPose(); hp.GetHumanPose(ref bas0);
+            an.enabled = false; // poz elle tutulur (animatör ezmesin)
+            var hedef = bas0; hedef.muscles = (float[])bas0.muscles.Clone();
+            void M(string ad, float ek) { int i = System.Array.IndexOf(HumanTrait.MuscleName, ad); if (i >= 0) hedef.muscles[i] = Mathf.Clamp(bas0.muscles[i] + ek, -1f, 1f); }
+            foreach (var y in new[] { "Left", "Right" })
+            {
+                M(y + " Upper Leg Front-Back", YatKalca); M(y + " Lower Leg Stretch", YatDiz);
+                M(y + " Arm Front-Back", YatKol); M(y + " Forearm Stretch", YatDirsek);
+            }
+            M("Spine Front-Back", YatOmurga); M("Chest Front-Back", YatOmurga * 0.6f); M("Neck Nod Down-Up", 0.15f);
+            // kuru prova: hedef pozda en alttaki kemiği ölç, yüzeye oturt; baş ucunda yastık/kolçak varsa beden kalçadan eğilip başı
+            // onun üstüne koyar (başı yastığın içine girmez)
+            transform.SetPositionAndRotation(yatP, yatR); hp.SetHumanPose(ref hedef);
+            YatOturt(an, ref yatP, yuzey);
+            var basK = an.GetBoneTransform(HumanBodyBones.Head); var kalca = an.GetBoneTransform(HumanBodyBones.Hips);
+            if (basK != null && kalca != null)
+            {
+                float ust = float.NegativeInfinity; var bp = basK.position;
+                foreach (var h in Physics.RaycastAll(new Ray(new Vector3(bp.x, yuzey + 1.2f, bp.z), Vector3.down), 1.4f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!h.transform.IsChildOf(transform) && h.point.y < yuzey + 0.45f) ust = Mathf.Max(ust, h.point.y);
+                float gerek = ust + 0.085f - bp.y, L = (bp - kalca.position).magnitude;
+                if (gerek > 0.01f && L > 0.1f)
+                {
+                    float aci = Mathf.Min(Mathf.Asin(Mathf.Clamp01(gerek / L)) * Mathf.Rad2Deg, 30f);
+                    var eks = Vector3.Cross(basYon, Vector3.up).normalized; // baş yukarı kalkacak yön
+                    var q = Quaternion.AngleAxis(-aci, eks);
+                    if (Vector3.Dot(q * basYon, Vector3.up) < 0f) q = Quaternion.AngleAxis(aci, eks);
+                    var piv = kalca.position;
+                    yatP = piv + q * (yatP - piv); yatR = q * yatR;
+                    transform.SetPositionAndRotation(yatP, yatR); hp.SetHumanPose(ref hedef);
+                    YatOturt(an, ref yatP, yuzey);
+                }
+            }
+            transform.SetPositionAndRotation(p0, r0); hp.SetHumanPose(ref bas0);
+            var ara = bas0; ara.muscles = (float[])bas0.muscles.Clone();
+            Tween.Custom(this, 0f, 1f, YatSure, (c, v) =>
+            {
+                if (c.eylemNo != no) return;
+                float e = v * v * (3f - 2f * v);
+                for (int i = 0; i < ara.muscles.Length; i++) ara.muscles[i] = Mathf.Lerp(bas0.muscles[i], hedef.muscles[i], e);
+                var p = Vector3.Lerp(p0, yatP, e); p.y += Mathf.Sin(v * Mathf.PI) * 0.05f;
+                c.transform.SetPositionAndRotation(p, Quaternion.Slerp(r0, yatR, e));
+                hp.SetHumanPose(ref ara);
+            });
+            Tween.Delay(this, YatSure - 0.1f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, yatP, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
         }
 
         static readonly Color SulamaSuyu = new(0.52f, 0.70f, 0.82f);

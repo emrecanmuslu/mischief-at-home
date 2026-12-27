@@ -110,6 +110,7 @@ namespace Yaramaz
         {
             eylemNo++;
             uzanma.Stop(); hizTw.Stop(); hizOlcek = 1f;
+            if (yatiyor && animator != null) animator.enabled = true; // yatış pozu elle tutuluyordu (Yat): animatör geri
             tirmaniyor = false; yatiyor = false;
             UzanmaBirak();
             if (beden != null) beden.Sifirla();

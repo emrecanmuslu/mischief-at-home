@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -43,7 +43,32 @@ namespace Yaramaz
             var by = BolumYoneticisi.Etkin;
             if (by != null && by.gunes != null) by.gunes.intensity *= gunesCarpan;
             RenderSettings.ambientSkyColor *= ortamCarpan; RenderSettings.ambientEquatorColor *= ortamCarpan; RenderSettings.ambientGroundColor *= ortamCarpan;
+            KaynakGoster();
             if (isik != null) { float g = isik.intensity; isik.intensity = 0f; Tween.LightIntensity(isik, g, 0.8f, Ease.OutQuad); }
+        }
+
+        /// TestFlight (2026-12-27, Seviye 35, kullanıcı: "yatağın yanındaki ışık parlaması ne?"): ışık havada (0,9 m) asılı, kaynağı
+        /// prizdeki küçük gece lambası görünmüyordu. Işık lambanın önüne iner, lambanın bulutu sıcak ışıyarak yanar: parıltının gece
+        /// lambası olduğu (ve çevresinin aydınlık, elle tutulur alan olduğu) okunur.
+        void KaynakGoster()
+        {
+            var lamba = Etkilesimli.Bul("geceLambasi");
+            if (lamba == null) return;
+            var lt = lamba.transform;
+            if (isik != null)
+            {
+                var disa = transform.position - lt.position; disa.y = 0f; // lambadan odaya doğru
+                disa = disa.sqrMagnitude > 0.0001f ? disa.normalized : -lt.forward;
+                isik.transform.position = lt.position + disa * 0.4f + Vector3.up * 0.25f; // duvardan uzak: duvarda yanık leke olmasın, lamba seçilsin
+            }
+            var renk = isik != null ? isik.color : new Color(1f, 0.80f, 0.52f);
+            foreach (var r in lamba.GetComponentsInChildren<Renderer>())
+            {
+                if (r.name != "Bulut") continue;
+                var m = r.material; // yalnız bu bölümün lambası: örnek malzeme
+                m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.SetColor("_EmissionColor", renk * 1.6f);
+            }
         }
 
         void OlayGeldi(Olay o)

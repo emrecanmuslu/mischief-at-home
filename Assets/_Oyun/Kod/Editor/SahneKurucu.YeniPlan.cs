@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+﻿using System.Linq;
+using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
 
@@ -520,6 +521,7 @@ namespace Yaramaz.Editor
             // Blender modeli (esya_modelle.py: UyuyanBaba): yastık, saçlı baş, kapalı gözler, bıyık, dizleri kabaran battaniye, çoraplı ayaklar (2026-12-15)
             ModelEkle(k, "UyuyanBaba", Vector3.zero, 0f, 1f, MD("Yastik", YpKrem), MD("Bas", ten), MD("Sac", sac), MD("Burun", ten * 0.95f), MD("Goz", sac), MD("Kulak", ten * 0.96f), MD("Biyik", sac),
                 MD("Battaniye", battaniye), MD("Kivrim", battaniye * 0.9f), MD("Ayak", new Color(0.85f, 0.30f, 0.30f)));
+            UyuyanBabaGercek(k); // TestFlight (2026-12-27): keçe baş + battaniye yerine gerçek baba karakteri (Karakterler/Baba) yan yatmış
             // gürültü barı: başın üstünde, kameraya bakan keçe çubuk
             var bar = Bos("GurultuBari", k, new Vector3(-0.4f, 0.85f, 0), 0);
             bar.gameObject.AddComponent<KamerayaBak>();
@@ -531,6 +533,73 @@ namespace Yaramaz.Editor
             Kaydet(k, "Mobilya/YnUyuyanBaba");
         }
     
+        /// Uyuyan babayı gerçek karakterle kurar (kullanıcı, 2026-12-27: "daha önce seçtiğim baba modeli olsun"): Blender keçe başı,
+        /// battaniye ve çoraplı ayaklar kalkar, yastık kalır; "Casual Man" (Karakterler/Baba, Humanoid) Humanoid kas değerleriyle sabit
+        /// yan yatış pozunda kanepeye uzanır: yüzü sırtlığa dönük (+z), başı yastıkta (-x), dizleri hafif kıvrık, kolları önde. Poz
+        /// kurulumda kemiklere yazılır ve Animator kaldırılır (oyunda animasyon/Update maliyeti yok). Yerel y=0 oturma yüzeyidir.
+        static void UyuyanBabaGercek(Transform k)
+        {
+            var on = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Oyun/Resources/Karakterler/Baba.prefab");
+            var model = k.Find("Model");
+            if (on == null || model == null) return;
+            if (PrefabUtility.IsPartOfPrefabInstance(model.gameObject)) PrefabUtility.UnpackPrefabInstance(PrefabUtility.GetOutermostPrefabInstanceRoot(model.gameObject), PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var ad in new[] { "Bas", "Sac", "Burun", "Goz", "Kulak", "Biyik", "Ayak", "Battaniye", "Kivrim" })
+                foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                    if (t != null && t.name == ad) { Object.DestroyImmediate(t.gameObject); break; }
+            var yastik = model.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == "Yastik");
+            float yastikUst = yastik != null ? yastik.bounds.max.y - k.position.y : 0.14f;
+            float yastikX = yastik != null ? yastik.bounds.center.x - k.position.x : -0.68f;
+
+            var b = ((GameObject)PrefabUtility.InstantiatePrefab(on)).transform;
+            PrefabUtility.UnpackPrefabInstance(b.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            b.name = "Baba"; b.SetParent(k, false);
+            var an = b.GetComponent<Animator>();
+            var hp = new HumanPoseHandler(an.avatar, b);
+            var poz = new HumanPose(); hp.GetHumanPose(ref poz);
+            void M(string ad, float d) { int i = System.Array.IndexOf(HumanTrait.MuscleName, ad); if (i >= 0) poz.muscles[i] = d; }
+            for (int i = 0; i < poz.muscles.Length; i++) poz.muscles[i] = 0f;
+            // yan yatış: üstteki (sol) bacak biraz daha kıvrık öne, alttaki daha uzun; kollar önde kıvrık, sırt hafif kambur
+            M("Left Upper Leg Front-Back", 0.4f); M("Left Lower Leg Stretch", -0.45f); M("Right Upper Leg Front-Back", 0.22f); M("Right Lower Leg Stretch", -0.25f);
+            M("Left Upper Leg In-Out", -0.1f); M("Right Upper Leg In-Out", -0.1f);
+            foreach (var y in new[] { "Left", "Right" }) { M(y + " Arm Down-Up", -0.95f); M(y + " Arm Front-Back", 0.55f); M(y + " Forearm Stretch", -0.5f); M(y + " Shoulder Down-Up", -0.2f); }
+            M("Spine Front-Back", 0.15f); M("Chest Front-Back", 0.1f); M("Neck Nod Down-Up", 0.1f); M("Head Nod Down-Up", 0.05f);
+            hp.SetHumanPose(ref poz);
+            // yatır: başı -x'e (yerel yukarı), yüzü +z'ye (sırtlık)
+            b.localRotation = Quaternion.LookRotation(Vector3.forward, Vector3.left);
+            // modelin önü ölçülür (dizlerin gittiği yan): yüz sırtlığa (+z) dönük değilse baş ekseni çevresinde ters çevrilir
+            var diz = an.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position - an.GetBoneTransform(HumanBodyBones.Hips).position;
+            if (diz.z < 0f) b.localRotation = Quaternion.AngleAxis(180f, Vector3.right) * b.localRotation;
+            Transform K(HumanBodyBones h) => an.GetBoneTransform(h);
+            var bones = new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm,
+                HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg,
+                HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.Head };
+            // boy: baş tepesinden ayak ucuna kanepenin iç boyuna (≈1,6 m) sığsın
+            float BasUc() => K(HumanBodyBones.Head).position.x - 0.13f * b.lossyScale.x;
+            float AyakUc() { float m = float.MinValue; foreach (var h in bones) { var t = K(h); if (t != null) m = Mathf.Max(m, t.position.x); } return m + 0.05f * b.lossyScale.x; }
+            float boy = AyakUc() - BasUc();
+            if (boy > 1.58f) b.localScale *= 1.58f / boy;
+            // baş yastığın üstünde, gövde oturma yüzeyinde (en alttaki kemik 7 cm yukarıda)
+            var bp = K(HumanBodyBones.Head).position - k.position;
+            b.localPosition += new Vector3(yastikX + 0.04f - bp.x, 0f, -bp.z * 0.0f);
+            float alt = float.MaxValue; foreach (var h in bones) { var t = K(h); if (t != null && h != HumanBodyBones.Head) alt = Mathf.Min(alt, t.position.y - k.position.y); }
+            b.localPosition += Vector3.up * (0.07f - alt);
+            // başı yastığa kaldır: kalçadan eğ
+            float basY = K(HumanBodyBones.Head).position.y - k.position.y, gerek = yastikUst + 0.1f - basY;
+            if (gerek > 0.01f)
+            {
+                var kal = K(HumanBodyBones.Hips).position; float L = (K(HumanBodyBones.Head).position - kal).magnitude;
+                float aci = Mathf.Min(Mathf.Asin(Mathf.Clamp01(gerek / L)) * Mathf.Rad2Deg, 25f);
+                b.RotateAround(kal, Vector3.forward, -aci); // -x ucu yukarı
+                alt = float.MaxValue; foreach (var h in bones) { var t = K(h); if (t != null && h != HumanBodyBones.Head) alt = Mathf.Min(alt, t.position.y - k.position.y); }
+                if (alt < 0.07f) b.localPosition += Vector3.up * (0.07f - alt);
+            }
+            // derinlik: gövde kanepe ortasında (yerel z ≈ 0)
+            var gz = K(HumanBodyBones.Chest) != null ? K(HumanBodyBones.Chest).position.z - k.position.z : 0f;
+            b.localPosition -= Vector3.forward * gz;
+            Object.DestroyImmediate(an);
+            foreach (var smr in b.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.updateWhenOffscreen = false; smr.localBounds = new Bounds(smr.localBounds.center, smr.localBounds.size * 1.4f); }
+        }
+
         /// Açık kapının su hedefi (Seviye 27: hortum içeri tutulursa "Dokunuldu kapi sulandi" → kaza).
         static void KapiHedefiKur()
         {

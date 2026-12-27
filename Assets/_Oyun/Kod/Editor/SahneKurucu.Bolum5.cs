@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using KM = Yaramaz.Kutu3B.Malzeme;
@@ -93,7 +93,7 @@ namespace Yaramaz.Editor
                 // dar oda: sağ arka şerit gömme dolap (bölme), kapı sağ duvarda önde açıkta
                 Bolme(new Vector3(1.05f, 0, 0.05f), new Vector3(1.05f, 0, 2f)),
                 new Yerlesim { prefab = Prefab("Esya/KaranlikOda"), konum = new Vector3(-0.35f, 0, 1.8f) },
-                new Yerlesim { prefab = Prefab("Esya/Sv8GeceLambasi"), konum = new Vector3(-0.35f, 0.3f, 1.985f) },
+                new Yerlesim { prefab = Prefab("Esya/Sv8GeceLambasi"), konum = new Vector3(-0.35f, 0.3f, 1.985f), olcek = Vector3.one * 1.7f }, // ışığın kaynağı kameradan seçilsin (2026-12-27)
                 new Yerlesim { prefab = Prefab("Mobilya/Yatak"), konum = yatak },
                 // yastığın altında pilli fener
                 new Yerlesim { prefab = Prefab("Esya/B5_Fener"), konum = new Vector3(0.35f, 0.37f, 1.34f), aci = 250, durum = "pilli" },
