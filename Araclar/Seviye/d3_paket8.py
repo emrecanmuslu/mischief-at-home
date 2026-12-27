@@ -145,7 +145,7 @@ def s115():
                'Elektrik kesik! Karanlıktan korkup çit kapısından bahçeye kaçacak!',
                'Çardak perdesinde dev dost balina: çocuk balinaya el sallıyor!', 'd3Balina', gece=True)
     s.yer(Y('KaranlikOda', 0, 0, 0),
-          Y('B5_Fener', -1.6, D, 0.2, 250, 'fener', 'pilli'),
+          Y('B5_Fener', -1.2, D, 0.2, 250, 'fener', 'pilli'),  # gece denetimi 2026-12-27: ışık alanında (KaranlikOda 1,35 m)
           Y('Masa', 0.35, D, 0.75), Y('D3_GolgeLambasi', 0.35, D + 0.72, 0.75, 180, 'golgeLambasi'),
           Y('D3_PelusBalina', 1.0, D, -0.5, 30, 'balina'),
           Y('D3_Tirmik', -0.9, D, 1.7, 60, 'tirmik'),  # sapma tamamlandı (2026-12-20): kürek yerine gerçek tırmık
@@ -172,7 +172,7 @@ def s116():
                'Karanlık! Kumda unuttuğu ışıklı robotu ararken büyükannenin cam fenerlerini devirecek!',
                'Robot bulundu: çocuk ışıklı robotuyla kumda yürüyüş yapıyor!', 'd3Dedektor', gece=True)
     s.yer(Y('KaranlikOda', 0, 0, 0),
-          Y('B5_Fener', 0.6, 0, -1.3, 250, 'fener', 'pilli'),
+          Y('B5_Fener', 0.5, 0, -1.1, 250, 'fener', 'pilli'),  # gece denetimi 2026-12-27: ışık alanında (KaranlikOda 1,35 m)
           Y('D3_KumTepecigi', -1.5, 0, -0.6, 0, 'tepe1'),
           Y('D3_KumTepecigi', -0.55, 0, -1.7, 40, 'tepe2', 'hedef=1;icindeki=pusula'),
           Y('D3_KumTepecigi', 1.25, 0, 0.9, 80, 'tepe3', 'hedef=1;icindeki=robot'),
@@ -265,7 +265,7 @@ def s118():
             plan='Kapı kilitli! Ama kurabiye kavanozu hâlâ dolapta.',
             gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'uyku'), giz],
             ipucu=[('kupa', 'vantilatorOnu', 'Sıcak süt kupasını vantilatörün önüne koy: koku yayılsın.')])
-    s.durum('uyku', 'ay', hedef='kupa', varinca=1, yaklasma=0.5, varincaAl='kupa', varisHareketi='Dusun',
+    s.durum('uyku', 'ay', hedef='kupa', varinca=1, yaklasma=0.5, varincaAl='kupa', varisHareketi='Ic',
             plan='Sıcak süt kokusu! Kupasını alıp esniyor.')
     s.kaza('kurabiye', 'Dolaba tırmandı: kurabiye kavanozu devrildi, mutfak su ve kırıntı!', nereye='dolap', iz='Su')
     return s

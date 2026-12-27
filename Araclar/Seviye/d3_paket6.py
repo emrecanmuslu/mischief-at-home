@@ -117,8 +117,11 @@ def s94():
             ipucu=[('hortum', '', 'Hortumu kovaya tut, kovayı suyla doldur. Kaleye tutma!')])
     s.durum('ver', 'd3Kova', hedef='kova', varinca=2, sureDolunca='kuru', agir=16,
             plan='Kova dolu! Çocuğa ver, kaleyi ıslatsın.',
-            gecis=[G('Konuldu', 'kova', 'cocuk', 'Basari', alir=True), giz],
+            gecis=[G('Konuldu', 'kova', 'cocuk', 'Sonraki', 'islat', alir=True), giz],
             ipucu=[('kova', 'cocuk', 'Dolu kovayı çocuğa ver.')])
+    # gece denetimi 2026-12-27: kovayı alıp kaleye gider, kaleyi gerçekten ıslatır (eskiden kovayı alınca hemen bitiyordu)
+    s.durum('islat', 'd3Kova', hedef='kum', varinca=1, yaklasma=0.55, varisHareketi='Sula',
+            plan='Kova elinde! Kaleyi ıslatmaya gidiyor.', gecis=[giz])
     s.kaza('yikildi', 'Kabuğu bulamadı, kaleyi yeniden kazdı: kale yıkıldı, ağlıyor!', nereye='tepe3', iz='KumKovasi')
     s.kaza('kuru', 'Kuru kumla kule dikti: kale un ufak oldu!', nereye='kova', iz='KumKovasi')
     s.kaza('corba', 'Hortumu kaleye tuttun: kum kalesi kum çorbasına döndü!', iz='KumKovasi')
@@ -190,7 +193,7 @@ def s96():
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),
                    G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', gizli=True, bitis='Vals plağı! Büyükanneyle çocuk salonda vals yapıyor!', bitisAnahtar='vals')],
             ipucu=[('radyo', '', 'Gramofonda ninni plağını yakala: dalgaları üst üste oturt.')])
-    s.durum('son', 'ay', hedef='kanepe', varinca=1, yaklasma=0.6, varisHareketi='Dusun',
+    s.durum('son', 'ay', hedef='kanepe', varinca=1, yaklasma=0.6, varisHareketi='Yat',
             plan='Ninni çalıyor… Kanepede esniyor.')
     s.kaza('devrildi', 'Kurabiye kulesi devrildi: fincanlar halıda, kurabiyeler kedide!', nereye='fincanKulesi', iz='Fincan')
     s.kaza('yun', 'Yün sepetini boşalttı: salon rengârenk yumak denizi!', nereye='yumak', iz='Fincan')

@@ -63,7 +63,7 @@ def s82():
             plan='Bardak dolu ama kurdeleli kapağı açmak istiyor!',
             gecis=[G('Dokunuldu', 'kurdele', 'kesildi', 'Sonraki', 'ic'), giz],
             ipucu=[('makas', '', 'Masadaki makasla sebilin kapağını bağlayan kurdeleyi kes.')])
-    s.durum('ic', 'kupa', hedef='bardak', varinca=1, kosar=True, yaklasma=0.4, varincaAl='bardak', varisHareketi='Sevinc',
+    s.durum('ic', 'kupa', hedef='bardak', varinca=1, kosar=True, yaklasma=0.4, varincaAl='bardak', varisHareketi='Ic',
             plan='Limonata hazır! Bardağına koşuyor.')
     s.kaza('devirdi', 'Sebili kucakladı: limonata verandaya döküldü, arılar vızır vızır!', nereye='sebil', iz='Dondurma')
     s.kaza('yapis', 'Bardak taştı: veranda yapış yapış limonata gölü!', nereye='bardak', iz='Dondurma')

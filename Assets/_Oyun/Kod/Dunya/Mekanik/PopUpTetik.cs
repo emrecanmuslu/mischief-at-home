@@ -50,6 +50,8 @@ namespace Yaramaz
         /// olayYer olayı) sızıntı durur, deliğin üstünde bant parçası kalır.
         Vector3? sizinti;
         bool bitti; PopUpAyar ayar; SurukleEsya cikan;
+        /// Pencere başarıyla bitti (bir daha açılmaz).
+        public bool Bitti => bitti;
         readonly Dictionary<string, string> son = new();
 
         string Kimlik => GetComponentInParent<Etkilesimli>() is Etkilesimli e ? e.kimlik : name;

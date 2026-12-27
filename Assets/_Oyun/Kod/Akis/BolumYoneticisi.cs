@@ -288,6 +288,42 @@ namespace Yaramaz
             });
         }
 
+        /// Varınca eşyayı alıp onunla eylem (2026-12-27 gece denetimi; Seviye 53 "çiçeği sulamak istiyor", 37/75/82/118 "kupasını alıp
+        /// içiyor": eskiden çocuk eşyayı yalnız alıp seviniyordu). Başarı yazısı ve yeri kaydedilir, çocuk eşyayı alır; hedef verilmişse
+        /// (Sula:saksi) oraya yürür, eylemi yapar (içerken kameraya döner), sonra sevinir ve bölüm kutlanır. Eşya elinde kalır.
+        void AlipEyle(Gecis bg, SurukleEsya e, string ad, string hedefK)
+        {
+            if (bg.gizli) gizli = true;
+            BasariYeriniKaydet(bg);
+            if (bg.bitis != null && !string.IsNullOrEmpty(bg.bitis.turkce)) BasariYazisi = bg.bitis;
+            if (bg.bedel) { Bedel = true; if (!string.IsNullOrEmpty(bg.bedelEsya)) BedelEsya = bg.bedelEsya; if (bg.bedelSimge != null) BedelSimge = bg.bedelSimge; }
+            IpucuKapat(); AgirBitir();
+            aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
+            e.kilitli = true;
+            if (evKamerasi != null) evKamerasi.SonucOdak(true);
+            cocuk.ElindekiniAt(); cocuk.BalonGizle();
+            var nokta = e.Yaklasma(cocuk.transform.position, e.yaricap + 0.2f);
+            Sequence s = (new Vector2(nokta.x - cocuk.transform.position.x, nokta.z - cocuk.transform.position.z)).sqrMagnitude > 0.04f
+                ? cocuk.Yuru(nokta, 0f, true) : Sequence.Create().ChainDelay(0.05f);
+            s.ChainCallback(this, t => t.cocuk.Al(e, () =>
+            {
+                var hh = string.IsNullOrEmpty(hedefK) ? null : Etkilesimli.Bul(hedefK);
+                Sequence y2 = Sequence.Create().ChainDelay(0.1f);
+                if (hh != null)
+                {
+                    var n2 = hh.Yaklasma(t.cocuk.transform.position, 0.42f);
+                    if ((new Vector2(n2.x - t.cocuk.transform.position.x, n2.z - t.cocuk.transform.position.z)).sqrMagnitude > 0.04f) y2 = t.cocuk.Yuru(n2, 0f, false);
+                }
+                y2.ChainCallback(t, u =>
+                {
+                    var k = Camera.main;
+                    var bak = hh != null ? hh.transform.position : (ad == "Ic" && k != null ? k.transform.position : e.transform.position);
+                    float sure = u.cocuk.Eylem(ad, bak);
+                    Tween.Delay(u, sure, w => { w.cocuk.Sevin(); Tween.Delay(w, 1.4f, z => z.Kutlayip()); });
+                });
+            }, saril: false));
+        }
+
         void Vardi(Durum d)
         {
             if (!string.IsNullOrEmpty(bekleyenKaza))
@@ -307,6 +343,14 @@ namespace Yaramaz
             {
                 Tepki(d.varincaTetik)?.CocukVardi();
                 var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bedelEsya = d.bedelEsya, bedelSimge = d.bedelSimge, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
+                // eşyayı alıp onunla eylem (2026-12-27 gece denetimi): "Sula:saksi" bardağı alır, saksıya gidip sular; "Ic" kupayı alıp içer
+                string har = d.varisHareketi ?? "", harAd = har, harHedef = null;
+                int ix = har.IndexOf(':'); if (ix > 0) { harAd = har.Substring(0, ix); harHedef = har.Substring(ix + 1); }
+                if (!string.IsNullOrEmpty(d.varincaAl) && (harAd == "Sula" || harAd == "Ic") && Etkilesimli.Bul(d.varincaAl) is SurukleEsya ea)
+                {
+                    AlipEyle(bg, ea, harAd, harHedef);
+                    return;
+                }
                 float bekle = string.IsNullOrEmpty(d.varincaTetik) ? 0.5f : 1.6f;
                 // görünür eylem (2026-12-14): dans eder, kediyi sever... sonra başarı
                 if (!string.IsNullOrEmpty(d.varisHareketi))

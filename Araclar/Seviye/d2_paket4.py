@@ -34,7 +34,7 @@ def s72():
                'Ok sandıkta, fiş çekili, minder şişik: hazine avı güvenle bitti!', 'harita', tur=2)
     s.yer(Y('D2_CalismaTezgahi', 0.6, 0, 1.8),
           Y('D2_KaraTahta', 0.55, 1.35, 2.15, 0, 'tahta', 'hedefler=sandik,pencere,dolap;okEski=2;olayYer=okSandik'),
-          Y('D2_BoyaKutusu', 1.3, 0.94, 1.8, 0, 'boyaKutusu'),
+          Y('D2_BoyaKutusu', 0.95, 0.94, 1.8, 0, 'boyaKutusu'),  # gece denetimi 2026-12-27: tezgahın kenarındaydı (x 1,3), düşüp kayboluyordu; çocuk ilk hedefe hiç yürümüyordu
           Y('D2_UcluPriz', -0.2, 0, 1.95, 0, 'priz', 'dogru=2;simge=ampul,cark,muzik;tohum=72'),
           Y('B5_OyuncakSandigi', 1.6, 0, 0.0, 270),
           Y('D2_SismeMinder', 0.6, 0, -0.6, 15, 'minder'),
@@ -103,7 +103,7 @@ def s74():
                'Elektrik kesik! Karanlık balkonda ışıklı balona uzanmak için tabureye tırmanacak!',
                'Balon yükseldi, balkon ışıl ışıl: çocuk yıldızları sayıyor!', 'b5Fener', gece=True)
     s.yer(Y('KaranlikOda', 0, 0, 0),
-          Y('B5_Fener', -1.3, 0, 0.9, 250, 'fener', 'pilli'),
+          Y('B5_Fener', -1.0, 0, 0.7, 250, 'fener', 'pilli'),  # gece denetimi 2026-12-27: ışık alanında (KaranlikOda 1,35 m), yoksa fenere dokunulamıyordu
           Y('YnSekerSepeti', 1.6, 0, 0.9, 0, 'sepet'),
           Y('MtfTabure', 1.2, 0, 0.2, 20, 'tabure'),
           Y('YnMakas', 0.4, 0, -0.6, 60, 'makas', 'mod=Kes;olayEsya=kurdele;olayYer=kesildi;etkiKimlik=sepet'),
@@ -144,7 +144,7 @@ def s75():
             plan='Süt hazır ama çocuk hâlâ buzdolabında!',
             gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'esne'), giz],
             ipucu=[('kupa', 'vantilatorOnu', 'Sıcak kupayı vantilatörün önüne koy: tarçın kokusu yayılsın.')])
-    s.durum('esne', 'ay', hedef='kupa', varinca=1, kosar=True, yaklasma=0.45, varincaAl='kupa', varisHareketi='Dusun',
+    s.durum('esne', 'ay', hedef='kupa', varinca=1, kosar=True, yaklasma=0.45, varincaAl='kupa', varisHareketi='Ic',
             plan='Mmm, tarçın! Kupasını almaya geliyor.')
     s.kaza('pasta', 'Buzdolabını açtı: çikolatalı pasta yüzüne, dondurma yere!', nereye='buzdolabi', iz='Dondurma')
     s.kaza('tasti', 'Süt taştı: masa tarçınlı göl!', nereye='kupa', iz='Dondurma')
@@ -250,7 +250,7 @@ def s79():
                'Elektrik kesik! Karanlık çatıda parti ışığının fişine tırmanıyor!',
                'Fener yandı, priz açıldı, fiş çekildi: parti iptal, çocuk yıldız küresine daldı!', 'ampul', tur=2, gece=True)
     s.yer(Y('KaranlikOda', 0, 0, 0),
-          Y('B5_Fener', -1.2, 0, 0.6, 250, 'fener', 'pilli'),
+          Y('B5_Fener', -1.2, 0, 0.6, 36.5, 'fener', 'pilli'),  # gece denetimi 2026-12-27: fener prize bakar; yanınca ışık konisi prizi aydınlatır (yoksa priz karanlıkta, dokunulamıyordu)
           Y('D2_CalismaTezgahi', 0.6, 0, 1.8),
           Y('D2_UcluPriz', -0.2, 0, 1.95, 0, 'priz', 'dogru=0;simge=muzik,ay,ampul;tohum=79;onKosulEsya=prizKapak;onKosulYer=vidaAcildi'),
           Y('D2_Tornavida', 1.2, 0, -0.3, 70, 'tornavida', 'olayEsya=prizKapak'),

@@ -554,6 +554,8 @@ namespace Yaramaz.Editor
             {
                 if (string.IsNullOrEmpty(a.yer) && Etkilesimli.Bul(esya) is Acilir kp && !kp.acik && kp.icYuva != null && kp.icYuva.dolu != null)
                     sonuc = "zaten kapalı " + esya; // eşyayı koyarken kapatıldı (Koy)
+                else if (string.IsNullOrEmpty(a.yer) && Esya(esya) is SurukleEsya kke && KilitDenetle(kke) is string kb && kb.StartsWith(Bekle))
+                    sonuc = kb; // kapalı kaptaki eşyaya dokunmadan önce oyuncu gibi kabı açar (gece denetimi 2026-12-27, S69 koli bandı dolapta)
                 else if (string.IsNullOrEmpty(a.yer)) { DokunusDenetle(d, esya); sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
                 else if (a.yer == "cocuk") sonuc = Koy(esya, "cocuk");
                 else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
@@ -594,6 +596,37 @@ namespace Yaramaz.Editor
             kt.rotation = eski;
             if (cevrilince) return;
             denenen += denenen2;
+            // iki kameralı bölüm (yan oda, KAM 2; gece denetimi 2026-12-27): oyuncu öbür kameraya geçip basar; öbür kameradan da denenir
+            var kd = KameraDegistirici.Etkin;
+            if (kd != null)
+            {
+                var esle = typeof(KameraDegistirici).GetMethod("KameraEsle", F);
+                kd.Gec(); esle?.Invoke(kd, null);
+                var eski2 = kt.rotation;
+                bool ikinci = ParmakNoktasi(dk, e, hedef, out _, out _, out int denenen3);
+                if (!ikinci) { kt.LookAt(hedef.GetComponentInChildren<Collider>() is Collider hc2 ? hc2.bounds.center : hedef.transform.position); ikinci = ParmakNoktasi(dk, e, hedef, out _, out _, out int d4); denenen3 += d4; }
+                kt.rotation = eski2;
+                kd.Gec(); esle?.Invoke(kd, null);
+                if (ikinci) return;
+                denenen += denenen3;
+            }
+            // önünü taşınır bir eşya örtüyorsa (ör. S40 fener yastığın altında: "yastığın altındaki fener") oyuncu onu kenara çeker:
+            // örten taşınır eşyaların çarpıştırıcıları bir an kapatılıp yeniden denenir
+            {
+                var hc3 = hedef.GetComponentInChildren<Collider>(); var orten = new System.Collections.Generic.List<Collider>();
+                if (hc3 != null)
+                    foreach (var h in Physics.RaycastAll(dk.dunyaKamera.transform.position, (hc3.bounds.center - dk.dunyaKamera.transform.position).normalized, 100f, dk.dunyaKatmani, QueryTriggerInteraction.Collide))
+                        if (h.collider.GetComponentInParent<SurukleEsya>() is SurukleEsya oe && oe != e && !oe.kilitli && oe.GetComponentInParent<Etkilesimli>() != e)
+                            foreach (var oc in oe.GetComponentsInChildren<Collider>()) if (oc.enabled && !orten.Contains(oc)) orten.Add(oc);
+                if (orten.Count > 0)
+                {
+                    foreach (var oc in orten) oc.enabled = false;
+                    bool kenar = ParmakNoktasi(dk, e, hedef, out _, out _, out int d5);
+                    foreach (var oc in orten) oc.enabled = true;
+                    if (kenar) return;
+                    denenen += d5;
+                }
+            }
             rDokunusHata++;
             rRapor.AppendLine($"   {rNo:00} DOKUNUŞ [{d.kimlik}] {kimlik}: oyun kamerasından {dk.dunyaKamera.transform.position.ToString("F2")} parmak {hedef.name} ({hedef.GetType().Name}) bileşenine ulaşamıyor ({denenen} ekran noktası denendi)");
         }
@@ -633,6 +666,7 @@ namespace Yaramaz.Editor
         static bool Ulasir(Component hedef, Etkilesimli e, ISuruklenir s, IDokunulur dd)
         {
             var dc = dd as Component;
+            if (dd is Kumanda ku && ku.KapakTetik == hedef) return s == null || (s is Component ks && ks.gameObject == ku.gameObject); // robota dokunuş kapalı pil kapağının penceresini açar (Kumanda.Dokun)
             if (dc != null && (dc == hedef || dc.gameObject == hedef.gameObject))
                 return s == null || !s.Suruklenebilir || (s is Component sc && sc.gameObject == dc.gameObject); // başka eşya tutulursa dokunuş düşer
             return dc == null && s is Component sk && s.Suruklenebilir && hedef is ISuruklenir && sk.GetComponentInParent<Etkilesimli>() == e;

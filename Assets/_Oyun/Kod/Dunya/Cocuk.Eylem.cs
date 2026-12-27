@@ -28,6 +28,8 @@ namespace Yaramaz
         public float Eylem(string ad, Vector3 bak)
         {
             if (string.IsNullOrEmpty(ad)) return 0f;
+            // "Ad:kimlik" (2026-12-27 gece denetimi): eylemin desteği/hedefi ayrı bir nesne (ör. "Yat:yatak" yatağa yatar)
+            string arg = null; int ik = ad.IndexOf(':'); if (ik > 0) { arg = ad.Substring(ik + 1); ad = ad.Substring(0, ik); }
             BakDon(bak, adimli: false); // eylemlerin kendi zamanlaması var (dans, sevme, arama): hızlı dönüş
             BalonGizle();
             var c = transform.position + Vector3.up;
@@ -66,7 +68,13 @@ namespace Yaramaz
                 case "Sula":
                     return Sula(bak);
                 case "Yat":
-                    return Yat(bak);
+                    return Yat(bak, string.IsNullOrEmpty(arg) ? "kanepe" : arg);
+                case "Ciz":
+                    return Ciz(bak);
+                case "Sil":
+                    return AyakSil(bak);
+                case "Ic":
+                    return Ic();
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
@@ -77,13 +85,34 @@ namespace Yaramaz
         /// oturma yerine tırmanır (Basamak), sonra yan yatıp kıvrılır: beden kanepenin uzun ekseni boyunca, yüzü odaya dönük, kalçadan
         /// hafif bükük (Egil klibinin bir karesi, dondurulur); kanepeye yumuşak "puf" sesi. Oturma yüksekliği kanepenin çarpıştırıcısına
         /// yukarıdan ışınla bulunur (içine geçmez). Kanepe bulunamazsa yalnız esner gibi durur. Süresini döndürür (bitiş ondan sonra).
-        float Yat(Vector3 bak)
+        /// destek: kanepe (oturak yuvası) ya da başka bir yatılacak nesnenin kimliği (yatak, 2026-12-27 gece denetimi: Seviye 40
+        /// "esneyerek yatağına gidiyor" deyip yatağın kenarında duruyordu). Kanepe dışındaki destekte eksenler ve orta nokta modelin
+        /// çarpıştırıcı sınırından çıkar (uzun kenar boyunca yatar).
+        float Yat(Vector3 bak, string destek = "kanepe")
         {
-            var kn = Etkilesimli.Bul("kanepe"); // oturak yuvası (OturakYeri): kanepe modelinin çocuğu, oturma yüzeyinde
+            var kn = Etkilesimli.Bul(destek); // kanepe: oturak yuvası (OturakYeri), kanepe modelinin çocuğu, oturma yüzeyinde
             if (kn == null) { Hareket("Dusun", 0.2f); return 1.6f; }
             var T = kn.transform.parent != null ? kn.transform.parent : kn.transform; // eksenler ve çarpıştırıcı kanepe modelinden
             Vector3 uzun = Vector3.ProjectOnPlane(T.right, Vector3.up).normalized, derin = Vector3.ProjectOnPlane(T.forward, Vector3.up).normalized;
             var ben = transform.position; var mrk = kn.transform.position;
+            if (destek != "kanepe")
+            {
+                // yatak: kimlik çoğu zaman kök modelin kendisi ya da kenar işareti; destek modeli çarpıştırıcısı en büyük ata
+                T = kn.transform; var sinir = new Bounds(); bool var_ = false;
+                for (var a = kn.transform; a != null && a.parent != null; a = a.parent)
+                {
+                    bool bulundu = false; var b = new Bounds();
+                    foreach (var c in a.GetComponentsInChildren<Collider>()) if (c.enabled && !c.isTrigger) { if (!bulundu) { b = c.bounds; bulundu = true; } else b.Encapsulate(c.bounds); }
+                    if (bulundu && b.size.x * b.size.z > 0.5f) { T = a; sinir = b; var_ = true; break; }
+                    if (a.parent.GetComponent<Etkilesimli>() == null && a != kn.transform) break;
+                }
+                if (!var_) foreach (var c in T.GetComponentsInChildren<Collider>()) if (c.enabled && !c.isTrigger) { if (!var_) { sinir = c.bounds; var_ = true; } else sinir.Encapsulate(c.bounds); }
+                if (var_)
+                {
+                    uzun = sinir.size.x >= sinir.size.z ? Vector3.right : Vector3.forward; derin = Vector3.Cross(Vector3.up, uzun);
+                    mrk = new Vector3(sinir.center.x, sinir.max.y, sinir.center.z);
+                }
+            }
             var on = Vector3.Dot(ben - mrk, derin) >= 0f ? derin : -derin; // oturma yeri çocuğun geldiği yanda (sırtlık arkada)
             var bas = Vector3.Dot(ben - mrk, uzun) >= 0f ? -uzun : uzun;    // baş çocuğun uzak ucunda: ayakları geldiği yanda
             var orta = mrk; // oturak yuvası oturma yerinin ortasında
@@ -191,6 +220,121 @@ namespace Yaramaz
             Tween.Delay(this, YatSure - 0.1f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, yatP, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
         }
 
+        /// Çizim (2026-12-27 gece denetimi: Seviye 7 "Ruj" kâğıt yerde, Seviye 68 "Vantilatör" defter; çocuk varıp hiçbir şey yapmadan
+        /// bölüm bitiyordu): kâğıdın başına çömelir, eli kâğıdın üstünde gidip gelir (uzanma IK'sı), her vuruşta karalama sesi ve
+        /// kâğıda renkli çizgi parçacıkları; sonra kalkar. Elinde ruj varsa kırmızı, yoksa boya kalemi renkleri. Süresini döndürür.
+        float Ciz(Vector3 bak)
+        {
+            if (animator == null) { if (beden != null) beden.Zipla(0.2f); return 1.2f; }
+            Dur(); KollariUzat(false, 0.1f);
+            int no = eylemNo;
+            const float boy = 9.57f, bas = 0.08f, dip = 0.25f, hizK = 1.7f;
+            bool masada = bak.y - transform.position.y > 0.35f; // kâğıt masadaysa ayakta çizer (çömelmez)
+            float in_ = masada ? 0.25f : (dip - bas) * boy / hizK, kal = 2.4f;
+            if (masada) Oynat("Bosta", 0.2f);
+            else { animator.speed = hizK; Oynat(Durum("Egil"), 0.15f, bas * boy); }
+            bool ruj = elindeki != null && elindeki.name.Contains("Ruj");
+            Color[] renk = ruj ? new[] { new Color(0.83f, 0.16f, 0.2f) } : new[] { new Color(0.86f, 0.3f, 0.26f), new Color(0.27f, 0.52f, 0.85f), new Color(0.98f, 0.76f, 0.2f), new Color(0.35f, 0.7f, 0.36f) };
+            var kagit = bak; kagit.y = Mathf.Max(bak.y, transform.position.y) + 0.03f;
+            var sag = Vector3.Cross(Vector3.up, (kagit - transform.position).normalized);
+            Tween.Delay(this, in_, k =>
+            {
+                if (k.eylemNo != no) return;
+                if (k.animator != null && !masada) k.animator.speed = 0.04f;
+                if (k.eller == null) return;
+                k.eller.Uzan(kagit); k.uzanTw.Stop();
+                k.uzanTw = Tween.Custom(k, 0f, 0.85f, 0.3f, (c, x) => c.eller.uzanAgirlik = x, Ease.OutSine);
+            });
+            for (int i = 0; i < 9; i++)
+            {
+                int n = i;
+                Tween.Delay(this, in_ + 0.2f + n * 0.25f, k =>
+                {
+                    if (k.eylemNo != no) return;
+                    var a = kagit + sag * ((n % 2 == 0 ? -1f : 1f) * 0.07f) + Vector3.ProjectOnPlane(Random.insideUnitSphere, Vector3.up) * 0.03f;
+                    var b = kagit + sag * ((n % 2 == 0 ? 1f : -1f) * 0.07f) + Vector3.ProjectOnPlane(Random.insideUnitSphere, Vector3.up) * 0.03f;
+                    if (k.eller != null) k.eller.Uzan(b);
+                    Parcacik.Ucur(a, b, renk[n % renk.Length], 0.025f, 0.22f, 0.01f);
+                    if (n % 2 == 0) Ses.Cal3B(Ses.Tur.Cizim, kagit, 0.45f, 1f + n * 0.02f, 8f);
+                });
+            }
+            Tween.Delay(this, in_ + kal, k =>
+            {
+                if (k.eylemNo != no) return;
+                k.UzanmaBirak();
+                if (k.animator != null && !masada) k.animator.speed = 2.2f;
+                Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f, 1.05f, 10f);
+            });
+            float kalk = masada ? 0.4f : 1.3f;
+            Tween.Delay(this, in_ + kal + kalk, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 1f; k.Oynat("Bosta", 0.3f); });
+            return in_ + kal + kalk + 0.1f;
+        }
+
+        /// Paspasta ayak silme (2026-12-27 gece denetimi, Seviye 9 "Çamur": "ayaklarını silecek" deyip paspasın yanında hiçbir şey
+        /// yapmadan bitiyordu): paspasın üstünde üç kez tepinir (Zipla klibi: ayak yerde kaymaz, havaya kalkıp iner), her inişte
+        /// paspastan toz/çamur kırıntısı ve paspas sesi. Süresini döndürür.
+        float AyakSil(Vector3 bak)
+        {
+            // paspasın üstüne durumun yaklaşma payı (0,1 m) getirir; burada yürünmez (yeni yürüyüş eylem sayacını keser)
+            Dur(); KollariUzat(false, 0.1f);
+            const float yol = 0f; int no = eylemNo;
+            for (int i = 0; i < 3; i++)
+            {
+                float t = yol + 0.15f + i * 0.75f;
+                Tween.Delay(this, t, k => { if (k.eylemNo != no) return; k.Zipla(0.15f); k.eylemNo = no; });
+                Tween.Delay(this, t + 0.42f, k =>
+                {
+                    if (k.eylemNo != no) return;
+                    var ayak = k.transform.position + Vector3.up * 0.03f;
+                    Parcacik.Sac(ayak, new Color(0.48f, 0.36f, 0.25f), 7, 0.35f);
+                    Ses.Cal3B(Ses.Tur.Birak, ayak, 0.5f, 0.75f, 7f);
+                });
+            }
+            Tween.Delay(this, yol + 2.45f, k => { if (k.eylemNo != no) return; k.Oynat("Bosta", 0.25f); Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f, 1f, 10f); });
+            return yol + 2.9f;
+        }
+
+        /// İçme (2026-12-27 gece denetimi: süt/limonata kupasını alıp "yudumluyor" denirken yalnız sevinip bitiyordu): elindeki kabı
+        /// ağzına götürür (uzanma IK'sı ağzın önüne), kabı kendine doğru eğer, üç yudum sesi; sonra kabı indirip sevinir. Elinde bir şey
+        /// yoksa yalnız sevinir. Süresini döndürür.
+        float Ic()
+        {
+            var kap = elindeki != null ? elindeki.transform : null;
+            if (kap == null || animator == null) { Hareket("Sevinc", 0.15f); return 1.6f; }
+            Dur(); Oynat("Bosta", 0.2f);
+            int no = eylemNo;
+            elEsya = null; // dik tutma düzeltmesi içerken kabı geri doğrultmasın
+            var basK = animator.GetBoneTransform(HumanBodyBones.Head);
+            var ilkR = kap.localRotation; var ilkP = kap.localPosition;
+            Tween.Delay(this, 0.15f, k =>
+            {
+                if (k.eylemNo != no || k.eller == null) return;
+                var bk = basK != null ? basK.position : k.transform.position + Vector3.up * 0.95f;
+                var yuz = Vector3.ProjectOnPlane(-k.transform.forward, Vector3.up).normalized; // yüz = kökün -z'si
+                k.eller.Uzan(bk + yuz * 0.16f - Vector3.up * 0.1f); k.uzanTw.Stop();
+                k.uzanTw = Tween.Custom(k, 0f, 1f, 0.5f, (c, x) => c.eller.uzanAgirlik = x, Ease.InOutSine);
+            });
+            Tween.Delay(this, 0.6f, k =>
+            {
+                if (k.eylemNo != no || kap == null) return;
+                var yuz = Vector3.ProjectOnPlane(-k.transform.forward, Vector3.up).normalized; // yüz = kökün -z'si
+                var eksen = Vector3.Cross(Vector3.up, yuz);
+                var hedefW = Quaternion.AngleAxis(-50f, eksen) * kap.rotation;
+                var hedefL = Quaternion.Inverse(kap.parent.rotation) * hedefW; var basL = kap.localRotation;
+                Tween.Custom(k, 0f, 1f, 0.4f, (c, v) => { if (kap != null) kap.localRotation = Quaternion.Slerp(basL, hedefL, v); }, Ease.InOutSine);
+            });
+            for (int i = 0; i < 3; i++)
+                Tween.Delay(this, 1.0f + i * 0.4f, k => { if (k.eylemNo == no) Ses.Cal3B(Ses.Tur.Sur, k.SesKonumu, 0.35f, 0.55f, 6f); });
+            Tween.Delay(this, 2.3f, k =>
+            {
+                if (k.eylemNo != no) return;
+                if (kap != null) { var basL = kap.localRotation; var basP = kap.localPosition; Tween.Custom(k, 0f, 1f, 0.35f, (c, v) => { if (kap == null) return; kap.localRotation = Quaternion.Slerp(basL, ilkR, v); kap.localPosition = Vector3.Lerp(basP, ilkP, v); }, Ease.InOutSine); }
+                k.UzanmaBirak();
+                Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f, 1f, 10f);
+            });
+            return 2.8f;
+        }
+
         static readonly Color SulamaSuyu = new(0.52f, 0.70f, 0.82f);
 
         /// Sulama (TestFlight, 2026-12-27, Seviye 31 "Sulama Kabı": çiçeğe varınca hiçbir şey yapmadan bölüm bitiyordu): elindeki kapla
@@ -219,13 +363,27 @@ namespace Yaramaz
                     Tween.Custom(k, 0f, 1f, 0.45f, (c, v) => c.KabiEg(kap, tut, basR, basP, hedefR, v), Ease.InOutSine);
                 });
             }
+            else if (kap != null)
+            {
+                // emziksiz kap (kova, bardak; 2026-12-27 gece denetimi): kabı hedefe doğru 70° eğer, su kabın ağzından akar
+                elEsya = null; // dik tutma düzeltmesi eğilen kabı geri doğrultmasın
+                Tween.Delay(this, 0.35f, k =>
+                {
+                    if (k.eylemNo != no || kap == null) return;
+                    var yon = Vector3.ProjectOnPlane(hedefUst - kap.position, Vector3.up); if (yon.sqrMagnitude < 1e-4f) yon = -k.transform.forward;
+                    var eksen = Vector3.Cross(Vector3.up, yon.normalized);
+                    var hedefR = Quaternion.Inverse(kap.parent.rotation) * (Quaternion.AngleAxis(70f, eksen) * kap.rotation);
+                    var basR = kap.localRotation;
+                    Tween.Custom(k, 0f, 1f, 0.45f, (c, v) => { if (kap != null) kap.localRotation = Quaternion.Slerp(basR, hedefR, v); }, Ease.InOutSine);
+                });
+            }
             for (int i = 0; i < 34; i++)
             {
                 int n = i;
                 Tween.Delay(this, 0.8f + n * 0.05f, k =>
                 {
                     if (k.eylemNo != no) return;
-                    var a = uc != null ? uc.position : k.SesKonumu;
+                    var a = uc != null ? uc.position : kap != null ? KapAgzi(kap) : k.SesKonumu;
                     var b = hedefUst + new Vector3(Random.Range(-0.04f, 0.04f), -0.28f, Random.Range(-0.04f, 0.04f));
                     Parcacik.Ucur(a, b, n % 2 == 0 ? SulamaSuyu : SulamaSuyu * 1.12f, 0.03f, 0.3f, 0.02f);
                     if (n % 6 == 0) Ses.Cal3B(Ses.Tur.Sur, b, 0.45f, 1.7f + n * 0.01f, 8f);
@@ -240,6 +398,14 @@ namespace Yaramaz
                 k.UzanmaBirak(); k.Oynat("Bosta", 0.3f);
             });
             return 2.95f;
+        }
+
+        /// Emziksiz kabın ağzı: görünür sınırının üst ortası (eğikken de en üst nokta yakını).
+        static Vector3 KapAgzi(Transform kap)
+        {
+            bool var_ = false; var b = new Bounds(kap.position, Vector3.zero);
+            foreach (var r in kap.GetComponentsInChildren<Renderer>()) if (r.enabled) { if (!var_) { b = r.bounds; var_ = true; } else b.Encapsulate(r.bounds); }
+            return new Vector3(b.center.x, b.max.y, b.center.z);
         }
 
         /// Elindeki kabı v oranında hedef açıya döndürür; tutamak noktası ebeveyne göre yerinde kalır (dönme ekseni avuç).

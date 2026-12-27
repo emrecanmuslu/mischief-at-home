@@ -1,4 +1,4 @@
-using PrimeTween;
+﻿using PrimeTween;
 using UnityEngine;
 
 namespace Yaramaz
@@ -17,11 +17,14 @@ namespace Yaramaz
         public bool pilli;
         [Tooltip("Çalışınca açılan televizyon (kimlik)")]
         public string televizyon = "tv";
-        SurukleEsya esya; Renderer pilKapagi; Color kapakRenk; Tween kapakTw;
+        SurukleEsya esya; Renderer pilKapagi; Color kapakRenk; Tween kapakTw; PopUpTetik kapakTetik;
+        /// Vidalı pil kapağının açılma penceresi (robot; yoksa null).
+        public PopUpTetik KapakTetik => kapakTetik;
 
         void Awake()
         {
             esya = GetComponent<SurukleEsya>();
+            foreach (var pt in GetComponentsInChildren<PopUpTetik>(true)) if (pt.name == "PilKapagi") { kapakTetik = pt; break; }
             // pil kapağı: eski kutu parça (Kutu3B) ya da hazır modelin parçası (ModelRengi), hangi derinlikte olursa (2026-12-15)
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
@@ -74,6 +77,9 @@ namespace Yaramaz
 
         public void Dokun()
         {
+            // vidalı pil kapağı (robot; gece denetimi 2026-12-27): sürükleme çarpıştırıcısı kapağın önünü örttüğü için parmak hep robota değiyordu
+            // ve "pilsiz" tıkı çalıyordu, kapak açılamıyordu. Kapak açılmadıysa robota dokunuş kapağın vida penceresini açar.
+            if (!pilli && kapakTetik != null && !kapakTetik.Bitti && kapakTetik.isActiveAndEnabled) { kapakTetik.Dokun(); return; }
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, pilli ? 1.2f : 0.8f, 8f);
             if (!pilli)
             {

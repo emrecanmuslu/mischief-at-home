@@ -83,7 +83,7 @@ def s53():
                    GIZLI('firilak', 'Fırıldağı çiçeğin yanına dikti: anneye çifte hediye!')],
             ipucu=[('bardak', 'muslukYuvasi', 'Boş bardağı su sebilinin musluğunun altına koy.'),
                    ('sebil', '', 'Sebile dokun, bardağı taşırmadan yeşil çizgiye kadar doldur.')])
-    s.durum('sula', 'b4Cicek', hedef='bardak', varinca=1, kosar=True, yaklasma=0.4, varincaAl='bardak', varisHareketi='Sevinc',
+    s.durum('sula', 'b4Cicek', hedef='bardak', varinca=1, kosar=True, yaklasma=0.4, varincaAl='bardak', varisHareketi='Sula:saksi',
             plan='Bardak doldu! Koşup alıyor.')
     s.kaza('disle', 'Kurdeleyi dişiyle koparmaya çalıştı: saksı devrildi, toprak balkona saçıldı!', nereye='saksi', iz='Su')
     s.kaza('kurudu', 'Çiçeği hortumla sulamaya kalktı: balkon göle döndü!', nereye='saksi', iz='Su')

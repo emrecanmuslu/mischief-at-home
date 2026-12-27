@@ -238,7 +238,7 @@ def s68():
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'ciz'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'karanlik', hemen=True), giz],
             ipucu=[('priz', '', 'Vantilatöre giden kabloyu takip edip fişini çek.')])
-    s.durum('ciz', 'cizgifilm', hedef='defter', varinca=1, yaklasma=0.6, varisHareketi='Dusun',
+    s.durum('ciz', 'cizgifilm', hedef='defter', varinca=1, yaklasma=0.6, varisHareketi='Ciz',
             plan='Vantilatör durdu: annesi gibi çizim yapacak!')
     s.kaza('kagit', 'Vantilatör son hızda: annenin çizimleri salonda kâğıt fırtınası!', nereye='vantilator', iz='Kitap')
     s.kaza('karanlik', 'Yanlış fiş: salon lambası söndü, çocuk çizimlere bastı!', nereye='priz', iz='Kablo')

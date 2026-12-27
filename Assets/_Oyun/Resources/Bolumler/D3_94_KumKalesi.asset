@@ -215,8 +215,10 @@ MonoBehaviour:
     kapi: {r: 0, g: 0, b: 0, a: 0}
     hali: {r: 0.34, g: 0.64, b: 0.8, a: 1}
     fayans: {r: 0, g: 0, b: 0, a: 0}
+  duvarDesen: 
   odaDurumu: 
   caliBoyu: 1
+  dedektorCeza: 0
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
   ilkDurum: kabuk
@@ -434,8 +436,8 @@ MonoBehaviour:
     - olay: 0
       esya: kova
       yer: cocuk
-      sonuc: 1
-      sonraki: 
+      sonuc: 0
+      sonraki: islat
       kaza: 
       gizli: 0
       hemen: 0
@@ -492,6 +494,67 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: islat
+    niyetSimge: {fileID: 21300000, guid: dab04bdd25205424a82bc1fdc7b058b1, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: kum
+    yaklasma: 0.55
+    kosar: 0
+    hizCarpani: 1
+    varinca: 1
+    agirCekim: 0
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 2
+      esya: minder
+      yer: sisirildi
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: d3_94.bitis.simit
+        turkce: "Simidi \u015Fi\u015Firdin: kalenin hende\u011Fi oldu, b\xFCy\xFCkanne
+          alk\u0131\u015Fl\u0131yor!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_94.plan.islat
+      turkce: "Kova elinde! Kaleyi \u0131slatmaya gidiyor."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Sula
     arama: []
     aranan: 
     saklanma: []
