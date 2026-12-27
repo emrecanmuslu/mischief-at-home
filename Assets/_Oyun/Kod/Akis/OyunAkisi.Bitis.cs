@@ -305,6 +305,9 @@ namespace Yaramaz
             var l = BolumListesi.Ornek;
             bool son = l == null || bolumNo + 1 >= l.bolumler.Length;
             if (son) { HaritayaDon(); return; }
+            // yeni dünya geçişi (2026-12-27): dünyanın son bölümü bitti, yeni dünya açıldı → Bölümler ekranı, kutlama orada
+            // (bölüm sonu sandığı Devam'dan önce biter: sandık akışında Devam çalışmaz)
+            if (harita != null && harita.YeniDunyaGecisi(acik, bolumNo + 1)) { HaritayaDon(); return; }
             SonrakiSeviyeGec(); // bölüm geçişi kartpostalı kaldırıldı (mobil test 3, kullanıcı kararı 2026-12-22)
         }
 

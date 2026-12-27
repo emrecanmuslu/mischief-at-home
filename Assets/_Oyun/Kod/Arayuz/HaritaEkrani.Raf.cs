@@ -68,6 +68,18 @@ namespace Yaramaz
             if (pankart != null) pankart.gameObject.SetActive(false);
         }
 
+        /// Yeni dünya geçişi (kullanıcı kararı 2026-12-27: "yeni dünyaya geçince bölümler ekranında yeni dünya sekmesine geçilsin"):
+        /// 'sonraki' seviye, açılış anı henüz görülmemiş yeni bir dünyanın ilk seviyesi mi. Öyleyse bitişteki Devam sonraki bölümü
+        /// başlatmaz, Bölümler ekranını açar; kutlama (kilit düşer, raf yeni dünyaya kayar) orada oynar, ilk bölüme oyuncu dokunur.
+        public bool YeniDunyaGecisi(int acik, int sonraki)
+        {
+            if (dunyaIlk == null || dunyaAdet == null) return false;
+            // DunyaBul dünya içeriği yüklenince çalışır (harita hiç açılmadıysa 0 döner): burada yalnız seri alanlar okunur
+            int w = 0;
+            for (int i = Mathf.Min(dunyaIlk.Length, dunyaAdet.Length) - 1; i >= 0; i--) if (dunyaAdet[i] > 0 && acik >= dunyaIlk[i]) { w = i; break; }
+            return w > 0 && w > Kayit.GetInt(KKutlanan, 0) && dunyaAdet[w] > 0 && sonraki == dunyaIlk[w];
+        }
+
         /// Goster'in sonu: kartları doldurur, rafı kaldığın dünyaya koyar; yeni açılmış dünya varsa kutlamayı başlatır.
         void RafGoster(int acik)
         {

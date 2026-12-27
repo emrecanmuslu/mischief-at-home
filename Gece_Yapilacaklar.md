@@ -63,5 +63,7 @@
 
 - **Seviye 42 kurdele (2026-12-27) — 9 dil çevirisi yenilenecek** (tr+en hazır; 9 dilde eski çeviri duruyor): `d2_42.gorev` ("Balonlu şeker sepeti masaya kurdeleyle bağlı: çocuk hepsini kapacak!" / "A balloon candy basket is tied to the table with a ribbon: the kid will grab it all!"), `d2_42.ipucu.sepet.1` ("Saksı rafındaki makasa dokun, sepeti masaya bağlayan kurdeleyi kes: balonlar sepeti uçursun!" / "Tap the scissors on the planter shelf and cut the ribbon tying the basket to the table: let the balloons fly it away!"), `d2_42.bitis` ("Kurdele kesildi: balonlar sepeti tentenin altına uçurdu, çocuk yetişemiyor!" / "Ribbon cut: the balloons carried the basket up under the awning, out of the kid's reach!").
 
+- **Sepet kurdelesi 57/74/112 (2026-12-27) — 9 dil çevirisi yenilenecek** (tr+en hazır; 9 dilde eski çeviri duruyor): `d2_57.ipucu.kapi.1` ("Konsoldaki makasla balon demetini yere bağlayan ipi kes: balonlar tavana çıksın." / "Use the scissors on the console to cut the string tying the balloon bunch to the floor: let the balloons rise to the ceiling."), `d2_74.ipucu.kes.1` ("Yerdeki makasla ışıklı balonu yere bağlayan kurdeleyi kes: balon yükselsin." / "Use the scissors on the floor to cut the ribbon tying the light-up balloon down: let it rise."), `d3_112.ipucu.fener.1` ("Masadaki makasla süs fenerini yere bağlayan kurdeleyi kes: fener yükselsin." / "Use the scissors on the table to cut the ribbon tying the paper lantern down: let it rise.").
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)
