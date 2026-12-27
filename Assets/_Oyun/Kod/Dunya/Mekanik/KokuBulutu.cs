@@ -12,7 +12,9 @@ namespace Yaramaz
     /// Masa vantilatörü (pervaneli; Seviye 47 kullanıcı bildirimi 2026-12-27: "açılıyor ama ne pervane dönüyor ne rüzgâr var"): dokununca
     /// açılır/kapanır; açıkken pervane hızlanarak döner, önünden çizgi film rüzgârı akar (ortak RuzgarCizgileri), motor uğultusu
     /// pervaneden 3B gelir. Önündeki yuvaya kaynak konunca kendiliğinden açılır; kaynağın buharı/kokusu rüzgârla savrulup çocuğa gider.
-    /// Yerleşim durumu "acik=1": başta çalışır. Update yalnız pervane dönerken/çizgi varken iş yapar.
+    /// Yerleşim durumu "acik=1": başta çalışır. "fis=priz": fişi o prizde; prizden kablosu çekilince ("Dokunuldu priz kabloCekildi",
+    /// Seviye 68) pervane yavaşlayıp durur, rüzgâr ve uğultu kesilir; fişsizken dokununca açılmaz, kısa "fişi takılı değil" tepkisi verir.
+    /// Update yalnız pervane dönerken/çizgi varken iş yapar.
     /// </summary>
     public class KokuBulutu : Etkilesimli, IDokunulur, ITestCozum, IBaslangicDurumu
     {
@@ -23,6 +25,9 @@ namespace Yaramaz
         [Tooltip("Dokununca açılan kokunun türü (kaynakYuva boşsa)")] public bool dokununcaIyi = true;
         [Tooltip("Pervane (döner; boş olabilir)")] public Transform pervane;
         [Tooltip("Başta çalışıyor (yerleşim durumu \"acik=1\")")] public bool acikBaslar;
+        [Tooltip("Fişinin takılı olduğu priz (kimlik; yerleşim durumu \"fis=priz\"). O prizden kablo çekilince vantilatör durur, sonra açılmaz")]
+        public string fisPriz;
+        bool fisCekik;
         bool bitti; Sequence akis;
         bool acik, basladi; float pervaneHiz, sonCizgi, sonTutam; DonguSesi motor; RuzgarCizgileri ruzgar;
         Etkilesimli onundeki; bool onundekiIyi;
@@ -45,7 +50,7 @@ namespace Yaramaz
         /// Vantilatör açılır: pervane hızlanır, rüzgâr çizgileri başlar, motor uğultusu yükselir (3B, pervaneden).
         void Ac(bool tik = true)
         {
-            if (acik || !Pervaneli) return;
+            if (acik || !Pervaneli || fisCekik) return;
             acik = true;
             motor ??= new DonguSesi(transform, "Sesler/SacKurutma", 0.3f, 0.8f, 7f);
             motor.Perde(0.72f); motor.Ac(0.7f); motor.Konum(Agiz);
@@ -57,6 +62,22 @@ namespace Yaramaz
             if (!acik) return;
             acik = false; motor?.Kapa(0.8f);
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.9f, 8f); Tween.PunchScale(transform, Vector3.one * 0.03f, 0.2f, 6);
+        }
+
+        /// Fiş prizden çekildi: motor susar, pervane kendi ataletiyle yavaşlayıp durur (Update), yeni rüzgâr çizgisi doğmaz.
+        void FisCekildi()
+        {
+            fisCekik = true;
+            if (!acik) return;
+            acik = false; motor?.Kapa(1.4f);
+        }
+
+        /// Fişsiz dokunuş: boş tık, düğmeler sarsılır, ret sesi (vantilatörden, 3B); açılmaz.
+        void FisYok()
+        {
+            Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 0.8f, 7f);
+            Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.5f, 0.85f, 7f);
+            Tween.ShakeLocalRotation(transform, new Vector3(0f, 7f, 0f), 0.3f, 12);
         }
 
         void Update()
@@ -88,6 +109,7 @@ namespace Yaramaz
             var d = DurumMetni.Ayir(durum);
             if (d.TryGetValue("iyi", out var v)) iyiKaynaklar = DurumMetni.Liste(v);
             if (d.TryGetValue("kotu", out v)) kotuKaynaklar = DurumMetni.Liste(v);
+            if (d.TryGetValue("fis", out v)) fisPriz = v;
             if (d.TryGetValue("acik", out v) && DurumMetni.Evet(v)) { acikBaslar = true; if (basladi) Ac(false); }
             // kaynak yuvası yeni kaynakları da kabul etsin
             foreach (var y in GetComponentsInChildren<Yuva>(true))
@@ -102,6 +124,8 @@ namespace Yaramaz
 
         void Dinle(Olay o)
         {
+            if (!fisCekik && !string.IsNullOrEmpty(fisPriz) && o.tur == OlayTuru.Dokunuldu && o.esya == fisPriz && o.yer == "kabloCekildi") { FisCekildi(); return; }
+            if (fisCekik && Pervaneli) return; // fişsiz vantilatör üflemez
             if (bitti || o.tur != OlayTuru.Konuldu || string.IsNullOrEmpty(kaynakYuva) || o.yer != kaynakYuva) return;
             if (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0) Yay(true, Bul(o.esya));
             else if (System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0) Yay(false, Bul(o.esya));
@@ -109,6 +133,7 @@ namespace Yaramaz
 
         public void Dokun()
         {
+            if (Pervaneli && fisCekik) { FisYok(); return; }
             if (Pervaneli && !string.IsNullOrEmpty(kaynakYuva)) { if (acik) Kapa(); else Ac(); return; } // vantilatör: aç / kapa
             if (!string.IsNullOrEmpty(kaynakYuva) || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
             Yay(dokununcaIyi, null);
