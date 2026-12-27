@@ -211,7 +211,7 @@ def s67():
             plan='Hortum onarıldı! Ama çocuk çamurlu kamyonu kapmak üzere!',
             gecis=[G('Dokunuldu', 'kamyon', 'yikandi', 'Sonraki', 'temiz'), giz],
             ipucu=[('hortum', '', 'Hortumla çamurlu oyuncak kamyonu yıka.')])
-    s.durum('temiz', 'b5Kup', hedef='kamyon', varinca=1, kosar=True, yaklasma=0.45, varisHareketi='Sevinc',
+    s.durum('temiz', 'b5Kup', hedef='kamyon', varinca=1, kosar=True, yaklasma=0.45, varisHareketi='Sevinc', varincaAl='kamyon',  # gece denetimi: 'Koşup alıyor' gerçekten alır
             plan='Kamyon tertemiz! Koşup alıyor.')
     s.kaza('camur', 'Çamurlu kamyonla duvara resim yaptı: duvar da çocuk da çamur!', nereye='kamyon', iz='Camur')
     s.kaza('delik', 'Delik hortum fışkırdı: çocuk tepeden tırnağa çamur oldu!', nereye='kamyon', iz='Camur')

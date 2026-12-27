@@ -321,7 +321,7 @@ def s80():
             plan='Minder yumuşacık! Ama çocuk hâlâ zıplamak istiyor.',
             gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'son'), galaksi] + uyan,
             ipucu=[('lavanta', 'vantilatorOnu', 'Lavanta kesesini vantilatörün önüne koy.')])
-    s.durum('son', 'yildiz', hedef='minder', varinca=1, yaklasma=0.45, varisHareketi='Dusun',
+    s.durum('son', 'yildiz', hedef='minder', varinca=1, yaklasma=0.45, varisHareketi='Yat:minder',
             plan='Lavanta kokusu… Minderde uykuya dalıyor.')
     s.kaza('pelerin', 'Valizden pelerin çıkardı: süper kahraman babanın üstüne atladı!', nereye='valiz', iz='PatlakSimit')
     s.kaza('balkonKacis', 'Balkon kapısını açtı: gece yarısı balkonda pijama partisi!', nereye='valiz', iz='PatlakSimit')
