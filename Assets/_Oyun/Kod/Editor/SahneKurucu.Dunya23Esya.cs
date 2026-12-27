@@ -539,6 +539,7 @@ namespace Yaramaz.Editor
             var k = YpKok("D2_ProjeksiyonSaati"); var m = D23Model(k, "D2_ProjeksiyonSaati");
             var b = D23SabitCarpisma(k, m);
             var y = D23Yuva(k, "PilYeri", "saatPil", new Vector3(0f, b.max.y + 0.005f, b.center.z), 0.12f, "pil"); y.kalici = true; y.verBalonu = true;
+            k.gameObject.AddComponent<Etkilesimli>().kimlik = "saat"; // çocuğun hedefi olabilir (S113, 2026-12-28)
             var ps = k.gameObject.AddComponent<ProjeksiyonSaati>(); ps.pilYuva = "saatPil"; ps.mercek = m.Find("Mercek");
             D23Kaydet(k, "Esya/D2_ProjeksiyonSaati");
         }
@@ -560,7 +561,13 @@ namespace Yaramaz.Editor
             const float w = 0.75f, l = 1.6f, t = 0.08f;
             var s = k.gameObject.AddComponent<SuKaldirma>(); s.kimlik = "kuvet";
             s.altY = 0.12f; s.ustY = 0.46f;
-            s.suYuzeyi = BhcSaydam(k, "SuYuzeyi", new Vector3(w - 2 * t - 0.03f, 0.025f, l - 2 * t - 0.03f), new Color(0.45f, 0.72f, 0.92f, 0.55f), new Vector3(0, s.altY, 0)).transform;
+            // su yüzeyi elips (2026-12-28): dikdörtgen kutu küvetin yuvarlak uçlarından taşıyordu
+            var su = Bos("SuYuzeyi", k, new Vector3(0, s.altY, 0), k.gameObject.layer);
+            su.gameObject.AddComponent<MeshFilter>(); su.gameObject.AddComponent<MeshRenderer>();
+            var sc = su.gameObject.AddComponent<Canak3B>(); sc.saydam = true; sc.golgeVer = false; sc.dilim = 32; sc.renk = new Color(0.45f, 0.72f, 0.92f, 0.55f);
+            sc.profil = new[] { new Vector2(0f, -0.025f), new Vector2(0.5f, -0.025f), new Vector2(0.5f, 0f), new Vector2(0.001f, 0f) }; sc.Kur();
+            su.localScale = new Vector3(w - 2 * t - 0.02f, 1f, l - 2 * t - 0.02f);
+            s.suYuzeyi = su;
             var y = D23Yuva(k, "Gider", "gider", new Vector3(0f, 0.11f, l / 2 - 0.25f), 0.14f, "tipa"); y.kalici = true;
             KuvetMuslugu(k, l);
             D23Kaydet(k, "Esya/D3_Kuvet");

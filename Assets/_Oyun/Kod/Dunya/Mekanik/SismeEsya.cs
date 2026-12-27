@@ -82,12 +82,10 @@ namespace Yaramaz
             var ay = ArayuzAyarlari.Ornek;
             var g = new GameObject("HavuzSuyu", typeof(MeshFilter), typeof(MeshRenderer)); g.SetActive(false);
             g.transform.SetParent(transform, false); g.transform.localPosition = new Vector3(0f, suYuksekligi, 0f);
-            var c = g.AddComponent<Canak3B>(); c.golgeVer = false; c.dilim = 32;
+            var c = g.AddComponent<Canak3B>(); c.golgeVer = false; c.dilim = 32; c.saydam = true;
             c.profil = new[] { new Vector2(0f, -0.11f), new Vector2(suYaricapi, -0.11f), new Vector2(suYaricapi, 0f), new Vector2(0.001f, 0f) };
             c.renk = new Color(0.42f, 0.70f, 0.90f, 0.62f);
             g.SetActive(true);
-            var mr = g.GetComponent<MeshRenderer>();
-            if (ay != null && ay.plastikSaydam != null) { mr.sharedMaterial = ay.plastikSaydam; Parca.Boya(mr, c.renk); }
         }
 
         public void TestCoz() => Sis(true);

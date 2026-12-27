@@ -13,6 +13,7 @@ namespace Yaramaz
         public int dilim = 28;
         public Color renk = new(0.30f, 0.56f, 0.88f);
         public bool golgeVer = true;
+        [Tooltip("Yarı saydam malzeme (su yüzeyi; 2026-12-28)")] public bool saydam;
 
         int imza;
 
@@ -20,7 +21,7 @@ namespace Yaramaz
 #if UNITY_EDITOR
         void Update() { if (!Application.isPlaying && imza != Imza()) Kur(); }
 #endif
-        int Imza() { int h = System.HashCode.Combine(dilim, renk, golgeVer); foreach (var p in profil) h = System.HashCode.Combine(h, p); return h; }
+        int Imza() { int h = System.HashCode.Combine(dilim, renk, golgeVer, saydam); foreach (var p in profil) h = System.HashCode.Combine(h, p); return h; }
 
         public void Kur()
         {
@@ -28,7 +29,7 @@ namespace Yaramaz
             imza = Imza();
             GetComponent<MeshFilter>().sharedMesh = MeshUretici.Canak(profil, dilim);
             var mr = GetComponent<MeshRenderer>();
-            mr.sharedMaterial = ay.plastik;
+            mr.sharedMaterial = saydam && ay.plastikSaydam != null ? ay.plastikSaydam : ay.plastik;
             mr.shadowCastingMode = golgeVer ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             Parca.Boya(mr, renk);
         }
