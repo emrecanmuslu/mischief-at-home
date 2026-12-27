@@ -427,7 +427,7 @@ namespace Yaramaz.Editor
                     kimlik = "kedi", niyetSimge = kopuk, niyetRenk = BnyKopukMavi, hedef = "kedi", yaklasma = 0.45f, hizCarpani = 0.6f,
                     agirCekim = 20f, agirCekimMesafe = 1.2f, varinca = Varis.Kaza, sureDolunca = "kediBanyo",
                     gecisler = g.ToArray(), istek = new[] { "oyuncakAraba", "su" },
-                    ipucuAdimlari = new[] { new IpucuAdim("araba", null, new Metin("sv31.ipucu.araba", "Sepetteki kurmalı arabaya üç kez dokun: kedi peşine düşsün. Ördek de işe yarar!")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("araba", null, new Metin("sv31.ipucu.araba", "Sepetteki kurmalı arabaya dokun, anahtarını üç tur çevir: kedi peşine düşsün. Ördek de işe yarar!")) },
                 },
                 new Durum
                 {

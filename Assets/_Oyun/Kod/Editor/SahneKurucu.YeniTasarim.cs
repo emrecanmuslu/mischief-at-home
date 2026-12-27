@@ -237,7 +237,7 @@ namespace Yaramaz.Editor
                         MtfG("dugmeKapagi", "cocuk", Sonuc.Kaza, kaza: "kapakCocuk", hemen: true),
                     },
                     istek = new[] { "oyuncakAraba" },
-                    ipucuAdimlari = new[] { new IpucuAdim("araba", null, new Metin("yn10.ipucu.araba", "Sepetteki arabaya dokunup üç kez kur, sonra yere koy: burnu ocaktan uzağa baksın.")) },
+                    ipucuAdimlari = new[] { new IpucuAdim("araba", null, new Metin("yn10.ipucu.araba", "Sepetteki arabaya dokun, anahtarını üç tur çevir, sonra yere koy: burnu ocaktan uzağa baksın.")) },
                 },
                 new Durum
                 {

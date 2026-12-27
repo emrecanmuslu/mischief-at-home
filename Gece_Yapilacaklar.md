@@ -57,5 +57,7 @@
 
 - **Vana mini oyunu (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni `popup.vanaKapat`, `popup.vanaAc` (keçe pencere başlığı: kolu tut, sağa/sola çevir), `popup.vanaKapandi` ("KAPANDI!"), `popup.vanaAcildi` ("AÇILDI!") — damga, kısa ve büyük harf. Metni değişen ipuçları ("dokun" yerine "dokun, kolunu çevirip …"): `sv13.ipucu.klozetVanasi`, `sv13.ipucu.anaVana`, `d2_44.ipucu.kopuk.1`, `d3_107.ipucu.vana.1`, `d3_81.ipucu.kova.2`. ja/ko/ru/zh atlasına harfleri girmeli.
 
+- **El işi mini oyunları (2026-12-27) — 9 dil çevirisi bekliyor** (tr+en hazır): yeni keçe pencere metinleri `popup.salterIndir`, `popup.salterKaldir` (başlık), `popup.salterIndi` ("KESİLDİ!"), `popup.salterKalkti` ("IŞIK GELDİ!"), `popup.kurmaKutu`, `popup.kurmaAraba`, `popup.kurmaRadyo`, `popup.zamanlayici`, `popup.ayna` (başlıklar), `popup.kurmaTur` ("{0} TUR" sayaç), `popup.kurmaTurDamga` ("{0} TUR!"), `popup.kuruldu` ("KURULDU!"), `popup.aynaTamam` ("TAMAM!") — damgalar kısa, büyük harf. Metni değişen ipuçları (dokun → dokun, çevir/sürükle): `d3_87.ipucu.yunAyna`, `d3_104.ipucu.aynaTuzak`, `d3_109.ipucu.aynaTuzak`, `d3_96.ipucu.yunAyna`, `sv10.ipucu.radyo`, `sv31.ipucu.araba`, `yn10.ipucu.araba`, `sv28.ipucu.musluk`. ja/ko/ru/zh atlasına harfleri girmeli.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

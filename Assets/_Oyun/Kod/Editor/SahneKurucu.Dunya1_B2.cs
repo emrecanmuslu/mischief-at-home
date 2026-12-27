@@ -379,7 +379,7 @@ namespace Yaramaz.Editor
                     kimlik = "sabun", niyetSimge = sabunS, niyetRenk = sabunRenk, hedef = "sabun", yaklasma = 0.5f, hizCarpani = 0.8f,
                     agirCekim = 20f, agirCekimMesafe = 2.5f, varinca = Varis.Kaza, sureDolunca = "kaydirak",
                     gecisler = g1.ToArray(),
-                    ipucuEsya = "radyo", ipucuYazisi = new Metin("sv10.ipucu.radyo", "Klozetin üstündeki radyoya dokun: müzik başlarsa sabun unutulur!"),
+                    ipucuEsya = "radyo", ipucuYazisi = new Metin("sv10.ipucu.radyo", "Klozetin üstündeki radyoya dokun, düğmesini sağa çevir: müzik başlarsa sabun unutulur!"),
                 },
                 new Durum
                 {

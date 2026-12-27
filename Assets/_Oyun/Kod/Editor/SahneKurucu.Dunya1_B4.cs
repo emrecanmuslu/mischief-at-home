@@ -543,7 +543,7 @@ namespace Yaramaz.Editor
                         new Gecis { olay = OlayTuru.Alindi, esya = "muslukKolu", sonuc = Sonuc.Kaza, kaza = "kolsuzSu", hemen = true },
                         Kapi(),
                     },
-                    ipucuEsya = "musluk", ipucuYazisi = new Metin("sv28.ipucu.musluk", "Önce suyu kes: musluğa dokun."),
+                    ipucuEsya = "musluk", ipucuYazisi = new Metin("sv28.ipucu.musluk", "Önce suyu kes: musluğa dokun, kolunu çevirip kapat."),
                 },
                 new Durum
                 {
