@@ -46,7 +46,27 @@ namespace Yaramaz
                 var k = kimden; k.y = 0f;
                 if ((k - p).sqrMagnitude > (uc - p).sqrMagnitude) kimden = uc;
             }
-            return base.Yaklasma(kimden, mesafe);
+            var nokta = base.Yaklasma(kimden, mesafe);
+            Izlet(nokta);
+            return nokta;
+        }
+
+        /// Çocuk durma yerine varınca yüzünü yemliğe (kuşlara) çevirir: varış anında yürüyüş dizisi henüz sürdüğü için eylemin kendi
+        /// dönüşü işlemez (Cocuk.BakDon yürürken dönmez). Seyrek denetim (0,1 sn; en çok 30 sn), Update yok.
+        Cocuk izleyen; Sequence izleDongu; bool dondu;
+        void Izlet(Vector3 nokta)
+        {
+            if (izleyen == null) izleyen = FindAnyObjectByType<Cocuk>();
+            if (izleyen == null) return;
+            izleDongu.Stop(); dondu = false;
+            izleDongu = Sequence.Create(300).ChainDelay(0.1f).ChainCallback(this, a =>
+            {
+                var c = a.izleyen; if (c == null || a.dondu) return;
+                var f = c.transform.position - nokta; f.y = 0f;
+                if (c.Yuruyor || f.sqrMagnitude > 0.35f * 0.35f) return;
+                c.BakDon(a.transform.position, adimli: false);
+                a.dondu = true;
+            });
         }
 
         void Geldi(Olay o)
