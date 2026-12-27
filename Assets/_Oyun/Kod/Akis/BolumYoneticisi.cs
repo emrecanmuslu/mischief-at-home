@@ -92,7 +92,7 @@ namespace Yaramaz
             if (gunes != null) Tween.LightIntensity(gunes, 0.08f, 0.15f);
             var k2 = 0.28f;
             RenderSettings.ambientSkyColor = ortamUst * k2; RenderSettings.ambientEquatorColor = ortamOrta * k2; RenderSettings.ambientGroundColor = ortamAlt * k2;
-            GeceIsik(false); // ortak kural: gece bölümünde ışık kesildi, gece görüşü (yeniden) açılır
+            Tween.Delay(this, 0.2f, t => t.GeceIsik(false)); // ortak kural: gece bölümünde ışık kesildi, gece görüşü (yeniden) açılır (güneş kısılınca: telafi doğru ölçülsün)
         }
 
         /// Gece (uyku vakti seviyeleri): güneş ay ışığına döner (kısık, mavimsi), ortam kararır ama oda okunur kalır.
@@ -101,7 +101,19 @@ namespace Yaramaz
             if (gunes != null) gunes.intensity = gunesGucu * 0.3f;
             var mavi = new Color(0.62f, 0.68f, 1f);
             RenderSettings.ambientSkyColor = ortamUst * 0.5f * mavi; RenderSettings.ambientEquatorColor = ortamOrta * 0.5f * mavi; RenderSettings.ambientGroundColor = ortamAlt * 0.5f * mavi;
+            geceIsik = IsikOlcu();
         }
+
+        /// Standart gece ışığının ölçüsü (GeceYap sonrası); gece görüşü sahnenin buna oranıyla pozlamayı telafi eder.
+        float geceIsik;
+        float IsikOlcu()
+        {
+            Color a = (RenderSettings.ambientSkyColor + RenderSettings.ambientEquatorColor + RenderSettings.ambientGroundColor) / 3f;
+            return 0.5f * a.grayscale + 0.5f * (gunes != null ? gunes.intensity : 0f);
+        }
+
+        /// Sahnenin şimdiki ışığının standart gece ışığına oranı (1 = standart; elektrik kesik/karanlık odada daha küçük).
+        public float GeceIsikOrani => geceIsik > 0.0001f ? IsikOlcu() / geceIsik : 1f;
 
         /// Gece seviyesinde ışık yandı (lamba, şalter): ev normal aydınlığına döner ve gece görüşü kapanır (ortak kural).
         /// Seviyelerin bileşenleri çağırır.
@@ -109,13 +121,13 @@ namespace Yaramaz
 
         /// ORTAK KURAL (2026-12-27): ışık ↔ gece görüşü. Gece bölümünde ev ışığı geri gelince (şalter kalkar, oda lambası yanar,
         /// güneş doğar) gece görüşü HER ZAMAN kısa bir parlamayla kapanır; ışık kesilince (karartan kaza, sigorta, lamba söner)
-        /// yeniden açılır (karanlık: kısa menzil). Bölümler GeceGorusu'na doğrudan dokunmaz: ışığı değiştiren bileşen bunu çağırır.
+        /// yeniden açılır (görünüş her bölümde aynı; karanlık sahne pozlamayla telafi edilir). Bölümler GeceGorusu'na doğrudan dokunmaz: ışığı değiştiren bileşen bunu çağırır.
         /// Gündüz bölümünde kararma gece görüşü açmaz (ev loş kalır, okunur).
-        public void GeceIsik(bool isikVar, bool karanlik = true)
+        public void GeceIsik(bool isikVar)
         {
             if (Veri == null || !Veri.gece) return;
             if (isikVar) GeceGorusu.IsikGeldi();
-            else GeceGorusu.IsikKesildi(karanlik);
+            else GeceGorusu.IsikKesildi();
         }
 
         /// Gece bölümü ışıklı odada başlıyorsa (tavan lambası yanık, Yp37) gece görüşü açılmaz; lamba sönünce açılır.

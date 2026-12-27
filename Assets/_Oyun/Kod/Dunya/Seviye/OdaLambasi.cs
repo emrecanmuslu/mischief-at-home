@@ -32,7 +32,7 @@ namespace Yaramaz
                 ust = RenderSettings.ambientSkyColor; orta = RenderSettings.ambientEquatorColor; alt = RenderSettings.ambientGroundColor;
                 Tween.LightIntensity(isik, 0f, 0.35f, Ease.OutQuad);
                 RenderSettings.ambientSkyColor = ust * karanlik; RenderSettings.ambientEquatorColor = orta * karanlik; RenderSettings.ambientGroundColor = alt * karanlik;
-                if (BolumYoneticisi.Etkin != null) BolumYoneticisi.Etkin.GeceIsik(false, karanlik: false);
+                if (BolumYoneticisi.Etkin != null) BolumYoneticisi.Etkin.GeceIsik(false);
             }
             else
             {

@@ -30,6 +30,7 @@ namespace Yaramaz
             var by = BolumYoneticisi.Etkin;
             if (by != null && by.gunes != null) by.gunes.intensity *= gunesCarpan;
             RenderSettings.ambientSkyColor *= ortamCarpan; RenderSettings.ambientEquatorColor *= ortamCarpan; RenderSettings.ambientGroundColor *= ortamCarpan;
+            GeceGorusu.Yenile(); // gece görüşü karanlığı güçlendirir: görünüş öbür gece bölümleriyle aynı
             // kutu karanlıkta seçilemez
             var k = Etkilesimli.Bul(kutu);
             if (k != null) { kutuCarpisma = k.GetComponentsInChildren<Collider>(true); foreach (var c in kutuCarpisma) c.enabled = false; }

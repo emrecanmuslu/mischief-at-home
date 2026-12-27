@@ -43,6 +43,7 @@ namespace Yaramaz
             var by = BolumYoneticisi.Etkin;
             if (by != null && by.gunes != null) by.gunes.intensity *= gunesCarpan;
             RenderSettings.ambientSkyColor *= ortamCarpan; RenderSettings.ambientEquatorColor *= ortamCarpan; RenderSettings.ambientGroundColor *= ortamCarpan;
+            GeceGorusu.Yenile(); // gece görüşü karanlığı güçlendirir: görünüş öbür gece bölümleriyle aynı
             KaynakGoster();
             if (isik != null) { float g = isik.intensity; isik.intensity = 0f; Tween.LightIntensity(isik, g, 0.8f, Ease.OutQuad); }
         }
