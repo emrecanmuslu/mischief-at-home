@@ -76,6 +76,7 @@
 - **Gece denetimi yapısal düzeltmeler (2026-12-28) — 9 dil** (tr+en hazır): yenilenecek `d2_58.gorev`, `d3_86.bitis`, `d3_86.bitis.oyuncakYengec`, `d3_86.ipucu.ufle.1`, `d3_86.plan.kaptan`, `d3_118.gorev`, `d3_118.bitis`, `d3_118.ipucu.kilit.1`, `d3_118.plan.koku`, `d3_118.kaza.kurabiye`, `d3_120.ipucu.kilit.1`; **yeni** `d2_71.kaza.cati` ("Tabureyle merdivene tırmandı: açık kapaktan çatıya çıktı, kiremitlerde geziniyor!").
 - **Gece denetimi yeni kaza metinleri (2026-12-28) — 9 dil, yeni:** `d2_69.kaza.bantli` ("Bantlı kapakla boğuşamadı, kavanozu yere çaldı: fındık ezmesi her yerde!"), `d3_102.kaza.nefes` ("Havuzu ağzıyla şişirmeye uğraştı: nefesi kesildi, kumun üstüne serildi!"), `d2_78.kaza.lavabo` ("Ayna temiz ama diş macununu lavaboya sıktı: naneli macun dağı!").
 - **S69 bant ipucu (2026-12-28) — 9 dil yenilenecek:** `d2_69.ipucu.bant.1` → "Dolabın içindeki koli bandını kavanozun yanına götür, kapağını bantla." **Rehber:** Dünya 3 dedektör anlatımına "tepeciğe birkaç kez dokunup kaz" eklenecek (kum tepeciği artık 3 dokunuşta açılıyor).
+- **S103/S104/S115 metin (2026-12-28) — 9 dil yenilenecek:** `d3_103.gorev` (kâğıt uçak), `d3_104.gorev`, `d3_104.plan.duduk`, `d3_104.kaza.krem` (güneş kremi yerine ıslak kum), `d3_115.gorev` ("Veranda zifiri karanlık!...").
 
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)
