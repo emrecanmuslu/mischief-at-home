@@ -8,7 +8,7 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d2_44.gorev",
-            "turkce": "Kilerde musluk açık: çocuk leğende köpük havuzu kuracak!"
+            "turkce": "Banyoda musluk açık, leğen köpürüyor: çocuk köpük havuzu kuracak!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kopuk.png#kopuk:Sprite",
         "bitisYazisi": {
@@ -27,8 +27,8 @@
             "z": 0.0
         },
         "kameraAdi": {
-            "anahtar": "kam.kiler",
-            "turkce": "KİLER · KAM 3"
+            "anahtar": "kam.banyo",
+            "turkce": "BANYO · KAM 3"
         },
         "kamera2Yeri": {
             "x": 0.0,
@@ -55,7 +55,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_KilerRafi.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": -0.550000011920929,
+                    "x": -0.8500000238418579,
                     "y": 0.0,
                     "z": 1.25
                 },
@@ -78,7 +78,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_Sampuan.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": -0.75,
+                    "x": -1.0499999523162842,
                     "y": 0.7099999785423279,
                     "z": 1.2200000286102296
                 },
@@ -101,7 +101,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D2_UtuMasasi.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": 0.75,
+                    "x": 0.800000011920929,
                     "y": 0.0,
                     "z": 1.25
                 },
@@ -124,7 +124,7 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_RuzgarCani.prefab",
                 "kimlik": "ruzgarCani",
                 "konum": {
-                    "x": 0.6000000238418579,
+                    "x": 0.6499999761581421,
                     "y": 0.9800000190734863,
                     "z": 1.25
                 },
@@ -144,11 +144,11 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_SuVanasi.prefab",
-                "kimlik": "vana",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_DuvarMuslugu.prefab",
+                "kimlik": "musluk",
                 "konum": {
-                    "x": 0.0,
-                    "y": 0.2199999988079071,
+                    "x": -0.03999999910593033,
+                    "y": 0.6200000047683716,
                     "z": 1.4700000286102296
                 },
                 "aci": 0.0,
@@ -167,12 +167,12 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/B4_Kova.prefab",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_KopukluLegen.prefab",
                 "kimlik": "legen",
                 "konum": {
-                    "x": 0.8999999761581421,
+                    "x": -0.03999999910593033,
                     "y": 0.0,
-                    "z": 0.3499999940395355
+                    "z": 1.2200000286102296
                 },
                 "aci": 0.0,
                 "renk": {
@@ -193,9 +193,9 @@
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/YnKapiHedefi.prefab",
                 "kimlik": "",
                 "konum": {
-                    "x": 0.8999999761581421,
+                    "x": -0.03999999910593033,
                     "y": 0.10000000149011612,
-                    "z": 0.3499999940395355
+                    "z": 1.2200000286102296
                 },
                 "aci": 0.0,
                 "renk": {
@@ -242,6 +242,29 @@
                     "x": 0.20000000298023225,
                     "y": 0.0,
                     "z": -1.100000023841858
+                },
+                "aci": 20.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/B2_Deterjan.prefab",
+                "kimlik": "yumusatici",
+                "konum": {
+                    "x": -0.3799999952316284,
+                    "y": 0.0,
+                    "z": 0.8999999761581421
                 },
                 "aci": 20.0,
                 "renk": {
@@ -352,7 +375,7 @@
                 "gecisler": [
                     {
                         "olay": 2,
-                        "esya": "vana",
+                        "esya": "musluk",
                         "yer": "kapali",
                         "sonuc": 0,
                         "sonraki": "can",
@@ -424,11 +447,11 @@
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "vana",
+                        "esya": "musluk",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d2_44.ipucu.kopuk.1",
-                            "turkce": "Duvardaki vanaya dokun, kolunu çevirip kiler suyunu kapat."
+                            "turkce": "Musluğa dokun, çarkını çevirip suyu kapat: köpük kabarmasın."
                         }
                     }
                 ],
@@ -486,7 +509,7 @@
                     "instanceID": 0
                 },
                 "sure": 0.0,
-                "sureDolunca": "sel",
+                "sureDolunca": "kaydi",
                 "gecisler": [
                     {
                         "olay": 2,
@@ -576,7 +599,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d2_44.plan.can",
-                    "turkce": "Su kesildi ama köpük için hâlâ leğende!"
+                    "turkce": "Su kesildi, köpük durdu! Ama yumuşatıcı şişesi için hâlâ leğene gidiyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -660,7 +683,29 @@
                 "kimlik": "sel",
                 "yazi": {
                     "anahtar": "d2_44.kaza.sel",
-                    "turkce": "Yumuşatıcı ve su: kiler köpük seline döndü!"
+                    "turkce": "Yumuşatıcıyı akan suyla leğene boca etti: banyo köpük seline döndü!"
+                },
+                "kirilan": "",
+                "nereye": "legen",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "yumusatici",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Kopuk"
+            },
+            {
+                "kimlik": "kopurdu",
+                "yazi": {
+                    "anahtar": "d2_44.kaza.kopurdu",
+                    "turkce": "Fışşş! Sıcak hava leğene değdi: banyo köpük dağına gömüldü!"
                 },
                 "kirilan": "",
                 "nereye": "legen",
@@ -679,17 +724,17 @@
                 "iz": "Kopuk"
             },
             {
-                "kimlik": "kopurdu",
+                "kimlik": "kaydi",
                 "yazi": {
-                    "anahtar": "d2_44.kaza.kopurdu",
-                    "turkce": "Fışşş! Sıcak hava leğene değdi: kiler köpük dağına gömüldü!"
+                    "anahtar": "d2_44.kaza.kaydi",
+                    "turkce": "Su yok ama yumuşatıcıyı leğenin önüne boca etti: banyo zemini kaydırak oldu!"
                 },
                 "kirilan": "",
                 "nereye": "legen",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",
-                "alip": "",
+                "alip": "yumusatici",
                 "once": "",
                 "basina": false,
                 "tetik": "",
@@ -698,7 +743,7 @@
                     "y": 0.0,
                     "z": 0.0
                 },
-                "iz": "Kopuk"
+                "iz": "Su"
             }
         ],
         "hizHedef": 0.0,
