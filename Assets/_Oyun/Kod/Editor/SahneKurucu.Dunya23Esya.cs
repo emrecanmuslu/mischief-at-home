@@ -595,7 +595,7 @@ namespace Yaramaz.Editor
         {
             var k = YpKok("D3_KumTepecigi"); var m = D23Model(k, "D3_KumTepecigi");
             D23SabitCarpisma(k, m);
-            var n = k.gameObject.AddComponent<DedektorNokta>(); n.kimlik = "kumTepe";
+            var n = k.gameObject.AddComponent<DedektorNokta>(); n.kimlik = "kumTepe"; n.kazmaSayisi = 3;
             n.ortu = D23Parca(m, "Kum", "D3_KumTepecigi");
             var tz = Bos("Tuzak", k, new Vector3(0, 0.04f, 0), 0);
             D23Model(tz, "D3_OyuncakYengec");

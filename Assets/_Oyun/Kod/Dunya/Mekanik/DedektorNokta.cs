@@ -15,7 +15,10 @@ namespace Yaramaz
         [Tooltip("Hedefse içinden çıkan eşya (başta gizli/kilitli)")] public string icindeki;
         [Tooltip("Tuzaksa fırlayan oyuncak (boş: kendi alt nesnesindeki TuzakFirlatici)")] public TuzakFirlatici tuzak;
         [Tooltip("Açılınca kaybolan örtü (kum yığını üstü, yastık); boş: nesne basılır")] public Transform ortu;
+        [Tooltip("Açmak için kaç dokunuş (kum tepeciği 3: her dokunuşta kum savrulur, yığın alçalır; gece denetimi 2026-12-28). 1: tek dokunuş")]
+        public int kazmaSayisi = 1;
         [System.NonSerialized] public bool acildi;
+        int kazilan;
         SurukleEsya gizli; // gizlenince kayıttan çıkar (Bul bulamaz): başta tutulur
         GameObject gizliSabit; // taşınamayan içindeki (ör. şeffaf kumbara): açılınca yerinde belirir
 
@@ -43,9 +46,22 @@ namespace Yaramaz
         public void Dokun()
         {
             if (acildi) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; } // açılmış tepecik: ceza yok
+            if (++kazilan < kazmaSayisi) { Kaz(); return; }
             bool tuzakli = !hedef;
             Ac();
             if (tuzakli) Ceza();
+        }
+
+        /// Ara kazı dokunuşu: bir avuç kum savrulur, yığın biraz alçalır (kürek sesi, hafif titreşim). Son dokunuşta Ac().
+        void Kaz()
+        {
+            var p = transform.position;
+            Parcacik.Tutam(p + Vector3.up * 0.08f, new Color(0.93f, 0.83f, 0.60f), 6, 0.35f, 0.2f, 0.05f, 0.7f);
+            Ses.Cal3B(Ses.Tur.Firlat, p, 0.45f, 0.95f + 0.1f * kazilan, 8f);
+            Titresim.Cal(Titresim.Tur.Hafif);
+            var t = ortu != null ? ortu : transform;
+            Tween.StopAll(t);
+            var o = t.localScale; Tween.Scale(t, new Vector3(o.x * 1.06f, o.y * 0.78f, o.z * 1.06f), 0.18f, Ease.OutQuad);
         }
 
         /// Oyuncu tuzaklı tepeciği açtı: süreden CezaSaniye düşer (oyuncu öbür odadayken de), sayacın yanında kısa kırmızı
