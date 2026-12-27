@@ -112,3 +112,59 @@ Nasıl bakıldı:
 - Değişen ve yeni metinlerin hepsinin tr ve en metni hazır.
 - 9 dil `Gece_Yapilacaklar.md`'ye yazıldı (5 madde).
 - Esc Rehberi için not: tepecik artık birkaç dokunuşta kazılıyor.
+
+## 5. İkinci tur (2026-12-28 gecesi): sabah kararları uygulandı
+
+### Madde madde
+1. **Fincan kulesi tekrarı:** Blender'da üç yeni denge modeli yapıldı. Denge penceresi aynı kaldı; pencerenin keçe çizimi ve başlığı da modele göre değişiyor.
+   - S105 reçel kavanozu kulesi `D3_ReceKavanozKulesi` (2568 üçgen)
+   - S110 üç katlı pasta `D3_UcKatPasta` (2412 üçgen)
+   - S117 dondurma tepsisi `D3_DondurmaTepsisi` (2522 üçgen)
+   - Üç bölümün metinleri, niyet ve görev simgeleri yeni modele göre yazıldı. Kalan fincan kulesi bölümleri (S112 dahil) "fincan" diyor.
+   - Görseller: `Araclar/Blender/dunya3/onizleme/D3_UcKatPasta.png`, `D3_ReceKavanozKulesi.png`, `D3_DondurmaTepsisi.png`. Oyun içi görüntü: `Kontrol/G2_110_pasta.png`, `G2_110_popup.png`, `G2_117_tepsi.png`.
+2. **S90 rüzgâr remiksi:** bahçeden esinti geliyor. Reçel, bardak ve kurabiye atılmadan önce pencere yanındaki rüzgâr çanı çınlayıp sallanıyor. Rüzgâr çizgileri (vantilatörün ortak `RuzgarCizgileri` kodu) ve yapraklar sağdan sola geçiyor, uğultu kabarıyor. Oyuncak uçarken sola savruluyor, iniş gölgesi de kayıyor. İlk iki atış sakin.
+   - S50 balonundan farkı: orada oyuncak yükseliyor ve balon patlatılıyor. Burada oyuncu işareti okuyup sepeti savrulma yönüne önden taşıyor.
+   - Görüntü: `Kontrol/G2_90_ruzgar.png`.
+3. **Anahtar zinciri ara adımları (S100–S120):** hedefi değişmeyen ara adımda çocuk ilk kez durup şaşırıyor ("?"). Zincir uzarsa sabırsızlanıyor: "!" balonu, surat asma, iki ayak vuruşu ve "ıh-ıh" sesi (`Cocuk.Sabirsiz`).
+   - 24 ara adıma o adıma özgü kaza metni yazıldı; zorluk ve hedef değişmedi.
+   - Başarı adımında çocuk şaşırmıyor (uykuya dalma "?" ile bozulmasın).
+4. **Geri bildirim:**
+   - S52: radyo baştan cızırtılı, 3B müzik çalıyor. Fiş çekilince ya da şalter inince susuyor.
+   - S56: yeni model `D2_ZimparaMakinesi` (1460 üçgen) tezgâhta vızıldıyor, titriyor ve talaş saçıyor. Fiş çekilince duruyor. Görsel: `Araclar/Blender/dunya2/onizleme/D2_ZimparaMakinesi.png`, oyunda `Kontrol/G2_56_zimpara.png`.
+   - S87: ışık kapanınca salonun ortam ve güneş ışığı yumuşakça kararıyor (`Kontrol/G2_87_once.png` → `G2_87_sonra.png`).
+5. **S71 çatı kapağı:** kapak parmakla aşağı çekiliyor. Menteşe başta sert; kapak yarıda bırakılırsa geri yaylanıyor, oturunca "tok" sesi geliyor. Ardından sürgü sağa kaydırılıyor ve "SÜRGÜLENDİ!" yazıyor (`Kontrol/G2_71_popup.png`). Açık kapak başlık yazısına biniyordu; düzen aşağı alındı.
+6. **S82:** sarı limonata sebili (`D3_LimonataSebili`), musluğa bağlı görünür bir kurdele var. Kurdele kesilmeden dolum açılmıyor; kesilince parçaları düşüyor (`Kontrol/G2_82_sebil.png`).
+7. **S60:** çocuğun ilk hedefi ütü masasındaki ütü. Ütü buhar üflüyor, dokununca sarsılıyor; fiş çekilince duruyor.
+8. **S80 finali:** akış her adımda hedefi değiştirecek biçimde yeniden kuruldu: valiz → balkon kapısının kilidi → baba yatağında zıplama → şişen minder → lavanta ve vantilatörle minderde uyku.
+   - Etkisiz buğulu cam adımı kaldırıldı. Minder adımının kendi kazası var.
+   - Uçtan uca denendi, bitiş ekranı geldi (`Kontrol/G2_80_son.png`).
+9. **S101:** duvar vanası kaldırıldı. Küvetin kendi musluğu kollu vana el işiyle açılıyor ve sudan damlalar akıyor. S111 de aynı. Ördek lavabo ayağından çıkarıldı; küvet suyu artık elips, küvetin yuvarlak uçlarından taşmıyor (`Kontrol/G2_101_kuvet.png`).
+10. **S112:** tekne su dolu şişme havuzda hafifçe salınıyor (`YuzenOyuncak`). Telsiz kanalı tutunca sekiz çiziyor. Havuz suyu yuvarlak, duvardan taşmıyor (`Kontrol/G2_112_havuz.png`).
+11. **S113:** fener yerine tavana yıldız yansıtan projeksiyon saati var; pil saate takılıyor. Metinler yenilendi.
+12. **S116:** görev, plan ve ipucu robotun pilinin bitik olduğunu söylüyor. Fenerin yanındaki pil robota takılınca robotun ışıkları yanıyor ve robot yürüyor.
+13. **Kadraj:** `KadrajDenetimi` artık açılışta görünmeyen her nesne için kameranın kaydırma sınırlarını tarıyor (merkezYaw ± yawAralik, pitchAralik; 3° adım). Gerekirse KAM 2'ye de geçip orada tarıyor.
+    - 1–120 sonucu: 943 nesne açılışta tam görünmüyor ama kaydırınca görünüyor.
+    - Tam sığmayan yalnız üç büyük nesne var; üçü de kısmen görünüyor ve dokunulabiliyor: S28 yatak kenarı %62, S36 baba %89, S64 kamp çadırı %56 (kameranın dibinde).
+    - Bu turda örtülen ve açığa alınan eşyalar: S117 iki kırıntı tepsinin arkasındaydı. S118 kupa radyonun arkasındaydı; radyoyu ilk turda ben taşımıştım. S80 pil yatağın arkasındaydı.
+    - Rapor: `Kontrol/kadraj_denetimi.txt`; görüntüler `Kontrol/kadraj/S001…S120.png`, erişilemeyenler `S028_yatakKenari.png`, `S036_baba.png`, `S064_kampCadir.png`.
+
+### Yeni ortak sistemler
+- `FisliCihaz` (zımpara ve ütü), `B2_Radyo` başlangıç durumu ("calar=1").
+- `MuslukKurdelesi`, `YuzenOyuncak`, `SismeEsya` "dolu=1" (havuz suyu), `Canak3B.saydam`.
+- `KecePopUp` CatiKapagi el işi ve kule görünümü ("kule=").
+- `SepetYakala` rüzgârlı atış ("ruzgarli=", "can=") ve `Cocuk.Sabirsiz`.
+- Modeller ve kurulum: `SahneKurucu.Gece2.cs` (Yaramaz → Entegrasyon → Gece denetimi 2 prefablarını kur).
+
+### Regresyon ve son durum
+- `SeviyeTest.Regresyon(1,120)`: **120/120 GEÇTİ**. İpucu denetimi 0 hata, dokunuş denetimi 0 hata. Rapor: `Kontrol/regresyon.txt`.
+  - Dört bölümde konsola PrimeTween "OnComplete callback was ignored" uyarısı düştü: S46 (6), S59, S74 ve S117 (birer). Test bölümü hızla kapatırken bekleyen tween'in hedefi yok oluyor; oyunu etkilemiyor ve bu turda değişen kodla ilgisi yok.
+- Derleme 0 hata. Seviye verileri (asset) ile `SeviyeMetinleri/*.json` aynı. Çeviri tablosunda İngilizcesi eksik metin yok (2144 anahtar). 9 dil ve Rehber notları `Gece_Yapilacaklar.md`'ye 5 madde olarak yazıldı.
+- Kayıt defteri testten önceki hâline birebir döndü (son20 ile fark yok).
+- Unity hazır: Play kapalı, Oyun_EvKamerasi kirli değil, tek kamera, iOS, konsol temiz.
+- **Oyunda bakılacaklar:**
+  - S90: esinti işaretinin okunurluğu ve savrulma payı (0,55–0,75 m).
+  - S71: çatı kapağını çekme hissi.
+  - S80: final akışı.
+  - S52, S56, S60: cihaz sesleri.
+  - S87: karanlık oranı.
+  - S105, S110, S117: yeni modellerin boyu.
