@@ -8,7 +8,7 @@
         "ozel": 2,
         "gorev": {
             "anahtar": "d2_50.gorev",
-            "turkce": "Bonus! Çocuk eski divanın üstünden oyuncakları fırlatıyor: hepsini sepetle yakala!"
+            "turkce": "Bonus! Çocuk divandan oyuncak fırlatıyor, ikisi balonla uçuyor: balonları patlat, hepsini sepetle yakala!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/yildiz.png#yildiz:Sprite",
         "bitisYazisi": {
@@ -205,7 +205,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "atilacaklar=top,ordek,vazo,muzikKutusu,ayi;x=-1.4,0.6;z=-0.6,1.5",
+                "durum": "atilacaklar=top,ordek,vazo,muzikKutusu,ayi;x=-1.4,0.6;z=-0.6,1.5;balonlu=ordek,ayi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -352,6 +352,75 @@
                     },
                     {
                         "olay": 2,
+                        "esya": "vazo",
+                        "yer": "dustu",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "vazoKirildi",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "ordek",
+                        "yer": "kacti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "ordekKacti",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "ayi",
+                        "yer": "kacti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "ayiKacti",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
                         "esya": "",
                         "yer": "dustu",
                         "sonuc": 2,
@@ -382,7 +451,7 @@
                         "yer": "",
                         "yazi": {
                             "anahtar": "d2_50.ipucu.yagmur.1",
-                            "turkce": "Hasır sepeti parmağınla kaydır, fırlatılan beş oyuncağı havada yakala!"
+                            "turkce": "Sepeti parmağınla kaydır. Oyuncak balonla uçarsa balona dokun: patlasın, düşen oyuncağı sepetle yakala!"
                         }
                     }
                 ],
@@ -420,7 +489,7 @@
                 "kimlik": "dustu",
                 "yazi": {
                     "anahtar": "d2_50.kaza.dustu",
-                    "turkce": "Çat! Oyuncak yere düştü, babanın eski vazosu kırıldı!"
+                    "turkce": "Çat! Oyuncak yere düşüp kırıldı!"
                 },
                 "kirilan": "",
                 "nereye": "",
@@ -437,6 +506,72 @@
                     "z": 0.0
                 },
                 "iz": "Kitap"
+            },
+            {
+                "kimlik": "vazoKirildi",
+                "yazi": {
+                    "anahtar": "d2_50.kaza.vazoKirildi",
+                    "turkce": "Çat! Vazo yere düştü: babanın eski vazosu paramparça!"
+                },
+                "kirilan": "",
+                "nereye": "",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Kirilma"
+            },
+            {
+                "kimlik": "ordekKacti",
+                "yazi": {
+                    "anahtar": "d2_50.kaza.ordekKacti",
+                    "turkce": "Balon lastik ördeği tavana uçurdu: çocuk zıplıyor ama yetişemiyor!"
+                },
+                "kirilan": "",
+                "nereye": "",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Ter"
+            },
+            {
+                "kimlik": "ayiKacti",
+                "yazi": {
+                    "anahtar": "d2_50.kaza.ayiKacti",
+                    "turkce": "Balon ayıcığı tavana uçurdu: çocuk zıplıyor ama yetişemiyor!"
+                },
+                "kirilan": "",
+                "nereye": "",
+                "yaklasma": 0.550000011920929,
+                "efekt": 0,
+                "tasi": "",
+                "alip": "",
+                "once": "",
+                "basina": false,
+                "tetik": "",
+                "tirmanYeri": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "iz": "Ter"
             }
         ],
         "hizHedef": 0.0,

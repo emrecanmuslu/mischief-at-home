@@ -16,8 +16,8 @@ MonoBehaviour:
   ozel: 2
   gorev:
     anahtar: d2_50.gorev
-    turkce: "Bonus! \xC7ocuk eski divan\u0131n \xFCst\xFCnden oyuncaklar\u0131 f\u0131rlat\u0131yor:
-      hepsini sepetle yakala!"
+    turkce: "Bonus! \xC7ocuk divandan oyuncak f\u0131rlat\u0131yor, ikisi balonla
+      u\xE7uyor: balonlar\u0131 patlat, hepsini sepetle yakala!"
   gorevSimge: {fileID: 21300000, guid: db0dbb31dd74b274ba95f42012cee1ae, type: 3}
   bitisYazisi:
     anahtar: d2_50.bitis
@@ -129,7 +129,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: atilacaklar=top,ordek,vazo,muzikKutusu,ayi;x=-1.4,0.6;z=-0.6,1.5
+    durum: atilacaklar=top,ordek,vazo,muzikKutusu,ayi;x=-1.4,0.6;z=-0.6,1.5;balonlu=ordek,ayi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 58fa10a4395e04e4695c00975b0075bf
@@ -207,6 +207,60 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
     - olay: 2
+      esya: vazo
+      yer: dustu
+      sonuc: 2
+      sonraki: 
+      kaza: vazoKirildi
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: ordek
+      yer: kacti
+      sonuc: 2
+      sonraki: 
+      kaza: ordekKacti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: ayi
+      yer: kacti
+      sonuc: 2
+      sonraki: 
+      kaza: ayiKacti
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
       esya: 
       yer: dustu
       sonuc: 2
@@ -231,8 +285,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d2_50.ipucu.yagmur.1
-        turkce: "Has\u0131r sepeti parma\u011F\u0131nla kayd\u0131r, f\u0131rlat\u0131lan
-          be\u015F oyunca\u011F\u0131 havada yakala!"
+        turkce: "Sepeti parma\u011F\u0131nla kayd\u0131r. Oyuncak balonla u\xE7arsa
+          balona dokun: patlas\u0131n, d\xFC\u015Fen oyunca\u011F\u0131 sepetle yakala!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -259,7 +313,7 @@ MonoBehaviour:
   - kimlik: dustu
     yazi:
       anahtar: d2_50.kaza.dustu
-      turkce: "\xC7at! Oyuncak yere d\xFC\u015Ft\xFC, baban\u0131n eski vazosu k\u0131r\u0131ld\u0131!"
+      turkce: "\xC7at! Oyuncak yere d\xFC\u015F\xFCp k\u0131r\u0131ld\u0131!"
     kirilan: 
     nereye: 
     yaklasma: 0.55
@@ -271,6 +325,53 @@ MonoBehaviour:
     tetik: 
     tirmanYeri: {x: 0, y: 0, z: 0}
     iz: Kitap
+  - kimlik: vazoKirildi
+    yazi:
+      anahtar: d2_50.kaza.vazoKirildi
+      turkce: "\xC7at! Vazo yere d\xFC\u015Ft\xFC: baban\u0131n eski vazosu parampar\xE7a!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Kirilma
+  - kimlik: ordekKacti
+    yazi:
+      anahtar: d2_50.kaza.ordekKacti
+      turkce: "Balon lastik \xF6rde\u011Fi tavana u\xE7urdu: \xE7ocuk z\u0131pl\u0131yor
+        ama yeti\u015Femiyor!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
+  - kimlik: ayiKacti
+    yazi:
+      anahtar: d2_50.kaza.ayiKacti
+      turkce: "Balon ay\u0131c\u0131\u011F\u0131 tavana u\xE7urdu: \xE7ocuk z\u0131pl\u0131yor
+        ama yeti\u015Femiyor!"
+    kirilan: 
+    nereye: 
+    yaklasma: 0.55
+    efekt: 0
+    tasi: 
+    alip: 
+    once: 
+    basina: 0
+    tetik: 
+    tirmanYeri: {x: 0, y: 0, z: 0}
+    iz: Ter
   hizHedef: 0
   ogretEsya: 
   ogretYer: 
