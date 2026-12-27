@@ -34,8 +34,8 @@ namespace Yaramaz
         [Tooltip("Balona bağlı atılanlar (Seviye 50 balon remiksi, 2026-12-27): yavaşça yükselip yana kayar; balona dokununca patlar, " +
             "oyuncak hızla düşer. Patlatılmadan tavana ya da kadraj dışına kaçarsa \"Dokunuldu esya kacti\" (kaza)")]
         public string[] balonlu = new string[0];
-        // balonun yükselme ve yana kayma hızı (m/sn; tavana ya da kenara ~6 sn), patlayınca düşüşteki yer çekimi (m/sn²; ağır çekimden hızlı)
-        const float BalonYukselme = 0.09f, BalonKayma = 0.1f, PatlakCekim = 6.5f;
+        // balonun yükselme ve yana kayma hızı (m/sn; üst arayüz bandına ~7 sn), patlayınca düşüşteki yer çekimi (m/sn²; ağır çekimden hızlı)
+        const float BalonYukselme = 0.06f, BalonKayma = 0.1f, PatlakCekim = 6.5f;
 
         /// Yerleşim durumu (Dünya 2 bonus, 2026-12-19): "atilacaklar=plak,kure,kupa;x=-1.2,0.4;z=0.35,1.25;tepe=1.65,2.05".
         public void BaslangicDurumu(string durum)
@@ -62,12 +62,12 @@ namespace Yaramaz
         bool[,] izin; int ix, iz; readonly List<Vector3> serbest = new();
         Transform golge; Vector3 golgeOlcek;
         // balonlu atış: havadaki balon (model oyuncağın tepesini izler), patlatılınca hızlı düşenler, henüz balonla atılmamışlar
-        class Balon { public Transform model; public Vector3 kayma; public Color renk; public float ust, t, faz, tavan; public bool kacti; }
+        class Balon { public Transform model; public Vector3 kayma; public Color renk; public float ust, t, faz, tavan, bant; public bool kacti; }
         readonly Dictionary<SurukleEsya, Balon> balonlar = new();
         readonly HashSet<SurukleEsya> hizli = new();
         readonly HashSet<string> balonBekleyen = new();
         int balonSayisi;
-        const float IpBoyu = 0.22f; // S42 balonu: ip + düğüm + 20 x 24 cm balon (merkez ipin ucundan 12,5 cm yukarıda)
+        const float IpBoyu = 0.16f; // S42 balonu: ip + düğüm + 20 x 24 cm balon (merkez ipin ucundan 12,5 cm yukarıda)
         static float BalonMerkez => IpBoyu + 0.125f;
         float G(SurukleEsya e) => hizli.Contains(e) ? PatlakCekim : agirCekim;
 
@@ -425,7 +425,7 @@ namespace Yaramaz
         static readonly Color[] BalonRenkleri = { new(0.88f, 0.30f, 0.26f), new(0.40f, 0.62f, 0.88f), new(0.98f, 0.80f, 0.30f) };
 
         /// Çocuk oyuncağı balona bağlayıp önündeki boşluğa doğru hafifçe bırakır: balon şişerek belirir, oyuncak yavaşça yükselir ve
-        /// ekranın geniş kalan yanına doğru kayar.
+        /// ekranın geniş kalan yanına (biraz da izleyene doğru) kayar.
         void BalonluFirlat(SurukleEsya e, Vector3 inis)
         {
             var c = Cocuk; if (c != null) { c.Zipla(0.15f); c.Kikir(); }
@@ -434,19 +434,21 @@ namespace Yaramaz
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.useGravity = false;
             var p0 = rb.position;
-            var yatay = Vector3.ClampMagnitude(new Vector3(inis.x - p0.x, 0f, inis.z - p0.z) * 0.2f, 0.15f);
-            rb.linearVelocity = yatay + Vector3.up * 0.1f;
-            rb.angularVelocity = Vector3.zero;
+            // önce önündeki boşluğa (kameraya doğru, alçalarak) bırakılır: ekranda aşağı iner, balon yukarıda arayüze girmeden yükselmeye başlar
             var kam = Camera.main;
             var sag = kam != null ? kam.transform.right : Vector3.right; sag.y = 0f; sag.Normalize();
+            var ileri = kam != null ? kam.transform.forward : Vector3.forward; ileri.y = 0f; ileri.Normalize();
+            rb.linearVelocity = -ileri * 0.9f + Vector3.down * 0.25f;
+            rb.angularVelocity = Vector3.zero;
             float yon = kam != null && kam.WorldToViewportPoint(p0).x > 0.5f ? -1f : 1f;
             var bl = new Balon { renk = BalonRenkleri[balonSayisi++ % BalonRenkleri.Length], faz = Random.value * 6f };
-            bl.kayma = sag * yon * BalonKayma;
+            bl.kayma = (sag * yon - ileri * 0.5f).normalized * BalonKayma; // yana ve biraz izleyene doğru
             var b = new Bounds(p0, Vector3.zero); bool ilk = true;
             foreach (var r in e.GetComponentsInChildren<Renderer>()) { if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds); }
             bl.ust = b.max.y - p0.y;
             // tavan: oyuncağın üstündeki ilk yüzey (çatı katında eğik çatı / kiriş); bulunmazsa 2,6 m
             bl.tavan = Physics.Raycast(p0 + Vector3.up * (bl.ust + 0.05f), Vector3.up, out var h, 3f, ~0, QueryTriggerInteraction.Ignore) ? h.point.y : 2.6f;
+            bl.bant = UstBantAlti() - Screen.height * 0.01f; // balon üst arayüz bandına (duraklat, hız, görev yıldızı) hiç girmez
             bl.model = BalonModeli(bl.renk);
             bl.model.position = p0 + Vector3.up * bl.ust;
             bl.model.localScale = Vector3.one * 0.05f;
@@ -475,8 +477,9 @@ namespace Yaramaz
             return t;
         }
 
-        /// Balonlu oyuncağın uçuşu (FixedUpdate): hız yumuşakça "yüksel + yana kay"a döner, oyuncak dikleşir; balon tavana değerse ya da
-        /// oyuncak kadrajdan çıkarsa kaçmış sayılır.
+        /// Balonlu oyuncağın uçuşu (FixedUpdate): hız yumuşakça "yüksel + yana kay"a döner, oyuncak dikleşir; balonun tepesi üst arayüz
+        /// bandının alt kenarına ya da tavana değerse veya oyuncak yandan kadrajdan çıkarsa kaçmış sayılır (balon düğmelerin altına girmez,
+        /// dokunuş hiçbir zaman düğmeye gitmez).
         void BalonUcur(SurukleEsya e, Balon bl, float dt)
         {
             var rb = e.Govde;
@@ -487,13 +490,14 @@ namespace Yaramaz
             rb.angularVelocity *= 0.9f;
             rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.Euler(0f, rb.rotation.eulerAngles.y, 0f), 3f * dt));
             if (otoTest && bl.t > 1.4f) { BalonPatlat(e); return; }
-            var p = rb.position;
-            bool kacti = p.y + bl.ust + BalonMerkez + 0.12f >= bl.tavan;
+            var p = rb.position; var tepe = p + Vector3.up * (bl.ust + BalonMerkez + 0.12f);
+            bool kacti = tepe.y >= bl.tavan;
             var kam = Camera.main;
-            if (!kacti && kam != null && bl.t > 0.5f)
+            if (!kacti && kam != null)
             {
+                var ts = kam.WorldToScreenPoint(tepe);
                 var v = kam.WorldToViewportPoint(p);
-                kacti = v.z <= 0f || v.y > 0.8f || v.x < 0.02f || v.x > 0.98f; // üstteki gösterge şeridine girdi ya da yandan çıktı
+                kacti = ts.z <= 0f || (bl.t > 0.5f && (ts.y >= bl.bant || v.x < 0.02f || v.x > 0.98f)); // üst banda değdi ya da yandan çıktı
             }
             if (kacti) Kacti(e, bl);
         }
@@ -504,6 +508,7 @@ namespace Yaramaz
             if (balonlar.Count == 0) return false;
             var kam = Camera.main; if (kam == null) return false;
             SurukleEsya sec = null; float en = float.MaxValue;
+            if (ekran.y >= UstBantAlti()) return false; // üst bant düğmelerindir
             foreach (var kv in balonlar)
             {
                 var bl = kv.Value; if (bl.kacti || bl.model == null) continue;
@@ -535,16 +540,35 @@ namespace Yaramaz
             var c = Cocuk; if (c != null) c.BakDon(e.transform.position);
         }
 
-        /// Patlatılmadan kaçtı: oyuncak balonla tavana yapışır (çocuk yetişemez) → "Dokunuldu esya kacti" (bölüm verisinde kaza).
+        /// Patlatılmadan kaçtı: oyuncak balonla yukarıda asılı kalır (çocuk yetişemez) → "Dokunuldu esya kacti" (bölüm verisinde kaza).
         void Kacti(SurukleEsya e, Balon bl)
         {
             bitti = true; bl.kacti = true;
             ucan.Clear();
             var rb = e.Govde; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
             rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;
-            var hedefY = Mathf.Max(rb.position.y, bl.tavan - bl.ust - BalonMerkez - 0.12f);
-            Tween.Position(e.transform, new Vector3(rb.position.x, hedefY, rb.position.z) + bl.kayma * 1.2f, 1.6f, Ease.OutSine);
+            // üst banda girmez: yükselmez, yalnız biraz daha yana süzülüp asılı kalır
+            Tween.Position(e.transform, rb.position + bl.kayma * 1.2f, 1.6f, Ease.OutSine);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, e.kimlik, "kacti");
+        }
+
+        /// Üst arayüz bandının alt kenarı (ekran pikseli, alttan): görünümün üst kesimindeki etkin düğmelerin (duraklat, hız, görev
+        /// yıldızı) en alt kenarı; bulunmazsa ekranın %82'si. Yalnız balon atılırken ve balona dokunulunca bakılır.
+        static float UstBantAlti()
+        {
+            float alt = Screen.height; bool bulundu = false;
+            var koseler = new Vector3[4];
+            foreach (var d in FindObjectsByType<UnityEngine.UI.Selectable>(FindObjectsSortMode.None))
+            {
+                if (!d.isActiveAndEnabled || !(d.transform is RectTransform rt)) continue;
+                var c = d.GetComponentInParent<Canvas>(); if (c == null || c.renderMode == RenderMode.WorldSpace) continue;
+                var k = c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
+                rt.GetWorldCorners(koseler);
+                float y0 = RectTransformUtility.WorldToScreenPoint(k, koseler[0]).y, y1 = RectTransformUtility.WorldToScreenPoint(k, koseler[1]).y;
+                if ((y0 + y1) * 0.5f < Screen.height * 0.7f || y0 >= Screen.height) continue; // yalnız üst bant (ekran dışındakiler sayılmaz)
+                alt = Mathf.Min(alt, y0); bulundu = true;
+            }
+            return bulundu ? alt : Screen.height * 0.82f;
         }
 
         /// Balonlar oyuncağın tepesini izler (yorumlanmış konum; titremesin), hafifçe sallanır ve gidişe ters yatar.
