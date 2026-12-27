@@ -200,9 +200,16 @@ namespace Yaramaz
         /// Rozet ilk kullanımda kamera rozetinden kopyalanır (anne sayacıyla aynı yol).
         /// acilis (2026-12-27): açılış anı: kısa yeşil-beyaz parlama + parazit; rozet ekranın ortasında büyük çıkar, ~1 sn kalır,
         /// sonra küçülerek sol alttaki yerine kayar. Açılışsız çağrıda (Yeniden dene) doğrudan köşede.
-        public void GeceModu(bool acik, bool acilis = false)
+        /// kapanis (ortak ışık kuralı 2026-12-27): ışık geldi: kısa sıcak-beyaz parlama, rozet küçülüp söner.
+        public void GeceModu(bool acik, bool acilis = false, bool kapanis = false)
         {
             GeceTarama(acik);
+            if (!acik && kapanis && geceParlama != null)
+            {
+                Tween.StopAll(geceParlama);
+                geceParlama.color = new Color(1f, 0.97f, 0.86f, 0.7f);
+                Tween.Alpha(geceParlama, 0f, 0.5f, Ease.OutQuad, useUnscaledTime: true);
+            }
             if (acik && acilis)
             {
                 if (geceParlama != null)
@@ -225,7 +232,21 @@ namespace Yaramaz
                 var hedef = acik ? new Color(0.62f, 1f, 0.62f, 0.05f) : sicakRenk; // fosfor yeşili
                 if (sicakTon.color != hedef) Tween.Color(sicakTon, hedef, 0.4f, useUnscaledTime: true);
             }
-            if (!acik) { if (geceRozet != null) geceRozet.gameObject.SetActive(false); AnneYeri(); return; }
+            if (!acik)
+            {
+                if (geceRozet != null)
+                {
+                    Tween.StopAll(geceRozet);
+                    if (kapanis && geceRozet.gameObject.activeSelf)
+                    {
+                        var r = geceRozet;
+                        Tween.Scale(r, 0f, 0.3f, Ease.InBack, useUnscaledTime: true)
+                            .OnComplete(() => { if (r != null) { r.gameObject.SetActive(false); r.localScale = Vector3.one; } });
+                    }
+                    else geceRozet.gameObject.SetActive(false);
+                }
+                AnneYeri(); return;
+            }
             if (geceRozet == null)
             {
                 if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return;

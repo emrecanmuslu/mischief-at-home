@@ -6,6 +6,7 @@ namespace Yaramaz
     /// <summary>
     /// Tavan lambası (Seviye 36, 2026-12-14): gece odasında sıcak ışık. Işık düğmesine dokununca ("Dokunuldu isik → kapali/acik")
     /// yumuşakça söner/yanar; sönünce ortam ışığı da kısılır (oda kararır), yanınca eski haline döner. Update yok: olay dinler.
+    /// Ortak ışık kuralı (2026-12-27): gece bölümünde lamba sönünce gece görüşü açılır, yanınca kapanır (BolumYoneticisi.GeceIsik).
     /// </summary>
     public class OdaLambasi : MonoBehaviour
     {
@@ -31,11 +32,13 @@ namespace Yaramaz
                 ust = RenderSettings.ambientSkyColor; orta = RenderSettings.ambientEquatorColor; alt = RenderSettings.ambientGroundColor;
                 Tween.LightIntensity(isik, 0f, 0.35f, Ease.OutQuad);
                 RenderSettings.ambientSkyColor = ust * karanlik; RenderSettings.ambientEquatorColor = orta * karanlik; RenderSettings.ambientGroundColor = alt * karanlik;
+                if (BolumYoneticisi.Etkin != null) BolumYoneticisi.Etkin.GeceIsik(false, karanlik: false);
             }
             else
             {
                 Tween.LightIntensity(isik, guc, 0.25f, Ease.OutQuad);
                 RenderSettings.ambientSkyColor = ust; RenderSettings.ambientEquatorColor = orta; RenderSettings.ambientGroundColor = alt;
+                if (BolumYoneticisi.Etkin != null) BolumYoneticisi.Etkin.GeceIsik(true);
             }
         }
     }

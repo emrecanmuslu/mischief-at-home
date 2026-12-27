@@ -92,6 +92,7 @@ namespace Yaramaz
             if (gunes != null) Tween.LightIntensity(gunes, 0.08f, 0.15f);
             var k2 = 0.28f;
             RenderSettings.ambientSkyColor = ortamUst * k2; RenderSettings.ambientEquatorColor = ortamOrta * k2; RenderSettings.ambientGroundColor = ortamAlt * k2;
+            GeceIsik(false); // ortak kural: gece bölümünde ışık kesildi, gece görüşü (yeniden) açılır
         }
 
         /// Gece (uyku vakti seviyeleri): güneş ay ışığına döner (kısık, mavimsi), ortam kararır ama oda okunur kalır.
@@ -102,8 +103,31 @@ namespace Yaramaz
             RenderSettings.ambientSkyColor = ortamUst * 0.5f * mavi; RenderSettings.ambientEquatorColor = ortamOrta * 0.5f * mavi; RenderSettings.ambientGroundColor = ortamAlt * 0.5f * mavi;
         }
 
-        /// Gece seviyesinde ışık yandı (lamba, şalter): ev normal aydınlığına döner. Seviyelerin bileşenleri çağırır.
-        public void IsiklariAc() => IsigiAc();
+        /// Gece seviyesinde ışık yandı (lamba, şalter): ev normal aydınlığına döner ve gece görüşü kapanır (ortak kural).
+        /// Seviyelerin bileşenleri çağırır.
+        public void IsiklariAc() { IsigiAc(); GeceIsik(true); }
+
+        /// ORTAK KURAL (2026-12-27): ışık ↔ gece görüşü. Gece bölümünde ev ışığı geri gelince (şalter kalkar, oda lambası yanar,
+        /// güneş doğar) gece görüşü HER ZAMAN kısa bir parlamayla kapanır; ışık kesilince (karartan kaza, sigorta, lamba söner)
+        /// yeniden açılır (karanlık: kısa menzil). Bölümler GeceGorusu'na doğrudan dokunmaz: ışığı değiştiren bileşen bunu çağırır.
+        /// Gündüz bölümünde kararma gece görüşü açmaz (ev loş kalır, okunur).
+        public void GeceIsik(bool isikVar, bool karanlik = true)
+        {
+            if (Veri == null || !Veri.gece) return;
+            if (isikVar) GeceGorusu.IsikGeldi();
+            else GeceGorusu.IsikKesildi(karanlik);
+        }
+
+        /// Gece bölümü ışıklı odada başlıyorsa (tavan lambası yanık, Yp37) gece görüşü açılmaz; lamba sönünce açılır.
+        bool AydinlikBaslar
+        {
+            get
+            {
+                if (bolumKok == null) return false;
+                foreach (var l in bolumKok.GetComponentsInChildren<OdaLambasi>()) if (l.isik != null && l.isik.enabled && l.isik.intensity > 0.01f) return true;
+                return false;
+            }
+        }
 
         void IsigiAc()
         {

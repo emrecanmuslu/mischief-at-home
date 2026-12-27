@@ -126,7 +126,7 @@ namespace Yaramaz
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;
             BolumVarliklari.YalnizBunuTut(v); // önceki bölümün odası/eşyaları bırakılır (ortaklar yeni pakette kalır)
-            if (v.gece) GeceGorusu.Ac(KaranlikBolum, hemen: true);
+            if (v.gece) { if (AydinlikBaslar) GeceGorusu.Kapat(true); else GeceGorusu.Ac(KaranlikBolum, hemen: true); } // ışıklı odada başlayan gece bölümü: gece görüşü yok (ortak ışık kuralı)
         }
 
         /// Yerleşim ölçeği (Kutu3B olmayan eşya): model, çarpıştırıcı ve dokunma alanı birlikte büyür; eşyaların "ilk ölçek"
@@ -776,7 +776,7 @@ namespace Yaramaz
             if (evKamerasi != null && (bolumKok == null || bolumKok.GetComponentInChildren<KayitGeriSar>() == null)) evKamerasi.BaslangicTakip();
             // gece görüşü (2026-12-14): gece seviyesinde ev kamerası IR kipine geçer; Revize 4b'den beri kurulumda açılır (Kur),
             // burada yalnız yedek (çift açılmaz)
-            if (Veri.gece && !GeceGorusu.Acik) GeceGorusu.Ac(KaranlikBolum);
+            if (Veri.gece && !GeceGorusu.Acik && !AydinlikBaslar) GeceGorusu.Ac(KaranlikBolum);
             if (Veri.gece) GeceGorusu.GirisAcilisi(aninda: true); // açılış henüz oynamadıysa (örtüsüz giriş) oyun başlarken
             // anne geliyor sayacı (sistem 8)
             // D1-22 (kullanıcı kararı 2026-12-22): Dünya 1'in +%20'si anne sayacına da uygulanır (S15 23→27,6; S30 20→24).

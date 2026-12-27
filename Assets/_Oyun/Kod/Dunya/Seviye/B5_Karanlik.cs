@@ -7,7 +7,8 @@ namespace Yaramaz
     /// Elektrik kesik koridor (Dünya 1 · Sv39 "Elektrik Kesildi", 2026-12-14). Bölüm başında gece ışığını iyice kısar (ev zifiri
     /// karanlık, yalnız ay ışığı) ve sigorta kutusunu "görünmez" yapar: kutu karanlıkta seçilemez, dokunulamaz (çarpıştırıcıları
     /// kapalı). Fener yanınca kutu fenerin ışığında belirir: dokunulabilir olur, kısa bir parıltı verir, huzme ona döner.
-    /// Şalter kalkınca ("Dokunuldu salter → acik") ev ışıkları yanar (BolumYoneticisi.IsiklariAc), ampul çıtırtısı ve parıltı.
+    /// Şalter kalkınca ("Dokunuldu salter → acik") ev ışıkları yanar (BolumYoneticisi.IsiklariAc; ortak kuralla gece görüşü de
+    /// parlamayla kapanır, 2026-12-27), ampul çıtırtısı ve parıltı.
     /// Işıklar bölüm yeniden kurulunca BolumYoneticisi tarafından zaten sıfırlanır. Update yok: olay dinler.
     /// </summary>
     public class B5_Karanlik : MonoBehaviour

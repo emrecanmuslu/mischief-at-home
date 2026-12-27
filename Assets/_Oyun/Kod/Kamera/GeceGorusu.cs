@@ -145,6 +145,42 @@ namespace Yaramaz
             tw = Tween.Custom(0f, 1f, 0.45f, g => { if (hacim != null && Acik) Uygula(g, (1f - g) * 0.6f); }, Ease.OutQuad, useUnscaledTime: true);
         }
 
+        /// Ortak ışık kuralı (2026-12-27, Sv39 "şalteri kaldırdım, neden gece modundan çıkmıyoruz?"): bölümde ev ışığı geri geldi
+        /// (BolumYoneticisi.GeceIsik): kısa sıcak-beyaz parlama + kapanma tıkı, görüntü 0,6 sn'de doğal renge döner, rozet küçülüp söner.
+        public static void IsikGeldi()
+        {
+            if (!Acik) return;
+            Acik = false;
+            bekle.Stop(); acilisBekliyor = false;
+            var kf = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.kameraFiltresi : null;
+            if (kf != null) kf.GeceModu(false, kapanis: true);
+            Ses.Cal(Ses.Tur.Tik, 0.35f, 0.6f);
+            if (hacim == null) return;
+            BalonuAyir(false);
+            tw.Stop();
+            float w0 = hacim.weight;
+            tw = Tween.Custom(1f, 0f, 0.6f, g => { if (hacim != null && !Acik) hacim.weight = w0 * g; }, Ease.InOutQuad, useUnscaledTime: true)
+                .OnComplete(() => { if (hacim != null && !Acik) { hacim.weight = 0f; hacim.enabled = false; } });
+        }
+
+        /// Ortak ışık kuralı: oyun sırasında ışık kesildi (karartan kaza, lamba söndü). Kapalıysa giriş anı oynamadan açılır:
+        /// tık, kısa parazit, görüntü 0,45 sn'de yeşile döner, rozet doğrudan köşede. Açıksa yalnız menzil güncellenir.
+        public static void IsikKesildi(bool karanlik)
+        {
+            if (Acik) { Ac(karanlik); return; }
+            Kur();
+            karanlikKip = karanlik;
+            Acik = true;
+            hacim.enabled = true; hacim.weight = 1f;
+            BalonuAyir(true);
+            tw.Stop(); bekle.Stop(); acilisBekliyor = false;
+            Uygula(0f);
+            Ses.Cal(Ses.Tur.Tik, 0.4f, 0.75f);
+            var kf = BolumYoneticisi.Etkin != null ? BolumYoneticisi.Etkin.kameraFiltresi : null;
+            if (kf != null) { kf.GeceModu(true); kf.Parazit(0.3f); }
+            tw = Tween.Custom(0f, 1f, 0.45f, g => { if (hacim != null && Acik) Uygula(g, (1f - g) * 0.6f); }, Ease.OutQuad, useUnscaledTime: true);
+        }
+
         /// Bölümden çıkış / yeni kurulum: kapanır (menü ve harita gri kalmaz).
         public static void Kapat(bool hemen = false)
         {
