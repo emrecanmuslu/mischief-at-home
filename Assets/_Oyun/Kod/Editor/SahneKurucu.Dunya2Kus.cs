@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace Yaramaz.Editor
 {
-    /// Seviye 45 bitişi (kullanıcı kararı 2026-12-27): balkon masasının üstünde duran açık kuş yemliği, ona konan iki serçe ve küçük
-    /// yuvarlak bistro balkon masası (Blender: Araclar/Blender/dunya2/uret_d2_s45.py).
+    /// Seviye 45 bitişi (kullanıcı kararı 2026-12-27): balkon korkuluğuna kelepçeyle takılı açık kuş yemliği, ona konan iki serçe ve yem kabının
+    /// durduğu küçük yuvarlak bistro balkon masası (Blender: Araclar/Blender/dunya2/uret_d2_s45.py).
     public static partial class SahneKurucu
     {
-        /// Açık kuş yemliği (36 × 22 cm, dört küçük ayak): kök ayakların altında (masanın üst yüzünde); uzun kenarı yerel x, önü (tünek,
+        /// Açık kuş yemliği (36 × 22 cm, iki demir kelepçe): kök kelepçe tabanında (korkuluğun küpeşte üstü); uzun kenarı yerel x, önü (tünek,
         /// tabela) -z. Tepsinin üstünde yem yuvası ("yemlik", yem kabı kabul); yem dökülünce yığın
         /// ve tohumlar belirir, iki serçe (başta gizli) dışarıdan uçup gelir ve yem yığınının iki ucuna konar (KusYemligiAkisi).
         static void D2AcikYemlik()
@@ -19,7 +19,7 @@ namespace Yaramaz.Editor
             var yuva = D23Yuva(k, "YemYeri", "yemlik", new Vector3(0f, 0.065f, -0.03f), 0.22f, "kusYemi", "yem");
             var akis = k.gameObject.AddComponent<KusYemligiAkisi>(); // kendisi Etkilesimli (çocuğun hedefi; yaklaşma yanı geçitten)
             akis.kimlik = "acikYemlik"; akis.yuva = yuva; akis.yem = yemP; akis.tohum = tohumP;
-            var konma = new[] { (new Vector3(-0.115f, 0.048f, -0.045f), 253f), (new Vector3(0.115f, 0.048f, -0.03f), 173f) }; // yem yığınının iki ucunda, birbirinden uzağa bakar (iç içe girmez); yemliğin önü kameraya dönükken (yerel 180°) yarı dönük
+            var konma = new[] { (new Vector3(-0.115f, 0.048f, -0.045f), 205f), (new Vector3(0.115f, 0.048f, -0.03f), 125f) }; // yem yığınının iki ucunda, birbirinden uzağa bakar (iç içe girmez); KAM 2'den bakınca (kamera yerel ~132°) yarı dönük
             akis.kuslar = new Transform[konma.Length]; akis.konmaYeri = new Transform[konma.Length]; akis.kanatlar = new Transform[konma.Length * 2];
             for (int i = 0; i < konma.Length; i++)
             {
@@ -43,7 +43,7 @@ namespace Yaramaz.Editor
             D23Kaydet(k, "Esya/D2_AcikYemlik");
         }
 
-        /// Balkon masası: Ø 68 cm, 72 cm yüksek yuvarlak bistro masası; dövme demir üç kıvrık ayak, çıtalı ahşap tabla, ortada hasır altlık.
+        /// Balkon masası: Ø 68 cm, 72 cm yüksek yuvarlak bistro masası; dövme demir üç kıvrık ayak, oluklu ahşap tabla (Seviye 45'te yem kabı üstünde durur).
         static void D2BalkonMasasi() => D23Dekor("D2_BalkonMasasi");
     }
 }

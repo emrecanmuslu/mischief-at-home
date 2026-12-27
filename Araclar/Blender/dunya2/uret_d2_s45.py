@@ -1,4 +1,5 @@
-# Seviye 45 bitis ani (2026-12-27): balkon masasinin (D2_BalkonMasasi) ustunde duran ACIK kus yemligi (D2_AcikYemlik) ve sevimli serce (D2_Serce).
+# Seviye 45 bitis ani (2026-12-27): balkon korkulugunun kupestesine kelepceyle takili ACIK kus yemligi (D2_AcikYemlik), sevimli serce (D2_Serce)
+# ve yem kabinin durdugu balkon masasi (D2_BalkonMasasi).
 # uret_d2_parti1.py yardimcilari ve FBX ayarlari. Calistir: blender -b -P uret_d2_s45.py
 import sys, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -6,14 +7,18 @@ from uret_d2_parti1 import temizle, mat, parca, add_box, add_cyl, add_sph, add_t
 import bmesh, math
 from mathutils import Vector
 
-# ---- D2_AcikYemlik: koken = taban (ayak alti) ortasi; uzun kenar X; on (tunek, tabela) -Y ----
+# ---- D2_AcikYemlik: koken = kupeste ustu (kelepce tabani) ortasi; uzun kenar X; on (tunek, tabela) -Y ----
 def m_acik_yemlik():
-    # dort kucuk mantar ayak (masada durur; 2026-12-27 koordinator: korkuluk yerine balkon masasi)
+    # korkuluga takili iki demir kelepce: koken = kupeste ustu; bacaklar kupesteyi (0.09 genis) iki yandan sarar
     bm = bmesh.new()
-    for sx in (-0.15, 0.15):
-        for sy in (-0.12, 0.06):
-            add_cyl(bm, (sx, sy, 0.004), 0.014, 0.012, 0.008, 12)
-    parca("Ayak", bm, mat("YemlikAyak", (0.42, 0.28, 0.18), 0.8))
+    for sx in (-0.12, 0.12):
+        add_box(bm, (sx, 0, 0.004), (0.03, 0.13, 0.008), bevel=0.002)
+        for sy in (-0.06, 0.06):
+            add_box(bm, (sx, sy, -0.032), (0.03, 0.008, 0.072))
+            add_box(bm, (sx, sy * 0.83, -0.066), (0.03, 0.02, 0.006))
+        add_cyl(bm, (sx, 0.072, -0.04), 0.008, 0.008, 0.016, 10, (90, 0, 0))
+        add_box(bm, (sx, 0.083, -0.04), (0.034, 0.006, 0.011))
+    parca("Kelepce", bm, mat("YemlikMetal", (0.24, 0.27, 0.25), 0.45, 0.35))
     bm = bmesh.new()
     add_box(bm, (0, -0.03, 0.018), (0.36, 0.22, 0.02), bevel=0.004)
     add_box(bm, (0, -0.134, 0.038), (0.36, 0.012, 0.022), bevel=0.003)

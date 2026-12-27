@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Yaramaz
 {
     /// <summary>
-    /// Balkon masasındaki açık kuş yemliği (Seviye 45 bitişi, kullanıcı kararı 2026-12-27). Yem kabı yemliğin yuvasına
-    /// bırakılınca kap yemliğin üstüne kalkar, eğilip sallanır, taneler akıp tepsiyi doldurur (dökülme sesi 3B); kap yere bırakılır.
+    /// Balkon korkuluğuna takılı açık kuş yemliği (Seviye 45 bitişi, kullanıcı kararı 2026-12-27). Oyuncu masadaki yem kabını yemliğin
+    /// yuvasına bırakınca kap yemliğin üstüne kalkar, eğilip sallanır, taneler akıp tepsiyi doldurur (dökülme sesi 3B); kap korkuluğun önünde yere iner.
     /// Ardından serçeler korkuluğun dışından (gelisYonu) kanat çırparak gelip yemliğe konar ve gagalamaya başlar; ilk kuş konunca "Dokunuldu <kimlik>
     /// kuslar" olayı yayınlanır. Döküm ve uçuş boyunca kamera çocuğa kaçmaz (KameraDegistirici.UzakEngel). Update yok: her şey tween/dizi;
     /// gagalama dizileri yalnız bölüm oynanırken ya da sonuç anında (kuşlar görünürken) çalışır, sınırlı sayıda tekrar eder.
@@ -16,7 +16,7 @@ namespace Yaramaz
         [Tooltip("Tepsideki yem yığını ve tohumlar (başta gizli)")] public Transform yem, tohum;
         [Tooltip("Kuşların kökleri (başta gizli; +z kuşun önü) ve konacakları yerler")] public Transform[] kuslar, konmaYeri;
         [Tooltip("Kanat menteşeleri: her kuş için [eksi x, artı x]")] public Transform[] kanatlar;
-        [Tooltip("Kuşların geldiği yön (dünya; yan odanın korkuluğu +x'te: dışarısı)")] public Vector3 gelisYonu = new(1f, 0f, 0.25f);
+        [Tooltip("Kuşların geldiği yön (dünya; yan odanın korkuluğu +x'te: dışarısı)")] public Vector3 gelisYonu = new(1f, 0f, -0.4f);
 
         static readonly Color Tane = new(0.88f, 0.72f, 0.40f);
         Vector3 yemOlcek, tohumOlcek; bool basladi; AudioClip dokulme, kanat; AudioClip[] cik;
@@ -34,7 +34,7 @@ namespace Yaramaz
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Geldi; KameraDegistirici.UzakEngel = KameraKalsin; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Geldi; if (KameraDegistirici.UzakEngel == (System.Func<bool>)KameraKalsin) KameraDegistirici.UzakEngel = null; }
 
-        /// Çocuk öbür odadan (geçitten) geliyorsa yemliğe kapının girdiği yandan yaklaşır: durduğu yerde yüzü masaya (kuşlara) dönük
+        /// Çocuk öbür odadan (geçitten) geliyorsa yemliğe kapının girdiği yandan yaklaşır: durduğu yerde yüzü yemliğe (kuşlara) dönük
         /// kalır (varışta yürüyüş yönüyle durur; eski hesap salondaki konumundan yaptığı için duvara bakıyordu).
         public override Vector3 Yaklasma(Vector3 kimden, float mesafe)
         {
@@ -77,7 +77,7 @@ namespace Yaramaz
             Tween.Delay(this, 0.8f, a => a.Dok(e)); // yuvaya oturma (SurukleEsya.Oturt, ~0,72 sn; sonunda fiziği açar) bitsin
         }
 
-        /// Kap tepsinin üstüne kalkar, eğilir ve sallanır; taneler akar, yığın büyür; kap doğrulup yemliğin önüne, yere iner.
+        /// Kap tepsinin üstüne kalkar, eğilir ve sallanır; taneler akar, yığın büyür; kap doğrulur, korkuluktan içeri çekilip yemliğin önüne, yere iner.
         void Dok(SurukleEsya e)
         {
             var sag = -transform.right; var ust = Vector3.up; // kap tepsinin sol ucunda kalkar, sağa doğru döker; sonunda sağ yana iner
@@ -89,14 +89,18 @@ namespace Yaramaz
             var dik = Quaternion.LookRotation(-transform.forward, Vector3.up);
             var kalk = tepsi + sag * 0.13f + ust * 0.2f;
             var egik = Quaternion.FromToRotation(Vector3.up, (-sag - ust * 0.75f).normalized) * dik; // ağzı tepsinin ortasına bakar
-            var yer = transform.position + transform.right * 0.26f + transform.forward * 0.02f; // masada, yemliğin yanına dik bırakılır
+            var ic = kalk - transform.forward * 0.3f; // önce korkuluktan içeri çekilir (demirin içinden geçmez)
+            var yer = transform.position - transform.forward * 0.3f + transform.right * 0.2f; // yemliğin önünde, balkon zemininde dik durur
+            if (Physics.Raycast(yer + Vector3.up * 0.2f, Vector3.down, out var zemin, 3f, ~0, QueryTriggerInteraction.Ignore)) yer = zemin.point;
+            else yer.y = 0f;
             Sequence.Create()
                 .Chain(Tween.Position(t, kalk, 0.35f, Ease.OutQuad)).Group(Tween.Rotation(t, dik, 0.35f))
                 .Chain(Tween.Rotation(t, egik, 0.3f, Ease.InOutSine))
                 .ChainCallback(this, a => a.Doldur(tepsi))
                 .Chain(Tween.Custom(t, 0f, 1f, 1.5f, (x, v) => x.rotation = egik * Quaternion.AngleAxis(Mathf.Sin(v * Mathf.PI * 10f) * 9f, Vector3.right)))
                 .Chain(Tween.Rotation(t, dik, 0.3f, Ease.InOutSine))
-                .Chain(Tween.Position(t, yer, 0.5f, Ease.InOutSine))
+                .Chain(Tween.Position(t, ic, 0.3f, Ease.InOutSine))
+                .Chain(Tween.Position(t, yer, 0.5f, Ease.InQuad))
                 .ChainCallback(this, a => a.KuslariGetir());
             // taneler: kabın ağzından tepsiye akan tane tane parçacıklar (dökülme boyunca seyrek)
             Tween.Delay(this, 0.65f, a => Sequence.Create(22).ChainDelay(0.068f).ChainCallback(a, m => m.Tane1(t, tepsi)));

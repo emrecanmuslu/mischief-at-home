@@ -42,7 +42,7 @@ Kaza izi sütunu öneridir (seviye yazılırken §6 şartnamesine göre kesinle�
 | 42 | ``D2_42_BalkonSepeti`` | Balkon A · T10 | — | **REMİKS:** Makas Pop-up (`Kes`) + Balon | `Hediye` |
 | 43 | ``D2_43_TatilValizi`` | Ebeveyn B (L) · T13 | — | **YENİ:** Fermuar Pop-up (`Fermuar`) + Kilit | `Bant` *(yeni)* |
 | 44 | ``D2_44_KilerRuzgar`` | Çamaşır odası (Banyo) A · T11 | — | **REMİKS (2026-12-27):** köpük taşıran çamaşır makinesi → duvar vanası (vana kolu) → yerdeki köpük gölüne saç kurutma (`Ufleyici`; makine çalışırken tutarsan köpük savrulur = tuzak); gizli: köpük balonu asası | `Pudra` |
-| 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`). Bitiş (2026-12-27): balkon masasındaki açık yemliğe yem dökülür, iki serçe konup gagalar; çocuk kapıdan balkona çıkıp masanın yanında kuşları izlerken kazanılır | `Kirilma` |
+| 45 | ``D2_45_BalkonZili`` | Salon ↔ Balkon (`KAM 1↔2`) · T15 | — | **YENİ:** İki Oda Senkronu (`KAM 1↔2`). Bitiş (2026-12-27): oyuncu balkon masasındaki yem kabını korkuluğa takılı açık yemliğe döker, iki serçe konup gagalar; çocuk kapıdan balkona çıkıp korkulukta kuşları izlerken kazanılır (KAM 2 açısı değişmedi) | `Kirilma` |
 | 46 | ``D2_46_VidaliRobot`` | Çatı/Garaj A · T12 | — | **YENİ:** Vida Pop-up (`Vida`) + Pil | `BoyaKovasi` *(yeni)* |
 | 47 | ``D2_47_KurabiyeKoku`` | Mutfak B (Ada) · T14 | — | **YENİ:** Görünür Koku Bulutu (`KokuBulutu`) | `Un` |
 | 48F | ``D2_48_MakyajFinal`` | Ebeveyn A · T9 | F | **FİNAL:** Fermuar + Pompa + Vida | `Bant` *(yeni)* |
