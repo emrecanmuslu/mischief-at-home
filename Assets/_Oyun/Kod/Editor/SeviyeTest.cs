@@ -577,9 +577,10 @@ namespace Yaramaz.Editor
         static int rDokunusHata, rDokunusHataTop;
         static Component CozumBileseni(Etkilesimli e)
         {
-            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is ITestCozum) return c;
+            // içindeki başka eşyanın bileşeni sayılmaz (S16: çekmecenin içindeki koli bandının penceresi çekmece sanılıyordu)
+            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is ITestCozum && c.GetComponentInParent<Etkilesimli>() == e) return c;
             if (e is IDokunulur) return e;
-            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is IDokunulur) return c;
+            foreach (var c in e.GetComponentsInChildren<MonoBehaviour>()) if (c is IDokunulur && c.GetComponentInParent<Etkilesimli>() == e) return c;
             return null;
         }
         static void DokunusDenetle(Durum d, string kimlik)

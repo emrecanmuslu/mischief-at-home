@@ -185,7 +185,11 @@ namespace Yaramaz
             }
             return bulundu;
         }
-        static bool Gecirgen(Collider c) => c.gameObject.layer == GecirgenKatman && c.GetComponentInParent<ISuruklenir>() == null
+        // Kamera ile çocuk arasında saydamlaşmış duvar/bölme de geçirgendir (gece denetimi 2026-12-27, Seviye 5: radyo saydam bölmenin
+        // ardında görünüyor ama bölmenin çarpıştırıcısı her basışı yutuyordu). Oyuncu ardını görüyorsa parmağı da ardına ulaşır;
+        // etkileşimli eşya saydamlaşsa da dokunuşu alır (kural aynı).
+        static bool Gecirgen(Collider c) => (c.gameObject.layer == GecirgenKatman || (c.TryGetComponent<Renderer>(out var r) && Saydamlastirici.AsilMalzeme(r) != null))
+            && c.GetComponentInParent<ISuruklenir>() == null
             && c.GetComponentInParent<IDokunulur>() == null && c.GetComponentInParent<IGirisYakalayici>() == null;
 
         /// Yakalayan mod: basışta önce genel yakalayıcı, sonra dokunulan nesnedeki yakalayıcı sorulur.
