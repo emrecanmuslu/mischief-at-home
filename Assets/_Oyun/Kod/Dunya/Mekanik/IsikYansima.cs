@@ -101,18 +101,72 @@ namespace Yaramaz
 
         Vector3 LekeYeri(int i) => transform.TransformPoint(lekeYerleri != null && i < lekeYerleri.Length ? lekeYerleri[i] : Vector3.forward);
 
+        static readonly RaycastHit[] yuzeyTampon = new RaycastHit[8];
+        /// Leke altındaki yüzeyin hemen üstünde durur (2026-12-27: halının altında kalıp görünmüyordu). Kendi parçaları ve serbest eşyalar sayılmaz.
+        Vector3 Yuzeye(Vector3 p)
+        {
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 0.4f, p.z), Vector3.down, yuzeyTampon, 0.6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float y = p.y;
+            for (int i = 0; i < n; i++)
+            {
+                var c = yuzeyTampon[i].collider;
+                if (c.transform.IsChildOf(transform) || c.attachedRigidbody != null || yuzeyTampon[i].point.y > p.y + 0.12f) continue;
+                y = Mathf.Max(y, yuzeyTampon[i].point.y + 0.006f);
+            }
+            return new Vector3(p.x, y, p.z);
+        }
+
         void Ayarla(int i, bool hemen)
         {
             aci = i;
             if (ayna != null) { var e = new Vector3(0, Acilar[i], 0); if (hemen) ayna.localEulerAngles = e; else Tween.LocalEulerAngles(ayna, ayna.localEulerAngles, e, 0.18f, Ease.OutBack); }
-            if (leke != null) { if (hemen) leke.position = LekeYeri(i); else Tween.Position(leke, LekeYeri(i), 0.25f, Ease.OutQuad); }
+            if (leke != null) { var lp = Yuzeye(LekeYeri(i)); if (hemen) leke.position = lp; else Tween.Position(leke, lp, 0.25f, Ease.OutQuad); }
         }
 
         public void Dokun()
         {
             if (kip != Kip.Ayna || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
+            // 2026-12-27 (kullanıcı kuralı: fiziksel iş mini oyunla): ayna keçe pencerede yana sürüklenerek ayarlanır; dünyadaki ayna ve
+            // ışık lekesi parmakla canlı kayar, tuzak açısına yaklaşınca leke büyüyüp uyarır. Bırakınca en yakın çentikte değerlendirilir.
+            if (KecePopUp.Acik) return;
+            ++dokunus; // bekleyen tuzak/doğru değerlendirmesi düşer (eski "yeniden dokun" kuralı)
+            LekeOlcekSifirla();
+            var ayar = new PopUpAyar { aynaBas = aci, aynaOnizle = Onizle, kucukUstte = LekeAltta() };
+            KecePopUp.Ac(PopUpModu.Ayna, ayar, s =>
+            {
+                if (this == null) return;
+                if (s > 0 && int.TryParse(ayar.ek, out var i)) Sec(Mathf.Clamp(i, 0, 3));
+                else { LekeOlcekSifirla(); Ayarla(aci, true); } // vazgeçti: ayna eski açısına
+            });
+        }
+
+        /// Işık lekesinin yolu ekranın alt yarısında mı (küçük pencere onu örtmesin diye üste geçer)?
+        bool LekeAltta()
+        {
+            var kam = Camera.main; if (kam == null || lekeYerleri == null) return false;
+            float y = 0f; int n = 0;
+            for (int i = 0; i < lekeYerleri.Length && i < 4; i++) { var v = kam.WorldToViewportPoint(LekeYeri(i)); if (v.z > 0f) { y += v.y; n++; } }
+            return n > 0 && y / n < 0.45f;
+        }
+
+        /// Sürüklerken (pencere açık, zaman durmuş): ayna ve leke 0..3 arası sürekli konumda; tuzağa yakınsa leke büyür (uyarı).
+        void Onizle(float u)
+        {
+            if (this == null) return;
+            u = Mathf.Clamp(u, 0f, 3f); int i = Mathf.Min(Mathf.FloorToInt(u), 2); float f = u - i;
+            if (ayna != null) ayna.localEulerAngles = new Vector3(0, Mathf.Lerp(Acilar[i], Acilar[i + 1], f), 0);
+            if (leke != null)
+            {
+                leke.position = Yuzeye(Vector3.Lerp(LekeYeri(i), LekeYeri(i + 1), f));
+                if (lekeTabanVar) leke.localScale = tuzakAci >= 0 && Mathf.Abs(u - tuzakAci) < 0.4f ? lekeTaban * 1.35f : lekeTaban;
+            }
+        }
+
+        /// Pencerede seçilen açı: eski dokunuşla aynı değerlendirme (ayna durunca; doğru → yansıdı, tuzakta kalırsa göz kamaşır).
+        void Sec(int yeni)
+        {
             LekeOlcekSifirla(); // önceki uyarının titremesi yarıda kalsa da leke kendi boyunda
-            Ayarla((aci + 1) % 4, false);
+            Ayarla(yeni, true);
             int no = ++dokunus;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 1.2f, 8f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
             // değerlendirme ayna durunca: araya dokunuş girerse eski açının sonucu düşer

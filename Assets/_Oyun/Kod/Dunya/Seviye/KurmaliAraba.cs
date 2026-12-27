@@ -39,8 +39,25 @@ namespace Yaramaz
         public void Dokun()
         {
             if (esya == null || esya.kirikMi || suruyor || hopluyor) return;
-            if (kurma < enCokTur) kurma++;
-            if (anahtar != null) Tween.LocalRotation(anahtar, anahtar.localRotation * Quaternion.Euler(0f, 0f, 120f), 0.3f, Ease.OutBack);
+            // 2026-12-27 (kullanıcı kuralı: fiziksel iş mini oyunla): anahtar keçe pencerede daire çizerek çevrilir; her tam tur bir tur
+            // (en çok enCokTur), sayaç görünür. Parmak kalkınca o kadar turla biter (pencere ek = toplam tur).
+            if (KecePopUp.Acik) return;
+            var ayar = new PopUpAyar { kurma = "araba", kurmaBas = kurma, kurmaEnCok = enCokTur };
+            KecePopUp.Ac(PopUpModu.Kurma, ayar, s =>
+            {
+                if (s <= 0 || this == null) return;
+                int tur = int.TryParse(ayar.ek, out var n) ? n : kurma + 1; // ek yoksa (test) bir tur
+                Kuruldu(Mathf.Clamp(tur, 1, enCokTur));
+            });
+        }
+
+        /// Pencerede kurma bitti: tur sayısı yazılır, anahtar dünyada da döner, kısa bekleyip yerdeyse yola çıkar.
+        void Kuruldu(int tur)
+        {
+            if (esya == null || esya.kirikMi || suruyor || hopluyor) return;
+            int fark = Mathf.Max(1, tur - kurma);
+            kurma = tur;
+            if (anahtar != null) { var bas = anahtar.localRotation; Tween.Custom(anahtar, 0f, 360f * fark, 0.25f + 0.15f * fark, (k, v) => k.localRotation = bas * Quaternion.Euler(0f, 0f, v), Ease.OutCubic); }
             Ses.Cal3B(Ses.Tur.Kurma, transform.position, 0.8f, 0.95f + kurma * 0.06f, 6f); // yay gerilirken kurma tıkırtısı
             Tween.PunchScale(transform, transform.localScale * 0.05f, 0.2f, 6);
             Bekle(1.0f);

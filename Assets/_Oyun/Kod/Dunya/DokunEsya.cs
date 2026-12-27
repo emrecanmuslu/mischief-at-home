@@ -26,6 +26,10 @@ namespace Yaramaz
         [Tooltip("Kollu vana (2026-12-27, kullanıcı kuralı: fiziksel iş tek dokunuşla bitmez): açmak da kapamak da keçe pencerede kol elle çevrilerek olur (KecePopUp Vana, vanaKolu)")]
         public bool kolluVana;
         Vector3 olcek; Tween vurguTw; Kilit kilit; bool ilkAcik;
+        /// Elle yapılan iş (2026-12-27, kullanıcı kuralı): şalter kolu aşağı çekilir / yukarı itilir (KecePopUp Salter), mutfak
+        /// zamanlayıcısının kadranı çevrilir (Kadran "zamanlayici"). Kimlikten: dünyadaki her şalter ve zamanlayıcı aynı pencereyi açar.
+        enum ElIs { Yok, Salter, Zamanlayici }
+        ElIs ElIsTuru => kimlik == "salter" ? ElIs.Salter : kimlik == "zamanlayici" ? ElIs.Zamanlayici : ElIs.Yok;
         /// Bölüm verisi (D3-8, A3b): "kilit=kimlik" başka bir eşyanın kilidine bağlı (ör. vana dolabının kilidi açılmadan vana dönmez;
         /// kilit açılınca kendiliğinden dönmez, oyuncu dokunur). "fiskiye=x,z" açıkken o noktada fıskiye su saçar.
         string bagliKilit; Vector2? fiskiyeYeri; FiskiyeSuyu fiskiye;
@@ -36,7 +40,7 @@ namespace Yaramaz
         {
             olcek = transform.localScale; ilkAcik = acik; Gorunum();
             kilit = GetComponent<Kilit>();
-            if (kilit != null && !cevirerekAc && !kolluVana) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
+            if (kilit != null && !cevirerekAc && !kolluVana && ElIsTuru == ElIs.Yok) kilit.Acildi += () => Tween.Delay(this, 0.3f, d => { if (!d.acik) d.Dokun(); });
         }
 
         /// Yerleşim durumu (Dünya 2, 2026-12-19): "acik=1" açık başlar (ör. açık duran çatı kapağı/pencere; dokununca kapanır).
@@ -80,6 +84,27 @@ namespace Yaramaz
                 bool kapat = acik;
                 KecePopUp.Ac(PopUpModu.Vana, s => { if (s > 0 && this != null && acik == kapat) Degistir(); }, ayar: new PopUpAyar { vanaKolu = true, vanaKapat = kapat });
                 return;
+            }
+            // çark musluk açıkken (Sv28 bahçe musluğu): kapatmak da elle; kolu sağa çevirip suyu kes (vana kolu penceresi)
+            if (cevirerekAc && acik)
+            {
+                if (KecePopUp.Acik) return;
+                KecePopUp.Ac(PopUpModu.Vana, s => { if (s > 0 && this != null && acik) Degistir(); }, ayar: new PopUpAyar { vanaKolu = true, vanaKapat = true });
+                return;
+            }
+            switch (ElIsTuru)
+            {
+                case ElIs.Salter:
+                {
+                    if (KecePopUp.Acik) return;
+                    bool indir = acik;
+                    KecePopUp.Ac(PopUpModu.Salter, new PopUpAyar { salterIndir = indir }, s => { if (s > 0 && this != null && acik == indir) Degistir(); });
+                    return;
+                }
+                case ElIs.Zamanlayici when !acik:
+                    if (KecePopUp.Acik) return;
+                    KecePopUp.Ac(PopUpModu.Kadran, s => { if (s > 0 && this != null && !acik) Degistir(); }, ayar: new PopUpAyar { kadran = "zamanlayici" });
+                    return;
             }
             if (cevirerekAc && !acik)
             {

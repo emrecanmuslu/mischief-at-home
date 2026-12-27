@@ -59,6 +59,14 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.7f, 1.3f, 8f);
                 return;
             }
+            // 2026-12-27 (kullanıcı kuralı: fiziksel iş mini oyunla): açma düğmesi keçe pencerede sağa çevrilir (ilk çentik "tık", sonra cızırtı)
+            if (KecePopUp.Acik) return;
+            KecePopUp.Ac(PopUpModu.Kurma, new PopUpAyar { kurma = "radyo" }, s => { if (s > 0 && this != null && !acik) Ac(); });
+        }
+
+        void Ac()
+        {
+            if (esya == null || esya.kirikMi || acik) return;
             acik = true;
             Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.9f, 0.8f, 8f);
             if (kadran != null) kadran.RenkCanli(kadranAcik);

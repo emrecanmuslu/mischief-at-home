@@ -9,7 +9,7 @@ namespace Yaramaz
 {
     // Dünya 2/3 (Aşama 6, 2026-12-19): Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz (KecePopUp.Dunya2.cs), Frekans, DengeKule,
     // DengeLabirent (KecePopUp.Dunya3.cs). Sıra değişmez (bölüm verisinde sayı olarak yazılı).
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent }
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent, Salter, Kurma, Ayna }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -58,13 +58,15 @@ namespace Yaramaz
             onceZaman = Time.timeScale; Time.timeScale = 0f; onceKilit = Dokunma.Kilitli; Dokunma.Kilitli = true;
             kok = (RectTransform)transform; kok.SetParent(Mekanik.Katman, false);
             kok.anchorMin = Vector2.zero; kok.anchorMax = Vector2.one; kok.offsetMin = kok.offsetMax = Vector2.zero;
-            var karart = Mekanik.Duz("Karartma", kok, Vector2.zero, new Color(0.12f, 0.08f, 0.05f, 0.55f));
+            // ayna (2026-12-27): küçük pencere ekranın altında, karartma hafif: dünyadaki ışık lekesi canlı görünsün
+            bool kucuk = mod == PopUpModu.Ayna;
+            var karart = Mekanik.Duz("Karartma", kok, Vector2.zero, new Color(0.12f, 0.08f, 0.05f, kucuk ? 0.12f : 0.55f));
             karart.anchorMin = Vector2.zero; karart.anchorMax = Vector2.one; karart.offsetMin = karart.offsetMax = Vector2.zero;
-            panel = Mekanik.Kece("Panel", kok, new Vector2(880, 920), Mekanik.KeceKrem, 70);
-            panel.anchoredPosition = new Vector2(0, 40);
-            alan = Mekanik.Duz("Alan", panel, new Vector2(760, 620), new Color(0, 0, 0, 0)); alan.anchoredPosition = new Vector2(0, -40);
+            panel = Mekanik.Kece("Panel", kok, kucuk ? new Vector2(880, 560) : new Vector2(880, 920), Mekanik.KeceKrem, 70);
+            panel.anchoredPosition = kucuk ? new Vector2(0, ayar.kucukUstte ? 520 : -600) : new Vector2(0, 40);
+            alan = Mekanik.Duz("Alan", panel, kucuk ? new Vector2(760, 380) : new Vector2(760, 620), new Color(0, 0, 0, 0)); alan.anchoredPosition = new Vector2(0, kucuk ? -60 : -40);
             kapat = Mekanik.Kece("Kapat", panel, new Vector2(110, 110), Mekanik.KeceKirmizi, 55);
-            kapat.anchoredPosition = new Vector2(380, 410);
+            kapat.anchoredPosition = kucuk ? new Vector2(380, 230) : new Vector2(380, 410);
             Mekanik.Yazi("X", kapat, new Vector2(90, 90), Vector2.zero, 56, Color.white, "X");
             string baslik = mod switch
             {
@@ -75,10 +77,11 @@ namespace Yaramaz
                 PopUpModu.Sil => Dil.T("popup.sil", "Peçeteyle lekeleri sil!"),
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent => YeniBaslik(),
+                PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna => ElIsBaslik(),
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             // başlık: keçe dikişinden ve kapat düğmesinden uzak, iç kenar boşluklu (2026-12-19 onay sayfası: ilk harf kesiliyordu)
-            var bt = Mekanik.Yazi("Baslik", panel, new Vector2(640, 116), new Vector2(-38, 360), 50, Mekanik.KeceKahve, baslik);
+            var bt = Mekanik.Yazi("Baslik", panel, new Vector2(640, 116), new Vector2(-38, kucuk ? 190 : 360), 50, Mekanik.KeceKahve, baslik);
             bt.margin = new Vector4(14, 4, 14, 4); bt.overflowMode = TMPro.TextOverflowModes.Overflow; baslikYazi = bt;
             switch (mod)
             {
@@ -88,6 +91,7 @@ namespace Yaramaz
                 case PopUpModu.Vana: if (ayar.vanaKolu) VanaKoluKur(); else VanaKur(); break;
                 case PopUpModu.Sil: SilKur(); break;
                 case PopUpModu.Dolum: DolumKur(); break;
+                case PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna: ElIsKur(); break;
                 default: YeniKur(); break;
             }
             panel.localScale = Vector3.one * 0.6f;
@@ -158,6 +162,7 @@ namespace Yaramaz
 
         string KadranBaslik()
         {
+            if (ayar.kadran == "zamanlayici") return Dil.T("popup.zamanlayici", "Kadranı sağa çevir, zamanlayıcıyı kur!");
             if (ayar.kadran == "saat") return Dil.F("popup.saat", "Yelkovanı daire çizerek çevir: saat {0} olsun!", ayar.saatHedef);
             if (ayar.kadran == "radyo")
                 return ayar.gizliHedef ? Dil.T("popup.kadranRadyoGizli", "Radyoyu doğru istasyona çevir!") : Dil.T("popup.kadranRadyo", "Radyoyu yeşil istasyona çevir!");
@@ -167,6 +172,7 @@ namespace Yaramaz
         void KadranKur()
         {
             if (ayar.kadran == "saat") { SaatKur(); return; }
+            if (ayar.kadran == "zamanlayici") { ZamanlayiciKur(); return; }
             bool gizli = ayar.gizliHedef; kadranRadyo = ayar.kadran == "radyo";
             if (kadranRadyo) Dunya23Ses.Hazirla();
             var kt = Cizim("kadran_Tabla");
@@ -332,6 +338,8 @@ namespace Yaramaz
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
                 if (saatKip) saatOnceki = float.NaN;
+                if (zamanKip) zamanOnceki = float.NaN;
+                if (ElIsMi) ElIsBasti(y);
                 if (vanaKolKip) VanaKoluBasti();
                 if (mod == PopUpModu.Kadran) { kadranTuttu = (y - kadranMerkez).magnitude < 300f; kadranDondu = false; }
                 if (YeniModMu) YeniBasti(y);
@@ -339,6 +347,7 @@ namespace Yaramaz
             }
             if (p.press.wasReleasedThisFrame) { basili = false; if (mendil != null) mendil.gameObject.SetActive(false); Birakti(y); return; }
             if (YeniModMu) { YeniKare(y, basili); return; }
+            if (ElIsMi) { ElIsKare(y); return; }
             if (mod == PopUpModu.Bant) BantKare();
             if (vanaKolKip) VanaKoluKare();
             if (!basili) return;
@@ -346,7 +355,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Kes: Kes(y); break;
                 case PopUpModu.Bant: Bantla(y); break;
-                case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else Cevir(y); break;
+                case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else if (zamanKip) ZamanCevir(y); else Cevir(y); break;
                 case PopUpModu.Vana: if (vanaKolKip) VanaKoluCevir(y); else VanaCevir(y); break;
                 case PopUpModu.Sil: Sil(y); break;
                 default: Doldur(); break;
@@ -734,8 +743,10 @@ namespace Yaramaz
         void Birakti(Vector2 y)
         {
             if (YeniModMu) { YeniBirakti(y); return; }
+            if (ElIsMi) { ElIsBirakti(); return; }
             if (mod == PopUpModu.Bant) { BantBirakti(); return; }
             if (mod == PopUpModu.Kadran && saatKip) { SaatBirakti(); return; }
+            if (mod == PopUpModu.Kadran && zamanKip) { ZamanBirakti(); return; }
             if (vanaKolKip) { VanaKoluBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {

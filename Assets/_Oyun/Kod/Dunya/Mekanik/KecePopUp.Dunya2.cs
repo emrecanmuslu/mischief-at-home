@@ -32,7 +32,13 @@ namespace Yaramaz
         public bool gizliHedef;                      // Kadran: hedef dilim işaretsiz (ayar ipucudan öğrenilir); yanlış dilim "tasti"
         public string kadran = "";                   // Kadran görünümü: "" çamaşır makinesi, "radyo" frekans kadranı, "saat" duvar saati
         public int saatBas = 7, saatHedef = 9;       // Kadran "saat" (Seviye 34, 2026-12-27): başlangıç ve hedef saat (1..12)
-        public bool vanaKolu, vanaKapat;             // Vana (2026-12-27): kollu küresel vana görünümü; vanaKapat = kapatma yönü (saat yönü)
+        public bool vanaKolu, vanaKapat;
+        public bool salterIndir;                     // Salter (2026-12-27): şalteri indir (yoksa kaldır)
+        public string kurma = "kutu";                // Kurma: "kutu" müzik kutusu, "araba" kurmalı araba, "radyo" açma düğmesi
+        public int kurmaBas, kurmaEnCok = 3;         // Kurma "araba": önceden kurulu tur ve en çok tur (çıktı ek = tur)
+        public bool kucukUstte;                      // Ayna: küçük pencere ekranın üstünde (ışık lekesi altta kalıyorsa)
+        public int aynaBas;                          // Ayna: başlangıç çentiği (0..3; çıktı ek = seçilen çentik)
+        public Action<float> aynaOnizle;             // Ayna: sürüklerken dünyadaki ayna ve leke (0..3 arası sürekli)             // Vana (2026-12-27): kollu küresel vana görünümü; vanaKapat = kapatma yönü (saat yönü)
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
         public string ek;                            // çıktı
@@ -41,7 +47,7 @@ namespace Yaramaz
     public partial class KecePopUp
     {
         PopUpAyar ayar = new();
-        bool YeniModMu => mod >= PopUpModu.Pompa;
+        bool YeniModMu => mod >= PopUpModu.Pompa && mod <= PopUpModu.DengeLabirent;
         RectTransform tamamDugme; float bekleme;
 
         string YeniBaslik() => mod switch

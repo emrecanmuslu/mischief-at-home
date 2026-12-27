@@ -40,8 +40,17 @@ namespace Yaramaz
         {
             if (esya == null || esya.kirikMi) return;
             if (caliyor) { Tween.PunchScale(transform, transform.localScale * 0.05f, 0.25f, 6); return; }
-            kurma++;
-            if (kol != null) Tween.LocalRotation(kol, kol.localRotation * Quaternion.Euler(180f, 0f, 0f), 0.35f, Ease.OutBack);
+            // 2026-12-27 (kullanıcı kuralı: fiziksel iş mini oyunla): kurma kolu keçe pencerede daire çizerek çevrilir, yay göstergesi dolar
+            if (KecePopUp.Acik) return;
+            KecePopUp.Ac(PopUpModu.Kurma, new PopUpAyar { kurma = "kutu" }, s => { if (s > 0 && this != null && !caliyor) Kuruldu(); });
+        }
+
+        /// Pencerede kurma bitti: kol dünyada da tam tur döner, yay tıkırtısı, kapak açılıp ninni çalar.
+        void Kuruldu()
+        {
+            if (esya == null || esya.kirikMi) return;
+            kurma = gerekenKurma;
+            if (kol != null) { var bas = kol.localRotation; Tween.Custom(kol, 0f, 360f, 0.5f, (k, v) => k.localRotation = bas * Quaternion.Euler(v, 0f, 0f), Ease.OutCubic); }
             Ses.Cal3B(Ses.Tur.Kurma, transform.position, 0.8f, 0.95f + kurma * 0.06f, 6f); // yay kurma tıkırtısı
             Tween.PunchScale(transform, transform.localScale * 0.06f, 0.25f, 6);
             if (kurma >= gerekenKurma) Tween.Delay(this, 0.4f, m => m.Cal());
