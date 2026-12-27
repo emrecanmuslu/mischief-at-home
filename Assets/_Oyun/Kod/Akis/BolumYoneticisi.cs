@@ -154,6 +154,7 @@ namespace Yaramaz
         void DurumaGir(string k, bool giris = false)
         {
             durumBas = Time.time;
+            var onceki = durum;
             durum = Veri.DurumBul(k);
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
             IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; erkenOldu = false;
@@ -188,6 +189,15 @@ namespace Yaramaz
                 // açılış: çocuk hedefe bakar, kıkırdar; sonra yola koyulur
                 cocuk.Niyetlen(h.transform.position);
                 Tween.Delay(this, 1.4f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
+                return;
+            }
+            // ön adım yapıldı ama hedef aynı (TestFlight 2026-12-27, Seviye 37: kurabiye dolaba kalkınca çocuk hiçbir şey olmamış gibi
+            // ağır çekimde buzdolabına yürümeyi sürdürüyordu, "zincir ilerlemiyor" sanıldı): adımın işe yaradığı görünsün diye çocuk
+            // durup şaşırır (ağır çekim durum değişiminde biter), sonra yeni planla yola çıkar; ipucu sıradaki gerçek adımı gösterir
+            if (onceki != null && onceki != d && onceki.hedef == d.hedef)
+            {
+                cocuk.Saskin(); cocuk.BakDon(h.transform.position);
+                Tween.Delay(this, 1.5f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
                 return;
             }
             // yeni plan (2026-12-14, canlılık): yola çıkmadan bir an düşünür ("şimdi ne yapsam?"), hedefe bakar

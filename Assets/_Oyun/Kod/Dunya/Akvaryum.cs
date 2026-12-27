@@ -43,7 +43,7 @@ namespace Yaramaz
             }
             if (su != null) su.RenkAyarla(suRengi);
             for (int i = 0; i < n; i++) Yuz(i, true);
-            fokurtu = new DonguSesi(transform, "Sesler/Akvaryum", 1f, 1.5f, 6f); FokurtuAc();
+            fokurtu = new DonguSesi(transform, "Sesler/Akvaryum", 0.5f, 1.5f, 6f); FokurtuAc(); // TestFlight 2026-12-27: çok yüksekti, gürlük yarıya (mesafe aynı)
         }
 
         /// D6 (2026-12-22): fokurtu yükleme örtüsü kapanınca yumuşakça başlar (örtü altında kurulan odadan ses gelmesin).
