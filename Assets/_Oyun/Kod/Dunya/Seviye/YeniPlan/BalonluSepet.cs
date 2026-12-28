@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Yaramaz
     /// kurdele düşer, balonlar sepeti sallanarak tavana süzer; sepet orada asılı kalır (çocuk aşağıda zıplar).
     /// Balonlar hafifçe salınır (tek döngü tween; Update yok).
     /// </summary>
-    public class BalonluSepet : MonoBehaviour, IMekanikSonucu
+    public class BalonluSepet : MonoBehaviour, IMekanikSonucu, IKesimHedefi
     {
         public Transform balonlar, kurdele;
         public float tavan = 2.35f;
@@ -41,11 +42,29 @@ namespace Yaramaz
             kurdele.localPosition = new Vector3(yon.x * 0.1f, -boy * 0.5f, yon.z * 0.07f);
         }
 
+        /// Kes yeniden (2026-12-28): makas kurdelenin ortasına sürüklenir; yaklaşınca kurdele parlar.
+        public Vector3 KesimNoktasi => kurdele != null && kurdele.gameObject.activeInHierarchy && kurdele.TryGetComponent<Renderer>(out var r) ? r.bounds.center : transform.position;
+        public void KesimParcalari(List<Renderer> liste) { liste.Clear(); if (kurdele != null && kurdele.TryGetComponent<Renderer>(out var r)) liste.Add(r); }
+
         public void MekanikBitti(string olay)
         {
             if (uctu || olay != "kesildi") return;
             uctu = true;
-            if (kurdele != null)
+            // kurdele kesim yerinden ikiye ayrılır (2026-12-28): üst parça sepetin dibinde sallanarak onunla yükselir, alt parça
+            // bağlı olduğu yüzeye devrilip orada kalır (kesilen bağ görünür)
+            if (kurdele != null && KesimSonucu.Ayir(kurdele, KesimNoktasi, out var a, out var b, out var c))
+            {
+                Transform ust = a.position.y > b.position.y ? a : b, alt = ust == a ? b : a;
+                ust.SetParent(transform, true); alt.SetParent(transform.parent, true); // alt parça sepetle uçmaz, bağlı yüzeyde kalır
+                Tween.PunchLocalRotation(ust, new Vector3(0f, 0f, 28f), 1.4f, 5);
+                var kam = Camera.main; var yan = kam != null ? kam.transform.right : Vector3.right; yan.y = 0f;
+                if (yan.sqrMagnitude < 0.01f) yan = Vector3.right;
+                var d = c - alt.position;
+                var hedefYon = yan.normalized * d.magnitude + Vector3.down * 0.002f;
+                Tween.Rotation(alt, Quaternion.FromToRotation(d, hedefYon) * alt.rotation, 0.55f, Ease.OutBounce);
+                Parcacik.Tutam(c, new Color(0.84f, 0.26f, 0.28f), 4, 0.2f, 0.1f, 0.022f, 0.6f);
+            }
+            else if (kurdele != null)
             {
                 kurdele.SetParent(null, true);
                 Tween.Scale(kurdele, new Vector3(kurdele.localScale.x, 0.02f, kurdele.localScale.z), 0.5f, Ease.InQuad);

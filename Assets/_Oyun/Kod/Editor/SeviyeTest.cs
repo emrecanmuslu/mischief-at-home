@@ -585,6 +585,8 @@ namespace Yaramaz.Editor
                     sonuc = kb; // kapalı kaptaki eşyaya dokunmadan önce oyuncu gibi kabı açar (gece denetimi 2026-12-27, S69 koli bandı dolapta)
                 else if (string.IsNullOrEmpty(a.yer)) { DokunusDenetle(d, esya); sonuc = Dokun(esya); if (sonuc.StartsWith("dokunulamaz") && Esya(esya) != null) sonuc = Kaldir(esya); }
                 else if (a.yer == "cocuk") sonuc = Koy(esya, "cocuk");
+                // sürükle-kes (2026-12-28): adım "makas → kesilecek nesne"; çözücü makası kesim penceresiyle bitirir (TestCoz)
+                else if (Etkilesimli.Bul(esya) is Etkilesimli ke && ke.GetComponentInChildren<PopUpTetik>() is PopUpTetik kpt && kpt.mod == PopUpModu.Kes && kpt.kesHedef == a.yer) sonuc = Dokun(esya);
                 else if (YuvaBul(a.yer) != null) sonuc = Koy(esya, a.yer);
                 else { sonuc = Dokun(esya); if (Etkilesimli.Bul(a.yer) != null) sonuc += " / " + Dokun(a.yer); }
             }

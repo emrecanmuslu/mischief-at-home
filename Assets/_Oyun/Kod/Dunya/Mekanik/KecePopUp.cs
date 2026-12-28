@@ -70,7 +70,7 @@ namespace Yaramaz
             Mekanik.Yazi("X", kapat, new Vector2(90, 90), Vector2.zero, 56, Color.white, "X");
             string baslik = mod switch
             {
-                PopUpModu.Kes => Dil.T("popup.kes", "Kesikli çizgi boyunca parmağını kaydır!"),
+                PopUpModu.Kes => KesBaslik(), // nesneye özel (KecePopUp.Kes.cs)
                 PopUpModu.Bant => Dil.T("popup.bant", "Bandı soldan sağa çek!"), // kap bulunamazsa eski düz bant; bulunursa BantBaslik değiştirir
                 PopUpModu.Kadran => KadranBaslik(),
                 PopUpModu.Vana => ayar.vanaKolu ? VanaKoluBaslik() : Dil.T("popup.vana", "Çarkı sola çevir, suyu aç!"),
@@ -100,26 +100,6 @@ namespace Yaramaz
         }
 
         // ------------------------------------------------------------------ kur
-        static float KesY(float x) => Mathf.Sin(x / 110f) * 70f;
-
-        void KesKur()
-        {
-            // kırmızı kurdele (kalın) + üstünde beyaz kesik çizgi; makas başta solda
-            for (float x = Sol; x <= Sag; x += 18f)
-            {
-                var r = Mekanik.Duz("Kurdele", alan, new Vector2(22, 34), Mekanik.KeceKirmizi); r.anchoredPosition = new Vector2(x, KesY(x));
-                r.localEulerAngles = new Vector3(0, 0, Mathf.Atan(Mathf.Cos(x / 110f) * 70f / 110f) * Mathf.Rad2Deg);
-            }
-            for (float x = Sol; x <= Sag; x += 36f)
-            {
-                var r = Mekanik.Duz("Kesik", alan, new Vector2(20, 6), Color.white); r.anchoredPosition = new Vector2(x, KesY(x));
-                r.localEulerAngles = new Vector3(0, 0, Mathf.Atan(Mathf.Cos(x / 110f) * 70f / 110f) * Mathf.Rad2Deg);
-                kesikler.Add(r);
-            }
-            makas = MakasKur(alan); makas.anchoredPosition = new Vector2(Sol, KesY(Sol));
-            ilerleme = Sol;
-        }
-
         // Keçe çizimler (2026-12-16, kullanıcı seçimi: hepsi A): Araclar/Arayuz/popup_simge.py üretir, Resources/Popup'ta durur.
         // Çizim yoksa eski keçe parçalı çizime düşülür.
         static readonly Dictionary<string, Sprite> cizimler = new();
@@ -601,19 +581,6 @@ namespace Yaramaz
             if (kalan == 0) { mendil.gameObject.SetActive(false); Basardi(); }
         }
 
-        void Kes(Vector2 y)
-        {
-            float t = Time.unscaledTime;
-            makas.GetChild(0).localEulerAngles = new Vector3(0, 0, 14f * Mathf.Abs(Mathf.Sin(t * 14f)));
-            makas.GetChild(1).localEulerAngles = new Vector3(0, 0, -14f * Mathf.Abs(Mathf.Sin(t * 14f)));
-            if (y.x <= ilerleme || y.x > ilerleme + 140f || Mathf.Abs(y.y - KesY(y.x)) > 80f) return;
-            ilerleme = Mathf.Min(y.x, Sag);
-            makas.anchoredPosition = new Vector2(ilerleme, KesY(ilerleme));
-            foreach (var k in kesikler) if (k.anchoredPosition.x < ilerleme) k.GetComponent<UnityEngine.UI.Image>().color = new Color(1, 1, 1, 0.15f);
-            if (t - sonSes > 0.09f) { sonSes = t; Ses.Cal(Ses.Tur.Tik, 0.7f, 1.5f + UnityEngine.Random.Range(-0.1f, 0.1f)); Titresim.Cal(Titresim.Tur.Hafif, 0.6f); }
-            if (ilerleme >= Sag - 4f) Basardi();
-        }
-
         void Cevir(Vector2 y)
         {
             if (ayar.gizliHedef && !kadranTuttu) return; // gizli hedefte kadranın dışına dokunmak ayar seçmez
@@ -769,7 +736,8 @@ namespace Yaramaz
             kapaniyor = true;
             Ses.Cal(Ses.Tur.Yildiz, 0.9f); Titresim.Cal(Titresim.Tur.Orta);
             Tween.PunchScale(panel, Vector3.one * 0.06f, 0.35f, 6, useUnscaledTime: true);
-            Tween.Delay(this, 0.55f, p => p.Kapat(1), useUnscaledTime: true);
+            float bekle = mod == PopUpModu.Kes ? KesBitti() : 0.55f; // Kes: parçalar ayrılıp düşerken pencere biraz daha açık kalır
+            Tween.Delay(this, bekle, p => p.Kapat(1), useUnscaledTime: true);
         }
 
         void Tasti()

@@ -64,7 +64,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: mod=Kes;olayEsya=ip;olayYer=kesildi;etkiKimlik=balon
+    durum: mod=Kes;olayEsya=ip;olayYer=kesildi;etkiKimlik=balon;hedef=balon;cizim=balon
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: f8d83a1b66aa7b54faca0bb965f7190d
@@ -216,11 +216,11 @@ MonoBehaviour:
     ipucuYer: 
     ipucuAdimlari:
     - esya: makas
-      yer: 
+      yer: balon
       yazi:
         anahtar: d2_57.ipucu.kapi.1
-        turkce: "Konsoldaki makasla balon demetini yere ba\u011Flayan ipi kes: balonlar
-          tavana \xE7\u0131ks\u0131n."
+        turkce: "Konsoldaki makas\u0131 balon sepetini yere ba\u011Flayan kurdeleye
+          s\xFCr\xFCkle ve kes: balonlar tavana \xE7\u0131ks\u0131n."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -238,6 +238,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -323,6 +325,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -365,6 +369,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: EtrafaBak
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

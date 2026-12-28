@@ -50,10 +50,19 @@ namespace Yaramaz
         public string bantHedef = "";
         [Tooltip("Ön koşul (D2-16): bu nesne 'yakin' kimlikli eşyaya yakinMesafe'den (m) yakın değilse pencere açılmaz")]
         public string yakin = ""; public float yakinMesafe = 0.45f;
+        [Tooltip("Kes (yeniden, 2026-12-28): kesilecek nesnenin kimliği (durumda \"hedef=\"). Doluysa makas o nesneye sürüklenir; yaklaşınca\n" +
+            "hedef parlar, yeşil kesme simgesi çıkar, bırakınca pencere açılır; başka yere bırakılırsa makas yerine döner. Dokunmak pencere açmaz.")]
+        public string kesHedef = "";
+        [Tooltip("Kes penceresinin çizimi: fiyonk (saksı kurdelesi), balon (balonlu sepet kurdelesi), camasir (çamaşır ipi), sebil (musluk kurdelesi); boş = eski genel şerit")]
+        public string cizim = "";
         /// Sızıntı (D2-15, A3b): "sizinti=x,y,z" — bantlanacak delik dünyada görünür: bu noktadan su sızar; bantlanınca (olayEsya
         /// olayYer olayı) sızıntı durur, deliğin üstünde bant parçası kalır.
         Vector3? sizinti;
         bool bitti; PopUpAyar ayar; SurukleEsya cikan;
+        // sürükle-kes (2026-12-28)
+        SurukleEsya makas; Vector3 evKonum; bool yakinda, isaretAcik;
+        bool SurukleKes => mod == PopUpModu.Kes && !string.IsNullOrEmpty(kesHedef);
+        Etkilesimli KesHedefi => Etkilesimli.Bul(kesHedef);
         /// Pencere başarıyla bitti (bir daha açılmaz).
         public bool Bitti => bitti;
         readonly Dictionary<string, string> son = new();
@@ -68,13 +77,88 @@ namespace Yaramaz
                 SizintiSuyu.Kur(transform.parent, sizinti.Value, olayEsya, string.IsNullOrEmpty(olayYer) ? "bantlandi" : olayYer, r != null ? r.sharedMaterial : null);
             }
             if (!bitti && !string.IsNullOrEmpty(cikar) && Etkilesimli.Bul(cikar) is SurukleEsya c) { cikan = c; c.Sakla(null); c.gameObject.SetActive(false); }
+            if (SurukleKes)
+            {
+                makas = GetComponent<SurukleEsya>(); evKonum = transform.position;
+                // fiyonk çizimli hedefte kesilecek görünür parça yoksa (Seviye 53 saksısı) hedefe hediye fiyonku bağlanır
+                var h = KesHedefi;
+                if (cizim == "fiyonk" && h != null && h.GetComponentInChildren<IKesimHedefi>() == null) h.gameObject.AddComponent<KesikFiyonk>();
+            }
         }
 
-        void OnEnable() => Olaylar.Oldu += Duy;
-        void OnDisable() => Olaylar.Oldu -= Duy;
+        void OnEnable() { Olaylar.Oldu += Duy; SurukleEsya.Birakildi += Birakildi; }
+        void OnDisable() { Olaylar.Oldu -= Duy; SurukleEsya.Birakildi -= Birakildi; if (isaretAcik) { KesimIsareti.Kapat(); isaretAcik = false; } }
+
+        // ---------------- sürükle-kes (Kes yeniden, 2026-12-28) ----------------
+        // Kullanıcı bulgusu: makasa dokununca hep aynı genel şerit açılıyor, oyuncu neyi kestiğini anlamıyordu. Artık makas kesilecek
+        // nesneye sürüklenir: tutulunca hedef hafifçe parlar, yaklaşınca güçlü parlar + yeşil kesme simgesi + tık; bırakınca o nesneye
+        // özel pencere açılır. Başka yere bırakılan makas kavisle yerine döner (sürükle-bırak dili). Update yalnız makas tutulurken iş yapar.
+        void Update()
+        {
+            if (!SurukleKes || makas == null) return;
+            bool tut = makas.Tutuluyor && !bitti && !KecePopUp.Acik && (BolumYoneticisi.Etkin == null || BolumYoneticisi.Etkin.Aktif);
+            if (!tut) { if (isaretAcik) { KesimIsareti.Kapat(); isaretAcik = false; yakinda = false; } return; }
+            var h = KesHedefi; if (h == null) return;
+            bool y = HedefeYakin(h);
+            if (y && !yakinda) { Ses.Cal(Ses.Tur.Tik, 0.7f, 1.35f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f); }
+            yakinda = y; isaretAcik = true;
+            KesimIsareti.Guncelle(h, y);
+        }
+
+        /// Makas kesim noktasına yakın mı: dünyada 0,38 m ya da ekranda ekran boyunun %7,5'i (parmak kesim noktasının üstünde).
+        bool HedefeYakin(Etkilesimli h)
+        {
+            var p = makas.TutmaNoktasi; var c = KesimIsareti.Nokta(h);
+            if ((p - c).sqrMagnitude < 0.38f * 0.38f) return true;
+            var kam = Mekanik.Kamera; if (kam == null) return false;
+            var a = kam.WorldToScreenPoint(p); var b = kam.WorldToScreenPoint(c);
+            if (a.z <= 0f || b.z <= 0f) return false;
+            return ((Vector2)a - (Vector2)b).magnitude < Screen.height * 0.075f;
+        }
+
+        void Birakildi(SurukleEsya e)
+        {
+            if (e == null || e != makas || !SurukleKes || bitti) return;
+            var h = KesHedefi;
+            bool y = h != null && HedefeYakin(h);
+            if (isaretAcik) { KesimIsareti.Kapat(); isaretAcik = false; yakinda = false; }
+            if (y) { Titresim.Cal(Titresim.Tur.Hafif, 0.6f); PencereAc(); if (!KecePopUp.Acik) YerineDon(); }
+            else YerineDon();
+        }
+
+        /// Makas hedefin yanına bırakılmadı (ya da pencere kapatıldı): kısa bekleyip kavisle başladığı yere hoplar.
+        void YerineDon()
+        {
+            if (makas == null) return;
+            Tween.Delay(this, 0.35f, t =>
+            {
+                var m = t.makas;
+                if (m == null || m.Tutuluyor || t.bitti || KecePopUp.Acik || !m.gameObject.activeInHierarchy) return;
+                if (m.Bulundugu != null && m.Bulundugu.kimlik == "cocuk") return; // çocuğa verildiyse elinden alınmaz
+                if ((m.transform.position - t.evKonum).sqrMagnitude < 0.05f * 0.05f) return;
+                m.Hopla(t.evKonum + Vector3.up * 0.02f, 0.55f);
+            });
+        }
+
+        string YonergeMetni => cizim == "camasir" ? Dil.T("kes.surukleIp", "Makası çamaşır ipine sürükle!") : Dil.T("kes.surukle", "Makası kurdeleye sürükle!");
         void Duy(Olay o) { if (!string.IsNullOrEmpty(o.esya)) son[o.esya] = o.tur == OlayTuru.Alindi ? null : o.yer; }
 
         public void Dokun()
+        {
+            if (bitti || KecePopUp.Acik) return;
+            if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
+            if (SurukleKes)
+            {
+                // sürüklemeden dokunuş: makas kıpırdar, kesilecek yer iki kez parlar, "makası … sürükle" balonu
+                Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 9f), 0.35f, 10);
+                Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.6f, 1.2f);
+                KesimIsareti.Yonerge(KesHedefi, transform.position, YonergeMetni);
+                return;
+            }
+            PencereAc();
+        }
+
+        void PencereAc()
         {
             if (bitti || KecePopUp.Acik) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
@@ -125,6 +209,7 @@ namespace Yaramaz
                 ipucu = ipucu, ipucuAci = ipucuAci, tamBonus = tamBonus, hedefler = Liste(hedefler), okEski = okEski,
                 hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye, kule = kuleGorunum,
                 gizliHedef = gizliHedef, kadran = kadranGorunum, bantHedef = bantHedef, hedefKimlik = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya,
+                kesCizim = mod == PopUpModu.Kes ? cizim : "",
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
@@ -210,7 +295,8 @@ namespace Yaramaz
                     case "tam": tamBonus = B(); break;
                     case "hedefler": hedefler = v; break;
                     case "okEski": okEski = I(); break;
-                    case "hedef": frekans = F(); break;
+                    case "hedef": frekans = F(); kesHedef = v; break; // Frekans: sayı; Kes: kesilecek nesnenin kimliği
+                    case "cizim": cizim = v; break;
                     case "gizli": gizliFrekans = F(); break;
                     case "tuzak": tuzakFrekans = F(); break;
                     case "sure": kuleSure = F(); break;
@@ -244,13 +330,16 @@ namespace Yaramaz
         void Sonuc(int s)
         {
             string esya = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya;
-            if (s == 0) return;
+            if (s == 0) { if (SurukleKes) YerineDon(); return; }
             string ek = ayar != null ? ayar.ek : null;
             string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
             if (s > 0) { bitti = true; Cikar(); }
             if (!string.IsNullOrEmpty(etkiKimlik) && Etkilesimli.Bul(etkiKimlik) is Etkilesimli e)
                 foreach (var m in e.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
             foreach (var m in GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
+            // sürükle-kes: kesilen nesnenin kendi sonucu da (ör. saksıdaki fiyonk düşer); etkiKimlik ile aynıysa iki kez çağrılmaz
+            if (SurukleKes && kesHedef != etkiKimlik && KesHedefi is Etkilesimli kh)
+                foreach (var m in kh.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, esya, olay);
         }
     }

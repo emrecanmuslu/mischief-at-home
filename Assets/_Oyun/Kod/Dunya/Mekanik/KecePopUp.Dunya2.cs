@@ -42,6 +42,7 @@ namespace Yaramaz
         public Action<float> aynaOnizle;             // Ayna: sürüklerken dünyadaki ayna ve leke (0..3 arası sürekli)             // Vana (2026-12-27): kollu küresel vana görünümü; vanaKapat = kapatma yönü (saat yönü)
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
+        public string kesCizim = "";                 // Kes (2026-12-28): fiyonk, balon, camasir, sebil; "" eski genel şerit
         public string ek;                            // çıktı
     }
 

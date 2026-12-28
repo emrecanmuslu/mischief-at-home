@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace Yaramaz
     /// küçük su serpintisi); çarpıştırıcı da bohça boyuna iner. Update yok: dalga tek döngü, ilk tutuşta durur.
     /// </summary>
     [RequireComponent(typeof(SurukleEsya))]
-    public class B4_Carsaf : MonoBehaviour
+    public class B4_Carsaf : MonoBehaviour, IKesimHedefi
     {
         public GameObject asili, katli;
         [Tooltip("Rüzgârda dalgalanan parça (asılıyken)")]
@@ -21,6 +22,23 @@ namespace Yaramaz
         SurukleEsya esya; Tween salinim; bool toplandi;
 
         void Awake() { esya = GetComponent<SurukleEsya>(); }
+
+        // Kes yeniden (Sv64, 2026-12-28): makas çarşafın asılı olduğu ipe sürüklenir; kesim noktası çarşafın üst kenarının ortası
+        // (ipin üstü), yaklaşınca ip ve çarşafın mandalları parlar. Kesilince ip ikiye ayrılıp direklerden sarkar (CamasirIpi.Kes).
+        public Vector3 KesimNoktasi => transform.TransformPoint(0f, 0.41f, 0f);
+        public void KesimParcalari(List<Renderer> liste)
+        {
+            liste.Clear();
+            var ip = EnYakinIp(); if (ip != null && ip.IpGorseli != null && ip.IpGorseli.gameObject.activeInHierarchy) liste.Add(ip.IpGorseli);
+            if (asili != null && asili.activeInHierarchy) foreach (var r in asili.GetComponentsInChildren<Renderer>()) if (r.name.StartsWith("Mandal")) liste.Add(r);
+        }
+
+        CamasirIpi EnYakinIp()
+        {
+            CamasirIpi en = null; float d = 1.5f * 1.5f;
+            foreach (var c in CamasirIpi.Hepsi) { if (c == null) continue; float x = (c.transform.position - transform.position).sqrMagnitude; if (x < d) { d = x; en = c; } }
+            return en;
+        }
 
         void Start()
         {
@@ -38,6 +56,7 @@ namespace Yaramaz
             // Sv64 (gece denetimi 2026-12-28): makasla çamaşır ipi kesilince çarşaf mandallardan kurtulup yere düşer
             bool ipKesildi = o.tur == OlayTuru.Dokunuldu && o.esya == "ip" && o.yer == "kesildi";
             if (!ipKesildi && (o.tur != OlayTuru.Alindi || o.esya != esya.kimlik)) return;
+            if (ipKesildi) { var ip = EnYakinIp(); if (ip != null) ip.Kes(KesimNoktasi); }
             Topla();
             if (ipKesildi && TryGetComponent<Rigidbody>(out var rb))
             {

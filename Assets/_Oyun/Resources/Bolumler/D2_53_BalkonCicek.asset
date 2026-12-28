@@ -104,7 +104,7 @@ MonoBehaviour:
     aci: 30
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi
+    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi;hedef=saksi;cizim=fiyonk
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: e65e99c1297ba5145ae7863c246aff5e
@@ -217,10 +217,11 @@ MonoBehaviour:
     ipucuYer: 
     ipucuAdimlari:
     - esya: makas
-      yer: 
+      yer: saksi
       yazi:
         anahtar: d2_53.ipucu.kurdele.1
-        turkce: Masadaki makasla hediye kurdelesini kes.
+        turkce: "Masadaki makas\u0131 saks\u0131daki fiyonka s\xFCr\xFCkle, hediye
+          kurdelesini kes."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -238,6 +239,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -347,6 +350,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -389,6 +394,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Sula:saksi
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

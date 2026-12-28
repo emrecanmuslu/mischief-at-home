@@ -91,7 +91,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi;etkiKimlik=sepet
+    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi;etkiKimlik=sepet;hedef=sepet;cizim=balon
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: e65e99c1297ba5145ae7863c246aff5e
@@ -229,11 +229,11 @@ MonoBehaviour:
     ipucuYer: 
     ipucuAdimlari:
     - esya: makas
-      yer: 
+      yer: sepet
       yazi:
         anahtar: d2_42.ipucu.sepet.1
-        turkce: "Saks\u0131 raf\u0131ndaki makasa dokun, sepeti masaya ba\u011Flayan
-          kurdeleyi kes: balonlar sepeti u\xE7ursun!"
+        turkce: "Saks\u0131 raf\u0131ndaki makas\u0131 sepetin alt\u0131ndaki kurdeleye
+          s\xFCr\xFCkle ve kes: balonlar sepeti u\xE7ursun!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -252,6 +252,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

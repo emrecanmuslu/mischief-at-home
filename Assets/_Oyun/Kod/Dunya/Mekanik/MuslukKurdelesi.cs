@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
 
@@ -8,12 +9,16 @@ namespace Yaramaz
     /// ("Dokunuldu kurdele kesildi") iki ucu çözülüp tablaya düşer ve kaybolur, musluk açılır (sebilin dolum penceresi ikinci ön koşulu
     /// bu olayı bekler). Kesilmeden sebile dokunulursa kurdele kısa sallanır: neyin engel olduğu görünür. Update yok.
     /// </summary>
-    public class MuslukKurdelesi : MonoBehaviour
+    public class MuslukKurdelesi : MonoBehaviour, IKesimHedefi
     {
         public Transform kurdele;
         public string olayEsya = "kurdele", olayYer = "kesildi";
         public Color renk = new(0.80f, 0.24f, 0.22f);
         bool kesildi;
+
+        /// Kes yeniden (2026-12-28): makas musluktaki kurdeleye sürüklenir; yaklaşınca kurdele parlar.
+        public Vector3 KesimNoktasi => kurdele != null ? kurdele.position : transform.position;
+        public void KesimParcalari(List<Renderer> liste) { liste.Clear(); if (kurdele != null && !kesildi) kurdele.GetComponentsInChildren(liste); }
 
         void OnEnable() => Olaylar.Oldu += OlayGeldi;
         void OnDisable() => Olaylar.Oldu -= OlayGeldi;
