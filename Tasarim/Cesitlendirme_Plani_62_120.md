@@ -32,3 +32,12 @@ Not: anahtar-kilit (`B3_KapiKilidi.cs`) ve koku+vantilatör (`KokuBulutu.cs`) ş
 
 ## 4) İş yükü
 24 yeni çeşit + 1 yeni mini oyun (Oklava) + 7 mevcut pencerenin yeni görünümü; 39 bölümün verisi değişir. Sıra: 62–80 → 81–100 → 101–120. 41–61'de de koku (47, 54, 61) ve anahtar (43) tek sürükleme; kapsam dışı, sonra bakılır.
+
+## Durum (2026-12-28, proje duraklatıldı — kullanıcı Muhtar'a geçti)
+- 62–80 (`3279f894`) ve 81–100 (`d0855c7a`) uygulandı; joystick/zımpara/priz/S64 çadır düzeltmeleri de yapıldı. Hepsi push edildi.
+- TestFlight 1.0.0 (37) yüklendi (etiket ios-xcode-26, koşu 52342454727). Kullanıcı 62–100'ü cihazda test edecek.
+- Sıradaki: kullanıcı "devam" deyince 101–120 (bu planın 3. kısmı).
+- Açık karar: yanlış fiş yalnız uyarsın mı (şu an `yanlisFis` kazası, 9 bölüm)?
+- Kapsam dışı, sonra: 41–61'deki tek sürüklemeli koku (47, 54, 61) ve anahtar (43).
+- Bakılacak: S8 priz kapağı oturuşu (test aracında 0,77 m süzülme görüldü); 82/94'te yeni eşyalar açılış kadrajında görünmüyor.
+- Not: Nisan 2027'den itibaren App Store yüklemesi iOS 27 SDK / Xcode 27 istiyor; iş akışı güncellenmeli. GitHub macOS arm64 kapasitesi doluysa `-f makine=macos-15-intel` işe yaradı.
