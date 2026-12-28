@@ -1,7 +1,6 @@
 # Dunya 2 — D2_ZimparaMakinesi (2026-12-28): atolye tezgahinda duran, fise takili, elle tutulan titresimli (avuc) zimpara makinesi.
-# Parcalar: Govde (hardal sarisi), Sap (ustte avuc tutamagi, koyu gri kaucuk), Taban (koyu gri yassi taban),
-#   Kagit (tabanin altina kenetli zimpara kagidi, kum/bej; on-arka kivrik dilleri tabana kenetli), Dugme (sag yanda kirmizi),
-#   Kablo (arkadan cikar, tezgaha iner, saga kivrilip tezgah ustunde yatar), Toz (arkada kumas toz torbasi).
+# v2 (2026-12-28): Kagit, Taban, Kelepce (metal), Govde (hardal), Havalandirma (koyu yariklar), Sap (kaucuk avuc kapagi),
+#   Dugme (onde), Toz (arkada torba), Kablo (tutamagin arkasindan, tezgaha yatar).
 # 1 birim = 1 m, taban z = 0, model merkezi x = y = 0 (govde), on yuz -Y (Unity -z); her renk parcasi AYRI alt nesne + kendi malzemesi.
 # Yardimcilar ve FBX ayarlari: uret_d2_parti1 (disa_aktar) + dunya3/uret_d3_gece2 (add_lathe, render_tek, olcu).
 # Calistirma: blender -b -P uret_d2_zimpara.py
@@ -76,58 +75,86 @@ def catmull(pts, bol=3):
     out.append(P[-1])
     return out
 
-# ---------------- olculer ----------------
-Z_KAGIT = 0.004            # zimpara kagidi kalinligi (z 0..0.004)
-Z_TABAN = 0.020            # taban ustu
-# Govde kesitleri (z, yari genislik X, yari uzunluk Y): tabana oturan genis etek, yukari dogru yuvarlanan sevimli kubbe
-GOVDE = [(Z_TABAN, 0.049, 0.061), (0.026, 0.053, 0.066), (0.036, 0.054, 0.067), (0.052, 0.051, 0.063),
-         (0.066, 0.046, 0.057), (0.078, 0.039, 0.048), (0.087, 0.030, 0.037), (0.092, 0.020, 0.025)]
+# ---------------- olculer (v2, 2026-12-28: kullanici "gercek zimpara makinesine benzesin") ----------------
+# Gercek 1/4 yaprak avuc zimpara (orbital): kagit + kelepceli dikdortgen taban, havalandirma yarikli motor govdesi,
+# ustte govdeye oturan kaucuk kapli avuc tutamagi, onde acma-kapama dugmesi, arkada toz cikisi + toz torbasi,
+# tutamagin arkasindan gerilim kilifli kablo.
+Z_KAGIT = 0.003
+Z_TABAN = 0.021
+PX, PY = 0.056, 0.066          # taban yari olculeri (11,2 x 13,2 cm)
+# Govde: (z, yari genislik X, yari uzunluk Y) — tabana oturan etek, belde motor govdesi, yukarida tutamaga genisleyen omuz
+GOVDE = [(Z_TABAN, 0.051, 0.061), (0.026, 0.052, 0.062), (0.031, 0.049, 0.059), (0.040, 0.044, 0.053),
+         (0.062, 0.042, 0.051), (0.080, 0.044, 0.054), (0.092, 0.0445, 0.0555), (0.098, 0.040, 0.050)]
+# Sap (kaucuk avuc kapagi): govdenin omzunu sarar, ustte basik kubbe
+SAP = [(0.086, 0.0470, 0.0582), (0.089, 0.0482, 0.0596), (0.100, 0.0480, 0.0594), (0.114, 0.0450, 0.0560),
+       (0.126, 0.0385, 0.0485), (0.134, 0.0280, 0.0360), (0.138, 0.012, 0.016)]
 
-def govde_yari(z):
-    """z yuksekligindeki govde yari genisligi/uzunlugu (dogrusal ara deger)."""
-    for (z0, a0, b0), (z1, a1, b1) in zip(GOVDE, GOVDE[1:]):
+def yari(tablo, z):
+    for (z0, a0, b0), (z1, a1, b1) in zip(tablo, tablo[1:]):
         if z0 <= z <= z1:
             t = (z - z0) / (z1 - z0); return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
-    return GOVDE[-1][1], GOVDE[-1][2]
+    return tablo[-1][1], tablo[-1][2]
 
 
 def m_zimpara():
-    # --- Kagit: tabanin altinda ince levha (kosesi yuvarlak) + on/arka kenarda tabana kivrilip kenetlenen diller ---
+    # --- Kagit: tabanin altinda; on ve arkada tabanin yanina kivrilip kelepceye giren diller ---
     bm = bmesh.new()
-    add_rslab(bm, (0, 0, 0), 0.0575, 0.0715, Z_KAGIT, 0.009, 0.0012)
+    add_rslab(bm, (0, 0, 0), PX + 0.0012, PY + 0.0012, Z_KAGIT, 0.008, 0.001)
     for s in (-1, 1):
-        add_box(bm, (0, s * 0.0705, Z_KAGIT + 0.006), (0.084, 0.003, 0.012))
-    parca("Kagit", bm, mat("Zimpara_Kagit", (0.80, 0.70, 0.52), 0.95))
+        add_box(bm, (0, s * (PY + 0.0018), Z_KAGIT + 0.0085), (PX * 2 - 0.012, 0.0022, 0.017))
+    parca("Kagit", bm, mat("Zimpara_Kagit", (0.78, 0.66, 0.47), 0.95))
 
-    # --- Taban: koyu gri yassi dikdortgen taban (kagidin ustunde) ---
+    # --- Taban: koyu gri taban plakasi ---
     bm = bmesh.new()
-    add_rslab(bm, (0, 0, Z_KAGIT), 0.0555, 0.0690, Z_TABAN - Z_KAGIT, 0.010, 0.004)
-    parca("Taban", bm, mat("Zimpara_Taban", (0.30, 0.30, 0.32), 0.80))
+    add_rslab(bm, (0, 0, Z_KAGIT), PX, PY, Z_TABAN - Z_KAGIT, 0.008, 0.003)
+    parca("Taban", bm, mat("Zimpara_Taban", (0.20, 0.20, 0.22), 0.85))
 
-    # --- Govde: hardal sarisi yuvarlak hatli kubbe + arkada toz cikis agzi ---
+    # --- Kelepce: on ve arkada kagidi tutan metal tel kelepce (yatay cubuk + kalkik kol) ---
     bm = bmesh.new()
-    add_se_govde(bm, GOVDE, n=20, p=3.2)
-    PORT_X, PORT_Z, PORT_R = -0.010, 0.040, 0.0135
-    add_cyl(bm, (PORT_X, 0.071, PORT_Z), PORT_R, PORT_R * 0.92, 0.024, 12, rot=(90, 0, 0))
-    parca("Govde", bm, mat("Zimpara_Govde", (0.84, 0.63, 0.24), 0.55, coat=0.3))
+    for s in (-1, 1):
+        y = s * (PY - 0.004)
+        add_box(bm, (0, y, Z_TABAN + 0.0035), (PX * 2 - 0.022, 0.006, 0.006), bevel=0.0025)
+        for sx in (-1, 1):
+            add_box(bm, (sx * (PX - 0.012), y, Z_TABAN + 0.0015), (0.008, 0.009, 0.004))   # mafsal
+        # kol: sag uctan govdeye dogru kalkik dil
+        add_box(bm, (PX - 0.020, y - s * 0.0045, Z_TABAN + 0.010), (0.014, 0.004, 0.016), rot=(s * 18, 0, 0))
+    parca("Kelepce", bm, mat("Zimpara_Metal", (0.70, 0.71, 0.72), 0.35, metal=0.6))
 
-    # --- Sap: ustte mantar bicimli avuc tutamagi (govdenin ustune oturur, kenari hafif tasar) ---
+    # --- Govde: hardal sarisi motor govdesi + arkada toz cikis borusu ---
     bm = bmesh.new()
-    add_se_govde(bm, [(0.083, 0.032, 0.040), (0.090, 0.038, 0.048), (0.100, 0.041, 0.052), (0.111, 0.039, 0.049),
-                      (0.119, 0.032, 0.041), (0.1245, 0.020, 0.026)], n=20, p=2.4)
-    parca("Sap", bm, mat("Zimpara_Sap", (0.21, 0.21, 0.23), 0.92))
+    add_se_govde(bm, GOVDE, n=16, p=3.4, alt_kapak=True, ust_kapak=True)
+    PORT_X, PORT_Z, PORT_R = 0.0, 0.034, 0.0125
+    add_cyl(bm, (PORT_X, 0.064, PORT_Z), PORT_R, PORT_R * 0.92, 0.024, 12, rot=(90, 0, 0))
+    parca("Govde", bm, mat("Zimpara_Govde", (0.80, 0.58, 0.22), 0.55, coat=0.3))
 
-    # --- Dugme: sag yanda (+X) kirmizi acma dugmesi ---
+    # --- Havalandirma: govdenin iki yaninda ve onunde koyu dikey yariklar ---
     bm = bmesh.new()
-    zd = 0.058; a, _ = govde_yari(zd)
-    add_box(bm, (a + 0.0015, -0.012, zd), (0.010, 0.026, 0.016), bevel=0.004)
-    parca("Dugme", bm, mat("Zimpara_Dugme", (0.74, 0.17, 0.14), 0.45, coat=0.4))
+    zv = 0.055
+    a, b = yari(GOVDE, zv)
+    for sx in (-1, 1):
+        for k in range(5):
+            y = -0.026 + k * 0.013
+            add_box(bm, (sx * (a + 0.0002), y, zv), (0.0028, 0.0045, 0.020))
+    for k in range(4):
+        x = -0.0195 + k * 0.013
+        add_box(bm, (x, -(b + 0.0002), zv - 0.002), (0.0045, 0.0028, 0.016))
+    parca("Havalandirma", bm, mat("Zimpara_Yarik", (0.14, 0.13, 0.13), 0.9))
 
-    # --- Toz: arkada kumas toz torbasi (agzi cikis borusunu sarar, arka ucu tezgaha sarkip oturur) ---
+    # --- Sap: kaucuk kapli avuc tutamagi (govdenin omzunu sarar) ---
     bm = bmesh.new()
-    # (y, r, zc): agiz -> genis karin -> yuvarlak arka uc
-    prof = [(0.076, 0.0165, PORT_Z), (0.086, 0.0175, PORT_Z - 0.001), (0.096, 0.026, 0.035), (0.110, 0.032, 0.0300),
-            (0.126, 0.032, 0.0285), (0.139, 0.025, 0.0250), (0.146, 0.013, 0.0230), (0.148, 0.0, 0.0225)]
+    add_se_govde(bm, SAP, n=16, p=2.8, alt_kapak=True, ust_kapak=True)
+    parca("Sap", bm, mat("Zimpara_Sap", (0.22, 0.23, 0.25), 0.92))
+
+    # --- Dugme: onde, tutamagin hemen altinda basmali acma dugmesi (kiremit) ---
+    bm = bmesh.new()
+    zd = 0.074; _, bd = yari(GOVDE, zd)
+    add_box(bm, (0, -(bd + 0.0025), zd), (0.022, 0.007, 0.012), bevel=0.003)
+    parca("Dugme", bm, mat("Zimpara_Dugme", (0.72, 0.22, 0.16), 0.45, coat=0.4))
+
+    # --- Toz: arkada toz torbasi (agzi cikis borusunu sarar, ucu tezgaha oturur) ---
+    bm = bmesh.new()
+    prof = [(0.070, 0.0150, PORT_Z), (0.080, 0.0160, PORT_Z - 0.001), (0.090, 0.024, 0.031), (0.104, 0.029, 0.0285),
+            (0.120, 0.029, 0.0275), (0.132, 0.022, 0.0245), (0.138, 0.011, 0.0225), (0.140, 0.0, 0.022)]
     n = 12; rings = []
     for k, (y, r, zc) in enumerate(prof):
         if r < 1e-6:
@@ -135,7 +162,7 @@ def m_zimpara():
         ring = []
         for i in range(n):
             t = TAU * i / n
-            rr = r * (1.0 + (0.06 * tumsek(t, 5, 1.5) if 2 <= k <= 5 else 0.0))   # kumas kirisigi
+            rr = r * (1.0 + (0.06 * tumsek(t, 5, 1.5) if 2 <= k <= 5 else 0.0))
             x = PORT_X + rr * 1.06 * math.cos(t); z = zc + rr * 0.92 * math.sin(t)
             ring.append(bm.verts.new(Vector((x, y, max(z, 0.0)))))
         rings.append(ring)
@@ -145,32 +172,34 @@ def m_zimpara():
             j = (i + 1) % n
             if len(B) == 1: bm.faces.new((A[i], A[j], B[0]))
             else: bm.faces.new((A[i], A[j], B[j], B[i]))
-    # agiz kenarindaki bag (kumas buzgusu) — ayni malzeme
-    add_cyl(bm, (PORT_X, 0.079, PORT_Z), 0.0185, 0.0185, 0.006, 12, rot=(90, 0, 0))
-    parca("Toz", bm, mat("Zimpara_Toz", (0.78, 0.75, 0.68), 0.95))
+    add_cyl(bm, (PORT_X, 0.073, PORT_Z), 0.0172, 0.0172, 0.006, 12, rot=(90, 0, 0))
+    parca("Toz", bm, mat("Zimpara_Toz", (0.74, 0.70, 0.62), 0.95))
 
-    # --- Kablo: arkada sag kosedeki kaucuk kilif -> asagi kivrilip tezgaha iner -> saga ve one dogru tezgahta yatar ---
+    # --- Kablo: tutamagin arkasindan gerilim kilifi -> asagi kivrilir -> tezgahta saga ve one yatar ---
     bm = bmesh.new()
-    RK = 0.0048
-    kx, kz = 0.030, 0.050
-    _, b = govde_yari(kz)
-    y0 = b * (1 - (kx / govde_yari(kz)[0]) ** 3.2) ** (1 / 3.2)       # govde arka yuzeyi (kilifin ciktigi yer)
-    k0 = Vector((kx, y0 - 0.008, kz)); k1 = Vector((kx + 0.008, y0 + 0.016, kz - 0.006))
-    uclari_kapat(bm, lambda b_: add_tube(b_, [k0, (k0 + k1) * 0.5, k1], [0.0085, 0.0075, 0.0062], 8))   # gerilim kilifi
-    yol = [k1 - (k1 - k0).normalized() * 0.004, k1 + Vector((0.006, 0.012, -0.006)),
-           Vector((0.054, 0.096, 0.022)), Vector((0.062, 0.108, 0.009)), Vector((0.072, 0.120, RK)),
-           Vector((0.088, 0.128, RK)), Vector((0.101, 0.120, RK)), Vector((0.107, 0.100, RK)),
-           Vector((0.106, 0.074, RK)), Vector((0.100, 0.050, RK)), Vector((0.096, 0.030, RK))]
+    RK = 0.0046
+    kz = 0.112; _, bk = yari(SAP, kz)
+    k0 = Vector((0.020, bk - 0.006, kz)); k1 = Vector((0.026, bk + 0.020, kz - 0.010))
+    uclari_kapat(bm, lambda b_: add_tube(b_, [k0, (k0 + k1) * 0.5, k1], [0.0085, 0.0074, 0.0060], 8))   # gerilim kilifi
+    # tezgahta derli toplu kalsin (S56: arkaya uzanan kablo tezgah kenarindan havaya tasiyordu): govdenin sag-arka
+    # kosesinden iner, govdenin sag yaninda one dogru kivrilarak yatar (y <= 0.095; toz torbasindan kisa)
+    yol = [k1 - (k1 - k0).normalized() * 0.004, k1 + Vector((0.008, 0.008, -0.012)),
+           Vector((0.052, 0.092, 0.072)), Vector((0.066, 0.094, 0.040)), Vector((0.075, 0.091, 0.014)), Vector((0.084, 0.084, RK)),
+           Vector((0.100, 0.066, RK)), Vector((0.110, 0.036, RK)), Vector((0.111, 0.002, RK)),
+           Vector((0.104, -0.034, RK)), Vector((0.090, -0.062, RK))]
     pts = catmull(yol, 2)
     for p in pts:
-        p.z = max(p.z, RK)                                              # tezgahin icine girmesin
-        if p.y >= 0.118 or p.x >= 0.08: p.z = RK                       # tezgaha yatan kisim z=0'a oturur
+        p.z = max(p.z, RK)
+        if p.x >= 0.084 and p.y <= 0.085: p.z = RK
     uclari_kapat(bm, lambda b_: add_tube(b_, pts, RK, 6))
-    parca("Kablo", bm, mat("Zimpara_Kablo", (0.08, 0.08, 0.09), 0.60))
+    parca("Kablo", bm, mat("Zimpara_Kablo", (0.09, 0.09, 0.10), 0.60))
 
 
 MODELLER = [("D2_ZimparaMakinesi", m_zimpara)]
 if __name__ == "__main__":
     for ad, fn in MODELLER:
-        temizle(); fn(); olcu(); disa_aktar(ad); render_tek(os.path.join(PREV_DIR, ad + ".png"), yon=(0.80, -0.90, 0.52))
+        temizle(); fn(); olcu(); disa_aktar(ad)
+        render_tek(os.path.join(PREV_DIR, ad + ".png"), yon=(0.80, -0.90, 0.52))
+        for o in [o for o in bpy.context.scene.objects if o.type != 'MESH']: bpy.data.objects.remove(o, do_unlink=True)
+        render_tek(os.path.join(PREV_DIR, ad + "_arka.png"), yon=(-0.85, 0.95, 0.55))
     print("D2 ZIMPARA TAMAM")
