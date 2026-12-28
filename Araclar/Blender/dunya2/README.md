@@ -36,7 +36,7 @@
 | 17 | `D2_KurabiyeTepsi.fbx` | `Tepsi`, `Kurabiye`, `Cikolata` | 972 | S53, 64 |
 | 18 | `D2_SoganSepeti.fbx` | `Sepet`, `Sogan`, `Filiz` | 1.004 | S54, 71 |
 | 19 | `D2_MakyajCantasi.fbx` | `Govde`, `Fermuar`, `Sus` | 352 | S55, 73 |
-| 20 | `D2_UcluPriz.fbx` | `Govde`, `Anahtar`, `Fis1`, `Fis2`, `Fis3` | 308 | S57, 74 |
+| 20 | `D2_UcluPriz.fbx` (v2, `uret_d2_priz.py`) | `Govde`, `Yuva`, `Delik`, `Topraklama`, `Anahtar`, `Fis1`, `Fis2`, `Fis3` | 2.860 | S52, 56, 60, 68, 72, 77, 79, 102, 111 |
 | 21 | `D2_BuharliCam.fbx` | `Cerceve`, `Ayna`, `Buhar` | 72 | S60, 76 |
 | 22 | `D2_KaraTahta.fbx` | `Cerceve`, `Tahta`, `Tebesir`, `Silgi` | 140 | S61, 77 |
 | 23 | `D2_LavantaKesesi.fbx` | `Kese`, `Kurdele`, `Cicek` | 684 | S63, 78 |

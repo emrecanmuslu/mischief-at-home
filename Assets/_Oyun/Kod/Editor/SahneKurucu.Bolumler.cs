@@ -74,10 +74,10 @@ namespace Yaramaz.Editor
         static void PrizKur()
         {
             var p = new GameObject("Priz").transform;
-            Kutu(p, "Plaka", new Vector3(0.082f, 0.082f, 0.014f), 0.3f, Kutu3B.Malzeme.Plastik, PrizBeyaz, Vector3.zero, false);
-            Kutu(p, "Yuz", new Vector3(0.058f, 0.058f, 0.006f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(0.90f, 0.89f, 0.86f), new Vector3(0, 0, -0.009f), false);
-            Kutu(p, "Delik1", new Vector3(0.011f, 0.011f, 0.004f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.15f, 0.13f, 0.12f), new Vector3(-0.0095f, 0, -0.0125f), false);
-            Kutu(p, "Delik2", new Vector3(0.011f, 0.011f, 0.004f), 0.5f, Kutu3B.Malzeme.Duz, new Color(0.15f, 0.13f, 0.12f), new Vector3(0.0095f, 0, -0.0125f), false);
+            // gerçek Türk/Avrupa tipi priz (2026-12-28, kullanıcı "prize benzemiyor"; Araclar/Blender/dunya2/uret_d2_priz.py):
+            // yuvarlak köşeli çerçeve, kabarık yüz, yuvarlak çukur, 19 mm aralı iki delik (kapak pimleriyle aynı), üst/alt topraklama klipsi
+            ModelEkle(p, "DuvarPrizi", Vector3.zero, 0f, 1f, MP("Cerceve", PrizBeyaz), MP("Yuz", new Color(0.92f, 0.91f, 0.87f)),
+                MD("Delik", new Color(0.13f, 0.12f, 0.11f)), MP("Topraklama", new Color(0.72f, 0.72f, 0.74f)));
             var y = p.gameObject.AddComponent<Yuva>(); y.kimlik = "priz"; y.duvar = true; y.kalici = true; y.yaricap = 0.2f;
             y.kabul = new[] { "kapak1", "kapak2" }; y.verBalonu = true; // takma yeri: "Tak!" balonu (2026-12-14)
             // ipucu işareti: prizin önünde sarı halka

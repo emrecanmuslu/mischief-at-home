@@ -91,7 +91,7 @@ def m_makyaj_cantasi():
     bm = bmesh.new(); add_box(bm, (0,0,0.172), (0.24,0.018,0.012)); add_cyl(bm, (0.125,0,0.174), 0.014, 0.014, 0.006, 10, (90,0,0)); parca("Fermuar", bm, mat("Altin",(0.92,0.74,0.26),0.25,0.85))
     bm = bmesh.new(); add_sph(bm, (-0.016,-0.082,0.092), 0.020, (1,0.35,1), 10, 6); add_sph(bm, (0.016,-0.082,0.092), 0.020, (1,0.35,1), 10, 6); add_box(bm, (0,-0.082,0.076), (0.032,0.012,0.032), (0,45,0)); parca("Sus", bm, mat("Krem",(0.98,0.95,0.89),0.88))
 
-# ===== 20. D2_UcluPriz (0.30 x 0.08 x 0.12) =====
+# ===== 20. D2_UcluPriz (0.30 x 0.08 x 0.12) — ESKI; 2026-12-28'den beri uret_d2_priz.py uretir (listeden cikarildi) =====
 def m_uclu_priz():
     bm = bmesh.new(); add_box(bm, (0,0,0.022), (0.28,0.085,0.044), bevel=0.008); parca("Govde", bm, mat("Krem",(0.95,0.93,0.88),0.45))
     bm = bmesh.new(); add_box(bm, (-0.11,0,0.046), (0.028,0.036,0.014), (0,10,0)); parca("Anahtar", bm, mat("Kirm",(0.86,0.22,0.20),0.38), yumusak=False)
@@ -206,7 +206,7 @@ PARTI2 = [
     ("13_tornavida","D2_Tornavida",m_tornavida), ("14_mekanik_robot","D2_MekanikRobot",m_mekanik_robot),
     ("15_boya_kutusu","D2_BoyaKutusu",m_boya_kutusu), ("16_masa_vantilator","D2_MasaVantilator",m_masa_vantilator),
     ("17_kurabiye_tepsi","D2_KurabiyeTepsi",m_kurabiye_tepsi), ("18_sogan_sepeti","D2_SoganSepeti",m_sogan_sepeti),
-    ("19_makyaj_cantasi","D2_MakyajCantasi",m_makyaj_cantasi), ("20_uclu_priz","D2_UcluPriz",m_uclu_priz),
+    ("19_makyaj_cantasi","D2_MakyajCantasi",m_makyaj_cantasi),  # 20 D2_UcluPriz: v2 uret_d2_priz.py (2026-12-28)
     ("21_buharli_cam","D2_BuharliCam",m_buharli_cam), ("22_kara_tahta","D2_KaraTahta",m_kara_tahta),
     ("23_lavanta_kesesi","D2_LavantaKesesi",m_lavanta_kesesi), ("24_kamp_cadir","D2_KampCadir",m_kamp_cadir),
     ("25_cift_yatak","D2_CiftYatak",m_cift_yatak), ("26_makyaj_masasi","D2_MakyajMasasi",m_makyaj_masasi),
