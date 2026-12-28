@@ -21,6 +21,9 @@ namespace Yaramaz
         static YuklemeEkrani ornek;
 
         CanvasGroup grup; RectTransform kart, serit, simgeKutu; TMP_Text seviyeYazi, bolumYazi, cumleYazi; Image simge; Kece seritKece;
+        // özel seviye süsü (2026-12-28): Bölümler ekranındaki düğümle aynı işaret — Bonus = altın şerit, çapraz kurdele, tepede fiyonk;
+        // Ters Gün = yeşil şerit, tepede kalp rozeti
+        RectTransform bonusSus, tersSus;
         readonly RectTransform[] noktalar = new RectTransform[3];
         Sequence acilis; int istek;
         // en az okuma süresi + dokununca geç (mobil test 2, 2026-12-21: iPhone'da bölüm hızlı kurulunca ipucu ~0,7 sn'de kayboluyordu)
@@ -43,10 +46,10 @@ namespace Yaramaz
         };
 
         /// Örtüyü açar; ekran tamamen kapanınca ortuldu() çağrılır (bölüm o an arkada kurulabilir).
-        public static void Ac(RectTransform arkaPlan, int seviye, string bolumAdi, Color renk, Sprite gorevSimge, Action ortuldu)
+        public static void Ac(RectTransform arkaPlan, int seviye, string bolumAdi, Color renk, Sprite gorevSimge, Action ortuldu, BolumOzel ozel = BolumOzel.Normal)
         {
             if (ornek == null) Kur(arkaPlan);
-            ornek.Goster(seviye, bolumAdi, renk, gorevSimge, ortuldu);
+            ornek.Goster(seviye, bolumAdi, renk, gorevSimge, ortuldu, ozel);
         }
 
         /// Bölüm hazır: ipucu cümlesi en az okunma süresi (metin uzunluğuna göre 2,5–4 sn, açılıştan sayılır) görünür kalır, sonra
@@ -134,6 +137,7 @@ namespace Yaramaz
             y.serit = Mekanik.Kece("Serit", y.kart, new Vector2(680, 160), ay != null ? ay.turuncu : Mekanik.KeceKirmizi, 80);
             y.serit.anchorMin = y.serit.anchorMax = new Vector2(0.5f, 0.5f); y.serit.anchoredPosition = new Vector2(0, 390);
             y.seritKece = y.serit.GetComponent<Kece>();
+            SusKur(y);
             y.seviyeYazi = Yazi(y.serit, "Seviye", new Vector2(600, 130), new Vector2(0, 4), 96, 50, Color.white, true, false);
             // bölüm adı: iki satıra kadar (uzun dillerde küçülür, karttan taşmaz)
             y.bolumYazi = Yazi(y.kart, "Bolum", new Vector2(740, 150), new Vector2(0, 225), 64, 32, kahve, true, true);
@@ -158,6 +162,38 @@ namespace Yaramaz
             g.SetActive(false);
         }
 
+        /// Harita düğümündeki özel seviye renkleri (SahneKurucu.Harita ile aynı).
+        static readonly Color BonusRenk = new(0.91f, 0.68f, 0.24f), TersRenk = new(0.36f, 0.62f, 0.40f), KurdeleRenk = new(0.80f, 0.30f, 0.24f);
+
+        static void SusKur(YuklemeEkrani y)
+        {
+            var ay = ArayuzAyarlari.Ornek;
+            // Bonus: şeridi saran iki dikey kurdele (yazının iki yanında) + üst kenarda fiyonk
+            y.bonusSus = Bos("BonusSus", y.serit); y.bonusSus.anchorMin = Vector2.zero; y.bonusSus.anchorMax = Vector2.one; y.bonusSus.offsetMin = y.bonusSus.offsetMax = Vector2.zero;
+            foreach (float x in new[] { -255f, 255f })
+            {
+                var k = Mekanik.Kece("Kurdele", y.bonusSus, new Vector2(44, 160), KurdeleRenk, 8, false, false);
+                k.anchorMin = k.anchorMax = new Vector2(0.5f, 0.5f); k.anchoredPosition = new Vector2(x, 0);
+            }
+            if (ay != null && ay.fiyonk != null)
+            {
+                var f = new GameObject("Fiyonk", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+                f.transform.SetParent(y.bonusSus, false); f.sprite = ay.fiyonk; f.color = KurdeleRenk; f.preserveAspect = true; f.raycastTarget = false;
+                var r = f.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f); r.sizeDelta = new Vector2(150, 150); r.anchoredPosition = new Vector2(0, 8);
+            }
+            y.bonusSus.gameObject.SetActive(false);
+            // Ters Gün: üst kenarda pembe yuvarlak rozet, içinde beyaz kalp
+            y.tersSus = Mekanik.Kece("KalpRozet", y.serit, new Vector2(96, 96), new Color(0.86f, 0.42f, 0.46f), 48, true, true);
+            y.tersSus.anchorMin = y.tersSus.anchorMax = new Vector2(0.5f, 1f); y.tersSus.anchoredPosition = new Vector2(0, 6);
+            if (ay != null && ay.kalp != null)
+            {
+                var h = new GameObject("Kalp", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+                h.transform.SetParent(y.tersSus, false); h.sprite = ay.kalp; h.color = Color.white; h.preserveAspect = true; h.raycastTarget = false;
+                h.rectTransform.sizeDelta = new Vector2(56, 56);
+            }
+            y.tersSus.gameObject.SetActive(false);
+        }
+
         static RectTransform Bos(string ad, Transform ust)
         {
             var r = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(ust, false); return r;
@@ -176,7 +212,7 @@ namespace Yaramaz
             return t;
         }
 
-        void Goster(int seviye, string bolumAdi, Color renk, Sprite gorevSimge, Action ortuldu)
+        void Goster(int seviye, string bolumAdi, Color renk, Sprite gorevSimge, Action ortuldu, BolumOzel ozel)
         {
             int no = ++istek;
             Acik = true;
@@ -187,7 +223,10 @@ namespace Yaramaz
             seviyeYazi.text = Dil.F("oyun.seviye", "Seviye {0}", seviye);
             bolumYazi.text = bolumAdi ?? "";
             bolumYazi.gameObject.SetActive(!string.IsNullOrEmpty(bolumAdi));
+            if (ozel == BolumOzel.Bonus) renk = BonusRenk; else if (ozel == BolumOzel.TersGun) renk = TersRenk;
             if (seritKece != null && renk.a > 0f) seritKece.RenkAyarla(new Color(renk.r, renk.g, renk.b, 1f));
+            if (bonusSus != null) bonusSus.gameObject.SetActive(ozel == BolumOzel.Bonus);
+            if (tersSus != null) tersSus.gameObject.SetActive(ozel == BolumOzel.TersGun);
             simge.sprite = gorevSimge; simgeKutu.gameObject.SetActive(gorevSimge != null);
             int sira = PlayerPrefs.GetInt(KCumle, UnityEngine.Random.Range(0, CumleSayisi));
             cumleYazi.text = Cumle(((sira % CumleSayisi) + CumleSayisi) % CumleSayisi);

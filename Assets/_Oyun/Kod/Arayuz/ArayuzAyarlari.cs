@@ -19,6 +19,7 @@ namespace Yaramaz
         public Sprite golgeSprite;
         [Tooltip("Başarıda çocuğun başındaki kalp (2026-12-15)")] public Sprite kalp;
         [Tooltip("Ses (hoparlör) simgesi: gürültü çubuklarının başı (kenar kartı ve uyuyanın başındaki çubuk, 2026-12-27)")] public Sprite sesSimge;
+        [Tooltip("Bonus seviyenin fiyonku: harita düğümü ve yükleme kartı (2026-12-28)")] public Sprite fiyonk;
 
         [Header("Yazı tipleri (Baloo 2, Türkçe harfler tam)")]
         public TMP_FontAsset baslikYazi;   // ExtraBold

@@ -67,7 +67,7 @@ namespace Yaramaz
                     // kamera döner ve örtü kalkana dek yeni odayı çizer (gölgelendiriciler o arada ısınır)
                     if (no == girisNo && !hazir) DunyaKameraMenu(true);
                     Dene();
-                });
+                }, v.ozel);
             BolumVarliklari.Hazirla(v, () => { hazir = true; Dene(); }); // önyüklendiyse hemen
         }
 
