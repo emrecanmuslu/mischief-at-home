@@ -218,7 +218,9 @@ namespace Yaramaz
 
         // ---- bitiş panosu düzeni (2026-12-15): bedel satırı uzun (iki-üç satır), okunur puntoda; pano o kadar uzar, satırın
         // üstündekiler yukarı, altındakiler aşağı yarı yarıya kayar (simetrik). Normal bitişte ilk düzene döner.
-        Vector2[] bitisIlk; float bitisIlkBoy, faturaIlkBoy, faturaIlkPunto, bitisYaziIlkBoy;
+        // ilk konumlar çocuğun kendisine göre tutulur (sıra numarasına göre değil): sonradan araya eklenen parça (seri bloğu,
+        // 2026-12-28) sıraları kaydırınca Tekrar düğmesi Ev'in konumunu alıp altında kalıyordu (kullanıcı bulgusu 2026-12-28)
+        System.Collections.Generic.Dictionary<RectTransform, Vector2> bitisIlk; float bitisIlkBoy, faturaIlkBoy, faturaIlkPunto, bitisYaziIlkBoy;
         const float BedelEk = 64f;
 
         void BitisDuzen(bool uzun)
@@ -228,17 +230,18 @@ namespace Yaramaz
             int n = bitisPaneli.childCount;
             if (bitisIlk == null)
             {
-                bitisIlk = new Vector2[n];
-                for (int i = 0; i < n; i++) bitisIlk[i] = ((RectTransform)bitisPaneli.GetChild(i)).anchoredPosition;
+                bitisIlk = new System.Collections.Generic.Dictionary<RectTransform, Vector2>(n);
+                for (int i = 0; i < n; i++) { var ci = (RectTransform)bitisPaneli.GetChild(i); bitisIlk[ci] = ci.anchoredPosition; }
                 bitisIlkBoy = bitisPaneli.sizeDelta.y; faturaIlkBoy = fr.sizeDelta.y; faturaIlkPunto = faturaYazisi.fontSizeMax;
                 bitisYaziIlkBoy = bitisYazisi != null ? bitisYazisi.rectTransform.sizeDelta.y : 0f;
             }
-            float d = uzun ? BedelEk : 0f, fy = bitisIlk[fr.GetSiblingIndex()].y;
-            for (int i = 0; i < n && i < bitisIlk.Length; i++)
+            float d = uzun ? BedelEk : 0f, fy = bitisIlk.TryGetValue(fr, out var fi) ? fi.y : fr.anchoredPosition.y;
+            for (int i = 0; i < n; i++)
             {
                 var c = (RectTransform)bitisPaneli.GetChild(i);
                 if (c == fr || c == bitisBedelRozet || c.name == "Golge" || c.name == "Govde" || c.name == "Dikis") continue;
-                c.anchoredPosition = bitisIlk[i] + new Vector2(0f, bitisIlk[i].y > fy ? d * 0.5f : -d * 0.5f);
+                if (!bitisIlk.TryGetValue(c, out var ilk)) continue; // sonradan eklenen parça: BitisYerlestir dizer
+                c.anchoredPosition = ilk + new Vector2(0f, ilk.y > fy ? d * 0.5f : -d * 0.5f);
             }
             bitisPaneli.sizeDelta = new Vector2(bitisPaneli.sizeDelta.x, bitisIlkBoy + d);
             // A4 yazı taşması taraması (2026-12-22, 11 dil): uzun bitiş yazısı en küçük puntoda da sığmazsa yazı kutusu uzar (en çok
