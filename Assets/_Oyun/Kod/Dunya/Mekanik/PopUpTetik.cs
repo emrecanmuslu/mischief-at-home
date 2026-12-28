@@ -78,6 +78,8 @@ namespace Yaramaz
                 var r = GetComponentInChildren<Renderer>();
                 SizintiSuyu.Kur(transform.parent, sizinti.Value, olayEsya, string.IsNullOrEmpty(olayYer) ? "bantlandi" : olayYer, r != null ? r.sharedMaterial : null);
             }
+            // kara tahta: penceredeki tebeşir çizimi (hedefler + ok) tahtanın yüzünde de görünür, sonuç sahneye yansır (S59, 2026-12-28)
+            if (mod == PopUpModu.TahtaCiz && GetComponent<TahtaCizimi>() == null) gameObject.AddComponent<TahtaCizimi>();
             if (!bitti && !string.IsNullOrEmpty(cikar) && Etkilesimli.Bul(cikar) is SurukleEsya c) { cikan = c; c.Sakla(null); c.gameObject.SetActive(false); }
             if (SurukleKes)
             {

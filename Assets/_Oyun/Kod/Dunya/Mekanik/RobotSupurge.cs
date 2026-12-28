@@ -17,7 +17,7 @@ namespace Yaramaz
     /// ses (motor perdesi hıza bağlı, çarpınca plastik "tık"), görsel (fırça hıza göre döner, arkasında temizlenmiş iz, kırıntıdan
     /// toz emilir), kamera (çarpınca küçük sarsıntı; hızlanınca görüş alanı hafif genişler; Ayarlar → Kamera sarsıntısı).
     /// </summary>
-    public class RobotSupurge : Etkilesimli, IDokunulur, IGirisYakalayici, ITestCozum
+    public partial class RobotSupurge : Etkilesimli, IDokunulur, IGirisYakalayici, ITestCozum, IBaslangicDurumu
     {
         public float hiz = 1.15f, yaricap = 0.2f, temizlemeYaricap = 0.32f;
         [Tooltip("Üstüne binen kedinin kimliği (boş: yok)")]
@@ -47,7 +47,7 @@ namespace Yaramaz
             Tween.PunchScale(transform, Vector3.one * 0.12f, 0.3f, 6);
             if (isik != null) Parca.CanliBoya(isik, new Color(0.4f, 0.95f, 0.5f)); // malzeme kopyası üretmez (paket 2)
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "calisti");
-            JoystickKur(); IpucuGoster(true);
+            if (Sekme) SekmeKur(); else { JoystickKur(); IpucuGoster(true); }
             var ek = Object.FindFirstObjectByType<EvKamerasi>(); if (ek != null) ek.surulen = transform;
             yon = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); yonHazir = true; ivmeV = Vector3.zero; sonZemin = null;
             IzKur();
@@ -90,7 +90,7 @@ namespace Yaramaz
         /// Yalnız joystick ve "Bırak" düğmesine basış yakalanır; ekranın geri kalanı kameraya (ve eşyalara) gider.
         public bool Bas(Vector2 ekran)
         {
-            if (!suruluyor || taban == null) return false;
+            if (!suruluyor || birakD == null || (taban == null && !Sekme)) return false;
             var y = Mekanik.Yerel(ekran);
             var bd = y - birakD.anchoredPosition;
             if (Mathf.Abs(bd.x) < 125f && Mathf.Abs(bd.y) < 55f)
@@ -100,6 +100,7 @@ namespace Yaramaz
                 Tween.Delay(this, 0.12f, r => r.Durdur());
                 return true;
             }
+            if (Sekme) return SekmeBas(ekran);
             if ((y - taban.anchoredPosition).magnitude > JoyYaricap) return false;
             basili = true; IpucuGoster(false);
             Surukle(ekran);
@@ -109,6 +110,7 @@ namespace Yaramaz
 
         public void Surukle(Vector2 ekran)
         {
+            if (Sekme) { SekmeSurukle(ekran); return; }
             if (!basili || taban == null) return;
             var d = Mekanik.Yerel(ekran) - taban.anchoredPosition;
             d = Vector2.ClampMagnitude(d, 110f);
@@ -117,6 +119,7 @@ namespace Yaramaz
 
         public void Birak(Vector2 ekran)
         {
+            if (Sekme) SekmeBirak(ekran);
             basili = false; girdi = Vector2.zero;
             if (topuz != null) Tween.UIAnchoredPosition(topuz, Vector2.zero, 0.2f, Ease.OutBack);
         }
@@ -127,6 +130,7 @@ namespace Yaramaz
             if (!suruluyor) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) { Durdur(); return; }
             var k = Mekanik.Kamera; if (k == null) return;
+            if (Sekme) { SekmeKare(Time.deltaTime); return; }
             Vector3 ileri = k.transform.forward; ileri.y = 0; ileri.Normalize();
             Vector3 sag = k.transform.right; sag.y = 0; sag.Normalize();
             Vector3 hedefV = (ileri * girdi.y + sag * girdi.x) * hiz;
@@ -303,7 +307,9 @@ namespace Yaramaz
             ipucuTw.Stop();
             if (taban != null) Destroy(taban.gameObject);
             if (birakD != null) Destroy(birakD.gameObject);
+            if (Sekme && ipucu != null) Destroy(ipucu.gameObject); // sekmede ipucu ayrı keçe
             taban = topuz = ipucu = birakD = null;
+            SekmeKapat();
             KameraFiltresi.AnneAltEkran = -1f;
             if (isik != null) Parca.CanliBoya(isik, new Color(0.4f, 0.7f, 1f)); // malzeme kopyası üretmez (paket 2)
             motor?.Kapa(0.5f);
@@ -313,6 +319,6 @@ namespace Yaramaz
         }
 
         protected override void OnDisable() { base.OnDisable(); Durdur(); }
-        void OnDestroy() { if (izMat != null) Destroy(izMat); }
+        void OnDestroy() { if (izMat != null) Destroy(izMat); if (nisanMat != null) Destroy(nisanMat); }
     }
 }

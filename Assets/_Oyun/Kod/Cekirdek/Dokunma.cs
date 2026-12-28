@@ -172,6 +172,13 @@ namespace Yaramaz
             if ((s == null || !s.Suruklenebilir) && (dokunulan == null || dokunulan is DokunEsya { Bitti: true })) { var y = EnYakinEsya(yer); if (y != null) { s = y; dokunulan = null; } }
         }
 
+        // İç içe nesne önceliği (S60 bulgusu, 2026-12-28): çizmenin içine saklı oyuncak arabanın tutma alanı (tetik küre) ve gövde
+        // kutusu çizmenin çarpıştırıcısından dışarı taşıyor, çizmeye basan parmağı araba yutuyordu (arabanın yakından bakışı açılıyordu).
+        // Artık ışının ilk değdiği nesne henüz alınamayan (kilitli/saklı) bir eşyaysa ve ışının ardından değdiği taşınabilir boyda bir
+        // kabın (çizme, kutu, sepet, sandık, çanta; en çok 0,7 m) İÇİNDE/ARDINDA kalıyorsa (kameradan merkezine giden çizgiyi kabın katı
+        // çarpıştırıcısı kesiyorsa) parmak görünen kaba gider. Tutulabilen eşya (sepetteki oyuncak, masadaki top) ve büyük mobilyadaki
+        // eşya (raf, kanepe) aynen seçilir: dokunulan en yakın/en küçük nesne kazanır.
+        // Yalnız basışta; ek sorgu yalnız ışın iki ayrı etkileşimli nesneye değdiğinde.
         bool DunyaIsini(Vector2 yer, out RaycastHit isabet)
         {
             isabet = default;
@@ -183,7 +190,74 @@ namespace Yaramaz
                 if (h.distance >= en || Gecirgen(h.collider)) continue;
                 en = h.distance; isabet = h; bulundu = true;
             }
+            if (!bulundu || !(Sahip(isabet.collider) is Component ilk)) return bulundu;
+            float enKap = float.MaxValue; RaycastHit kap = default; Component kapSahip = null;
+            for (int i = 0; i < n; i++)
+            {
+                var h = isinTampon[i];
+                if (h.distance <= en || h.distance >= enKap || h.collider.isTrigger || Gecirgen(h.collider)) continue;
+                if (!(Sahip(h.collider) is Component o) || o.gameObject == ilk.gameObject) continue;
+                enKap = h.distance; kap = h; kapSahip = o;
+            }
+            if (kapSahip != null && Sakli(ilk, kapSahip)) isabet = kap;
             return bulundu;
+        }
+
+        /// Çarpıştırıcının etkileşimli sahibi (sürüklenen, dokunulan ya da yakalayıcı); yoksa null.
+        static Component Sahip(Collider c)
+        {
+            if (c.GetComponentInParent<ISuruklenir>() is Component a) return a;
+            if (c.GetComponentInParent<IDokunulur>() is Component b) return b;
+            return c.GetComponentInParent<IGirisYakalayici>() as Component;
+        }
+
+        /// Kabın içine saklı (henüz alınamayan) eşya mı: sürüklenemiyor (kilitli/saklı) ve kabın içinde/ardında kalıyor. Açıkta duran,
+        /// tutulabilen eşya (sepetteki oyuncak) kabın içinde olsa da önceliğini korur: dokunulan en yakın/en küçük nesne kazanır.
+        bool Sakli(Component aday, Component kap) => !(aday is ISuruklenir s && s.Suruklenebilir) && Ortulu(aday, kap);
+
+        /// aday, orten nesnenin içinde ya da ardında mı: kameradan adayın görünen merkezine giden çizgiyi ortenin katı çarpıştırıcısı kesiyor mu.
+        bool Ortulu(Component aday, Component orten)
+        {
+            if (dunyaKamera == null || aday == null || orten == null || aday.gameObject == orten.gameObject) return false;
+            if (!KapBoyu(orten)) return false; // büyük mobilya (raf, kanepe, dolap) kap sayılmaz: üstündeki/içindeki eşya seçilebilir kalır
+            Vector3 merkez = GorunenMerkez(aday), kam = dunyaKamera.transform.position;
+            var yon = merkez - kam; float uz = yon.magnitude; if (uz < 0.01f) return false;
+            var isin = new Ray(kam, yon / uz);
+            orten.GetComponentsInChildren(false, cTampon);
+            bool ortulu = false;
+            foreach (var c in cTampon)
+                if (c.enabled && !c.isTrigger && c.Raycast(isin, out _, uz - 0.005f)) { ortulu = true; break; }
+            cTampon.Clear();
+            return ortulu;
+        }
+        static readonly List<Collider> cTampon = new();
+
+        /// Taşınabilir boyda kap mı (en uzun kenarı 0,7 m'den kısa; çizme, kutu, sepet, sandık, çanta).
+        static bool KapBoyu(Component c)
+        {
+            bool ilk = true; Bounds b = default;
+            c.GetComponentsInChildren(false, rTampon);
+            foreach (var r in rTampon)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is SpriteRenderer || r is LineRenderer) continue;
+                if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds);
+            }
+            rTampon.Clear();
+            return !ilk && Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)) <= 0.7f;
+        }
+
+        /// Eşyanın görünen gövdesinin dünya merkezi (görüntüleyicisi yoksa kendi konumu).
+        static Vector3 GorunenMerkez(Component c)
+        {
+            bool ilk = true; Bounds b = default;
+            c.GetComponentsInChildren(false, rTampon);
+            foreach (var r in rTampon)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is SpriteRenderer || r is LineRenderer) continue;
+                if (ilk) { b = r.bounds; ilk = false; } else b.Encapsulate(r.bounds);
+            }
+            rTampon.Clear();
+            return ilk ? c.transform.position : b.center;
         }
         // Kamera ile çocuk arasında saydamlaşmış duvar/bölme de geçirgendir (gece denetimi 2026-12-27, Seviye 5: radyo saydam bölmenin
         // ardında görünüyor ama bölmenin çarpıştırıcısı her basışı yutuyordu). Oyuncu ardını görüyorsa parmağı da ardına ulaşır;
@@ -364,6 +438,8 @@ namespace Yaramaz
                 if (!EkranBoyu(e, out var m, out float cap) || cap >= kucukEsik) continue;
                 float yaricap = Mathf.Max(cap * 0.5f, enAzYaricap), uz = (m - yer).magnitude;
                 if (uz > yaricap) continue;
+                // iç içe (S60): dokunulan nesnenin içinde/ardında saklı küçük eşya dokunulanın yerine geçmez
+                if (vurulan != null && Sakli(aday, vurulan)) continue;
                 bool beklenen = by != null && by.BeklenenEsya(e.kimlik);
                 // vurulan büyük bir etkileşimli eşyaysa küçük komşu ancak beklenen eşyaysa (vurulan değilse) kazanır
                 if (vurulan != null && !vurulanKucuk && !(beklenen && !vurulanBeklenen)) continue;

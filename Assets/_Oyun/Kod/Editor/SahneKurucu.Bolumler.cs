@@ -313,27 +313,41 @@ namespace Yaramaz.Editor
             Kaydet(k, "Oyuncak/Fare");
         }
 
-        /// Oyuncak sandığı (0,5 x 0,32 m, 0,32 m). Dokununca kapağı açılır; içindeki oyuncak fare alınabilir olur.
+        /// Oyuncak (hazine) sandığı (0,5 x 0,32 m, 0,32 m). Dokununca kapağı açılır; içindeki oyuncak fare alınabilir olur.
+        /// Görünüm (2026-12-28, S59): Blender'da stilize tahta hazine sandığı (D2_HazineSandigi + D2_HazineKapak: kalaslar, demir köşebent
+        /// ve kuşaklar, menteşe, pirinç köpçe/perçin). Eski kutu parçaları yalnız çarpıştırıcı olarak kalır (görünmez); işleyiş aynı.
         static void OyuncakKutusuKur()
         {
             var k = new GameObject("OyuncakKutusu").transform;
             Color renk = new(0.38f, 0.56f, 0.80f), kapak = new(0.95f, 0.72f, 0.30f);
-            Kutu(k, "Taban", new Vector3(0.5f, 0.03f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.015f, 0), true);
-            Kutu(k, "DuvarOn", new Vector3(0.5f, 0.3f, 0.03f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.15f, -0.145f), true);
-            Kutu(k, "DuvarArka", new Vector3(0.5f, 0.3f, 0.03f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.15f, 0.145f), true);
-            Kutu(k, "DuvarSol", new Vector3(0.03f, 0.3f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(-0.235f, 0.15f, 0), true);
-            Kutu(k, "DuvarSag", new Vector3(0.03f, 0.3f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0.235f, 0.15f, 0), true);
-            Kutu(k, "Yildiz", new Vector3(0.09f, 0.09f, 0.01f), 0.5f, Kutu3B.Malzeme.Plastik, new Color(1f, 0.85f, 0.4f), new Vector3(0, 0.16f, -0.163f), false).transform.localEulerAngles = new Vector3(0, 0, 45);
-            Carpisma(k, "Yildiz");
+            Gorunmez(Kutu(k, "Taban", new Vector3(0.5f, 0.03f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.015f, 0), true), true);
+            Gorunmez(Kutu(k, "DuvarOn", new Vector3(0.5f, 0.3f, 0.03f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.15f, -0.145f), true), true);
+            Gorunmez(Kutu(k, "DuvarArka", new Vector3(0.5f, 0.3f, 0.03f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0, 0.15f, 0.145f), true), true);
+            Gorunmez(Kutu(k, "DuvarSol", new Vector3(0.03f, 0.3f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(-0.235f, 0.15f, 0), true), true);
+            Gorunmez(Kutu(k, "DuvarSag", new Vector3(0.03f, 0.3f, 0.32f), 0.15f, Kutu3B.Malzeme.Duz, renk, new Vector3(0.235f, 0.15f, 0), true), true);
+            D23Model(k, "D2_HazineSandigi");
             var kapali = Kutu(k, "KapakKapali", new Vector3(0.52f, 0.03f, 0.34f), 0.2f, Kutu3B.Malzeme.Duz, kapak, new Vector3(0, 0.315f, 0), true);
-            var acikM = new GameObject("KapakAcik").transform; acikM.SetParent(k, false); acikM.localPosition = new Vector3(0, 0.315f, 0.17f); acikM.localEulerAngles = new Vector3(-100, 0, 0);
-            Kutu(acikM, "Kapak", new Vector3(0.52f, 0.03f, 0.34f), 0.2f, Kutu3B.Malzeme.Duz, kapak, new Vector3(0, 0, -0.17f), true);
-            var kc = kapali.gameObject.AddComponent<BoxCollider>(); kc.size = new Vector3(0.52f, 0.04f, 0.34f);
+            var kapaliT = kapali.transform; Gorunmez(kapali); D23Model(kapaliT, "D2_HazineKapak", new Vector3(0, -0.015f, 0));
+            var acikM = new GameObject("KapakAcik").transform; acikM.SetParent(k, false); acikM.localPosition = new Vector3(0, 0.315f, 0.17f); acikM.localEulerAngles = new Vector3(105, 0, 0); // menteşeden geriye yatık dik durur (eskiden -100: kapak arkaya sarkıyordu)
+            var acikK = Kutu(acikM, "Kapak", new Vector3(0.52f, 0.03f, 0.34f), 0.2f, Kutu3B.Malzeme.Duz, kapak, new Vector3(0, 0, -0.17f), true);
+            var acikKT = acikK.transform; Gorunmez(acikK); D23Model(acikKT, "D2_HazineKapak", new Vector3(0, -0.015f, 0));
+            // kapalı kapak: bombeli üst yüze de dokunulabilsin (kapak 7 cm bombeli)
+            var kc = kapaliT.gameObject.AddComponent<BoxCollider>(); kc.size = new Vector3(0.52f, 0.1f, 0.34f); kc.center = new Vector3(0, 0.035f, 0);
             var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "oyuncakKutusu"; d.tekSefer = true; d.icindekiler = new[] { "fare" };
-            d.kapaliGorunum = kapali.gameObject; d.acikGorunum = acikM.gameObject;
-            // oyuncak sandığı kilitli (2026-12-13): anahtar yatağın yastığının altında; ön yüzde pirinç kilit
-            KilitTak(k.gameObject, k, new Vector3(0, 0.24f, -0.162f), "sandikKilit");
+            d.kapaliGorunum = kapaliT.gameObject; d.acikGorunum = acikM.gameObject;
+            // oyuncak sandığı kilitli (2026-12-13): anahtar yatağın yastığının altında; ön yüzde, demir kalkanın üstünde pirinç kilit
+            KilitTak(k.gameObject, k, new Vector3(0, 0.236f, -0.172f), "sandikKilit");
             Kaydet(k, "Oyuncak/OyuncakKutusu");
+        }
+
+        /// Kutu parçasını yalnız çarpıştırıcı bırakır (görünümü modelden gelen eşyalar).
+        static void Gorunmez(Kutu3B kb, bool carpisma = false)
+        {
+            var g = kb.gameObject;
+            if (carpisma) g.AddComponent<BoxCollider>().size = kb.boyut;
+            Object.DestroyImmediate(kb);
+            if (g.TryGetComponent<MeshRenderer>(out var mr)) Object.DestroyImmediate(mr);
+            if (g.TryGetComponent<MeshFilter>(out var mf)) Object.DestroyImmediate(mf);
         }
 
         /// Kedi (45 cm boy; "cat animation", blam, CC-BY; gerçek klipler: boşta, yürü, koş, zıpla, pati). Kinematik gövde: eşyalar içinden geçmez. Yüzü +z.

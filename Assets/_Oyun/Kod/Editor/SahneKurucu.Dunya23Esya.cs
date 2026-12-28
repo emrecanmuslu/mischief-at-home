@@ -77,7 +77,7 @@ namespace Yaramaz.Editor
             "D2_CiftYatak/Iskelet", "D2_CalismaTezgahi/Tabla", "D2_KilerRafi/Direk", "D2_KilerRafi/Raflar", "D2_MaketGemi/Govde", "D2_KaraTahta/Cerceve",
             "D2_BuharliCam/Cerceve", "D2_RuzgarCani/Govde", "D2_MakyajMasasi/AynaCerceve", "D2_BoyaKutusu/FircaSap", "D2_Firilak/Sap", "D2_KusYemligi/Taban", "D2_BalkonMasasi/Ust", "D2_AcikYemlik/Tepsi",
             "D3_Sezlong/Iskelet", "D3_Ranza/Iskelet", "D3_Hamak/Iskelet", "D3_PlajSemsiyesi/Direk", "D3_CanSimidiDiregi/IskeleDiregi", "D3_FincanKulesi/Tepsi",
-            "D3_GolgeLambasi/Govde", "D3_EskiRadyo/Govde", "D3_CamFanus/Taban", "D3_UyuyanBuyukanne/Koltuk", "D3_SuKovasiDerin/Tutamak",
+            "D3_GolgeLambasi/Govde", "D3_EskiRadyo/Govde", "D2_HazineSandigi/Govde", "D2_HazineKapak/Kapak", "D3_CamFanus/Taban", "D3_UyuyanBuyukanne/Koltuk", "D3_SuKovasiDerin/Tutamak",
         };
 
         static string D23Klasor(string fbx) => SapmaModelleri.Contains(fbx) ? "sapma_modeller" : fbx.StartsWith("D3_") ? "dunya3" : "dunya2";
