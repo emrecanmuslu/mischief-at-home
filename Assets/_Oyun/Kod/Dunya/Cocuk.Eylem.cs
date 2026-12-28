@@ -77,10 +77,115 @@ namespace Yaramaz
                     return Ic();
                 case "Surat":
                     return Surat(arg);
+                case "Izle":
+                    return Izle(arg);
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
             }
+        }
+
+        /// Kanepede oturup televizyon izleme (2026-12-28, Seviye 52 "kanepeye kurulup maçı izliyor": çocuk kanepenin yanında ayakta
+        /// alkışlıyordu, TV kapalıydı). "Izle:tv" (varsayılan tv): kanepenin oturma yerine geri geri oturur (kanepenin önüne dönük,
+        /// gövde TV'ye biraz döner), sırtı arkalıkta, başını televizyona çevirir; diz ön kenara yetişiyorsa bacakları sarkar, derin
+        /// kanepede minderin üstünde öne uzanır. Üst beden klipten gelir (önce boşta, sonra TV'ye bakarak Alkis, sonra
+        /// boşta izler). Avatarın kalça bükülme sınırı oturmaya yetmediği için bacaklar kemik dönüşüyle bükülür: animatör elle işletilir
+        /// (enabled = false, her karede Update), kalça ve bacaklar klibin üstüne yazılır. Yalnız bu eylem sürerken (bölüm bitişi) iş
+        /// yapar; yeni hareket animatörü geri açar (yatiyor). Kanepe/insansı beden yoksa yerinde alkışlar. Başarıya kadarki süreyi döndürür.
+        float Izle(string ekran)
+        {
+            var kn = Etkilesimli.Bul("kanepe");
+            var tvE = Etkilesimli.Bul(string.IsNullOrEmpty(ekran) ? "tv" : ekran);
+            var an = animator;
+            if (kn == null || an == null || !an.isHuman) { Hareket("Alkis", 0.15f); return 2f; }
+            var kalca = an.GetBoneTransform(HumanBodyBones.Hips);
+            var ulL = an.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var ulR = an.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var llL = an.GetBoneTransform(HumanBodyBones.LeftLowerLeg); var llR = an.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            var ayL = an.GetBoneTransform(HumanBodyBones.LeftFoot); var ayR = an.GetBoneTransform(HumanBodyBones.RightFoot);
+            if (kalca == null || ulL == null || ulR == null || llL == null || llR == null || ayL == null || ayR == null) { Hareket("Alkis", 0.15f); return 2f; }
+            var T = kn.transform.parent != null ? kn.transform.parent : kn.transform;
+            Vector3 tvP = tvE is Televizyon tv ? tv.EkranMerkezi : tvE != null ? tvE.transform.position : transform.position - transform.forward * 2f;
+            var orta = kn.transform.position;
+            // kanepenin önü: derinlik ekseninin çocuğun geldiği yanı (sırtlık arkada); gövde TV'ye en çok 25° döner, gerisini baş çevirir
+            var derin = Vector3.ProjectOnPlane(T.forward, Vector3.up).normalized;
+            var on = Vector3.Dot(transform.position - orta, derin) >= 0f ? derin : -derin;
+            var tvYon = Vector3.ProjectOnPlane(tvP - orta, Vector3.up); tvYon = tvYon.sqrMagnitude < 1e-4f ? on : tvYon.normalized;
+            var yuz = Vector3.RotateTowards(on, tvYon, 25f * Mathf.Deg2Rad, 0f);
+            var basK = an.GetBoneTransform(HumanBodyBones.Head);
+            var basYerel = basK != null ? Quaternion.Inverse(basK.rotation) * -transform.forward : Vector3.forward; // başın "önü" (kemik ekseninde; bedenin önü -forward, bkz. Yuzu)
+            // oturma yüzeyi ve ön kenarı: kanepenin çarpıştırıcılarına yukarıdan ışın (içine geçmez, havada durmaz)
+            var cars = T.GetComponentsInChildren<Collider>();
+            float Yuzey(Vector3 p)
+            {
+                float y = float.NegativeInfinity; var r = new Ray(new Vector3(p.x, orta.y + 1.5f, p.z), Vector3.down);
+                foreach (var c in cars) if (c.enabled && !c.isTrigger && c.Raycast(r, out var h, 3f)) y = Mathf.Max(y, h.point.y);
+                return y;
+            }
+            float otur = Yuzey(orta); if (float.IsNegativeInfinity(otur)) otur = orta.y;
+            var kenar = orta;
+            for (int i = 1; i <= 25; i++) { var q = orta + on * (i * 0.025f); float y = Yuzey(q); if (float.IsNegativeInfinity(y) || y < otur - 0.06f) break; kenar = q; }
+            Dur(); KollariUzat(false, 0.1f); BalonGizle(); donus.Stop();
+            int no = eylemNo;
+            float L1 = (llL.position - ulL.position).magnitude, kalcaUst = kalca.position.y - (ulL.position.y + ulR.position.y) * 0.5f;
+            float kalcaKok = kalca.position.y - transform.position.y;
+            // sırt arkalığa yaslanır: oturma yerinin arka sınırı (yüzey yükselince arkalık başlar); kalça arkalıktan bir sırt payı önde
+            var arka = orta;
+            for (int i = 1; i <= 30; i++) { var q = orta - on * (i * 0.02f); float y = Yuzey(q); if (float.IsNegativeInfinity(y) || y > otur + 0.07f) break; arka = q; }
+            var kalcaHedef = arka + on * 0.075f;
+            float dizPay = Vector3.Dot(kenar - kalcaHedef, on) - L1; // diz ön kenara yetişiyor mu (küçük çocukta derin kanepe)
+            if (dizPay < 0.04f) { kalcaHedef = kenar - on * (L1 * 0.92f); dizPay = 0f; } // yetişiyorsa diz kenarda, baldır sarkar
+            bool sarkar = dizPay <= 0f;
+            kalcaHedef.y = otur + 0.045f + kalcaUst;
+            var kokHedef = new Vector3(kalcaHedef.x, kalcaHedef.y - kalcaKok, kalcaHedef.z);
+            var p0 = transform.position; var r0 = transform.rotation; var rHedef = Quaternion.LookRotation(-yuz, Vector3.up); // kökün -forward'ı bedenin önü (Yuzu)
+            var sag = Vector3.Cross(Vector3.up, yuz);
+            bool kok = an.applyRootMotion; an.applyRootMotion = false;
+            an.enabled = false; tirmaniyor = true; yatiyor = true; // poz elle işler; bitiş tepkisi kaldırmaz, yeni hareket geri açar
+            const float in_ = 0.75f, alkis = 0.85f, alkisBit = 3.4f;
+            bool alkisladi = false, bostaDondu = false;
+            an.CrossFadeInFixedTime(Durum("Bosta"), 0.2f, 0);
+            Tween.Delay(this, in_ - 0.1f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, kokHedef + Vector3.up * 0.3f, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
+            Tween.Custom(this, 0f, 60f, 60f, (c, t) =>
+            {
+                if (c.eylemNo != no || c.animator == null) return;
+                if (!alkisladi && t >= alkis)
+                {
+                    alkisladi = true; an.CrossFadeInFixedTime(Durum("Alkis"), 0.2f, 0);
+                    Ses.Cal3B(Ses.Tur.Kikir, c.SesKonumu, 0.75f, 1.05f, 10f);
+                }
+                if (!bostaDondu && t >= alkisBit) { bostaDondu = true; an.CrossFadeInFixedTime(Durum("Bosta"), 0.4f, 0); }
+                float v = Mathf.Clamp01(t / in_), w = v * v * (3f - 2f * v);
+                var kp = Vector3.Lerp(p0, kokHedef, w); kp.y += Mathf.Sin(v * Mathf.PI) * 0.05f;
+                c.transform.SetPositionAndRotation(kp, Quaternion.Slerp(r0, rHedef, Mathf.Clamp01(v * 1.6f)));
+                an.Update(Time.deltaTime);
+                c.transform.SetPositionAndRotation(kp, c.transform.rotation); // kök hareketi (varsa) yeri kaydırmasın
+                var kh = kalcaHedef; kh.y += Mathf.Sin(v * Mathf.PI) * 0.05f;
+                kalca.position = Vector3.Lerp(kalca.position, kh, w);
+                // bacaklar: uyluk minderin üstünde öne (hafif dışa); diz ön kenara yetişiyorsa baldır kenardan sarkar, yetişmiyorsa
+                // (derin kanepe) bacaklar minderin üstünde öne uzanır (küçük çocuk oturuşu)
+                float ucY = sarkar ? 0.12f : 0.03f;
+                IzleBacak(ulL, llL, (yuz * 0.97f - sag * 0.12f - Vector3.up * ucY).normalized, w);
+                IzleBacak(ulR, llR, (yuz * 0.97f + sag * 0.12f - Vector3.up * ucY).normalized, w);
+                var baldir = sarkar ? (Vector3.down + yuz * 0.18f).normalized : (yuz - Vector3.up * 0.1f).normalized;
+                IzleBacak(llL, ayL, baldir, w); IzleBacak(llR, ayR, baldir, w);
+                // baş televizyona döner (oturduktan sonra yumuşakça): klibin ve bakış IK'sının bıraktığı yerden ekranı görecek kadar
+                if (basK != null)
+                {
+                    float bw = Mathf.Clamp01((t - in_ * 0.6f) / 0.5f); bw = bw * bw * (3f - 2f * bw);
+                    var simdi = basK.rotation * basYerel; var ist = tvP - basK.position;
+                    if (ist.sqrMagnitude > 1e-4f) basK.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(simdi, ist), bw) * basK.rotation;
+                }
+            }).OnComplete(this, c => { c.animator.applyRootMotion = kok; });
+            return alkisBit - 0.4f;
+        }
+
+        /// Kemiği, çocuk kemiğine (uç) giden yön 'yon' olacak şekilde döndürür (w: klipten bu poza karışım).
+        static void IzleBacak(Transform kemik, Transform uc, Vector3 yon, float w)
+        {
+            var simdi = uc.position - kemik.position;
+            if (simdi.sqrMagnitude < 1e-6f) return;
+            var hedef = Vector3.Slerp(simdi.normalized, yon, w);
+            kemik.rotation = Quaternion.FromToRotation(simdi, hedef) * kemik.rotation;
         }
 
         /// Aynada surat yapma (2026-12-28, Seviye 51): buğulu aynaya çizilen komik yüzü görünce aynaya bakıp sırayla surat yapar

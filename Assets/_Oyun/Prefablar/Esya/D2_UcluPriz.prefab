@@ -220,6 +220,7 @@ GameObject:
   - component: {fileID: 9100695698238349117}
   - component: {fileID: 4445692751001716671}
   - component: {fileID: 3205308698248408066}
+  - component: {fileID: 4842824549114314128}
   m_Layer: 0
   m_Name: D2_UcluPriz
   m_TagString: Untagged
@@ -294,6 +295,8 @@ MonoBehaviour:
   olayYer: tamam
   onKosulEsya: 
   onKosulYer: 
+  onKosul2Esya: 
+  onKosul2Yer: 
   etkiKimlik: 
   hedefAci: 135
   bant: {x: 0.75, y: 0.9}
@@ -317,6 +320,43 @@ MonoBehaviour:
   kuleSure: 3.5
   salinim: 1
   bilye: 0
+  kuleGorunum: 
+  cikar: 
+  gizliHedef: 0
+  kadranGorunum: 
+  bantHedef: 
+  yakin: 
+  yakinMesafe: 0.45
+--- !u!114 &4842824549114314128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4142549447610741403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c470bc1049449e43a10318b19ac05a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.PrizKablolari
+  fisler:
+  - {fileID: 4599199277237980878}
+  - {fileID: 3237129745666343587}
+  - {fileID: 5023860314459055946}
+  govde: {fileID: 1949484336367767454}
+  agizRenk: {r: 0.26, g: 0.23, b: 0.21, a: 1}
+  ucYerel:
+  - {x: -0.030973047, y: 0.067643344, z: 0.0673474}
+  - {x: 0.044026956, y: 0.067643344, z: 0.0673474}
+  - {x: 0.11902695, y: 0.067643344, z: 0.0673474}
+  tegetYerel:
+  - {x: 0.26804727, y: -0.5227705, z: 0.8092353}
+  - {x: 0.26804727, y: -0.52277046, z: 0.8092353}
+  - {x: 0.26804727, y: -0.52277035, z: 0.8092353}
+  yaricap:
+  - 0.0048395353
+  - 0.0048395353
+  - 0.0048395353
 --- !u!1 &5325490332725917372
 GameObject:
   m_ObjectHideFlags: 0

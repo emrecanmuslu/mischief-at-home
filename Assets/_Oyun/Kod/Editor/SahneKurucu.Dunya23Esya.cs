@@ -410,7 +410,23 @@ namespace Yaramaz.Editor
 
         static void D2MakyajCantasi() { var (k, _, p) = D23PopUpEsya("D2_MakyajCantasi", "makyajCantasi", PopUpModu.Fermuar); p.fermuarAc = true; D23Kaydet(k, "Esya/D2_MakyajCantasi"); }
         static void D2KampCadir() { var (k, _, p) = D23PopUpEsya("D2_KampCadir", "kampCadir", PopUpModu.Fermuar); p.fermuarAc = true; D23Kaydet(k, "Esya/D2_KampCadir"); }
-        static void D2UcluPriz() { var (k, _, _) = D23PopUpEsya("D2_UcluPriz", "ucluPriz", PopUpModu.Kablo); D23Kaydet(k, "Esya/D2_UcluPriz"); }
+        static void D2UcluPriz()
+        {
+            var (k, m, _) = D23PopUpEsya("D2_UcluPriz", "ucluPriz", PopUpModu.Kablo);
+            PrizKablolariEkle(k.gameObject, m);
+            D23Kaydet(k, "Esya/D2_UcluPriz");
+        }
+
+        /// Fiş kabloları yerden duvara (2026-12-28): PrizKablolari'na fiş modelleri (Fis1..3) ve gövde bağlanır.
+        public static void PrizKablolariEkle(GameObject k, Transform m)
+        {
+            var pk = k.GetComponent<PrizKablolari>() ?? k.AddComponent<PrizKablolari>();
+            var fis = new System.Collections.Generic.List<Renderer>();
+            for (int i = 1; i <= 3; i++) { var f = m.Find("Fis" + i); if (f != null && f.TryGetComponent<Renderer>(out var r)) fis.Add(r); }
+            pk.fisler = fis.ToArray();
+            var g = m.Find("Govde"); pk.govde = g != null ? g.GetComponent<Renderer>() : null;
+            pk.UclariOlc();
+        }
         static void D2KaraTahta() { var (k, _, _) = D23PopUpEsya("D2_KaraTahta", "tahta", PopUpModu.TahtaCiz); D23Kaydet(k, "Esya/D2_KaraTahta"); }
 
         static void D2BuharliCam()

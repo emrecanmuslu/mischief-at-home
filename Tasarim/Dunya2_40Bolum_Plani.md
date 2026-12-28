@@ -409,6 +409,7 @@ Paket 1 (Seviye 41–48) başlamadan önce aşağıdaki 6 küçük altyapı iyil
 - **Yerleşim:** `D2_UcluPriz` (`priz`, `PopUpModu.Kablo`, `durum="dogru=0;simge=muzik,tv,balik;tohum=52"`), `SigortaKutusu`, `Televizyon`, kanepede oturan baba dekoru.
 - **Akış:** `Dokunuldu priz kabloCekildi` (Kırmızı müzik kulesi fişi) → `Basari`. **Komik Kaza:** `Dokunuldu priz yanlisFis` (`hemen=true`: *"GOOOL... EYVAH! Babanın maç yayını tam gol anında kesildi!"*). **Bedelli Alternatif:** `Dokunuldu salter kapali` (`karartir=true`, `bedel=true`: hem maç hem ışık gider!).
 - **İpucu:** `priz`: *"Üçlü prize dokun, müzik kulesine giden kırmızı kabloyu takip edip fişini çek!"*
+- **Güncel (2026-12-28):** radyo `calar=1` (önü odaya, `aci=90`); fiş çekilince çocuk kanepeye oturur (`varisHareketi = "Izle:tv"`, `varincaTetik = "tv"`), başını TV'ye çevirir; TV (`kanal=mac`) maç yayınıyla açılır. Yerleşim değişmedi.
 
 #### Seviye 53 — Ters Gün: Anneye Balkon Çiçeği! (`D2_53_BalkonCicek.json`) · **TERS GÜN #1**
 - **Oda / Tema / Özel:** `Balkon.prefab`, Şekil B, `T10`, `ozel = TersGun` (Yeşil kalpli balon!).
