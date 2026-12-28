@@ -76,6 +76,7 @@ namespace Yaramaz
         readonly HashSet<SurukleEsya> hizli = new();
         readonly HashSet<string> balonBekleyen = new();
         int balonSayisi;
+        bool patlatti; // bu dokunuş balon patlattı: parmak kalkana dek sepet sürüklenmez (kullanıcı testi 2026-12-28: sepet dokunulan yere kaçıyordu)
         const float IpBoyu = 0.16f; // S42 balonu: ip + düğüm + 20 x 24 cm balon (merkez ipin ucundan 12,5 cm yukarıda)
         static float BalonMerkez => IpBoyu + 0.125f;
         float G(SurukleEsya e) => hizli.Contains(e) ? PatlakCekim : agirCekim;
@@ -530,7 +531,12 @@ namespace Yaramaz
             var kam = Camera.main;
             var sag = kam != null ? kam.transform.right : Vector3.right; sag.y = 0f; sag.Normalize();
             var ileri = kam != null ? kam.transform.forward : Vector3.forward; ileri.y = 0f; ileri.Normalize();
-            rb.linearVelocity = -ileri * 0.9f + Vector3.down * 0.25f;
+            // kullanıcı testi 2026-12-28: ayının balonu bırakıldığı an üst banda değip "kaçtı" sayılıyordu; oyuncak önce belirgin biçimde
+            // öne ve aşağı süzülür (~0,7 m), balon ekranın ortasından yükselmeye başlar
+            rb.linearVelocity = -ileri * 1.2f + Vector3.down * 0.7f;
+            // iri oyuncak (ayı) elden bırakılırken çocuğun gövdesine gömülü başlar: çarpışma onu yerinde tutuyordu, balon hiç
+            // inmeden üst banda değip "kaçtı" sayılıyordu (kullanıcı testi 2026-12-28) → balonlu oyuncak çocuğa çarpmaz
+            if (c != null) foreach (var cc in c.GetComponentsInChildren<Collider>()) foreach (var ec in e.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(cc, ec, true);
             rb.angularVelocity = Vector3.zero;
             float yon = kam != null && kam.WorldToViewportPoint(p0).x > 0.5f ? -1f : 1f;
             var bl = new Balon { renk = BalonRenkleri[balonSayisi++ % BalonRenkleri.Length], faz = Random.value * 6f };
@@ -589,7 +595,7 @@ namespace Yaramaz
             {
                 var ts = kam.WorldToScreenPoint(tepe);
                 var v = kam.WorldToViewportPoint(p);
-                kacti = ts.z <= 0f || (bl.t > 0.5f && (ts.y >= bl.bant || v.x < 0.02f || v.x > 0.98f)); // üst banda değdi ya da yandan çıktı
+                kacti = ts.z <= 0f || (bl.t > 1f && (ts.y >= bl.bant || v.x < 0.02f || v.x > 0.98f)); // üst banda değdi ya da yandan çıktı
             }
             if (kacti) Kacti(e, bl);
         }
@@ -679,12 +685,12 @@ namespace Yaramaz
 
         public void TestCoz() { if (bitti) return; bitti = true; Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "hepsiTutuldu"); }
 
-        public bool Bas(Vector2 ekran) { if (!Oynuyor || bitti) return false; if (BalonaDokun(ekran)) return true; Surukle(ekran); return true; }
+        public bool Bas(Vector2 ekran) { if (!Oynuyor || bitti) return false; patlatti = BalonaDokun(ekran); if (patlatti) return true; Surukle(ekran); return true; }
         public void Surukle(Vector2 ekran)
         {
-            if (!Oynuyor || bitti || !Mekanik.Duzlem(ekran, 0.15f, out var n)) return;
+            if (patlatti || !Oynuyor || bitti || !Mekanik.Duzlem(ekran, 0.15f, out var n)) return;
             hedef = EnYakinIzinli(n); hedef.y = transform.position.y;
         }
-        public void Birak(Vector2 ekran) { }
+        public void Birak(Vector2 ekran) { patlatti = false; }
     }
 }
