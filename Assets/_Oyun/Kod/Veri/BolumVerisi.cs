@@ -214,7 +214,7 @@ namespace Yaramaz
         [Tooltip("Varınca bu nesneye haber verilir (IVarisTepkisi): ör. karalama çizmeye başlar")]
         public string varincaTetik;
         [Header("Görünür eylem (Bölüm 2, 2026-12-14)")]
-        [Tooltip("Varınca başarıdan önce çocuğun yaptığı hareket (Cocuk.Eylem): Dans, Sev, Ara, Heyecan, Alkis... Boş = yok")]
+        [Tooltip("Varınca başarıdan önce çocuğun yaptığı hareket (Cocuk.Eylem): Dans, Sev, Ara, Heyecan, Alkis, Uyu:yatak, MinderdeZipla:minder, Yuzdur:havuz, Firlat:OvalHali... '+' ile sırayla (Ic+Uyu:yatak). Boş = yok")]
         public string varisHareketi;
         [Tooltip("Bu duruma geçilince yola çıkmadan önceki tepki (Cocuk.Eylem; ör. \"Kokla\": koku aldı, burnu havada; 2026-12-28, Seviye 54). Boş = düşünür ya da şaşırır")]
         public string gecisTepkisi;
@@ -291,6 +291,8 @@ namespace Yaramaz
         public Sprite bedelSimge;
         [Tooltip("Öğretim (2026-12-15): yanlış yer ağır çekimde de hemen kaza olmaz; balon sallanır, oyuncu eşyayı geri alabilir, süre bitince olur")]
         public bool bekler;
+        [Tooltip("Başarıda çocuğun eylemi (2026-12-28, ortak eylemler): \"Uyu:~yastik\", \"MinderdeZipla:minder\", \"Giy+Uyu\" ('+' sırayla). Alınan hediyede boşsa eşyanın türü seçer (giyer, yer, TV açar, kucaklar)")]
+        public string hareket;
     }
 
     [Serializable]

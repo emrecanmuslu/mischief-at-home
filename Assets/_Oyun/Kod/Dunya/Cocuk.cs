@@ -84,6 +84,8 @@ namespace Yaramaz
             BalonGizle(true);
             ElindekiniAt(hemen: true);
             if (basindaki != null) { Destroy(basindaki); basindaki = null; }
+            if (yuzundeki != null) { Destroy(yuzundeki); yuzundeki = null; }
+            if (ayagindaki != null) { Destroy(ayagindaki); ayagindaki = null; }
             KollariUzat(false, 0f);
         }
 
@@ -111,7 +113,8 @@ namespace Yaramaz
             eylemNo++;
             uzanma.Stop(); hizTw.Stop(); hizOlcek = 1f;
             if (yatiyor && animator != null) animator.enabled = true; // yatış pozu elle tutuluyordu (Yat): animatör geri
-            tirmaniyor = false; yatiyor = false;
+            if (uyuyor) Uyandir();
+            tirmaniyor = false; yatiyor = false; uyuyor = false; esneSure = 0f;
             UzanmaBirak();
             if (beden != null) beden.Sifirla();
             animHiz = 1f; if (animator != null) animator.speed = 1f;
@@ -325,6 +328,8 @@ namespace Yaramaz
                 BasDondur(Mathf.Sin(u * Mathf.PI) * basOnculukAci); // dönüşte baş önden gider (yaw)
             }
             if (koklaSure > 0f && bas != null) KoklaBasi(); // koku aldı: burnu havada (Kokla)
+            if (esneSure > 0f && bas != null) EsneBasi(); // esniyor (Uyu öncesi)
+            if (uyuyor) Nefes(); // uyuyor: göğüs ve baş iner kalkar
             if (basSallaSure <= 0f || bas == null) return;
             basSallaSure -= Time.deltaTime;
             // ~3 kez sağa sola (0,9 sn), başta ve sonda yumuşak

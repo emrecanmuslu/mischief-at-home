@@ -37,7 +37,17 @@ namespace Yaramaz
             kirp.ChainCallback(this, t => t.Planla(Random.Range(t.enAz, t.enCok)));
         }
 
+        /// Uyku (2026-12-28, Cocuk.Uyu): gözler yavaşça kapanır ve kapalı kalır (kırpma durur); uyanınca açılır, kırpma sürer.
+        public bool Uyuyor { get; private set; }
+        public void Uyu(bool uyu)
+        {
+            if (ag == null || sekil < 0 || Uyuyor == uyu) return;
+            Uyuyor = uyu; bekle.Stop(); kirp.Stop();
+            if (uyu) kirp = Sequence.Create().Chain(Tween.Custom(this, ag.GetBlendShapeWeight(sekil), 100f, 0.7f, (t, v) => t.ag.SetBlendShapeWeight(t.sekil, v), Ease.InOutSine));
+            else { ag.SetBlendShapeWeight(sekil, 0f); Planla(Random.Range(enAz, enCok)); }
+        }
+
         /// Şaşkınlık/irkilme anında hemen bir kez kırpar (isteğe bağlı çağrı).
-        public void SimdiKirp() { if (!isActiveAndEnabled || ag == null || sekil < 0) return; bekle.Stop(); kirp.Stop(); Kirp(); }
+        public void SimdiKirp() { if (!isActiveAndEnabled || ag == null || sekil < 0 || Uyuyor) return; bekle.Stop(); kirp.Stop(); Kirp(); }
     }
 }

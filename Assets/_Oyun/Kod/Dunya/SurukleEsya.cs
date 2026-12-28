@@ -41,6 +41,26 @@ namespace Yaramaz
         [Tooltip("Kırılınca saçılan parçaların rengi")]
         public Color parcaRengi = new(0.30f, 0.56f, 0.88f);
 
+        /// Hediye olarak çocuğa verilince ne yapar (ortak çocuk eylemleri, 2026-12-28): giyilir (gözlük, şapka, maske) başına/yüzüne
+        /// takar, yiyecek (elma, kurabiye) yer, kumanda televizyonu açıp izler, oyuncak kucaklar. Otomatik: modelin adından çıkar.
+        public enum HediyeTuru { Otomatik, Oyuncak, Giyilir, Yiyecek, Kumanda }
+        [Tooltip("Çocuğa verilince: Otomatik = addan (Gozlugu/Sapka/Maske giyilir, Elma/Kurabiye yenir, Kumanda TV açar), yoksa oyuncak")]
+        public HediyeTuru hediyeTuru;
+
+        /// Hediyenin gerçek türü (Otomatik ise prefab adından; seviyeye özel kod yok).
+        public HediyeTuru HediyeTur
+        {
+            get
+            {
+                if (hediyeTuru != HediyeTuru.Otomatik) return hediyeTuru;
+                var n = name;
+                if (n.Contains("Gozlu") || n.Contains("Sapka") || n.Contains("Maske") || n.Contains("Terlik")) return HediyeTuru.Giyilir;
+                if (n.Contains("Kumanda")) return HediyeTuru.Kumanda;
+                if ((n.Contains("Elma") || n.Contains("Kurabiye") || n.Contains("Muz") || n.Contains("Kek")) && !n.Contains("Kutu") && !n.Contains("Tepsi")) return HediyeTuru.Yiyecek;
+                return HediyeTuru.Oyuncak;
+            }
+        }
+
         /// Bölüm oynanırken açık.
         public bool Suruklenebilir { get => acik && !kilitli && !sabit && !kirik && (bulundugu == null || !bulundugu.kalici); set => acik = value; }
         /// Oyuncu bir eşyayı bıraktı (ağır çekim bunu dinler).

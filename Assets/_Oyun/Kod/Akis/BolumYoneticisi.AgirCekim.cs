@@ -378,7 +378,14 @@ namespace Yaramaz
                         break;
                     }
                 case Sonuc.Basari when g.alir && Etkilesimli.Bul(g.esya) is SurukleEsya al:
-                    GidipAl(al);
+                    GidipAl(al, g.hareket);
+                    break;
+                case Sonuc.Basari when !string.IsNullOrEmpty(g.hareket):
+                    // başarıda çocuğun eylemi (2026-12-28: ninni çalınca kıvrılıp uyur, minder şişince üstünde zıplar)
+                    aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
+                    if (evKamerasi != null) evKamerasi.SonucOdak(true);
+                    cocuk.BalonGizle();
+                    EylemZinciri(g.hareket, cocuk.transform.position - cocuk.transform.forward, () => { cocuk.Sevin(); Tween.Delay(this, 1.4f, z => z.Kutlayip()); });
                     break;
                 case Sonuc.Basari:
                     aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
@@ -414,7 +421,7 @@ namespace Yaramaz
 
         /// Çocuk verilen eşyayı görür ("?"), çatalı bırakır, eşyaya koşar ve alır (büyükse kucaklar); başarı alınca gelir.
         /// Oyuncu artık eşyayı geri alamaz (verdi, vazgeçemez).
-        void GidipAl(SurukleEsya e)
+        void GidipAl(SurukleEsya e, string hareket = null)
         {
             aktif = false; durum = null; Kilitle(); sonucSuruyor = true;
             e.kilitli = true;
@@ -436,7 +443,16 @@ namespace Yaramaz
                     t.cocuk.Al(e, () =>
                     {
                         if (e.TryGetComponent<IVarisTepkisi>(out var at)) at.CocukVardi(); // alınca açılan eşya (hediye paketi, kargo kutusu)
-                        var k = Camera.main; if (k != null) t.cocuk.BakDon(k.transform.position);
+                        var k = Camera.main;
+                        // ortak eylem (2026-12-28): verilen hareket ya da eşyanın türü (gözlüğü takar, elmayı yer, kumandayla TV açar)
+                        if (!string.IsNullOrEmpty(hareket))
+                        {
+                            t.EylemZinciri(hareket, k != null ? k.transform.position : t.cocuk.transform.position, () => { t.cocuk.Sevin(); Tween.Delay(t, 1.4f, z => z.Kutlayip()); });
+                            return;
+                        }
+                        float hs = t.cocuk.HediyeEylemi(e);
+                        if (hs > 0f) { Tween.Delay(t, hs, u => { u.cocuk.Sevin(); Tween.Delay(u, 1.4f, z => z.Kutlayip()); }); return; }
+                        if (k != null) t.cocuk.BakDon(k.transform.position);
                         Tween.Delay(t, 0.35f, u => u.cocuk.Sevin()); // küçük eşyada sevinç, kucakta sarılıp kıkırdar
                         Tween.Delay(t, 1.6f, u => u.Kutlayip());
                     });

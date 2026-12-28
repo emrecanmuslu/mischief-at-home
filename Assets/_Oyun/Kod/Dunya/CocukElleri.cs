@@ -200,6 +200,8 @@ namespace Yaramaz
                         (yuz - Vector3.up * 0.3f).normalized, Vector3.down);
                     Dirsek(AvatarIKHint.RightElbow, HumanBodyBones.RightUpperArm, sagY);
                 }
+                // elde eşya varken uzanma (2026-12-28, ortak eylemler: yemek ağza, kumanda tv'ye, uçak fırlatma): uzanan el tutuşu bastırır
+                if (uzanAgirlik > 0.001f) UzanIK();
             }
             else
             {

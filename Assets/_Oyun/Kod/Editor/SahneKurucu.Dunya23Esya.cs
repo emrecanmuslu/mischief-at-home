@@ -44,6 +44,7 @@ namespace Yaramaz.Editor
                 ("D3_Telsiz", D3Telsiz), ("D3_FincanKulesi", D3FincanKulesi), ("D3_CamFanus", D3CamFanus), ("D3_Kumbara", D3Kumbara),
                 ("D3_ElAynasi", D3ElAynasi), ("D3_GolgeLambasi", D3GolgeLambasi), ("D3_PelusTavsan", D3PelusTavsan), ("D3_PelusBalina", D3PelusBalina),
                 ("D3_PlastikTekne", D3PlastikTekne), ("D3_PlajCantasi", D3PlajCantasi), ("D3_DenizKabugu", D3DenizKabugu), ("D3_GunesSapkasi", D3GunesSapkasi),
+                ("D3_KagitUcak", D3KagitUcak), // 2026-12-28: Seviye 103 kâğıt uçak (çocuğun elinde)
                 ("D3_Kuvet", D3Kuvet), // bölüm sapması (2026-12-20): 101/111 derin kova yerine gerçek küvet
                 // ---- bölüm sapmaları (2026-12-20): ikame modellerin gerçekleri ve eklenen gizliler
                 ("D3_Gramofon", D3Gramofon), ("D3_Tirmik", D3Tirmik), ("D3_Pusula", D3Pusula), ("D3_DenizYildizi", D3DenizYildizi),
@@ -555,6 +556,14 @@ namespace Yaramaz.Editor
         static void D3OyuncakDinozor() => D23Kaydet(D23BasitTasinir("D3_OyuncakDinozor", "dinozor", 0.12f, D23Kumas, "Govde"), "Oyuncak/D3_OyuncakDinozor");
         static void D2Yumurta() => D23Kaydet(D23BasitTasinir("D2_Yumurta", "yumurta", 0.08f, D23Seramik, "Kap", 0f, true), "Esya/D2_Yumurta");
         static void D2DisMacunu() => D23Kaydet(D23BasitTasinir("D2_DisMacunu", "macun", 0.06f, D23Plastik, "Tup"), "Esya/D2_DisMacunu");
+        /// Kâğıt uçak (2026-12-28, Seviye 103 "pencereden kâğıt uçak fırlatacak"): yalnız görsel; çocuğun elinde başlar (cocukElinde),
+        /// sonunda halıya fırlatılır (Cocuk.Firlat). Tutamak: omurganın ortası (avuca oturur).
+        static void D3KagitUcak()
+        {
+            var k = YpKok("D3_KagitUcak"); D23Model(k, "D3_KagitUcak");
+            var t = new GameObject("Tutamak").transform; t.SetParent(k, false); t.localPosition = new Vector3(0f, 0.014f, -0.01f);
+            D23Kaydet(k, "Esya/D3_KagitUcak");
+        }
         static void D2DisFircasi() => D23Kaydet(D23BasitTasinir("D2_DisFircasi", "firca", 0.03f, D23Plastik, "Sap", 1.2f), "Esya/D2_DisFircasi");
 
         /// Projeksiyonlu çalar saat (80 gizlisi): komodinde sabit; arkasında pil yuvası "saatPil" (yalnız pil). Pil takılınca tavana

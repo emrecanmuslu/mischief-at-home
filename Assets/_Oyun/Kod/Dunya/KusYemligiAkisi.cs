@@ -32,7 +32,7 @@ namespace Yaramaz
         bool KameraKalsin() => this != null && yuva != null && yuva.dolu != null && !kondu;
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Geldi; KameraDegistirici.UzakEngel = KameraKalsin; }
-        protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Geldi; if (KameraDegistirici.UzakEngel == (System.Func<bool>)KameraKalsin) KameraDegistirici.UzakEngel = null; }
+        protected override void OnDisable() { base.OnDisable(); Tween.StopAll(onTarget: this); Olaylar.Oldu -= Geldi; if (KameraDegistirici.UzakEngel == (System.Func<bool>)KameraKalsin) KameraDegistirici.UzakEngel = null; }
 
         /// Çocuk öbür odadan (geçitten) geliyorsa yemliğe kapının girdiği yandan yaklaşır: durduğu yerde yüzü yemliğe (kuşlara) dönük
         /// kalır (varışta yürüyüş yönüyle durur; eski hesap salondaki konumundan yaptığı için duvara bakıyordu).

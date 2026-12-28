@@ -23,6 +23,9 @@ namespace Yaramaz
             Yuz();
         }
 
+        /// Çocuk oyuncağı suya bıraktı (Cocuk.Yuzdur, 2026-12-28): bulunduğu yerde yüzmeye başlar.
+        public void SuyaBirak() { if (!yuzuyor) Yuz(); }
+
         void Yuz()
         {
             yuzuyor = true;

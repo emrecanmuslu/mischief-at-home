@@ -32,7 +32,7 @@ namespace Yaramaz
 
         void OnDisable()
         {
-            ayTw.Stop(); sesTw.Stop();
+            ayTw.Stop(); sesTw.Stop(); Tween.StopAll(onTarget: this); // bölüm kapanırken bekleyen gecikmeler sessizce düşer
             if (kaynak != null) kaynak.Stop();
         }
 

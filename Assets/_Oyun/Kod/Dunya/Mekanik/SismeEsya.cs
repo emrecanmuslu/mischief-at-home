@@ -76,7 +76,7 @@ namespace Yaramaz
         /// "dolu=1" (gece denetimi 2, 2026-12-28, Seviye 112): şişik havuzun içi su dolu başlar; yarı saydam, yuvarlak su gövdesi
         /// (havuzun iç çapı kadar, profil döndürülerek; duvarın yarısından biraz yukarıda). YuzenOyuncak bu yüzeyin üstünde salınır.
         public float suYuksekligi = 0.15f, suYaricapi = 0.41f;
-        void SuDoldur()
+        public void SuDoldur()
         {
             if (transform.Find("HavuzSuyu") != null) return;
             var ay = ArayuzAyarlari.Ornek;

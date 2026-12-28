@@ -340,7 +340,7 @@ namespace Yaramaz
         /// Varınca eşyayı alıp onunla eylem (2026-12-27 gece denetimi; Seviye 53 "çiçeği sulamak istiyor", 37/75/82/118 "kupasını alıp
         /// içiyor": eskiden çocuk eşyayı yalnız alıp seviniyordu). Başarı yazısı ve yeri kaydedilir, çocuk eşyayı alır; hedef verilmişse
         /// (Sula:saksi) oraya yürür, eylemi yapar (içerken kameraya döner), sonra sevinir ve bölüm kutlanır. Eşya elinde kalır.
-        void AlipEyle(Gecis bg, SurukleEsya e, string ad, string hedefK)
+        void AlipEyle(Gecis bg, SurukleEsya e, string ad, string hedefK, string kalan = null)
         {
             if (bg.gizli) gizli = true;
             BasariYeriniKaydet(bg);
@@ -368,9 +368,29 @@ namespace Yaramaz
                     var k = Camera.main;
                     var bak = hh != null ? hh.transform.position : (ad == "Ic" && k != null ? k.transform.position : e.transform.position);
                     float sure = u.cocuk.Eylem(ad, bak);
+                    if (!string.IsNullOrEmpty(kalan)) { Tween.Delay(u, sure, w => w.EylemZinciri(kalan, bak, () => { w.cocuk.Sevin(); Tween.Delay(w, 1.4f, z => z.Kutlayip()); })); return; }
                     Tween.Delay(u, sure, w => { w.cocuk.Sevin(); Tween.Delay(w, 1.4f, z => z.Kutlayip()); });
                 });
             }, saril: false));
+        }
+
+        /// Eşyayı alıp kendisiyle yapılan ortak eylemler (Cocuk.Ortak): alınan eşya elinde/kucağında kalır.
+        static readonly string[] AlipYapilan = { "Uyu", "Yuzdur", "Giy", "Ye", "Firlat", "MinderdeZipla", "Esne", "TvAc" };
+
+        /// Eylem zinciri (2026-12-28): "Giy+Uyu", "Ic+Uyu:yatak" parçaları sırayla oynar (her biri kendi süresi kadar); bitince
+        /// 'bitti' çağrılır (en az 'enAz' sn sonra). Tek parçada yalnız o eylem.
+        void EylemZinciri(string zincir, Vector3 bak, System.Action bitti, float enAz = 0f)
+        {
+            var parca = (zincir ?? "").Split('+');
+            ZincirAdim(parca, 0, bak, bitti, enAz);
+        }
+
+        void ZincirAdim(string[] parca, int i, Vector3 bak, System.Action bitti, float enAz)
+        {
+            if (i >= parca.Length) { bitti?.Invoke(); return; }
+            float sure = string.IsNullOrEmpty(parca[i]) ? 0f : cocuk.Eylem(parca[i].Trim(), bak);
+            if (i == parca.Length - 1) sure = Mathf.Max(sure, enAz);
+            Tween.Delay(this, sure, t => t.ZincirAdim(parca, i + 1, bak, bitti, enAz));
         }
 
         void Vardi(Durum d)
@@ -385,7 +405,7 @@ namespace Yaramaz
             {
                 // bekleyen durumda da görünür eylem (Seviye 20: elmayı alıp kanepede sevinçle bekler)
                 var hb = Etkilesimli.Bul(d.hedef);
-                cocuk.Eylem(d.varisHareketi, hb != null ? hb.transform.position : cocuk.transform.position - cocuk.transform.forward);
+                EylemZinciri(d.varisHareketi, hb != null ? hb.transform.position : cocuk.transform.position - cocuk.transform.forward, null);
                 // oyalanma (2026-12-28, Seviye 51): süre dolunca kaza değil, sıradaki duruma geçer (ör. aynadan makineye döner)
                 if (d.oyalanma > 0f && !string.IsNullOrEmpty(d.oyalaninca))
                     Tween.Delay(this, d.oyalanma, t => { if (t.aktif && t.durum == d) t.DurumaGir(d.oyalaninca); });
@@ -396,19 +416,29 @@ namespace Yaramaz
                 Tepki(d.varincaTetik)?.CocukVardi();
                 var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bedelEsya = d.bedelEsya, bedelSimge = d.bedelSimge, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
                 // eşyayı alıp onunla eylem (2026-12-27 gece denetimi): "Sula:saksi" bardağı alır, saksıya gidip sular; "Ic" kupayı alıp içer
-                string har = d.varisHareketi ?? "", harAd = har, harHedef = null;
+                string har = d.varisHareketi ?? "", kalan = null;
+                int ar = har.IndexOf('+'); if (ar > 0) { kalan = har.Substring(ar + 1); har = har.Substring(0, ar); } // "Ic+Uyu:yatak": sırayla
+                string harAd = har, harHedef = null;
                 int ix = har.IndexOf(':'); if (ix > 0) { harAd = har.Substring(0, ix); harHedef = har.Substring(ix + 1); }
-                if (!string.IsNullOrEmpty(d.varincaAl) && (harAd == "Sula" || harAd == "Ic") && Etkilesimli.Bul(d.varincaAl) is SurukleEsya ea)
+                if (!string.IsNullOrEmpty(d.varincaAl) && Etkilesimli.Bul(d.varincaAl) is SurukleEsya ea)
                 {
-                    AlipEyle(bg, ea, harAd, harHedef);
-                    return;
+                    // Sula/Ic: hedefe yürüyüp eylem; öbürleri (Uyu, Yuzdur, Giy, Ye...) eşyayı alıp eylemi kendisi yürütür
+                    bool yuruyerek = harAd == "Sula" || harAd == "Ic";
+                    if (yuruyerek || System.Array.IndexOf(AlipYapilan, harAd) >= 0)
+                    {
+                        AlipEyle(bg, ea, yuruyerek ? harAd : har, yuruyerek ? harHedef : null, kalan);
+                        return;
+                    }
                 }
                 float bekle = string.IsNullOrEmpty(d.varincaTetik) ? 0.5f : 1.6f;
                 // görünür eylem (2026-12-14): dans eder, kediyi sever... sonra başarı
                 if (!string.IsNullOrEmpty(d.varisHareketi))
                 {
                     var hh = Etkilesimli.Bul(d.hedef);
-                    bekle = Mathf.Max(bekle, cocuk.Eylem(d.varisHareketi, hh != null ? hh.transform.position : cocuk.transform.position - cocuk.transform.forward));
+                    float bk = bekle;
+                    EylemZinciri(d.varisHareketi, hh != null ? hh.transform.position : cocuk.transform.position - cocuk.transform.forward,
+                        () => { if (aktif && durum == d) Uygula(bg); }, bk);
+                    return;
                 }
                 Tween.Delay(this, bekle, t => { if (t.aktif && t.durum == d) t.Uygula(bg); });
                 return;

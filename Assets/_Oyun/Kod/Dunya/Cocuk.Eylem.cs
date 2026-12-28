@@ -82,7 +82,22 @@ namespace Yaramaz
                 case "Kokla":
                     return Kokla();
                 case "Ye":
-                    return Ye(bak);
+                    return elindeki != null && string.IsNullOrEmpty(arg) ? YeElden() : Ye(bak);
+                // ortak eylemler (2026-12-28, Cocuk.Ortak.cs)
+                case "Uyu":
+                    return Uyu(bak, arg);
+                case "Esne":
+                    return Esne();
+                case "MinderdeZipla":
+                    return MinderdeZipla(arg);
+                case "Giy":
+                    return Giy();
+                case "Yuzdur":
+                    return Yuzdur(arg);
+                case "Firlat":
+                    return Firlat(arg);
+                case "TvAc":
+                    { float s = KumandaAc(); if (s > 0f) return s; Hareket("Sevinc", 0.15f); return 1.6f; }
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
@@ -226,13 +241,16 @@ namespace Yaramaz
         /// destek: kanepe (oturak yuvası) ya da başka bir yatılacak nesnenin kimliği (yatak, 2026-12-27 gece denetimi: Seviye 40
         /// "esneyerek yatağına gidiyor" deyip yatağın kenarında duruyordu). Kanepe dışındaki destekte eksenler ve orta nokta modelin
         /// çarpıştırıcı sınırından çıkar (uzun kenar boyunca yatar).
-        float Yat(Vector3 bak, string destek = "kanepe")
+        float Yat(Vector3 bak, string destek = "kanepe", Transform destekT = null, float kivrim = 1f)
         {
-            var kn = Etkilesimli.Bul(destek); // kanepe: oturak yuvası (OturakYeri), kanepe modelinin çocuğu, oturma yüzeyinde
+            // kanepe: oturak yuvası (OturakYeri), kanepe modelinin çocuğu, oturma yüzeyinde; destekT: adla bulunan destek (Uyu, ranza)
+            Transform kn = destekT != null ? destekT : Etkilesimli.Bul(destek) is Etkilesimli ke ? ke.transform : null;
             if (kn == null) { Hareket("Dusun", 0.2f); return 1.6f; }
+            if (destekT != null) destek = "";
             var T = kn.transform.parent != null ? kn.transform.parent : kn.transform; // eksenler ve çarpıştırıcı kanepe modelinden
             Vector3 uzun = Vector3.ProjectOnPlane(T.right, Vector3.up).normalized, derin = Vector3.ProjectOnPlane(T.forward, Vector3.up).normalized;
             var ben = transform.position; var mrk = kn.transform.position;
+            float isinY = float.PositiveInfinity;
             if (destek != "kanepe")
             {
                 // yatak: kimlik çoğu zaman kök modelin kendisi ya da kenar işareti; destek modeli çarpıştırıcısı en büyük ata
@@ -249,16 +267,22 @@ namespace Yaramaz
                 {
                     uzun = sinir.size.x >= sinir.size.z ? Vector3.right : Vector3.forward; derin = Vector3.Cross(Vector3.up, uzun);
                     mrk = new Vector3(sinir.center.x, sinir.max.y, sinir.center.z);
+                    isinY = sinir.min.y + 0.9f; // ranza: üst katın altından (alt yatağa) ışın; yatak başlığı ortada değil
                 }
             }
             var on = Vector3.Dot(ben - mrk, derin) >= 0f ? derin : -derin; // oturma yeri çocuğun geldiği yanda (sırtlık arkada)
             var bas = Vector3.Dot(ben - mrk, uzun) >= 0f ? -uzun : uzun;    // baş çocuğun uzak ucunda: ayakları geldiği yanda
+            // yatakta yastık varsa baş yastığa (2026-12-28, Uyu): modelin "Yastik" parçası uzun eksenin hangi ucundaysa
+            Transform yastikP = destek != "kanepe" ? AltParca(T, "Yastik") : null;
+            if (yastikP != null && yastikP.TryGetComponent<Renderer>(out var yr)) bas = Vector3.Dot(yr.bounds.center - mrk, uzun) >= 0f ? uzun : -uzun;
             var orta = mrk; // oturak yuvası oturma yerinin ortasında
             float oturma = float.NegativeInfinity;
-            var isin = new Ray(orta + Vector3.up * 2f, Vector3.down);
+            var isin = new Ray(new Vector3(orta.x, Mathf.Min(orta.y + 2f, isinY), orta.z), Vector3.down);
             foreach (var c in T.GetComponentsInChildren<Collider>())
                 if (c.enabled && !c.isTrigger && c.Raycast(isin, out var h, 3f)) oturma = Mathf.Max(oturma, h.point.y);
             orta.y = float.IsNegativeInfinity(oturma) ? mrk.y : oturma;
+            // yatak yüzeyi yuvası (D2_CiftYatak "Yatak": şiltenin 3 cm üstü): çarpıştırıcı yastığı da kapsadığından yüzey ondan
+            if (destek != "kanepe" && kn.GetComponent<Yuva>() != null) orta.y = kn.position.y - 0.03f;
             float boy = 1.1f;
             var smr = GetComponentInChildren<SkinnedMeshRenderer>(); if (smr != null) boy = Mathf.Max(0.6f, smr.bounds.size.y);
             var tir = Tirman(orta - bas * 0.15f, orta + bas);
@@ -272,7 +296,7 @@ namespace Yaramaz
             {
                 if (k.eylemNo != no) return;
                 k.tirmaniyor = true; k.yatiyor = true; // ayaklar klipten (yerde kilitlenmez); bitiş tepkisi kaldırmaz
-                k.YatPozu(yatP, yatR, yuzey, no, bas);
+                k.YatPozu(yatP, yatR, yuzey, no, bas, kivrim);
             });
             return tSure + 0.1f + YatSure + 1.3f;
         }
@@ -288,6 +312,12 @@ namespace Yaramaz
             HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
         };
 
+        static Transform AltParca(Transform kok, string ad)
+        {
+            foreach (var t in kok.GetComponentsInChildren<Transform>()) if (t.name == ad) return t;
+            return null;
+        }
+
         /// Kuru provada: en alttaki kemik oturma yüzeyinin YatKalinlik üstüne gelecek kadar bedeni (ve yatP'yi) dikey kaydırır.
         void YatOturt(Animator an, ref Vector3 yatP, float yuzey)
         {
@@ -301,7 +331,7 @@ namespace Yaramaz
         /// değerleriyle sabit bir poz kurulur (boştaki duruştan: kalça ve diz hafif bükük, sırt hafif kıvrık, kollar öne kıvrık; gövde
         /// düz yatay). Önce hedef poz bir kez kurulup en alttaki kemik ölçülür, beden oturma yüzeyine oturtulur (havada durmaz, içine
         /// geçmez); sonra 0,8 sn'de duruştan yatışa ara geçiş. Yeni hareket (YeniHareket) animatörü geri açar. Update yok.
-        void YatPozu(Vector3 yatP, Quaternion yatR, float yuzey, int no, Vector3 basYon)
+        void YatPozu(Vector3 yatP, Quaternion yatR, float yuzey, int no, Vector3 basYon, float kivrim = 1f)
         {
             var an = animator;
             var p0 = transform.position; var r0 = transform.rotation;
@@ -317,8 +347,8 @@ namespace Yaramaz
             void M(string ad, float ek) { int i = System.Array.IndexOf(HumanTrait.MuscleName, ad); if (i >= 0) hedef.muscles[i] = Mathf.Clamp(bas0.muscles[i] + ek, -1f, 1f); }
             foreach (var y in new[] { "Left", "Right" })
             {
-                M(y + " Upper Leg Front-Back", YatKalca); M(y + " Lower Leg Stretch", YatDiz);
-                M(y + " Arm Front-Back", YatKol); M(y + " Forearm Stretch", YatDirsek);
+                M(y + " Upper Leg Front-Back", YatKalca * kivrim); M(y + " Lower Leg Stretch", YatDiz * kivrim); // kivrim: uykuda daha kıvrık (Uyu)
+                M(y + " Arm Front-Back", YatKol * kivrim); M(y + " Forearm Stretch", YatDirsek * kivrim);
             }
             M("Spine Front-Back", YatOmurga); M("Chest Front-Back", YatOmurga * 0.6f); M("Neck Nod Down-Up", 0.15f);
             // kuru prova: hedef pozda en alttaki kemiği ölç, yüzeye oturt; baş ucunda yastık/kolçak varsa beden kalçadan eğilip başı
@@ -959,7 +989,7 @@ namespace Yaramaz
 
         /// Elindeki eşyayı (şapka) başına giyer (2026-12-16, Seviye 17: şapka elde kalınca "almadı" sanılıyordu): eller serbest kalır,
         /// eşya başın üstüne kayıp oturur, başla birlikte hareket eder; yeni seviyede silinir.
-        public void BasinaGiy(GameObject g, float olcek = 0.8f)
+        public void BasinaGiy(GameObject g, float olcek = 0.8f, float gom = 0f)
         {
             if (g == null || bas == null) return;
             if (elindeki == g)
@@ -978,7 +1008,7 @@ namespace Yaramaz
             if (!gorunur) Gizle(g);
             // Baş kemiği boyun hizasında (saç tepesi ~25 cm yukarıda): şapka tabanı başın tepe kemiğinin (HeadEnd_M) 1 cm
             // üstüne oturur; eskiden kemiğin 10 cm üstüne konup kafanın içine gömülüyordu (2026-12-21).
-            var hedefYer = bas.InverseTransformPoint(BasTepesi);
+            var hedefYer = bas.InverseTransformPoint(BasTepesi - (BasTepesi - bas.position).normalized * gom); // gom: geniş şapka başa biraz geçer (tepesi saçın üstünde)
             var hedefAci = Quaternion.Inverse(bas.rotation) * Quaternion.LookRotation(transform.forward, Vector3.up);
             var hedefOlcek = t.localScale * olcek;
             Tween.LocalPosition(t, hedefYer + Vector3.up * 0.25f, 0.2f, Ease.OutQuad)
