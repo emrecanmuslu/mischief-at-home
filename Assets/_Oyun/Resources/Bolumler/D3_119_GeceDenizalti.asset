@@ -21,8 +21,8 @@ MonoBehaviour:
   gorevSimge: {fileID: 21300000, guid: e05260814429e0940baace33203910e6, type: 3}
   bitisYazisi:
     anahtar: d3_119.bitis
-    turkce: "Ayna silindi, makine kilitli, tekne y\xFCzd\xFC: \xE7ocuk teknesiyle
-      uykuya!"
+    turkce: "Aynaya surat \xE7izildi, makine kilitlendi, tekne y\xFCzd\xFC: \xE7ocuk
+      teknesiyle uykuya!"
   oda:
     m_AssetGUID: 165fcc8ee7cd5ae439cbb5df2e754d99
     m_SubObjectName: 
@@ -65,7 +65,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: ipucu=kadran;ipucuAci=90
+    durum: ipucu=komik
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 47d28d85cc82216428dc4c9cccc7c631
@@ -78,7 +78,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi;gizliHedef=1
+    durum: mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 39bf72fdf2f349c42b2b6bbe0206018c
@@ -193,7 +193,7 @@ MonoBehaviour:
       esya: buharliAyna
       yer: buharSilindi
       sonuc: 0
-      sonraki: kadran
+      sonraki: surat
       kaza: 
       gizli: 0
       hemen: 0
@@ -251,8 +251,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_119.ipucu.ayna.1
-        turkce: "Bu\u011Fulu aynay\u0131 parma\u011F\u0131nla sil, alt\u0131ndaki
-          kilit ayar\u0131n\u0131 g\xF6r."
+        turkce: "Bu\u011Fulu aynaya parma\u011F\u0131nla komik bir surat \xE7iz,
+          \xE7ocuk g\xF6rs\xFCn!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -270,20 +270,22 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
     bulunca: 
     buluncaYuksek: 
     anneKaza: 
-  - kimlik: kadran
-    niyetSimge: {fileID: 21300000, guid: 3b487f4a69a4df546aa085c1b3172e6b, type: 3}
+  - kimlik: surat
+    niyetSimge: {fileID: 21300000, guid: 41e4236d8fd2f8d4aa2339db4c2a7326, type: 3}
     niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
-    hedef: camasirMakinesi
+    hedef: buharliAyna
     yaklasma: 0.75
     kosar: 0
     hizCarpani: 1
-    varinca: 2
+    varinca: 0
     agirCekim: 18
     agirCekimMesafe: 2.5
     hayvan: 
@@ -291,13 +293,13 @@ MonoBehaviour:
     hayvanKovalar: 0
     sanilan: {fileID: 0}
     sure: 0
-    sureDolunca: kadranKopuk
+    sureDolunca: 
     gecisler:
     - olay: 2
       esya: makineKilit
       yer: kilitlendi
       sonuc: 0
-      sonraki: kova
+      sonraki: kilitli
       kaza: 
       gizli: 0
       hemen: 0
@@ -354,16 +356,120 @@ MonoBehaviour:
     - esya: camasirMakinesi
       yer: 
       yazi:
-        anahtar: d3_119.ipucu.kadran.1
-        turkce: "\xC7ama\u015F\u0131r makinesinin kilit kadran\u0131n\u0131 aynada
-          g\xF6rd\xFC\u011F\xFCn ayara \xE7evir."
+        anahtar: d3_119.ipucu.surat.1
+        turkce: "\xC7ocuk aynadayken makinenin kadran\u0131n\u0131 kilit simgesine
+          \xE7evir!"
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
-      anahtar: d3_119.plan.kadran
-      turkce: "Ayna silindi! \xC7ocuk \xE7ama\u015F\u0131r makinesinin kapa\u011F\u0131na
-        uzan\u0131yor."
+      anahtar: d3_119.plan.surat
+      turkce: "Aynadaki komik surat\u0131 g\xF6rd\xFC: gemiyi unutup surat yap\u0131yor!"
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Surat:7
+    oyalanma: 7.5
+    oyalaninca: geri
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: geri
+    niyetSimge: {fileID: 21300000, guid: 3b487f4a69a4df546aa085c1b3172e6b, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: camasirMakinesi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 2
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: kadranKopuk
+    gecisler:
+    - olay: 2
+      esya: makineKilit
+      yer: kilitlendi
+      sonuc: 0
+      sonraki: kilitli
+      kaza: 
+      gizli: 0
+      hemen: 0
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 2
+      esya: makineKilit
+      yer: tasti
+      sonuc: 2
+      sonraki: 
+      kaza: kopuk
+      gizli: 0
+      hemen: 1
+      karartir: 0
+      alir: 0
+      erken: 0
+      bitis:
+        anahtar: 
+        turkce: 
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    - olay: 0
+      esya: havlu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_119.bitis.havlu
+        turkce: "Havluyu verdin: bornoz gibi sar\u0131nd\u0131, k\xE2\u011F\u0131t
+          gemiyi unuttu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari:
+    - esya: camasirMakinesi
+      yer: 
+      yazi:
+        anahtar: d3_119.ipucu.geri.1
+        turkce: "\xC7abuk! \xC7ocuk makineye varmadan kadran\u0131 kilit simgesine
+          \xE7evir!"
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_119.plan.geri
+      turkce: "Surat yapmaktan s\u0131k\u0131ld\u0131, yine makineye gidiyor!"
     istek: []
     varincaAl: 
     bedel: 0
@@ -374,6 +480,72 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
+    arama: []
+    aranan: 
+    saklanma: []
+    bulunca: 
+    buluncaYuksek: 
+    anneKaza: 
+  - kimlik: kilitli
+    niyetSimge: {fileID: 21300000, guid: 3b487f4a69a4df546aa085c1b3172e6b, type: 3}
+    niyetRenk: {r: 0.85, g: 0.44, b: 0.31, a: 1}
+    hedef: camasirMakinesi
+    yaklasma: 0.75
+    kosar: 0
+    hizCarpani: 1
+    varinca: 0
+    agirCekim: 18
+    agirCekimMesafe: 2.5
+    hayvan: 
+    hayvanHedef: 
+    hayvanKovalar: 0
+    sanilan: {fileID: 0}
+    sure: 0
+    sureDolunca: 
+    gecisler:
+    - olay: 0
+      esya: havlu
+      yer: cocuk
+      sonuc: 1
+      sonraki: 
+      kaza: 
+      gizli: 1
+      hemen: 0
+      karartir: 0
+      alir: 1
+      erken: 0
+      bitis:
+        anahtar: d3_119.bitis.havlu
+        turkce: "Havluyu verdin: bornoz gibi sar\u0131nd\u0131, k\xE2\u011F\u0131t
+          gemiyi unuttu!"
+      bedel: 0
+      bedelEsya: 
+      bedelSimge: {fileID: 0}
+      bekler: 0
+    ipucuEsya: 
+    ipucuYer: 
+    ipucuAdimlari: []
+    ipucuYazisi:
+      anahtar: 
+      turkce: 
+    planYazisi:
+      anahtar: d3_119.plan.kilitli
+      turkce: "Makine kilitli! Kapa\u011F\u0131 a\xE7am\u0131yor, makas i\xE7eride
+        kald\u0131."
+    istek: []
+    varincaAl: 
+    bedel: 0
+    bedelEsya: 
+    bedelSimge: {fileID: 0}
+    bitis:
+      anahtar: 
+      turkce: 
+    varincaTetik: 
+    varisHareketi: Uzan
+    oyalanma: 2.2
+    oyalaninca: kova
     arama: []
     aranan: 
     saklanma: []
@@ -452,7 +624,7 @@ MonoBehaviour:
       turkce: 
     planYazisi:
       anahtar: d3_119.plan.kova
-      turkce: "Makine kilitli! \u015Eimdi kovada k\xF6p\xFCk f\u0131rt\u0131nas\u0131
+      turkce: "Makas\u0131 alamad\u0131! \u015Eimdi kovada k\xF6p\xFCk f\u0131rt\u0131nas\u0131
         \xE7\u0131karacak."
     istek: []
     varincaAl: 
@@ -464,6 +636,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -548,6 +722,8 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -622,8 +798,8 @@ MonoBehaviour:
   - kimlik: kadranKopuk
     yazi:
       anahtar: d3_119.kaza.kadranKopuk
-      turkce: "Ayna parlad\u0131 ama makine kapa\u011F\u0131 a\xE7\u0131kt\u0131:
-        \xE7ocuk kadran\u0131 \xE7evirdi, k\xF6p\xFCk banyoya ta\u015Ft\u0131!"
+      turkce: "Surat bitince makineye d\xF6nd\xFC: kapa\u011F\u0131 a\xE7t\u0131,
+        makas kapt\u0131, k\xF6p\xFCk banyoya ta\u015Ft\u0131!"
     kirilan: 
     nereye: camasirMakinesi
     yaklasma: 0.55

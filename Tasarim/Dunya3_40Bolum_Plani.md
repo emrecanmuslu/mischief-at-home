@@ -534,6 +534,7 @@
 - **Yerleşim:** `D2_BuharliCam` (`BuharSil` → kadran açısı), küvet (`SuKaldirma` + `tipa` → kilit anahtarı), `PopUpTetik(Kadran)` dolap, yumuşak bornoz/havlu, hazır kâğıt gemi (gizli).
 - **Akış:** 1) Aynayı `BuharSil` ile sil → 2) `SuKaldirma` ile anahtarı çıkar → 3) Dolabı `Kadran` ile kilitle ve bornozu ver = `Basari`. **Gizli (3★):** Hazır kâğıt gemiyi kuru lavabo üstünde çocuğa ver.
 - **İpucu:** *"Aynayı silip kadran simgesini gör, suyla anahtarı çıkar, dolabı kilitle ve bornozu ver."*
+- **Yeni akış (kullanıcı onayı 2026-12-28, S51 gibi):** buğulu aynaya komik surat çizilir → çocuk aynada 7,5 sn surat yapar (`oyalanma`) → bu sırada makinenin kadranı **görünür kilit simgesine** çevrilir (gizli ayar yok) → çocuk makineye gider, kapağı açamaz (makas içeride) → kovaya döner (tıpa + vana → tekne) → tekneyi ver = Başarı. Surat bitince kadran çevrilmediyse çocuk makineye döner (`geri`), varırsa kaza `kadranKopuk`.
 
 #### Seviye 120F — DÜNYA 3 BÜYÜK FİNALİ · Yıldızların Altında! (`D3_120_TatilFinal.json`)
 - **Oda / Tema:** `Veranda.prefab` + `D2_YanOda` (Yazlık Salon `KAM 2`), `T24`, `gece = true`, `tur = Zincirleme`.

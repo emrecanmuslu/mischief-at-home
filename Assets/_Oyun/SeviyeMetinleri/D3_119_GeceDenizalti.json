@@ -13,7 +13,7 @@
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Tekne.png#d3Tekne:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_119.bitis",
-            "turkce": "Ayna silindi, makine kilitli, tekne yüzdü: çocuk teknesiyle uykuya!"
+            "turkce": "Aynaya surat çizildi, makine kilitlendi, tekne yüzdü: çocuk teknesiyle uykuya!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Banyo_D.prefab",
         "kameraYeri": {
@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "ipucu=kadran;ipucuAci=90",
+                "durum": "ipucu=komik",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -113,7 +113,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi;gizliHedef=1",
+                "durum": "mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -332,7 +332,7 @@
                         "esya": "buharliAyna",
                         "yer": "buharSilindi",
                         "sonuc": 0,
-                        "sonraki": "kadran",
+                        "sonraki": "surat",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -405,7 +405,7 @@
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_119.ipucu.ayna.1",
-                            "turkce": "Buğulu aynayı parmağınla sil, altındaki kilit ayarını gör."
+                            "turkce": "Buğulu aynaya parmağınla komik bir surat çiz, çocuk görsün!"
                         }
                     }
                 ],
@@ -432,6 +432,8 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -440,19 +442,19 @@
                 "anneKaza": ""
             },
             {
-                "kimlik": "kadran",
-                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kilit.png#kilit:Sprite",
+                "kimlik": "surat",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Ayna.png#d3Ayna:Sprite",
                 "niyetRenk": {
                     "r": 0.8500000238418579,
                     "g": 0.4399999976158142,
                     "b": 0.3100000023841858,
                     "a": 1.0
                 },
-                "hedef": "camasirMakinesi",
+                "hedef": "buharliAyna",
                 "yaklasma": 0.75,
                 "kosar": false,
                 "hizCarpani": 1.0,
-                "varinca": 2,
+                "varinca": 0,
                 "agirCekim": 18.0,
                 "agirCekimMesafe": 2.5,
                 "hayvan": "",
@@ -462,14 +464,14 @@
                     "instanceID": 0
                 },
                 "sure": 0.0,
-                "sureDolunca": "kadranKopuk",
+                "sureDolunca": "",
                 "gecisler": [
                     {
                         "olay": 2,
                         "esya": "makineKilit",
                         "yer": "kilitlendi",
                         "sonuc": 0,
-                        "sonraki": "kova",
+                        "sonraki": "kilitli",
                         "kaza": "",
                         "gizli": false,
                         "hemen": false,
@@ -541,8 +543,8 @@
                         "esya": "camasirMakinesi",
                         "yer": "",
                         "yazi": {
-                            "anahtar": "d3_119.ipucu.kadran.1",
-                            "turkce": "Çamaşır makinesinin kilit kadranını aynada gördüğün ayara çevir."
+                            "anahtar": "d3_119.ipucu.surat.1",
+                            "turkce": "Çocuk aynadayken makinenin kadranını kilit simgesine çevir!"
                         }
                     }
                 ],
@@ -551,8 +553,145 @@
                     "turkce": ""
                 },
                 "planYazisi": {
-                    "anahtar": "d3_119.plan.kadran",
-                    "turkce": "Ayna silindi! Çocuk çamaşır makinesinin kapağına uzanıyor."
+                    "anahtar": "d3_119.plan.surat",
+                    "turkce": "Aynadaki komik suratı gördü: gemiyi unutup surat yapıyor!"
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Surat:7",
+                "oyalanma": 7.5,
+                "oyalaninca": "geri",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "geri",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kilit.png#kilit:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "camasirMakinesi",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 2,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "kadranKopuk",
+                "gecisler": [
+                    {
+                        "olay": 2,
+                        "esya": "makineKilit",
+                        "yer": "kilitlendi",
+                        "sonuc": 0,
+                        "sonraki": "kilitli",
+                        "kaza": "",
+                        "gizli": false,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 2,
+                        "esya": "makineKilit",
+                        "yer": "tasti",
+                        "sonuc": 2,
+                        "sonraki": "",
+                        "kaza": "kopuk",
+                        "gizli": false,
+                        "hemen": true,
+                        "karartir": false,
+                        "alir": false,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "",
+                            "turkce": ""
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    },
+                    {
+                        "olay": 0,
+                        "esya": "havlu",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_119.bitis.havlu",
+                            "turkce": "Havluyu verdin: bornoz gibi sarındı, kâğıt gemiyi unuttu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [
+                    {
+                        "esya": "camasirMakinesi",
+                        "yer": "",
+                        "yazi": {
+                            "anahtar": "d3_119.ipucu.geri.1",
+                            "turkce": "Çabuk! Çocuk makineye varmadan kadranı kilit simgesine çevir!"
+                        }
+                    }
+                ],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_119.plan.geri",
+                    "turkce": "Surat yapmaktan sıkıldı, yine makineye gidiyor!"
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -567,6 +706,90 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
+                "arama": [],
+                "aranan": "",
+                "saklanma": [],
+                "bulunca": "",
+                "buluncaYuksek": "",
+                "anneKaza": ""
+            },
+            {
+                "kimlik": "kilitli",
+                "niyetSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kilit.png#kilit:Sprite",
+                "niyetRenk": {
+                    "r": 0.8500000238418579,
+                    "g": 0.4399999976158142,
+                    "b": 0.3100000023841858,
+                    "a": 1.0
+                },
+                "hedef": "camasirMakinesi",
+                "yaklasma": 0.75,
+                "kosar": false,
+                "hizCarpani": 1.0,
+                "varinca": 0,
+                "agirCekim": 18.0,
+                "agirCekimMesafe": 2.5,
+                "hayvan": "",
+                "hayvanHedef": "",
+                "hayvanKovalar": false,
+                "sanilan": {
+                    "instanceID": 0
+                },
+                "sure": 0.0,
+                "sureDolunca": "",
+                "gecisler": [
+                    {
+                        "olay": 0,
+                        "esya": "havlu",
+                        "yer": "cocuk",
+                        "sonuc": 1,
+                        "sonraki": "",
+                        "kaza": "",
+                        "gizli": true,
+                        "hemen": false,
+                        "karartir": false,
+                        "alir": true,
+                        "erken": false,
+                        "bitis": {
+                            "anahtar": "d3_119.bitis.havlu",
+                            "turkce": "Havluyu verdin: bornoz gibi sarındı, kâğıt gemiyi unuttu!"
+                        },
+                        "bedel": false,
+                        "bedelEsya": "",
+                        "bedelSimge": {
+                            "instanceID": 0
+                        },
+                        "bekler": false
+                    }
+                ],
+                "ipucuEsya": "",
+                "ipucuYer": "",
+                "ipucuAdimlari": [],
+                "ipucuYazisi": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "planYazisi": {
+                    "anahtar": "d3_119.plan.kilitli",
+                    "turkce": "Makine kilitli! Kapağı açamıyor, makas içeride kaldı."
+                },
+                "istek": [],
+                "varincaAl": "",
+                "bedel": false,
+                "bedelEsya": "",
+                "bedelSimge": {
+                    "instanceID": 0
+                },
+                "bitis": {
+                    "anahtar": "",
+                    "turkce": ""
+                },
+                "varincaTetik": "",
+                "varisHareketi": "Uzan",
+                "oyalanma": 2.200000047683716,
+                "oyalaninca": "kova",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -672,7 +895,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_119.plan.kova",
-                    "turkce": "Makine kilitli! Şimdi kovada köpük fırtınası çıkaracak."
+                    "turkce": "Makası alamadı! Şimdi kovada köpük fırtınası çıkaracak."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -687,6 +910,8 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -799,6 +1024,8 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -900,7 +1127,7 @@
                 "kimlik": "kadranKopuk",
                 "yazi": {
                     "anahtar": "d3_119.kaza.kadranKopuk",
-                    "turkce": "Ayna parladı ama makine kapağı açıktı: çocuk kadranı çevirdi, köpük banyoya taştı!"
+                    "turkce": "Surat bitince makineye döndü: kapağı açtı, makas kaptı, köpük banyoya taştı!"
                 },
                 "kirilan": "",
                 "nereye": "camasirMakinesi",
