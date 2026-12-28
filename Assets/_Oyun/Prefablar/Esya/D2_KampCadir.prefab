@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3911649454876373625}
   - component: {fileID: 718625082465505292}
   - component: {fileID: 1040345540488606988}
+  - component: {fileID: 2167802646506371748}
   m_Layer: 0
   m_Name: Govde
   m_TagString: Untagged
@@ -104,6 +105,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yaramaz.ModelRengi
   renk: {r: 0.96, g: 0.9099999, b: 0.79999995, a: 1}
+--- !u!64 &2167802646506371748
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96652924946190580}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -805326642017558181, guid: 6111abf2f9e53b04d9f5b060bcff7535, type: 3}
 --- !u!1 &1245784086537749139
 GameObject:
   m_ObjectHideFlags: 0
@@ -217,7 +240,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6636167660803439525}
-  - component: {fileID: 139331513649504780}
   - component: {fileID: 2208311396121591137}
   - component: {fileID: 5069644699624946939}
   m_Layer: 0
@@ -243,27 +265,6 @@ Transform:
   - {fileID: 2910794500545161278}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &139331513649504780
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3372752382370929843}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.066998, y: 1.0966138, z: 1.066998}
-  m_Center: {x: 0, y: 0.54, z: 0}
 --- !u!114 &2208311396121591137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -294,6 +295,8 @@ MonoBehaviour:
   olayYer: tamam
   onKosulEsya: 
   onKosulYer: 
+  onKosul2Esya: 
+  onKosul2Yer: 
   etkiKimlik: 
   hedefAci: 135
   bant: {x: 0.75, y: 0.9}
@@ -317,6 +320,16 @@ MonoBehaviour:
   kuleSure: 3.5
   salinim: 1
   bilye: 0
+  kuleGorunum: 
+  cikar: 
+  gizliHedef: 0
+  kadranGorunum: 
+  bantHedef: 
+  yakin: 
+  yakinMesafe: 0.45
+  kesHedef: 
+  pompaTur: 
+  cizim: 
 --- !u!1 &3997527744276172022
 GameObject:
   m_ObjectHideFlags: 0

@@ -419,7 +419,24 @@ namespace Yaramaz.Editor
         }
 
         static void D2MakyajCantasi() { var (k, _, p) = D23PopUpEsya("D2_MakyajCantasi", "makyajCantasi", PopUpModu.Fermuar); p.fermuarAc = true; D23Kaydet(k, "Esya/D2_MakyajCantasi"); }
-        static void D2KampCadir() { var (k, _, p) = D23PopUpEsya("D2_KampCadir", "kampCadir", PopUpModu.Fermuar); p.fermuarAc = true; D23Kaydet(k, "Esya/D2_KampCadir"); }
+        static void D2KampCadir()
+        {
+            var (k, m, p) = D23PopUpEsya("D2_KampCadir", "kampCadir", PopUpModu.Fermuar); p.fermuarAc = true;
+            CadirCarpismasi(k, m);
+            D23Kaydet(k, "Esya/D2_KampCadir");
+        }
+
+        /// Çadırın çarpıştırıcısı gövdenin kendisi (2026-12-28, S64 bulgusu): sınır kutusu piramidin tepesi çevresindeki boşluğu da
+        /// kaplıyor, arkasındaki/yanındaki eşyaya (pompa) dokunuşu yutuyordu. Dışbükey gövde ağı (13 köşe) gerçek biçimi izler.
+        /// Yol haritası çarpıştırıcılardan çalışırken kurulduğu için model okunur olmalı.
+        public static void CadirCarpismasi(Transform k, Transform m)
+        {
+            if (AssetImporter.GetAtPath("Assets/_Oyun/Modeller/Esya/D2_KampCadir.fbx") is ModelImporter imp && !imp.isReadable) { imp.isReadable = true; imp.SaveAndReimport(); }
+            var g = m.Find("Govde"); if (g == null || !g.TryGetComponent<MeshFilter>(out var mf)) return;
+            foreach (var bc in k.GetComponents<BoxCollider>()) Object.DestroyImmediate(bc, true);
+            if (!g.TryGetComponent<MeshCollider>(out var mc)) mc = g.gameObject.AddComponent<MeshCollider>();
+            mc.sharedMesh = mf.sharedMesh; mc.convex = true;
+        }
         static void D2UcluPriz()
         {
             var (k, m, _) = D23PopUpEsya("D2_UcluPriz", "ucluPriz", PopUpModu.Kablo);
