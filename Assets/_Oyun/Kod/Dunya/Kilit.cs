@@ -8,8 +8,11 @@ namespace Yaramaz
     /// (anahtar deliği) sürüklenip bırakılınca anahtar deliğe girer, döner, tık sesi gelir ve kilit açılır.
     /// Aynı nesnedeki açılır parça (Acilir, DokunEsya) kilitliyken açılmaz, sallanır. Update yok; olayla çalışır.
     /// </summary>
-    public class Kilit : MonoBehaviour
+    public class Kilit : MonoBehaviour, IBaslangicDurumu
     {
+        [Tooltip("Anahtar mini oyunu (2026-12-28, çeşitlendirme; yerleşim durumu \"tur=cevir|deste\"): boşsa anahtar kendiliğinden döner")]
+        public string tur;
+        public void BaslangicDurumu(string durum) { if (DurumMetni.Ayir(durum).TryGetValue("tur", out var v)) tur = v; }
         [Tooltip("Kilidi açan eşyanın kimliği")]
         public string anahtar = "anahtar";
         [Tooltip("Anahtar deliği: anahtar buraya bırakılır (nokta yuva, yalnız anahtarı kabul eder)")]
@@ -25,8 +28,15 @@ namespace Yaramaz
         void OlayGeldi(Olay o)
         {
             if (!kapali || o.tur != OlayTuru.Konuldu || delik == null || o.yer != delik.kimlik || o.esya != anahtar) return;
-            kapali = false;
             var e = Etkilesimli.Bul(anahtar) as SurukleEsya;
+            if (!string.IsNullOrEmpty(tur) && e != null && delik != null)
+            {
+                // anahtar mini oyunu: anahtar deliğe oturunca pencere açılır; başarınca anahtar girip döner, olmazsa deliğin önünde süzülür
+                e.kilitli = true;
+                AnahtarOyunu(this, tur, delik, e, 0.32f, ok => { if (ok) { tur = ""; OlayGeldi(o); } });
+                return;
+            }
+            kapali = false;
             if (e != null)
             {
                 // anahtar deliğe girer ve çeyrek tur döner; sonra yerinde kalır (alınamaz)
@@ -41,6 +51,34 @@ namespace Yaramaz
                     .ChainCallback(this, k => k.Ac());
             }
             else Ac();
+        }
+
+        /// Anahtar mini oyunu (PopUpModu.Kilit; Kilit ve B3_KapiKilidi ortak): yuvaya oturma bitince pencere açılır. Başarı → sonuc(true)
+        /// (çağıran kendi giriş/dönüş akışını sürdürür). Vazgeçme/başarısızlık → anahtar deliğin önüne (kameraya doğru) çıkar,
+        /// orada süzülüp bekler; yeniden deliğe bırakılınca pencere yine açılır.
+        public static void AnahtarOyunu(MonoBehaviour sahip, string tur, Yuva delik, SurukleEsya e, float bekle, System.Action<bool> sonuc)
+        {
+            var konum = delik.transform.position;
+            Tween.Delay(sahip, bekle, s =>
+            {
+                if (KecePopUp.Acik) { Cikar(); return; }
+                var ayar = new PopUpAyar { tur = tur, tohum = Mathf.Abs(Mathf.RoundToInt(konum.x * 37f + konum.z * 11f)) };
+                ayar.gurultu = m => { var gb = Object.FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
+                KecePopUp.Ac(PopUpModu.Kilit, ayar, r =>
+                {
+                    if (s == null) return;
+                    if (r == 1) { e.kilitli = false; sonuc(true); return; }
+                    Cikar(); sonuc(false);
+                });
+            });
+            void Cikar()
+            {
+                if (e == null || delik == null) return;
+                var kam = Camera.main != null ? Camera.main.transform.position : konum + Vector3.up;
+                var yon = kam - konum; yon.y = 0f; yon = yon.sqrMagnitude > 0.0001f ? yon.normalized : Vector3.forward;
+                e.Havada(konum + yon * 0.2f + Vector3.down * 0.04f, 0.35f);
+                Ses.Cal3B(Ses.Tur.Tik, konum, 0.6f, 0.8f, 7f);
+            }
         }
 
         /// Anahtarsız açılış (2026-12-15, kayıt geri sarma: anahtarın yeri görülünce çizme açılır).

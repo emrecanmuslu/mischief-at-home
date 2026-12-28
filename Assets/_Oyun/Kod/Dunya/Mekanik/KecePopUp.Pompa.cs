@@ -19,6 +19,8 @@ namespace Yaramaz
             switch (ayar.pompaTur)
             {
                 case "bisiklet": BisikletKur(); return true;
+                case "ayak": AyakKur(); return true;
+                case "elektrik": ElektrikKur(); return true;
                 default: return false; // "" / "el": el pompası
             }
         }
@@ -28,6 +30,8 @@ namespace Yaramaz
             switch (ayar.pompaTur)
             {
                 case "bisiklet": BisikletKare(y, bas, dt); return true;
+                case "ayak": AyakKare(bas, dt); return true;
+                case "elektrik": ElektrikKare(y, bas, dt); return true;
                 default: return false;
             }
         }
@@ -35,11 +39,15 @@ namespace Yaramaz
         void PompaBasti(Vector2 y)
         {
             if (ayar.pompaTur == "bisiklet") BisikletBasti(y);
+            else if (ayar.pompaTur == "ayak") AyakBasti(y);
+            else if (ayar.pompaTur == "elektrik") ElektrikBasti(y);
         }
 
         string PompaBaslik() => ayar.pompaTur switch
         {
             "bisiklet" => Dil.T("popup.pompaBisiklet", "Sapı yukarı çek, sonuna kadar bas! İbreyi yeşilde durdur"),
+            "ayak" => Dil.T("popup.pompaAyak", "Körüklere sırayla bas: sol, sağ, sol… Göstergeyi yeşilde durdur"),
+            "elektrik" => Dil.T("popup.pompaElektrik", "Düğmeye kısa kısa basılı tut: motor ısınmasın! Göstergeyi yeşilde durdur"),
             _ => Dil.T("popup.pompa", "Pompala! Göstergeyi yeşilde durdur"),
         };
 

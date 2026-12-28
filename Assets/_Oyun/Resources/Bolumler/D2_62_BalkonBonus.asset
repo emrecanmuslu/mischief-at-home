@@ -129,33 +129,20 @@ MonoBehaviour:
     aci: 250
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=tetik
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
-      m_AssetGUID: 3cd4250ff3a80784d912b4a6d1634ceb
+      m_AssetGUID: 8284d45c61614e44a946e9f8d8c5ab41
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-    kimlik: minder
-    konum: {x: 0.6, y: 0, z: -1}
+    kimlik: araba
+    konum: {x: -0.2, y: 0, z: -0.4}
     aci: 10
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab:
-      m_AssetGUID: bd1415f9905dad146bdef3a4a865e32f
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
-    kimlik: pompa
-    konum: {x: -0.2, y: 0, z: -1.2}
-    aci: 20
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: olayEsya=minder;etkiKimlik=minder
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -1.5, y: 0, z: -0.9}
   sabitBaslangic: 0
@@ -241,8 +228,8 @@ MonoBehaviour:
       bekler: 0
       hareket: 
     - olay: 2
-      esya: minder
-      yer: sisirildi
+      esya: araba
+      yer: gitti
       sonuc: 1
       sonraki: 
       kaza: 
@@ -252,13 +239,14 @@ MonoBehaviour:
       alir: 0
       erken: 0
       bitis:
-        anahtar: d2_62.bitis.minder
-        turkce: "Minder \u015Fi\u015Fti: \xE7i\xE7ek buketi yerine z\u0131plama partisi!"
+        anahtar: d2_62.bitis.araba
+        turkce: "Araba v\u0131nlayarak gitti: \xE7ocuk \xE7i\xE7ekleri b\u0131rak\u0131p
+          araban\u0131n pe\u015Fine d\xFC\u015Ft\xFC!"
       bedel: 0
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
-      hareket: MinderdeZipla:minder
+      hareket: Izle:araba
     - olay: 2
       esya: lale
       yer: sulandi
@@ -278,34 +266,15 @@ MonoBehaviour:
       bedelSimge: {fileID: 0}
       bekler: 0
       hareket: 
-    - olay: 2
-      esya: minder
-      yer: patladi
-      sonuc: 2
-      sonraki: 
-      kaza: patladi
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: pompa
+    - esya: araba
       yer: 
       yazi:
         anahtar: d2_62.ipucu.lale.1
-        turkce: "Sa\xE7 kurutma, hortum ya da pompa: \xFC\xE7 yoldan biriyle \xE7ocu\u011Fu
-          oyala!"
+        turkce: "Sa\xE7 kurutma, hortum ya da kurmal\u0131 araba: \xFC\xE7 yoldan
+          biriyle \xE7ocu\u011Fu oyala!"
     ipucuYazisi:
       anahtar: 
       turkce: 

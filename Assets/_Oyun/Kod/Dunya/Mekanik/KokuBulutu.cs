@@ -38,6 +38,10 @@ namespace Yaramaz
         [Tooltip("Taşınır vantilatör: bu kadar yakındaki (m, yatay) koku kaynağını savurur; 0 = yalnız kaynak yuvası")]
         public float yakinMenzil;
         SurukleEsya tasinir; Sequence donus;
+        [Tooltip("Koku mini oyunu (2026-12-28, çeşitlendirme; yerleşim durumu \"tur=bas|yelpaze|hiz\", liste olursa n. savuruş n. çeşit): boşsa koku doğrudan savrulur")]
+        public string tur;
+        bool pencereGecti; int savurus; Etkilesimli bekleyenKaynak;
+        string SiradakiTur { get { if (string.IsNullOrEmpty(tur)) return ""; var l = DurumMetni.Liste(tur); return l.Length == 0 ? "" : l[Mathf.Min(savurus, l.Length - 1)]; } }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable()
@@ -117,6 +121,7 @@ namespace Yaramaz
             if (d.TryGetValue("iyi", out var v)) iyiKaynaklar = DurumMetni.Liste(v);
             if (d.TryGetValue("kotu", out v)) kotuKaynaklar = DurumMetni.Liste(v);
             if (d.TryGetValue("fis", out v)) fisPriz = v;
+            if (d.TryGetValue("tur", out v)) tur = v;
             if (d.TryGetValue("acik", out v) && DurumMetni.Evet(v)) { acikBaslar = true; if (basladi) Ac(false); }
             // kaynak yuvası yeni kaynakları da kabul etsin
             foreach (var y in GetComponentsInChildren<Yuva>(true))
@@ -133,6 +138,11 @@ namespace Yaramaz
         {
             if (!fisCekik && !string.IsNullOrEmpty(fisPriz) && o.tur == OlayTuru.Dokunuldu && o.esya == fisPriz && o.yer == "kabloCekildi") { FisCekildi(); return; }
             if (fisCekik && Pervaneli) return; // fişsiz vantilatör üflemez
+            // kaynak önünden alınınca koku yeniden savrulabilir (2026-12-28, Sv65: lavanta ikinci kez vantilatörün önüne konur;
+            // eskiden ilk savuruştan sonra "bitti" kalıyordu, ikinci koku hiç yayılmıyordu)
+            if (o.tur == OlayTuru.Alindi && (System.Array.IndexOf(iyiKaynaklar, o.esya) >= 0 || System.Array.IndexOf(kotuKaynaklar, o.esya) >= 0)
+                && (string.IsNullOrEmpty(kaynakYuva) || o.yer == kaynakYuva || yakinMenzil > 0f))
+            { bitti = false; bekleyenKaynak = null; }
             if (yakinMenzil > 0f && !bitti)
             {
                 if (tasinir != null && o.esya == tasinir.kimlik)
@@ -153,6 +163,7 @@ namespace Yaramaz
         public void Dokun()
         {
             if (Pervaneli && fisCekik) { FisYok(); return; }
+            if (!bitti && bekleyenKaynak != null && SiradakiTur != "") { Yay(true, bekleyenKaynak); return; } // mini oyun yeniden
             if (Pervaneli) { if (acik) Kapa(); else { Ac(); if (yakinMenzil > 0f) KaynakAra(); } return; } // vantilatör: aç / kapa
             if (!string.IsNullOrEmpty(kaynakYuva) || bitti) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; }
             Yay(dokununcaIyi, null);
@@ -160,6 +171,23 @@ namespace Yaramaz
 
         void Yay(bool iyi, Etkilesimli kaynak)
         {
+            // koku mini oyunu (çeşit): önce pencerede koku çocuğa ulaştırılır; başarınca dünyadaki koku bulutu savrulur.
+            // Başarısızsa koku dağılır (puf); vantilatöre dokununca yeniden denenir.
+            if (iyi && !pencereGecti && SiradakiTur != "" && !KecePopUp.Acik)
+            {
+                Ac(); bekleyenKaynak = kaynak;
+                var ayar = new PopUpAyar { tur = SiradakiTur, tohum = savurus };
+                KecePopUp.Ac(PopUpModu.Koku, ayar, s =>
+                {
+                    if (this == null) return;
+                    if (s == 1) { pencereGecti = true; savurus++; bekleyenKaynak = null; Yay(true, kaynak); pencereGecti = false; return; }
+                    var p = (kaynak != null ? kaynak.transform.position : transform.position) + Vector3.up * 0.2f;
+                    Parcacik.Tutam(p, iyiRenk, 8, 0.5f, 0.3f, 0.06f, 0.8f);
+                    Ses.Cal3B(Ses.Tur.Buhar, p, 0.5f, 1.3f, 8f);
+                    if (s < 0) Olaylar.Yayinla(OlayTuru.Dokunuldu, olayEsya, "kokuDagildi");
+                });
+                return;
+            }
             if (iyi) bitti = true;
             Ac(); // kaynak önüne konunca vantilatör kendiliğinden çalışır
             // vantilatör kadrajda değilse kamera kısa süre ona döner: rüzgârın kokuyu savurduğu görülsün (Kumanda → TV kalıbı)

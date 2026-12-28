@@ -14,8 +14,17 @@ namespace Yaramaz
     /// Hedefin üstünde yeterince tutulunca hedef tetiklenir. Su çocuğun üstüne tutulursa "Dokunuldu kimlik cocukIslandi" (kaza).
     /// Update yalnız akış açıkken iş yapar.
     /// </summary>
-    public class AkisKonisi : Etkilesimli, IGirisYakalayici, ITestCozum
+    public class AkisKonisi : Etkilesimli, IGirisYakalayici, ITestCozum, IBaslangicDurumu
     {
+        [Tooltip("Çeşit (2026-12-28, yerleşim durumu \"tur=tetik\"): basınçlı tetik. Basılı tuttukça basınç yükselir (~1,6 sn), menzil\n" +
+                 "basınçla uzar; çok basınçta (%85+) jet saçılır, nişan titrer. Bırakınca basınç düşer. Boş: eski akış")]
+        public string tur;
+        float basinc; RectTransform bGosterge, bDolu; UnityEngine.UI.Image bDoluIm; float bSonSes;
+        bool Tetik => tur == "tetik";
+        /// Tetikli hortumda etkin menzil basınçla uzar; düz akışta sabit.
+        float EtkinMenzil => Tetik ? Mathf.Lerp(0.8f, menzil * 1.15f, basinc) : menzil;
+        public float Basinc => Tetik ? basinc : 1f;
+        public void BaslangicDurumu(string durum) { if (DurumMetni.Ayir(durum).TryGetValue("tur", out var v)) tur = v; }
         public bool suModu;
         [Tooltip("Akışın çıktığı uç (boş: nesnenin kendisi)")]
         public Transform uc;
@@ -69,7 +78,7 @@ namespace Yaramaz
                 var v = h.Merkez - r.origin; float t = Vector3.Dot(v, r.direction);
                 if (t <= 0f || t >= enT || (v - r.direction * t).magnitude > h.yaricap) continue;
                 var m = h.Merkez - Uc; m.y = 0;
-                if (m.magnitude > menzil + h.yaricap) continue;
+                if (m.magnitude > EtkinMenzil + h.yaricap) continue;
                 en = h; enT = t;
             }
             return en;
@@ -100,17 +109,26 @@ namespace Yaramaz
             isinVar = kam != null;
             if (isinVar) isin = kam.ScreenPointToRay(ekran);
             kilit = isinVar ? IsinHedefi(isin) : null;
-            if (kilit != null) { nisan = kilit.Merkez; return; }
-            if (!Mekanik.Duzlem(ekran, nisanY, out var n)) return;
-            var d = n - Uc; d.y = 0;
-            if (d.magnitude > menzil) n = Uc + d.normalized * menzil + Vector3.up * (nisanY - Uc.y);
-            nisan = n;
+            if (kilit != null && !(Tetik && basinc > 0.85f)) { nisan = kilit.Merkez; return; }
+            if (kilit != null) { nisan = kilit.Merkez; kilit = null; } // çok basınç: jet saçılır, kilit tutmaz (aşağıda titrer)
+            else
+            {
+                if (!Mekanik.Duzlem(ekran, nisanY, out var n)) return;
+                var d = n - Uc; d.y = 0;
+                if (d.magnitude > EtkinMenzil) n = Uc + d.normalized * EtkinMenzil + Vector3.up * (nisanY - Uc.y);
+                nisan = n;
+            }
+            if (Tetik && basinc > 0.85f)
+            {
+                var r = Random.insideUnitCircle * Mathf.Lerp(0.25f, 0.6f, (basinc - 0.85f) / 0.15f);
+                nisan += new Vector3(r.x, 0f, r.y);
+            }
         }
 
         public bool Bas(Vector2 ekran)
         {
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return false;
-            akiyor = true; Surukle(ekran);
+            akiyor = true; if (Tetik) { basinc = 0f; BasincGoster(ekran); } Surukle(ekran);
             Ses.Cal3B(suModu ? Ses.Tur.Sur : Ses.Tur.Tik, transform.position, 0.9f, suModu ? 0.6f : 1.2f);
             Titresim.Cal(Titresim.Tur.Hafif);
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "calisti");
@@ -134,7 +152,41 @@ namespace Yaramaz
             }
         }
 
-        public void Birak(Vector2 ekran) { akiyor = false; cocukSure = 0f; kilit = null; }
+        public void Birak(Vector2 ekran) { akiyor = false; cocukSure = 0f; kilit = null; if (bGosterge != null && bGosterge.gameObject.activeInHierarchy) BasincGizle(); }
+
+        // ------------------------------------------------------------------ basınç göstergesi (tetikli hortum)
+        // Parmağın yanında keçe hap: dolan çubuk (sarı → yeşil → kırmızı), %85 çizgisi. Yalnız basılıyken görünür.
+        void BasincGoster(Vector2 ekran)
+        {
+            if (bGosterge == null)
+            {
+                bGosterge = Mekanik.Kece("HortumBasinc", Mekanik.Katman, new Vector2(64, 250), Mekanik.KeceKrem, 32);
+                var oluk = Mekanik.Duz("Oluk", bGosterge, new Vector2(30, 210), new Color(0.33f, 0.22f, 0.16f, 0.3f)); oluk.anchoredPosition = Vector2.zero;
+                var sinir = Mekanik.Duz("Sinir", bGosterge, new Vector2(46, 5), Mekanik.KeceKirmizi); sinir.anchoredPosition = new Vector2(0, -105 + 210f * 0.85f);
+                bDolu = Mekanik.Duz("Dolu", oluk, new Vector2(30, 0), Mekanik.KeceSari);
+                bDolu.anchorMin = bDolu.anchorMax = new Vector2(0.5f, 0f); bDolu.pivot = new Vector2(0.5f, 0f); bDolu.anchoredPosition = Vector2.zero;
+                bDoluIm = bDolu.GetComponent<UnityEngine.UI.Image>();
+            }
+            bGosterge.gameObject.SetActive(true);
+            Tween.StopAll(bGosterge); bGosterge.localScale = Vector3.zero;
+            Tween.Scale(bGosterge, Vector3.one, 0.2f, Ease.OutBack);
+            BasincYer(ekran);
+        }
+
+        void BasincYer(Vector2 ekran)
+        {
+            var y = Mekanik.Yerel(ekran) + new Vector2(-150f, 60f);
+            var kr = Mekanik.Katman.rect;
+            y.x = Mathf.Clamp(y.x, kr.xMin + 60f, kr.xMax - 60f); y.y = Mathf.Clamp(y.y, kr.yMin + 160f, kr.yMax - 160f);
+            bGosterge.anchoredPosition = y;
+        }
+
+        void BasincGizle()
+        {
+            Tween.StopAll(bGosterge);
+            var g = bGosterge;
+            Tween.Scale(g, Vector3.zero, 0.15f, Ease.InBack).OnComplete(g, x => x.gameObject.SetActive(false));
+        }
 
         public void TestCoz()
         {
@@ -155,6 +207,21 @@ namespace Yaramaz
         {
             if (!akiyor) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) { Birak(default); return; }
+            if (Tetik)
+            {
+                float once = basinc;
+                basinc = Mathf.MoveTowards(basinc, 1f, Time.deltaTime / 1.6f);
+                if (bGosterge != null)
+                {
+                    BasincYer(sonEkran);
+                    bDolu.sizeDelta = new Vector2(30f, 210f * basinc);
+                    bDoluIm.color = basinc > 0.85f ? Mekanik.KeceKirmizi : basinc > 0.45f ? Mekanik.KeceYesil : Mekanik.KeceSari;
+                    if (basinc > 0.85f) bGosterge.localEulerAngles = new Vector3(0, 0, Mathf.Sin(Time.time * 40f) * 3f);
+                    else bGosterge.localEulerAngles = Vector3.zero;
+                }
+                if (once <= 0.85f && basinc > 0.85f) { Ses.Cal3B(Ses.Tur.Buhar, Uc, 0.7f, 1.4f, 8f); Titresim.Cal(Titresim.Tur.Uyari); }
+                if (basinc > 0.85f && Time.time - bSonSes > 0.3f) { bSonSes = Time.time; Ses.Cal3B(Ses.Tur.Sur, Uc, 0.5f, 1.5f, 8f); }
+            }
             Hedefle(sonEkran); // parmak durgunken de: biten hedefin kilidi çözülür (çamura düşen topa ayrıca nişan alınır)
             if (!disGorsel) Gorsel();
             foreach (var h in AkisHedefi.Hepsi)
@@ -193,6 +260,7 @@ namespace Yaramaz
             }
         }
 
-        protected override void OnDisable() { base.OnDisable(); akiyor = false; kilit = null; }
+        protected override void OnDisable() { base.OnDisable(); akiyor = false; kilit = null; if (bGosterge != null) bGosterge.gameObject.SetActive(false); }
+        void OnDestroy() { if (bGosterge != null) Destroy(bGosterge.gameObject); }
     }
 }

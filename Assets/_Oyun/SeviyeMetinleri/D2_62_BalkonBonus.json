@@ -205,7 +205,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "tur=tetik",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -213,12 +213,12 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_SismeMinder.prefab",
-                "kimlik": "minder",
+                "prefab": "@Assets/_Oyun/Prefablar/Oyuncak/KurmaliAraba.prefab",
+                "kimlik": "araba",
                 "konum": {
-                    "x": 0.6000000238418579,
+                    "x": -0.20000000298023225,
                     "y": 0.0,
-                    "z": -1.0
+                    "z": -0.4000000059604645
                 },
                 "aci": 10.0,
                 "renk": {
@@ -229,29 +229,6 @@
                 },
                 "kilitli": false,
                 "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_ElPompasi.prefab",
-                "kimlik": "pompa",
-                "konum": {
-                    "x": -0.20000000298023225,
-                    "y": 0.0,
-                    "z": -1.2000000476837159
-                },
-                "aci": 20.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "olayEsya=minder;etkiKimlik=minder",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -400,8 +377,8 @@
                     },
                     {
                         "olay": 2,
-                        "esya": "minder",
-                        "yer": "sisirildi",
+                        "esya": "araba",
+                        "yer": "gitti",
                         "sonuc": 1,
                         "sonraki": "",
                         "kaza": "",
@@ -411,8 +388,8 @@
                         "alir": false,
                         "erken": false,
                         "bitis": {
-                            "anahtar": "d2_62.bitis.minder",
-                            "turkce": "Minder şişti: çiçek buketi yerine zıplama partisi!"
+                            "anahtar": "d2_62.bitis.araba",
+                            "turkce": "Araba vınlayarak gitti: çocuk çiçekleri bırakıp arabanın peşine düştü!"
                         },
                         "bedel": false,
                         "bedelEsya": "",
@@ -420,7 +397,7 @@
                             "instanceID": 0
                         },
                         "bekler": false,
-                        "hareket": "MinderdeZipla:minder"
+                        "hareket": "Izle:araba"
                     },
                     {
                         "olay": 2,
@@ -445,41 +422,17 @@
                         },
                         "bekler": false,
                         "hareket": ""
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "minder",
-                        "yer": "patladi",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "patladi",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false,
-                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "pompa",
+                        "esya": "araba",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d2_62.ipucu.lale.1",
-                            "turkce": "Saç kurutma, hortum ya da pompa: üç yoldan biriyle çocuğu oyala!"
+                            "turkce": "Saç kurutma, hortum ya da kurmalı araba: üç yoldan biriyle çocuğu oyala!"
                         }
                     }
                 ],

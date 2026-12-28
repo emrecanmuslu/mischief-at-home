@@ -44,16 +44,17 @@ namespace Yaramaz
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
         public string kesCizim = "";                 // Kes (2026-12-28): fiyonk, balon, camasir, sebil; "" eski genel şerit
         public string pompaTur = "";                 // Pompa (2026-12-28): "" / "el" el pompası, "bisiklet" ayaklı bisiklet pompası (KecePopUp.Pompa.cs)
+        public string tur = "";                      // Çeşit (2026-12-28, çeşitlendirme 62–80; yerleşim durumu "tur="): her pencerenin kendi çeşidi (KecePopUp.Cesit.cs)
         public string ek;                            // çıktı
     }
 
     public partial class KecePopUp
     {
         PopUpAyar ayar = new();
-        bool YeniModMu => mod >= PopUpModu.Pompa && mod <= PopUpModu.DengeLabirent;
+        bool YeniModMu => (mod >= PopUpModu.Pompa && mod <= PopUpModu.DengeLabirent) || mod >= PopUpModu.Kilit;
         RectTransform tamamDugme; float bekleme;
 
-        string YeniBaslik() => mod switch
+        string YeniBaslik() => CesitBaslik() ?? mod switch
         {
             PopUpModu.Pompa => PompaBaslik(), // çeşide göre (KecePopUp.Pompa.cs)
             PopUpModu.Fermuar => ayar.sessiz ? Dil.T("popup.fermuarSessiz", "Fermuarı yavaşça çek, ses çıkmasın!")
@@ -76,6 +77,7 @@ namespace Yaramaz
         void YeniKur()
         {
             Dunya23Ses.Hazirla();
+            if (CesitKur()) return; // çeşit (KecePopUp.Cesit.cs / Kilit / Koku)
             switch (mod)
             {
                 case PopUpModu.Pompa: PompaKur(); break;
@@ -93,6 +95,7 @@ namespace Yaramaz
         void YeniBasti(Vector2 y)
         {
             if (tamamDugme != null && tamamDugme.gameObject.activeSelf && (y - tamamDugme.anchoredPosition).magnitude < 110f) { TamamBasildi(); basili = false; return; }
+            if (CesitBasti(y)) return;
             switch (mod)
             {
                 case PopUpModu.Pompa: PompaBasti(y); break;
@@ -108,6 +111,7 @@ namespace Yaramaz
         {
             if (kapaniyor) return;
             float dt = Time.unscaledDeltaTime;
+            if (CesitKare(y, bas, dt)) return;
             switch (mod)
             {
                 case PopUpModu.Pompa: Pompala(y, bas, dt); break;
@@ -124,6 +128,7 @@ namespace Yaramaz
 
         void YeniBirakti(Vector2 y)
         {
+            if (CesitBirakti(y)) return;
             switch (mod)
             {
                 case PopUpModu.Kablo: FisBirak(); break;

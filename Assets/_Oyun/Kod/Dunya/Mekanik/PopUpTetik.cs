@@ -215,6 +215,7 @@ namespace Yaramaz
                 gizliHedef = gizliHedef, kadran = kadranGorunum, bantHedef = bantHedef, hedefKimlik = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya,
                 kesCizim = mod == PopUpModu.Kes ? cizim : "",
                 pompaTur = mod == PopUpModu.Pompa ? pompaTur : "",
+                tur = pompaTur, // yerleşim durumundaki "tur=" her pencerenin çeşidini seçer (2026-12-28)
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
