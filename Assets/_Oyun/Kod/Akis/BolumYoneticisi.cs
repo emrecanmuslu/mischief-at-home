@@ -229,6 +229,13 @@ namespace Yaramaz
                 Tween.Delay(this, 1.4f + YolaEk(d, h), t => { if (t.aktif && t.durum == d) t.Yola(d, h); });
                 return;
             }
+            // geçiş tepkisi (2026-12-28, Seviye 54): durumun kendi tepkisi (ör. kokuyu alıp burnunu havaya kaldırır), bitince hemen yola
+            if (!string.IsNullOrEmpty(d.gecisTepkisi))
+            {
+                float tt = cocuk.Eylem(d.gecisTepkisi, h.transform.position);
+                Tween.Delay(this, tt + YolaEk(d, h), t => { if (!t.aktif || t.durum != d) return; t.cocuk.Niyet(d.sanilan != null ? d.sanilan : d.niyetSimge, d.niyetRenk); t.Yola(d, h); });
+                return;
+            }
             // ön adım yapıldı ama hedef aynı (TestFlight 2026-12-27, Seviye 37: kurabiye dolaba kalkınca çocuk hiçbir şey olmamış gibi
             // ağır çekimde buzdolabına yürümeyi sürdürüyordu, "zincir ilerlemiyor" sanıldı): adımın işe yaradığı görünsün diye çocuk
             // durup şaşırır (ağır çekim durum değişiminde biter), sonra yeni planla yola çıkar; ipucu sıradaki gerçek adımı gösterir

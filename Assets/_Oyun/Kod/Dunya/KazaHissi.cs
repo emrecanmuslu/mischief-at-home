@@ -68,7 +68,7 @@ namespace Yaramaz
             string e = k.kirilan ?? "", n = k.nereye ?? "";
             bool Var(string a) => e == a || n == a;
             if (Var("boyaKutusu")) return Tur.BoyaKovasi;
-            if (Var("sismeMinder") || Var("sismeHavuz") || Var("elPompasi") || Var("simit")) return Tur.PatlakSimit;
+            if (Var("sismeMinder") || Var("sismeHavuz") || Var("elPompasi") || Var("bisikletPompasi") || Var("simit")) return Tur.PatlakSimit;
             if (Var("ucluPriz")) return Tur.Kablo;
             if (Var("tatilValizi") || Var("makyajCantasi") || Var("kampCadir") || Var("plajCantasi") || Var("koliBandiD2")) return Tur.Bant;
             if (Var("dondurma") || Var("recel") || Var("pasta")) return Tur.Dondurma;

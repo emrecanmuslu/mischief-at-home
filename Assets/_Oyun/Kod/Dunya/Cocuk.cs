@@ -324,6 +324,7 @@ namespace Yaramaz
                 float u = 1f - Mathf.Clamp01(basOnculuk / 0.32f);
                 BasDondur(Mathf.Sin(u * Mathf.PI) * basOnculukAci); // dönüşte baş önden gider (yaw)
             }
+            if (koklaSure > 0f && bas != null) KoklaBasi(); // koku aldı: burnu havada (Kokla)
             if (basSallaSure <= 0f || bas == null) return;
             basSallaSure -= Time.deltaTime;
             // ~3 kez sağa sola (0,9 sn), başta ve sonda yumuşak

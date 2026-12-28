@@ -79,6 +79,10 @@ namespace Yaramaz
                     return Surat(arg);
                 case "Izle":
                     return Izle(arg);
+                case "Kokla":
+                    return Kokla();
+                case "Ye":
+                    return Ye(bak);
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
@@ -467,6 +471,103 @@ namespace Yaramaz
                 Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f, 1f, 10f);
             });
             return 2.8f;
+        }
+
+        /// Koku aldı (2026-12-28, Seviye 54 "kurabiye kokusunu duyar duymaz koşsun"): durur, burnu havaya kalkar, üç kısa koklama
+        /// (baş hafifçe seğirir, burun soluğu), sonra kıkırdayıp heyecanlanır; ardından yola çıkılır. Baş eğimi LateUpdate'te
+        /// animatörün üstüne eklenir (yalnız koklarken iş yapar). Yola çıkışa kadarki süreyi döndürür.
+        float Kokla()
+        {
+            if (yatiyor) return 0.3f;
+            Dur(); KollariUzat(false, 0.2f);
+            if (animator != null) Oynat("Bosta", 0.2f); else if (beden != null) beden.Zipla(0.15f);
+            koklaUzun = koklaSure = 1.15f;
+            // bakış havaya (ilgi bakışı tepsiye/yere çekmesin): canlılık döngüsü bu sürede bakışı ezmez
+            if (eller != null && bas != null)
+            {
+                var yuz = Vector3.ProjectOnPlane(-transform.forward, Vector3.up).normalized;
+                eller.Ilgi(bas.position + yuz * 1f + Vector3.up * 0.4f, 0.9f, 0.1f); yolBakis = 1.2f;
+            }
+            int no = eylemNo;
+            for (int i = 0; i < 3; i++)
+                Tween.Delay(this, 0.3f + i * 0.2f, k => { if (k.eylemNo == no) Ses.Cal3B(Ses.Tur.Sur, k.SesKonumu, 0.22f, 1.7f, 4f); });
+            Tween.Delay(this, 1.0f, k =>
+            {
+                if (k.eylemNo != no) return;
+                Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.85f, 1.05f, 12f);
+                if (k.animator != null) k.Oynat("Heyecan", 0.15f);
+            });
+            return 1.45f;
+        }
+
+        float koklaSure, koklaUzun;
+
+        /// Koklama başı: burun yukarı (gövdenin yan ekseni çevresinde; görsel ön = kökün -z'si), üç küçük koklama seğirmesi.
+        void KoklaBasi()
+        {
+            koklaSure -= Time.deltaTime;
+            float t = koklaUzun - koklaSure, guc = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01(koklaSure / 0.3f);
+            float u = Mathf.Clamp01((t - 0.28f) / 0.62f);
+            float aci = (12f + Mathf.Abs(Mathf.Sin(u * Mathf.PI * 3f)) * 7f) * guc;
+            var ek = Vector3.Cross(-transform.forward, transform.up);
+            if (boyun != null && boyun != bas) { boyun.rotation = Quaternion.AngleAxis(aci * 0.4f, ek) * boyun.rotation; aci *= 0.6f; }
+            bas.rotation = Quaternion.AngleAxis(aci, ek) * bas.rotation;
+        }
+
+        static readonly Color KurabiyeRengi = new(0.76f, 0.52f, 0.28f);
+
+        /// Kurabiye yer (2026-12-28, Seviye 54): yerdeki tepsiye eğilip kapar (Sev/Ara gibi Egil klibi, hızlı), masadaki tepsiye
+        /// eliyle uzanır; doğrulunca ağzına götürür, iki çıtır ısırık (kırıntılar ağzından dökülür), sonra kıkırdar. Başarı ilk
+        /// ısırıkta gelir (bölüm bitişinin sevinci çiğnemenin ardından oynar); o ana kadarki süreyi döndürür.
+        float Ye(Vector3 bak)
+        {
+            if (animator == null) { Hareket("Sevinc", 0.15f); return 1.2f; }
+            Dur(); KollariUzat(false, 0.1f);
+            int no = eylemNo;
+            var basK = animator.GetBoneTransform(HumanBodyBones.Head);
+            float isir;
+            if (bak.y - transform.position.y < 0.45f)
+            {
+                const float klip = 9.57f, ilk = 0.08f, dip = 0.25f, hizK = 2.6f;
+                animator.speed = hizK;
+                Oynat(Durum("Egil"), 0.12f, ilk * klip);
+                float in_ = (dip - ilk) * klip / hizK;
+                Tween.Delay(this, in_, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 0.05f; Ses.Cal3B(Ses.Tur.Tik, bak + Vector3.up * 0.05f, 0.4f, 0.8f, 6f); });
+                Tween.Delay(this, in_ + 0.25f, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 3f; });
+                Tween.Delay(this, in_ + 0.95f, k => { if (k.eylemNo != no) return; if (k.animator != null) k.animator.speed = 1f; k.Oynat("Bosta", 0.25f); });
+                isir = in_ + 1.05f;
+            }
+            else
+            {
+                Oynat("Bosta", 0.2f);
+                eller.Uzan(bak + Vector3.up * 0.04f); uzanTw.Stop();
+                uzanTw = Tween.Custom(this, 0f, 1f, 0.35f, (c, x) => c.eller.uzanAgirlik = x, Ease.InOutSine);
+                Tween.Delay(this, 0.4f, k => { if (k.eylemNo == no) Ses.Cal3B(Ses.Tur.Tik, bak + Vector3.up * 0.05f, 0.4f, 0.8f, 6f); });
+                isir = 0.85f;
+            }
+            // kurabiyeyi ağzına götürür (el IK), sonra iki ısırık
+            Tween.Delay(this, isir - 0.35f, k =>
+            {
+                if (k.eylemNo != no || k.eller == null) return;
+                var yuz = Vector3.ProjectOnPlane(-k.transform.forward, Vector3.up).normalized;
+                var bk = basK != null ? basK.position : k.transform.position + Vector3.up * 0.95f;
+                k.eller.Uzan(bk + yuz * 0.14f - Vector3.up * 0.08f); k.uzanTw.Stop();
+                k.uzanTw = Tween.Custom(k, k.eller.uzanAgirlik, 1f, 0.3f, (c, x) => c.eller.uzanAgirlik = x, Ease.InOutSine);
+            });
+            for (int i = 0; i < 2; i++)
+            {
+                float g = i == 0 ? 1f : 0.7f;
+                Tween.Delay(this, isir + i * 0.38f, k =>
+                {
+                    if (k.eylemNo != no) return;
+                    var yuz = Vector3.ProjectOnPlane(-k.transform.forward, Vector3.up).normalized;
+                    var agiz = (basK != null ? basK.position : k.transform.position + Vector3.up * 0.95f) + yuz * 0.1f - Vector3.up * 0.06f;
+                    Ses.Cal3B(Ses.Tur.Tik, agiz, 0.55f * g, 0.65f + g * 0.1f, 6f); // çıtır ısırık
+                    Parcacik.Tutam(agiz, KurabiyeRengi, Mathf.RoundToInt(6 * g), 0.15f, 0.12f, 0.022f, 0.6f);
+                });
+            }
+            Tween.Delay(this, isir + 0.75f, k => { if (k.eylemNo != no) return; k.UzanmaBirak(); Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f, 1.1f, 10f); });
+            return isir + 0.1f;
         }
 
         static readonly Color SulamaSuyu = new(0.52f, 0.70f, 0.82f);

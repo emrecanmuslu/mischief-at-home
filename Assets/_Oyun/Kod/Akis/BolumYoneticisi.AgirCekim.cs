@@ -361,6 +361,14 @@ namespace Yaramaz
                         bool uzgun = durum != null && g.esya == durum.hedef && g.yer != "cocuk";
                         bool verildi = g.olay == OlayTuru.Konuldu && g.yer == "cocuk";
                         durum = null; // tepki süresince yeni hamle beklenmez
+                        // yeni durumun kendi geçiş tepkisi varsa (2026-12-28, Seviye 54: kokuyu duyar duymaz koşar) "bozuldu" beklemesi yok
+                        var yeni = Veri.DurumBul(g.sonraki);
+                        if (yeni != null && !string.IsNullOrEmpty(yeni.gecisTepkisi) && !g.alir)
+                        {
+                            if (KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocuguKisaGoster();
+                            DurumaGir(g.sonraki);
+                            break;
+                        }
                         cocuk.Bozuldu(uzgun, verildi);
                         // uzaktan etki (A3b, D3-20: 93, 100, 118, 120): oyuncu öbür odadaysa çocuğun tepkisi kısa süre gösterilir
                         if (KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocuguKisaGoster();

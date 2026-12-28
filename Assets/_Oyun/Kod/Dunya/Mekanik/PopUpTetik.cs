@@ -53,6 +53,8 @@ namespace Yaramaz
         [Tooltip("Kes (yeniden, 2026-12-28): kesilecek nesnenin kimliği (durumda \"hedef=\"). Doluysa makas o nesneye sürüklenir; yaklaşınca\n" +
             "hedef parlar, yeşil kesme simgesi çıkar, bırakınca pencere açılır; başka yere bırakılırsa makas yerine döner. Dokunmak pencere açmaz.")]
         public string kesHedef = "";
+        [Tooltip("Pompa çeşidi (2026-12-28, ortak sistem): \"\" ya da \"el\" el pompası, \"bisiklet\" ayaklı bisiklet pompası (T sap, hortum, basınç saati). Durumda \"tur=\"")]
+        public string pompaTur = "";
         [Tooltip("Kes penceresinin çizimi: fiyonk (saksı kurdelesi), balon (balonlu sepet kurdelesi), camasir (çamaşır ipi), sebil (musluk kurdelesi); boş = eski genel şerit")]
         public string cizim = "";
         /// Sızıntı (D2-15, A3b): "sizinti=x,y,z" — bantlanacak delik dünyada görünür: bu noktadan su sızar; bantlanınca (olayEsya
@@ -210,6 +212,7 @@ namespace Yaramaz
                 hedef = frekans, gizli = gizliFrekans, tuzak = tuzakFrekans, kuleSure = kuleSure, salinim = salinim, bilye = bilye, kule = kuleGorunum,
                 gizliHedef = gizliHedef, kadran = kadranGorunum, bantHedef = bantHedef, hedefKimlik = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya,
                 kesCizim = mod == PopUpModu.Kes ? cizim : "",
+                pompaTur = mod == PopUpModu.Pompa ? pompaTur : "",
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
@@ -297,6 +300,7 @@ namespace Yaramaz
                     case "okEski": okEski = I(); break;
                     case "hedef": frekans = F(); kesHedef = v; break; // Frekans: sayı; Kes: kesilecek nesnenin kimliği
                     case "cizim": cizim = v; break;
+                    case "tur": pompaTur = v; break;
                     case "gizli": gizliFrekans = F(); break;
                     case "tuzak": tuzakFrekans = F(); break;
                     case "sure": kuleSure = F(); break;

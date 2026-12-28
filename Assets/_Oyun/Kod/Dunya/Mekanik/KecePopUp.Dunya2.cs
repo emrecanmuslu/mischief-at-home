@@ -43,6 +43,7 @@ namespace Yaramaz
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
         public string kesCizim = "";                 // Kes (2026-12-28): fiyonk, balon, camasir, sebil; "" eski genel şerit
+        public string pompaTur = "";                 // Pompa (2026-12-28): "" / "el" el pompası, "bisiklet" ayaklı bisiklet pompası (KecePopUp.Pompa.cs)
         public string ek;                            // çıktı
     }
 
@@ -54,7 +55,7 @@ namespace Yaramaz
 
         string YeniBaslik() => mod switch
         {
-            PopUpModu.Pompa => Dil.T("popup.pompa", "Pompala! Göstergeyi yeşilde durdur"),
+            PopUpModu.Pompa => PompaBaslik(), // çeşide göre (KecePopUp.Pompa.cs)
             PopUpModu.Fermuar => ayar.sessiz ? Dil.T("popup.fermuarSessiz", "Fermuarı yavaşça çek, ses çıkmasın!")
                 : ayar.ac ? Dil.T("popup.fermuarAc", "Fermuarı sonuna kadar açarak çek!") : Dil.T("popup.fermuar", "Fermuarı sonuna kadar çek!"),
             PopUpModu.Vida => ayar.yon < 0 ? Dil.T("popup.vidaSok", "Vidayı sola çevirerek sök!") : Dil.T("popup.vidaSik", "Vidayı sağa çevirerek sık!"),
@@ -94,6 +95,7 @@ namespace Yaramaz
             if (tamamDugme != null && tamamDugme.gameObject.activeSelf && (y - tamamDugme.anchoredPosition).magnitude < 110f) { TamamBasildi(); basili = false; return; }
             switch (mod)
             {
+                case PopUpModu.Pompa: PompaBasti(y); break;
                 case PopUpModu.Kablo: FisTut(y); break;
                 case PopUpModu.TahtaCiz: TahtaBasti(y); break;
                 case PopUpModu.Frekans: FrekansBasti(y); break;
@@ -163,6 +165,7 @@ namespace Yaramaz
 
         void PompaKur()
         {
+            if (PompaTurKur()) return; // başka çeşit (bisiklet...): KecePopUp.Pompa.cs
             var govde = Mekanik.Kece("PompaGovde", alan, new Vector2(110, 250), new Color(0.80f, 0.36f, 0.30f), 30); govde.anchoredPosition = new Vector2(-250, -150);
             var taban = Mekanik.Kece("Taban", alan, new Vector2(200, 40), new Color(0.30f, 0.28f, 0.28f), 16); taban.anchoredPosition = new Vector2(-250, -285);
             pompaKol = Mekanik.Duz("Kol", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); pompaKol.anchoredPosition = new Vector2(-250, KolUst);
@@ -185,6 +188,7 @@ namespace Yaramaz
 
         void Pompala(Vector2 y, bool bas, float dt)
         {
+            if (PompaTurKare(y, bas, dt)) return;
             if (bas)
             {
                 float ky = Mathf.Clamp(y.y, KolAlt, KolUst);
@@ -362,12 +366,20 @@ namespace Yaramaz
             if (ilerleme >= VidaTur - 1f) { basili = false; Basardi(); }
         }
 
-        // ------------------------------------------------------------------ Kablo (M2-2c)
-        // Üstte 3 cihaz, altta 3 fiş; renkli kablolar birbirini çaprazlar. Parlayan cihazın kablosu gözle izlenir, onun fişi aşağı çekilir.
-        readonly RectTransform[] fisler = new RectTransform[3]; readonly int[] kabloSira = new int[3];
-        int tutulanFis = -1; float fisBasY; bool fisCikti;
-        static readonly Vector2[] cihazYer = { new(-240, 210), new(0, 210), new(240, 210) };
-        const float FisY = -215f;
+        // ------------------------------------------------------------------ Kablo (M2-2c; güzelleştirme 2026-12-28)
+        // Üstte duvardaki keçe üçlü priz, fişler takılı; her fişin kıvrımlı (spiral) kablosu aşağıda, yerdeki cihazına iner, kablolar
+        // birbirini çaprazlar. Parlayan cihazın kablosu gözle izlenir, onun fişi aşağı çekilir: fiş dirençle biraz gerilir (öne gelir,
+        // gölgesi büyür, gerildikçe titrer, eşiklerde "tık"), eşik aşılınca "pıt" diye çıkar (kıvılcım, toz), seğirerek düşer, cihazın
+        // ışığı söner. Yanlış fiş: o cihaz sallanıp söner, ret sesi, kaza (yanlisFis).
+        readonly RectTransform[] fisler = new RectTransform[3], fisGolge = new RectTransform[3], fisUclar = new RectTransform[3];
+        readonly RectTransform[] cihazKok = new RectTransform[3], cihazIsik = new RectTransform[3], cihazParilti = new RectTransform[3];
+        readonly int[] kabloSira = new int[3];
+        readonly List<RectTransform>[] kabloNokta = { new(), new(), new() }; // fiş j'nin kablosu: dış hat, gövde, parıltı (sırayla)
+        readonly Color[] kabloRenk = new Color[3];
+        int tutulanFis = -1, fisEsik; float fisBasY; bool fisCikti, kabloBitti; RectTransform kabloHale;
+        static readonly Vector2[] cihazYer = { new(-240, -196), new(0, -196), new(240, -196) };
+        const float FisY = 196f, FisDirenc = 120f;
+        const int KabloAdim = 84;
 
         static Color KabloRengi(string ad) => ad switch
         {
@@ -376,52 +388,132 @@ namespace Yaramaz
             _ => new Color(0.30f, 0.30f, 0.32f),
         };
 
+        static Color Ton(Color c, float k) => new(c.r * k, c.g * k, c.b * k, c.a);
+        static Color Agart(Color c, float k) => new(Mathf.Lerp(c.r, 1f, k), Mathf.Lerp(c.g, 1f, k), Mathf.Lerp(c.b, 1f, k), c.a);
+
         void KabloKur()
         {
             // düğüm: tohumdan sabit bir karışık sıra (birebir değil); her seviye kendi düğümünü verir
             int[][] siralar = { new[] { 2, 0, 1 }, new[] { 1, 2, 0 }, new[] { 2, 1, 0 }, new[] { 1, 0, 2 }, new[] { 0, 2, 1 } };
             var s = siralar[Mathf.Abs(ayar.tohum) % siralar.Length];
             for (int i = 0; i < 3; i++) kabloSira[i] = s[i];
-            var prizBar = Mekanik.Kece("Priz", alan, new Vector2(720, 70), new Color(0.94f, 0.93f, 0.90f), 30); prizBar.anchoredPosition = new Vector2(0, FisY - 85f);
             int dogru = Mathf.Clamp(ayar.dogru, 0, 2);
-            for (int i = 0; i < 3; i++)
+            tutulanFis = -1; fisCikti = kabloBitti = false;
+
+            // duvar (çizgili duvar kâğıdı) ve yer (tahta döşeme + süpürgelik): priz duvarda, cihazlar yerde
+            var duvar = Mekanik.Kece("Duvar", alan, new Vector2(740, 600), new Color(0.90f, 0.84f, 0.74f), 40, false, false); duvar.anchoredPosition = new Vector2(0, 0);
+            for (int i = 0; i < 9; i++) Mekanik.Duz("Desen", duvar, new Vector2(22, 430), new Color(0.84f, 0.76f, 0.64f, 0.55f)).anchoredPosition = new Vector2(-320 + i * 80, 75);
+            var zemin = Mekanik.Kece("Zemin", alan, new Vector2(740, 170), new Color(0.66f, 0.48f, 0.34f), 36, false, false); zemin.anchoredPosition = new Vector2(0, -215);
+            for (int i = 0; i < 3; i++) Mekanik.Duz("Tahta", zemin, new Vector2(700, 4), new Color(0.54f, 0.38f, 0.26f, 0.7f)).anchoredPosition = new Vector2(0, 40 - i * 46);
+            Mekanik.Duz("Supurgelik", alan, new Vector2(740, 22), new Color(0.97f, 0.95f, 0.90f)).anchoredPosition = new Vector2(0, -120);
+
+            // üçlü priz: fildişi gövde, sağ ucundan duvara giden kendi kablosu, sol ucunda kırmızı anahtar
+            var kord = new Color(0.36f, 0.34f, 0.33f);
+            for (int k = 0; k <= 14; k++) { float t = k / 14f; Nokta("PrizKablo", alan, new Vector2(350f + 20f * t + Mathf.Sin(t * 3f) * 6f, FisY + 10f + t * 100f), 24f, kord); }
+            var priz = Mekanik.Kece("Priz", alan, new Vector2(720, 156), new Color(0.95f, 0.93f, 0.88f), 46); priz.anchoredPosition = new Vector2(0, FisY);
+            Mekanik.Duz("Parilti", priz, new Vector2(640, 6), new Color(1f, 1f, 1f, 0.6f)).anchoredPosition = new Vector2(0, 60);
+            var anahtar = Mekanik.Kece("Anahtar", priz, new Vector2(30, 60), new Color(0.80f, 0.30f, 0.26f), 10, false, false); anahtar.anchoredPosition = new Vector2(-330, 0);
+            Mekanik.Duz("AnahtarUst", anahtar, new Vector2(22, 24), new Color(0.92f, 0.46f, 0.40f)).anchoredPosition = new Vector2(0, 12);
+            Nokta("AnahtarIsik", priz, new Vector2(-330, -48), 10f, new Color(1f, 0.55f, 0.35f));
+            for (int j = 0; j < 3; j++)
             {
-                var renk = KabloRengi(ayar.renkler != null && i < ayar.renkler.Length ? ayar.renkler[i] : "");
-                var bas = cihazYer[i] + new Vector2(0, -80); var son = new Vector2(cihazYer[kabloSira[i]].x, FisY + 50f);
-                // kıvrımlı kablo: kübik eğri; denetim noktaları yana savrulur (çaprazlar)
-                var c1 = bas + new Vector2((i - 1) * -260f, -120f); var c2 = son + new Vector2((kabloSira[i] - 1) * 240f + (i - 1) * 90f, 150f);
-                for (int k = 0; k <= 40; k++)
-                {
-                    float t = k / 40f, u = 1f - t;
-                    var p = u * u * u * bas + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * son;
-                    Nokta("Kablo" + i, alan, p, 22f, renk);
-                }
+                var yer = new Vector2(cihazYer[j].x, 0f);
+                Nokta("Yuva", priz, yer, 132f, new Color(0.83f, 0.80f, 0.74f));
+                Nokta("YuvaIc", priz, yer, 112f, new Color(0.89f, 0.87f, 0.81f));
+                for (int u = -1; u <= 1; u += 2) Nokta("Delik", priz, yer + new Vector2(u * 22, 0), 17f, new Color(0.22f, 0.20f, 0.20f));
+                for (int u = -1; u <= 1; u += 2) Mekanik.Duz("Toprak", priz, new Vector2(16, 9), new Color(0.74f, 0.74f, 0.76f)).anchoredPosition = yer + new Vector2(0, u * 50);
             }
+
+            // cihazlar (yerde) ve ışıkları; parlayan cihazın arkasında hale
             for (int i = 0; i < 3; i++)
             {
                 if (i == dogru)
                 {
-                    var hale = Nokta("Hale", alan, cihazYer[i], 190f, new Color(1f, 0.86f, 0.35f, 0.8f));
-                    Tween.Scale(hale, Vector3.one * 0.9f, Vector3.one * 1.08f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
+                    kabloHale = Nokta("Hale", alan, cihazYer[i], 196f, new Color(1f, 0.86f, 0.35f, 0.8f));
+                    Tween.Scale(kabloHale, Vector3.one * 0.9f, Vector3.one * 1.08f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
                 }
-                CihazCiz(ayar.simgeler != null && i < ayar.simgeler.Length ? ayar.simgeler[i] : "", alan, cihazYer[i]);
+                Nokta("CihazGolge", alan, cihazYer[i] + new Vector2(0, -66), 150f, new Color(0f, 0f, 0f, 0.12f)).localScale = new Vector3(1f, 0.22f, 1f);
+                cihazKok[i] = CihazCiz(ayar.simgeler != null && i < ayar.simgeler.Length ? ayar.simgeler[i] : "", alan, cihazYer[i]);
+                cihazParilti[i] = Nokta("IsikHale", cihazKok[i], new Vector2(64, -52), 34f, new Color(0.55f, 0.95f, 0.45f, 0.35f));
+                cihazIsik[i] = Nokta("Isik", cihazKok[i], new Vector2(64, -52), 16f, new Color(0.45f, 0.86f, 0.38f));
             }
+
+            // kablolar: fiş j'nin kablosu, ait olduğu cihaza (kabloSira[cihaz] = fiş) kıvrılarak iner
             for (int j = 0; j < 3; j++)
             {
-                int kablo = Array.IndexOf(kabloSira, j);
-                var renk = KabloRengi(ayar.renkler != null && kablo >= 0 && kablo < ayar.renkler.Length ? ayar.renkler[kablo] : "");
-                var f = Mekanik.Duz("Fis" + j, alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); f.anchoredPosition = new Vector2(cihazYer[j].x, FisY);
-                Mekanik.Kece("Govde", f, new Vector2(80, 96), renk, 22).anchoredPosition = Vector2.zero;
-                for (int u = -1; u <= 1; u += 2) Mekanik.Duz("Uc", f, new Vector2(12, 34), new Color(0.80f, 0.72f, 0.40f)).anchoredPosition = new Vector2(u * 16, -62);
-                fisler[j] = f;
+                int cihaz = Array.IndexOf(kabloSira, j);
+                var renk = KabloRengi(ayar.renkler != null && cihaz >= 0 && cihaz < ayar.renkler.Length ? ayar.renkler[cihaz] : "");
+                kabloRenk[j] = renk;
+                var l = kabloNokta[j]; l.Clear();
+                for (int k = 0; k <= KabloAdim; k++) l.Add(Nokta("KabloHat" + j, alan, Vector2.zero, 27f, Ton(renk, 0.62f)));
+                for (int k = 0; k <= KabloAdim; k++) l.Add(Nokta("Kablo" + j, alan, Vector2.zero, 20f, renk));
+                for (int k = 0; k <= KabloAdim; k++) l.Add(Nokta("KabloIsik" + j, alan, Vector2.zero, 7f, Agart(renk, 0.55f)));
             }
-            tutulanFis = -1;
+
+            // fişler: gölge, (çıkınca görünen) pirinç uçlar, kablo kılıfı, yuvarlak gövde, halka ve tutma çizgileri
+            for (int j = 0; j < 3; j++)
+            {
+                var renk = kabloRenk[j];
+                fisGolge[j] = Nokta("FisGolge", alan, new Vector2(cihazYer[j].x + 5f, FisY - 7f), 110f, new Color(0f, 0f, 0f, 0.16f));
+                var f = Mekanik.Duz("Fis" + j, alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); f.anchoredPosition = new Vector2(cihazYer[j].x, FisY);
+                var uclar = Mekanik.Duz("Uclar", f, new Vector2(10, 10), new Color(0, 0, 0, 0));
+                for (int u = -1; u <= 1; u += 2)
+                {
+                    var uc = Mekanik.Duz("Uc", uclar, new Vector2(11, 34), new Color(0.86f, 0.74f, 0.40f)); uc.pivot = new Vector2(0.5f, 0f); uc.anchoredPosition = new Vector2(u * 22, 44);
+                    Mekanik.Duz("UcIsik", uc, new Vector2(3, 30), new Color(1f, 0.93f, 0.70f)).anchoredPosition = new Vector2(-2, 0);
+                }
+                uclar.gameObject.SetActive(false); fisUclar[j] = uclar;
+                Mekanik.Kece("Kilif", f, new Vector2(34, 44), Ton(renk, 0.78f), 12, false, false).anchoredPosition = new Vector2(0, -60);
+                Mekanik.Kece("Govde", f, new Vector2(104, 104), renk, 52).anchoredPosition = Vector2.zero;
+                Nokta("Halka", f, Vector2.zero, 74f, Agart(renk, 0.22f));
+                Nokta("Gobek", f, Vector2.zero, 52f, renk);
+                for (int c = -1; c <= 1; c++) Mekanik.Duz("Cizgi", f, new Vector2(30, 5), Ton(renk, 0.72f)).anchoredPosition = new Vector2(0, c * 11);
+                Nokta("Parilti", f, new Vector2(-30, 30), 16f, new Color(1f, 1f, 1f, 0.5f));
+                fisler[j] = f;
+                KabloGuncelle(j);
+            }
+        }
+
+        /// Fişin kablo çıkışı (kılıfın ucu; fişin dönüşü ve ölçeğiyle).
+        Vector2 FisCikis(int j)
+        {
+            var f = fisler[j];
+            return f.anchoredPosition + (Vector2)(f.localRotation * new Vector3(0f, -80f * f.localScale.y, 0f));
+        }
+
+        /// Fiş j'nin kablosunu yeniden çizer: kılıftan cihazın üstüne kübik eğri, üstüne spiral kordon kıvrımı (ortada en geniş).
+        void KabloGuncelle(int j)
+        {
+            var l = kabloNokta[j]; if (l.Count == 0 || fisler[j] == null) return;
+            int cihaz = Mathf.Max(0, Array.IndexOf(kabloSira, j));
+            var a = FisCikis(j); var b = cihazYer[cihaz] + new Vector2(0f, 76f);
+            var c1 = a + new Vector2((j - 1) * -210f, -130f); var c2 = b + new Vector2((cihaz - 1) * 200f + (j - 1) * 80f, 150f);
+            // düşen fiş: kablo yerde, fişten cihazın yanına gevşekçe uzanır (düşerken bu biçime yumuşakça geçer)
+            float dus = Mathf.Clamp01((FisY - 60f - fisler[j].anchoredPosition.y) / 220f);
+            if (dus > 0f)
+            {
+                float yan = a.x >= cihazYer[cihaz].x ? 1f : -1f;
+                var bD = cihazYer[cihaz] + new Vector2(yan * 66f, -34f);
+                b = Vector2.Lerp(b, bD, dus);
+                c1 = Vector2.Lerp(c1, a + new Vector2(0f, -45f), dus);
+                c2 = Vector2.Lerp(c2, bD + new Vector2(yan * 45f, -40f), dus);
+            }
+            int n = KabloAdim + 1;
+            for (int k = 0; k < n; k++)
+            {
+                float t = k / (float)KabloAdim, u = 1f - t;
+                var p = u * u * u * a + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * b;
+                var teg = 3 * u * u * (c1 - a) + 6 * u * t * (c2 - c1) + 3 * t * t * (b - c2);
+                var dik = teg.sqrMagnitude > 0.01f ? new Vector2(-teg.y, teg.x).normalized : Vector2.right;
+                p += dik * Mathf.Sin(t * Mathf.PI * 7f + j * 1.3f) * 9f * Mathf.Sin(t * Mathf.PI);
+                l[k].anchoredPosition = p; l[n + k].anchoredPosition = p; l[2 * n + k].anchoredPosition = p + new Vector2(-4f, 4f);
+            }
         }
 
         /// Dil bağımsız keçe cihaz çizimi (televizyon, müzik kulesi, akvaryum, lamba, ütü, vantilatör, radyo; 2026-12-22 D2-9: ampul,
         /// gece lambası (ay), dişli çark (motorlu makine), sıcak dalga (ısın), priz, zımpara, çamaşır makinesi, pikap, disko topu;
         /// D2-34: çamaşır kurutma makinesi "kurutucu").
-        static void CihazCiz(string ad, Transform ust, Vector2 yer)
+        static RectTransform CihazCiz(string ad, Transform ust, Vector2 yer)
         {
             var k = Mekanik.Duz("Cihaz_" + ad, ust, new Vector2(10, 10), new Color(0, 0, 0, 0)); k.anchoredPosition = yer;
             Color koyu = new(0.25f, 0.22f, 0.22f);
@@ -575,43 +667,149 @@ namespace Yaramaz
                     Nokta("Cihaz", k, Vector2.zero, 110f, new Color(0.60f, 0.60f, 0.62f));
                     break;
             }
+            return k;
         }
 
         void FisTut(Vector2 y)
         {
-            tutulanFis = -1; fisCikti = false;
-            for (int j = 0; j < 3; j++) if ((y - fisler[j].anchoredPosition).magnitude < 85f) { tutulanFis = j; fisBasY = y.y; Ses.Cal(Ses.Tur.Tik, 0.4f, 0.8f); break; }
+            if (kabloBitti) return;
+            tutulanFis = -1; fisCikti = false; fisEsik = 0;
+            for (int j = 0; j < 3; j++)
+                if ((y - fisler[j].anchoredPosition).magnitude < 88f)
+                {
+                    tutulanFis = j; fisBasY = y.y;
+                    Ses.Cal(Ses.Tur.Tik, 0.4f, 0.8f); Titresim.Cal(Titresim.Tur.Hafif, 0.25f);
+                    Tween.PunchScale(fisler[j], Vector3.one * 0.05f, 0.18f, 4, useUnscaledTime: true);
+                    break;
+                }
         }
 
+        /// Çekiş: fiş parmaktan geride kalır, gerildikçe zorlaşır (üstel), öne gelir (büyür, gölgesi açılır) ve titrer; eşik aşılınca çıkar.
         void FisCek(Vector2 y)
         {
-            if (tutulanFis < 0 || fisCikti) return;
-            float d = Mathf.Clamp(y.y - fisBasY, -130f, 0f);
-            // hafif direnç: parmaktan geride kalır
-            fisler[tutulanFis].anchoredPosition = new Vector2(cihazYer[tutulanFis].x, FisY + d * 0.8f);
-            if (d > -90f) return;
-            fisCikti = true;
-            Dunya23Ses.Cal("kablo_cek", Ses.Tur.Kapak, 0.9f); Titresim.Cal(Titresim.Tur.Orta);
-            Tween.UIAnchoredPositionY(fisler[tutulanFis], FisY - 160f, 0.2f, Ease.OutQuad, useUnscaledTime: true);
-            if (tutulanFis == kabloSira[Mathf.Clamp(ayar.dogru, 0, 2)]) { basili = false; Basardi(); }
-            else
-            {
-                ayar.ek = "yanlisFis";
-                Dunya23Ses.Cal("kablo_kivilcim", Ses.Tur.Sigorta, 0.9f);
-                for (int i = 0; i < 6; i++)
-                {
-                    var k = Nokta("Kivilcim", alan, new Vector2(cihazYer[tutulanFis].x, FisY + 40f), 20f, new Color(1f, 0.86f, 0.3f));
-                    float a = (i * 60f + 30f) * Mathf.Deg2Rad;
-                    Tween.UIAnchoredPosition(k, k.anchoredPosition + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 90f, 0.3f, Ease.OutQuad, useUnscaledTime: true);
-                }
-                basili = false; Tasti();
-            }
+            if (tutulanFis < 0 || fisCikti || kabloBitti) return;
+            int j = tutulanFis;
+            float d = Mathf.Max(0f, fisBasY - y.y), g = Mathf.Clamp01(d / FisDirenc);
+            float kay = 30f * (1f - Mathf.Exp(-d / 50f));
+            var titre = g > 0.4f ? new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * (g - 0.4f) * 7f : Vector2.zero;
+            var f = fisler[j];
+            f.anchoredPosition = new Vector2(cihazYer[j].x, FisY - kay) + titre;
+            f.localScale = Vector3.one * (1f + 0.1f * g);
+            var gl = fisGolge[j];
+            gl.anchoredPosition = new Vector2(cihazYer[j].x + 5f + 6f * g, FisY - 7f - kay * 0.6f - 8f * g);
+            gl.localScale = Vector3.one * (1f + 0.22f * g);
+            gl.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.16f + 0.12f * g);
+            KabloGuncelle(j);
+            int esik = Mathf.Min(2, (int)(g * 3f));
+            if (esik > fisEsik) { fisEsik = esik; Ses.Cal(Ses.Tur.Tik, 0.2f + 0.1f * esik, 0.55f + 0.12f * esik); Titresim.Cal(Titresim.Tur.Hafif, 0.25f + 0.2f * esik); }
+            if (g >= 1f) FisCikar(j);
         }
 
         void FisBirak()
         {
-            if (tutulanFis >= 0 && !fisCikti) Tween.UIAnchoredPositionY(fisler[tutulanFis], FisY, 0.25f, Ease.OutBack, useUnscaledTime: true);
+            if (tutulanFis >= 0 && !fisCikti && !kabloBitti)
+            {
+                int j = tutulanFis; var f = fisler[j]; var gl = fisGolge[j]; var p0 = f.anchoredPosition; var g0 = gl.anchoredPosition;
+                float s0 = f.localScale.x, gs0 = gl.localScale.x;
+                var gIm = gl.GetComponent<Image>(); float ga = gIm.color.a;
+                // fiş yuvasına geri oturur (hafif yaylanma)
+                Tween.Custom(this, 0f, 1f, 0.25f, (p, t) =>
+                {
+                    if (f == null) return;
+                    f.anchoredPosition = Vector2.LerpUnclamped(p0, new Vector2(cihazYer[j].x, FisY), t);
+                    f.localScale = Vector3.one * Mathf.LerpUnclamped(s0, 1f, t);
+                    gl.anchoredPosition = Vector2.Lerp(g0, new Vector2(cihazYer[j].x + 5f, FisY - 7f), t); gl.localScale = Vector3.one * Mathf.Lerp(gs0, 1f, t);
+                    gIm.color = new Color(0f, 0f, 0f, Mathf.Lerp(ga, 0.16f, t));
+                    p.KabloGuncelle(j);
+                }, Ease.OutBack, useUnscaledTime: true);
+                if (p0.y < FisY - 6f) Ses.Cal(Ses.Tur.Tik, 0.3f, 0.7f);
+            }
             tutulanFis = -1;
+        }
+
+        /// "Pıt": fiş yuvadan çıkar, kıvılcım ve toz; fiş bir an öne sıçrar, düşer, seğirerek yan yatar; cihazın ışığı söner.
+        void FisCikar(int j)
+        {
+            fisCikti = true; kabloBitti = true; basili = false; tutulanFis = -1;
+            int cihaz = Array.IndexOf(kabloSira, j);
+            bool dogruMu = cihaz == Mathf.Clamp(ayar.dogru, 0, 2);
+            var f = fisler[j]; var p0 = f.anchoredPosition; float s0 = f.localScale.x;
+            var yuva = new Vector2(cihazYer[j].x, FisY);
+            Dunya23Ses.Cal("kablo_cek", Ses.Tur.Kapak, 0.9f); Titresim.Cal(Titresim.Tur.Orta);
+            if (fisUclar[j] != null) fisUclar[j].gameObject.SetActive(true);
+            Tween.Alpha(fisGolge[j].GetComponent<Image>(), 0f, 0.15f, useUnscaledTime: true);
+            YuvaKivilcim(yuva, !dogruMu);
+            if (!dogruMu) Dunya23Ses.Cal("kablo_kivilcim", Ses.Tur.Sigorta, 0.7f);
+            // yere, cihazının yanına (cihazlar arası boşluğa; öne düşer, cihazın sönüşü görünür kalır) düşer
+            int ci = Mathf.Max(0, cihaz); float yan = ci == 2 ? -1f : 1f;
+            var dinlen = new Vector2(cihazYer[ci].x + yan * 120f, -182f);
+            float egim = -yan * 24f;
+            const float Sure = 0.95f, Sicra = 0.1f, Dus = 0.42f;
+            bool yere = false;
+            Tween.Custom(this, 0f, 1f, Sure, (p, u) =>
+            {
+                if (f == null) return;
+                float s = u * Sure; Vector2 pos; float olc, aci;
+                if (s < Sicra) { float k = s / Sicra; pos = p0 + new Vector2(0f, 22f * Mathf.Sin(k * Mathf.PI * 0.5f)); olc = Mathf.Lerp(s0, 1.22f, k); aci = 0f; }
+                else if (s < Dus) { float k = (s - Sicra) / (Dus - Sicra); pos = Vector2.Lerp(p0 + new Vector2(0f, 22f), dinlen, k * k); olc = Mathf.Lerp(1.22f, 0.86f, k); aci = egim * k; }
+                else
+                {
+                    if (!yere) { yere = true; Ses.Cal(Ses.Tur.Birak, 0.35f, 1.25f); Titresim.Cal(Titresim.Tur.Hafif, 0.35f); }
+                    float k = (s - Dus) / (Sure - Dus), son = (1f - k) * (1f - k);
+                    pos = dinlen + new Vector2(0f, Mathf.Abs(Mathf.Sin(k * Mathf.PI * 3f)) * 14f * son); olc = 0.86f; aci = egim + Mathf.Sin(k * Mathf.PI * 5f) * 12f * (1f - k);
+                }
+                f.anchoredPosition = pos; f.localScale = Vector3.one * olc; f.localEulerAngles = new Vector3(0f, 0f, aci);
+                p.KabloGuncelle(j);
+            }, useUnscaledTime: true);
+            if (cihaz >= 0) Tween.Delay(this, 0.3f, p => p.CihazSondur(cihaz, !dogruMu), useUnscaledTime: true);
+            if (dogruMu)
+            {
+                if (kabloHale != null) { Tween.StopAll(kabloHale); Tween.Alpha(kabloHale.GetComponent<Image>(), 0f, 0.35f, useUnscaledTime: true); }
+                ayar.ek = "";
+                Tween.Delay(this, 0.5f, p => p.Basardi(), useUnscaledTime: true);
+            }
+            else
+            {
+                ayar.ek = "yanlisFis";
+                Tween.Delay(this, 0.75f, p => p.Tasti(), useUnscaledTime: true);
+            }
+        }
+
+        /// Yuvadan kıvılcım (sarı çizgi parçaları) ve keçe toz bulutu; yanlış fişte kıvılcım daha bol.
+        void YuvaKivilcim(Vector2 p, bool bol)
+        {
+            int n = bol ? 9 : 5;
+            for (int i = 0; i < n; i++)
+            {
+                float a = (200f + i * (140f / (n - 1)) + UnityEngine.Random.Range(-8f, 8f)) * Mathf.Deg2Rad;
+                var yon = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var k = Mekanik.Duz("Kivilcim", alan, new Vector2(6, 22), i % 2 == 0 ? new Color(1f, 0.88f, 0.40f) : new Color(1f, 0.97f, 0.85f));
+                k.anchoredPosition = p + yon * 40f; k.localEulerAngles = new Vector3(0, 0, a * Mathf.Rad2Deg - 90f);
+                Tween.UIAnchoredPosition(k, p + yon * (90f + UnityEngine.Random.Range(0f, 40f)), 0.22f, Ease.OutQuad, useUnscaledTime: true);
+                Tween.Alpha(k.GetComponent<Image>(), 0f, 0.14f, startDelay: 0.12f, useUnscaledTime: true);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                var t = Nokta("Toz", alan, p + new Vector2(-40f + i * 20f, -40f), 30f, new Color(0.80f, 0.77f, 0.72f, 0.6f));
+                Tween.UIAnchoredPosition(t, t.anchoredPosition + new Vector2((i - 2) * 18f, -30f + UnityEngine.Random.Range(-10f, 10f)), 0.6f, Ease.OutCubic, useUnscaledTime: true);
+                Tween.Scale(t, Vector3.one * 0.6f, Vector3.one * 1.8f, 0.6f, Ease.OutCubic, useUnscaledTime: true);
+                Tween.Alpha(t.GetComponent<Image>(), 0f, 0.6f, Ease.InQuad, useUnscaledTime: true);
+            }
+        }
+
+        /// Cihaz söner: ışığı kararır, renkleri solup koyulaşır; yanlışsa sallanır ve ret sesi.
+        void CihazSondur(int i, bool salla)
+        {
+            var k = cihazKok[i]; if (k == null) return;
+            foreach (var im in k.GetComponentsInChildren<Image>())
+            {
+                if (cihazParilti[i] != null && im.transform == cihazParilti[i]) { Tween.Alpha(im, 0f, 0.25f, useUnscaledTime: true); continue; }
+                if (cihazIsik[i] != null && im.transform == cihazIsik[i]) { Tween.Color(im, new Color(0.28f, 0.30f, 0.28f), 0.2f, useUnscaledTime: true); continue; }
+                var c = im.color; float gri = c.grayscale;
+                Tween.Color(im, new Color(Mathf.Lerp(c.r, gri, 0.6f) * 0.62f, Mathf.Lerp(c.g, gri, 0.6f) * 0.62f, Mathf.Lerp(c.b, gri, 0.6f) * 0.62f, c.a), 0.45f, useUnscaledTime: true);
+            }
+            if (salla) { Tween.ShakeLocalPosition(k, new Vector3(16, 0, 0), 0.45f, 12, useUnscaledTime: true); Ses.Cal(Ses.Tur.Ret, 0.6f); Titresim.Cal(Titresim.Tur.Uyari); }
+            else Tween.PunchScale(k, Vector3.one * -0.08f, 0.3f, 4, useUnscaledTime: true);
         }
 
         // ------------------------------------------------------------------ Buhar silme (M2-5)

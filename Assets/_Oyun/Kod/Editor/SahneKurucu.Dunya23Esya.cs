@@ -26,7 +26,7 @@ namespace Yaramaz.Editor
             var isler = new (string ad, System.Action kur)[]
             {
                 // ---- Dünya 2 eşyaları
-                ("D2_ElPompasi", D2ElPompasi), ("D2_SismeMinder", D2SismeMinder), ("D2_SismeHavuz", D2SismeHavuz), ("D2_ParfumSisesi", D2Parfum),
+                ("D2_ElPompasi", D2ElPompasi), ("D2_BisikletPompasi", D2BisikletPompasi), ("D2_SismeMinder", D2SismeMinder), ("D2_SismeHavuz", D2SismeHavuz), ("D2_ParfumSisesi", D2Parfum),
                 ("D2_UykuMaskesi", D2UykuMaskesi), ("D2_Firilak", D2Firilak), ("D2_TatilValizi", D2TatilValizi), ("D2_GunesGozlugu", D2GunesGozlugu),
                 ("D2_RuzgarCani", D2RuzgarCani), ("D2_MandalKutu", D2MandalKutu), ("D2_MaketGemi", D2MaketGemi), ("D2_KusYemligi", D2KusYemligi),
                 ("D2_Tornavida", D2Tornavida), ("D2_MekanikRobot", D2MekanikRobot), ("D2_BoyaKutusu", D2BoyaKutusu), ("D2_MasaVantilator", D2MasaVantilator), ("D2_MasaVantilatorTasinir", D2MasaVantilatorTasinir),
@@ -280,6 +280,15 @@ namespace Yaramaz.Editor
             D23Tasinir(k, m, "elPompasi", 0.4f, D23Plastik, D23Renk(m, "Govde"));
             var p = D23PopUp(k, PopUpModu.Pompa); p.olayEsya = "sismeMinder"; p.etkiKimlik = "sismeMinder";
             D23Kaydet(k, "Esya/D2_ElPompasi");
+        }
+
+        /// Ayaklı bisiklet pompası (54 cm, 2026-12-28, Seviye 58): taşınır; dokununca Pompa penceresi "tur=bisiklet" (seviye durumu).
+        static void D2BisikletPompasi()
+        {
+            var k = YpKok("D2_BisikletPompasi"); var m = D23Model(k, "D2_BisikletPompasi");
+            D23Tasinir(k, m, "bisikletPompasi", 0.6f, D23Plastik, D23Renk(m, "Govde"));
+            var p = D23PopUp(k, PopUpModu.Pompa); p.olayEsya = "sismeMinder"; p.etkiKimlik = "sismeMinder"; p.pompaTur = "bisiklet";
+            D23Kaydet(k, "Esya/D2_BisikletPompasi");
         }
 
         static void D2SismeMinder()
