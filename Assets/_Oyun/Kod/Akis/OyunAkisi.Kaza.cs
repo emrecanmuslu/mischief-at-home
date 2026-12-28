@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -25,6 +25,7 @@ namespace Yaramaz
             if (kazaFoto == null) KazaFotoKur(); // düzen fotoğrafı da yerleştirsin (ilk kazada)
             // takılma yardımı (2026-12-15): öğretim bölgesinde ilk kazadan sonra bir kez bedava ipucu (zaten ödenmişse gerekmez)
             kazaYazisi.text = k.yazi.ToString(); // düzenden önce: uzun yazıda pano uzar (KazaYaziEk)
+            SeriKaza(); // galibiyet serisi (2026-12-28): ilk kez oynanan seviyede kaza kesinleşti → seri 0; ≥2 ise "seri bozuldu" kutusu
             KazaDuzen(OgretimBolgesi && seviyeKaza == 1 && !bedavaIpucuVerildi && !ipucuOdendi);
             if (canSistemi && can > 0) can--;
             KalpleriGoster();
@@ -36,7 +37,7 @@ namespace Yaramaz
             kazaPaneli.localScale = Vector3.zero;
             kazaPaneli.localEulerAngles = new Vector3(0, 0, -8);
             Sequence.Create(useUnscaledTime: true)
-                .Chain(Tween.Scale(kazaPaneli, Vector3.one, 0.45f, Ease.OutBack))
+                .Chain(Tween.Scale(kazaPaneli, Vector3.one * kazaOlcek, 0.45f, Ease.OutBack))
                 .Group(Tween.LocalEulerAngles(kazaPaneli, new Vector3(0, 0, -8), new Vector3(0, 0, 2), 0.45f, Ease.OutBack))
                 .ChainCallback(() => Dokunma.Kilitli = false);
             KazaHissi.PanoSesi(yonetici.SonKazaTuru); // kazanın türüne uyan ses (cam, pat, tıslama, köpük...)
@@ -82,16 +83,23 @@ namespace Yaramaz
             // A4 yazı taşması taraması (2026-12-22, 11 dil): uzun kaza yazısı (de/fr/ru…) en küçük puntoda da sığmazsa yazı kutusu ve
             // pano aşağı doğru uzar (üç noktayla kesilmez); yazının altındaki düğmeler aynı aralıkla iner
             float ek = KazaYaziEk();
-            float h = (ipucuVar ? 880f : 720f) + F + ek, ust = h * 0.5f;
+            // galibiyet serisi kutusu (2026-12-28): yazının altında; pano o kadar uzar, alttaki düğmeler aynı aralıkla iner
+            float s = KazaSeriEk;
+            float h = (ipucuVar ? 880f : 720f) + F + ek + s, ust = h * 0.5f;
             kazaPaneli.sizeDelta = new Vector2(kazaPaneli.sizeDelta.x, h);
             if (kazaSerit != null) kazaSerit.anchoredPosition = new Vector2(0f, ust);
             if (kazaFoto != null) kazaFoto.anchoredPosition = new Vector2(0f, ust - 100f - F * 0.5f);
             kazaYazisi.rectTransform.anchoredPosition = new Vector2(0f, ust - 230f - F - ek * 0.5f);
-            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f - ek * 0.5f);
-            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f);
-            if (kazaAtlaDugmesi != null) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f);
+            ((RectTransform)kazaTekrarDugmesi.transform).anchoredPosition = new Vector2(0f, (ipucuVar ? -20f : -120f) - F * 0.5f - ek * 0.5f - s * 0.5f);
+            ((RectTransform)kazaIpucuDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f - s * 0.5f);
+            if (kazaAtlaDugmesi != null) ((RectTransform)kazaAtlaDugmesi.transform).anchoredPosition = new Vector2(0f, -200f - F * 0.5f - ek * 0.5f - s * 0.5f);
+            if (s > 0f) kazaSeriBlok.anchoredPosition = new Vector2(0f, ust - 330f - F - ek - 20f - KazaSeriBoy * 0.5f);
             ((RectTransform)kazaEvDugmesi.transform).anchoredPosition = new Vector2(0f, -ust + 30f);
+            // kısa ekranda (tablet oranı) pano güvenli alana sığacak kadar küçülür: üstte şerit, altta ev düğmesi taşar
+            var evR = (RectTransform)kazaEvDugmesi.transform;
+            kazaOlcek = PanoOlcek(kazaPaneli, h + (kazaSerit != null ? kazaSerit.sizeDelta.y : 0f) + evR.sizeDelta.y);
         }
+        float kazaOlcek = 1f;
 
         // ---- ödüllü reklam: seviyeyi geç ve "+10 sn" (2026-12-16, öneriler kararı) ----
         const int AtlaKaza = 3, EkSureIlkSeviye = 6; // +10 sn teklifi 7. seviyeden (A3 ilk oturum: ilk 6 seviye teklifsiz)
@@ -130,8 +138,8 @@ namespace Yaramaz
             // ortak pencere sırası (mobil test 3): anlık teklif; ara tutmazsa sorulmaz (süre normal biter)
             if (!DiyalogSirasi.Izin(DiyalogSirasi.Tur.EkSure)) { karar(false); return; }
             DiyalogSirasi.Gosterildi(DiyalogSirasi.Tur.EkSure);
-            TeklifKarti.Ac(Dil.T("teklif.sureBaslik", "Az kaldı! Biraz daha süre ister misin?"),
-                Dil.F("teklif.sureDugme", "Reklam izle: +{0} sn", Mathf.RoundToInt(BolumYoneticisi.EkSure)), 6f, evet =>
+            // yeni kart (2026-12-28, galibiyet serisi): donma etiketi, 5 sn geri sayım, çocuğun hedefi, emek (adım) ve seri kutuları
+            TeklifKarti.AcEkSure(EkSureBilgisi(), evet =>
             {
                 if (!evet) { karar(false); return; }
                 Reklam.OdulluGoster("devam", izledi =>

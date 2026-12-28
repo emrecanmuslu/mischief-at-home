@@ -288,6 +288,33 @@ namespace Yaramaz.Editor
             return "dokunulamaz: " + kimlik;
         }
 
+        /// Oyun penceresinin çözünürlüğünü ayarlar (duyarlılık denetimi: SE 750x1334, Pro Max 1290x2796, Android 1080x2400, iPad 1536x2048).
+        public static string Ekran(int w, int h)
+        {
+            var asm = typeof(EditorWindow).Assembly;
+            var sizesT = asm.GetType("UnityEditor.GameViewSizes");
+            var single = typeof(ScriptableSingleton<>).MakeGenericType(sizesT).GetProperty("instance").GetValue(null);
+            var grup = sizesT.GetProperty("currentGroup").GetValue(single);
+            var grupT = grup.GetType();
+            int adet = (int)grupT.GetMethod("GetTotalCount").Invoke(grup, null), bulunan = -1;
+            string ad = "Test " + w + "x" + h;
+            for (int i = 0; i < adet; i++)
+            {
+                var sz = grupT.GetMethod("GetGameViewSize").Invoke(grup, new object[] { i });
+                if ((string)sz.GetType().GetProperty("baseText").GetValue(sz) == ad) { bulunan = i; break; }
+            }
+            if (bulunan < 0)
+            {
+                var sizeT = asm.GetType("UnityEditor.GameViewSize"); var turT = asm.GetType("UnityEditor.GameViewSizeType");
+                grupT.GetMethod("AddCustomSize").Invoke(grup, new[] { System.Activator.CreateInstance(sizeT, System.Enum.Parse(turT, "FixedResolution"), w, h, ad) });
+                bulunan = adet;
+            }
+            var gvT = asm.GetType("UnityEditor.GameView"); var gv = EditorWindow.GetWindow(gvT);
+            gvT.GetMethod("SizeSelectionCallback", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(gv, new object[] { bulunan, null });
+            EditorApplication.QueuePlayerLoopUpdate();
+            return "ekran " + ad;
+        }
+
         public static string Foto(string ad)
         {
             var oa = OA;

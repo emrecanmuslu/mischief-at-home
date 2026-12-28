@@ -81,7 +81,7 @@ namespace Yaramaz
             if (!ilk) { GecisPencereleriKapat(); TerkOlc(); }
             MenuGoster(true);
             OynaYazisi();
-            YildizSayaclariYaz(); AnaIpucuYaz();
+            YildizSayaclariYaz(); AnaIpucuYaz(); SeriSeritYaz();
             KalpleriGoster();
             GunlukMenuYenile();
             EvYeniOdaKontrol(); // seviye ilerleyince açılan oda: bir kez bildirim, kartta rozet

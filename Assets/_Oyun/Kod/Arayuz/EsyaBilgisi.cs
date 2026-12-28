@@ -14,7 +14,10 @@ namespace Yaramaz
         public enum Is { Yok, Ac, Cevir, Bas, Kullan }
 
         /// Kimlik ve (gerekirse) prefab adından görünen ad.
-        public static string Ad(string kimlik, string model)
+        public static string Ad(string kimlik, string model) => AdYa(kimlik, model) ?? Dil.T("esya.bilinmeyen", "Eşya");
+
+        /// Eşyanın adı; tanınmayan kimlikte null (2026-12-28: "+10 sn" kartı "Çocuk X'e uzanıyor" yalnız bilinen eşyada).
+        public static string AdYa(string kimlik, string model)
         {
             if (model != null && model.StartsWith("Sv8KurabiyeKutusu")) return Dil.T("esya.kurabiyeKutusu", "Kurabiye kutusu");
             if (model != null && model.StartsWith("B5_GicirtiliOrdek")) return Dil.T("esya.gicirtiliOrdek", "Gıcırtılı ördek");
@@ -162,7 +165,7 @@ namespace Yaramaz
                 case "kilim": return Dil.T("esya.kilim", "Küçük halı");
                 case "kitaplik": return Dil.T("esya.kitaplik", "Kitaplık");
             }
-            return Dil.T("esya.bilinmeyen", "Eşya");
+            return null;
         }
 
         /// Dokunulan nesnenin (IDokunulur) yaptığı iş: vana/musluk/zamanlayıcı çevrilir, düğme basılır, kap/kapı açılır.

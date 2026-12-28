@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -16,10 +16,10 @@ namespace Yaramaz
             if (duraklatEkrani != null)
             {
                 devamEtDugmesi.tiklandi.AddListener(DevamEt);
-                bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; BolumeGir(true, yukleme: false); }); // aynı bölüm baştan: yükleme ekranı yok (Revize 4b)
-                haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
+                bastanDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; SeriMolaCikis(); BolumeGir(true, yukleme: false); }); // aynı bölüm baştan: yükleme ekranı yok (Revize 4b)
+                haritaDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; SeriMolaCikis(); yonetici.Durdur(); BolumuKapat(); HaritayaDon(); });
                 if (durAnaMenuDugmesi != null)
-                    durAnaMenuDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; yonetici.Durdur(); BolumuKapat(); if (kameraFiltresi != null) kameraFiltresi.Parazit(); AnaEkranaDon(); });
+                    durAnaMenuDugmesi.tiklandi.AddListener(() => { PanoKapat(duraklatEkrani, duraklatKarartma, duraklatPaneli); ZamanAc(); if (Mesgul()) return; SeriMolaCikis(); yonetici.Durdur(); BolumuKapat(); if (kameraFiltresi != null) kameraFiltresi.Parazit(); AnaEkranaDon(); });
                 durSesDugmesi.tiklandi.AddListener(() => Ayarlar.SesAyarla(!Ayarlar.Ses));
                 if (ayarMuzikDugmesi != null) ayarMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
                 if (durMuzikDugmesi != null) durMuzikDugmesi.tiklandi.AddListener(() => Ayarlar.MuzikAyarla(!Ayarlar.Muzik));
@@ -185,6 +185,7 @@ namespace Yaramaz
             Time.timeScale = 0f;
             if (evKamerasi != null) evKamerasi.kontrol = false;
             PanoAc(duraklatEkrani, duraklatKarartma, duraklatPaneli);
+            SeriMolaUyari(); // galibiyet serisi (2026-12-28): "Çıkarsan serin bozulur"
             Mekanik.MolaGizle(true); // kayıt perdesi ve mekanik pencereler molanın üstüne binmesin
         }
 

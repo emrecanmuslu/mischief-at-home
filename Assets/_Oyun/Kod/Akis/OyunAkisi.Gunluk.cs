@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -556,11 +556,12 @@ namespace Yaramaz
             // Y2 (kod incelemesi 2026-12-22): bu arada Devam/Tekrar/Ev'e basıldıysa (geçiş kilidi) sandık yeni ekranın üstünde
             // açılmaz; hak kayıttan hesaplandığı için kaybolmaz, ana menüdeki sandık düğmesinden açılır.
             if (!sandikBitisteAcilacak || sandikSerit == null || !bitisEkrani.gameObject.activeSelf || Dokunma.Kilitli || !SandikHazir)
-            { sandikBitisteAcilacak = false; BitisDugmeleri(true); return; }
+            { sandikBitisteAcilacak = false; BitisDugmeleri(true); SeriOdulAc(); return; }
             sandikBitisteAcilacak = false;
             SandikAc(sandikSerit, () =>
             {
                 BitisDugmeleri(true); // sandık ve "2 katı" teklifi (reklam dahil) kapandı
+                SeriOdulAc(); // galibiyet serisi ödülü (2026-12-28) sandıktan sonra
                 if (sandikSerit == null) return;
                 SandikIlerleme(SandikRekor, out int ic, out int boy);
                 Tween.Custom(this, 0f, ic, 0.5f, (a, x) => a.SandikCubuk(Mathf.RoundToInt(x), boy, x), Ease.OutCubic, useUnscaledTime: true);

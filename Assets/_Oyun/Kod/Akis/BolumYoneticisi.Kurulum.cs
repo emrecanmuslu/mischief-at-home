@@ -787,6 +787,47 @@ namespace Yaramaz
             ekSureSoruldu = ekSureBekliyor = false;
         }
 
+        /// Çocuğun şu anki hedefinin kimliği (yoksa null): "+10 sn" kartının cümlesi için (2026-12-28).
+        public string SimdikiHedef => durum != null && !string.IsNullOrEmpty(durum.hedef) ? durum.hedef : null;
+
+        /// Durum zincirinden adım ilerlemesi (2026-12-28, "+10 sn" kartı "Emeğin boşa gitmesin"): oyuncunun her geçişi (sonraki durum ya da
+        /// başarı) bir adım; oyalanma geçişi ve varınca başarı adım sayılmaz. tamam: ilk durumdan şimdikine en kısa yol; toplam: tamam +
+        /// şimdikinden başarıya en kısa yol. Zincir bulunamazsa false.
+        public bool AdimDurumu(out int tamam, out int toplam)
+        {
+            tamam = toplam = 0;
+            if (Veri == null || durum == null || Veri.durumlar == null) return false;
+            var uzak = new System.Collections.Generic.Dictionary<string, int>();
+            // ilk durumdan uzaklık (Dijkstra, ağırlık 0/1: küçük zincirler için basit gevşetme)
+            uzak[Veri.ilkDurum ?? ""] = 0;
+            for (int tur = 0; tur < Veri.durumlar.Length + 1; tur++)
+                foreach (var d in Veri.durumlar)
+                {
+                    if (!uzak.TryGetValue(d.kimlik, out int u)) continue;
+                    void Gevset(string k, int w) { if (string.IsNullOrEmpty(k) || Veri.DurumBul(k) == null) return; if (!uzak.TryGetValue(k, out int e) || u + w < e) uzak[k] = u + w; }
+                    if (d.gecisler != null) foreach (var g in d.gecisler) if (g.sonuc == Sonuc.SonrakiDurum) Gevset(g.sonraki, 1);
+                    if (d.oyalanma > 0f) Gevset(d.oyalaninca, 0);
+                }
+            if (!uzak.TryGetValue(durum.kimlik, out tamam)) return false;
+            // başarıya kalan (geriye doğru gevşetme)
+            var kalan = new System.Collections.Generic.Dictionary<string, int>();
+            for (int tur = 0; tur < Veri.durumlar.Length + 1; tur++)
+                foreach (var d in Veri.durumlar)
+                {
+                    int en = d.varinca == Varis.Basari ? 0 : int.MaxValue;
+                    if (d.gecisler != null) foreach (var g in d.gecisler)
+                    {
+                        if (g.sonuc == Sonuc.Basari) en = System.Math.Min(en, 1);
+                        else if (g.sonuc == Sonuc.SonrakiDurum && !string.IsNullOrEmpty(g.sonraki) && kalan.TryGetValue(g.sonraki, out int k)) en = System.Math.Min(en, k + 1);
+                    }
+                    if (d.oyalanma > 0f && !string.IsNullOrEmpty(d.oyalaninca) && kalan.TryGetValue(d.oyalaninca, out int ko)) en = System.Math.Min(en, ko);
+                    if (en != int.MaxValue && (!kalan.TryGetValue(d.kimlik, out int e) || en < e)) kalan[d.kimlik] = en;
+                }
+            if (!kalan.TryGetValue(durum.kimlik, out int kal)) return false;
+            toplam = tamam + kal;
+            return toplam > 0;
+        }
+
         /// "+10 sn" teklifini sorar (deneme başına bir kez). Sorulduysa true: karar gelene dek oyun durur.
         bool EkSureSor(Action uzat, Action reddet)
         {

@@ -325,6 +325,40 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
 
 - **Analitik olayları (2026-12-16, Firebase, kişisel veri yok; A3d 2026-12-22: Firebase yaş kapısından SONRA başlar, bkz. §9 "Yaş ve veri"; yeni olaylar age_gate(cocuk, kaynak: kapi/sinyal), parent_gate(gecti)):** level_start, level_end, kaza, level_quit (bitmeden menü/haritaya dönüş: süre, kaza), hint_used (seviye, kalan), rewarded_offer / rewarded_complete / rewarded_fail (yer: ipucu, dukkan, takvim2x, telafi, sandik2x, devam, atla), interstitial_shown, shop_opened (seviye/menu), iap_click / iap_success / iap_fail (ürün), chest_open, daily_gift (gün, ödül, kat). `Analiz.cs`.
 
+### Galibiyet serisi (kullanıcı kararı 2026-12-28)
+Can sistemi olmadığı için oyuncu "+10 sn" yerine bedava "Baştan"ı seçebiliyordu; seri, reklamın neyi kurtardığını görünür kılar.
+- **Kural (`Seri.cs`, kayıt: `seri.sayi`, `seri.enIyi`, `seri.odul`):**
+  - Seri yalnız **ilk kez kazasız** bitirilen seviyede +1 olur. Bitmiş bir seviyeyi tekrar oynamak seriyi ne artırır ne bozar.
+  - Kaza kesinleşince seri 0 olur (teklif reddedildi, gelmedi ya da süresi doldu). +10 sn izlenip seviye kazanılırsa seri korunur.
+  - Bozulduğu seviye yeni seriyi başlatmaz; seri bir sonraki seviyede başlar.
+  - Başlanmış yeni seviyeden molada Baştan / Bölümler / Ev ile çıkmak da seriyi bozar (seri ≥ 1 ise). Mola panosunun altında uyarı çıkar: "Çıkarsan N bölümlük serin bozulur".
+- **Ödüller (her seri için ayrı; seri bozulunca alınan ödüller de sıfırlanır):**
+  - 5 → +1 ipucu
+  - 10 → +1 ipucu
+  - 20 (MAX) → **seri sandığı**: mevcut sandık açılışıyla +3 ipucu (yıldız sandığı sayacına dokunmaz)
+  - 20'den sonra her 10'da (30, 40…) → +1 ipucu
+  - Ödül bitiş sırası ve yıldız sandığı bittikten sonra kutu açılışıyla verilir; o sırada düğmeler kilitlidir.
+- **Kademeler (`SeriAlevi.cs`; katmanlı alev resimleri `Araclar/Arayuz/Seri/alev_uret.py` ile üretilir):**
+  - 1–2 kıvılcım, 3–4 alevlendi, 5–9 yanıyor, 10–19 harlı (kıvılcım + hale), 20+ MAX (en büyük alev, altın halka, "MAX" etiketi, koyu zemin).
+  - Titreşim, kıvılcım ve halka PrimeTween döngüleridir, yalnız görünürken çalışır (Update yok).
+  - Kademe atlayınca alev "püf" der ve zıplar. MAX'a ilk ulaşınca altın halka döner ve kutlama sesi çalar. MAX'ta sayı artmaya devam eder, alev büyümez.
+- **Ekranlar:**
+  - **Ana menü seri şeridi:** yay ve dünya rozetinin altında, OYNA'nın üstünde keçe şerit.
+    - İçinde kademe alevi, "Seri N · K bölüm daha: ödül" ve ödüle kadarki sayı noktaları (geçilenler turuncu); sonda ampul ya da sandık simgesi.
+    - Seri 0'da sönük kıvılcım ve "Kazasız bitir, seri başlat!" yazar.
+    - Seri arttıysa menüye dönüşte yeni nokta dolar ve alev püf der.
+    - Kısa ekranda flamalar alanı küçülür; Teklif tabelasının altından başlar. Çok kısa ekranda (tablet oranı, flama alanı 560'ın altına inerse) şerit gizlenir.
+  - **Bitiş panosu:** tek sıra blok (pano uzamasın): kademe alevi + "+1", "Seri N", sağda "8/10 · +1 ipucu", altında ince çubuk. Ödül anında yazı "Ödül: +1 ipucu!" olur.
+  - **Kaza panosu:** seri ≥ 2 bozulduysa solmuş, çatlak alev, "Seri bozuldu: 7 → 0" ve "En iyi serin: X". Ceza yok, yumuşak ton.
+- **+10 sn teklif kartı (`TeklifKarti.AcEkSure`):**
+  - Oyun donar. Üstte "ZAMAN DONDU" etiketi ve 5 sn geri sayım halkası; süre dolunca reddedilmiş sayılır.
+  - "Eyvah, az kaldı!" kurdelesi ve "Çocuk vazoya uzanıyor!" cümlesi. Hedef eşya bilinmiyorsa genel cümle çıkar; Türkçe yönelme eki kodla kurulur.
+  - **"Emeğin boşa gitmesin"** kutusu yalnız çok adımlı seviyede çıkar: yapılan/toplam adım kutuları ve "Baştan başlarsan N adım sıfırlanır." Adımlar durum zincirinden sayılır.
+  - **Seri kutusu** yalnız seri ≥ 1 ve seviye ilk kez oynanıyorsa çıkar: "{N} bölümlük serin bozulacak!" ve "{K} bölüm daha: +1 ipucu".
+  - Büyük, nabız gibi atan "İzle, devam et" düğmesinde "+10 sn" etiketi var; altında küçük "Vazgeç, baştan başla".
+  - 13 yaş altında kendiliğinden teklif yok.
+- **Duyarlılık:** bitiş, kaza panosu ve teklif kartı güvenli alana sığacak kadar küçülür (iPhone SE ve tablet oranı). Tuval boyu `Mekanik.TuvalBoyu` ile hesaplanır.
+
 ## 9. Gelir — karar 2026-12-13
 
 - **Reklam ağı:** Google AdMob (`Reklam.cs` kural/sıklık/izin; ağ `ReklamAgi.cs` arayüzünün arkasında, mediation tek satırla takılır — 2026-12-16). **Yaş kapısı (2026-12-16, `YasKapisi.cs`):** ilk açılışta, reklam başlamadan bir kez doğum yılı. **A3 ilk oturum (2026-12-22):** iki adımlı kutu seçimi, tarafsız (hiçbir kutu seçili gelmez): önce on yıllık kutular (1920–1929 … 2020–2026, 3 sütun), sonra o on yılın yılları (5 sütun, seçilen sarı; "‹ 1990–1999" hapı geri götürür); TAMAM yıl seçilince açılır. Eski kaydırma çarkı kalktı. Yaş = bu yıl − doğum yılı; ≤13 çocuk sayılır. **Bölgeye göre sınır (kullanıcı kararı 2026-12-22):** AEA (AB + İzlanda, Lihtenştayn, Norveç), Birleşik Krallık ve İsviçre'de sınır **16** (yıl farkı ≤16 çocuk); bu bölgelerde 16 altına 13 altı korumalarının hepsi uygulanır (`YasKapisi.Sinir`/`Bolge16`). Bölge = cihazın bölge ayarı (iOS NSLocale ülke kodu `Plugins/iOS/Bolge.mm`, Android sistem yerel ayarı; izin/ağ/IP yok), bir kez görülünce cihazda kalıcı. 13 altı → AdMob çocuk işareti (kişiselleştirilmemiş, en çok G reyting), UMP yaş altı etiketi, Firebase kişiselleştirilmiş reklam sinyali kapalı; 13+ → kişiselleştirilmiş, en çok T. Yıl yalnız cihazda; analitiğe yalnız "13 altı mı" bayrağı gider. Mediation (AppLovin MAX / LevelPlay) soft launch sonrası, günlük ~5–10 bin oyuncuda. **İzin sırası (A3 ilk oturum, 2026-12-22):** ilk açılışta menü hiç görünmez: yaş kapısı → doğrudan Seviye 1. İzin formu (Google UMP; iOS'ta ATT, UMP formunun içindeki AdMob IDFA mesajıyla) Seviye 1 bitince, bitiş panosunda Devam/Ev'e basılınca sorulur; sessiz Play Games girişi de ondan sonra. 13 altına UMP formu ve ATT hiç gösterilmez (reklam yalnız izin gerekmeyen bölgede, kişiselleştirilmemiş). Sonraki açılışlarda izin durumu açılışta güncellenir. Ayarlar'da iki ayrı satır (mağaza denetimi 2026-12-14): **Gizlilik politikası** her zaman politika sayfasını açar; **Bize yaz** (2026-12-26) e-posta uygulamasını `support@adenababy.com` adresine açar (konu: sürüm + cihaz + işletim sistemi; 13 altında önce ebeveyn kapısı; 12 satır olunca pano bir satır uzar); **Reklam izinleri** yalnız izin formu gereken bölgede görünür ve Google'ın izin seçeneklerini açar (görünür satırlar panoda eşit aralıkla ortalanır). iOS izleme izni (ATT) açıklaması GoogleMobileAdsSettings'te; ATT penceresini UMP gösterir. Uygulama gizlilik bildirimi `Assets/Plugins/iOS/PrivacyInfo.xcprivacy` (derlemede ana hedefe konur; Unity 6 ayrıca UnityFramework bildirimiyle birleştirir). 2026-12-22: App Store "App Privacy" beyanıyla birebir (8 tür: Coarse Location, Device ID, Purchase History, Product Interaction, Advertising Data, Crash/Performance/Other Diagnostic; amaçlara Analytics eklendi; kimliğe bağlı = hayır; izleme = evet; gerekçeli API: UserDefaults CA92.1, dosya zamanı C617.1, açılış süresi 35F9.1, disk alanı E174.1). **Reklam birimleri (D-3, kullanıcı kararı 2026-12-22):** editör, Development Build ve TEST derlemesi (`YARAMAZ_TEST_ARACLARI`: TestFlight, Play kapalı test) Google'ın resmî test birimlerini (ödüllü + geçiş, Android/iOS ayrı) kullanır; gerçek birimler yalnız mağaza (yayın) derlemesinde. **İzin formu zamanlaması (O1/D-1, 2026-12-22):** UMP bilgisi 6 sn'de gelmeyip akış sürdüyse ya da bilgi geldiğinde oyuncu seviyedeyse form oyun ortasında açılmaz (`Reklam.FormBekliyor`); bir sonraki Devam/Ev/Tekrar'da ya da menüye/haritaya dönüşte gösterilir. İzin adımı Tekrar'da ve menüye/haritaya dönüşte (kaza panosundan Ev, duraklatma menüsü) de çalışır. Sessiz Play Games/Game Center girişi izin süreci bittikten sonra.
@@ -340,7 +374,7 @@ Kolay giden oyuncu yine rahat; çok takılan ve takvimi açmayan oyuncu birkaç 
   - **Bulut paketi ve satın alımlar (O3, 2026-12-22):** buluttaki daha ileri paket uygulanınca, bu cihazda satın alınıp henüz buluta gitmemiş yıldız/ipucu (cihaz defteri `bulutdisi.*`, pakete girmez) bakiyeye yeniden eklenir; bu cihazın paketi buluta yazılınca defterden düşülür. Reklamsız/başlangıç paketi bayrakları birleştirilir (biri 1 ise 1).
 - **Ödüllü reklam (isteğe bağlı):** ipucu bitince ipucu düğmesine dokunmak sorar, 4 sn içinde ikinci dokunuş kısa reklamı oynatır → +1 ipucu, ipucu hemen verilir. Reklam hazır değilse eski "ipucun kalmadı" bildirimi.
 - **Ek ödüllü yerleşimler (2026-12-16, öneriler kararı; hepsi isteğe bağlı, yalnız reklam hazırsa, ortak keçe teklif kartı `TeklifKarti.cs`: yeşil "Reklam izle", "Hayır, teşekkürler", birkaç saniyede kendiliğinden kapanan çubuk):**
-  - **+10 sn devam:** ağır çekim süresi ya da anne sayacı kazayla bitecekken (Seviye 7'den itibaren — A3 ilk oturum 2026-12-22, eskiden 4; deneme başına bir kez) oyun durur, teklif gelir; kabulde çocuk hedefin dibinde 10 sn daha ağır çekimde kalır / anne 10 sn gecikir.
+  - **+10 sn devam:** ağır çekim süresi ya da anne sayacı kazayla bitecekken (Seviye 7'den itibaren — A3 ilk oturum 2026-12-22, eskiden 4; deneme başına bir kez) oyun durur, teklif gelir (2026-12-28'den beri kendi kartı: "ZAMAN DONDU", 5 sn halka, emek ve seri kutuları; bkz. §8 Galibiyet serisi); kabulde çocuk hedefin dibinde 10 sn daha ağır çekimde kalır / anne 10 sn gecikir.
   - **Seviyeyi geç:** aynı seviyede 3+ kazadan sonra kaza panosunda mavi "Reklam izle, seviyeyi geç" (bedava ipucu satırının yerinde). Geçilen seviye 1 yıldız; ipucusuz ödülü ve yıldızı yok.
   - **Sandık 2 katı:** yıldız sandığı açıldıktan sonra "Sandığı 2 katına çıkar!" → +1 ipucu daha. İlk sandıkta sorulmaz (A3 ilk oturum 2026-12-22): ilk ödül pazarlıksız gelir.
 - **Geçiş reklamı (seyrek):** yalnız bitiş ekranından sonra (Devam ya da Ev'e dönüş), çözüm anını asla bölmez. İlk 9 seviye tamamlanmadan yok (`Reklam.GecisIlkSeviye = 9`; eski "4. seviye" yazısı koda uyduruldu, 2026-12-22); en az 3 seviyede bir ve 2 dakikada bir (kurulum günü 6 seviye ve 3 dakika).

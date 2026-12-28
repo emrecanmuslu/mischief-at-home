@@ -44,6 +44,7 @@ namespace Yaramaz
         void BitisiGoster(int kazanilan)
         {
             bitisBekliyor = false;
+            bool seriIlk = SeriIlkKez; // galibiyet serisi: yıldız yazılmadan önce (seviye ilk kez mi bitiyor)
             if (duraklatildi) DevamEt(); // güvence: bitiş panosu molanın altında açılmaz
             Tween.StopAll(bitisPaneli); bitisKapaniyor = false;
             Analiz.SeviyeBitti(bolumNo + 1, kazanilan, Mathf.RoundToInt(bolumSure), yonetici != null && yonetici.IpucuKullanildi);
@@ -114,6 +115,8 @@ namespace Yaramaz
             AcikIlerlet();
             SandikSeridi(sira, t0 + 0.45f, yeni); // sandık çubuğu (2026-12-15)
             SiralamaBitis(kazanilan, sira, t0 + 0.65f); // haftalık puan şeridi (tur8)
+            SeriBitis(seriIlk, sira, t0 + 0.3f); // galibiyet serisi bloğu (2026-12-28)
+            if (seriOdulEsik > 0) BitisDugmeleri(false); // seri ödülü verilene kadar düğmeler kapalı (sandık akışı gibi)
             // sessiz giriş: izin süreci bittikten sonra (ilk oturumda 1. seviyenin Devam'ında, IzinAdimi; O1: form bekletildiyse o
             // kapanınca); yaş sınırı altında hiç yok (yayın uyumluluğu)
             if (Reklam.IzinTamam && !YasKapisi.Cocuk) Siralama.SessizGiris();
@@ -153,6 +156,14 @@ namespace Yaramaz
 
         /// Bitiş panosunun dikey düzeni (kullanıcı 2026-12-15: simetri): yalnız görünen satırlar yukarıdan aşağı eşit aralıkla dizilir,
         /// gizli satır (ödül, haftalık şerit) boşluk bırakmaz; pano içeriğe göre boylanır, alt düğmeler DEVAM'a ve kenara yapışmaz.
+        /// Panonun ekrana sığma ölçeği (en çok 1): üst tuvalin güvenli alan boyundan kenar payları düşülür; boy taşan parçalar dahil.
+        float PanoOlcek(RectTransform pano, float boy)
+        {
+            float H = Mekanik.TuvalBoyu(pano).y;
+            var g = Screen.safeArea; float oran = Screen.height > 0 ? Mathf.Clamp01(g.height / Screen.height) : 1f;
+            return Mathf.Clamp((H * oran - 2f * 44f) / Mathf.Max(1f, boy), 0.55f, 1f);
+        }
+
         void BitisYerlestir(int kazanilan)
         {
             if (yildizlar == null || yildizlar.Length < 3) return;
@@ -167,7 +178,7 @@ namespace Yaramaz
             y = yUst - yildizBoy - 10f;
             var sirali = new System.Collections.Generic.List<(RectTransform r, float ara)>();
             void Ekle(Component c, float ara) { if (c != null && c.gameObject.activeSelf) sirali.Add(((RectTransform)c.transform, ara)); }
-            Ekle(bitisYazisi, 0f); Ekle(faturaYazisi, 0f); Ekle(odul, Ara * 0.5f); Ekle(sandikSerit, Ara); Ekle(siralamaSerit, 16f); Ekle(devamDugmesi, Ara + 10f);
+            Ekle(bitisYazisi, 0f); Ekle(faturaYazisi, 0f); Ekle(odul, Ara * 0.5f); Ekle(bitisSeriBlok, Ara); Ekle(sandikSerit, Ara); Ekle(siralamaSerit, 16f); Ekle(devamDugmesi, Ara + 10f);
             foreach (var (r, ara) in sirali)
             {
                 y -= ara;
@@ -187,6 +198,8 @@ namespace Yaramaz
             y -= altBoy + AltBosluk;
             float h = -y, ust = h * 0.5f;
             bitisPaneli.sizeDelta = new Vector2(bitisPaneli.sizeDelta.x, h);
+            // duyarlı (2026-12-28): kısa ekranda (iPhone SE, tablet oranı) pano güvenli alana sığacak kadar küçülür; şerit tepeden taşar
+            bitisPaneli.localScale = Vector3.one * PanoOlcek(bitisPaneli, h + (bitisSerit != null ? bitisSerit.sizeDelta.y : 0f));
             // tepeye göre hesaplananları ortaya göre çevir
             foreach (RectTransform c in bitisPaneli)
             {

@@ -48,6 +48,21 @@ namespace Yaramaz
             }
         }
 
+        /// Ögenin kök tuvalinin o anki boyu (tuval birimi). Yeni kurulan arayüzde RectTransform.rect henüz güncellenmemiş olabilir
+        /// (ilk karede ekran pikseli döner); ScaleWithScreenSize tuvalde boy, ekran ve eşleme ayarından hesaplanır.
+        public static Vector2 TuvalBoyu(Component c)
+        {
+            var cv = c != null ? c.GetComponentInParent<Canvas>() : null; if (cv != null) cv = cv.rootCanvas;
+            if (cv == null) return new Vector2(1080f, 1920f);
+            if (cv.TryGetComponent<CanvasScaler>(out var sc) && sc.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize && Screen.width > 0 && Screen.height > 0)
+            {
+                float lw = Mathf.Log(Screen.width / sc.referenceResolution.x, 2f), lh = Mathf.Log(Screen.height / sc.referenceResolution.y, 2f);
+                float f = Mathf.Pow(2f, Mathf.Lerp(lw, lh, sc.matchWidthOrHeight));
+                return new Vector2(Screen.width / f, Screen.height / f);
+            }
+            return ((RectTransform)cv.transform).rect.size;
+        }
+
         /// Mola panosu açıkken mekanik katmanı (kayıt "4 sn önce" perdesi, açılır pencereler, KAM düğmesi) gizlenir: katman 400'de,
         /// ana arayüz (mola) 10'da çizildiği için mola panosunun üstüne biniyordu (mobil test 3, S18). Yumuşak geçiş, dokunuş da kapanır.
         public static void MolaGizle(bool gizli)
