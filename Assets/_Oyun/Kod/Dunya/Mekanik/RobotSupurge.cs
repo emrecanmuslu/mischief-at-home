@@ -63,12 +63,10 @@ namespace Yaramaz
             topuz = Mekanik.Kece("JoystickTopuz", taban, new Vector2(130, 130), new Color(0.86f, 0.44f, 0.31f, 0.95f), 65);
             birakD = Mekanik.Kece("JoystickBirak", Mekanik.Katman, new Vector2(230, 86), Mekanik.KeceKahve, 43);
             birakD.anchoredPosition = yer + new Vector2(-300f, 0f); // joystick'in solunda
-            var ck = new Vector3[4]; taban.GetWorldCorners(ck); // ekran üstü tuval: köşeler ekran pikseli
-            KameraFiltresi.AnneAltEkran = ck[1].y + 24f * Mekanik.Katman.localScale.x;
             Mekanik.Yazi("Yazi", birakD, new Vector2(200, 70), Vector2.zero, 36, Color.white, Dil.T("supurge.birak", "Bırak"));
             ipucu = Mekanik.Kece("JoystickIpucu", taban, new Vector2(300, 300), new Color(0.96f, 0.91f, 0.80f, 0.35f), 150, true, false);
             ipucu.SetAsFirstSibling();
-            Mekanik.Yazi("Yazi", ipucu, new Vector2(380, 80), new Vector2(-40, -200), 32, Color.white, Dil.T("supurge.ipucu", "Buraya bas ve sür!"));
+            Mekanik.Yazi("Yazi", ipucu, new Vector2(380, 80), new Vector2(0, 205), 32, Color.white, Dil.T("supurge.ipucu", "Buraya bas ve sür!"));
             taban.localScale = birakD.localScale = Vector3.zero;
             Tween.Scale(taban, Vector3.one, 0.35f, Ease.OutBack); Tween.Scale(birakD, Vector3.one, 0.35f, Ease.OutBack, startDelay: 0.1f);
         }
@@ -80,11 +78,15 @@ namespace Yaramaz
             if (acik) ipucuTw = Tween.Scale(ipucu, Vector3.one * 1.12f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
-        /// Alt orta (telefon testi 2026-12-16: sağ kenarda kalıyordu); anne sayacı açıksa onun altında kalır, sayaç yukarı kayar.
+        /// Alt orta, anne sayacının HEMEN ÜSTÜ (kullanıcı 2026-12-28): sayaç yerinde kalır, joystick onun üstüne kurulur.
+        /// Sayacın yeri anne olmayan bölümde de aynı hesaplanır; joystick her bölümde ve her ekran oranında aynı yerde durur.
+        /// Kamera filtresi yoksa güvenli alanın altından ölçülür.
         static Vector2 JoystickYeri()
         {
-            var kr = Mekanik.Katman.rect;
-            return new Vector2(0f, -kr.height * 0.5f + 330f);
+            float sayacUst = KameraFiltresi.AnneUstEkran();
+            if (sayacUst <= 0f) sayacUst = Screen.safeArea.yMin + Screen.height * 0.1f;
+            float y = Mekanik.Yerel(new Vector2(Screen.width * 0.5f, sayacUst)).y + 135f + 28f; // taban yarıçapı + pay
+            return new Vector2(0f, y);
         }
 
         /// Yalnız joystick ve "Bırak" düğmesine basış yakalanır; ekranın geri kalanı kameraya (ve eşyalara) gider.
@@ -310,7 +312,6 @@ namespace Yaramaz
             if (Sekme && ipucu != null) Destroy(ipucu.gameObject); // sekmede ipucu ayrı keçe
             taban = topuz = ipucu = birakD = null;
             SekmeKapat();
-            KameraFiltresi.AnneAltEkran = -1f;
             if (isik != null) Parca.CanliBoya(isik, new Color(0.4f, 0.7f, 1f)); // malzeme kopyası üretmez (paket 2)
             motor?.Kapa(0.5f);
             if (iz != null) iz.emitting = false; // iz yerinde kalır, kendiliğinden söner

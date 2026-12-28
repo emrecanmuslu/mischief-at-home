@@ -298,13 +298,33 @@ namespace Yaramaz
             AnneYeri();
         }
 
-        /// Gece rozeti açıkken anne sayacı onun üstüne çıkar (üst üste binmesin).
-        /// Ekran pikseli: anne sayacının alt kenarı bundan aşağı inmez (ör. robot süpürge joystick'i altında; yoksa -1).
-        public static float AnneAltEkran = -1f;
-
+        /// Anne sayacının yeri hiçbir şeye göre kaymaz (kullanıcı 2026-12-28): alt orta, köşe çizgilerinin hemen üstü.
+        /// Öbür arayüz (ör. robot süpürge joystick'i) sayacın üstüne yerleşir.
         void AnneYeri()
         {
             if (anneRozet == null || !(anneRozet.parent is RectTransform ust)) return;
+            anneRozet.anchoredPosition = new Vector2(0f, AnneAlt(ust) - ust.rect.center.y + 34f);
+        }
+
+        RectTransform AnneUstKati() => anneRozet != null ? anneRozet.parent as RectTransform
+            : kameraAdi != null && kameraAdi.transform.parent != null ? kameraAdi.transform.parent.parent as RectTransform : null;
+
+        /// Anne sayacının üst kenarının ekran pikseli (sayaç kapalıyken de duracağı yer); bulunamazsa -1.
+        /// Robot süpürge joystick'i bunun hemen üstüne kurulur (anne olan ve olmayan bölümde aynı yer).
+        public static float AnneUstEkran()
+        {
+            var kf = Object.FindFirstObjectByType<KameraFiltresi>();
+            if (kf == null) return -1f;
+            var ust = kf.AnneUstKati(); if (ust == null) return -1f;
+            var cv = ust.GetComponentInParent<Canvas>(); if (cv != null) cv = cv.rootCanvas;
+            var cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Canvas.ForceUpdateCanvases();
+            float ustY = kf.AnneAlt(ust) + 34f + 92f * AnneOlcek;
+            return RectTransformUtility.WorldToScreenPoint(cam, ust.TransformPoint(new Vector3(ust.rect.center.x, ustY, 0f))).y;
+        }
+
+        float AnneAlt(RectTransform ust)
+        {
             // alttaki köşe çizgilerinin en alt noktası (çizgi kalınlığı dahil) + pay; gece rozeti sol altta kaldığı için çakışmaz
             float alt = float.MaxValue; var k = new Vector3[4];
             foreach (RectTransform t in ust)
@@ -314,8 +334,7 @@ namespace Yaramaz
                 for (int i = 0; i < 4; i++) alt = Mathf.Min(alt, ust.InverseTransformPoint(k[i]).y);
             }
             if (alt == float.MaxValue) alt = ust.rect.yMin + 260f;
-            if (AnneAltEkran > 0f) alt = Mathf.Max(alt, ust.InverseTransformPoint(new Vector3(0f, AnneAltEkran, 0f)).y - 34f);
-            anneRozet.anchoredPosition = new Vector2(0f, alt - ust.rect.center.y + 34f);
+            return alt;
         }
 
         // ---- bölüm etiketi (Revize 4b, madde 8): yükleme ekranı kapanınca sol üstteki "● KAYIT 14:32" rozeti bir an
