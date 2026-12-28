@@ -75,10 +75,39 @@ namespace Yaramaz
                     return AyakSil(bak);
                 case "Ic":
                     return Ic();
+                case "Surat":
+                    return Surat(arg);
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
             }
+        }
+
+        /// Aynada surat yapma (2026-12-28, Seviye 51): buğulu aynaya çizilen komik yüzü görünce aynaya bakıp sırayla surat yapar
+        /// (somurtur, şaşırır, kıkırdar, zıplar); "Surat:7" süre (sn, varsayılan 6). Süre boyunca döngü sürer, sonra boşta durur.
+        float Surat(string arg)
+        {
+            float sure = 6f;
+            if (!string.IsNullOrEmpty(arg)) float.TryParse(arg, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sure);
+            sure = Mathf.Max(1.5f, sure);
+            string[] yuz = { "Somurt", "Kikir", "Saskin", "Heyecan" };
+            Hareket(yuz[0], 0.15f);
+            int no = eylemNo; // kendi Hareket çağrıları sayacı artırır: ardından yeniden yazılır
+            Ses.Cal3B(Ses.Tur.Kikir, SesKonumu, 0.7f, 1.1f, 10f);
+            int adim = Mathf.Max(1, Mathf.FloorToInt(sure / 1.3f));
+            for (int i = 1; i < adim; i++)
+            {
+                int j = i;
+                Tween.Delay(this, j * 1.3f, k =>
+                {
+                    if (k.eylemNo != no) return;
+                    k.Hareket(yuz[j % yuz.Length], 0.15f); k.eylemNo = no;
+                    if (j % 2 == 1) Ses.Cal3B(Ses.Tur.Kikir, k.SesKonumu, 0.6f + 0.1f * (j % 3), 1f + 0.08f * (j % 3), 10f);
+                    if (j % yuz.Length == 3 && k.beden != null) k.beden.Zipla(0.12f);
+                });
+            }
+            Tween.Delay(this, sure, k => { if (k.eylemNo == no) k.Oynat("Bosta", 0.3f); });
+            return sure;
         }
 
         /// Kanepeye yatma (TestFlight, 2026-12-27, Seviye 34 "Saat": "uykusu geldi" deyip kanepenin yanında duruyordu): kanepenin

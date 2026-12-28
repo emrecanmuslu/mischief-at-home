@@ -216,6 +216,10 @@ namespace Yaramaz
         [Header("Görünür eylem (Bölüm 2, 2026-12-14)")]
         [Tooltip("Varınca başarıdan önce çocuğun yaptığı hareket (Cocuk.Eylem): Dans, Sev, Ara, Heyecan, Alkis... Boş = yok")]
         public string varisHareketi;
+        [Header("Oyalanma (2026-12-28, Seviye 51)")]
+        [Tooltip(">0 ve varınca Bekle: hedefe varınca bu kadar sn oyalanır (varisHareketi sürer), sonra 'oyalaninca' durumuna geçer (kaza değil; ör. aynada surat yapar, sonra makineye döner)")]
+        public float oyalanma;
+        public string oyalaninca;
         [Header("Sakla-ara (sistem 7)")]
         [Tooltip("Çocuğun sırayla aradığı yerler; doluysa durum hedefe yürümez, bu yerleri gezer")]
         public AramaAdim[] arama;

@@ -396,6 +396,7 @@ Paket 1 (Seviye 41–48) başlamadan önce aşağıdaki 6 küçük altyapı iyil
 - **İpucu:** `sepet`: *"Hasır sepeti parmağınla kaydırıp çatıdan atılan 5 eşyayı havada tut!"*
 
 #### Seviye 51 — Buharlı Ayna Şifresi (`D2_51_BuharliAyna.json`)
+- **2026-12-28 yeni akış (geçerli; aşağısı eski plan):** çocuk makineye deterjan boşaltmaya gider → oyuncu buğulu aynaya komik surat çizer → çocuk aynada surat yapar (7,5 sn oyalanır) → bu arada makinenin çocuk kilidi kadranı görünür kilit simgesine çevrilir → çocuk dönüp kapağı açamaz, ördeğiyle oynar. Gizli tam silme çözümü kaldırıldı. Ayrıntı GDD.
 - **Oda / Tema:** `Banyo.prefab`, Şekil A, `T13`.
 - **Plan:** Kilitli banyo dolabındaki köpüklü banyo bombasına tırmanmaya çalışıyor; çocuk kilidi kadranı (`Kadran`) hangi ayarda kilitliyor görünmüyor!
 - **Yerleşim:** `D2_BuharliCam` (`buharliAyna`, `PopUpModu.BuharSil`, altında `hedefAci=270` simgesi ve gizli gülen surat), kilitli dolapta `PopUpTetik(Kadran, hedefAci=270, onKosulEsya=buharliAyna, onKosulYer=buharSilindi)` (ön koşul isteğe bağlı — oyuncu rastgele de deneyebilir ama yanlış açı köpük patlatır).

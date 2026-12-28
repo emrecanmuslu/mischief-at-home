@@ -120,6 +120,7 @@ namespace Yaramaz.Editor
             {
                 var d = durumlar[sira.Dequeue()];
                 if (d.varinca == Varis.Basari) basari = true;
+                if (d.oyalanma > 0f && !string.IsNullOrEmpty(d.oyalaninca) && durumlar.ContainsKey(d.oyalaninca) && ulasilan.Add(d.oyalaninca)) sira.Enqueue(d.oyalaninca);
                 foreach (var g in d.gecisler ?? new Gecis[0])
                 {
                     if (g.sonuc == Sonuc.Basari) basari = true;
@@ -138,6 +139,7 @@ namespace Yaramaz.Editor
                 if (d.niyetSimge == null) U.Add(on + "niyet simgesi yok");
                 if ((d.varinca == Varis.Kaza || d.sure > 0f || d.agirCekim > 0f) && !string.IsNullOrEmpty(d.sureDolunca) && !kazalar.Contains(d.sureDolunca)) H.Add(on + $"sureDolunca kazası '{d.sureDolunca}' yok");
                 if (d.varinca == Varis.Kaza && string.IsNullOrEmpty(d.sureDolunca)) H.Add(on + "varınca kaza ama sureDolunca boş");
+                if (d.oyalanma > 0f && (string.IsNullOrEmpty(d.oyalaninca) || b.DurumBul(d.oyalaninca) == null)) H.Add(on + $"oyalanınca durumu '{d.oyalaninca}' yok");
                 foreach (var g in d.gecisler ?? new Gecis[0])
                 {
                     string gs = on + $"geçiş {g.olay} {g.esya}→{g.yer}: ";

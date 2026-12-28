@@ -58,7 +58,7 @@ namespace Yaramaz
                 : ayar.ac ? Dil.T("popup.fermuarAc", "Fermuarı sonuna kadar açarak çek!") : Dil.T("popup.fermuar", "Fermuarı sonuna kadar çek!"),
             PopUpModu.Vida => ayar.yon < 0 ? Dil.T("popup.vidaSok", "Vidayı sola çevirerek sök!") : Dil.T("popup.vidaSik", "Vidayı sağa çevirerek sık!"),
             PopUpModu.Kablo => Dil.T("popup.kablo", "Parlayan cihazın kablosunu izle, fişini aşağı çek!"),
-            PopUpModu.BuharSil => Dil.T("popup.buhar", "Buğuyu parmağınla sil!"),
+            PopUpModu.BuharSil => ayar.ipucu == "komik" ? Dil.T("popup.buharSurat", "Buğulu aynaya parmağınla komik bir surat çiz!") : Dil.T("popup.buhar", "Buğuyu parmağınla sil!"),
             PopUpModu.TahtaCiz => Dil.T("popup.tahta", "Eski oku sil, sonra yeni oku çiz!"),
             PopUpModu.Frekans => Dil.T("popup.frekans", "Düğmeyi kaydır: dalgaları üst üste getir!"),
             PopUpModu.DengeKule => ayar.kule switch
@@ -663,6 +663,15 @@ namespace Yaramaz
                         Nokta("Gobek", ust, Vector2.zero, 40f, koyu);
                         break;
                     }
+                case "komik": // komik surat (2026-12-28, Seviye 51): şaşı gözler, dil dışarıda; çocuk aynada buna surat yapar
+                    {
+                        Nokta("Yuz", ust, Vector2.zero, 300f, Mekanik.KeceSari);
+                        Nokta("Goz", ust, new Vector2(-58, 45), 74f, Color.white); Nokta("Goz2", ust, new Vector2(58, 38), 56f, Color.white);
+                        Nokta("Bebek", ust, new Vector2(-40, 38), 32f, koyu); Nokta("Bebek2", ust, new Vector2(42, 34), 26f, koyu);
+                        for (int i = 0; i < 9; i++) { float a = (200f + i * 17.5f) * Mathf.Deg2Rad; Nokta("Agiz", ust, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 80f, 22f, koyu); }
+                        Nokta("Dil", ust, new Vector2(18, -92), 58f, new Color(0.90f, 0.42f, 0.44f));
+                        break;
+                    }
                 default: // gülen surat
                     Nokta("Yuz", ust, Vector2.zero, 300f, Mekanik.KeceSari);
                     Nokta("Goz", ust, new Vector2(-55, 40), 40f, koyu); Nokta("Goz2", ust, new Vector2(55, 40), 40f, koyu);
@@ -692,7 +701,7 @@ namespace Yaramaz
             float t = Time.unscaledTime;
             if (sildi && t - sonSes > 0.13f) { sonSes = t; Dunya23Ses.Cal("buhar_sil", Ses.Tur.Sur, 0.4f, 1.3f + UnityEngine.Random.Range(-0.1f, 0.1f)); Titresim.Cal(Titresim.Tur.Hafif, 0.25f); }
             if (temiz >= 0.98f && ayar.tamBonus) { ayar.ek = "tam"; mendil.gameObject.SetActive(false); Basardi(); return; }
-            if (temiz >= 0.8f)
+            if (temiz >= (ayar.ipucu == "komik" ? 0.55f : 0.8f)) // komik surat: kısmen çizmek yeter
             {
                 if (!ayar.tamBonus) { mendil.gameObject.SetActive(false); Basardi(); }
                 else if (tamamDugme == null) { tamamDugme = TamamKur(new Vector2(0, -330)); tamamDugme.localScale = Vector3.zero; Tween.Scale(tamamDugme, Vector3.one, 0.3f, Ease.OutBack, useUnscaledTime: true); Ses.Cal(Ses.Tur.Isilti, 0.6f); }

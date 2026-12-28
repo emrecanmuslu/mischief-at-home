@@ -379,6 +379,9 @@ namespace Yaramaz
                 // bekleyen durumda da görünür eylem (Seviye 20: elmayı alıp kanepede sevinçle bekler)
                 var hb = Etkilesimli.Bul(d.hedef);
                 cocuk.Eylem(d.varisHareketi, hb != null ? hb.transform.position : cocuk.transform.position - cocuk.transform.forward);
+                // oyalanma (2026-12-28, Seviye 51): süre dolunca kaza değil, sıradaki duruma geçer (ör. aynadan makineye döner)
+                if (d.oyalanma > 0f && !string.IsNullOrEmpty(d.oyalaninca))
+                    Tween.Delay(this, d.oyalanma, t => { if (t.aktif && t.durum == d) t.DurumaGir(d.oyalaninca); });
                 return;
             }
             if (d.varinca == Varis.Basari)
