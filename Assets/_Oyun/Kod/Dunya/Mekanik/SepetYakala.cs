@@ -76,6 +76,7 @@ namespace Yaramaz
         readonly HashSet<SurukleEsya> hizli = new();
         readonly HashSet<string> balonBekleyen = new();
         int balonSayisi;
+        Vector3 modelOlcek; // sepet modelinin asıl ölçeği (esneme sonrası buna döner)
         bool patlatti; // bu dokunuş balon patlattı: parmak kalkana dek sepet sürüklenmez (kullanıcı testi 2026-12-28: sepet dokunulan yere kaçıyordu)
         const float IpBoyu = 0.16f; // S42 balonu: ip + düğüm + 20 x 24 cm balon (merkez ipin ucundan 12,5 cm yukarıda)
         static float BalonMerkez => IpBoyu + 0.125f;
@@ -294,8 +295,10 @@ namespace Yaramaz
             foreach (var c in e.GetComponentsInChildren<Collider>()) if (!c.isTrigger) c.enabled = false; // yeni düşen ona çarpıp geri sekmesin
             Yerlestir(e, tutulan - 1);
             var m = model != null ? model : transform;
-            Tween.StopAll(m); m.localScale = Vector3.one;
-            Tween.PunchScale(m, new Vector3(0.12f, -0.1f, 0.12f), 0.35f, 6);
+            // kullanıcı testi 2026-12-28: model ölçeği 1 değilse (S50 hasır sepet) ilk yakalamada 1'e inip ufalıyordu → asıl ölçek saklanır
+            if (modelOlcek == Vector3.zero) modelOlcek = m.localScale;
+            Tween.StopAll(m); m.localScale = modelOlcek;
+            Tween.PunchScale(m, Vector3.Scale(new Vector3(0.12f, -0.1f, 0.12f), modelOlcek), 0.35f, 6);
             Ses.Cal3B(Ses.Tur.Yildiz, transform.position, 0.7f, 1f + tutulan * 0.08f);
             Titresim.Cal(Titresim.Tur.Orta);
             Parcacik.Sac(transform.position + Vector3.up * 0.4f, new Color(1f, 0.86f, 0.45f), 6, 0.4f);
