@@ -28,6 +28,7 @@ namespace Yaramaz
             {
                 "araba" => Dil.T("popup.kurmaAraba", "Anahtarı daire çizerek çevir: her tur bir metre yol!"),
                 "radyo" => Dil.T("popup.kurmaRadyo", "Radyonun düğmesini sağa çevir!"),
+                "limon" => Dil.F("popup.kurmaLimon", "Limonu daire çizerek sık: {0} ya da {1} tur, ne az ne çok!", LimonAz, LimonCok),
                 _ => Dil.T("popup.kurmaKutu", "Kolu daire çizerek çevir, müzik kutusunu kur!"),
             },
             PopUpModu.CatiKapagi => Dil.T("popup.catiKapagi", "Kapağı aşağı çek, sonra sürgüyü sağa kaydır!"),
@@ -343,6 +344,7 @@ namespace Yaramaz
                     var cizgi = Mekanik.Duz("Isaret", kurmaDonen, new Vector2(18, 110), Mekanik.KeceKrem); cizgi.anchoredPosition = new Vector2(0, 80);
                     break;
                 }
+                case "limon": LimonKur(pirinc); break;
                 default: // kutu
                 {
                     kurmaHedef = 540f;
@@ -385,6 +387,7 @@ namespace Yaramaz
                     var k = kurmaBoncuk[i].GetComponent<Kece>(); if (k != null) k.RenkAyarla(i < kurmaTur ? Mekanik.KeceYesil : Mekanik.KeceKrem);
                 }
             if (kurmaSayac != null) kurmaSayac.text = Dil.F("popup.kurmaTur", "{0} TUR", kurmaTur);
+            if (limonSu != null) limonSu.sizeDelta = new Vector2(limonSu.sizeDelta.x, 8f + Mathf.Min(kurmaAci / 360f, LimonEnCok) * 18f);
         }
 
         void KurmaCevir(Vector2 y)
@@ -404,7 +407,7 @@ namespace Yaramaz
             float direnc = ayar.kurma == "radyo" ? (kurmaAci < 25f ? 0.3f : 0.75f) : ayar.kurma == "araba" ? Mathf.Lerp(0.9f, 0.6f, p) : Mathf.Lerp(0.8f, 0.42f, p);
             float eski = kurmaAci;
             kurmaAci = Mathf.Min(kurmaHedef, kurmaAci + fark * direnc);
-            if (ayar.kurma == "araba")
+            if (ayar.kurma == "araba" || ayar.kurma == "limon")
             {
                 int tur = Mathf.FloorToInt(kurmaAci / 360f + 0.001f);
                 if (tur > kurmaTur)
@@ -440,7 +443,7 @@ namespace Yaramaz
             kurmaOnceki = float.NaN;
             if (kapaniyor) return;
             // araba: en az bir tur kurulduysa kısa bekler; yeniden dokunulmazsa o kadar turla biter
-            if (ayar.kurma == "araba" && kurmaTur > 0) kurmaBekle = Time.unscaledTime + 0.9f;
+            if ((ayar.kurma == "araba" || ayar.kurma == "limon") && kurmaTur > 0) kurmaBekle = Time.unscaledTime + 0.9f;
         }
 
         void KurmaKare()
@@ -452,6 +455,7 @@ namespace Yaramaz
         {
             if (kapaniyor) return;
             basili = false; kurmaBekle = -1f;
+            if (ayar.kurma == "limon") { LimonBitti(); return; }
             if (ayar.kurma == "araba") { ayar.ek = kurmaTur.ToString(); }
             else { kurmaAci = kurmaHedef; KurmaGuncelle(); }
             Tween.PunchScale(kurmaDonen, Vector3.one * 0.12f, 0.25f, 6, useUnscaledTime: true);

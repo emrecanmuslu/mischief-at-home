@@ -57,6 +57,10 @@ namespace Yaramaz
         public string pompaTur = "";
         [Tooltip("Kes penceresinin çizimi: fiyonk (saksı kurdelesi), balon (balonlu sepet kurdelesi), camasir (çamaşır ipi), sebil (musluk kurdelesi); boş = eski genel şerit")]
         public string cizim = "";
+        [Tooltip("Çeşitlendirme 81–100 (2026-12-28): başarısızlıkta yayınlanacak olay (boş: olayEsya + hata adı). Ör. S94 sulama kabı taşarsa\n" +
+            "\"kale sulandi\" (kale çorba olur). Durumda \"hataEsya=\", \"hataYer=\"")]
+        public string hataEsya = "", hataYer = "";
+        [Tooltip("Sifre/olta: şifre (durumda \"kod=\")")] public string kod = "";
         /// Sızıntı (D2-15, A3b): "sizinti=x,y,z" — bantlanacak delik dünyada görünür: bu noktadan su sızar; bantlanınca (olayEsya
         /// olayYer olayı) sızıntı durur, deliğin üstünde bant parçası kalır.
         Vector3? sizinti;
@@ -216,6 +220,8 @@ namespace Yaramaz
                 kesCizim = mod == PopUpModu.Kes ? cizim : "",
                 pompaTur = mod == PopUpModu.Pompa ? pompaTur : "",
                 tur = pompaTur, // yerleşim durumundaki "tur=" her pencerenin çeşidini seçer (2026-12-28)
+                kurma = mod == PopUpModu.Kurma && !string.IsNullOrEmpty(pompaTur) ? pompaTur : "kutu",
+                kod = kod,
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
@@ -245,6 +251,8 @@ namespace Yaramaz
                 PopUpModu.Frekans => "frekansTuttu",
                 PopUpModu.DengeKule => "dengelendi",
                 PopUpModu.DengeLabirent => "labirentBitti",
+                PopUpModu.Oklava => "toplandi",
+                PopUpModu.Sulama => "doldu",
                 _ => olayYer,
             };
         }
@@ -258,6 +266,30 @@ namespace Yaramaz
             c.gameObject.SetActive(true); c.transform.position = p + Vector3.up * 0.1f;
             c.Havada(p + Vector3.up * 0.45f, 0.5f);
             Ses.Cal3B(Ses.Tur.Isilti, p, 0.7f, 1.1f, 10f);
+        }
+
+        /// Pencerenin dünyadaki izi (çeşitlendirme 81–100): oklava hamur kırıntılarını kendine toplar (S95); sulama kabı kovaya
+        /// su dökmüş görünür (sıçrama, şırıltı).
+        void MekanikEtkisi()
+        {
+            if (mod == PopUpModu.Oklava)
+            {
+                var hedef = transform.position + Vector3.up * 0.05f; int i = 0;
+                foreach (var k in new List<Kirinti>(Kirinti.Hepsi)) if (!k.Temiz) k.Topla(hedef, 0.08f * i++);
+                Ses.Cal3B(Ses.Tur.IslakPat, hedef, 0.7f, 0.9f, 8f);
+            }
+            else if (mod == PopUpModu.Kadran && kadranGorunum == "firin")
+            {
+                // fırın kapandı: içindeki kızıl ışık söner
+                foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == "FirinIsik") { t.gameObject.SetActive(false); break; }
+                Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.8f, 0.7f, 8f);
+            }
+            else if (mod == PopUpModu.Sulama && Etkilesimli.Bul(string.IsNullOrEmpty(yakin) ? olayEsya : yakin) is Etkilesimli k)
+            {
+                var p = k.transform.position + Vector3.up * 0.25f;
+                Parcacik.Sac(p, new Color(0.62f, 0.84f, 0.98f), 10, 0.4f);
+                Dunya23Ses.Cal3B("su_dolum", Ses.Tur.Sur, p, 0.8f, 1.1f, 10f);
+            }
         }
 
         static string HataOlayi(PopUpModu m) => m switch
@@ -285,6 +317,8 @@ namespace Yaramaz
                     case "olayYer": olayYer = v; break;
                     case "onKosulEsya": onKosulEsya = v; break;
                     case "onKosulYer": onKosulYer = v; break;
+                    case "onKosul2Esya": onKosul2Esya = v; break;
+                    case "onKosul2Yer": onKosul2Yer = v; break;
                     case "etkiKimlik": etkiKimlik = v; break;
                     case "hedefAci": hedefAci = F(); break;
                     case "bant": { var b = v.Split(','); if (b.Length == 2 && float.TryParse(b[0], System.Globalization.NumberStyles.Float, ci, out var x) && float.TryParse(b[1], System.Globalization.NumberStyles.Float, ci, out var y)) bant = new Vector2(x, y); break; }
@@ -310,6 +344,9 @@ namespace Yaramaz
                     case "salinim": salinim = F(); break;
                     case "bilye": bilye = B(); break;
                     case "cikar": cikar = v; break;
+                    case "hataEsya": hataEsya = v; break;
+                    case "hataYer": hataYer = v; break;
+                    case "kod": kod = v; break;
                     case "gizliHedef": gizliHedef = B(); break;
                     case "kadran": kadranGorunum = v; break;
                     case "kule": kuleGorunum = v; break;
@@ -340,7 +377,8 @@ namespace Yaramaz
             if (s == 0) { if (SurukleKes) YerineDon(); return; }
             string ek = ayar != null ? ayar.ek : null;
             string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
-            if (s > 0) { bitti = true; Cikar(); }
+            if (s > 0) { bitti = true; Cikar(); MekanikEtkisi(); }
+            if (s < 0 && !string.IsNullOrEmpty(hataEsya)) { esya = hataEsya; olay = string.IsNullOrEmpty(hataYer) ? olay : hataYer; }
             if (!string.IsNullOrEmpty(etkiKimlik) && Etkilesimli.Bul(etkiKimlik) is Etkilesimli e)
                 foreach (var m in e.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
             foreach (var m in GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);

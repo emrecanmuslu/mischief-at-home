@@ -16,12 +16,12 @@ MonoBehaviour:
   ozel: 0
   gorev:
     anahtar: d3_95.gorev
-    turkce: "Delilleri karart! Her yer hamur k\u0131r\u0131nt\u0131s\u0131, camda
-      re\xE7elli el izi, y\xFCz\xFC re\xE7el: b\xFCy\xFCkanne 34 saniyede burada!"
+    turkce: "Delilleri karart! Her yer hamur k\u0131r\u0131nt\u0131s\u0131, f\u0131r\u0131n
+      a\xE7\u0131k, y\xFCz\xFC re\xE7el: b\xFCy\xFCkanne 34 saniyede burada!"
   gorevSimge: {fileID: 21300000, guid: b9f66b6d3d6c2924c858aa9548be2fc1, type: 3}
   bitisYazisi:
     anahtar: d3_95.bitis
-    turkce: "Yerler s\xFCp\xFCr\xFCld\xFC, y\xFCz silindi, cam parl\u0131yor: b\xFCy\xFCkanne
+    turkce: "Hamur topland\u0131, y\xFCz silindi, f\u0131r\u0131n kapand\u0131: b\xFCy\xFCkanne
       \"Ne uslu torun!\" dedi!"
   oda:
     m_AssetGUID: c3c8f59c17d9b294a85679fa579a5df3
@@ -55,17 +55,17 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
-      m_AssetGUID: 239b1cc8f3732014b8fcdc6fbcb350f0
+      m_AssetGUID: 3c9af6db282060b4e8a3f9b23daa7b8a
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-    kimlik: 
+    kimlik: firin
     konum: {x: -1.1, y: 0, z: 1.93}
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: mod=Kadran;kadran=firin;olayEsya=firin;olayYer=kapandi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 4d0db994f0db8394a9c0ca746ac555e5
@@ -92,19 +92,6 @@ MonoBehaviour:
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab:
-      m_AssetGUID: 93818c7fb485cc64899ea20b38abed19
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
-    kimlik: pencereCami
-    konum: {x: -0.1, y: 1.12, z: 2.22}
-    aci: 0
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: olayEsya=pencereCami
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 6b0e05bf3a548394ca23af0b323d655e
@@ -198,19 +185,6 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
-      m_AssetGUID: 678ab0ca2b27bb04ab3e47a397fb1d11
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
-    kimlik: supurge
-    konum: {x: 1.6, y: 0, z: -1.6}
-    aci: 315
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab:
       m_AssetGUID: 544af6fe486e9e441bedd75b12347ccb
       m_SubObjectName: 
       m_SubObjectType: 
@@ -234,8 +208,8 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: kosullar=Dokunuldu supurge temizledi|Dokunuldu yuz silindi|Dokunuldu pencereCami
-      buharSilindi
+    durum: kosullar=Dokunuldu hamur toplandi|Dokunuldu yuz silindi|Dokunuldu firin
+      kapandi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: dc7e94a5ea86b8349bf520e76f95141e
@@ -246,6 +220,19 @@ MonoBehaviour:
     kimlik: kedi
     konum: {x: -1.6, y: 0.01, z: -0.6}
     aci: 60
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 075085631164f2b468dfb130695cab59
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: oklava
+    konum: {x: -0.75, y: 0.73, z: -0.5}
+    aci: 15
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
     durum: 
@@ -312,6 +299,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: kosul
       yer: tamam
@@ -330,58 +318,22 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: carpti
-      sonuc: 2
-      sonraki: 
-      kaza: carpti
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: kaptanKedi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: d3_95.bitis.supurge
-        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131 oldu: b\xFCy\xFCkanne kahkahadan
-          delilleri g\xF6rmedi!"
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: supurge
+    - esya: oklava
       yer: 
       yazi:
         anahtar: d3_95.ipucu.panik.1
-        turkce: "Robot s\xFCp\xFCrgeye dokun, yerdeki hamur k\u0131r\u0131nt\u0131lar\u0131n\u0131
-          s\xFCp\xFCr."
-    - esya: pencereCami
+        turkce: "Masadaki oklavaya dokun, hamur topunu k\u0131r\u0131nt\u0131lar\u0131n
+          \xFCst\xFCnden yava\u015F\xE7a yuvarla."
+    - esya: firin
       yer: 
       yazi:
         anahtar: d3_95.ipucu.panik.2
-        turkce: "Dolab\u0131n \xFCst\xFCndeki camdaki re\xE7elli el izini parma\u011F\u0131nla
-          sil."
+        turkce: "F\u0131r\u0131na dokun, saat d\xFC\u011Fmesini sola, 0'a \xE7evir:
+          zil \xE7almas\u0131n!"
     - esya: pecete
       yer: cocuk
       yazi:
@@ -405,6 +357,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -446,6 +401,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: kosul
       yer: tamam
@@ -464,43 +420,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: carpti
-      sonuc: 2
-      sonraki: 
-      kaza: carpti
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: kaptanKedi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: d3_95.bitis.supurge
-        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131 oldu: b\xFCy\xFCkanne kahkahadan
-          delilleri g\xF6rmedi!"
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -526,6 +446,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -567,58 +490,22 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: carpti
-      sonuc: 2
-      sonraki: 
-      kaza: carpti
-      gizli: 0
-      hemen: 1
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: 
-        turkce: 
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
-    - olay: 2
-      esya: supurge
-      yer: kaptanKedi
-      sonuc: 1
-      sonraki: 
-      kaza: 
-      gizli: 1
-      hemen: 0
-      karartir: 0
-      alir: 0
-      erken: 0
-      bitis:
-        anahtar: d3_95.bitis.supurge
-        turkce: "Kedi s\xFCp\xFCrgenin kaptan\u0131 oldu: b\xFCy\xFCkanne kahkahadan
-          delilleri g\xF6rmedi!"
-      bedel: 0
-      bedelEsya: 
-      bedelSimge: {fileID: 0}
-      bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: supurge
+    - esya: oklava
       yer: 
       yazi:
         anahtar: d3_95.ipucu.son.1
-        turkce: "Robot s\xFCp\xFCrgeye dokun, yerdeki hamur k\u0131r\u0131nt\u0131lar\u0131n\u0131
-          s\xFCp\xFCr."
-    - esya: pencereCami
+        turkce: "Masadaki oklavaya dokun, hamur topunu k\u0131r\u0131nt\u0131lar\u0131n
+          \xFCst\xFCnden yava\u015F\xE7a yuvarla."
+    - esya: firin
       yer: 
       yazi:
         anahtar: d3_95.ipucu.son.2
-        turkce: "Dolab\u0131n \xFCst\xFCndeki camdaki re\xE7elli el izini parma\u011F\u0131nla
-          sil."
+        turkce: "F\u0131r\u0131na dokun, saat d\xFC\u011Fmesini sola, 0'a \xE7evir:
+          zil \xE7almas\u0131n!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -635,6 +522,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -645,25 +535,10 @@ MonoBehaviour:
   - kimlik: anneGordu
     yazi:
       anahtar: d3_95.kaza.anneGordu
-      turkce: "B\xFCy\xFCkanne kap\u0131da: hamur her yerde, camda el izi\u2026 \"Bu
-        ne h\xE2l?\""
+      turkce: "B\xFCy\xFCkanne kap\u0131da: hamur her yerde, f\u0131r\u0131n t\xFCt\xFCyor\u2026
+        \"Bu ne h\xE2l?\""
     kirilan: 
     nereye: 
-    yaklasma: 0.55
-    efekt: 0
-    tasi: 
-    alip: 
-    once: 
-    basina: 0
-    tetik: 
-    tirmanYeri: {x: 0, y: 0, z: 0}
-    iz: Un
-  - kimlik: carpti
-    yazi:
-      anahtar: d3_95.kaza.carpti
-      turkce: "Bam! S\xFCp\xFCrge \xE7ocu\u011Fa \xE7arpt\u0131: un bulutu tavana!"
-    kirilan: 
-    nereye: supurge
     yaklasma: 0.55
     efekt: 0
     tasi: 

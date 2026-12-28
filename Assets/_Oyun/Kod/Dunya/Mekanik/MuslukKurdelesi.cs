@@ -9,8 +9,15 @@ namespace Yaramaz
     /// ("Dokunuldu kurdele kesildi") iki ucu çözülüp tablaya düşer ve kaybolur, musluk açılır (sebilin dolum penceresi ikinci ön koşulu
     /// bu olayı bekler). Kesilmeden sebile dokunulursa kurdele kısa sallanır: neyin engel olduğu görünür. Update yok.
     /// </summary>
-    public class MuslukKurdelesi : MonoBehaviour, IKesimHedefi
+    public class MuslukKurdelesi : MonoBehaviour, IKesimHedefi, IBaslangicDurumu
     {
+        /// Yerleşim durumu "kurdele=0" (S82 çeşitlendirme, 2026-12-28: makas yerine limon sıkacağı): kurdele hiç bağlı değil.
+        public void BaslangicDurumu(string durum)
+        {
+            if (!DurumMetni.Ayir(durum).TryGetValue("kurdele", out var v) || v != "0") return;
+            kesildi = true; if (kurdele != null) kurdele.gameObject.SetActive(false);
+        }
+
         public Transform kurdele;
         public string olayEsya = "kurdele", olayYer = "kesildi";
         public Color renk = new(0.80f, 0.24f, 0.22f);

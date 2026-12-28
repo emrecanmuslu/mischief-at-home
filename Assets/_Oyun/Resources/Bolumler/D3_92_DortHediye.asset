@@ -21,7 +21,7 @@ MonoBehaviour:
   gorevSimge: {fileID: 21300000, guid: 3b53c23480f03c24e8c1b55214afd15c, type: 3}
   bitisYazisi:
     anahtar: d3_92.bitis
-    turkce: "Dedekt\xF6r bip etti, anahtar bulundu, sand\u0131k a\xE7\u0131ld\u0131:
+    turkce: "Dedekt\xF6r bip etti, \u015Fifre bulundu, sand\u0131k a\xE7\u0131ld\u0131:
       hediyeler g\xFCvende!"
   oda:
     m_AssetGUID: fb6f25c849556b34b81a804d4e6dda1b
@@ -104,7 +104,7 @@ MonoBehaviour:
     aci: 20
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=olta
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 0520c1c6f92942042baf316972ac09be
@@ -117,7 +117,7 @@ MonoBehaviour:
     aci: 340
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=olta
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 0520c1c6f92942042baf316972ac09be
@@ -130,7 +130,7 @@ MonoBehaviour:
     aci: 30
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: hedef=1;icindeki=anahtar
+    durum: hedef=1;tur=olta;kod=371
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 0520c1c6f92942042baf316972ac09be
@@ -143,20 +143,7 @@ MonoBehaviour:
     aci: 10
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
-    olcek: {x: 0, y: 0, z: 0}
-  - prefab:
-      m_AssetGUID: e7aa28e01b7046f4cacb29479e583e46
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
-    kimlik: anahtar
-    konum: {x: 1.3, y: 0.1, z: 0.4}
-    aci: 30
-    renk: {r: 1, g: 1, b: 1, a: 0}
-    kilitli: 0
-    durum: 
+    durum: tur=olta
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 914b148b7fd8a2e448e92a6bb30971ce
@@ -169,7 +156,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=sifre;kod=371;kunye=kutu3
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: db87c4729bed6044681445283d5ba06a
@@ -259,6 +246,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: muzikKutusu
       yer: cocuk
@@ -278,6 +266,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -286,7 +275,8 @@ MonoBehaviour:
       yazi:
         anahtar: d3_92.ipucu.kutular.1
         turkce: "Dedekt\xF6r\xFC d\xF6rt kutunun \xFCst\xFCnde gezdir; en h\u0131zl\u0131
-          bip sesi gelen kutuya dokun!"
+          bip eden kutuya dokun, m\u0131knat\u0131s\u0131 yava\u015F\xE7a indirip
+          k\xFCnyeyi \xE7ek!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -304,6 +294,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -345,6 +338,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: muzikKutusu
       yer: cocuk
@@ -364,21 +358,22 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: anahtar
-      yer: sandikKilit
+    - esya: oyuncakKutusu
+      yer: 
       yazi:
         anahtar: d3_92.ipucu.sandik.1
-        turkce: "Anahtar\u0131 oyuncak sand\u0131\u011F\u0131n\u0131n kilidine tak:
-          hediyeler sand\u0131ktan \xE7\u0131ks\u0131n."
+        turkce: "Oyuncak sand\u0131\u011F\u0131na dokun, k\xFCnyedeki \u015Fifreyi
+          kadranda \xE7evir: sa\u011Fa, sola, sa\u011Fa."
     ipucuYazisi:
       anahtar: 
       turkce: 
     planYazisi:
       anahtar: d3_92.plan.sandik
-      turkce: "Anahtar bulundu ama \xE7ocuk h\xE2l\xE2 kutular\u0131 y\u0131rtmak
+      turkce: "\u015Eifre bulundu ama \xE7ocuk h\xE2l\xE2 kutular\u0131 y\u0131rtmak
         istiyor!"
     istek: []
     varincaAl: 
@@ -390,6 +385,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -432,6 +430,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Heyecan
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

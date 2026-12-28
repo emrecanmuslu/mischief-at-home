@@ -13,7 +13,7 @@
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/d3Palyaco.png#d3Palyaco:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_92.bitis",
-            "turkce": "Dedektör bip etti, anahtar bulundu, sandık açıldı: hediyeler güvende!"
+            "turkce": "Dedektör bip etti, şifre bulundu, sandık açıldı: hediyeler güvende!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Salon.prefab",
         "kameraYeri": {
@@ -159,7 +159,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "tur=olta",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -182,7 +182,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "tur=olta",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -205,7 +205,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "hedef=1;icindeki=anahtar",
+                "durum": "hedef=1;tur=olta;kod=371",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -228,30 +228,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/Anahtar.prefab",
-                "kimlik": "anahtar",
-                "konum": {
-                    "x": 1.2999999523162842,
-                    "y": 0.10000000149011612,
-                    "z": 0.4000000059604645
-                },
-                "aci": 30.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "",
+                "durum": "tur=olta",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -274,7 +251,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "tur=sifre;kod=371;kunye=kutu3",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -440,7 +417,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -463,7 +441,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
@@ -474,7 +453,7 @@
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_92.ipucu.kutular.1",
-                            "turkce": "Dedektörü dört kutunun üstünde gezdir; en hızlı bip sesi gelen kutuya dokun!"
+                            "turkce": "Dedektörü dört kutunun üstünde gezdir; en hızlı bip eden kutuya dokun, mıknatısı yavaşça indirip künyeyi çek!"
                         }
                     }
                 ],
@@ -501,6 +480,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -554,7 +536,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -577,18 +560,19 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "anahtar",
-                        "yer": "sandikKilit",
+                        "esya": "oyuncakKutusu",
+                        "yer": "",
                         "yazi": {
                             "anahtar": "d3_92.ipucu.sandik.1",
-                            "turkce": "Anahtarı oyuncak sandığının kilidine tak: hediyeler sandıktan çıksın."
+                            "turkce": "Oyuncak sandığına dokun, künyedeki şifreyi kadranda çevir: sağa, sola, sağa."
                         }
                     }
                 ],
@@ -598,7 +582,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_92.plan.sandik",
-                    "turkce": "Anahtar bulundu ama çocuk hâlâ kutuları yırtmak istiyor!"
+                    "turkce": "Şifre bulundu ama çocuk hâlâ kutuları yırtmak istiyor!"
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -613,6 +597,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -669,6 +656,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "Heyecan",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],

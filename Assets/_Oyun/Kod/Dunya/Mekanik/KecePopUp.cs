@@ -10,7 +10,10 @@ namespace Yaramaz
     // Dünya 2/3 (Aşama 6, 2026-12-19): Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz (KecePopUp.Dunya2.cs), Frekans, DengeKule,
     // DengeLabirent (KecePopUp.Dunya3.cs). Sıra değişmez (bölüm verisinde sayı olarak yazılı).
     // Kilit, Koku (2026-12-28, çeşitlendirme 62–80): anahtar-kilit ve koku+vantilatör mini oyunları (KecePopUp.Kilit.cs, KecePopUp.Koku.cs).
-    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent, Salter, Kurma, Ayna, CatiKapagi, Kilit, Koku }
+    public enum PopUpModu { Kes, Bant, Kadran, Dolum, Vana, Sil, Pompa, Fermuar, Vida, Kablo, BuharSil, TahtaCiz, Frekans, DengeKule, DengeLabirent, Salter, Kurma, Ayna, CatiKapagi, Kilit, Koku,
+        // çeşitlendirme 81–100 (2026-12-28; sona eklendi, kayıtlı sıra numaraları kaymasın): T2 su seviyesi, D2/D3 kazı (fırça/olta),
+        // oklava (hamur toplama), şifreli kilit kadranı, H3 sulama kabı (KecePopUp.Cesit2/3.cs)
+        Seviye, Kazi, Oklava, Sifre, Sulama }
 
     /// <summary>
     /// Keçe yakın-plan pencere (Dünya 1 yeni plan, mekanik 1 ve 7): ekran ortasında keçe çerçeveli panel; oyun durur (zaman 0),
@@ -79,6 +82,7 @@ namespace Yaramaz
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent or PopUpModu.Kilit or PopUpModu.Koku => YeniBaslik(),
                 PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna or PopUpModu.CatiKapagi => ElIsBaslik(),
+                _ when YeniModMu => YeniBaslik(), // çeşitlendirme 81–100 modları (Seviye, Kazi, Oklava, Sifre, Sulama)
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };
             // başlık: keçe dikişinden ve kapat düğmesinden uzak, iç kenar boşluklu (2026-12-19 onay sayfası: ilk harf kesiliyordu)
@@ -144,6 +148,7 @@ namespace Yaramaz
         string KadranBaslik()
         {
             if (ayar.kadran == "zamanlayici") return Dil.T("popup.zamanlayici", "Kadranı sağa çevir, zamanlayıcıyı kur!");
+            if (ayar.kadran == "firin") return Dil.T("popup.firin", "Fırının saatini sola, 0'a çevir: zil çalmasın!");
             if (ayar.kadran == "saat") return Dil.F("popup.saat", "Yelkovanı daire çizerek çevir: saat {0} olsun!", ayar.saatHedef);
             if (ayar.kadran == "radyo")
                 return ayar.gizliHedef ? Dil.T("popup.kadranRadyoGizli", "Radyoyu doğru istasyona çevir!") : Dil.T("popup.kadranRadyo", "Radyoyu yeşil istasyona çevir!");
@@ -154,6 +159,7 @@ namespace Yaramaz
         {
             if (ayar.kadran == "saat") { SaatKur(); return; }
             if (ayar.kadran == "zamanlayici") { ZamanlayiciKur(); return; }
+            if (ayar.kadran == "firin") { FirinKur(); return; }
             bool gizli = ayar.gizliHedef; kadranRadyo = ayar.kadran == "radyo";
             if (kadranRadyo) Dunya23Ses.Hazirla();
             var kt = Cizim("kadran_Tabla");
@@ -319,7 +325,7 @@ namespace Yaramaz
                 if ((y - (kapat.anchoredPosition - alan.anchoredPosition)).magnitude < 80f) { Kapat(0); return; }
                 basili = true; vanaOnceki = float.NaN; silSon = y;
                 if (saatKip) saatOnceki = float.NaN;
-                if (zamanKip) zamanOnceki = float.NaN;
+                if (zamanKip || firinKip) zamanOnceki = float.NaN;
                 if (ElIsMi) ElIsBasti(y);
                 if (vanaKolKip) VanaKoluBasti();
                 if (mod == PopUpModu.Kadran) { kadranTuttu = (y - kadranMerkez).magnitude < 300f; kadranDondu = false; }
@@ -336,7 +342,7 @@ namespace Yaramaz
             {
                 case PopUpModu.Kes: Kes(y); break;
                 case PopUpModu.Bant: Bantla(y); break;
-                case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else if (zamanKip) ZamanCevir(y); else Cevir(y); break;
+                case PopUpModu.Kadran: if (saatKip) SaatCevir(y); else if (zamanKip) ZamanCevir(y); else if (firinKip) FirinCevir(y); else Cevir(y); break;
                 case PopUpModu.Vana: if (vanaKolKip) VanaKoluCevir(y); else VanaCevir(y); break;
                 case PopUpModu.Sil: Sil(y); break;
                 default: Doldur(); break;
@@ -715,6 +721,7 @@ namespace Yaramaz
             if (mod == PopUpModu.Bant) { BantBirakti(); return; }
             if (mod == PopUpModu.Kadran && saatKip) { SaatBirakti(); return; }
             if (mod == PopUpModu.Kadran && zamanKip) { ZamanBirakti(); return; }
+            if (mod == PopUpModu.Kadran && firinKip) { FirinBirakti(); return; }
             if (vanaKolKip) { VanaKoluBirakti(); return; }
             if (mod == PopUpModu.Kadran)
             {

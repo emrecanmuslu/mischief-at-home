@@ -13,7 +13,7 @@
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/kupa.png#kupa:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_82.bitis",
-            "turkce": "Kurdele kesildi, bardak doldu: çocuk limonatasını yudumluyor!"
+            "turkce": "Limon sıkıldı, bardak doldu: çocuk limonatasını yudumluyor!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Veranda.prefab",
         "kameraYeri": {
@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "kurdele=0;onKosul2Esya=limon;onKosul2Yer=sikildi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -121,14 +121,14 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/YnMakas.prefab",
-                "kimlik": "makas",
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_LimonSikacagi.prefab",
+                "kimlik": "sikacak",
                 "konum": {
-                    "x": 0.10000000149011612,
+                    "x": 0.11999999731779099,
                     "y": 0.8100000023841858,
-                    "z": 0.550000011920929
+                    "z": 0.6200000047683716
                 },
-                "aci": 30.0,
+                "aci": 0.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -136,7 +136,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "mod=Kes;olayEsya=kurdele;olayYer=kesildi;hedef=sebil;cizim=sebil",
+                "durum": "mod=Kurma;tur=limon;olayEsya=limon;olayYer=sikildi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -329,8 +329,8 @@
                 "gecisler": [
                     {
                         "olay": 2,
-                        "esya": "kurdele",
-                        "yer": "kesildi",
+                        "esya": "limon",
+                        "yer": "sikildi",
                         "sonuc": 0,
                         "sonraki": "doldur",
                         "kaza": "",
@@ -348,7 +348,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -371,18 +372,19 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "makas",
-                        "yer": "sebil",
+                        "esya": "sikacak",
+                        "yer": "",
                         "yazi": {
                             "anahtar": "d3_82.ipucu.kurdele.1",
-                            "turkce": "Masadaki makası sebilin musluğundaki kurdeleye sürükle ve kes: musluk açılsın."
+                            "turkce": "Masadaki limon sıkacağına dokun, limonu daire çizerek 3 ya da 4 tur sık: ne az ne çok!"
                         }
                     }
                 ],
@@ -410,6 +412,7 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
                 "oyalanma": 0.0,
                 "oyalaninca": "",
                 "arama": [],
@@ -465,7 +468,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 2,
@@ -488,7 +492,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -511,7 +516,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
@@ -540,7 +546,7 @@
                 },
                 "planYazisi": {
                     "anahtar": "d3_82.plan.doldur",
-                    "turkce": "Kurdele kesildi! Şimdi sebili kucaklamaya gidiyor."
+                    "turkce": "Limon sıkıldı! Şimdi sebili kucaklamaya gidiyor."
                 },
                 "istek": [],
                 "varincaAl": "",
@@ -555,6 +561,7 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
                 "oyalanma": 0.0,
                 "oyalaninca": "",
                 "arama": [],
@@ -613,6 +620,7 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "Ic",
+                "gecisTepkisi": "",
                 "oyalanma": 0.0,
                 "oyalaninca": "",
                 "arama": [],

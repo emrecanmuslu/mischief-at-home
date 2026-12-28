@@ -65,7 +65,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: acik=0
+    durum: acik=0;seviye=suKovasi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: e7aa28e01b7046f4cacb29479e583e46
@@ -91,7 +91,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=deste
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: a0cd8a1a2c10f0c48b31d5ff97b2922a
@@ -117,7 +117,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=firca
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 5f9b63d21ef703e45a7ede8384fe0488
@@ -130,7 +130,7 @@ MonoBehaviour:
     aci: 60
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: hedef=1;icindeki=kurek
+    durum: hedef=1;icindeki=kurek;tur=firca
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 5f9b63d21ef703e45a7ede8384fe0488
@@ -143,7 +143,7 @@ MonoBehaviour:
     aci: 100
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: tur=firca
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 47e81c27f8063eb48933fff658dfcfad
@@ -195,7 +195,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: hedef=0.7;tuzak=0.3
+    durum: hedef=0.7;tuzak=0.3;tur=ince
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 4431d83812f74ea4aa8cc4048f42452f
@@ -285,6 +285,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: firilak
       yer: cocuk
@@ -305,6 +306,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -317,12 +319,14 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_88.ipucu.kapi.2
-        turkce: "Vanay\u0131 a\xE7: anahtar y\xFCzs\xFCn."
+        turkce: "Vanaya dokun: kolu a\xE7\u0131p k\u0131sarak suyu ye\u015Fil \xE7izgide
+          tut, anahtar y\xFCzs\xFCn."
     - esya: anahtar
       yer: kapiKilidi
       yazi:
         anahtar: d3_88.ipucu.kapi.3
-        turkce: "Y\xFCzen anahtarla veranda kap\u0131s\u0131n\u0131 kilitle."
+        turkce: "Y\xFCzen anahtar\u0131 veranda kap\u0131s\u0131n\u0131n kilidine
+          tak: d\xF6rt anahtardan aynadaki sil\xFCete uyan\u0131 se\xE7."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -341,6 +345,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -382,6 +389,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: firilak
       yer: cocuk
@@ -402,6 +410,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -409,7 +418,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_88.ipucu.kazi.1
-        turkce: "Dedekt\xF6r\xFC tepeciklerde gezdir, kumdaki k\xFCre\u011Fi bul."
+        turkce: "Dedekt\xF6r\xFC tepeciklerde gezdir, en h\u0131zl\u0131 bip eden
+          tepeye dokun ve kumu yava\u015F\xE7a f\u0131r\xE7ala."
     - esya: kurek
       yer: cocuk
       yazi:
@@ -432,6 +442,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -473,6 +486,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: radyo
       yer: yanlisFrekans
@@ -491,6 +505,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: firilak
       yer: cocuk
@@ -511,6 +526,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -518,8 +534,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_88.ipucu.muzik.1
-        turkce: "Radyoda dondurmac\u0131 \u015Fark\u0131s\u0131n\u0131 yakala: iki
-          dalgay\u0131 \xFCst \xFCste oturt."
+        turkce: "Radyoda dondurmac\u0131 \u015Fark\u0131s\u0131n\u0131 yakala: \xF6nce
+          kaba, sonra ince d\xFC\u011Fmeyle dalgalar\u0131 \xFCst \xFCste oturt."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -536,6 +552,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -578,6 +597,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Dans
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

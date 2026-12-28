@@ -33,6 +33,9 @@ namespace Yaramaz
         /// Bölüm verisi (D3-8, A3b): "kilit=kimlik" başka bir eşyanın kilidine bağlı (ör. vana dolabının kilidi açılmadan vana dönmez;
         /// kilit açılınca kendiliğinden dönmez, oyuncu dokunur). "fiskiye=x,z" açıkken o noktada fıskiye su saçar.
         string bagliKilit; Vector2? fiskiyeYeri; FiskiyeSuyu fiskiye;
+        /// T2 seviye tut (çeşitlendirme 81–100, 2026-12-28): "seviye=kovaKimlik" — kollu musluk tıpalı kovaya açılınca su seviyesi
+        /// penceresi açılır (musluğu aç-kıs, suyu bantta tut). Tıpa yoksa eski vana kolu penceresi (su gidere akar).
+        string seviyeKap;
         /// Bölüm kurulumunda yerleşim ölçeği verildi: vurgu sonrası dönülen ölçek budur.
         public void OlcekYenile() => olcek = transform.localScale;
 
@@ -49,6 +52,7 @@ namespace Yaramaz
             var d = DurumMetni.Ayir(durum);
             if (d.TryGetValue("acik", out var v)) { acik = v == "1"; ilkAcik = acik; Gorunum(); }
             if (d.TryGetValue("kilit", out var k)) bagliKilit = k;
+            if (d.TryGetValue("seviye", out var sv)) seviyeKap = sv;
             if (d.TryGetValue("fiskiye", out var f))
             {
                 var p = f.Split(',');
@@ -71,6 +75,7 @@ namespace Yaramaz
 
         public void Dokun()
         {
+            if (kilit != null && kilit.kapali && !acik && kilit.SifreMi) { kilit.SifreAc(); return; }
             if (kilit != null && kilit.kapali && !acik)
             {
                 kilit.Takirda(kapaliGorunum != null ? kapaliGorunum.transform : transform);
@@ -78,6 +83,16 @@ namespace Yaramaz
                 return;
             }
             if (Bitti) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
+            if (kolluVana && !acik && !string.IsNullOrEmpty(seviyeKap) && Bul(seviyeKap) is Etkilesimli sk && sk.GetComponent<SuKaldirma>() is SuKaldirma su && su.SeviyeAcilir)
+            {
+                if (KecePopUp.Acik) return;
+                KecePopUp.Ac(PopUpModu.Seviye, new PopUpAyar { bant = new Vector2(0.58f, 0.72f) }, s =>
+                {
+                    if (this == null || su == null) return;
+                    if (s > 0 && !acik) Degistir(); else if (s < 0) su.Tasti();
+                });
+                return;
+            }
             if (kolluVana)
             {
                 if (KecePopUp.Acik) return;

@@ -90,10 +90,17 @@ namespace Yaramaz
                 frekansDugme.anchoredPosition = new Vector2(Mathf.Lerp(-DalgaG, DalgaG, frekans), DugmeY);
                 if (Mathf.FloorToInt(frekans * 20f) != Mathf.FloorToInt(eski * 20f)) { Ses.Cal(Ses.Tur.Tik, 0.3f, 1.6f); Titresim.Cal(Titresim.Tur.Hafif, 0.2f); }
             }
+            FrekansIsle(bas && frekansTut, dt, 0.05f, 0f);
+        }
+
+        /// Dalgaları çizer, parazit sesini çalar, kilit süresini işler (R1 ve çeşitleri R2/R3 ortak). tolerans: hedefe yakınlık;
+        /// ekParazit: anten (R3) yanlışken eklenen cızırtı (0,2 üstünde kanal kilitlenmez).
+        void FrekansIsle(bool cevriliyor, float dt, float tolerans, float ekParazit)
+        {
             float fark = Mathf.Abs(frekans - ayar.hedef);
-            float parazit = Mathf.Clamp01(fark * 4f);
+            float parazit = Mathf.Clamp01(fark * 4f + ekParazit);
             float t = Time.unscaledTime;
-            if (bas && frekansTut && t - sonParazit > 0.3f && parazit > 0.15f) { sonParazit = t; Dunya23Ses.Cal("radyo_parazit", Ses.Tur.Sur, 0.25f + parazit * 0.35f, 0.8f + (1f - parazit) * 0.4f); }
+            if (cevriliyor && t - sonParazit > 0.3f && parazit > 0.15f) { sonParazit = t; Dunya23Ses.Cal("radyo_parazit", Ses.Tur.Sur, 0.25f + parazit * 0.35f, 0.8f + (1f - parazit) * 0.4f); }
             float kh = Siklik(ayar.hedef), ko = Siklik(frekans), faz = t * 4f;
             for (int i = 0; i < DalgaN; i++)
             {
@@ -102,8 +109,9 @@ namespace Yaramaz
                 float gur = parazit * 50f * Mathf.Sin(i * 12.9898f + t * 23f);
                 oyuncuDalga[i].anchoredPosition = new Vector2(x, 100 + Mathf.Sin(x * ko + faz) * 70f + gur);
             }
-            if (fark < 0.05f) { kilitSure += dt; gizliSure = 0f; }
-            else if (ayar.gizli >= 0f && Mathf.Abs(frekans - ayar.gizli) < 0.05f) { gizliSure += dt; kilitSure = 0f; }
+            bool temiz = ekParazit < 0.2f;
+            if (fark < tolerans && temiz) { kilitSure += dt; gizliSure = 0f; }
+            else if (temiz && ayar.gizli >= 0f && Mathf.Abs(frekans - ayar.gizli) < tolerans) { gizliSure += dt; kilitSure = 0f; }
             else { kilitSure = Mathf.Max(0f, kilitSure - dt); gizliSure = Mathf.Max(0f, gizliSure - dt); }
             float dolum = Mathf.Clamp01(Mathf.Max(kilitSure, gizliSure) / 0.7f);
             kilitDolu.sizeDelta = new Vector2(390f * dolum, 20f);

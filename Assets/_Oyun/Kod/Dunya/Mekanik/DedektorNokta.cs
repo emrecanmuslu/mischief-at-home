@@ -43,9 +43,27 @@ namespace Yaramaz
         /// Bu bölümdeki ceza (A4 zorluk kararı 2026-12-22): bölüm verisi verirse o (finallerde 1,5 sn), yoksa CezaSaniye.
         public static float BolumCezasi { get { var y = BolumYoneticisi.Etkin; return y != null && y.Veri != null && y.Veri.dedektorCeza > 0f ? y.Veri.dedektorCeza : CezaSaniye; } }
 
+        [Tooltip("Kazı mini oyunu (çeşitlendirme 81–100, 2026-12-28; durum \"tur=firca|olta\"): firca kumu katman katman fırçala (D2),\n" +
+                 "olta mıknatısla içinden çek (D3). Boş: dokunuşla kazılır. kod: olta künyesindeki şifre (S92)")]
+        public string tur = "", kod = "";
+
         public void Dokun()
         {
             if (acildi) { Tween.PunchScale(transform, Vector3.one * 0.05f, 0.25f, 6); return; } // açılmış tepecik: ceza yok
+            if (!string.IsNullOrEmpty(tur))
+            {
+                if (KecePopUp.Acik) return;
+                var p = transform.position;
+                var ayar = new PopUpAyar { tur = tur, kaziHedef = hedef, kaziEsya = icindeki ?? "", kod = hedef ? kod : "", tohum = Mathf.Abs(Mathf.RoundToInt(p.x * 37f + p.z * 11f)) };
+                ayar.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, p); };
+                Tween.PunchScale(transform, Vector3.one * 0.06f, 0.2f, 6);
+                KecePopUp.Ac(PopUpModu.Kazi, ayar, r =>
+                {
+                    if (r != 1 || this == null || acildi) return;
+                    bool tz = !hedef; Ac(); if (tz) Ceza();
+                });
+                return;
+            }
             if (++kazilan < kazmaSayisi) { Kaz(); return; }
             bool tuzakli = !hedef;
             Ac();
@@ -114,7 +132,10 @@ namespace Yaramaz
             if (string.IsNullOrEmpty(durum)) return;
             if (durum.Contains("hedef=1")) hedef = true;
             if (durum.Contains("hedef=0")) hedef = false;
-            if (DurumMetni.Ayir(durum).TryGetValue("icindeki", out var ic)) icindeki = ic;
+            var dm = DurumMetni.Ayir(durum);
+            if (dm.TryGetValue("icindeki", out var ic)) icindeki = ic;
+            if (dm.TryGetValue("tur", out var tr)) tur = tr;
+            if (dm.TryGetValue("kod", out var kd)) kod = kd;
             if (durum.Contains("acik=1") || durum.Contains("bulundu")) { acildi = true; if (ortu != null) ortu.gameObject.SetActive(false); }
         }
     }

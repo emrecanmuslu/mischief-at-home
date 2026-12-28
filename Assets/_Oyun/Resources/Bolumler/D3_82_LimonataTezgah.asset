@@ -21,7 +21,8 @@ MonoBehaviour:
   gorevSimge: {fileID: 21300000, guid: a98f90c0433a71d4e90be2ba45234059, type: 3}
   bitisYazisi:
     anahtar: d3_82.bitis
-    turkce: "Kurdele kesildi, bardak doldu: \xE7ocuk limonatas\u0131n\u0131 yudumluyor!"
+    turkce: "Limon s\u0131k\u0131ld\u0131, bardak doldu: \xE7ocuk limonatas\u0131n\u0131
+      yudumluyor!"
   oda:
     m_AssetGUID: 3dfe1719ad3de94468240fd96be7c7cb
     m_SubObjectName: 
@@ -64,7 +65,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: kurdele=0;onKosul2Esya=limon;onKosul2Yer=sikildi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 54aea4d83ab36694692c42486bf31851
@@ -80,17 +81,17 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
-      m_AssetGUID: adea22460ac7f3446a9172e61ed645fe
+      m_AssetGUID: 01fd572ef4cdf5143b986929f2530141
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-    kimlik: makas
-    konum: {x: 0.1, y: 0.81, z: 0.55}
-    aci: 30
+    kimlik: sikacak
+    konum: {x: 0.12, y: 0.81, z: 0.62}
+    aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: mod=Kes;olayEsya=kurdele;olayYer=kesildi;hedef=sebil;cizim=sebil
+    durum: mod=Kurma;tur=limon;olayEsya=limon;olayYer=sikildi
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 8386ba26b6b10a740ac6c5910339be4e
@@ -189,8 +190,8 @@ MonoBehaviour:
     sureDolunca: devirdi
     gecisler:
     - olay: 2
-      esya: kurdele
-      yer: kesildi
+      esya: limon
+      yer: sikildi
       sonuc: 0
       sonraki: doldur
       kaza: 
@@ -206,6 +207,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: gunesSapkasi
       yer: cocuk
@@ -225,15 +227,16 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: makas
-      yer: sebil
+    - esya: sikacak
+      yer: 
       yazi:
         anahtar: d3_82.ipucu.kurdele.1
-        turkce: "Masadaki makas\u0131 sebilin muslu\u011Fundaki kurdeleye s\xFCr\xFCkle
-          ve kes: musluk a\xE7\u0131ls\u0131n."
+        turkce: "Masadaki limon s\u0131kaca\u011F\u0131na dokun, limonu daire \xE7izerek
+          3 ya da 4 tur s\u0131k: ne az ne \xE7ok!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -252,6 +255,7 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -295,6 +299,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: bardak
       yer: tasti
@@ -313,6 +318,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: gunesSapkasi
       yer: cocuk
@@ -332,6 +338,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -351,7 +358,7 @@ MonoBehaviour:
       turkce: 
     planYazisi:
       anahtar: d3_82.plan.doldur
-      turkce: "Kurdele kesildi! \u015Eimdi sebili kucaklamaya gidiyor."
+      turkce: "Limon s\u0131k\u0131ld\u0131! \u015Eimdi sebili kucaklamaya gidiyor."
     istek: []
     varincaAl: 
     bedel: 0
@@ -362,6 +369,7 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -406,6 +414,7 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Ic
+    gecisTepkisi: 
     oyalanma: 0
     oyalaninca: 
     arama: []

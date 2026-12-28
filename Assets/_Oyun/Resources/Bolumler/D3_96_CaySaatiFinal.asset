@@ -21,7 +21,7 @@ MonoBehaviour:
   gorevSimge: {fileID: 21300000, guid: 8d9c07073a44b6b4ca9c671fde522410, type: 3}
   bitisYazisi:
     anahtar: d3_96.bitis
-    turkce: "Kule dengede, kedi \u0131\u015F\u0131kta, gramofonda ninni: b\xFCy\xFCkannenin
+    turkce: "Fincanlar tepside, kedi \u0131\u015F\u0131kta, gramofonda ninni: b\xFCy\xFCkannenin
       \xE7ay saati kusursuz!"
   oda:
     m_AssetGUID: d827ee1c09698e54087e3bd6e249da5f
@@ -104,7 +104,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: sure=3.5;salinim=1.2
+    durum: sure=3.5;salinim=1.2;tur=tektek
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 267d2d414ec1a6449b80d18de7c34ecc
@@ -169,7 +169,7 @@ MonoBehaviour:
     aci: 90
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: hedef=0.3;gizli=0.85;tuzak=0.6
+    durum: hedef=0.3;gizli=0.85;tuzak=0.6;tur=ince
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: dc7e94a5ea86b8349bf520e76f95141e
@@ -259,6 +259,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: fincanKulesi
       yer: devrildi
@@ -277,6 +278,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: top
       yer: cocuk
@@ -296,6 +298,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -303,7 +306,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_96.ipucu.kule.1
-        turkce: "Fincan kulesine dokun, ye\u015Fil ortada dengede tut."
+        turkce: "Fincan kulesine dokun: \xFCstteki fincanlar\u0131 tek tek tepsiye
+          ta\u015F\u0131, kule durulmadan s\u0131radakini alma."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -321,6 +325,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -362,6 +369,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: ayna
       yer: yanlisAci
@@ -380,6 +388,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: top
       yer: cocuk
@@ -399,6 +408,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -415,7 +425,7 @@ MonoBehaviour:
       turkce: 
     planYazisi:
       anahtar: d3_96.plan.yun
-      turkce: "Kule dengede! \u015Eimdi y\xFCn sepetine gidiyor."
+      turkce: "Fincanlar tepside! \u015Eimdi y\xFCn sepetine gidiyor."
     istek: []
     varincaAl: 
     bedel: 0
@@ -426,6 +436,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -467,6 +480,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: radyo
       yer: yanlisFrekans
@@ -485,6 +499,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: radyo
       yer: gizliFrekans
@@ -503,6 +518,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -510,8 +526,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: d3_96.ipucu.radyo.1
-        turkce: "Gramofonda ninni pla\u011F\u0131n\u0131 yakala: dalgalar\u0131 \xFCst
-          \xFCste oturt."
+        turkce: "Gramofonda ninni pla\u011F\u0131n\u0131 yakala: \xF6nce kaba, sonra
+          ince d\xFC\u011Fmeyle dalgalar\u0131 \xFCst \xFCste oturt."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -528,6 +544,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -570,6 +589,9 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Yat
+    gecisTepkisi: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

@@ -45,6 +45,11 @@ namespace Yaramaz
         public string kesCizim = "";                 // Kes (2026-12-28): fiyonk, balon, camasir, sebil; "" eski genel şerit
         public string pompaTur = "";                 // Pompa (2026-12-28): "" / "el" el pompası, "bisiklet" ayaklı bisiklet pompası (KecePopUp.Pompa.cs)
         public string tur = "";                      // Çeşit (2026-12-28, çeşitlendirme 62–80; yerleşim durumu "tur="): her pencerenin kendi çeşidi (KecePopUp.Cesit.cs)
+        // çeşitlendirme 81–100 (2026-12-28):
+        public string kod = "";                      // Sifre: kilidin şifresi (ör. "371"); Kazi "olta": çıkan künyede yazan şifre
+        public bool kodBilinen;                      // Sifre: şifre künyesi bulundu mu (bulunduysa künye pencerede rakamlarıyla görünür)
+        public bool kaziHedef = true;                // Kazi: altta gerçek hedef var (yoksa tuzak oyuncak fırlar)
+        public string kaziEsya = "";                 // Kazi: gömülü eşyanın türü (anahtar, kurek, kabuk...; çizim seçer)
         public string ek;                            // çıktı
     }
 

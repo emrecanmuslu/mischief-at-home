@@ -45,6 +45,7 @@ namespace Yaramaz.Editor
                 ("D3_ElAynasi", D3ElAynasi), ("D3_GolgeLambasi", D3GolgeLambasi), ("D3_PelusTavsan", D3PelusTavsan), ("D3_PelusBalina", D3PelusBalina),
                 ("D3_PlastikTekne", D3PlastikTekne), ("D3_PlajCantasi", D3PlajCantasi), ("D3_DenizKabugu", D3DenizKabugu), ("D3_GunesSapkasi", D3GunesSapkasi),
                 ("D3_KagitUcak", D3KagitUcak), // 2026-12-28: Seviye 103 kâğıt uçak (çocuğun elinde)
+                ("D3_Oklava", D3Oklava), ("D3_LimonSikacagi", D3LimonSikacagi), // çeşitlendirme 81–100 (2026-12-28): S95, S82
                 ("D3_Kuvet", D3Kuvet), // bölüm sapması (2026-12-20): 101/111 derin kova yerine gerçek küvet
                 // ---- bölüm sapmaları (2026-12-20): ikame modellerin gerçekleri ve eklenen gizliler
                 ("D3_Gramofon", D3Gramofon), ("D3_Tirmik", D3Tirmik), ("D3_Pusula", D3Pusula), ("D3_DenizYildizi", D3DenizYildizi),
@@ -78,6 +79,7 @@ namespace Yaramaz.Editor
             "D2_CiftYatak/Iskelet", "D2_CalismaTezgahi/Tabla", "D2_KilerRafi/Direk", "D2_KilerRafi/Raflar", "D2_MaketGemi/Govde", "D2_KaraTahta/Cerceve",
             "D2_BuharliCam/Cerceve", "D2_RuzgarCani/Govde", "D2_MakyajMasasi/AynaCerceve", "D2_BoyaKutusu/FircaSap", "D2_Firilak/Sap", "D2_KusYemligi/Taban", "D2_BalkonMasasi/Ust", "D2_AcikYemlik/Tepsi",
             "D3_Sezlong/Iskelet", "D3_Ranza/Iskelet", "D3_Hamak/Iskelet", "D3_PlajSemsiyesi/Direk", "D3_CanSimidiDiregi/IskeleDiregi", "D3_FincanKulesi/Tepsi",
+            "D3_Oklava/Govde", "D3_Oklava/Sap",
             "D3_GolgeLambasi/Govde", "D3_EskiRadyo/Govde", "D2_HazineSandigi/Govde", "D2_HazineKapak/Kapak", "D3_CamFanus/Taban", "D3_UyuyanBuyukanne/Koltuk", "D3_SuKovasiDerin/Tutamak",
         };
 
@@ -700,6 +702,22 @@ namespace Yaramaz.Editor
             var (k, m, _) = D23PopUpEsya("D3_CamFanus", "camFanus", PopUpModu.DengeKule);
             D23Saydam(m, "Cam", 0.32f);
             D23Kaydet(k, "Esya/D3_CamFanus");
+        }
+
+        /// Oklava (çeşitlendirme 81–100, S95): taşınır (büyük boy 1,2); dokununca hamur toplama penceresi (PopUpModu.Oklava).
+        static void D3Oklava()
+        {
+            var k = D23BasitTasinir("D3_Oklava", "oklava", 0.35f, D23Kumas, "Govde", 1.2f);
+            var p = D23PopUp(k, PopUpModu.Oklava); p.olayEsya = "hamur"; p.olayYer = "toplandi";
+            D23Kaydet(k, "Esya/D3_Oklava");
+        }
+
+        /// Cam limon sıkacağı (çeşitlendirme 81–100, S82): taşınır (büyük boy 1,4); dokununca limon sıkma penceresi (Kurma "limon").
+        static void D3LimonSikacagi()
+        {
+            var k = D23BasitTasinir("D3_LimonSikacagi", "sikacak", 0.3f, D23Seramik, "Limon", 1.4f, true);
+            var p = D23PopUp(k, PopUpModu.Kurma); p.pompaTur = "limon"; p.olayEsya = "limon"; p.olayYer = "sikildi";
+            D23Kaydet(k, "Esya/D3_LimonSikacagi");
         }
 
         /// Telsiz: taşınır (büyük boy 1,3); dokununca Frekans penceresi.

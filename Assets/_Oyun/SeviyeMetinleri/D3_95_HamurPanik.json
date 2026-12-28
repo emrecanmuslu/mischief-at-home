@@ -8,12 +8,12 @@
         "ozel": 0,
         "gorev": {
             "anahtar": "d3_95.gorev",
-            "turkce": "Delilleri karart! Her yer hamur kırıntısı, camda reçelli el izi, yüzü reçel: büyükanne 34 saniyede burada!"
+            "turkce": "Delilleri karart! Her yer hamur kırıntısı, fırın açık, yüzü reçel: büyükanne 34 saniyede burada!"
         },
         "gorevSimge": "@Assets/_Oyun/Arayuz/Doku/Simgeler/un.png#un:Sprite",
         "bitisYazisi": {
             "anahtar": "d3_95.bitis",
-            "turkce": "Yerler süpürüldü, yüz silindi, cam parlıyor: büyükanne \"Ne uslu torun!\" dedi!"
+            "turkce": "Hamur toplandı, yüz silindi, fırın kapandı: büyükanne \"Ne uslu torun!\" dedi!"
         },
         "oda": "@Assets/_Oyun/Prefablar/Oda/Mutfak.prefab",
         "kameraYeri": {
@@ -75,8 +75,8 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/MtfOcak.prefab",
-                "kimlik": "",
+                "prefab": "@Assets/_Oyun/Prefablar/Mobilya/D3_FirinOcak.prefab",
+                "kimlik": "firin",
                 "konum": {
                     "x": -1.100000023841858,
                     "y": 0.0,
@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "",
+                "durum": "mod=Kadran;kadran=firin;olayEsya=firin;olayYer=kapandi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -137,29 +137,6 @@
                 },
                 "kilitli": false,
                 "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_BuharliCam.prefab",
-                "kimlik": "pencereCami",
-                "konum": {
-                    "x": -0.10000000149011612,
-                    "y": 1.1200000047683716,
-                    "z": 2.2200000286102297
-                },
-                "aci": 0.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "olayEsya=pencereCami",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -328,29 +305,6 @@
                 }
             },
             {
-                "prefab": "@Assets/_Oyun/Prefablar/Esya/YnRobotSupurge.prefab",
-                "kimlik": "supurge",
-                "konum": {
-                    "x": 1.600000023841858,
-                    "y": 0.0,
-                    "z": -1.600000023841858
-                },
-                "aci": 315.0,
-                "renk": {
-                    "r": 1.0,
-                    "g": 1.0,
-                    "b": 1.0,
-                    "a": 0.0
-                },
-                "kilitli": false,
-                "durum": "",
-                "olcek": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                }
-            },
-            {
                 "prefab": "@Assets/_Oyun/Prefablar/Esya/YnYuzSilme.prefab",
                 "kimlik": "",
                 "konum": {
@@ -389,7 +343,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "kosullar=Dokunuldu supurge temizledi|Dokunuldu yuz silindi|Dokunuldu pencereCami buharSilindi",
+                "durum": "kosullar=Dokunuldu hamur toplandi|Dokunuldu yuz silindi|Dokunuldu firin kapandi",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -405,6 +359,29 @@
                     "z": -0.6000000238418579
                 },
                 "aci": 60.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D3_Oklava.prefab",
+                "kimlik": "oklava",
+                "konum": {
+                    "x": -0.75,
+                    "y": 0.7300000190734863,
+                    "z": -0.5
+                },
+                "aci": 15.0,
                 "renk": {
                     "r": 1.0,
                     "g": 1.0,
@@ -532,7 +509,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 2,
@@ -555,72 +533,27 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "carpti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "carpti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "kaptanKedi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d3_95.bitis.supurge",
-                            "turkce": "Kedi süpürgenin kaptanı oldu: büyükanne kahkahadan delilleri görmedi!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "supurge",
+                        "esya": "oklava",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_95.ipucu.panik.1",
-                            "turkce": "Robot süpürgeye dokun, yerdeki hamur kırıntılarını süpür."
+                            "turkce": "Masadaki oklavaya dokun, hamur topunu kırıntıların üstünden yavaşça yuvarla."
                         }
                     },
                     {
-                        "esya": "pencereCami",
+                        "esya": "firin",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_95.ipucu.panik.2",
-                            "turkce": "Dolabın üstündeki camdaki reçelli el izini parmağınla sil."
+                            "turkce": "Fırına dokun, saat düğmesini sola, 0'a çevir: zil çalmasın!"
                         }
                     },
                     {
@@ -655,6 +588,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -708,7 +644,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 2,
@@ -731,53 +668,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "carpti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "carpti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "kaptanKedi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d3_95.bitis.supurge",
-                            "turkce": "Kedi süpürgenin kaptanı oldu: büyükanne kahkahadan delilleri görmedi!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
@@ -813,6 +705,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -866,72 +761,27 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "carpti",
-                        "sonuc": 2,
-                        "sonraki": "",
-                        "kaza": "carpti",
-                        "gizli": false,
-                        "hemen": true,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "",
-                            "turkce": ""
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
-                    },
-                    {
-                        "olay": 2,
-                        "esya": "supurge",
-                        "yer": "kaptanKedi",
-                        "sonuc": 1,
-                        "sonraki": "",
-                        "kaza": "",
-                        "gizli": true,
-                        "hemen": false,
-                        "karartir": false,
-                        "alir": false,
-                        "erken": false,
-                        "bitis": {
-                            "anahtar": "d3_95.bitis.supurge",
-                            "turkce": "Kedi süpürgenin kaptanı oldu: büyükanne kahkahadan delilleri görmedi!"
-                        },
-                        "bedel": false,
-                        "bedelEsya": "",
-                        "bedelSimge": {
-                            "instanceID": 0
-                        },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "supurge",
+                        "esya": "oklava",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_95.ipucu.son.1",
-                            "turkce": "Robot süpürgeye dokun, yerdeki hamur kırıntılarını süpür."
+                            "turkce": "Masadaki oklavaya dokun, hamur topunu kırıntıların üstünden yavaşça yuvarla."
                         }
                     },
                     {
-                        "esya": "pencereCami",
+                        "esya": "firin",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d3_95.ipucu.son.2",
-                            "turkce": "Dolabın üstündeki camdaki reçelli el izini parmağınla sil."
+                            "turkce": "Fırına dokun, saat düğmesini sola, 0'a çevir: zil çalmasın!"
                         }
                     }
                 ],
@@ -956,6 +806,9 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -969,32 +822,10 @@
                 "kimlik": "anneGordu",
                 "yazi": {
                     "anahtar": "d3_95.kaza.anneGordu",
-                    "turkce": "Büyükanne kapıda: hamur her yerde, camda el izi… \"Bu ne hâl?\""
+                    "turkce": "Büyükanne kapıda: hamur her yerde, fırın tütüyor… \"Bu ne hâl?\""
                 },
                 "kirilan": "",
                 "nereye": "",
-                "yaklasma": 0.550000011920929,
-                "efekt": 0,
-                "tasi": "",
-                "alip": "",
-                "once": "",
-                "basina": false,
-                "tetik": "",
-                "tirmanYeri": {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 0.0
-                },
-                "iz": "Un"
-            },
-            {
-                "kimlik": "carpti",
-                "yazi": {
-                    "anahtar": "d3_95.kaza.carpti",
-                    "turkce": "Bam! Süpürge çocuğa çarptı: un bulutu tavana!"
-                },
-                "kirilan": "",
-                "nereye": "supurge",
                 "yaklasma": 0.550000011920929,
                 "efekt": 0,
                 "tasi": "",

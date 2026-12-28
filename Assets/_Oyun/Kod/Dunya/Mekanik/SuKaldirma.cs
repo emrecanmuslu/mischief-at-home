@@ -16,6 +16,19 @@ namespace Yaramaz
         public float altY = 0.05f, ustY = 0.42f;
         [Tooltip("Yüzen eşya yüzeye varınca kabın dışına (önüne) fırlar (dar boru)")] public bool firlat;
         bool tipali, doldu;
+        /// Tıpa giderde ve kova henüz dolmadı (T2 seviye penceresi bunu sorar: tıpasız su doğrudan gidere akar).
+        public bool SeviyeAcilir => tipali && !doldu;
+
+        /// T2 seviye penceresi taştı (2026-12-28): kovanın kenarından su taşar (sıçrama, şapırtı), "taşti" yayınlanır; kova dolmaz,
+        /// oyuncu musluğu yeniden açıp dener.
+        public void Tasti()
+        {
+            var p = transform.position + Vector3.up * (ustY + 0.05f);
+            for (int i = 0; i < 8; i++) Tween.Delay(this, i * 0.06f, k => Parcacik.Ucur(p + Random.insideUnitSphere * 0.12f, p + Random.insideUnitSphere * 0.3f + Vector3.down * 0.4f, new Color(0.62f, 0.84f, 0.98f, 0.9f), 0.035f, 0.5f));
+            Ses.Cal3B(Ses.Tur.SuSicrama, p, 0.8f, 1f, 10f);
+            Titresim.Cal(Titresim.Tur.Orta);
+            Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "tasti");
+        }
 
         protected override void OnEnable() { base.OnEnable(); Olaylar.Oldu += Dinle; }
         protected override void OnDisable() { base.OnDisable(); Olaylar.Oldu -= Dinle; }

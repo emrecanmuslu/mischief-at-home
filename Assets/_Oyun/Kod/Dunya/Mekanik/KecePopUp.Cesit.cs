@@ -35,7 +35,7 @@ namespace Yaramaz
                 case PopUpModu.Kilit: return KilitBaslik();
                 case PopUpModu.Koku: return KokuBaslik();
             }
-            return null;
+            return Cesit2Baslik();
         }
 
         bool CesitKur()
@@ -51,7 +51,7 @@ namespace Yaramaz
                 case PopUpModu.Kilit: KilitKur(); return true;
                 case PopUpModu.Koku: KokuKur(); return true;
             }
-            return false;
+            return Cesit2Kur();
         }
 
         bool CesitBasti(Vector2 y)
@@ -67,7 +67,7 @@ namespace Yaramaz
                 case PopUpModu.Kilit: KilitBasti(y); return true;
                 case PopUpModu.Koku: KokuBasti(y); return true;
             }
-            return false;
+            return Cesit2Basti(y);
         }
 
         bool CesitKare(Vector2 y, bool bas, float dt)
@@ -84,7 +84,7 @@ namespace Yaramaz
                 case PopUpModu.Kilit: KilitKare(y, bas, dt); return true;
                 case PopUpModu.Koku: KokuKare(y, bas, dt); return true;
             }
-            return false;
+            return Cesit2Kare(y, bas, dt);
         }
 
         bool CesitBirakti(Vector2 y)
@@ -99,7 +99,7 @@ namespace Yaramaz
                 case PopUpModu.Kilit: KilitBirakti(y); return true;
                 case PopUpModu.Koku: KokuBirakti(y); return true;
             }
-            return false;
+            return Cesit2Birakti(y);
         }
 
         /// Başlığı bir an başka bir uyarıya çevirip sallar, sonra eski başlığa döner (çeşitlerin "dikkat" anı).

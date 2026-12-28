@@ -12,7 +12,28 @@ namespace Yaramaz
     {
         [Tooltip("Anahtar mini oyunu (2026-12-28, çeşitlendirme; yerleşim durumu \"tur=cevir|deste\"): boşsa anahtar kendiliğinden döner")]
         public string tur;
-        public void BaslangicDurumu(string durum) { if (DurumMetni.Ayir(durum).TryGetValue("tur", out var v)) tur = v; }
+        public void BaslangicDurumu(string durum)
+        {
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("tur", out var v)) tur = v;
+            if (d.TryGetValue("kod", out var k)) kod = k;
+            if (d.TryGetValue("kunye", out var ku)) kunye = ku;
+        }
+        [Tooltip("Şifreli kilit (2026-12-28, S92; \"tur=sifre;kod=371;kunye=kutu3\"): anahtar yerine kadranla açılır. kunye: şifrenin yazılı\n" +
+                 "olduğu künyeyi çıkaran nokta ('bulundu' olunca pencere şifreyi gösterir)")]
+        public string kod = "", kunye = "";
+        bool kunyeBulundu;
+        public bool SifreMi => tur == "sifre";
+
+        /// Şifreli kilide dokunuldu: kadran penceresi açılır; doğru şifrede kilit açılır (açılır parça kendiliğinden açılır).
+        public void SifreAc()
+        {
+            if (!kapali || KecePopUp.Acik) return;
+            var konum = transform.position;
+            var ayar = new PopUpAyar { kod = kod, kodBilinen = kunyeBulundu || string.IsNullOrEmpty(kunye) };
+            ayar.gurultu = m => { var gb = Object.FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
+            KecePopUp.Ac(PopUpModu.Sifre, ayar, r => { if (r == 1 && this != null) Coz(); });
+        }
         [Tooltip("Kilidi açan eşyanın kimliği")]
         public string anahtar = "anahtar";
         [Tooltip("Anahtar deliği: anahtar buraya bırakılır (nokta yuva, yalnız anahtarı kabul eder)")]
@@ -27,6 +48,7 @@ namespace Yaramaz
 
         void OlayGeldi(Olay o)
         {
+            if (!string.IsNullOrEmpty(kunye) && o.tur == OlayTuru.Dokunuldu && o.esya == kunye && o.yer == "bulundu") kunyeBulundu = true;
             if (!kapali || o.tur != OlayTuru.Konuldu || delik == null || o.yer != delik.kimlik || o.esya != anahtar) return;
             var e = Etkilesimli.Bul(anahtar) as SurukleEsya;
             if (!string.IsNullOrEmpty(tur) && e != null && delik != null)
