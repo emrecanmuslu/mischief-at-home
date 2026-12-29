@@ -175,6 +175,18 @@
 
 **Sürükleme önde kalır (kullanıcı kuralı 2026-12-13):** tutulan eşya parmağın altındaki nesnenin hep önünde, kamera ile arasında durur (dolap önü, sandık yanı; parmak ışını boyunca yüzeyden geri çekilir). Yolu bir mobilyanın yan yüzü keserse hemen, başka türlü takılırsa ~0,2 sn sonra önüne atlar; bırakıldığı an hâlâ arkada kalmışsa parmağın gösterdiği yere geçer.
 
+**Alet sürükle-bırak her alette (kullanıcı bulguları 2026-12-29):** makasın sürükle-bırak dili tornavida ve koli bandına da genellendi: yerleşimde `hedef=<kimlik>` olan alet (Kes/Vida/Bant) hedefe sürüklenir; tutulunca hedef hafifçe parlar, yaklaşınca güçlü parlar ve tam değeceği noktanın üstünde aletin yeşil keçe simgesi (makas / tornavida / bant rulosu) çıkar; bırakınca pencere açılır, başka yere bırakılan alet yerine hoplar; dokunmak yalnız "Tornavidayı priz kutusunun vidasına sürükle!" gibi balon çıkarır. **Alet şartı** (`alet=tornavida`): robotun pil kapağı vidası artık eli boş sökülüp sıkılamaz; robota dokununca "Bunun için tornavida lazım" balonu ve tornavida parlar; tornavida robota sürüklenince vida penceresi açılır (yalnız robotun sırtı parlar, simge vidanın üstünde). Vida penceresi hangi vidayı çevirdiğini söyler ve çizer (priz kutusu: beyaz kapak, üç priz ağzı; robot: mavi-gri metal sırt). Bölümler: Vida 46, 48, 68, 70, 79; Bant 16, 40, 54, 67, 69, 70.
+**Kapalı kaptaki eşya (2026-12-29, S60):** kapalı bir kabın (kapaklı kutu, çizme, dolap) içinde saklı eşya kap açılmadan hiç seçilmez; parmak kabın kendisine gider (önce kabın yakın bakışı). Saklı kurmalı araba kurulamaz.
+**Geçiş boşluğunda ipucu (2026-12-29, S60):** bir adım yapıldıktan sonra çocuk tepki verirken ipucu "bekle" demez, sıradaki durumun adımını gösterir.
+**Kurmalı araba fark edilir (S60):** kurulan araba yola çıkınca çocuk ütüdeyken "?" diye bakıp devam eder; ütü sustuktan sonra arabanın peşinden koşup onu alır (ikinci çözüm).
+**Gömen yuva (`gom=1`, S69):** saklama kabına (çamaşır sepeti) konan eşya çamaşırların altına süzülür ve görünmez olur; çamaşırlar kabarır, hışırtı.
+**Alçak kap mıknatısı (`miknatis=0.45`, S71):** sandığın üstüne bırakılan kova kenara takılmadan ortasına çekilip içine oturur. Oyuncak sandıkları kapağı duvara, ön yüzü kameraya bakacak şekilde döndürüldü (71, 72, 73, 86, 114).
+**Hortum havuzu doldurur (S62):** havuz 4 sn'de dolar, içindeki su akış tuttukça yükselir (`sure=4;suSeviye=1`). Rüzgâr çanı tenteye ipe asılı (`asili=2.5`), çalınca ipinden sallanır.
+**Ebeveyn gelir (`Durum.gelen`, S70):** hediye hazır olunca baba kapıdan girip alkışlar; çocuk hediyeyi elinden atmaz.
+**Sandık kilidi yönlendirmesi (S66):** kilit penceresinde yarıkta anahtarın soluk gölgesi (nereye), anahtardan gölgeye noktalı yay (hangi yöne), yaklaştıkça yeşillenen anahtar, ilk dokunuşa dek dönen beyaz parmak; anahtar girince çeyrek tur yayı dolar.
+**Robot süpürge (61 ve süpürge bölümleri):** arkadaki iz kaldırıldı; nişan çizgisi halının/kilimin altına girmez, her zaman üstte çizilir.
+**Yatınca sarılır:** çocuk kucağındaki ayıcıkla yatınca ayıcık iki elinin arasına, göğsünün önüne gelir.
+
 **Modelin kendi minderi (kullanıcı kuralı 2026-12-13):** mobilya modelinde zaten olan minder/yastık ayrıca eklenmez; modelden ayrılıp taşınabilir eşya yapılır (kanepenin iki mavi minderi, koltuğun minderi, yatağın yastığı). Başta modeldeki gibi yaslanık ve sabit durur, tutulunca serbest kalır.
 
 **Çocuğa verme (kullanıcı isteği 2026-12-13):** herhangi bir eşya sürüklenirken çocuğun üstüne (ya da dibine) gelince kilide yaklaşan anahtar gibi tepki verir: eşya hafif zıplar + tık, çocuk almak için kollarını uzatır, balonu sallanır. Bırakınca eşya kendiliğinden çocuğun önüne süzülür ve "çocuğa verildi" sayılır; parmak çocuktan ayrılınca kollar iner.
