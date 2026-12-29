@@ -21,6 +21,8 @@ namespace Yaramaz
         [Tooltip("Tekrar tetiklenebilir (kaza hedefleri değil; bir kez)")]
         public bool bitti;
         [System.NonSerialized] public float birikim;
+        /// Dolma oranı 0..1 (2026-12-29: havuzun suyu yükselir; HavuzSuyu). Yalnız akış değerken çağrılır.
+        public event System.Action<float> Ilerledi;
         void OnEnable() => Hepsi.Add(this);
         void OnDisable() => Hepsi.Remove(this);
         public Vector3 Merkez => transform.position;
@@ -30,6 +32,7 @@ namespace Yaramaz
         {
             if (!etkin || bitti) return false;
             birikim += dt;
+            Ilerledi?.Invoke(Mathf.Clamp01(birikim / Mathf.Max(0.01f, sure)));
             if (birikim < sure) return false;
             bitti = true;
             foreach (var m in GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olayYer);
@@ -51,6 +54,8 @@ namespace Yaramaz
             if (d.TryGetValue("sure", out v)) sure = DurumMetni.Sayi(v, sure);
             if (d.TryGetValue("hava", out v)) hava = DurumMetni.Evet(v);
             if (d.TryGetValue("su", out v)) su = DurumMetni.Evet(v);
+            if (d.TryGetValue("asili", out v) && GetComponent<AsiliIp>() == null) gameObject.AddComponent<AsiliIp>().Kur(DurumMetni.Sayi(v, 2.4f));
+            if (d.TryGetValue("suSeviye", out v) && DurumMetni.Evet(v) && GetComponent<HavuzSuyu>() == null) gameObject.AddComponent<HavuzSuyu>().Kur(this);
         }
 
         /// Akış üstünden çekildi: birikim yavaşça söner.
