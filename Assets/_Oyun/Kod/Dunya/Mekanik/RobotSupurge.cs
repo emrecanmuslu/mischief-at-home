@@ -14,7 +14,7 @@ namespace Yaramaz
     /// (oyuncu bu arada peçete verebilir). Update yalnız sürüşte iş yapar.
     /// His (mobil test 3, 2026-12-22, kullanıcı kararı): ağırlık (yumuşak kalkış/duruş, dönüşte gövde içe hafif yatar, hızlanınca
     /// burun kalkar, frende eğilir), titreşim (mobilyaya çarpınca kısa sert, halı/eşik/zemin değişiminde hafif; Ayarlar → Titreşim),
-    /// ses (motor perdesi hıza bağlı, çarpınca plastik "tık"), görsel (fırça hıza göre döner, arkasında temizlenmiş iz, kırıntıdan
+    /// ses (motor perdesi hıza bağlı, çarpınca plastik "tık"), görsel (fırça hıza göre döner (arkasındaki iz kaldırıldı, kullanıcı 2026-12-29), kırıntıdan
     /// toz emilir), kamera (çarpınca küçük sarsıntı; hızlanınca görüş alanı hafif genişler; Ayarlar → Kamera sarsıntısı).
     /// </summary>
     public partial class RobotSupurge : Etkilesimli, IDokunulur, IGirisYakalayici, ITestCozum, IBaslangicDurumu
@@ -28,9 +28,8 @@ namespace Yaramaz
         Vector2 girdi, tabanEkran; Vector3 hizV; bool bitti, kediBindi, carpti;
         RectTransform taban, topuz, ipucu, birakD; Tween ipucuTw; Transform binen; bool basili;
         DonguSesi motor; float sonTok, sonVizilti; // motor uğultusu + fırça hışırtısı (3B); mobilyaya sürtünce tok ses
-        // his (mobil test 3): ağırlık ve yatma, zemin değişimi, temiz iz
+        // his (mobil test 3): ağırlık ve yatma, zemin değişimi
         Vector3 ivmeV; Quaternion yon = Quaternion.identity; bool yonHazir; float yatma, burun, tumsek, sonZeminBak, sonTik; Collider sonZemin; float sonZeminY;
-        TrailRenderer iz; Material izMat;
         const float JoyYaricap = 175f;
         Vector4 sinir = new(-2.5f, 2.5f, -2.5f, 2.5f);
 
@@ -50,7 +49,6 @@ namespace Yaramaz
             if (Sekme) SekmeKur(); else { JoystickKur(); IpucuGoster(true); }
             var ek = Object.FindFirstObjectByType<EvKamerasi>(); if (ek != null) ek.surulen = transform;
             yon = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); yonHazir = true; ivmeV = Vector3.zero; sonZemin = null;
-            IzKur();
         }
 
         // ------------------------------------------------------------------ joystick
@@ -221,22 +219,6 @@ namespace Yaramaz
             tumsek = -1.5f;
         }
 
-        /// Temiz iz: süpürgenin geçtiği yerde zeminde soluk, açık bir şerit kalır ve yavaşça söner (yalnız sürülürken uzar).
-        void IzKur()
-        {
-            if (iz != null) { iz.emitting = true; return; }
-            var ay = ArayuzAyarlari.Ornek; if (ay == null || ay.duzRenk == null) return;
-            var g = new GameObject("TemizIz"); g.transform.SetParent(transform, false);
-            g.transform.localPosition = new Vector3(0f, 0.006f, -yaricap * 0.2f); g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            iz = g.AddComponent<TrailRenderer>();
-            izMat = new Material(ay.duzRenk) { name = "TemizIz" }; izMat.SetColor("_BaseColor", new Color(1f, 0.99f, 0.95f)); CocukIzi.Saydam(izMat, 1f);
-            iz.sharedMaterial = izMat; iz.alignment = LineAlignment.TransformZ; iz.time = 7f; iz.minVertexDistance = 0.06f;
-            iz.widthMultiplier = yaricap * 1.7f; iz.numCapVertices = 2;
-            iz.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; iz.receiveShadows = false;
-            iz.colorGradient = new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                alphaKeys = new[] { new GradientAlphaKey(0.16f, 0f), new GradientAlphaKey(0.1f, 0.6f), new GradientAlphaKey(0f, 1f) } };
-        }
-
         public void TestCoz()
         {
             foreach (var c in Kirinti.Hepsi) if (!c.Temiz) c.Temizle();
@@ -314,12 +296,11 @@ namespace Yaramaz
             SekmeKapat();
             if (isik != null) Parca.CanliBoya(isik, new Color(0.4f, 0.7f, 1f)); // malzeme kopyası üretmez (paket 2)
             motor?.Kapa(0.5f);
-            if (iz != null) iz.emitting = false; // iz yerinde kalır, kendiliğinden söner
             if (ek != null) ek.hizGenislet = 1f;
             if (yonHazir) transform.rotation = yon; // eğim sıfırlanır
         }
 
         protected override void OnDisable() { base.OnDisable(); Durdur(); }
-        void OnDestroy() { if (izMat != null) Destroy(izMat); if (nisanMat != null) Destroy(nisanMat); }
+        void OnDestroy() { if (nisanMat != null) Destroy(nisanMat); }
     }
 }

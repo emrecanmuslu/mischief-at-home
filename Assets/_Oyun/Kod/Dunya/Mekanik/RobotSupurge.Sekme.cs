@@ -90,14 +90,12 @@ namespace Yaramaz
             Tween.PunchScale(transform, new Vector3(-0.06f, 0.05f, 0.08f) * nisanGuc, 0.25f, 5);
             Parcacik.Tutam(transform.position - nisanYon * 0.15f + Vector3.up * 0.03f, new Color(0.9f, 0.88f, 0.82f, 0.7f), 6, 0.2f, 0.2f, 0.035f, 0.5f);
             motor?.Perde(1.15f);
-            if (iz != null) iz.emitting = true;
             var ek = EvKamerasi.Etkin; if (ek != null) ek.surulen = transform;
         }
 
         void SekmeKare(float dt)
         {
             if (firca != null) firca.Rotate(0, (240f + hizV.magnitude * 400f) * dt, 0, Space.Self);
-            if (iz != null) iz.emitting = kosuyor; // temiz iz yalnız atışta uzar
             if (!kosuyor) return;
             float h = hizV.magnitude;
             motor?.Perde(0.86f + Mathf.Clamp01(h / SekmeAzHiz) * 0.4f);
@@ -110,7 +108,6 @@ namespace Yaramaz
             if (h < 0.05f)
             {
                 kosuyor = false; hizV = Vector3.zero; motor?.Perde(0.86f);
-                if (iz != null) iz.emitting = false;
                 Ses.Cal3B(Ses.Tur.Tik, transform.position, 0.35f, 0.7f, 5f);
                 // yeniden nişan: ipucu kısa süre görünür (ilk iki atıştan sonra artık çıkmaz)
                 if (!bitti && atis < 3 && ipucu != null) { Tween.Scale(ipucu, Vector3.one, 0.3f, Ease.OutBack); }
@@ -156,7 +153,10 @@ namespace Yaramaz
                 var ay = ArayuzAyarlari.Ornek; if (ay == null || ay.izMalzemesi == null) return;
                 var g = new GameObject("SekmeNisan"); g.transform.SetParent(transform.parent, false);
                 nisan = g.AddComponent<LineRenderer>();
-                nisanMat = new Material(ay.izMalzemesi) { name = "SekmeNisan" };
+                // her zaman üstte (2026-12-29, kullanıcı bulgusu: çizgi halının altına giriyordu): derinliğe bakmayan çizgi gölgelendiricisi
+                var ustte = Resources.Load<Shader>("Efekt/UstteCizgi");
+                nisanMat = ustte != null ? new Material(ustte) { name = "SekmeNisan" } : new Material(ay.izMalzemesi) { name = "SekmeNisan" };
+                if (ustte != null && ay.izMalzemesi.HasProperty("_BaseMap")) nisanMat.SetTextureScale("_BaseMap", ay.izMalzemesi.GetTextureScale("_BaseMap"));
                 nisanMat.SetTexture("_BaseMap", NoktaDokusu()); // iz gölgesi dokusu kenetli (Clamp): döşenince yalnız ilk nokta görünüyordu
                 nisan.sharedMaterial = nisanMat; nisan.textureMode = LineTextureMode.Tile; nisan.alignment = LineAlignment.TransformZ;
                 g.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
