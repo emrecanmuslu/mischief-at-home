@@ -79,6 +79,43 @@ namespace Yaramaz
             });
         }
 
+        /// Varışta ebeveyn gelir (Durum.gelen, 2026-12-29, S70 "Tamir hediye": hediye hazır olunca baba gelmiyor, çocuk robotu yere
+        /// atıyordu). Kapıda ayak sesleri, kapı açılır, ebeveyn (Karakterler/Baba ya da Anne) girip çocuğa döner ve memnun alkışlar;
+        /// çocuk önce şaşırır, sonra sevinir. Elindeki hediye kucağında kalır (ElindekiniAt yok). Sonra kutlama ve başarı.
+        void GelenGelir(Durum d)
+        {
+            AgirBitir(hemen: true);
+            BasariYeriniKaydet(new Gecis { sonuc = Sonuc.Basari, esya = d.hedef });
+            aktif = false; durum = null; Kilitle(); IpucuKapat(); sonucSuruyor = true;
+            if (d.bitis != null && !string.IsNullOrEmpty(d.bitis.turkce)) BasariYazisi = d.bitis;
+            var kapi = GelenKapisi();
+            for (int i = 0; i < 3; i++) Tween.Delay(this, i * 0.38f, t => Ses.Cal3B(Ses.Tur.AdimAhsap, kapi + Vector3.up * 0.2f, 1.6f, 0.8f, 18f));
+            cocuk.Dur(); cocuk.BalonGizle();
+            cocuk.BakDon(kapi);
+            if (evKamerasi != null) evKamerasi.SonucOdak(true);
+            string kim = d.gelen;
+            Tween.Delay(this, 1.2f, t =>
+            {
+                float gir = AnneGelisi.Baslat(t.bolumKok, kapi, t.cocuk.transform.position, kizgin: false, karakter: kim);
+                Tween.Delay(t, 0.4f, u => u.cocuk.Saskin());
+                Tween.Delay(t, gir + 0.3f, u => { u.cocuk.Sevin(); u.Kutlayip(); });
+            });
+        }
+
+        /// Ebeveynin gireceği kapı: bölümün anneYeri; verilmediyse çocuğa en yakın kapı kanadı.
+        Vector3 GelenKapisi()
+        {
+            if (Veri.anneYeri.sqrMagnitude > 0.01f) return Veri.anneYeri;
+            var c = cocuk.transform.position; float en = float.MaxValue; var yer = c;
+            foreach (var t in bolumKok.GetComponentsInChildren<Transform>())
+                if (t.name == "KapiKanat" || t.name == "Kapi")
+                {
+                    var r = t.GetComponentInChildren<Renderer>(); var p = r != null ? r.bounds.center : t.position; p.y = c.y;
+                    float m = (p - c).sqrMagnitude; if (m < en) { en = m; yer = p; }
+                }
+            return yer;
+        }
+
         // bölüm başında eşyalar parlamaz (kullanıcı 2026-12-13): oyuncu neyin oynadığını kendi keşfeder; ipucu düğmesi yardım eder
 
         public void Durdur()

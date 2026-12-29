@@ -604,6 +604,9 @@ namespace Yaramaz
             var b = mr.bounds.size; if (Mathf.Max(b.x, Mathf.Max(b.y, b.z)) < 0.3f) mr.shadowCastingMode = ShadowCastingMode.Off;
         }
 
+        /// Bölümde kapıdan girecek ebeveyn var mı (Durum.gelen): kapı birleşik ağa katılmaz, açılabilsin.
+        bool GelenVar { get { if (Veri == null || Veri.durumlar == null) return false; foreach (var d in Veri.durumlar) if (!string.IsNullOrEmpty(d.gelen)) return true; return false; } }
+
         void OdaBirlestir(GameObject oda)
         {
             birlesecek.Clear();
@@ -611,7 +614,7 @@ namespace Yaramaz
             {
                 if (!k.TryGetComponent<MeshFilter>(out var mf) || !k.TryGetComponent<MeshRenderer>(out var mr)) continue;
                 if (mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mr.enabled || !Duragan(k.transform, oda.transform)) continue;
-                if (Veri != null && Veri.anneSure > 0f && (k.name == "Kapi" || k.name == "KapiKolu")) continue; // anne bu kapıyı açıp girecek (AnneGelisi)
+                if (Veri != null && (Veri.anneSure > 0f || GelenVar) && (k.name == "Kapi" || k.name == "KapiKolu")) continue; // anne bu kapıyı açıp girecek (AnneGelisi)
                 KucukGolgeKapat(mr);
                 k.enabled = false; // yeniden etkinleşirse ağı baştan kurup birleşik ağı bozmasın
                 birlesecek.Add(k.gameObject);

@@ -414,6 +414,7 @@ namespace Yaramaz
             if (d.varinca == Varis.Basari)
             {
                 Tepki(d.varincaTetik)?.CocukVardi();
+                if (!string.IsNullOrEmpty(d.gelen)) { GelenGelir(d); return; } // ebeveyn kapıdan girer, çocuk elindekini atmaz (S70)
                 var bg = new Gecis { sonuc = Sonuc.Basari, bedel = d.bedel, bedelEsya = d.bedelEsya, bedelSimge = d.bedelSimge, bitis = d.bitis, alir = !string.IsNullOrEmpty(d.varincaAl), esya = d.varincaAl };
                 // eşyayı alıp onunla eylem (2026-12-27 gece denetimi): "Sula:saksi" bardağı alır, saksıya gidip sular; "Ic" kupayı alıp içer
                 string har = d.varisHareketi ?? "", kalan = null;

@@ -65,7 +65,7 @@ MonoBehaviour:
     aci: 180
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: olayEsya=robotKapak;yon=1
+    durum: olayEsya=robotKapak;yon=1;alet=tornavida
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 8040a4661138afd4899190a01ccb115f
@@ -78,7 +78,7 @@ MonoBehaviour:
     aci: 60
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: olayEsya=robot;olayYer=bantlandi;yakin=robot;bantHedef=robot
+    durum: olayEsya=robot;olayYer=bantlandi;yakin=robot;bantHedef=robot;hedef=robot
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 56f6df512d951f343a3b2720707403b6
@@ -119,6 +119,19 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 723afc6b31ac54c42b11d5719d229aa0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: tornavida
+    konum: {x: 0.95, y: 0.94, z: 1.8}
+    aci: 70
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: hedef=robot
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 0.4, y: 0, z: -1}
   sabitBaslangic: 0
   cocukAci: 350
@@ -143,7 +156,7 @@ MonoBehaviour:
   caliBoyu: 1
   dedektorCeza: 0
   anneSure: 0
-  anneYeri: {x: 0, y: 0, z: 0}
+  anneYeri: {x: 2.6, y: 0, z: -1.4}
   ilkDurum: vida
   durumlar:
   - kimlik: vida
@@ -224,12 +237,12 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: robot
+    - esya: tornavida
       yer: 
       yazi:
         anahtar: d2_70.ipucu.vida.1
-        turkce: "Robotun gev\u015Fek vidas\u0131n\u0131 tornavidayla sa\u011Fa \xE7evirip
-          s\u0131k."
+        turkce: "Tornaviday\u0131 robotun s\u0131rt\u0131ndaki vidaya s\xFCr\xFCkle,
+          sa\u011Fa \xE7evirip s\u0131k."
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -248,6 +261,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -338,6 +352,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -427,6 +442,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -470,8 +486,9 @@ MonoBehaviour:
       anahtar: 
       turkce: 
     varincaTetik: 
-    varisHareketi: Alkis
+    varisHareketi: 
     gecisTepkisi: 
+    gelen: Baba
     oyalanma: 0
     oyalaninca: 
     arama: []

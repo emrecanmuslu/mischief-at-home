@@ -20,9 +20,11 @@ namespace Yaramaz
         Animator anim; Transform mentese; Vector3 icYon; bool kizgin; Vector3 cocukYeri;
 
         /// Kapıyı açar, anneyi içeri yürütür. Dönen değer: annenin çocuğa dönüp tepkiye başladığı ana dek geçen süre (sn).
-        public static float Baslat(Transform bolum, Vector3 kapiYeri, Vector3 cocuk, bool kizgin)
+        /// karakter: Karakterler/ altındaki ebeveyn (Anne, Baba; aynı Ebeveyn denetleyicisi). 2026-12-29: S70'te baba gelir.
+        public static float Baslat(Transform bolum, Vector3 kapiYeri, Vector3 cocuk, bool kizgin, string karakter = "Anne")
         {
-            var on = Resources.Load<GameObject>("Karakterler/Anne");
+            var on = Resources.Load<GameObject>("Karakterler/" + (string.IsNullOrEmpty(karakter) ? "Anne" : karakter));
+            if (on == null) on = Resources.Load<GameObject>("Karakterler/Anne");
             if (on == null || bolum == null) return 0f;
             // gerçek kapı modeli (mobil test 3, SahneKurucu.KapiTak): "KapiKanat" menteşe pivotu; kanadın ortası renderer sınırından
             Transform kanat = null; float enK = 2.5f; Bounds kb = default;

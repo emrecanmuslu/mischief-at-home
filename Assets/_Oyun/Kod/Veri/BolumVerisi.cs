@@ -218,6 +218,9 @@ namespace Yaramaz
         public string varisHareketi;
         [Tooltip("Bu duruma geçilince yola çıkmadan önceki tepki (Cocuk.Eylem; ör. \"Kokla\": koku aldı, burnu havada; 2026-12-28, Seviye 54). Boş = düşünür ya da şaşırır")]
         public string gecisTepkisi;
+        [Tooltip("Varınca başarıysa kapıdan bu ebeveyn girer (Karakterler/<ad>: Baba, Anne), çocuğa döner ve sevinip alkışlar; çocuk elindekini\n" +
+            "atmaz (hediye). Kapı: bölümün anneYeri, boşsa en yakın kapı. 2026-12-29, S70: hediye hazır olunca baba gelmiyor, çocuk robotu atıyordu")]
+        public string gelen;
         [Header("Oyalanma (2026-12-28, Seviye 51)")]
         [Tooltip(">0 ve varınca Bekle: hedefe varınca bu kadar sn oyalanır (varisHareketi sürer), sonra 'oyalaninca' durumuna geçer (kaza değil; ör. aynada surat yapar, sonra makineye döner)")]
         public float oyalanma;
