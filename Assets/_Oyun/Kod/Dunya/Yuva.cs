@@ -8,8 +8,17 @@ namespace Yaramaz
     /// Eşyanın bırakılabileceği yer (raf, kanepe, yer). Nokta yuva: eşya tam yerine oturur.
     /// Serbest yuva: eşya bırakıldığı noktada kalır (yer, kanepe oturağı). Eşya bırakılınca "Konuldu" yayınlanır.
     /// </summary>
-    public class Yuva : Etkilesimli
+    public class Yuva : Etkilesimli, IBaslangicDurumu
     {
+        /// Yerleşim durumu (2026-12-29, S69): "gom=1" — konan eşya kabın içine (çamaşırın altına) gömülür, görünmez (YuvayaGom).
+        public void BaslangicDurumu(string durum)
+        {
+            if (string.IsNullOrEmpty(durum) || (!durum.Contains("gom=") && !durum.Contains("miknatis="))) return;
+            var d = DurumMetni.Ayir(durum);
+            if (d.TryGetValue("gom", out var v) && DurumMetni.Evet(v) && GetComponent<YuvayaGom>() == null) gameObject.AddComponent<YuvayaGom>();
+            if (d.TryGetValue("miknatis", out v)) miknatis = DurumMetni.Sayi(v, 0.4f);
+        }
+
         [Tooltip("Kabul ettiği eşya kimlikleri; boş = hepsi")]
         public string[] kabul;
         [Tooltip("Nokta yuva: konacak nokta bu yarıçap içindeyse oturur (metre)")]
@@ -25,6 +34,9 @@ namespace Yaramaz
         public bool verBalonu;
         [Tooltip("İpucunda parlayan işaret (yoksa gizli)")]
         public Transform isaret;
+        [Tooltip("Alçak kabın mıknatısı (2026-12-29, kullanıcı bulgusu S71: kova sandığın içine konamıyordu): >0 ise eşya kabın üstüne bu\n" +
+            "yatay uzaklıkta (m) bırakılınca kabın ortasına çekilip içine oturur (kenara takılmaz). Durumda \"miknatis=\"")]
+        public float miknatis;
 
         /// Oturan eşyanın açısı (mobil test 3, S20 ve bütün yuvalar). Otomatik: nokta yuvada eşya yuvanın yönüne döner ('donusAdimi'
         /// 360 = tek doğru açı: eşyanın önü mobilyanın önüne bakar; 180 = önü/arkası fark etmez; eşyanın şimdiki yönüne en yakın adım
@@ -141,16 +153,18 @@ namespace Yaramaz
             {
                 if (y.duvar || !y.Kabul(e.kimlik) || (!y.serbest && y.dolu != null && y.dolu != e)) continue;
                 var p = y.transform.position;
-                if (p.y < 0.2f || pos.y < p.y - 0.15f || pos.y > p.y + 0.8f) continue;
+                bool kap = y.miknatis > 0f; // alçak kap (sandık): yerden de çeker, ortasına oturtur
+                if ((!kap && p.y < 0.2f) || pos.y < p.y - 0.15f || pos.y > p.y + (kap ? 1.4f : 0.8f)) continue;
                 Vector3 h;
-                if (y.serbest)
+                if (kap) h = p;
+                else if (y.serbest)
                 {
                     var yerel = y.transform.InverseTransformPoint(pos);
                     h = y.transform.TransformPoint(new Vector3(Mathf.Clamp(yerel.x, -y.alan.x * 0.7f, y.alan.x * 0.7f), 0f, Mathf.Clamp(yerel.z, -y.alan.y * 0.7f, y.alan.y * 0.7f)));
                 }
                 else h = p;
                 float uz = new Vector2(pos.x - h.x, pos.z - h.z).magnitude;
-                if (uz > 0.3f || uz >= enUz) continue;
+                if (uz > (kap ? y.miknatis : 0.3f) || uz >= enUz) continue;
                 enUz = uz; en = y; nokta = h;
             }
             return en;
