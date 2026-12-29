@@ -61,13 +61,22 @@ namespace Yaramaz
             "\"kale sulandi\" (kale çorba olur). Durumda \"hataEsya=\", \"hataYer=\"")]
         public string hataEsya = "", hataYer = "";
         [Tooltip("Sifre/olta: şifre (durumda \"kod=\")")] public string kod = "";
+        [Tooltip("Alet şartı (2026-12-29, kullanıcı bulgusu S70: robotun vidası tornavidasız sıkılıyordu): doluysa bu pencere yalnız o\n" +
+            "kimlikli alet (tornavida, bant, makas) bu nesneye sürüklenince açılır; dokununca alete yönlendiren balon çıkar. Durumda \"alet=\"")]
+        public string alet = "";
+        [Tooltip("Vida penceresinin çizimi ve başlığı: priz (priz kutusu kapağı), robot (pil kapağı); boş: olayEsya'dan (prizKapak/robotKapak). Durumda \"vida=\"")]
+        public string vidaYeri = "";
         /// Sızıntı (D2-15, A3b): "sizinti=x,y,z" — bantlanacak delik dünyada görünür: bu noktadan su sızar; bantlanınca (olayEsya
         /// olayYer olayı) sızıntı durur, deliğin üstünde bant parçası kalır.
         Vector3? sizinti;
         bool bitti; PopUpAyar ayar; SurukleEsya cikan;
         // sürükle-kes (2026-12-28)
         SurukleEsya makas; Vector3 evKonum; bool yakinda, isaretAcik;
-        bool SurukleKes => mod == PopUpModu.Kes && !string.IsNullOrEmpty(kesHedef);
+        // sürükle-bırak kalıbı (2026-12-29) makastan tornavida (Vida) ve koli bandına (Bant) da genellendi: "hedef=" doluysa alet
+        // hedefe sürüklenir; hedefte bu aleti bekleyen bir pencere varsa (alet=) o açılır, yoksa aletin kendi penceresi.
+        bool SurukleKes => !string.IsNullOrEmpty(kesHedef) && (mod == PopUpModu.Kes || mod == PopUpModu.Vida || mod == PopUpModu.Bant);
+        string AletAdi => mod == PopUpModu.Vida ? "tornavida" : mod == PopUpModu.Bant ? "bant" : "makas";
+        PopUpTetik aletTetik; // bu pencereyi açan alet (sonuçta aleti yerine döndürmek için)
         Etkilesimli KesHedefi => Etkilesimli.Bul(kesHedef);
         /// Pencere başarıyla bitti (bir daha açılmaz).
         public bool Bitti => bitti;
@@ -85,6 +94,9 @@ namespace Yaramaz
             // kara tahta: penceredeki tebeşir çizimi (hedefler + ok) tahtanın yüzünde de görünür, sonuç sahneye yansır (S59, 2026-12-28)
             if (mod == PopUpModu.TahtaCiz && GetComponent<TahtaCizimi>() == null) gameObject.AddComponent<TahtaCizimi>();
             if (!bitti && !string.IsNullOrEmpty(cikar) && Etkilesimli.Bul(cikar) is SurukleEsya c) { cikan = c; c.Sakla(null); c.gameObject.SetActive(false); }
+            // alet şartlı pencere: aletin değeceği nokta bu nesnenin yeri (robotun pil kapağı vidası), yalnız robotun sırtı parlar
+            if (!string.IsNullOrEmpty(alet) && GetComponent<AletNoktasi>() == null && GetComponent<Etkilesimli>() == null)
+                gameObject.AddComponent<AletNoktasi>().parcaAdi = VidaYeri == "robot" ? "Govde" : "";
             if (SurukleKes)
             {
                 makas = GetComponent<SurukleEsya>(); evKonum = transform.position;
@@ -110,7 +122,7 @@ namespace Yaramaz
             bool y = HedefeYakin(h);
             if (y && !yakinda) { Ses.Cal(Ses.Tur.Tik, 0.7f, 1.35f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f); }
             yakinda = y; isaretAcik = true;
-            KesimIsareti.Guncelle(h, y);
+            KesimIsareti.Guncelle(h, y, AletAdi);
         }
 
         /// Makas kesim noktasına yakın mı: dünyada 0,38 m ya da ekranda ekran boyunun %7,5'i (parmak kesim noktasının üstünde).
@@ -130,9 +142,30 @@ namespace Yaramaz
             var h = KesHedefi;
             bool y = h != null && HedefeYakin(h);
             if (isaretAcik) { KesimIsareti.Kapat(); isaretAcik = false; yakinda = false; }
-            if (y) { Titresim.Cal(Titresim.Tur.Hafif, 0.6f); PencereAc(); if (!KecePopUp.Acik) YerineDon(); }
+            if (y)
+            {
+                Titresim.Cal(Titresim.Tur.Hafif, 0.6f);
+                var ht = HedefTetik();
+                if (ht == null) PencereAc(true);
+                else if (!ht.Bitti) ht.AletleAc(this);
+                else { Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.5f); } // o vida zaten çevrildi
+                if (!KecePopUp.Acik) YerineDon();
+            }
             else YerineDon();
         }
+
+        /// Hedefte bu aleti bekleyen pencere (alet= bu aletin kimliği; ör. robotun pil kapağı vidası tornavidayı bekler).
+        PopUpTetik HedefTetik()
+        {
+            var h = KesHedefi; if (h == null) return null;
+            string ben = Kimlik;
+            foreach (var t in h.GetComponentsInChildren<PopUpTetik>())
+                if (t != this && !string.IsNullOrEmpty(t.alet) && t.alet == ben) return t;
+            return null;
+        }
+
+        /// Alet bu nesneye bırakıldı: pencere açılır (alet şartı sağlandı). Vazgeçilirse alet yerine döner.
+        public void AletleAc(PopUpTetik a) { aletTetik = a; PencereAc(true); }
 
         /// Makas hedefin yanına bırakılmadı (ya da pencere kapatıldı): kısa bekleyip kavisle başladığı yere hoplar.
         void YerineDon()
@@ -148,13 +181,44 @@ namespace Yaramaz
             });
         }
 
-        string YonergeMetni => cizim == "camasir" ? Dil.T("kes.surukleIp", "Makası çamaşır ipine sürükle!") : Dil.T("kes.surukle", "Makası kurdeleye sürükle!");
+        string YonergeMetni => mod switch
+        {
+            PopUpModu.Vida => VidaYeri == "robot" || (HedefTetik() is PopUpTetik vt && vt.VidaYeri == "robot") ? Dil.T("vida.surukleRobot", "Tornavidayı robotun sırtındaki vidaya sürükle!")
+                : VidaYeri == "priz" ? Dil.T("vida.suruklePriz", "Tornavidayı priz kutusunun vidasına sürükle!") : Dil.T("vida.surukle", "Tornavidayı vidaya sürükle!"),
+            PopUpModu.Bant => bantHedef switch
+            {
+                "kavanoz" => Dil.T("bant.surukleKavanoz", "Koli bandını kavanoza sürükle!"),
+                "hortum" => Dil.T("bant.surukleHortum", "Koli bandını hortumdaki deliğe sürükle!"),
+                "robot" => Dil.T("bant.surukleRobot", "Koli bandını robota sürükle!"),
+                "kutu" => Dil.T("bant.surukleKutu", "Koli bandını kutuya sürükle!"),
+                _ => Dil.T("bant.surukle", "Koli bandını bantlanacak yere sürükle!"),
+            },
+            _ => cizim == "camasir" ? Dil.T("kes.surukleIp", "Makası çamaşır ipine sürükle!") : Dil.T("kes.surukle", "Makası kurdeleye sürükle!"),
+        };
+
+        /// Vida penceresinin yeri: elle verilmediyse olay eşyasından.
+        string VidaYeri => !string.IsNullOrEmpty(vidaYeri) ? vidaYeri : olayEsya == "robotKapak" ? "robot" : olayEsya == "prizKapak" ? "priz" : "";
+
+        /// Alet şartlı nesneye elle dokunuldu: kıpırdar, alet iki kez parlar, "aleti buraya sürükle" balonu.
+        void AleteYonlendir()
+        {
+            Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 7f), 0.3f, 10);
+            Ses.Cal3B(Ses.Tur.Ret, transform.position, 0.5f, 1.1f);
+            string metin = alet switch
+            {
+                "tornavida" => Dil.T("vida.aletLazim", "Bunun için tornavida lazım: tornavidayı vidaya sürükle!"),
+                "koliBandi" => Dil.T("bant.aletLazim", "Bunun için koli bandı lazım: bandı buraya sürükle!"),
+                _ => Dil.T("kes.aletLazim", "Bunun için makas lazım: makası buraya sürükle!"),
+            };
+            KesimIsareti.Yonerge(Etkilesimli.Bul(alet), transform.position, metin);
+        }
         void Duy(Olay o) { if (!string.IsNullOrEmpty(o.esya)) son[o.esya] = o.tur == OlayTuru.Alindi ? null : o.yer; }
 
         public void Dokun()
         {
             if (bitti || KecePopUp.Acik) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
+            if (!string.IsNullOrEmpty(alet)) { AleteYonlendir(); return; }
             if (SurukleKes)
             {
                 // sürüklemeden dokunuş: makas kıpırdar, kesilecek yer iki kez parlar, "makası … sürükle" balonu
@@ -166,7 +230,8 @@ namespace Yaramaz
             PencereAc();
         }
 
-        void PencereAc()
+        /// surukle: alet hedefe sürüklenip bırakıldı (yakınlık zaten sağlandı; "yakin" şartına ayrıca bakılmaz).
+        void PencereAc(bool surukle = false)
         {
             if (bitti || KecePopUp.Acik) return;
             if (BolumYoneticisi.Etkin != null && !BolumYoneticisi.Etkin.Aktif) return;
@@ -178,7 +243,7 @@ namespace Yaramaz
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, Kimlik, "kosulsuz");
                 return;
             }
-            if (!YakinMi(out var uzakHedef))
+            if (!surukle && !YakinMi(out var uzakHedef))
             {
                 // hedef eşyadan uzak (ör. koli bandı kavanozun yanına götürülmedi): aynı "koşulsuz" tepkisi + hedef kısa parlar
                 Tween.ShakeLocalRotation(transform, new Vector3(0, 0, 7f), 0.3f, 10);
@@ -222,6 +287,7 @@ namespace Yaramaz
                 tur = pompaTur, // yerleşim durumundaki "tur=" her pencerenin çeşidini seçer (2026-12-28)
                 kurma = mod == PopUpModu.Kurma && !string.IsNullOrEmpty(pompaTur) ? pompaTur : "kutu",
                 kod = kod,
+                vidaYeri = mod == PopUpModu.Vida ? VidaYeri : "",
             };
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
@@ -347,6 +413,8 @@ namespace Yaramaz
                     case "hataEsya": hataEsya = v; break;
                     case "hataYer": hataYer = v; break;
                     case "kod": kod = v; break;
+                    case "alet": alet = v; break;
+                    case "vida": vidaYeri = v; break;
                     case "gizliHedef": gizliHedef = B(); break;
                     case "kadran": kadranGorunum = v; break;
                     case "kule": kuleGorunum = v; break;
@@ -367,6 +435,7 @@ namespace Yaramaz
         public void TestCoz()
         {
             if (bitti) return;
+            if (SurukleKes && HedefTetik() is PopUpTetik ht) { ht.TestCoz(); return; } // alet hedefteki pencereyi açar (robotun vidası)
             if (!string.IsNullOrEmpty(onKosulEsya) && !(son.TryGetValue(onKosulEsya, out var y) && y == onKosulYer)) { Dokun(); return; }
             Sonuc(1);
         }
@@ -374,7 +443,8 @@ namespace Yaramaz
         void Sonuc(int s)
         {
             string esya = string.IsNullOrEmpty(olayEsya) ? Kimlik : olayEsya;
-            if (s == 0) { if (SurukleKes) YerineDon(); return; }
+            var at = aletTetik; aletTetik = null;
+            if (s == 0) { if (SurukleKes) YerineDon(); if (at != null) at.YerineDon(); return; }
             string ek = ayar != null ? ayar.ek : null;
             string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
             if (s > 0) { bitti = true; Cikar(); MekanikEtkisi(); }

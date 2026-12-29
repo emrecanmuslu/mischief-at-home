@@ -65,7 +65,7 @@ MonoBehaviour:
     aci: 180
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: olayEsya=robotKapak
+    durum: olayEsya=robotKapak;alet=tornavida
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 4267b7ced5d8f0b43b44f6dabb4bb6a5
@@ -132,6 +132,19 @@ MonoBehaviour:
     kilitli: 0
     durum: 
     olcek: {x: 0, y: 0, z: 0}
+  - prefab:
+      m_AssetGUID: 723afc6b31ac54c42b11d5719d229aa0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: tornavida
+    konum: {x: 0.75, y: 0.94, z: 1.62}
+    aci: 100
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: hedef=robot
+    olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: 1.2, y: 0, z: -1.2}
   sabitBaslangic: 0
   cocukAci: 320
@@ -154,6 +167,7 @@ MonoBehaviour:
   duvarDesen: duzKrem
   odaDurumu: 
   caliBoyu: 1
+  dedektorCeza: 0
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
   ilkDurum: boya
@@ -193,6 +207,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 3
       esya: boyaKutusu
       yer: 
@@ -211,6 +226,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: muzikKutusu
       yer: cocuk
@@ -229,14 +245,15 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: robot
+    - esya: tornavida
       yer: 
       yazi:
         anahtar: d2_46.ipucu.boya.1
-        turkce: "Robotun s\u0131rt\u0131ndaki pil kapa\u011F\u0131na dokun, viday\u0131
+        turkce: "Tornaviday\u0131 robotun s\u0131rt\u0131ndaki vidaya s\xFCr\xFCkle,
           sola \xE7evirip s\xF6k."
     ipucuYazisi:
       anahtar: 
@@ -256,6 +273,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -297,6 +318,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 3
       esya: boyaKutusu
       yer: 
@@ -315,6 +337,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: muzikKutusu
       yer: cocuk
@@ -333,6 +356,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -357,6 +381,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -399,6 +427,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: Heyecan
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

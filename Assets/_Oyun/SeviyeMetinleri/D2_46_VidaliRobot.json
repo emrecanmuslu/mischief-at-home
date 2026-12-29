@@ -90,7 +90,7 @@
                     "a": 0.0
                 },
                 "kilitli": false,
-                "durum": "olayEsya=robotKapak",
+                "durum": "olayEsya=robotKapak;alet=tornavida",
                 "olcek": {
                     "x": 0.0,
                     "y": 0.0,
@@ -211,6 +211,29 @@
                     "y": 0.0,
                     "z": 0.0
                 }
+            },
+            {
+                "prefab": "@Assets/_Oyun/Prefablar/Esya/D2_Tornavida.prefab",
+                "kimlik": "tornavida",
+                "konum": {
+                    "x": 0.75,
+                    "y": 0.9399999976158142,
+                    "z": 1.6200000047683716
+                },
+                "aci": 100.0,
+                "renk": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "kilitli": false,
+                "durum": "hedef=robot",
+                "olcek": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
             }
         ],
         "cocukYeri": {
@@ -325,7 +348,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 3,
@@ -348,7 +372,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -371,18 +396,19 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
                 "ipucuYer": "",
                 "ipucuAdimlari": [
                     {
-                        "esya": "robot",
+                        "esya": "tornavida",
                         "yer": "",
                         "yazi": {
                             "anahtar": "d2_46.ipucu.boya.1",
-                            "turkce": "Robotun sırtındaki pil kapağına dokun, vidayı sola çevirip sök."
+                            "turkce": "Tornavidayı robotun sırtındaki vidaya sürükle, sola çevirip sök."
                         }
                     }
                 ],
@@ -410,6 +436,10 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "gelen": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -463,7 +493,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 3,
@@ -486,7 +517,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     },
                     {
                         "olay": 0,
@@ -509,7 +541,8 @@
                         "bedelSimge": {
                             "instanceID": 0
                         },
-                        "bekler": false
+                        "bekler": false,
+                        "hareket": ""
                     }
                 ],
                 "ipucuEsya": "",
@@ -545,6 +578,10 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "",
+                "gecisTepkisi": "",
+                "gelen": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],
@@ -601,6 +638,10 @@
                 },
                 "varincaTetik": "",
                 "varisHareketi": "Heyecan",
+                "gecisTepkisi": "",
+                "gelen": "",
+                "oyalanma": 0.0,
+                "oyalaninca": "",
                 "arama": [],
                 "aranan": "",
                 "saklanma": [],

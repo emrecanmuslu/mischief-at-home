@@ -323,7 +323,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: yakin=kavanoz
+    durum: yakin=kavanoz;hedef=kavanoz
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: cf274d001a2e2ba4494229d6c1018866
@@ -400,6 +400,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: buzdolabi1
@@ -418,6 +419,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: buzdolabi2
@@ -436,6 +438,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: rafA1
@@ -454,6 +457,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: rafA2
@@ -472,6 +476,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: yuksek
@@ -490,6 +495,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: dolapKapali
@@ -508,6 +514,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: tezgah
@@ -526,6 +533,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: dolap
@@ -544,6 +552,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: alcak
@@ -562,6 +571,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: yer
@@ -580,6 +590,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: ocakUstu
@@ -598,6 +609,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: cocuk
@@ -616,6 +628,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: cocuk
@@ -634,6 +647,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: yer
@@ -652,6 +666,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: alcak
@@ -670,6 +685,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: tezgah
@@ -688,6 +704,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: dolap
@@ -706,6 +723,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: buzdolabi1
     ipucuAdimlari:
@@ -719,8 +737,8 @@ MonoBehaviour:
       yer: 
       yazi:
         anahtar: yn16.ipucu.bant
-        turkce: "Koli band\u0131n\u0131 kurabiye kavanozunun yan\u0131na g\xF6t\xFCr,
-          sonra dokunup kavanozu boydan boya bantla!"
+        turkce: "Koli band\u0131n\u0131 kurabiye kavanozuna s\xFCr\xFCkle, sonra
+          kavanozu boydan boya bantla!"
     ipucuYazisi:
       anahtar: 
       turkce: 
@@ -737,6 +755,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -778,6 +800,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: buzdolabi2
@@ -796,6 +819,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: rafA1
@@ -814,6 +838,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: rafA2
@@ -832,6 +857,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: yuksek
@@ -850,6 +876,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: dolapKapali
@@ -868,6 +895,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: dolapKapali
@@ -886,6 +914,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: tezgah
@@ -904,6 +933,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: dolap
@@ -922,6 +952,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: alcak
@@ -940,6 +971,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: ocakUstu
@@ -958,6 +990,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: cocuk
@@ -976,6 +1009,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: tezgah
@@ -994,6 +1028,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: dolap
@@ -1012,6 +1047,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: alcak
@@ -1030,6 +1066,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: yer
@@ -1048,6 +1085,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: ocakUstu
@@ -1066,6 +1104,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: cocuk
@@ -1084,6 +1123,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: cocuk
@@ -1102,6 +1142,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: yer
@@ -1120,6 +1161,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: alcak
@@ -1138,6 +1180,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: tezgah
@@ -1156,6 +1199,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: dolap
@@ -1174,6 +1218,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: tabure
     ipucuYer: buzdolabi2
     ipucuAdimlari: []
@@ -1193,6 +1238,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -1234,6 +1283,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: araba
       yer: gitti
@@ -1252,6 +1302,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: araba
       yer: ocaga
@@ -1270,6 +1321,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 2
       esya: vana
       yer: kapali
@@ -1288,6 +1340,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tencere
       yer: ocakUstu
@@ -1306,6 +1359,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: dugmeKapagi
       yer: cocuk
@@ -1324,6 +1378,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: tezgah
@@ -1342,6 +1397,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: dolap
@@ -1360,6 +1416,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: alcak
@@ -1378,6 +1435,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: yer
@@ -1396,6 +1454,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: ocakUstu
@@ -1414,6 +1473,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kavanoz
       yer: cocuk
@@ -1432,6 +1492,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: tezgah
@@ -1450,6 +1511,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: dolap
@@ -1468,6 +1530,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: alcak
@@ -1486,6 +1549,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: ocakUstu
@@ -1504,6 +1568,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: tabure
       yer: cocuk
@@ -1522,6 +1587,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: cocuk
@@ -1540,6 +1606,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: yer
@@ -1558,6 +1625,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: alcak
@@ -1576,6 +1644,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: tezgah
@@ -1594,6 +1663,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: kurabiye
       yer: dolap
@@ -1612,6 +1682,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: miknatis
     ipucuYer: miknatisKilit
     ipucuAdimlari:
@@ -1644,6 +1715,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -1687,6 +1762,10 @@ MonoBehaviour:
         operasyon bitti!"
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

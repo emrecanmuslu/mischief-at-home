@@ -41,6 +41,7 @@ namespace Yaramaz
         public int aynaBas;                          // Ayna: başlangıç çentiği (0..3; çıktı ek = seçilen çentik)
         public Action<float> aynaOnizle;             // Ayna: sürüklerken dünyadaki ayna ve leke (0..3 arası sürekli)             // Vana (2026-12-27): kollu küresel vana görünümü; vanaKapat = kapatma yönü (saat yönü)
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
+        public string vidaYeri = "";                 // Vida (2026-12-29): hangi vida — "priz" priz kutusu kapağı, "robot" robotun pil kapağı; "" genel plaka
         public string hedefKimlik;                   // Bant: bantlanan eşyanın kimliği (olayEsya; gerçek kapak yakın kamerası için)
         public string kesCizim = "";                 // Kes (2026-12-28): fiyonk, balon, camasir, sebil; "" eski genel şerit
         public string pompaTur = "";                 // Pompa (2026-12-28): "" / "el" el pompası, "bisiklet" ayaklı bisiklet pompası (KecePopUp.Pompa.cs)
@@ -64,7 +65,7 @@ namespace Yaramaz
             PopUpModu.Pompa => PompaBaslik(), // çeşide göre (KecePopUp.Pompa.cs)
             PopUpModu.Fermuar => ayar.sessiz ? Dil.T("popup.fermuarSessiz", "Fermuarı yavaşça çek, ses çıkmasın!")
                 : ayar.ac ? Dil.T("popup.fermuarAc", "Fermuarı sonuna kadar açarak çek!") : Dil.T("popup.fermuar", "Fermuarı sonuna kadar çek!"),
-            PopUpModu.Vida => ayar.yon < 0 ? Dil.T("popup.vidaSok", "Vidayı sola çevirerek sök!") : Dil.T("popup.vidaSik", "Vidayı sağa çevirerek sık!"),
+            PopUpModu.Vida => VidaBaslik(),
             PopUpModu.Kablo => Dil.T("popup.kablo", "Parlayan cihazın kablosunu izle, fişini aşağı çek!"),
             PopUpModu.BuharSil => ayar.ipucu == "komik" ? Dil.T("popup.buharSurat", "Buğulu aynaya parmağınla komik bir surat çiz!") : Dil.T("popup.buhar", "Buğuyu parmağınla sil!"),
             PopUpModu.TahtaCiz => Dil.T("popup.tahta", "Eski oku sil, sonra yeni oku çiz!"),
@@ -326,10 +327,37 @@ namespace Yaramaz
         // Vida başı daire çizerek çevrilir (Vana'nın açısal farkı); iki tur (720°) olunca sökülür/sıkılır. Her 45°'de metalik tık.
         RectTransform vidaBas, vidaGolge; const float VidaTur = 720f;
 
+        /// Başlık hangi vidanın söküldüğünü/sıkıldığını söyler (2026-12-29, kullanıcı bulgusu S68: hangi vida olduğu anlaşılmıyordu).
+        string VidaBaslik() => (ayar.vidaYeri, ayar.yon < 0) switch
+        {
+            ("priz", true) => Dil.T("popup.vidaSokPriz", "Priz kutusunun kapak vidasını sola çevirerek sök!"),
+            ("priz", false) => Dil.T("popup.vidaSikPriz", "Priz kutusunun kapak vidasını sağa çevirerek sık!"),
+            ("robot", true) => Dil.T("popup.vidaSokRobot", "Robotun pil kapağı vidasını sola çevirerek sök!"),
+            ("robot", false) => Dil.T("popup.vidaSikRobot", "Robotun pil kapağı vidasını sağa çevirerek sık!"),
+            (_, true) => Dil.T("popup.vidaSok", "Vidayı sola çevirerek sök!"),
+            _ => Dil.T("popup.vidaSik", "Vidayı sağa çevirerek sık!"),
+        };
+
         void VidaKur()
         {
-            var plaka = Mekanik.Kece("Plaka", alan, new Vector2(560, 400), new Color(0.76f, 0.74f, 0.70f), 40); plaka.anchoredPosition = new Vector2(0, -40);
-            for (int i = 0; i < 4; i++) Nokta("Delik", plaka, new Vector2(i % 2 == 0 ? -230 : 230, i < 2 ? 150 : -150), 22f, new Color(0.45f, 0.43f, 0.40f));
+            // plaka vidanın yerine benzer (2026-12-29): priz kutusunda beyaz kapak ve üstte üç priz ağzı, robotta mavi-gri metal sırt
+            // ve pil yuvası çizgisi; genelde gri plaka. Vida hep ortada: hangi vidanın çevrildiği görülür.
+            bool priz = ayar.vidaYeri == "priz", robot = ayar.vidaYeri == "robot";
+            var plakaRenk = priz ? new Color(0.93f, 0.91f, 0.86f) : robot ? new Color(0.52f, 0.62f, 0.70f) : new Color(0.76f, 0.74f, 0.70f);
+            var plaka = Mekanik.Kece("Plaka", alan, new Vector2(560, 400), plakaRenk, 40); plaka.anchoredPosition = new Vector2(0, -40);
+            if (priz)
+                for (int i = -1; i <= 1; i++)
+                {
+                    var agiz = Nokta("PrizAgzi", plaka, new Vector2(i * 170f, 140f), 84f, new Color(0.84f, 0.82f, 0.77f));
+                    for (int d = -1; d <= 1; d += 2) Nokta("Delik", agiz, new Vector2(d * 18f, 0f), 16f, new Color(0.25f, 0.24f, 0.22f));
+                }
+            else if (robot)
+            {
+                var yuva = Mekanik.Kece("PilYuvasi", plaka, new Vector2(440, 300), new Color(0.44f, 0.53f, 0.61f), 26, false, false);
+                yuva.anchoredPosition = Vector2.zero;
+                for (int i = 0; i < 4; i++) Nokta("Percin", plaka, new Vector2(i % 2 == 0 ? -240 : 240, i < 2 ? 160 : -160), 18f, new Color(0.36f, 0.42f, 0.48f));
+            }
+            else for (int i = 0; i < 4; i++) Nokta("Delik", plaka, new Vector2(i % 2 == 0 ? -230 : 230, i < 2 ? 150 : -150), 22f, new Color(0.45f, 0.43f, 0.40f));
             kadranMerkez = new Vector2(0, -40);
             vidaGolge = Nokta("Golge", alan, kadranMerkez + new Vector2(6, -8), 230f, new Color(0, 0, 0, 0.25f));
             vidaBas = Mekanik.Duz("VidaBas", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); vidaBas.anchoredPosition = kadranMerkez;

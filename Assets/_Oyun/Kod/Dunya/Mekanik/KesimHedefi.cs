@@ -30,6 +30,9 @@ namespace Yaramaz
         static Etkilesimli hedef;
         static RectTransform simge, balon; static TMPro.TMP_Text balonYazi;
         static bool yakin;
+        // alet simgeleri (2026-12-29: sürükle-bırak kalıbı tornavida ve koli bandına da genellendi): makas, tornavida, bant
+        static readonly Dictionary<string, RectTransform> simgeler = new();
+        static string alet = "makas";
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color Parlak = new(1f, 0.95f, 0.62f);
 
@@ -57,8 +60,9 @@ namespace Yaramaz
         }
 
         /// Makas tutuluyor: hedef parlar; yakınsa güçlü parlama + yeşil kesme simgesi.
-        public static void Guncelle(Etkilesimli e, bool yakinMi)
+        public static void Guncelle(Etkilesimli e, bool yakinMi, string aletAdi = "makas")
         {
+            if (aletAdi != alet) { SimgeKapat(); yakin = false; alet = aletAdi; simge = simgeler.TryGetValue(alet, out var sm) ? sm : null; }
             if (e != hedef) ParcalariAl(e);
             if (e == null) return;
             float t = Time.unscaledTime;
@@ -89,16 +93,29 @@ namespace Yaramaz
         {
             if (simge == null)
             {
-                simge = Mekanik.Kece("KesmeSimgesi", Mekanik.Katman, new Vector2(132, 132), Mekanik.KeceYesil, 66);
-                // makas çizimi (pencerenin makası: iki yarı + vida), beyaza yakın keçe zemin üstünde hafif çapraz
-                var m = new GameObject("Makas", typeof(RectTransform)).GetComponent<RectTransform>();
+                simge = Mekanik.Kece("AletSimgesi_" + alet, Mekanik.Katman, new Vector2(132, 132), Mekanik.KeceYesil, 66);
+                simgeler[alet] = simge;
+                var m = new GameObject("Alet", typeof(RectTransform)).GetComponent<RectTransform>();
                 m.SetParent(simge, false); m.sizeDelta = Vector2.zero; m.localEulerAngles = new Vector3(0, 0, -40f);
-                foreach (var ad in new[] { "makas_A", "makas_B", "makas_Vida" })
+                if (alet == "tornavida")
                 {
-                    var sp = Resources.Load<Sprite>("Popup/" + ad); if (sp == null) continue;
-                    var r = new GameObject(ad, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-                    r.SetParent(m, false); r.sizeDelta = new Vector2(118, 118);
-                    var im = r.GetComponent<Image>(); im.sprite = sp; im.preserveAspect = true; im.raycastTarget = false;
+                    // keçe tornavida: kırmızı sap, gümüş mil, düz uç (aşağı-sola bakar: vidaya değiyor)
+                    Mekanik.Kece("Sap", m, new Vector2(34, 58), new Color(0.84f, 0.30f, 0.26f), 14, false, false).anchoredPosition = new Vector2(0, 30);
+                    Mekanik.Duz("Mil", m, new Vector2(10, 50), new Color(0.86f, 0.87f, 0.90f)).anchoredPosition = new Vector2(0, -22);
+                    Mekanik.Duz("Uc", m, new Vector2(18, 8), new Color(0.70f, 0.71f, 0.75f)).anchoredPosition = new Vector2(0, -48);
+                }
+                else
+                {
+                    // makas: pencerenin makası (iki yarı + vida); bant: koli bandı rulosu
+                    var adlar = alet == "bant" ? new[] { "bant_Rulo" } : new[] { "makas_A", "makas_B", "makas_Vida" };
+                    if (alet == "bant") m.localEulerAngles = Vector3.zero;
+                    foreach (var ad in adlar)
+                    {
+                        var sp = Resources.Load<Sprite>("Popup/" + ad); if (sp == null) continue;
+                        var r = new GameObject(ad, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+                        r.SetParent(m, false); r.sizeDelta = new Vector2(alet == "bant" ? 100 : 118, alet == "bant" ? 100 : 118);
+                        var im = r.GetComponent<Image>(); im.sprite = sp; im.preserveAspect = true; im.raycastTarget = false;
+                    }
                 }
                 // altında küçük üçgen kuyruk: kesim noktasını gösterir
                 var k = Mekanik.Duz("Kuyruk", simge, new Vector2(30, 30), Mekanik.KeceYesil); k.anchoredPosition = new Vector2(0, -66); k.localEulerAngles = new Vector3(0, 0, 45f);
@@ -134,7 +151,7 @@ namespace Yaramaz
         {
             Birak();
             yakin = false;
-            if (simge != null) { Tween.StopAll(simge); simge.gameObject.SetActive(false); }
+            foreach (var sm in simgeler.Values) if (sm != null) { Tween.StopAll(sm); sm.gameObject.SetActive(false); }
         }
 
         /// Makasa dokunuldu ama sürüklenmedi: hedef iki kez parlar, makasın üstünde kısa yönerge balonu.
