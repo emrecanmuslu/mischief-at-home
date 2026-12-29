@@ -158,6 +158,11 @@ namespace Yaramaz
             {
                 s = h.collider.GetComponentInParent<ISuruklenir>();
                 dokunulan = h.collider.GetComponentInParent<IDokunulur>();
+                // kapalı kabın içindeki saklı eşya (S60 kök neden, 2026-12-29): kabı açılmadan hiç seçilmez, parmak kaba gider. Çizmedeki
+                // arabanın tutma küresi çizmenin dışına taşıyor, çizmenin biraz üstüne basınca ışın çizmeye hiç değmeden arabaya değiyordu
+                // (Ortulu denetimi kabı ışının ardında bulamıyordu); arabanın kurma penceresi açılıyordu. Artık geometriye bakılmaz:
+                // eşya bir kabın içindekiler listesinde ve kap kapalıysa dokunuş o kaba yönelir. Yalnız basışta (seyrek).
+                if (h.collider.GetComponentInParent<SurukleEsya>() is SurukleEsya hs && hs.SakliKabi() is IDokunulur kap) { s = null; dokunulan = kap; }
             }
             if (Gorunur != null)
             {

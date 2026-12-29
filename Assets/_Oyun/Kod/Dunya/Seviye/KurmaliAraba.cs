@@ -39,6 +39,7 @@ namespace Yaramaz
         public void Dokun()
         {
             if (esya == null || esya.kirikMi || suruyor || hopluyor) return;
+            if (esya.SakliKabi() != null) return; // kapalı kabın içinde (S60 çizmesi): kap açılmadan kurulmaz
             // 2026-12-27 (kullanıcı kuralı: fiziksel iş mini oyunla): anahtar keçe pencerede daire çizerek çevrilir; her tam tur bir tur
             // (en çok enCokTur), sayaç görünür. Parmak kalkınca o kadar turla biter (pencere ek = toplam tur).
             if (KecePopUp.Acik) return;

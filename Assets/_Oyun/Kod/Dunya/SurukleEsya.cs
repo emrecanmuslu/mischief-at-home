@@ -684,6 +684,20 @@ namespace Yaramaz
         public TutusTuru tutus;
         public TutusTuru Tutus => tutus != TutusTuru.Otomatik ? tutus : (boy > 0.2f || yaricap > 0.12f ? TutusTuru.Kucak : TutusTuru.TekEl);
 
+        /// Eşyayı saklayan kapalı kap (kapaklı kutu/çizme: DokunEsya içindekiler; çekmece/dolap: Acilir); saklı değilse null.
+        /// Yalnız kilitli (henüz alınamayan) eşyada aranır; dokunuş anında çağrılır (seyrek).
+        public Component SakliKabi()
+        {
+            if (!kilitli || string.IsNullOrEmpty(kimlik)) return null;
+            foreach (var x in Tumu)
+            {
+                if (x == null || !x.isActiveAndEnabled) continue;
+                if (x is DokunEsya d && !d.acik && d.icindekiler != null && System.Array.IndexOf(d.icindekiler, kimlik) >= 0) return d;
+                if (x is Acilir a && a.Iceriyor(this)) return a;
+            }
+            return null;
+        }
+
         /// Kapanan çekmece/dolap içinde: alınamaz, fizik durur; çekmecedeyse onunla birlikte kayar.
         public void Sakla(Transform ebeveyn)
         {

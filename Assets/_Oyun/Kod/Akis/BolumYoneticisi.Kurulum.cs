@@ -123,7 +123,7 @@ namespace Yaramaz
                 // ikinci kamera (2026-12-15): KAM düğmesiyle iki kamera arasında geçilir
                 if (v.kamera2Yeri != Vector3.zero) new GameObject("KameraDegistirici").AddComponent<KameraDegistirici>().Kur(this, v, bolumKok);
             }
-            ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null;
+            ipucuKullanildi = gizli = false; ipucuKademe = 0; durum = null; gecisDurumu = null;
             HasarSayisi = 0; Bedel = Karanlik = false; BedelEsya = null; BedelSimge = null; bekleyenKaza = bekleyenEsya = null; BasariYazisi = null;
             OgretimBekliyor = !string.IsNullOrEmpty(v.ogretEsya); ogretimDurdu = bekleyenBekler = false;
             sonYer.Clear(); sonDurum.Clear(); sonDurumZaman.Clear(); ipucuAdim = -1;

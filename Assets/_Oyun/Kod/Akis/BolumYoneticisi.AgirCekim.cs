@@ -363,6 +363,7 @@ namespace Yaramaz
                         durum = null; // tepki süresince yeni hamle beklenmez
                         // yeni durumun kendi geçiş tepkisi varsa (2026-12-28, Seviye 54: kokuyu duyar duymaz koşar) "bozuldu" beklemesi yok
                         var yeni = Veri.DurumBul(g.sonraki);
+                        gecisDurumu = yeni; // ipucu bu boşlukta sıradaki durumun adımını gösterir (S60, 2026-12-29)
                         if (yeni != null && !string.IsNullOrEmpty(yeni.gecisTepkisi) && !g.alir)
                         {
                             if (KameraDegistirici.Etkin != null) KameraDegistirici.Etkin.CocuguKisaGoster();

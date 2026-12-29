@@ -15,11 +15,13 @@ namespace Yaramaz
         /// Bir kademe ipucu verir; verilemezse (son kademe ya da oyun yok) false.
         public bool IpucuVer()
         {
-            // durum geçişinin kısa boşluğunda (adım yapıldı, sıradaki durum ~0,6 sn sonra kurulur) eski adımın yazısı kalmasın:
-            // "Vazoyu rafa kaldır" vazo raftayken yeniden görünüyordu (2026-12-26) → "bekle" yazısı, hak düşmez
-            if (!aktif || durum == null) { IpucuYazisi = aktif ? BeklemeYazisi() : null; return false; }
+            // durum geçişinin boşluğunda (adım yapıldı, çocuk tepki veriyor / verilen eşyayı almaya yürüyor; sıradaki durum sonra
+            // kurulur) ipucu SIRADAKİ durumun adımını gösterir (S60 bulgusu, 2026-12-29: fiş çekilince ipucu "olayları bekle" diyordu,
+            // oysa sıradaki adım arabayı çocuğa vermekti). Sıradaki durum bilinmiyorsa "bekle" yazısı, hak düşmez.
+            var d0 = IpucuDurumu;
+            if (!aktif || d0 == null) { IpucuYazisi = aktif ? BeklemeYazisi() : null; return false; }
             // adım listesi (2026-12-13): tamamlanmamış ilk adım; adım değişince kademe baştan
-            var adimlar = Adimlar(durum);
+            var adimlar = Adimlar(d0);
             int n = SiradakiAdim(adimlar);
             // bütün adımlar yapıldı (2026-12-26 kullanıcı bildirimi: pasta dolaptayken ipucu yine "pastayı dolaba sakla" diyordu):
             // yapılmış adım yeniden gösterilmez; çocuğun gelmesi/araması/tetik beklenir → "bekle" yazısı, parlama yok, hak düşmez
@@ -41,7 +43,7 @@ namespace Yaramaz
             if (esya != null) Parlat(esya);
             // genel yer (yer/alçak yüzey) bütün odayı kaplar: ipucu yolu odanın ortasına değil, çocuğun önüne (gideceği yöne) akar
             // ve çocuk koştukça onu izler (Revize 6, "çocuğun önüne/yoluna koy" adımları)
-            yolCocukOnu = yer is Yuva gy && gy.serbest && (adimlar[n].yer == "yer" || adimlar[n].yer == "alcak") && cocuk != null && !string.IsNullOrEmpty(durum.hedef);
+            yolCocukOnu = yer is Yuva gy && gy.serbest && (adimlar[n].yer == "yer" || adimlar[n].yer == "alcak") && cocuk != null && durum != null && !string.IsNullOrEmpty(durum.hedef);
             if (yer != null && !yolCocukOnu) Parlat(yer);
             // aynı kimlikli yüzeyler (odanın tezgâhı + bölümün çekmeceli tezgâhı, Revize 6): ipucu hepsini gösterir, biri seçilmez
             if (yer is Yuva yy && !yolCocukOnu) foreach (var o in Yuva.Hepsi) if (o != yy && o != null && o.isActiveAndEnabled && o.kimlik == yy.kimlik) Parlat(o);
@@ -66,7 +68,7 @@ namespace Yaramaz
         /// durumunda "sakladın, bekle", öbürlerinde genel "bekle".
         string BeklemeYazisi()
         {
-            var d = durum;
+            var d = IpucuDurumu;
             if (d != null && d.ipucuAdimlari != null && d.ipucuAdimlari.Length > 0 && d.ipucuYazisi != null && !string.IsNullOrEmpty(d.ipucuYazisi.turkce))
                 return d.ipucuYazisi.ToString();
             if (d != null && d.arama != null && d.arama.Length > 0)
@@ -77,8 +79,9 @@ namespace Yaramaz
         /// Test/denetim için: ipucunun şu an göstereceği adımın sırası (-1: hepsi yapılmış, bekle; -2: oyun yok ya da adım yok).
         public int IpucuSiradakiIndeks()
         {
-            if (!aktif || durum == null) return -2;
-            var a = Adimlar(durum);
+            var d0 = IpucuDurumu;
+            if (!aktif || d0 == null) return -2;
+            var a = Adimlar(d0);
             return a.Length == 0 ? -2 : SiradakiAdim(a);
         }
 
@@ -86,9 +89,10 @@ namespace Yaramaz
         /// dokunma önceliği için (Revize 6); yalnız basış anında çağrılır.
         public bool BeklenenEsya(string kimlik)
         {
-            if (!aktif || durum == null || string.IsNullOrEmpty(kimlik)) return false;
-            foreach (var a in Adimlar(durum)) if (Iceriyor(a.esya, kimlik)) return true;
-            foreach (var g in durum.gecisler) if (g.sonuc != Sonuc.Kaza && Iceriyor(g.esya, kimlik)) return true;
+            var d0 = IpucuDurumu;
+            if (!aktif || d0 == null || string.IsNullOrEmpty(kimlik)) return false;
+            foreach (var a in Adimlar(d0)) if (Iceriyor(a.esya, kimlik)) return true;
+            foreach (var g in d0.gecisler) if (g.sonuc != Sonuc.Kaza && Iceriyor(g.esya, kimlik)) return true;
             return false;
         }
         static bool Iceriyor(string liste, string k)
@@ -98,10 +102,16 @@ namespace Yaramaz
         }
 
         /// Bu durumda nesneye dokunmanın beklenen sonucu (kaza dışı geçişin durumu); yoksa null.
+        /// İpucunun baktığı durum: şimdiki durum; geçiş boşluğunda (tepki, verilen eşyayı alma yürüyüşü) sıradaki durum.
+        Durum IpucuDurumu => durum ?? (aktif ? gecisDurumu : null);
+        /// Geçiş boşluğunda kurulacak durum (Uygula koyar, DurumaGir siler).
+        Durum gecisDurumu;
+
         string BeklenenDurum(string esya)
         {
-            if (durum == null) return null;
-            foreach (var g in durum.gecisler)
+            var d0 = IpucuDurumu;
+            if (d0 == null) return null;
+            foreach (var g in d0.gecisler)
                 // gizli geçiş (ör. S55/S76 süpürge → kaptanKedi) ipucunun beklediği sonuç değildir (D2-6, A3b)
                 if (g.olay == OlayTuru.Dokunuldu && g.sonuc != Sonuc.Kaza && !g.gizli && g.esya == esya && !string.IsNullOrEmpty(g.yer)) return g.yer;
             return null;
@@ -166,7 +176,8 @@ namespace Yaramaz
                 if (h == null || h.tuzak || !(ak.suModu ? h.su : h.hava)) continue;
                 var k = string.IsNullOrEmpty(h.olayEsya) ? h.name : h.olayEsya;
                 bool ilgili = false;
-                foreach (var g in durum.gecisler) if (g.sonuc != Sonuc.Kaza && !string.IsNullOrEmpty(g.esya) && ListedeVar(g.esya, k)) { ilgili = true; break; }
+                var d0 = IpucuDurumu; if (d0 == null) continue;
+                foreach (var g in d0.gecisler) if (g.sonuc != Sonuc.Kaza && !string.IsNullOrEmpty(g.esya) && ListedeVar(g.esya, k)) { ilgili = true; break; }
                 if (!ilgili) continue;
                 var_ = true; if (!h.bitti) kalan = true;
             }
@@ -177,8 +188,9 @@ namespace Yaramaz
         /// 2026-12-19). Seyrek çağrılır (saniyede bir).
         public Vector3? SiradakiAdimHedefi()
         {
-            if (!aktif || durum == null) return null;
-            var adimlar = Adimlar(durum);
+            var d0 = IpucuDurumu;
+            if (!aktif || d0 == null) return null;
+            var adimlar = Adimlar(d0);
             if (adimlar.Length == 0) return null;
             int i = SiradakiAdim(adimlar);
             if (i < 0) return null;
@@ -218,8 +230,9 @@ namespace Yaramaz
         /// Gösterilen ipucu adımı yapıldıysa parlamalar söner (bir sonraki basışta sıradaki adım gelir).
         void IpucuAdimiBittiMi()
         {
-            if (vurgulu.Count == 0 || durum == null || ipucuAdim < 0) return;
-            var a = Adimlar(durum);
+            var d0 = IpucuDurumu;
+            if (vurgulu.Count == 0 || d0 == null || ipucuAdim < 0) return;
+            var a = Adimlar(d0);
             if (ipucuAdim < a.Length && AdimTamam(a[ipucuAdim])) IpucuKapat();
         }
 

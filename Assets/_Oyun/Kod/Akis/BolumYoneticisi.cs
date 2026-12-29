@@ -192,7 +192,7 @@ namespace Yaramaz
         {
             durumBas = Time.time;
             var onceki = durum;
-            durum = Veri.DurumBul(k);
+            durum = Veri.DurumBul(k); gecisDurumu = null;
             if (durum == null) { Debug.LogError($"[Bölüm] durum yok: {k}"); return; }
             if (onceki == null || onceki.hedef != durum.hedef) ayniHedefAdim = 0;
             IpucuKapat(); ipucuKademe = 0; ipucuAdim = -1; erkenOldu = false;
