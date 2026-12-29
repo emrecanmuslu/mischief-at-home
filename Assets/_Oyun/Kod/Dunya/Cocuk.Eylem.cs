@@ -386,6 +386,33 @@ namespace Yaramaz
                 hp.SetHumanPose(ref ara);
             });
             Tween.Delay(this, YatSure - 0.1f, u => { if (u.eylemNo == no) Ses.Cal3B(Ses.Tur.Birak, yatP, 0.5f, 0.55f, 7f); }); // kanepeye "puf"
+            if (kucakta && elindeki != null) Tween.Delay(this, YatSure, u => { if (u.eylemNo == no) u.YatSaril(basYon); });
+        }
+
+        /// Kucaktaki eşyaya yatarken sarılır (2026-12-29, kullanıcı bulgusu S61: yatakta ayıcık çocuğun arkasında kalıyordu). Kucak
+        /// ofseti ayakta duruşa göreydi; yatış pozunda kollar öne kıvrılınca eşya göğsün gerisine düşüyordu. Yatış bitince eşya iki
+        /// elin arasına, göğsün önüne süzülür: dik ekseni başa doğru, yüzü dışarı (sarılmış görünür). Bir kez çalışır, Update yok.
+        void YatSaril(Vector3 basYon)
+        {
+            var an = animator; var t = elindeki != null ? elindeki.transform : null;
+            if (an == null || !an.isHuman || t == null) return;
+            var gogus = an.GetBoneTransform(HumanBodyBones.UpperChest); if (gogus == null) gogus = an.GetBoneTransform(HumanBodyBones.Chest);
+            var sol = an.GetBoneTransform(HumanBodyBones.LeftHand); var sag = an.GetBoneTransform(HumanBodyBones.RightHand);
+            if (gogus == null || sol == null || sag == null) return;
+            var eller = (sol.position + sag.position) * 0.5f;
+            var dis = Vector3.ProjectOnPlane(eller - gogus.position, basYon);
+            if (dis.sqrMagnitude < 0.0009f) dis = Vector3.ProjectOnPlane(-transform.forward, basYon); // yüz = kökün -z'si
+            dis.Normalize();
+            var sinir = CocukElleri.YerelSinir(t);
+            float derinlik = sinir.size.z * t.lossyScale.z * 0.5f;
+            // göğüs ile ellerin arası (baş ekseni boyunca), göğsün önünde eşyanın yarı derinliği kadar
+            float basKay = Vector3.Dot(eller - gogus.position, basYon) * 0.5f;
+            var merkez = gogus.position + basYon * basKay + dis * (derinlik + 0.05f);
+            var hedefR = Quaternion.LookRotation(-dis, basYon); // eşyanın yüzü dışarı (ayakta kucaktaki gibi)
+            var hedefP = merkez - hedefR * Vector3.Scale(sinir.center, t.lossyScale);
+            var ust = t.parent; if (ust == null) return;
+            Tween.LocalPosition(t, ust.InverseTransformPoint(hedefP), 0.45f, Ease.InOutSine);
+            Tween.LocalRotation(t, Quaternion.Inverse(ust.rotation) * hedefR, 0.45f, Ease.InOutSine);
         }
 
         /// Çizim (2026-12-27 gece denetimi: Seviye 7 "Ruj" kâğıt yerde, Seviye 68 "Vantilatör" defter; çocuk varıp hiçbir şey yapmadan
