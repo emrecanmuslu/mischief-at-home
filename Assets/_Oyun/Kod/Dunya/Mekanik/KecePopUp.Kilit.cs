@@ -19,13 +19,18 @@ namespace Yaramaz
     {
         Vector2 KMerkez => Tur == "deste" ? new Vector2(150f, 10f) : new Vector2(0f, 10f); // destede kilit sağda, anahtarlar solda
         RectTransform kAyna, kAnahtar, kDil, kGolge, kYarik; Image kAnahtarIm;
+        // yönlendirme (2026-12-29, kullanıcı bulgusu S66: sandık kilidi oyunu anlaşılmıyordu): yarıktaki anahtar gölgesi (nereye),
+        // anahtardan gölgeye noktalı yay (hangi yöne), yaklaştıkça yeşillenen anahtar, ilk dokunuşa dek dönen parmak; girince
+        // çeyrek tur yayı dolar (ne kadar)
+        RectTransform kHayalet, kParmak; readonly List<RectTransform> kYay = new(); readonly List<Image> kYayIm = new(); Tween kParmakTw;
+        static readonly Color KAnahtarRenk = new(0.80f, 0.80f, 0.84f), KYakinRenk = new(0.62f, 0.90f, 0.56f);
         float kAci, kHedefAci, kOnceAci = float.NaN, kDonus, kSikisti, kDilX; int kAsama; // 0 hizala, 1 çevir, 2 bitti
         // deste
         readonly List<RectTransform> kDeste = new(); readonly List<Vector2> kDesteYer = new(); int kTutulan = -1, kDogru; Vector2 kTutFark;
 
         string KilitBaslik() => Tur == "deste"
             ? Dil.T("popup.kilitDeste", "Kilitteki silüete uyan anahtarı deliğe sürükle!")
-            : Dil.T("popup.kilitCevir", "Anahtarı deliğin yarığına hizala, sonra çeyrek tur çevir!");
+            : Dil.T("popup.kilitCevir2", "Parmağınla daire çizip anahtarı gölgesine oturt, sonra çeyrek tur çevir!");
 
         void KilitKur()
         {
@@ -56,6 +61,7 @@ namespace Yaramaz
                 }
             }
             kAsama = 0; kDonus = 0f; kSikisti = 0f; kOnceAci = float.NaN; kTutulan = -1;
+            kHayalet = null; kParmak = null; kYay.Clear(); kYayIm.Clear();
             if (Tur == "deste") DesteKur(); else CevirKur();
         }
 
@@ -72,12 +78,66 @@ namespace Yaramaz
             Mekanik.Duz("Agiz", kAnahtar, new Vector2(16, 120), new Color(0.40f, 0.40f, 0.44f)).anchoredPosition = new Vector2(0, -20);
             Mekanik.Duz("Parilti", kAnahtar, new Vector2(10, 120), new Color(1f, 1f, 1f, 0.45f)).anchoredPosition = new Vector2(-30, 10);
             kAnahtar.localScale = kGolge.localScale = Vector3.one * 1.15f;
+            // hedef gölgesi: anahtarın yarığa oturacağı açı, soluk beyaz (anahtarın altında)
+            kHayalet = Mekanik.Duz("Hayalet", alan, new Vector2(10, 10), new Color(0, 0, 0, 0)); kHayalet.anchoredPosition = KMerkez;
+            Mekanik.Kece("Bas", kHayalet, new Vector2(110, 190), new Color(1f, 1f, 1f, 0.32f), 50, false, false);
+            kHayalet.localEulerAngles = new Vector3(0, 0, -kHedefAci); kHayalet.localScale = Vector3.one * 1.15f;
+            kHayalet.SetSiblingIndex(kGolge.GetSiblingIndex());
+            Tween.Alpha(kHayalet.GetComponentInChildren<Image>(), 0.12f, 0.6f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
+            // yön yayı: anahtardan gölgeye kısa yoldan noktalar (yarıçap 160)
+            kYay.Clear(); kYayIm.Clear();
+            for (int i = 0; i < 9; i++)
+            {
+                var o = Mekanik.Kece("Yay", alan, Vector2.one * 22f, Mekanik.KeceSari, 11f, false, false);
+                kYay.Add(o); kYayIm.Add(o.GetComponent<Kece>().Govde);
+            }
+            // dönen parmak: ilk dokunuşa dek anahtarın çevresinde gölgeye doğru daire çizer (nasıl oynanır)
+            kParmak = Mekanik.Kece("Parmak", alan, new Vector2(64, 64), new Color(1f, 1f, 1f, 0.85f), 32);
+            float yonP = Mathf.Sign(Mathf.DeltaAngle(kAci, kHedefAci));
+            kParmakTw = Tween.Custom(this, 0f, 1f, 1.4f, (k, t) =>
+            {
+                if (k.kParmak == null) return;
+                float a = (k.kAci + yonP * 70f * t) * Mathf.Deg2Rad;
+                k.kParmak.anchoredPosition = KMerkez + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 150f;
+            }, Ease.InOutSine, -1, CycleMode.Restart, useUnscaledTime: true);
             CevirCiz();
+        }
+
+        /// Parmak oyuncuya dokunduğunda kaybolur (öğrendi).
+        void ParmakGizle()
+        {
+            if (kParmak == null) return;
+            kParmakTw.Stop(); var p = kParmak; kParmak = null;
+            Tween.Scale(p, Vector3.zero, 0.15f, Ease.InBack, useUnscaledTime: true).OnComplete(p, x => x.gameObject.SetActive(false));
+        }
+
+        /// Yön yayı: aşama 0'da anahtardan gölgeye (kalan yol), aşama 1'de çeyrek turun dolan kısmı.
+        void YayCiz()
+        {
+            if (kYay.Count == 0) return;
+            float bas, son;
+            if (kAsama == 0) { bas = kAci; son = kAci + Mathf.DeltaAngle(kAci, kHedefAci); }
+            else { bas = kHedefAci; son = kHedefAci + 90f; }
+            for (int i = 0; i < kYay.Count; i++)
+            {
+                float t = (i + 1f) / (kYay.Count + 1f);
+                float a = Mathf.Lerp(bas, son, t) * Mathf.Deg2Rad;
+                kYay[i].anchoredPosition = KMerkez + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 160f;
+                bool dolu = kAsama >= 1 && t * 90f <= kDonus;
+                kYayIm[i].color = kAsama == 0 ? Mekanik.KeceSari : dolu ? Mekanik.KeceYesil : new Color(1f, 1f, 1f, 0.55f);
+                kYay[i].gameObject.SetActive(kAsama < 2 && (kAsama == 1 || Mathf.Abs(son - bas) > 8f));
+            }
         }
 
         void CevirCiz()
         {
             kAnahtar.localEulerAngles = kGolge.localEulerAngles = new Vector3(0, 0, -kAci);
+            if (kAsama == 0 && kSikisti <= 0f)
+            {
+                float yak = 1f - Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(kAci, kHedefAci)) / 110f);
+                kAnahtarIm.color = Color.Lerp(KAnahtarRenk, KYakinRenk, yak * yak);
+            }
+            YayCiz();
             if (kAsama >= 1)
             {
                 float p = Mathf.Clamp01(kDonus / 90f);
@@ -91,7 +151,7 @@ namespace Yaramaz
         {
             if (!bas || (y - KMerkez).magnitude < 30f) { kOnceAci = float.NaN; return; }
             float a = ParmakAci(y);
-            if (float.IsNaN(kOnceAci)) { kOnceAci = a; return; }
+            if (float.IsNaN(kOnceAci)) { kOnceAci = a; ParmakGizle(); return; }
             float da = Mathf.DeltaAngle(kOnceAci, a); kOnceAci = a;
             if (Mathf.Abs(da) < 0.01f) return;
             if (kAsama == 0)
@@ -107,7 +167,7 @@ namespace Yaramaz
                 if (kSikisti > 0f)
                 {
                     // sıkışık: ancak geri (saat yönünün tersine) çevirince kurtulur
-                    if (da < 0f) { kSikisti += da; if (kSikisti <= 0f) { kSikisti = 0f; kAnahtarIm.color = new Color(0.80f, 0.80f, 0.84f); Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f); } }
+                    if (da < 0f) { kSikisti += da; if (kSikisti <= 0f) { kSikisti = 0f; kAnahtarIm.color = KAnahtarRenk; Ses.Cal(Ses.Tur.Tik, 0.5f, 1.2f); } }
                     return;
                 }
                 if (da > 0f && hiz > 520f)
@@ -130,6 +190,8 @@ namespace Yaramaz
         void CevirGirdi()
         {
             kAsama = 1; kAci = kHedefAci; kDonus = 0f;
+            kAnahtarIm.color = KAnahtarRenk;
+            if (kHayalet != null) { Tween.StopAll(kHayalet.GetComponentInChildren<Image>()); kHayalet.gameObject.SetActive(false); }
             Tween.Scale(kAnahtar, Vector3.one, 0.18f, Ease.OutQuad, useUnscaledTime: true);
             Tween.Scale(kGolge, Vector3.one * 0.9f, 0.18f, Ease.OutQuad, useUnscaledTime: true);
             Tween.Alpha(kGolge.GetComponentInChildren<Image>(), 0f, 0.2f, useUnscaledTime: true);
@@ -141,6 +203,7 @@ namespace Yaramaz
         void KilitDondu()
         {
             kAsama = 2;
+            YayCiz();
             Ses.Cal(Ses.Tur.Kapak, 0.9f, 0.75f);
             Ses.Cal(Ses.Tur.Tik, 0.8f, 0.9f);
             Titresim.Cal(Titresim.Tur.Orta, 0.8f);
