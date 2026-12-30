@@ -44,5 +44,5 @@ Not: anahtar-kilit (`B3_KapiKilidi.cs`) ve koku+vantilatör (`KokuBulutu.cs`) ş
 
 ## Durum (2026-12-30) — Google Play
 - Kapalı test Alpha'ya sürüm 8 (1.0.0) yüklendi ve incelemeye gönderildi; tacirlik beyanı (uygulama düzeyi: Evet) kaydedildi.
-- **YAPILACAK — UNUTMA:** sürüm 8 test kullanıcılarına açılınca **Üretime başvur**. Cevaplar Türkçe, hazır: `Tasarim/Konsol/08_Play_Uretim_Basvurusu.md`. Kullanıcı kendisi gönderir.
+- **Üretime başvuru GÖNDERİLDİ (2026-12-30)**, inceleniyor; sonuç hesap sahibine e-postayla gelir. Sürüm 8 kapalı testte yayınlandı (30 Aralık). Onay gelince: sürüm 8 "Sürümü yükselt" ile üretime, aşamalı sunum. Cevaplar: `Tasarim/Konsol/08_Play_Uretim_Basvurusu.md`.
 - 60–71 bulgu düzeltmeleri yapıldı (c6746f83 dahil); kullanıcı Unity'de 64'ten sonrasını test ediyor.
