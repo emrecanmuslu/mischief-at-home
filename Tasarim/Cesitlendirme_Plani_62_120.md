@@ -41,3 +41,8 @@ Not: anahtar-kilit (`B3_KapiKilidi.cs`) ve koku+vantilatör (`KokuBulutu.cs`) ş
 - Kapsam dışı, sonra: 41–61'deki tek sürüklemeli koku (47, 54, 61) ve anahtar (43).
 - Bakılacak: S8 priz kapağı oturuşu (test aracında 0,77 m süzülme görüldü); 82/94'te yeni eşyalar açılış kadrajında görünmüyor.
 - Not: Nisan 2027'den itibaren App Store yüklemesi iOS 27 SDK / Xcode 27 istiyor; iş akışı güncellenmeli. GitHub macOS arm64 kapasitesi doluysa `-f makine=macos-15-intel` işe yaradı.
+
+## Durum (2026-12-30) — Google Play
+- Kapalı test Alpha'ya sürüm 8 (1.0.0) yüklendi ve incelemeye gönderildi; tacirlik beyanı (uygulama düzeyi: Evet) kaydedildi.
+- **YAPILACAK — UNUTMA:** sürüm 8 test kullanıcılarına açılınca **Üretime başvur**. Cevaplar Türkçe, hazır: `Tasarim/Konsol/08_Play_Uretim_Basvurusu.md`. Kullanıcı kendisi gönderir.
+- 60–71 bulgu düzeltmeleri yapıldı (c6746f83 dahil); kullanıcı Unity'de 64'ten sonrasını test ediyor.
