@@ -252,11 +252,12 @@ namespace Yaramaz
                 if (kameraAdi == null || !(kameraAdi.transform.parent is RectTransform kaynak)) return;
                 geceRozet = Instantiate(kaynak, kaynak.parent);
                 geceRozet.name = "GeceRozeti";
-                geceRozet.anchorMin = geceRozet.anchorMax = new Vector2(1f - kaynak.anchorMin.x, 1f - kaynak.anchorMin.y);
-                geceRozet.pivot = new Vector2(1f - kaynak.pivot.x, 1f - kaynak.pivot.y);
-                geceRozet.anchoredPosition = -kaynak.anchoredPosition;
+                // kamera adının hemen ALTINDA, sağ kenarı onunla hizalı (kullanıcı 2026-12-30: ters köşede, sol altta KAM düğmesine
+                // biniyordu; ikisi de kameranın durum bilgisi, birlikte durur; alt sıra yalnız düğmelere kalır). Çapa/pivot kaynaktan kopya.
+                var H = kaynak.sizeDelta.y; float w = kaynak.sizeDelta.x * 0.92f;
+                geceRozet.sizeDelta = new Vector2(w, H);
+                geceRozet.anchoredPosition = kaynak.anchoredPosition + new Vector2((1f - kaynak.pivot.x) * (kaynak.sizeDelta.x - w), -H - 10f);
                 rozetYeri = geceRozet.anchoredPosition;
-                geceRozet.sizeDelta = new Vector2(kaynak.sizeDelta.x * 0.92f, kaynak.sizeDelta.y);
                 if (geceRozet.TryGetComponent<Kece>(out var kece)) { kece.renk = new Color(0.08f, 0.2f, 0.1f, 0.7f); kece.Kur(); } // yarı saydam koyu yeşil hap
                 var yazi = geceRozet.GetComponentInChildren<TMP_Text>();
                 if (yazi != null)

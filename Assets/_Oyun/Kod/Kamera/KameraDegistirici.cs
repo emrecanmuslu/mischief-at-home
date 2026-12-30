@@ -288,14 +288,16 @@ namespace Yaramaz
         void DugmeKur()
         {
             // mobil test 3 (S19): 230x84 telefonda küçüktü; parmak için en az 120 px, yazı en az 28
-            dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(300, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 60);
+            // kullanıcı 2026-12-30: daha küçük görünüş (92 px), dokunma alanı görünmez payla 120 px
+            dugme = Mekanik.Kece("KameraDugmesi", Mekanik.Katman, new Vector2(230, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 46);
             // sol alt, ipucu düğmesiyle aynı sırada, kadrajın köşe çizgilerinin altında (telefon testi 2026-12-16: hiçbir şeyin üstüne binmez)
             dugme.anchoredPosition = SolAltYer(dugme.sizeDelta);
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
-            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(28, 28), new Color(0.95f, 0.30f, 0.25f), 14, false, false);
-            nokta.anchoredPosition = new Vector2(-112, 0);
-            yazi = Mekanik.Yazi("Yazi", dugme, new Vector2(210, 90), new Vector2(22, 0), 46, Color.white, "");
-            yazi.enableAutoSizing = true; yazi.fontSizeMin = 28; yazi.fontSizeMax = 46;
+            Mekanik.DokunmaPayi(dugme);
+            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(22, 22), new Color(0.95f, 0.30f, 0.25f), 11, false, false);
+            nokta.anchoredPosition = new Vector2(-80, 0);
+            yazi = Mekanik.Yazi("Yazi", dugme, new Vector2(150, 70), new Vector2(18, 0), Mekanik.AltDugmeYazi, Color.white, "");
+            yazi.enableAutoSizing = true; yazi.fontSizeMin = 24; yazi.fontSizeMax = Mekanik.AltDugmeYazi;
             dugme.gameObject.AddComponent<Button>().onClick.AddListener(Gec);
             Yaz();
             dugme.localScale = Vector3.zero; Tween.Scale(dugme, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
@@ -353,7 +355,7 @@ namespace Yaramaz
         {
             var yer = SolAltYer(boy);
             var kd = Etkin;
-            if (kd != null && kd.dugme != null && kd.dugme.gameObject.activeSelf) yer.x += kd.dugme.sizeDelta.x + 80f;
+            if (kd != null && kd.dugme != null && kd.dugme.gameObject.activeSelf) yer.x += kd.dugme.sizeDelta.x + 72f;
             return yer;
         }
 

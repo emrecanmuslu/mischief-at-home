@@ -89,8 +89,16 @@ namespace Yaramaz
             Tween.PunchScale(t, Vector3.one * guc, sure, titres, useUnscaledTime: true);
         }
 
-        /// Alttaki bölüm düğmelerinin (KAM, KAYDI İZLE) ortak ölçüsü: parmak için en az 120 px yükseklik (1080 tabanlı), yazı en az 28.
-        public const float AltDugmeBoy = 120f;
+        /// Alttaki bölüm düğmelerinin (KAM, KAYDI İZLE) ortak ölçüsü (1080 tabanlı). Kullanıcı 2026-12-30: 120 px görünüş fazla iriydi;
+        /// görünüş 92 px, parmak alanı DokunmaPayi ile yine en az 120 px (mobil test 3).
+        public const float AltDugmeBoy = 92f, AltDugmeYazi = 36f;
+
+        /// Görünmez dokunma payı: düğme küçük görünür, dokunma alanı en az enAz px yükseklikte kalır (tıklama üstteki Button'a gider).
+        public static void DokunmaPayi(RectTransform d, float enAz = 120f)
+        {
+            var p = Duz("DokunmaPayi", d, new Vector2(d.sizeDelta.x + 16f, Mathf.Max(enAz, d.sizeDelta.y)), new Color(0f, 0f, 0f, 0f));
+            p.GetComponent<Image>().raycastTarget = true; p.SetAsFirstSibling();
+        }
 
         public static RectTransform Kece(string ad, Transform ust, Vector2 boy, Color renk, float yaricap, bool dikis = true, bool golge = true)
         {

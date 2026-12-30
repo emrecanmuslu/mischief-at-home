@@ -119,14 +119,15 @@ namespace Yaramaz
         void DugmeKur()
         {
             if (dugme != null) { dugme.gameObject.SetActive(true); return; }
-            dugme = Mekanik.Kece("KayitDugmesi", Mekanik.Katman, new Vector2(340, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 60); // mobil test 3: en az 120 px
+            dugme = Mekanik.Kece("KayitDugmesi", Mekanik.Katman, new Vector2(280, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 46); // 2026-12-30: küçük görünüş, dokunma payı 120 px
             dugme.anchoredPosition = KameraDegistirici.KamSaginaYer(dugme.sizeDelta); // sol alt (KAM varsa onun sağı), köşe çizgisinin altında
             StartCoroutine(DugmeYeri());
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
-            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(28, 28), new Color(0.95f, 0.30f, 0.25f), 14, false, false);
-            nokta.anchoredPosition = new Vector2(-132, 0);
-            var y = Mekanik.Yazi("Yazi", dugme, new Vector2(250, 90), new Vector2(22, 0), 44, Color.white, Dil.T("kayit.tekrar2", "KAYDI İZLE"));
-            y.enableAutoSizing = true; y.fontSizeMin = 28; y.fontSizeMax = 44;
+            Mekanik.DokunmaPayi(dugme);
+            var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(22, 22), new Color(0.95f, 0.30f, 0.25f), 11, false, false);
+            nokta.anchoredPosition = new Vector2(-105, 0);
+            var y = Mekanik.Yazi("Yazi", dugme, new Vector2(200, 70), new Vector2(18, 0), Mekanik.AltDugmeYazi, Color.white, Dil.T("kayit.tekrar2", "KAYDI İZLE"));
+            y.enableAutoSizing = true; y.fontSizeMin = 22; y.fontSizeMax = Mekanik.AltDugmeYazi;
             dugme.gameObject.AddComponent<Button>().onClick.AddListener(Oynat);
             dugme.localScale = Vector3.zero; Tween.Scale(dugme, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
         }
