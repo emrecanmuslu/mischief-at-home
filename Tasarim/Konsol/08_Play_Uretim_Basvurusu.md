@@ -57,3 +57,18 @@ Cevaplar **Türkçe** yazılır (kullanıcı kararı 2026-12-30). Kutulara oldu�
 3. Yukarıdaki cevapları ilgili kutulara yapıştır; seçenekli sorularda yukarıdaki seçimi yap.
 4. Gönder (kullanıcı kendisi gönderir). İnceleme genelde 7 gün içinde biter; sonuç e-postayla gelir.
 5. Onay gelince üretime sürüm: aynı 8 numaralı paket "Sürümü yükselt" ile üretime taşınabilir; aşamalı sunum önerilir.
+
+---
+
+## FORMA GİRİLEN SON HALİ (2026-12-30, her kutu en çok 300 karakter)
+Play formundaki sorular yukarıdakilerden biraz farklı çıktı; forma şu metinler yazıldı (kullanıcı kontrol edip "Uygula" ile kendisi gönderir):
+
+1. **Test kullanıcılarını nereden buldunuz?** — Ücretli test sağlayıcısı kullanmadık. 19 test kullanıcısının hepsini kendi çevremizden tek tek davet ettik: aile üyeleri, arkadaşlar ve iş çevremizden kişiler. Aralarında hedef kitlemizdeki yaşta çocuğu olan ebeveynler de var. Test bağlantısını WhatsApp üzerinden paylaştık.
+2. **Bulmak ne kadar kolaydı?** — Ne zor ne de kolay
+3. **Nasıl bir etkileşim aldınız?** — Oyunu kendi telefon ve tabletlerinde, bir kısmı çocuklarıyla birlikte oynadılar. Dokunma, sürükleme, mini oyunlar, ipucu ve bölüm haritası gibi tüm temel özellikleri kullandılar. Kullanım beklentimizle tutarlıydı: kısa oturumlar ve bölüm bölüm ilerleme.
+4. **Geri bildirim özeti** — WhatsApp grubu, mesaj, sesli not, ekran görüntüsü ve oynarken yanlarında izleyerek topladık. Başlıcaları: süpürge joystick'i bazı telefonlarda zor ulaşılıyordu, aletlerin nerede kullanılacağı anlaşılmıyordu, yakın nesneler dokunuşu çalıyordu, bazı görevler fazla tekrar ediyordu.
+5. **Hedef kitle** — Çocuklar, ebeveynler ve kısa, eğlenceli bulmacaları seven her yaştan oyuncu. Aile dostu, şiddet içermeyen bir oyun. Telefon ve tablette tek elle dokunarak oynanır; temel mekaniği anlamak için okuma bilmek gerekmez.
+6. **Oyunu ayıran özellikler** — Evdeki çocuk bir yaramazlık yapmak üzereyken oyuncu görünmez bir el olarak eşyaları dokunup sürükler ve kazayı önler. Her yanlış hamle zararsız, komik bir kazaya döner. 100'den fazla elle tasarlanmış kısa bölüm ve bölümlere özel mini oyunlar var; bulmacalar internetsiz oynanır.
+7. **İlk yıl yükleme** — 10 bin – 100 bin
+8. **Yapılan değişiklikler** — Sürüm 8'i yayımladık: aletler hedefe sürüklenerek kullanılıyor ve hedef vurgulanıyor, sandık kilidine yönlendirme eklendi, süpürge joystick'i kolay ulaşılan yere taşındı, dokunma seçimi düzeltildi, ipucu sıradaki adımı gösteriyor, yeni modeller geldi ve 62–100. bölümlere yeni görevler eklendi.
+9. **Hazır olduğuna nasıl karar verdiniz?** — Test kullanıcıları bölümleri yardımsız bitirebildi, bildirilen sorunlar düzeltilip cihazlarında yeniden denendi ve son sürümde açık çökme ya da engelleyici hata kalmadı. Her bölümü gerçek Android ve iOS cihazlarda deniyor, çökmeleri Firebase Crashlytics ile izliyoruz.
