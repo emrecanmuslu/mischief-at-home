@@ -347,6 +347,16 @@ namespace Yaramaz
             return yer;
         }
 
+        /// KAM düğmesinin SAĞINA konan ikinci alt düğmenin yeri (S80, 2026-12-30: KAYDI İZLE ile KAM aynı yere çıkıp üst üste
+        /// biniyordu). Arada dürtü okuna ("<", düğmenin 10–70 px sağı) yer kalır. KAM yoksa/gizliyse düz sol alt.
+        public static Vector2 KamSaginaYer(Vector2 boy)
+        {
+            var yer = SolAltYer(boy);
+            var kd = Etkin;
+            if (kd != null && kd.dugme != null && kd.dugme.gameObject.activeSelf) yer.x += kd.dugme.sizeDelta.x + 80f;
+            return yer;
+        }
+
         /// Düğmede gidilecek kameranın numarası yazar.
         void Yaz() { if (yazi != null) yazi.text = Dil.F("kam.gec", "KAM {0}", etkin == 0 ? 2 : 1); }
 

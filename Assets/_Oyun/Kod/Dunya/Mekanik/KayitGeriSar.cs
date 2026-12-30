@@ -120,7 +120,8 @@ namespace Yaramaz
         {
             if (dugme != null) { dugme.gameObject.SetActive(true); return; }
             dugme = Mekanik.Kece("KayitDugmesi", Mekanik.Katman, new Vector2(340, Mekanik.AltDugmeBoy), new Color(0.20f, 0.16f, 0.14f, 0.85f), 60); // mobil test 3: en az 120 px
-            dugme.anchoredPosition = KameraDegistirici.SolAltYer(dugme.sizeDelta); // sol alt, ipucu sırasında, köşe çizgisinin altında
+            dugme.anchoredPosition = KameraDegistirici.KamSaginaYer(dugme.sizeDelta); // sol alt (KAM varsa onun sağı), köşe çizgisinin altında
+            StartCoroutine(DugmeYeri());
             var k = dugme.GetComponent<Kece>(); if (k.Govde != null) k.Govde.raycastTarget = true;
             var nokta = Mekanik.Kece("Nokta", dugme, new Vector2(28, 28), new Color(0.95f, 0.30f, 0.25f), 14, false, false);
             nokta.anchoredPosition = new Vector2(-132, 0);
@@ -128,6 +129,17 @@ namespace Yaramaz
             y.enableAutoSizing = true; y.fontSizeMin = 28; y.fontSizeMax = 44;
             dugme.gameObject.AddComponent<Button>().onClick.AddListener(Oynat);
             dugme.localScale = Vector3.zero; Tween.Scale(dugme, Vector3.one, 0.35f, Ease.OutBack, useUnscaledTime: true);
+        }
+
+        /// KAM düğmesi sonradan çıkabilir, kadraj kayarak gelir: yer 0,25 sn'de bir izlenir (yalnız düğme varken; bellek ayırmaz).
+        IEnumerator DugmeYeri()
+        {
+            var w = new WaitForSecondsRealtime(0.25f);
+            while (dugme != null)
+            {
+                if (dugme.gameObject.activeSelf) dugme.anchoredPosition = KameraDegistirici.KamSaginaYer(dugme.sizeDelta);
+                yield return w;
+            }
         }
 
         // ------------------------------------------------------------------ oynatma
