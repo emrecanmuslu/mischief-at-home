@@ -2,6 +2,11 @@
 
 **Durum (2026-12-30):** 14 günlük kapalı test süresi doldu, "Üretime başvur" düğmesi açık. Kapalı testte sürüm 8 (1.0.0) incelemede (ön kontroller geçti). Başvuru, bu sürüm test edenlere açıldıktan sonra yapılacak. **Unutma: başvuru yapılmadı, sürüm 8 onaylanınca yapılacak.**
 
+**RET (2026-12-31, 19:00):** "Oyununuzun daha fazla test edilmesi gerekiyor". Koşul: inceleme tarihinden itibaren en az 12 test kullanıcısıyla 14 gün daha kapalı test → en erken ~14–15 Ocak 2027 yeniden başvuru.
+- **Neden (Play İstatistikler):** listede 19 kişi var ama uygulamayı kuran cihaz en çok 11 (16–19 Aralık), sonra 8–9'a düştü; 12 kurulu cihaz hiç olmadı. Formdaki "19 kişi / tüm özellikleri kullandılar" veriyle uyuşmadı. Listedeki iPhone kullanıcıları Play testine sayılmaz.
+- **Yeni tur:** Android'li 15–16 kişi katılıp Play Store'dan kursun, 14 gün silmesin, haftada birkaç kez oynasın; geri bildirimler tarihli listede tutulur; kurulu cihaz 14 gün ≥12 kalınca başvurulur, cevaplar gerçek sayılarla yazılır.
+- **Haftalık kapalı test sürümü (kullanıcı kararı 2026-12-31):** bundan sonra haftalık sürüm çıkılacak, ama **gün ve ilk sürüm kullanıcının sözüyle**: o "gönder" demeden Play'e de TestFlight'a da hiçbir şey gönderilmez.
+
 **Gerçekler (formda tutarlı kalmalı):**
 - Kanal: Kapalı test – Alpha. Liste "Korcan Ekip", 19 kişi (aile, arkadaş, iş çevresi karışık).
 - Geri bildirim: WhatsApp / mesaj (yazı, sesli not, ekran görüntüsü) ve yüz yüze oynatma.
