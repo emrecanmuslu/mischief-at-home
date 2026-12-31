@@ -39,7 +39,7 @@ namespace Yaramaz.Editor
                 ("D2_KopukMakinesi", D2KopukMakinesi), ("D2_KopukGolu", D2KopukGolu), ("D2_BaloncukAsasi", D2BaloncukAsasi), // Seviye 44 (2026-12-27): çamaşır odası
                 ("D2_AcikYemlik", D2AcikYemlik), ("D2_BalkonMasasi", D2BalkonMasasi), // Seviye 45 (2026-12-27): balkon masası, üstünde açık yemlik + serçeler
                 // ---- Dünya 3 eşyaları
-                ("D3_LastikTipa", D3LastikTipa), ("D3_SuKovasiDerin", D3SuKovasi), ("D3_DarBoru", D3DarBoru), ("D3_Dedektor", D3Dedektor),
+                ("D3_LastikTipa", D3LastikTipa), ("D3_SuKovasiDerin", D3SuKovasi), ("D3_DuvarMuslugu", D3DuvarMuslugu), ("D3_DarBoru", D3DarBoru), ("D3_Dedektor", D3Dedektor),
                 ("D3_KumTepecigi", D3KumTepecigi), ("D3_OyuncakYengec", D3OyuncakYengec), ("D3_YayliPalyaco", D3YayliPalyaco), ("D3_EskiRadyo", D3EskiRadyo),
                 ("D3_Telsiz", D3Telsiz), ("D3_FincanKulesi", D3FincanKulesi), ("D3_CamFanus", D3CamFanus), ("D3_Kumbara", D3Kumbara),
                 ("D3_ElAynasi", D3ElAynasi), ("D3_GolgeLambasi", D3GolgeLambasi), ("D3_PelusTavsan", D3PelusTavsan), ("D3_PelusBalina", D3PelusBalina),
@@ -634,6 +634,29 @@ namespace Yaramaz.Editor
             var c = mu.gameObject.AddComponent<BoxCollider>(); c.size = new Vector3(0.30f, 0.16f, 0.16f);
             var d = mu.gameObject.AddComponent<DokunEsya>(); d.kimlik = "kuvetMuslugu"; d.acik = false; d.tekSefer = true; d.kolluVana = true;
             Bos("MuslukAgzi", k, new Vector3(0f, 0.62f, l / 2 - 0.11f), k.gameObject.layer);
+        }
+
+        /// Kovanın üstündeki duvar musluğu (2026-12-31, S81/88/118/119/120 test: "çeşme yok, su akmadan kova doluyor"): bahçe musluğu
+        /// modeli + kırmızı çark; kök duvar yüzünde, ağzı önde (-z) kovanın üstüne bakar. Kollu vana penceresinde açılır ("musluk acik");
+        /// SuKaldirma suyu "MuslukAgzi"ndan kovaya akıtır.
+        static void D3DuvarMuslugu()
+        {
+            var k = YpKok("D3_DuvarMuslugu");
+            var m = ModelEkle(k, "Musluk", Vector3.zero, 0f, 1f, MP("Rozet", BhcMetal * 0.95f), MP("Boru", BhcMetal), MP("Govde", BhcMetal), MP("Agiz", BhcMetal), MP("Dis", BhcMetal * 0.85f), MP("Mil", BhcMetal * 0.8f));
+            var c = Bos("Cark", k, new Vector3(0, 0.095f, -0.12f), 0); // sapı milin ucuna geçer
+            Halka(c, "Halka", 0.05f, 0.009f, 360f, BhcKolRengi, new Vector3(0, 0.011f, 0), new Vector3(90, 0, 0), true);
+            for (int i = 0; i < 4; i++) { var kol = Kutu(c, "Kol" + i, new Vector3(0.1f, 0.01f, 0.012f), 0.45f, Kutu3B.Malzeme.Plastik, BhcKolRengi, new Vector3(0, 0.011f, 0)); kol.transform.localEulerAngles = new Vector3(0, 45f + i * 90f, 0); }
+            Kutu(c, "Gobek", new Vector3(0.032f, 0.026f, 0.032f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0));
+            Kutu(c, "Sap", new Vector3(0.016f, 0.03f, 0.016f), 0.25f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, -0.012f, 0));
+            var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.03f, -0.09f); bc.size = new Vector3(0.2f, 0.3f, 0.2f);
+            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "musluk"; d.acik = false; d.tekSefer = true; d.kolluVana = true;
+            // ağız: suyun çıktığı yer (Agiz parçasının alt ortası)
+            Vector3 a = new(0f, -0.08f, -0.14f);
+            if (m != null) foreach (var r in m.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.StartsWith("Agiz")) { var b = r.bounds; a = k.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z)); break; }
+            Bos("MuslukAgzi", k, a, 0);
+            k.localScale = Vector3.one * 1.3f; // telefonda dokunulur boy (B2 vanası gibi)
+            D23Kaydet(k, "Esya/D3_DuvarMuslugu");
         }
 
         /// Dar boru (72 cm): içi boş; hortum suyu ("Dokunuldu darBoru su") yüzeyi yükseltir, eşya ağızdan öne fırlar.

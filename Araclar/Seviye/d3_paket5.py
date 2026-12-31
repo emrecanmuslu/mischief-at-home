@@ -13,7 +13,7 @@ def s81():
     s.ozellik(yeniMekanik=True)
     s.yer(Y('Lavabo', -1.0, 0, 1.24),
           Y('D3_SuKovasiDerin', -0.15, 0, 1.2, 0, 'suKovasi'),
-          Y('B2_SuVanasi', -0.15, 0.68, 1.47, 0, 'musluk', 'acik=0'),
+          Y('D3_DuvarMuslugu', -0.15, 0.8, 1.47, 0, 'musluk', 'acik=0'),
           Y('Anahtar', -0.15, 0.06, 1.2, 30, 'anahtar', kilitli=True),
           Y('B3_KapiKilidi', 1.47, 0.95, -0.22, 90),  # A3b D3-27: banyo kapısının yanında
           Y('D3_LastikTipa', 0.75, 0, -0.55, 30, 'tipa'),
@@ -201,9 +201,9 @@ def s88():
     s = Seviye(88, 'D3_88_IlkGunFinal', 'Veranda', 'B', 'T22',
                'Final! İlk gün şenliği: çocuk dondurmacıya kaçacak, saksıları kazacak, hamağa tırmanacak!',
                'Kapı kilitli, kürek bulundu, radyoda dondurmacı şarkısı: yazlığın ilk günü kutlandı!', 'yildiz', tur=2)
-    s.yer(Y('D3_SuKovasiDerin', 0.0, D, 2.1, 0, 'suKovasi'),
-          Y('B2_SuVanasi', 0.0, 0.7, 2.47, 0, 'musluk', 'acik=0'),
-          Y('Anahtar', 0.0, D + 0.06, 2.1, 30, 'anahtar', kilitli=True),
+    s.yer(Y('D3_SuKovasiDerin', 0.0, D, 2.2, 0, 'suKovasi'),
+          Y('D3_DuvarMuslugu', 0.0, 0.84, 2.47, 0, 'musluk', 'acik=0'),
+          Y('Anahtar', 0.0, D + 0.06, 2.2, 30, 'anahtar', kilitli=True),
           Y('B3_KapiKilidi', -0.82, 0.95, 2.47),
           Y('D3_LastikTipa', 0.9, D, -0.5, 40, 'tipa'),
           Y('D3_KumTepecigi', -1.6, D, 0.1, 0, 'tepe1'),

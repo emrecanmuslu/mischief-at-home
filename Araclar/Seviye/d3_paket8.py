@@ -246,9 +246,9 @@ def s118():
           Y('Masa', -0.4, 0, -0.3), Y('YnKupa', -0.3, 0.73, -0.2, 0, 'kupa'),
           Y('D2_MasaVantilator', 1.3, 0, -1.0, 73, 'vantilator', 'iyi=kupa'))
     s.yanOda('veranda')
-    s.yer(Y('D3_SuKovasiDerin', 6.3, 0, 1.2, 0, 'suKovasi'),
-          Y('B2_SuVanasi', 6.3, 0.68, 1.57, 0, 'musluk', 'acik=0'),
-          Y('Anahtar', 6.3, 0.06, 1.2, 30, 'anahtar', kilitli=True),
+    s.yer(Y('D3_SuKovasiDerin', 6.3, 0, 1.3, 0, 'suKovasi'),
+          Y('D3_DuvarMuslugu', 6.3, 0.8, 1.57, 0, 'musluk', 'acik=0'),
+          Y('Anahtar', 6.3, 0.06, 1.3, 30, 'anahtar', kilitli=True),
           Y('D3_LastikTipa', 5.6, 0, -0.3, 30, 'tipa'))
     s.cocuk(-0.9, -1.2, 40)
     giz = G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari', gizli=True, bitis='Radyoda ninni: çocuk kurabiyeyi unutup tezgâhın dibinde uyuyakaldı!', bitisAnahtar='ninni')
@@ -280,7 +280,7 @@ def s119():
           Y('YnCamasirMakinesi', 0.65, 0, 1.15, 0, '',
             'mod=Kadran;olayEsya=makineKilit;olayYer=kilitlendi;hedefAci=90;onKosulEsya=buharliAyna;onKosulYer=buharSilindi'),
           Y('D3_SuKovasiDerin', -1.2, 0, 1.2, 0, 'suKovasi', 'yuzen=tekne'),
-          Y('B2_SuVanasi', -1.2, 0.68, 1.47, 0, 'musluk', 'acik=0'),
+          Y('D3_DuvarMuslugu', -1.2, 0.8, 1.47, 0, 'musluk', 'acik=0'),
           Y('D3_PlastikTekne', -1.2, 0.06, 1.2, 0, 'tekne', kilitli=True),
           Y('D3_LastikTipa', 0.7, 0, -0.5, 30, 'tipa'),
           Y('BahceHavlu', 0.1, 0.06, -0.9, 20, 'havlu'))  # A4: zeminin 6 cm altındaydı
@@ -317,9 +317,9 @@ def s120():
     s.kamera2(*KAM2, 'kam.salon2', 'YAZLIK SALON · KAM 2')
     s.yer(Y('FinalKutlama', 0, 0, 0),
           Y('Masa', 0.35, D, 0.75), Y('D3_FincanKulesi', 0.35, D + 0.72, 0.75, 0, 'kavanoz', 'sure=3.2;salinim=1.2'),
-          Y('D3_SuKovasiDerin', -0.2, D, 2.1, 0, 'suKovasi'),
-          Y('B2_SuVanasi', -0.2, 0.7, 2.47, 0, 'musluk', 'acik=0'),
-          Y('Anahtar', -0.2, D + 0.06, 2.1, 30, 'anahtar', kilitli=True),
+          Y('D3_SuKovasiDerin', -0.2, D, 2.2, 0, 'suKovasi'),
+          Y('D3_DuvarMuslugu', -0.2, 0.84, 2.47, 0, 'musluk', 'acik=0'),
+          Y('Anahtar', -0.2, D + 0.06, 2.2, 30, 'anahtar', kilitli=True),
           Y('B3_KapiKilidi', -0.82, 0.95, 2.47),
           Y('D3_KumTepecigi', -1.6, D, 0.1, 0, 'tepe1'),
           Y('D3_KumTepecigi', -0.6, D, -0.5, 60, 'tepe2', 'hedef=1;icindeki=tipa'),

@@ -15,7 +15,7 @@ namespace Yaramaz
         [Tooltip("Yarı saydam su yüzeyi (yerel y altY → ustY)")] public Transform suYuzeyi;
         public float altY = 0.05f, ustY = 0.42f;
         [Tooltip("Yüzen eşya yüzeye varınca kabın dışına (önüne) fırlar (dar boru)")] public bool firlat;
-        bool tipali, doldu;
+        bool tipali, doldu, suAcik;
         /// Tıpa giderde ve kova henüz dolmadı (T2 seviye penceresi bunu sorar: tıpasız su doğrudan gidere akar).
         public bool SeviyeAcilir => tipali && !doldu;
 
@@ -42,16 +42,48 @@ namespace Yaramaz
         void Dinle(Olay o)
         {
             if (doldu) return;
-            if (o.tur == OlayTuru.Konuldu && o.esya == tipaKimlik && o.yer == tipaYuva) { tipali = true; return; }
+            if (o.tur == OlayTuru.Konuldu && o.esya == tipaKimlik && o.yer == tipaYuva)
+            {
+                tipali = true;
+                // musluk tıpasız açılıp açık kaldıysa (2026-12-31, S81 test: "vana zaten açık, bölüm devam etmiyor"): tıpa takılınca kova dolar;
+                // seviye penceresine bağlı musluk ise geri kapanır, oyuncu pencereyle yeniden açar
+                if (suAcik)
+                {
+                    if (Bul(suTetikEsya) is DokunEsya d && d.Seviyeli) { suAcik = false; Tween.Delay(this, 0.4f, k => d.Kapat()); }
+                    else Tween.Delay(this, 0.3f, k => { if (!k.doldu) k.Doldur(false); });
+                }
+                return;
+            }
+            if (o.tur == OlayTuru.Dokunuldu && o.esya == suTetikEsya && o.yer == "kapali") { suAcik = false; return; }
             if (o.tur == OlayTuru.Alindi && o.esya == tipaKimlik) { tipali = false; return; }
             bool su = (o.tur == OlayTuru.Dokunuldu && o.esya == suTetikEsya && o.yer == suTetikYer)
                    || (o.tur == OlayTuru.Dokunuldu && o.esya == kimlik && o.yer == "su"); // hortum (AkisHedefi)
             if (!su) return;
+            if (o.esya == suTetikEsya) suAcik = true;
             if (tipali) Doldur(false); else BosAkar();
+        }
+
+        /// Suyun aktığı ağız: kabın kendi musluğu (küvet) ya da su açan eşyanın "MuslukAgzi" (duvar musluğu).
+        Transform Agiz()
+        {
+            var a = transform.Find("MuslukAgzi");
+            if (a == null && Bul(suTetikEsya) is Etkilesimli m) a = m.transform.Find("MuslukAgzi");
+            return a;
+        }
+
+        /// Ağızdan su yüzeyine düşen damla sırası (adet x 0,11 sn).
+        void Akit(int adet)
+        {
+            var agiz = Agiz();
+            if (agiz == null) return;
+            for (int i = 0; i < adet; i++)
+                Tween.Delay(this, i * 0.11f, k => { if (agiz == null) return; var a = agiz.position; var h = new Vector3(a.x, k.transform.position.y + (k.suYuzeyi != null ? k.suYuzeyi.localPosition.y : k.altY), a.z - 0.03f);
+                    Parcacik.Ucur(a, h, new Color(0.62f, 0.82f, 0.98f, 0.9f), 0.03f, 0.25f); });
         }
 
         void BosAkar()
         {
+            Akit(10);
             var p = transform.position + Vector3.up * (altY + 0.04f);
             for (int i = 0; i < 6; i++) Tween.Delay(this, i * 0.12f, k => Parcacik.Ucur(p + Random.insideUnitSphere * 0.05f, p + Vector3.up * 0.25f, new Color(0.80f, 0.92f, 1f, 0.8f), 0.03f, 0.5f));
             Ses.Cal3B(Ses.Tur.Sur, p, 0.7f, 0.55f, 10f);
@@ -70,12 +102,8 @@ namespace Yaramaz
                 return;
             }
             if (suYuzeyi != null) Tween.LocalPositionY(suYuzeyi, ustY, 1.6f, Ease.InOutSine);
-            // musluk ağzı varsa (küvet bataryası, 2026-12-28): su ağızdan yüzeye damla damla akar (1,6 sn)
-            var agiz = transform.Find("MuslukAgzi");
-            if (agiz != null)
-                for (int i = 0; i < 14; i++)
-                    Tween.Delay(this, i * 0.11f, k => { var a = agiz.position; var h = new Vector3(a.x, k.transform.position.y + (k.suYuzeyi != null ? k.suYuzeyi.localPosition.y : k.altY), a.z - 0.03f);
-                        Parcacik.Ucur(a, h, new Color(0.62f, 0.82f, 0.98f, 0.9f), 0.03f, 0.25f); });
+            // musluk ağzı varsa (küvet bataryası 2026-12-28, duvar musluğu 2026-12-31): su ağızdan yüzeye damla damla akar (1,6 sn)
+            Akit(14);
             Dunya23Ses.Cal3B("su_dolum", Ses.Tur.Sur, transform.position, 0.8f, 1f, 10f);
             if (esya != null)
             {

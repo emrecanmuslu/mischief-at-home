@@ -46,3 +46,8 @@ Not: anahtar-kilit (`B3_KapiKilidi.cs`) ve koku+vantilatör (`KokuBulutu.cs`) ş
 - Kapalı test Alpha'ya sürüm 8 (1.0.0) yüklendi ve incelemeye gönderildi; tacirlik beyanı (uygulama düzeyi: Evet) kaydedildi.
 - **Üretime başvuru GÖNDERİLDİ (2026-12-30)**, inceleniyor; sonuç hesap sahibine e-postayla gelir. Sürüm 8 kapalı testte yayınlandı (30 Aralık). Onay gelince: sürüm 8 "Sürümü yükselt" ile üretime, aşamalı sunum. Cevaplar: `Tasarim/Konsol/08_Play_Uretim_Basvurusu.md`.
 - 60–71 bulgu düzeltmeleri yapıldı (c6746f83 dahil); kullanıcı Unity'de 64'ten sonrasını test ediyor.
+
+## Durum (2026-12-31)
+- S80 düğmeleri ve gece görüşü rozeti düzeldi; kedi kaydı yeniden yapıldı (NavMesh yürüyüş, ağızda taşıma, yer/eylem çeşidi; S18/40/60/66/80/98), kayıt sırasında gürültü kartı ve sayaç gizli.
+- Kova bölümleri (81/88/118/119/120): klozet vanası yerine duvar musluğu `D3_DuvarMuslugu` (su ağızdan kovaya akar); tıpasız açılıp açık kalan musluk tıpa takılınca kovayı doldurur (S88 seviye penceresinde musluk geri kapanır). 88/118/120'de kova + anahtar duvara 10 cm yaklaştı.
+- Bölüm başı: görev kartı ortada açılır, kamera turu arkada oynar, ≥1,5 sn sonra yukarı kayar ve oyun başlar; kayıt bundan sonra oynar.

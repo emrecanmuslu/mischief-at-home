@@ -153,6 +153,11 @@ namespace Yaramaz
             Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, acik ? "acik" : "kapali");
         }
 
+        /// Seviye penceresine bağlı musluk (T2, "seviye=…"): su ancak pencereyle açılır.
+        public bool Seviyeli => !string.IsNullOrEmpty(seviyeKap);
+        /// Açık musluğu pencere açmadan kapatır (2026-12-31, SuKaldirma: tıpasız açılıp boşa akan seviyeli musluk geri kapanır, yeniden denenir).
+        public void Kapat() { if (acik) Degistir(); }
+
         /// Bir kez açıldı, artık dokunmanın işi yok (parmak mıknatısı yanındaki eşyaları seçebilir).
         public bool Bitti => tekSefer && acik != ilkAcik;
 

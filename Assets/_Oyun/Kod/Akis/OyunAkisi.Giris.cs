@@ -12,6 +12,8 @@ namespace Yaramaz
     ///   +0,15 bölüm arayüzü gelir, +0,35 köşede "● Seviye N · Bölüm adı" etiketi (~1,5 sn), +0,30 plan anı başlar:
     ///   çocuk kameraya dönüp kıkırdar, hedefe uzanır (hedef yumuşak parlar, plan kartı o an açılır), +0,6 sn sonra oyun
     ///   başlar ("Hadi!": kart hafif zıplar + yumuşak ses). Daha önce yıldızla bitirilmiş bölümde plan anı kısa (yalnız uzanma).
+    ///   2026-12-31: görev kartı plan anının başında ekranın ortasında açılır (oyun bekler), plan anı arkada oynar; kart en az
+    ///   1,5 sn ortada durur, sonra yukarı kayıp yerine oturur ve oyun başlar (KartOrtadaAc / PlanSonu).
     ///   Plan anı sürerken ekrana dokunmak onu geçer. Mola → Baştan yükleme ekranısız aynı yoldan; kazadan sonra Yeniden dene
     ///   ayrı ve hızlı (YenidenDene).
     public partial class OyunAkisi
@@ -136,11 +138,67 @@ namespace Yaramaz
         {
             if (!yeniDeneme) { PlanKartiAc(false); OyunuBaslat(false); return; }
             bool kisa = YildizOku(bolumNo) > 0; // daha önce bitirildi: kısa sürüm (madde 2)
+            KartOrtadaAc();
             if (acilisVar) { AcilisKamerasi(acilisNokta, acilisH, kisa, acilisDisarida); return; }
-            float toplam = yonetici.PlanAni(kisa, out float uzanma);
+            float toplam = yonetici.PlanAni(kisa, out _);
             planSuruyor = true;
-            planKartTw = Tween.Delay(this, uzanma, t => t.PlanKartiAc(true), useUnscaledTime: true);
-            planTw = Tween.Delay(this, toplam, t => t.OyunuBaslat(false), useUnscaledTime: true);
+            planTw = Tween.Delay(this, toplam, t => t.PlanSonu(), useUnscaledTime: true);
+        }
+
+        // ---------------- açılış kartı (kullanıcı kararı 2026-12-31) ----------------
+        // Bölüm başında görev kartı (simge + yazı) ekranın ortasında büyük açılır; oyun bekler (dokunma kapalı, zaman akmaz).
+        // Kamera turu / çocuğun uzanması arkada oynar. Kart en az KartOrtaSure ortada durur, sonra yukarı kayıp yerine oturur
+        // ve oyun başlar; kayıtlı bölümde kedinin kaydı bundan sonra oynar. Dokununca hemen geçilir (PlanAtla).
+        const float KartOrtaSure = 1.5f, KartKayma = 0.5f;
+        float kartOrtaBitis; Tween kartTw; Sequence kartSeq;
+
+        void KartOrtadaAc()
+        {
+            GorevAc(5f + KartOrtaSure + KartKayma, true);
+            if (gorevKarti == null) return;
+            var k = (RectTransform)gorevKarti.transform; Tween.StopAll(k); kartTw.Stop();
+            var ust = k.parent as RectTransform;
+            var tuval = k.GetComponentInParent<Canvas>(); var kok = tuval != null ? (RectTransform)tuval.rootCanvas.transform : ust;
+            float W = kok != null ? kok.rect.width : 1080f;
+            float olcek = Mathf.Min(1.12f, W * 0.96f / Mathf.Max(1f, k.rect.width));
+            // kartın ortası ekranın (kök tuvalin) ortasına: kartın bağlı olduğu panel tam ekran değil, dünya konumundan hesaplanır
+            k.localScale = Vector3.one * olcek;
+            if (kok != null && ust != null)
+            {
+                var fark = kok.TransformPoint(kok.rect.center) - k.TransformPoint(k.rect.center);
+                var yerel = ust.InverseTransformVector(fark);
+                k.anchoredPosition += new Vector2(0f, yerel.y);
+            }
+            k.localScale = Vector3.zero;
+            kartTw = Tween.Scale(k, Vector3.one * olcek, 0.4f, Ease.OutBack, useUnscaledTime: true);
+            Ses.Cal(Ses.Tur.Tik, 0.45f, 1.1f);
+            kartOrtaBitis = Time.unscaledTime + 0.4f + KartOrtaSure;
+        }
+
+        /// Kamera turu/plan anı bitti: kart ortada yeterince durduysa yukarı kayar, sonra oyun başlar.
+        void PlanSonu()
+        {
+            float kalan = Mathf.Max(0f, kartOrtaBitis - Time.unscaledTime);
+            planTw = Tween.Delay(this, kalan, t =>
+            {
+                if (!t.planSuruyor) return;
+                if (t.gorevKarti == null) { t.OyunuBaslat(false); return; }
+                var k = (RectTransform)t.gorevKarti.transform; Tween.StopAll(k); t.kartTw.Stop();
+                Ses.Cal(Ses.Tur.Tik, 0.3f, 1.35f);
+                t.kartSeq = Sequence.Create(useUnscaledTime: true)
+                    .Group(Tween.UIAnchoredPositionY(k, -GorevUst, KartKayma, Ease.InOutCubic, useUnscaledTime: true))
+                    .Group(Tween.Scale(k, Vector3.one, KartKayma, Ease.InOutCubic, useUnscaledTime: true));
+                t.planTw = Tween.Delay(t, KartKayma, a => { if (a.planSuruyor) a.OyunuBaslat(false); }, useUnscaledTime: true);
+            }, useUnscaledTime: true);
+        }
+
+        /// Kart anında yerine (atlama, tekrar): üstte, tam boy.
+        void KartYerine()
+        {
+            kartTw.Stop(); kartSeq.Stop();
+            if (gorevKarti == null) return;
+            var k = (RectTransform)gorevKarti.transform; Tween.StopAll(k);
+            k.anchoredPosition = new Vector2(0f, -GorevUst); k.localScale = Vector3.one;
         }
 
         /// Bölüm başı kamera akışı (mobil test 3, kullanıcı kararı 2026-12-22): kamera hedefte açılır (giriş süzülmesi hedefe),
@@ -157,8 +215,8 @@ namespace Yaramaz
             planTw = Tween.Delay(this, vurgu, t =>
             {
                 t.evKamerasi.Don(t.acilisSon, donus);
-                t.planKartTw = Tween.Delay(t, donus * 0.6f, a => { a.yonetici.AcilisUzan(h); a.PlanKartiAc(true); }, useUnscaledTime: true);
-                t.planTw = Tween.Delay(t, donus + 0.3f, a => { a.acilisVar = false; a.OyunuBaslat(false); }, useUnscaledTime: true);
+                t.planKartTw = Tween.Delay(t, donus * 0.6f, a => a.yonetici.AcilisUzan(h), useUnscaledTime: true);
+                t.planTw = Tween.Delay(t, donus + 0.3f, a => { a.acilisVar = false; a.PlanSonu(); }, useUnscaledTime: true);
             }, useUnscaledTime: true);
         }
         EvKamerasi.Bakis acilisSon; bool acilisVar, acilisDisarida; Vector3 acilisNokta; Etkilesimli acilisH;
@@ -178,11 +236,11 @@ namespace Yaramaz
             planTw.Stop(); planKartTw.Stop();
             yonetici.PlanKes();
             if (acilisVar && evKamerasi != null) { evKamerasi.BakisYukle(acilisSon); acilisVar = false; } // atlandı: kamera anında son kadraja
-            if (gorevKarti != null && gorevKarti.transform.localScale.x < 0.99f) PlanKartiAc(false);
+            KartYerine();
             OyunuBaslat(true);
         }
 
-        void PlanBitir() { planSuruyor = false; planTw.Stop(); planKartTw.Stop(); }
+        void PlanBitir() { planSuruyor = false; planTw.Stop(); planKartTw.Stop(); KartYerine(); }
 
         /// Plan kartı açılır: çocuk hedefe uzandığı an (ani: küçükten büyüyerek gelir).
         void PlanKartiAc(bool ani)
