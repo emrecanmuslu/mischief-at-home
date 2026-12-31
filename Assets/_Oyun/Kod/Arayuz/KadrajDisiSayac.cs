@@ -48,7 +48,7 @@ namespace Yaramaz
         /// sayac: çocuk ekranda olsa da son saniyeler gösterilir (çocuğun başında balon yok, 2026-12-21); o zaman ok gizlenir.
         public static void Guncelle(bool gorunur, float saniye, float yon, bool sayac = false)
         {
-            if (gorunur && !sayac) { Gizle(); return; }
+            if ((gorunur && !sayac) || KayitGeriSar.Acik) { Gizle(); return; } // açılış kaydı oynarken görünmez (2026-12-31: KAYIT şeridine biniyordu)
             Kur();
             if (!acik)
             {

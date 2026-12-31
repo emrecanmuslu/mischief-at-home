@@ -149,10 +149,14 @@ namespace Yaramaz
         // Uyuyan görünmüyorsa (iki odalı bölümde öbür odada ya da kadraj dışında) ekran kenarında, onun yönünde küçük çubuk + uyku
         // simgesi; uyuyan görünürken dünyadaki çubuk yeter. Yalnız bölüm oynanırken (bu bileşen yalnız uyuyanlı bölümde var).
         // Her kare bir oda karşılaştırması (2-3 kutu) ve tek WorldToViewportPoint; raycast/Find yok.
+        bool kayitGizledi;
         void GostergeGuncelle()
         {
+            // açılış kaydı oynarken (KayitGeriSar) gürültü kartı da dünyadaki çubuk da görünmez (kullanıcı 2026-12-31): geçmişin görüntüsü
+            bool kayit = KayitGeriSar.Acik; var bar = dolgu != null ? dolgu.parent : null;
+            if (bar != null && bar != transform && kayit != kayitGizledi) { kayitGizledi = kayit; bar.gameObject.SetActive(!kayit); }
             var y = BolumYoneticisi.Etkin; var k = Mekanik.Kamera;
-            if (uyandi || y == null || !y.Oynaniyor || k == null) { GurultuGostergesi.Gizle(); return; }
+            if (kayit || uyandi || y == null || !y.Oynaniyor || k == null) { GurultuGostergesi.Gizle(); return; }
             var kd = KameraDegistirici.Etkin;
             bool baskaOda = kd != null && kd.OdalarFarkli && y.OdaNo(transform.position) != kd.EtkinOda;
             var p = dolgu != null && dolgu.parent != null ? dolgu.parent.position : transform.position + Vector3.up;
