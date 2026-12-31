@@ -48,7 +48,7 @@ namespace Yaramaz
         public override void Vurgu(bool acik)
         {
             vurguTw.Stop(); VurguRenk(0f);
-            if (acik && m1 != null) vurguTw = PrimeTween.Tween.Custom(this, 0f, 1f, 0.55f, (t, v) => t.VurguRenk(v), PrimeTween.Ease.InOutSine, -1, PrimeTween.CycleMode.Yoyo);
+            if (acik && m1 != null) vurguTw = PrimeTween.Tween.Custom(this, 0f, 1f, 0.55f, (t, v) => t.VurguRenk(v), PrimeTween.Ease.InOutSine, -1, PrimeTween.CycleMode.Yoyo, useUnscaledTime: true);
         }
 
         void VurguRenk(float v)

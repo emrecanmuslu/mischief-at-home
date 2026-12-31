@@ -637,7 +637,7 @@ namespace Yaramaz.Editor
         }
 
         /// Kovanın üstündeki duvar musluğu (2026-12-31, S81/88/118/119/120 test: "çeşme yok, su akmadan kova doluyor"): bahçe musluğu
-        /// modeli + kırmızı çark; kök duvar yüzünde, ağzı önde (-z) kovanın üstüne bakar. Kollu vana penceresinde açılır ("musluk acik");
+        /// modeli + kırmızı çark; kök duvar yüzünde, ağzı önde (-z) kovanın üstüne bakar. Çark penceresinde sola çevrilip açılır ("musluk acik");
         /// SuKaldirma suyu "MuslukAgzi"ndan kovaya akıtır.
         static void D3DuvarMuslugu()
         {
@@ -649,7 +649,8 @@ namespace Yaramaz.Editor
             Kutu(c, "Gobek", new Vector3(0.032f, 0.026f, 0.032f), 0.5f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, 0.013f, 0));
             Kutu(c, "Sap", new Vector3(0.016f, 0.03f, 0.016f), 0.25f, Kutu3B.Malzeme.Plastik, BhcMetal, new Vector3(0, -0.012f, 0));
             var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.03f, -0.09f); bc.size = new Vector3(0.2f, 0.3f, 0.2f);
-            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "musluk"; d.acik = false; d.tekSefer = true; d.kolluVana = true;
+            // yuvarlak çark → çark penceresi (2026-12-31 kullanıcı: 90° kollu pencere değil); açılınca dünyadaki çark da döner
+            var d = k.gameObject.AddComponent<DokunEsya>(); d.kimlik = "musluk"; d.acik = false; d.tekSefer = true; d.cevirerekAc = true; d.donenParca = c;
             // ağız: suyun çıktığı yer (Agiz parçasının alt ortası)
             Vector3 a = new(0f, -0.08f, -0.14f);
             if (m != null) foreach (var r in m.GetComponentsInChildren<MeshRenderer>(true))

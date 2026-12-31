@@ -281,7 +281,7 @@ namespace Yaramaz
         {
             if (!t.yonetici.Aktif) return;
             if (!t.ipucuOdendi) { t.ipucuOdendi = true; t.yonetici.oncekiIpucu = true; Kayit.SetInt(KIpucuOdendi, 1); Kayit.Save(); }
-            t.IpucuVer();
+            t.ipucuOtomatik = true; t.IpucuVer(); t.ipucuOtomatik = false;
             Ses.Cal(Ses.Tur.Isilti, 0.5f, 1.2f);
         }, useUnscaledTime: true);
 
@@ -323,7 +323,7 @@ namespace Yaramaz
         void BolumuKapat()
         {
             BildirimKapat();
-            PlanBitir(); if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();
+            PlanBitir(); IpucuTuruKes(); if (kameraFiltresi != null) kameraFiltresi.BolumEtiketiKapat();
             if (surukleOgretici != null) surukleOgretici.Gizle();
             GeceGorusu.Kapat(); // menü / harita / bitiş panosu gri kalmaz
             if (bolumEkrani.gameObject.activeSelf) Gotur(bolumEkrani, () => bolumEkrani.gameObject.SetActive(false));
@@ -351,6 +351,7 @@ namespace Yaramaz
             if (!yonetici.IpucuVer()) { Salla(ipucuDugmesi.transform); if (yonetici.Aktif) Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür.")); return; }
             // seviyeye özel yazılı ipucu (2026-12-13 kullanıcı kararı: kamera o yana bakmıyorsa parlama görünmüyordu)
             Bildir(yonetici.IpucuYazisi ?? Dil.T("ipucu.yol", "Parlayan eşyayı noktalı yolun gösterdiği yere götür."));
+            if (!ipucuOtomatik) IpucuTuru();
             if (!ipucuOdendi) { ipucuOdendi = true; yonetici.oncekiIpucu = true; Kayit.SetInt(KIpucuOdendi, 1); ipucu--; IpucuKaydet(); Analiz.IpucuKullanildi(bolumNo + 1, ipucu); if (ipucu <= 0) IpucuBittiIsaretle(); }
             ipucuSayisi.text = ipucu.ToString();
             Tween.PunchScale(ipucuSayisi.transform.parent, Vector3.one * 0.4f, 0.35f, 8);
@@ -358,6 +359,56 @@ namespace Yaramaz
         }
 
         float reklamSorusu = -99f;
+
+        // ---- ipucu turu (kullanıcı kararı 2026-12-31): oyuncu ipucuna basınca süre durur (zaman akmaz, dokunma kapalı), kamera önce
+        // başlangıcı (parlayan eşya), sonra bitişi (gideceği yer) gösterir, oyuncunun bakışına döner ve süre devam eder. Dokununca geçilir.
+        // Kazadan sonraki bedava ipucu (kendiliğinden) turu açmaz. Parlama ve noktalı yol gerçek saatle atar, tur sırasında donmaz.
+        bool ipucuTuru, ipucuOtomatik; int turKare; float turZaman = 1f; EvKamerasi.Bakis turBakis; Tween turTw;
+        const float TurDon = 0.5f, TurBekle = 0.8f;
+
+        void IpucuTuru()
+        {
+            if (evKamerasi == null || yonetici == null || !yonetici.Aktif || ipucuTuru || duraklatildi) return;
+            var a = yonetici.IpucuBas; var b = yonetici.IpucuSon;
+            if (a == null && b == null) return;
+            if (a != null && b != null && (a.Value - b.Value).sqrMagnitude < 0.04f) b = null; // aynı yer: tek durak
+            turTw.Stop();
+            ipucuTuru = true; turKare = Time.frameCount;
+            turZaman = Time.timeScale > 0f ? Time.timeScale : 1f; Time.timeScale = 0f; Dokunma.Kilitli = true;
+            turBakis = evKamerasi.BakisAl();
+            Vector3 ilk = a ?? b.Value; Vector3? ikinci = a != null ? b : null;
+            evKamerasi.Don(evKamerasi.NoktaBakisi(ilk), TurDon);
+            turTw = Tween.Delay(this, TurDon + TurBekle, t =>
+            {
+                if (ikinci == null) { t.IpucuTuruBitir(false); return; }
+                t.evKamerasi.Don(t.evKamerasi.NoktaBakisi(ikinci.Value), TurDon);
+                t.turTw = Tween.Delay(t, TurDon + TurBekle, k => k.IpucuTuruBitir(false), useUnscaledTime: true);
+            }, useUnscaledTime: true);
+        }
+
+        /// Tur biter: kamera oyuncunun bakışına döner (atlanınca anında), sonra süre ve dokunma geri gelir.
+        void IpucuTuruBitir(bool hemen)
+        {
+            if (!ipucuTuru) return;
+            ipucuTuru = false; turTw.Stop();
+            if (evKamerasi != null) { if (hemen) evKamerasi.BakisYukle(turBakis); else evKamerasi.Don(turBakis, TurDon); }
+            turTw = Tween.Delay(this, hemen ? 0.12f : TurDon, t =>
+            {
+                if (t.duraklatildi) return; // mola açıldı: zamanı mola kapanınca ZamanAc verir
+                if (Time.timeScale == 0f) Time.timeScale = t.turZaman;
+                if (t.yonetici != null && t.yonetici.Aktif) Dokunma.Kilitli = false;
+            }, useUnscaledTime: true);
+        }
+
+        /// Bölüm kapanırken (mola → Baştan, harita): tur ve süre geri verme iptal.
+        void IpucuTuruKes() { ipucuTuru = false; turTw.Stop(); }
+
+        void IpucuTuruDokunus()
+        {
+            if (!ipucuTuru || duraklatildi || Time.frameCount == turKare) return;
+            var p = Pointer.current;
+            if (p != null && p.press.wasPressedThisFrame) IpucuTuruBitir(true);
+        }
 
         /// Ödüllü reklam: izlenirse +1 ipucu ve ipucu hemen verilir. Reklam sırasında oyun durur.
         void OdulluIpucu()
@@ -546,7 +597,7 @@ namespace Yaramaz
         void Update()
         {
             SiralamaZaman(); EvMenuGuncelle();
-            PlanDokunus();
+            PlanDokunus(); IpucuTuruDokunus();
             var k = Keyboard.current;
             if (k == null || !k.escapeKey.wasPressedThisFrame) return;
             if (EbeveynKapisi.Acik) { EbeveynKapisi.Vazgec(); return; } // ebeveyn kapısı (13 altı satın alma) her şeyin üstünde

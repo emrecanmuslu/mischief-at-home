@@ -161,7 +161,7 @@ namespace Yaramaz
         public override void Vurgu(bool acikMi)
         {
             vurguTw.Stop(); transform.localScale = basOlcek;
-            if (acikMi) vurguTw = Tween.Scale(transform, basOlcek * 1.12f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            if (acikMi) vurguTw = Tween.Scale(transform, basOlcek * 1.12f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
         }
 
         void Katman(bool tutulan)

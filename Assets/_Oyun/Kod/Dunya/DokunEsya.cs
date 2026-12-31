@@ -83,7 +83,7 @@ namespace Yaramaz
                 return;
             }
             if (Bitti) { Tween.PunchScale(transform, olcek * 0.06f, 0.25f, 6); return; }
-            if (kolluVana && !acik && !string.IsNullOrEmpty(seviyeKap) && Bul(seviyeKap) is Etkilesimli sk && sk.GetComponent<SuKaldirma>() is SuKaldirma su && su.SeviyeAcilir)
+            if ((kolluVana || cevirerekAc) && !acik && !string.IsNullOrEmpty(seviyeKap) && Bul(seviyeKap) is Etkilesimli sk && sk.GetComponent<SuKaldirma>() is SuKaldirma su && su.SeviyeAcilir)
             {
                 if (KecePopUp.Acik) return;
                 KecePopUp.Ac(PopUpModu.Seviye, new PopUpAyar { bant = new Vector2(0.58f, 0.72f) }, s =>
@@ -202,7 +202,7 @@ namespace Yaramaz
         public override void Vurgu(bool a)
         {
             vurguTw.Stop(); transform.localScale = olcek;
-            if (a) vurguTw = Tween.Scale(transform, olcek * 1.08f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            if (a) vurguTw = Tween.Scale(transform, olcek * 1.08f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
         }
     }
 }

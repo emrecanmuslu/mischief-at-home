@@ -220,7 +220,7 @@ namespace Yaramaz
         public override void Vurgu(bool a)
         {
             vurguTw.Stop(); parca.localScale = olcek;
-            if (a) vurguTw = Tween.Scale(parca, olcek * 1.05f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo);
+            if (a) vurguTw = Tween.Scale(parca, olcek * 1.05f, 0.55f, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true); // ipucu turunda zaman dururken de nabız atar
         }
     }
 }

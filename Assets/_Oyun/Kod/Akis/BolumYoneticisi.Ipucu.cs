@@ -13,6 +13,9 @@ namespace Yaramaz
     {
         // ---------------- ipucu ----------------
         /// Bir kademe ipucu verir; verilemezse (son kademe ya da oyun yok) false.
+        /// Son verilen ipucunun başlangıcı (eşya) ve bitişi (gideceği yer): OyunAkisi ipucu turu kamerası.
+        public Vector3? IpucuBas, IpucuSon;
+
         public bool IpucuVer()
         {
             // durum geçişinin boşluğunda (adım yapıldı, çocuk tepki veriyor / verilen eşyayı almaya yürüyor; sıradaki durum sonra
@@ -48,6 +51,9 @@ namespace Yaramaz
             // aynı kimlikli yüzeyler (odanın tezgâhı + bölümün çekmeceli tezgâhı, Revize 6): ipucu hepsini gösterir, biri seçilmez
             if (yer is Yuva yy && !yolCocukOnu) foreach (var o in Yuva.Hepsi) if (o != yy && o != null && o.isActiveAndEnabled && o.kimlik == yy.kimlik) Parlat(o);
             if (esya != null && yer != null) YolGoster(esya.transform.position + Vector3.up * 0.4f, yolCocukOnu ? CocukOnu() : yer.transform.position + Vector3.up * 0.15f);
+            // ipucu turu (2026-12-31): kamera önce başlangıcı (eşya), sonra bitişi (gideceği yer) gösterir
+            IpucuBas = esya != null ? esya.transform.position : (Vector3?)null;
+            IpucuSon = yer != null ? (yolCocukOnu ? CocukOnu() : yer.transform.position) : (Vector3?)null;
             return true;
         }
 
@@ -279,7 +285,7 @@ namespace Yaramaz
                 yolNoktalari[i].gameObject.SetActive(true);
             }
             yolTw.Stop();
-            yolTw = Tween.Custom(this, 0f, 1f, 1.3f, (t, v) => t.YolGuncelle(v), Ease.Linear, -1);
+            yolTw = Tween.Custom(this, 0f, 1f, 1.3f, (t, v) => t.YolGuncelle(v), Ease.Linear, -1, useUnscaledTime: true); // ipucu turunda zaman dururken de akar
         }
 
         bool yolCocukOnu;
