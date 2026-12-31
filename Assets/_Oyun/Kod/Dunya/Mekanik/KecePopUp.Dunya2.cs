@@ -34,6 +34,8 @@ namespace Yaramaz
         public string kadran = "";                   // Kadran görünümü: "" çamaşır makinesi, "radyo" frekans kadranı, "saat" duvar saati
         public int saatBas = 7, saatHedef = 9;       // Kadran "saat" (Seviye 34, 2026-12-27): başlangıç ve hedef saat (1..12)
         public bool vanaKolu, vanaKapat;
+        /// Dolum penceresinin içeceğe göre başlığı (SebilIcecek, 2026-12-31); boşsa genel başlık.
+        public string dolumBaslik;
         public bool salterIndir;                     // Salter (2026-12-27): şalteri indir (yoksa kaldır)
         public string kurma = "kutu";                // Kurma: "kutu" müzik kutusu, "araba" kurmalı araba, "radyo" açma düğmesi
         public int kurmaBas, kurmaEnCok = 3;         // Kurma "araba": önceden kurulu tur ve en çok tur (çıktı ek = tur)

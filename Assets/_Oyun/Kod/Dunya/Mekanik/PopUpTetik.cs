@@ -289,6 +289,7 @@ namespace Yaramaz
                 kod = kod,
                 vidaYeri = mod == PopUpModu.Vida ? VidaYeri : "",
             };
+            if (mod == PopUpModu.Dolum && TryGetComponent<SebilIcecek>(out var si)) a.dolumBaslik = si.DolumBaslik;
             var konum = transform.position;
             a.gurultu = m => { var gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(m, konum); };
             return a;

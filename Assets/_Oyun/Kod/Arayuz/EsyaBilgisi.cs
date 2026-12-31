@@ -42,7 +42,7 @@ namespace Yaramaz
                 case "cizme": return Dil.T("esya.cizme", "Yağmur çizmesi");
                 case "kayit": return Dil.T("esya.kayit", "Kamera kaydı");
                 case "koliBandi": return Dil.T("esya.koliBandi", "Koli bandı");
-                case "sebil": return Dil.T("esya.sebil", "Su sebili");
+                case "sebil": return SebilIcecek.Ad(); // içeceğe göre (2026-12-31)
                 case "sirtCantasi": return Dil.T("esya.sirtCantasi", "Sırt çantası");
                 case "supurge": return Dil.T("esya.robotSupurge", "Robot süpürge");
                 case "suVanasi": return Dil.T("esya.suVanasi", "Su vanası");

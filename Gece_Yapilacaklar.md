@@ -96,5 +96,7 @@
 
 - **Açılış kaydı yeniden (2026-12-31) — 9 dil** (tr+en hazır): **yeni** `kayit.oynuyor2` ("KAYIT · {0} sn önce"; rozet dar, kısa tut), `esya.yatakAlti`, `esya.tezgahAlti`, `esya.camasirSepeti`, `yakin.bak` ("Bak", tek sözcük), `yakin.bakilabilir`, `yn18.ipucu.cizme3`, `yn40.ipucu.yatak`; yenilenecek `d2_60.ipucu.araba.1` (çamaşır sepetine gömdü), `d2_66.ipucu.anahtar.1` (tezgâhın altına itti), `d2_66.plan.anahtar`, `d2_80.ipucu.balkon.1` (çamaşır sepetine gömdü), `d3_98.gorev` (kedi anahtarı "az önce bir yere sakladı"), `d3_98.ipucu.anahtar.1` (ayakkabı kutusuna bıraktı). Artık kullanılmayan: `kayit.oynuyor`, `yn18.ipucu.cizme2`. **Rehber:** açılış kaydı anlatımı "kedi eşyayı çizmeye düşürür" yerine: kedi eşyayı ağzıyla alıp bir yere saklar — bölüme göre kaba bırakır, patisiyle mobilyanın altına iter ya da çamaşırların arasına gömer; kayıtta gördüğün yere dokun (yatak/tezgâh altına dokununca eşya önüne çıkar).
 
+- **Sebil içeceği (2026-12-31) — 9 dil** (tr+en hazır): **yeni** `esya.meyveSuyuSebili`, `esya.limonataSebili`, `popup.dolumSu`, `popup.dolumMeyveSuyu`, `popup.dolumLimonata` (başlık iki satırı geçmesin). **Rehber:** dolum anlatımında sebilin içeceği (su/meyve suyu/limonata) görünür; S82'de limon sıkılınca limon suyu sebile akar, su limonataya döner.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

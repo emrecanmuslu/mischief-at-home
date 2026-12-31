@@ -3,6 +3,10 @@ import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
+    # sebil içeceği (2026-12-31)
+    "esya.meyveSuyuSebili": "Juice dispenser", "esya.limonataSebili": "Lemonade dispenser",
+    "popup.dolumSu": "Hold, fill the water up to the green line!", "popup.dolumMeyveSuyu": "Hold, fill the juice up to the green line!",
+    "popup.dolumLimonata": "Hold, fill the lemonade up to the green line!",
     # 2026-12-31 açılış kaydı yeniden (yer ve eylem bölüm bölüm değişir)
     "kayit.oynuyor2": "REPLAY · {0} s ago", "yakin.bak": "Look", "yakin.bakilabilir": "Can look",
     "esya.yatakAlti": "Under the bed", "esya.tezgahAlti": "Under the workbench", "esya.camasirSepeti": "Laundry basket",

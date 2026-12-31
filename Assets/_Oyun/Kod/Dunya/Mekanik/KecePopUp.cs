@@ -82,6 +82,7 @@ namespace Yaramaz
                 PopUpModu.Pompa or PopUpModu.Fermuar or PopUpModu.Vida or PopUpModu.Kablo or PopUpModu.BuharSil or PopUpModu.TahtaCiz
                     or PopUpModu.Frekans or PopUpModu.DengeKule or PopUpModu.DengeLabirent or PopUpModu.Kilit or PopUpModu.Koku => YeniBaslik(),
                 PopUpModu.Salter or PopUpModu.Kurma or PopUpModu.Ayna or PopUpModu.CatiKapagi => ElIsBaslik(),
+                PopUpModu.Dolum when !string.IsNullOrEmpty(ayar.dolumBaslik) => ayar.dolumBaslik, // sebilin içeceği (2026-12-31)
                 _ when YeniModMu => YeniBaslik(), // çeşitlendirme 81–100 modları (Seviye, Kazi, Oklava, Sifre, Sulama)
                 _ => Dil.T("popup.dolum", "Basılı tut, yeşil çizgide bırak!"),
             };

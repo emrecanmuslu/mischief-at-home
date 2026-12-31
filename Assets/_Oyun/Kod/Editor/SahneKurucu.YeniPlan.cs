@@ -476,11 +476,17 @@ namespace Yaramaz.Editor
             // Musluktayken gövde kutusu musluğun önünü örtüyor, tabladaki bardak da musluğu kapatıyordu: parmak musluğa ulaşamıyordu.
             var pt = k.gameObject.AddComponent<PopUpTetik>(); pt.mod = PopUpModu.Dolum; pt.olayEsya = "bardak"; pt.olayYer = "doldu"; pt.onKosulEsya = "bardak"; pt.onKosulYer = "muslukYuvasi"; pt.etkiKimlik = "bardak";
             // bardak tablanın ızgarasına oturur (2026-12-27: eskiden musluğun önünde havada, masa kenarının dışında kalıp düşüyordu)
-            var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.034f, -0.24f), 0).gameObject.AddComponent<Yuva>();
+            // bardak yükselticisi (2026-12-31): bardak 13 cm'ye küçüldü; ızgaralı tabure bardağın ağzını musluğa yaklaştırır
+            const float yuk = 0.046f;
+            Kutu(k, "Yukseltici", new Vector3(0.13f, yuk, 0.13f), 0.25f, KM.Plastik, YpGri, new Vector3(0, 0.034f + yuk / 2f, -0.24f));
+            for (int i = -2; i <= 2; i++) Kutu(k, "YukselticiIzgara", new Vector3(0.12f, 0.004f, 0.012f), 0.3f, KM.Plastik, new Color(0.52f, 0.54f, 0.58f), new Vector3(0, 0.034f + yuk + 0.002f, -0.24f + i * 0.024f));
+            var yc = Bos("YukselticiCarpisma", k, new Vector3(0, 0.034f + yuk / 2f, -0.24f), 0).gameObject.AddComponent<BoxCollider>(); yc.size = new Vector3(0.13f, yuk, 0.13f);
+            var y = Bos("MuslukYuvasi", k, new Vector3(0, 0.034f + yuk, -0.24f), 0).gameObject.AddComponent<Yuva>();
             y.kimlik = "muslukYuvasi"; y.yaricap = 0.18f; y.kabul = new[] { "bardak" }; y.isaret = B4Halka(y.transform, new Vector3(0, 0.002f, 0), 0.4f);
             var bc = k.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0, 0.3f, 0); bc.size = new Vector3(0.3f, 0.6f, 0.28f);
             var tc = Bos("Tabla", k, new Vector3(0, 0.017f, -0.24f), 0).gameObject.AddComponent<BoxCollider>(); tc.size = new Vector3(0.24f, 0.034f, 0.2f); // bardağın bastığı katı tabla
             k.gameObject.AddComponent<Etkilesimli>().kimlik = "sebil";
+            k.gameObject.AddComponent<SebilIcecek>().icecek = "meyveSuyu"; // içecek bölüm durumundan ("icecek=su", 2026-12-31)
             Kaydet(k, "Mobilya/YnSebil");
         }
 
@@ -491,6 +497,9 @@ namespace Yaramaz.Editor
             var k = g.transform;
             foreach (var c in k.GetComponentsInChildren<Canak3B>()) { c.renk = renk; c.Kur(); }
             var s = k.GetComponent<SurukleEsya>(); if (s != null) s.kimlik = kimlik;
+            // 2026-12-31 (kullanıcı: "bardak çok büyük"): dolan bardak ~13 cm (eski 1,9 kat = 19 cm, 60 cm sebilin yanında iriydi);
+            // tutma yarıçapı küçülmez (telefonda seçilsin)
+            float f = 1.4f / k.localScale.x; k.localScale = Vector3.one * 1.4f; if (s != null) { s.boy *= f; s.izBoyu *= f; }
             var sv = Kutu(k, "Sivi", new Vector3(0.07f, 0.07f, 0.07f), 0.5f, KM.Duz, sivi, new Vector3(0, 0.045f, 0));
             sv.gameObject.SetActive(false);
             g.AddComponent<BardakDolu>().sivi = sv.transform;

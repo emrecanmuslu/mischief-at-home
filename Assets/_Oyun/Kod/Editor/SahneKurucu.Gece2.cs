@@ -54,6 +54,7 @@ namespace Yaramaz.Editor
             }
             var pt = k.GetComponent<PopUpTetik>();
             pt.sivi = new Color(0.98f, 0.88f, 0.36f); pt.onKosul2Esya = "kurdele"; pt.onKosul2Yer = "kesildi";
+            k.GetComponent<SebilIcecek>().icecek = "limonata";
             // kurdele: musluk gövdesinin ortasından sarılı bant + fiyonk + iki uç
             var musluk = k.Find("Musluk");
             Bounds b = new(musluk.position, Vector3.one * 0.06f); bool ilk = true;
