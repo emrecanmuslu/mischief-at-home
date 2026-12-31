@@ -232,15 +232,15 @@ def s97():
 
 def s98():
     s = Seviye(98, 'D3_98_PlajCantasi', 'YazlikAntre', 'A', 'T21',
-               'Tek başına plaja kaçacak: kedi kapının anahtarını 4 saniye önce bir yere düşürdü!',
+               'Tek başına plaja kaçacak: kedi kapının anahtarını az önce bir yere sakladı!',
                'Kapı kilitli, çanta kapalı: çocuk halıda yüzme dersi veriyor!', 'd3Sapka')
     s.yer(Y('KrdKonsol', 0.94, 0, 1.75, 90), Y('KrdPortmanto', 1.2, 0, -0.55, 90),
           Y('YnSariCizme', 0.85, 0, -1.5, 200, 'cizme'),
           Y('KrdSirtCantasi', -0.75, 0, 1.1, 160, 'sirtCantasi'),
           Y('KrdAyakkabiKutusu', -0.75, 0, -0.6, 170, 'ayakkabiKutusu'),
-          Y('Anahtar', 0.85, 0.12, -1.5, 30, 'anahtar', kilitli=True),
+          Y('Anahtar', -0.75, 0.05, -0.6, 30, 'anahtar', kilitli=True),  # 2026-12-31: kedi ağzıyla ayakkabı kutusuna bıraktı
           Y('Kedi', -0.4, 0.01, -1.9, 60, 'kedi'),
-          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=cizme;sahte=sirtCantasi,ayakkabiKutusu;eski=0.94,0.95,1.75;geldi=-0.4,0.01,-1.9;gitti=-1.0,0.01,-2.6'),
+          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=ayakkabiKutusu;eylem=birak;sahte=cizme,sirtCantasi;eski=0.65,0.01,0.35;geldi=-0.4,0.01,-1.9;gitti=-1.0,0.01,-2.6'),
           Y('B3_KapiKilidi', 0.4, 0.7, 2.793),
           Y('D3_PlajCantasi', -0.3, 0, 2.2, 0, 'plajCantasi', 'ac=0'),
           Y('LastikOrdek', -0.8, 0, 0.3, 40, 'ordek'))
@@ -248,7 +248,7 @@ def s98():
     giz = GIZLI('ordek', 'Ördeği verdin: halıda yüzme dersi, kumsal unutuldu!')
     s.durum('anahtar', 'kapi', hedef='plajCantasi', varinca=2, sureDolunca='kacti', agir=22, istek=('su', 'oyuncakHayvan'),
             gecis=[G('Dokunuldu', 'kapiKilidi', 'kapali', 'Sonraki', 'canta'), giz],
-            ipucu=[('cizme', '', 'Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun.'),
+            ipucu=[('ayakkabiKutusu', '', 'Kayıtta kedi anahtarı ağzında taşıyıp ayakkabı kutusuna bıraktı: kutuya dokun.'),
                    ('anahtar', 'kapiKilidi', 'Anahtarı kapının kilidine tak.')])
     s.durum('canta', 'd3Sapka', hedef='plajCantasi', varinca=2, sureDolunca='firlatti', agir=16,
             plan='Kapı kilitli! Plaj çantasından şnorkeli çıkaracak!',

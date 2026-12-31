@@ -11,7 +11,7 @@ namespace Yaramaz
     public static class EsyaBilgisi
     {
         /// Dokununca ne olur (eylem düğmesinin yazısı ve yetenek etiketi buna göre).
-        public enum Is { Yok, Ac, Cevir, Bas, Kullan }
+        public enum Is { Yok, Ac, Cevir, Bas, Kullan, Bak }
 
         /// Kimlik ve (gerekirse) prefab adından görünen ad.
         public static string Ad(string kimlik, string model) => AdYa(kimlik, model) ?? Dil.T("esya.bilinmeyen", "Eşya");
@@ -164,6 +164,10 @@ namespace Yaramaz
                 case "ucurtma": return Dil.T("esya.ucurtma", "Uçurtma");
                 case "kilim": return Dil.T("esya.kilim", "Küçük halı");
                 case "kitaplik": return Dil.T("esya.kitaplik", "Kitaplık");
+                // açılış kaydının saklama yerleri (2026-12-31): kedi eşyayı yatağın/tezgâhın altına iter, çamaşırın altına gömer
+                case "yatakAlti": return Dil.T("esya.yatakAlti", "Yatağın altı");
+                case "tezgahAlti": return Dil.T("esya.tezgahAlti", "Tezgâhın altı");
+                case "camasirSepeti": return Dil.T("esya.camasirSepeti", "Çamaşır sepeti");
             }
             return null;
         }
@@ -177,6 +181,7 @@ namespace Yaramaz
             {
                 case "anaVana": case "klozetVanasi": case "vana": case "musluk": case "zamanlayici": case "saat": case "araba": case "muzikKutusu": return Is.Cevir;
                 case "akvaryumIsigi": case "isik": case "salter": case "interkom": return Is.Bas;
+                case "yatakAlti": case "tezgahAlti": case "camasirSepeti": return Is.Bak; // kayıttaki saklama yeri: altına/içine bakılır
                 case "ayakkabiKutusu": case "ekmekKutusu": case "oyuncakKutusu": case "kapi": case "pencere": case "ortu": case "sigortaKutusu":
                 case "bolmeKirmizi": case "bolmeMavi": case "bolmeMor": case "bolmeSari": case "bolmeYesil": return Is.Ac;
             }
@@ -189,6 +194,7 @@ namespace Yaramaz
             Is.Ac => acik ? Dil.T("yakin.kapat", "Kapat") : Dil.T("yakin.ac", "Aç"),
             Is.Cevir => Dil.T("yakin.cevir", "Çevir"),
             Is.Bas => Dil.T("yakin.bas", "Bas"),
+            Is.Bak => Dil.T("yakin.bak", "Bak"),
             _ => Dil.T("yakin.kullan", "Kullan"),
         };
     }

@@ -210,6 +210,19 @@ namespace Yaramaz
             return b;
         }
 
+        /// Açılış kaydı bakışı (KayitGeriSar, 2026-12-31; kullanıcı kararı "kamera kediyi döner ve hafif yaklaşır"): kayıt boyunca
+        /// kadraj merkezi kaydın sahnesi, bakış verilen noktaya (kedi) döner, yakınlık verilen değere gelir. Her şey bant zamanından
+        /// gelir (sarılınca da doğru yer); motor gecikmesi yumuşatır. Otomatik zoom yok kuralının tek istisnası: kayıt bitince kayıt
+        /// oyuncunun yakınlığını geri yükler (ZoomAyarla + Don).
+        public void KayitBak(float mYaw, float mPitch, Vector3 nokta, float zoom)
+        {
+            donTw.Stop();
+            merkezYaw = mYaw; merkezPitch = mPitch;
+            var b = NoktaBakisi(nokta); yaw = b.yaw; pitch = b.pitch;
+            hizYaw = hizPitch = 0f; tutuluyor = false; gezinZaman = 0f;
+            ZoomAyarla(zoom);
+        }
+
         /// Bölüm başında kamerayı verilen noktaların ortasına çevirir (çocuk ile hedefi aynı karede gösterir); gezinme sınırı da oraya taşınır.
         public void Odakla(params Vector3[] noktalar)
         {

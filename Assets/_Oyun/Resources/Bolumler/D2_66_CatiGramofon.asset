@@ -65,7 +65,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: ipucu=pati;ipucuAci=200;tur=sprey
+    durum: ipucu=pati;ipucuAci=180;tur=sprey
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 9170e87af4f17ab4783c2246c0661107
@@ -113,7 +113,7 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: anahtar
-    konum: {x: 1.5, y: 0.12, z: -0.35}
+    konum: {x: 0.6, y: 0.01, z: 1.75}
     aci: 30
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -182,7 +182,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: kedi=kedi;esya=anahtar;sakli=cizme;sahte=ayakkabiKutusu,sirtCantasi;eski=0.85,0.95,1.7;geldi=-1.2,0.01,-0.6;gitti=-2.0,0.01,1.5
+    durum: kedi=kedi;esya=anahtar;sakli=tezgahAlti;mobilya=D2_CalismaTezgahi;eylem=it;sahte=cizme,ayakkabiKutusu,sirtCantasi;eski=0.05,0.01,0.1;geldi=-1.2,0.01,-0.6;gitti=-2.0,0.01,1.5
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -0.6, y: 0, z: -1.4}
   sabitBaslangic: 0
@@ -331,6 +331,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -398,12 +399,12 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: cizme
+    - esya: tezgahAlti
       yer: 
       yazi:
         anahtar: d2_66.ipucu.anahtar.1
-        turkce: "Kay\u0131tta kedi anahtar\u0131 sar\u0131 \xE7izmeye d\xFC\u015F\xFCrd\xFC:
-          \xE7izmeye dokun."
+        turkce: "Kay\u0131tta kedi anahtar\u0131 patisiyle tezg\xE2h\u0131n alt\u0131na
+          itti: tezg\xE2ha dokun."
     - esya: anahtar
       yer: sandikKilit
       yazi:
@@ -414,8 +415,8 @@ MonoBehaviour:
       turkce: 
     planYazisi:
       anahtar: d2_66.plan.anahtar
-      turkce: "Pati izleri \xE7izmeye gidiyor! Sand\u0131\u011F\u0131n anahtar\u0131
-        orada m\u0131?"
+      turkce: "Pati izleri tezg\xE2h\u0131n alt\u0131na gidiyor! Sand\u0131\u011F\u0131n
+        anahtar\u0131 orada m\u0131?"
     istek: []
     varincaAl: 
     bedel: 0
@@ -427,6 +428,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -472,6 +474,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: Sevinc
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []

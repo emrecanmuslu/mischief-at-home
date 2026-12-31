@@ -170,6 +170,7 @@ namespace Yaramaz
                 case EsyaBilgisi.Is.Cevir: Etiket(ref n, sCevir, Dil.T("yakin.cevrilebilir", "Çevrilebilir")); break;
                 case EsyaBilgisi.Is.Bas: Etiket(ref n, sBas, Dil.T("yakin.basilabilir", "Basılabilir")); break;
                 case EsyaBilgisi.Is.Kullan: Etiket(ref n, sBas, Dil.T("yakin.kullanilabilir", "Kullanılabilir")); break;
+                case EsyaBilgisi.Is.Bak: Etiket(ref n, sAc, Dil.T("yakin.bakilabilir", "Bakılabilir")); break;
             }
             if (se != null && !se.kirilgan) Etiket(ref n, sVer, Dil.T("yakin.verilebilir", "Çocuğa verilebilir"));
             if (se != null && Takilir(se.kimlik)) Etiket(ref n, sTak, Dil.T("yakin.takilabilir", "Takılabilir"));

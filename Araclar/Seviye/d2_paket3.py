@@ -166,15 +166,15 @@ def s66():
                'Babanın antika müzik kutusu tezgâhta: çocuk kolunu çevirip kıracak!',
                'Sandık açıldı: çocuk kendi oyuncaklarına daldı, antika güvende!', 'muzik')
     s.yer(Y('D2_CalismaTezgahi', 0.6, 0, 1.8),
-          Y('D2_BuharliCam', 0.3, 0.94, 2.02, 0, 'buharliAyna', 'ipucu=pati;ipucuAci=200'),
+          Y('D2_BuharliCam', 0.3, 0.94, 2.02, 0, 'buharliAyna', 'ipucu=pati;ipucuAci=180'),
           Y('MuzikKutusu', 1.05, 0.94, 1.75, 200, 'gramofon'),
           Y('OyuncakKutusu', -0.9, 0, 0.9, 20),
           Y('YnSariCizme', 1.5, 0, -0.35, 200),
-          Y('Anahtar', 1.5, 0.12, -0.35, 30, 'anahtar', kilitli=True),
+          Y('Anahtar', 0.6, 0.01, 1.75, 30, 'anahtar', kilitli=True),  # 2026-12-31: tezgâhın altında (kedi patisiyle itti)
           Y('KrdAyakkabiKutusu', -0.2, 0, -0.8, 170), Y('KrdSirtCantasi', 1.9, 0, 0.7, 250),
           Y('Kedi', -1.2, 0.01, -0.6, 60, 'kedi'),
           Y('Yumak', 0.3, 0.08, -0.2, 0, 'yumak'),
-          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=cizme;sahte=ayakkabiKutusu,sirtCantasi;eski=0.85,0.95,1.7;geldi=-1.2,0.01,-0.6;gitti=-2.0,0.01,1.5'))
+          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=tezgahAlti;mobilya=D2_CalismaTezgahi;eylem=it;sahte=cizme,ayakkabiKutusu,sirtCantasi;eski=0.05,0.01,0.1;geldi=-1.2,0.01,-0.6;gitti=-2.0,0.01,1.5'))
     s.cocuk(-0.6, -1.4, 30)
     giz = GIZLI('yumak', 'Yumağı verdin: çocuk ip cambazı oldu, müzik kutusu unutuldu!')
     s.durum('pencere', 'muzik', hedef='gramofon', varinca=2, sureDolunca='plak', agir=22, istek=('oyuncak',),
@@ -182,9 +182,9 @@ def s66():
                    G('Dokunuldu', 'buharliAyna', 'buharTamSilindi', 'Sonraki', 'anahtar'), giz],
             ipucu=[('buharliAyna', '', 'Tozlu camı sil: kedinin pati izleri nereye gitmiş?')])
     s.durum('anahtar', 'kilit', hedef='gramofon', varinca=2, sureDolunca='plak', agir=18,
-            plan='Pati izleri çizmeye gidiyor! Sandığın anahtarı orada mı?',
+            plan='Pati izleri tezgâhın altına gidiyor! Sandığın anahtarı orada mı?',
             gecis=[G('Dokunuldu', 'sandikKilit', 'acildi', 'Sonraki', 'sandik'), giz],
-            ipucu=[('cizme', '', 'Kayıtta kedi anahtarı sarı çizmeye düşürdü: çizmeye dokun.'),
+            ipucu=[('tezgahAlti', '', 'Kayıtta kedi anahtarı patisiyle tezgâhın altına itti: tezgâha dokun.'),
                    ('anahtar', 'sandikKilit', 'Anahtarı oyuncak sandığının kilidine tak.')])
     s.durum('sandik', 'sandik', hedef='oyuncakKutusu', varinca=1, kosar=True, yaklasma=0.55, varisHareketi='Sevinc',
             plan='Sandık açıldı! Oyuncaklarına koşuyor!')

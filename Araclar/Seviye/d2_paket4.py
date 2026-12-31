@@ -290,11 +290,12 @@ def s80():
           Y('D2_MasaVantilator', 1.0, 0, -0.2, 58, 'vantilator'),
           Y('D2_SismeMinder', -0.2, 0, -0.4, 10, 'minder'),
           Y('D2_ElPompasi', 0.7, 0, -1.2, 20, 'pompa', 'olayEsya=minder;etkiKimlik=minder'),
-          Y('YnSariCizme', 1.6, 0, -1.4, 200),
-          Y('Anahtar', 1.6, 0.12, -1.4, 30, 'anahtar', kilitli=True),
+          Y('YnSariCizme', 1.9, 0, -0.35, 200),
+          Y('CamasirSepeti', 1.75, 0, -1.35),  # 2026-12-31 açılış kaydı: kedi anahtarı çamaşırların arasına gömer
+          Y('Anahtar', 1.75, 0.22, -1.35, 30, 'anahtar', kilitli=True),
           Y('KrdAyakkabiKutusu', -1.6, 0, -0.6, 170),
           Y('Kedi', -0.8, 0.01, -1.0, 60, 'kedi'),
-          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=cizme;sahte=ayakkabiKutusu;eski=0.1,0.46,2.05;geldi=-0.8,0.01,-1.0;gitti=-2.0,0.01,-1.8'),
+          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=anahtar;sakli=camasirSepeti;mobilya=CamasirSepeti;eylem=gom;sahte=ayakkabiKutusu,cizme;eski=0.1,0.46,2.05;geldi=-0.8,0.01,-1.0;gitti=0.8,0.01,-2.2'),
           Y('D2_YanOda', 6.0, 0, 0),
           Y('D2_BuharliCam', 6.6, 1.0, 1.47, 0, 'buharliAyna'),
           Y('B3_KapiKilidi', 5.8, 0.86, 1.58),
@@ -309,7 +310,7 @@ def s80():
     s.durum('balkon', 'kapi', hedef='valiz', varinca=2, sureDolunca='balkonKacis', agir=24,  # A4: dar süre 16 → 24
             plan='Valiz kapandı! Şimdi balkona kaçacak: anahtar nerede?',
             gecis=[G('Dokunuldu', 'kapiKilidi', 'kapali', 'Sonraki', 'yatak')] + uyan,
-            ipucu=[('cizme', '', 'Kayıtta kedi balkon anahtarını sarı çizmeye düşürdü: çizmeye dokun.'),
+            ipucu=[('camasirSepeti', '', 'Kayıtta kedi balkon anahtarını çamaşır sepetine gömdü: sepete dokun.'),
                    ('buharliAyna', '', 'KAM 2 ile balkona geç, buğulu cam kapıyı sil.'),
                    ('anahtar', 'kapiKilidi', 'Anahtarı balkon kapısının kilidine tak.')])
     s.durum('yatak', 'd2Minder', hedef='minder', varinca=2, sureDolunca='yatakZipla', agir=16,

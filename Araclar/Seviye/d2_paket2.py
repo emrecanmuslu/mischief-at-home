@@ -277,10 +277,11 @@ def s60():
           Y('D2_UtuMasasi', 0.15, 0, 0.45),
           Y('D2_UcluPriz', 1.0, 0, 0.3, 0, 'priz', 'dogru=2;simge=muzik,cark,isin;tohum=60'),
           Y('YnSariCizme', 1.3, 0, -0.8, 200),
-          Y('KurmaliAraba', 1.3, 0.05, -0.8, 30, 'araba', kilitli=True),
+          Y('CamasirSepeti', 1.9, 0, 0.6, -30),  # 2026-12-31 açılış kaydı: kedi arabayı çamaşırların arasına gömer
+          Y('KurmaliAraba', 1.9, 0.22, 0.6, 30, 'araba', kilitli=True),
           Y('KrdAyakkabiKutusu', -1.6, 0, 0.2, 170), Y('KrdSirtCantasi', 0.2, 0, -1.6, 160),
           Y('Kedi', -1.5, 0.01, -1.2, 60, 'kedi'),
-          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=araba;sakli=cizme;sahte=ayakkabiKutusu,sirtCantasi;eski=-0.1,0.95,2.0;geldi=-1.5,0.01,-1.2;gitti=-2.0,0.01,0.9'))
+          Y('YnKayit18', 0, 0, 0, 0, '', 'kedi=kedi;esya=araba;sakli=camasirSepeti;mobilya=CamasirSepeti;eylem=gom;sahte=cizme,ayakkabiKutusu,sirtCantasi;eski=-0.55,0.05,1.25;geldi=-1.5,0.01,-1.2;gitti=1.95,0.01,-0.3'))
     s.cocuk(-0.8, -0.5, 60)
     s.durum('utu', 'priz', hedef='priz', varinca=2, sureDolunca='buhar', agir=20, istek=('araba',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'araba'),
@@ -289,7 +290,7 @@ def s60():
     s.durum('araba', 'cark', hedef='priz', varinca=0, istek=('araba',),
             plan='Ütü sustu ama kurmalı arabasını arıyor: kedi nereye sakladı?',
             gecis=[G('Konuldu', 'araba', 'cocuk', 'Basari', alir=True)],
-            ipucu=[('cizme', '', 'Kayıtta kedi arabayı sarı çizmeye düşürdü: çizmeye dokun.'),
+            ipucu=[('camasirSepeti', '', 'Kayıtta kedi arabayı çamaşır sepetine gömdü: sepete dokun.'),
                    ('araba', 'cocuk', 'Kurmalı arabayı çocuğa ver.')])
     s.kaza('buhar', 'Ütünün buhar düğmesine bastı: kiler sauna oldu!', nereye='priz', iz='Buhar')
     s.kaza('makine', 'Yanlış fiş: çamaşır makinesi durdu, köpük taştı!', nereye='priz', iz='Kablo')

@@ -98,7 +98,7 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: 
-    konum: {x: 0.62, y: 0.12, z: 1.02}
+    konum: {x: 0.55, y: 0.06, z: 1}
     aci: 30
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -258,7 +258,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: 
+    durum: kedi=kedi;esya=anahtar;sakli=cizme;eylem=birak;sahte=ayakkabiKutusu,sirtCantasi;eski=-0.45,0.01,0.55;geldi=-0.75,0.01,-0.9;gitti=-0.8,0.01,2.3
     olcek: {x: 0, y: 0, z: 0}
   cocukYeri: {x: -0.2, y: 0, z: -2.25}
   sabitBaslangic: 0
@@ -282,6 +282,7 @@ MonoBehaviour:
   duvarDesen: 
   odaDurumu: 
   caliBoyu: 1
+  dedektorCeza: 0
   anneSure: 0
   anneYeri: {x: 0, y: 0, z: 0}
   ilkDurum: kapi
@@ -321,6 +322,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: anahtarAskisi
@@ -339,6 +341,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: yuksek
@@ -357,6 +360,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: cocuk
@@ -375,15 +379,16 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
     - esya: cizme
       yer: 
       yazi:
-        anahtar: yn18.ipucu.cizme2
-        turkce: "Kay\u0131tta kedi anahtar\u0131 sar\u0131 \xE7izmeye d\xFC\u015F\xFCrd\xFC:
-          \xE7izmeye dokun!"
+        anahtar: yn18.ipucu.cizme3
+        turkce: "Kay\u0131tta kedi anahtar\u0131 a\u011Fz\u0131nda ta\u015F\u0131y\u0131p
+          sar\u0131 \xE7izmenin i\xE7ine b\u0131rakt\u0131: \xE7izmeye dokun!"
     - esya: anahtar
       yer: kapiKilidi
       yazi:
@@ -405,6 +410,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []
@@ -446,6 +455,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: yuksek
@@ -464,6 +474,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: yer
@@ -482,6 +493,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: alcak
@@ -500,6 +512,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     - olay: 0
       esya: anahtar
       yer: cocuk
@@ -518,6 +531,7 @@ MonoBehaviour:
       bedelEsya: 
       bedelSimge: {fileID: 0}
       bekler: 0
+      hareket: 
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
@@ -543,6 +557,10 @@ MonoBehaviour:
       turkce: 
     varincaTetik: 
     varisHareketi: 
+    gecisTepkisi: 
+    gelen: 
+    oyalanma: 0
+    oyalaninca: 
     arama: []
     aranan: 
     saklanma: []

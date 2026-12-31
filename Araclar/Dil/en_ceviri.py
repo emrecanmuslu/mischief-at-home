@@ -3,6 +3,17 @@ import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
+    # 2026-12-31 açılış kaydı yeniden (yer ve eylem bölüm bölüm değişir)
+    "kayit.oynuyor2": "REPLAY · {0} s ago", "yakin.bak": "Look", "yakin.bakilabilir": "Can look",
+    "esya.yatakAlti": "Under the bed", "esya.tezgahAlti": "Under the workbench", "esya.camasirSepeti": "Laundry basket",
+    "yn18.ipucu.cizme3": "In the recording the cat carried the key in its mouth and dropped it into the yellow boot: tap the boot!",
+    "yn40.ipucu.yatak": "In the recording the cat pawed the key under the bed: tap the bed!",
+    "d2_60.ipucu.araba.1": "In the recording the cat buried the car in the laundry basket: tap the basket.",
+    "d2_66.ipucu.anahtar.1": "In the recording the cat pawed the key under the workbench: tap the workbench.",
+    "d2_66.plan.anahtar": "The paw prints lead under the workbench! Is the chest key there?",
+    "d2_80.ipucu.balkon.1": "In the recording the cat buried the balcony key in the laundry basket: tap the basket.",
+    "d3_98.gorev": "Off to the beach alone: the cat just hid the door key somewhere!",
+    "d3_98.ipucu.anahtar.1": "In the recording the cat carried the key in its mouth and dropped it into the shoe box: tap the box.",
     "ev.esya.mutfak.kilim": "Kitchen rug", "ev.esya.salon.tvunitesi": "TV stand", "ev.odaEksik": "Put every item in the room to complete it",
     "ayarlar.bizeYaz": "Contact us", "ayarlar.bizeYazGovde": "Hello,", "emek.anne": "Mom character", "emek.baba": "Dad character",
     "emek.evSesi": "Home and accident sounds", "emek.lisanslar": "Licenses",

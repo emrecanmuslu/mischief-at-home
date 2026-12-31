@@ -377,6 +377,7 @@
 - **Oda / Tema:** `Koridor.prefab` (Yazlık Antre), Şekil A, `T21`.
 - **Plan:** Tek başına plaja kaçacak; anahtarı kedi 4 sn önce 3 plaj çantasından birine düşürmüş!
 - **Yerleşim:** `KayitGeriSar`, 3 renkli `D3_PlajCantasi` (`Fermuar`; 2'sinden deniz topu fırlayıp zaman yer, 1'inde `anahtar`), `B3_KapiKilidi`, `B3_AnahtarAskisi`, şnorkel+palet (gizli).
+- **Uygulanan (2026-12-31):** kedi anahtarı ağzıyla ayakkabı kutusuna bırakır; çizme ve sırt çantası boş çıkar (GDD "Geri sarma").
 - **Akış:** 1) `KayitGeriSar` ile doğru çantayı gör → 2) `Fermuar` ile açıp anahtarı al → 3) Kapıyı kilitle, anahtarı as = `Basari`. **Gizli (3★):** Şnorkel+paleti çocuğa ver (halıda "yüzer"!).
 - **İpucu:** *"Kaydı geri sarıp anahtarın hangi çantaya düştüğünü gör, fermuarını açıp kapıyı kilitle."*
 

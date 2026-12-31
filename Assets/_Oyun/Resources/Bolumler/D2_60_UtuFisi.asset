@@ -126,7 +126,7 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     kimlik: araba
-    konum: {x: 1.3, y: 0.05, z: -0.8}
+    konum: {x: 1.9, y: 0.22, z: 0.6}
     aci: 30
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 1
@@ -172,6 +172,19 @@ MonoBehaviour:
     durum: 
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
+      m_AssetGUID: e8846fe8dfa14bc4793b619edaf3d325
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+    kimlik: 
+    konum: {x: 1.9, y: 0, z: 0.6}
+    aci: -30
+    renk: {r: 1, g: 1, b: 1, a: 0}
+    kilitli: 0
+    durum: 
+    olcek: {x: 0, y: 0, z: 0}
+  - prefab:
       m_AssetGUID: 370faf51db9fd714ea8c84acb0016a27
       m_SubObjectName: 
       m_SubObjectType: 
@@ -182,7 +195,7 @@ MonoBehaviour:
     aci: 0
     renk: {r: 1, g: 1, b: 1, a: 0}
     kilitli: 0
-    durum: kedi=kedi;esya=araba;sakli=cizme;sahte=ayakkabiKutusu,sirtCantasi;eski=-0.1,0.95,2.0;geldi=-1.5,0.01,-1.2;gitti=-2.0,0.01,0.9
+    durum: kedi=kedi;esya=araba;sakli=camasirSepeti;mobilya=CamasirSepeti;eylem=gom;sahte=cizme,ayakkabiKutusu,sirtCantasi;eski=-0.55,0.05,1.25;geldi=-1.5,0.01,-1.2;gitti=1.95,0.01,-0.3
     olcek: {x: 0, y: 0, z: 0}
   - prefab:
       m_AssetGUID: 21072876d00717c4c996363d6f0f6bc9
@@ -345,6 +358,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -431,12 +445,12 @@ MonoBehaviour:
     ipucuEsya: 
     ipucuYer: 
     ipucuAdimlari:
-    - esya: cizme
+    - esya: camasirSepeti
       yer: 
       yazi:
         anahtar: d2_60.ipucu.araba.1
-        turkce: "Kay\u0131tta kedi arabay\u0131 sar\u0131 \xE7izmeye d\xFC\u015F\xFCrd\xFC:
-          \xE7izmeye dokun."
+        turkce: "Kay\u0131tta kedi arabay\u0131 \xE7ama\u015F\u0131r sepetine g\xF6md\xFC:
+          sepete dokun."
     - esya: araba
       yer: cocuk
       yazi:
@@ -461,6 +475,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []
@@ -507,6 +522,7 @@ MonoBehaviour:
     varincaTetik: 
     varisHareketi: 
     gecisTepkisi: 
+    gelen: 
     oyalanma: 0
     oyalaninca: 
     arama: []

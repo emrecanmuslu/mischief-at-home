@@ -72,7 +72,7 @@ Paket 1 (Seviye 41–48) başlamadan önce aşağıdaki 6 küçük altyapı iyil
 - **Robot Süpürge (`RobotSupurge`):** S55 *(Delilleri Karart)*, S61 *(dar geçiş + lavanta gizli)*, S76 *(Gece Delilleri Karart)*
 - **Hava Akımı (`Ufleyici`):** S44 *(kiler rüzgâr çanı)*, S62 *(Balkon Bonus)*
 - **Bahçe Hortumu (`Hortum`):** S49 *(şişme havuz doldurma)*, S62 *(Bonus)*, S67 *(bantlı onarım + kamyon yıkama)*
-- **Kayıt Geri Sarma (`KayitGeriSar`):** S60 *(kablo rengi ipucu)*, S66 *(buhar + şapka kutusu)*, S80F *(balkon anahtarı)*
+- **Kayıt Geri Sarma (`KayitGeriSar`):** S60 *(kablo rengi ipucu)*, S66 *(buhar + şapka kutusu)*, S80F *(balkon anahtarı)*. **Uygulanan (2026-12-31):** S60 araba çamaşır sepetine gömülür, S66 anahtar patiyle tezgâhın altına itilir, S80 balkon anahtarı çamaşır sepetine gömülür (ayrıntı GDD "Geri sarma").
 - **Sepetle Yakalama (`SepetYakala`):** S50 *(Altın Bonus #1 — balonlu yavaş + hızlı düşüş ritmi)*
 - **Kadran / Vana / Dolum (`KecePopUp`):** S44, S51, S53, S63, S64F, S69, S75, S77
 - **Gürültü Barı & Fener (`GurultuBari`, `KaranlikOda`):** S73 *(Gürültü + Fermuar)*, S74 *(Fener + Makas)*, S78 *(Buhar + Gürültü)*, S79 *(Fener + Vida + Kablo)*, S80F *(Gece Final)*
