@@ -96,6 +96,8 @@ namespace Yaramaz
         Transform iz; Vector3 izOlcek; Tween vurguTw; Sequence oturma; Vector3 basOlcek; float takilma; Vector3 oncekiKonum;
         /// Bölüm kurulumunda yerleşim ölçeği verildi: geri dönülen ilk ölçek budur.
         public void OlcekYenile() => basOlcek = transform.localScale;
+        /// Yuvaya oturma animasyonu durur, eşya yerinde sabit kalır (yuva sahibi eşyayı kendisi yerleştirecekse: SuKaldirma yan gider).
+        public void OturmaDurdur() { oturma.Stop(); rb.isKinematic = true; }
         System.Action kirilinca;
 
         // ---- görsel kalkış (2026-12-15): tutulurken çarpıştırıcı yüzeye yakın kalır, yalnız görüntü (çarpıştırıcısız ağ çocukları) kalkar

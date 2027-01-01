@@ -25,7 +25,9 @@ namespace Yaramaz
         public event System.Action<float> Ilerledi;
         void OnEnable() => Hepsi.Add(this);
         void OnDisable() => Hepsi.Remove(this);
-        public Vector3 Merkez => transform.position;
+        /// Nişan noktası (yerel): varsayılan kökü; dar boruda (SuKaldirma) borunun ağzı, su yayı oraya iner (2027-01-01, S89).
+        [System.NonSerialized] public Vector3 merkezYerel;
+        public Vector3 Merkez => transform.TransformPoint(merkezYerel);
 
         /// Akış bu hedefin üstünde: birikir; süre dolunca tetiklenir (olay, IMekanikSonucu, sonraki hedef). Tetiklendiyse true.
         public bool Biriktir(float dt)
