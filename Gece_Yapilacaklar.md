@@ -102,5 +102,7 @@
 
 - **Plan yazıları "bile" düzeltmesi (2027-01-01) — 9 dil** (tr+en hazır; eski çeviriler silindi): `d3_108.plan.kilit`, `d3_118.plan.kilit`, `d3_104.plan.sandik`, `d3_100.plan.cicek` — "…yaptı bile" (çocuk henüz yapmamışken) → "şimdi …maya gidiyor". Rehber değişikliği yok.
 
+- [ ] **Ayna penceresi yazıları (2027-01-01) — 9 dil:** `popup.aynaHalka` ("Aynayı yana sürükle: ışık lekesini parlayan halkaya getir!"), `popup.aynaDegil` ("Işık halkaya düşmedi: biraz daha çevir!"), `popup.aynaTuzak` ("Dikkat: ışık çocuğun gözüne gidiyor! Burada bırakma."). Eski `popup.ayna` kullanılmıyor.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

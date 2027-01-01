@@ -32,7 +32,7 @@ namespace Yaramaz
                 _ => Dil.T("popup.kurmaKutu", "Kolu daire çizerek çevir, müzik kutusunu kur!"),
             },
             PopUpModu.CatiKapagi => Dil.T("popup.catiKapagi", "Kapağı aşağı çek, sonra sürgüyü sağa kaydır!"),
-            _ => Dil.T("popup.ayna", "Aynayı yana sürükle: ışığın düştüğü yere bak!"),
+            _ => Dil.T("popup.aynaHalka", "Aynayı yana sürükle: ışık lekesini parlayan halkaya getir!"),
         };
 
         void ElIsKur()
@@ -471,7 +471,7 @@ namespace Yaramaz
         }
 
         // ------------------------------------------------------------------ ayna (küçük pencere; dünya görünür)
-        RectTransform aynaR; RectTransform[] aynaCentik; float aynaU, aynaBasX, aynaBasU; int aynaSon; Tween aynaYay;
+        RectTransform aynaR; RectTransform[] aynaCentik; float aynaU, aynaBasX, aynaBasU; int aynaSon; Tween aynaYay; bool aynaUyari; string aynaBaslik; Color aynaBaslikRenk;
         static readonly float[] AynaAcilar = { -45f, -15f, 15f, 45f };
         static float AynaAcisi(float u) { int i = Mathf.Clamp(Mathf.FloorToInt(u), 0, 2); return Mathf.Lerp(AynaAcilar[i], AynaAcilar[i + 1], u - i); }
 
@@ -524,12 +524,36 @@ namespace Yaramaz
                 if (aynaCentik != null) Tween.PunchScale(aynaCentik[yeni], Vector3.one * 0.3f, 0.2f, 6, useUnscaledTime: true);
             }
             AynaGuncelle();
+            AynaUyar();
+        }
+
+        /// Tuzak çentiğine yakınken başlık kırmızı uyarır, uzaklaşınca eski yazısına döner.
+        void AynaUyar()
+        {
+            if (baslikYazi == null || ayar.aynaTuzak < 0) return;
+            bool yakin = Mathf.Abs(aynaU - ayar.aynaTuzak) < 0.4f;
+            if (yakin == aynaUyari) return;
+            if (!aynaUyari) { aynaBaslik = baslikYazi.text; aynaBaslikRenk = baslikYazi.color; }
+            aynaUyari = yakin;
+            baslikYazi.text = yakin ? Dil.T("popup.aynaTuzak", "Dikkat: ışık çocuğun gözüne gidiyor! Burada bırakma.") : aynaBaslik;
+            baslikYazi.color = yakin ? new Color(0.78f, 0.2f, 0.16f) : aynaBaslikRenk;
+            if (yakin) Tween.PunchScale(baslikYazi.transform, Vector3.one * 0.08f, 0.25f, 6, useUnscaledTime: true);
         }
 
         void AynaBirakti()
         {
             if (kapaniyor) return;
             int hedef = Mathf.Clamp(Mathf.RoundToInt(aynaU), 0, 3);
+            if (ayar.aynaKabul != null && !ayar.aynaKabul(hedef))
+            {
+                // işaretsiz açı (2027-01-01): pencere açık kalır, ayna çentiğe oturur ve hafifçe sallanır; başlık yön gösterir
+                basili = false;
+                aynaYay = Tween.Custom(this, aynaU, hedef, 0.15f, (s, v) => { s.aynaU = v; s.AynaGuncelle(); }, Ease.OutBack, useUnscaledTime: true);
+                Ses.Cal(Ses.Tur.Ret, 0.5f, 1.1f); Titresim.Cal(Titresim.Tur.Hafif, 0.5f);
+                if (aynaR != null) Tween.PunchLocalRotation(aynaR, new Vector3(0, 0, 8f), 0.3f, 8, useUnscaledTime: true);
+                if (baslikYazi != null) baslikYazi.text = Dil.T("popup.aynaDegil", "Işık halkaya düşmedi: biraz daha çevir!");
+                return;
+            }
             kapaniyor = true; basili = false;
             ayar.ek = hedef.ToString();
             aynaYay = Tween.Custom(this, aynaU, hedef, 0.15f, (s, v) => { s.aynaU = v; s.AynaGuncelle(); }, Ease.OutBack, useUnscaledTime: true);

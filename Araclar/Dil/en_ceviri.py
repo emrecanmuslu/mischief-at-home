@@ -37,6 +37,8 @@ EN = {
     "popup.kurmaKutu": "Turn the crank in circles to wind the music box!", "popup.kurmaAraba": "Turn the key in circles: each turn is one meter!",
     "popup.kurmaRadyo": "Turn the radio knob to the right!", "popup.kurmaTur": "{0} TURNS", "popup.kurmaTurDamga": "{0} TURNS!",
     "popup.kuruldu": "WOUND UP!", "popup.ayna": "Drag the mirror sideways: watch where the light lands!", "popup.aynaTamam": "DONE!",
+    "popup.aynaHalka": "Drag the mirror sideways: bring the light spot to the glowing ring!", "popup.aynaDegil": "The light missed the ring: turn a bit more!",
+    "popup.aynaTuzak": "Careful: the light is heading for the kid's eyes! Don't stop here.",
     "popup.zamanlayici": "Turn the dial right to set the timer!",
     "magaza.alimOlmadi": "The purchase didn't go through. Please try again in a moment.",
     "ipucu.reklam": "Out of hints! Tap again to watch a short ad and get +1 hint.",

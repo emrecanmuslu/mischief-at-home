@@ -56,14 +56,17 @@ namespace Yaramaz
                 .OnComplete(this, a => a.turda = false);
         }
 
+        /// Plastik teknenin burnu modelde -Z yönünde (gövde orada sivri): gidiş yönüne burun baksın diye 180° eklenir, köpük +Z'de (kıç).
+        const float BurunFarki = 180f;
+
         // sekiz (lemniskat): merkezden çıkar, merkeze döner; burun gidiş yönüne bakar, arkada köpük
         void TurKare(float s, float bas)
         {
             var o = new Vector3(Mathf.Sin(s), 0f, Mathf.Sin(s) * Mathf.Cos(s)) * turYaricapi;
             var hiz = new Vector3(Mathf.Cos(s), 0f, Mathf.Cos(2f * s));
             var p = transform.position; p.x = merkez.x + o.x; p.z = merkez.z + o.z; transform.position = p;
-            if (hiz.sqrMagnitude > 0.0001f) aci = Mathf.LerpAngle(aci, Mathf.Atan2(hiz.x, hiz.z) * Mathf.Rad2Deg, 0.2f);
-            if (Random.value < 0.12f) Parcacik.Sac(p - transform.forward * 0.1f + Vector3.up * 0.02f, new Color(0.92f, 0.97f, 1f), 2, 0.12f);
+            if (hiz.sqrMagnitude > 0.0001f) aci = Mathf.LerpAngle(aci, Mathf.Atan2(hiz.x, hiz.z) * Mathf.Rad2Deg + BurunFarki, 0.2f);
+            if (Random.value < 0.12f) Parcacik.Sac(p + transform.forward * 0.1f + Vector3.up * 0.02f, new Color(0.92f, 0.97f, 1f), 2, 0.12f);
             if (s >= Mathf.PI * 4f - 0.01f) aci = Mathf.LerpAngle(aci, bas, 1f);
         }
     }

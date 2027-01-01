@@ -182,7 +182,7 @@ def s87():
                'Işık halıya düştü, kedi zıpladı: çocuk yünü unutup kediyle ışık kovalıyor!', 'd3Ayna')
     s.ozellik(yeniMekanik=True)
     s.yer(Y('Kanepe', -0.6, 0, 1.9), Y('Lamba', -2.1, 0, 2.1), Y('OvalHali', -0.2, 0, 0.0),
-          Y('D3_ElAynasi', 0.35, 0, 1.2, 0, 'ayna', 'dogru=2;tuzak=-1'),
+          Y('D3_ElAynasi', 0.35, 0, 1.2, 0, 'ayna', 'dogru=2;tuzak=1;bas=3;hedefNokta=-0.2,0'),
           Y('CamasirSepeti', 1.9, 0, -0.6), Y('Yumak', 1.85, 0.3, -0.6, 0, 'yumak', kilitli=True),
           Y('Kedi', -1.3, 0.01, -0.4, 60, 'kedi'),
           Y('KucukTop', -1.5, 0.06, 0.9, 0, 'top'))

@@ -41,6 +41,8 @@ namespace Yaramaz
         public int kurmaBas, kurmaEnCok = 3;         // Kurma "araba": önceden kurulu tur ve en çok tur (çıktı ek = tur)
         public bool kucukUstte;                      // Ayna: küçük pencere ekranın üstünde (ışık lekesi altta kalıyorsa)
         public int aynaBas;                          // Ayna: başlangıç çentiği (0..3; çıktı ek = seçilen çentik)
+        public int aynaTuzak = -1;                   // Ayna (2027-01-01): tuzak çentiği; parmak oraya yaklaşınca başlık uyarır (kırmızı leke halıda seçilmeyebilir)
+        public Func<int, bool> aynaKabul;            // Ayna (2027-01-01): bu çentikte bırakınca pencere kapansın mı (işaretsiz açıda açık kalır, "biraz daha çevir")
         public Action<float> aynaOnizle;             // Ayna: sürüklerken dünyadaki ayna ve leke (0..3 arası sürekli)             // Vana (2026-12-27): kollu küresel vana görünümü; vanaKapat = kapatma yönü (saat yönü)
         public string bantHedef = "";                // Bant: hedef görseli (kavanoz, hortum, kutu, robot); "" eski davranış
         public string vidaYeri = "";                 // Vida (2026-12-29): hangi vida — "priz" priz kutusu kapağı, "robot" robotun pil kapağı; "" genel plaka
