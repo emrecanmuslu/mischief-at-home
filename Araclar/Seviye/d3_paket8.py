@@ -34,7 +34,7 @@ def s111():
                    ('musluk', '', 'Musluğu aç: oyuncak tekne yüzeye çıksın.')])
     s.durum('ver', 'd3Tekne', hedef='kuvet', varinca=2, sureDolunca='gemi', agir=14,
             plan='Tekne yüzdü! Çocuğa ver.',
-            gecis=[G('Konuldu', 'tekne', 'cocuk', 'Basari', alir=True), giz],
+            gecis=[G('Konuldu', 'tekne', 'cocuk', 'Basari', hareket='Yuzdur:kuvet', alir=True), giz],
             ipucu=[('tekne', 'cocuk', 'Plastik tekneyi çocuğa ver.')])
     s.kaza('sigorta', 'Saç kurutma kablosu suya yaklaştı: sigorta PIT! diye attı, banyo karanlık!', nereye='kuvet', iz='Kablo')
     s.kaza('gemi', 'Işıklı gemiyi küvete attı: ışıklar söndü, su taştı!', nereye='kuvet', iz='Kablo')
@@ -72,11 +72,11 @@ def s112():
             ipucu=[('dedektor', '', 'Dedektörü kum tepeciklerinde gezdir, kayıp telsiz kumandayı bul.')])
     s.durum('frekans', 'd3Telsiz', hedef='tepe3', varinca=2, sureDolunca='cit', agir=12,
             plan='Kumanda bulundu! Tekneyi çalıştırmak için kanal lazım.',
-            gecis=[G('Dokunuldu', 'telsiz', 'frekansTuttu', 'Basari'),
+            gecis=[G('Dokunuldu', 'telsiz', 'frekansTuttu', 'Basari', hareket='Git:havuz+Alkis'),
                    G('Dokunuldu', 'telsiz', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True), giz],
             ipucu=[('telsiz', '', 'Telsiz kumandaya dokun, teknenin kanalını yakala: dalgaları üst üste oturt.')])
     s.kaza('fener', 'Fener kurdelesine asıldı: fener yere, kâğıt ışıklar fincanların içine!', nereye='fener', iz='Fincan')
-    s.kaza('kule', 'Limonata kulesi devrildi: fincanlar güvertede, limonata her yerde!', nereye='kule', iz='Fincan')
+    s.kaza('kule', 'Limonata kulesi devrildi: fincanlar güvertede, limonata her yerde!', nereye='kule', iz='Fincan', tetik='kule')
     s.kaza('cit', 'Çite tırmandı: süs fincanları sallandı, biri kafasına!', nereye='tepe3', iz='Fincan')
     s.kaza('cizirti', 'Yanlış kanal: telsiz cızırdadı, tekne fincan tepsisine daldı!', nereye='telsiz', iz='Fincan')
     return s
@@ -194,7 +194,7 @@ def s116():
             plan='Işıklı robot kumdan çıktı! Çocuğa ver.',
             gecis=[G('Konuldu', 'robot', 'cocuk', 'Basari', alir=True), giz],
             ipucu=[('robot', 'cocuk', 'Işıklı robotu çocuğa ver.')])
-    s.kaza('fener', 'Cam fenerler devrildi: kumda yosun, yengeç ve cam kırıkları!', nereye='saksi', iz='YosunYengec')
+    s.kaza('fener', 'Cam fenerler devrildi: kumda yosun, yengeç ve cam kırıkları!', nereye='saksi', iz='YosunYengec', kirilan='saksi')
     return s
 
 
@@ -231,7 +231,7 @@ def s117():
                    ('supurge', '', 'Robot süpürgeye dokun, halıdaki kırıntıları süpür.')])
     s.kaza('anneGordu', 'Büyükanne merdivende: dondurma lekesi, kırıntı, çikolatalı surat… yakalandık!', iz='Dondurma')
     s.kaza('carpti', 'Bam! Süpürge çocuğa çarptı: dondurma kâsesi halıya!', nereye='supurge', iz='Dondurma')
-    s.kaza('devrildi', 'Tepsi devrildi: eriyen dondurma halıda göl oldu!', nereye='tepsi', iz='Dondurma')
+    s.kaza('devrildi', 'Tepsi devrildi: eriyen dondurma halıda göl oldu!', nereye='tepsi', iz='Dondurma', tetik='tepsi')
     return s
 
 
@@ -258,7 +258,7 @@ def s118():
             ipucu=[('tipa', 'gider', 'KAM 2 ile verandaya geç, tıpayı derin kovanın giderine tak.'),
                    ('musluk', '', 'Musluğu aç: anahtar suyla yüzsün.')])
     s.durum('kilit', 'kilit', hedef='dolap', varinca=2, sureDolunca='kurabiye', agir=18,
-            plan='Anahtar yüzdü! Çocuk dolabın kapağını açtı bile.',
+            plan='Anahtar yüzdü! Çocuk şimdi dolabın kapağını açmaya gidiyor.',
             gecis=[G('Konuldu', 'anahtar', 'kapiKilidi', 'Sonraki', 'koku'), giz],
             ipucu=[('anahtar', 'kapiKilidi', 'Anahtarı mutfaktaki veranda kapısının kilidine tak.')])
     s.durum('koku', 'kek', hedef='dolap', varinca=2, sureDolunca='kurabiye', agir=14,
@@ -267,7 +267,7 @@ def s118():
             ipucu=[('kupa', 'vantilatorOnu', 'Sıcak süt kupasını vantilatörün önüne koy: koku yayılsın.')])
     s.durum('uyku', 'ay', hedef='kupa', varinca=1, yaklasma=0.5, varincaAl='kupa', varisHareketi='Ic',
             plan='Sıcak süt kokusu! Kupasını alıp esniyor.')
-    s.kaza('kurabiye', 'Dolaba tırmandı: kurabiye kavanozu devrildi, mutfak su ve kırıntı!', nereye='dolap', iz='Su')
+    s.kaza('kurabiye', 'Dolaba tırmandı: kurabiye kavanozu devrildi, mutfak su ve kırıntı!', nereye='dolap', iz='Su', kirilan='kavanoz')
     return s
 
 
@@ -302,7 +302,7 @@ def s119():
                    ('musluk', '', 'Musluğu aç: oyuncak denizaltı yüzeye çıksın.')])
     s.durum('ver', 'd3Tekne', hedef='suKovasi', varinca=2, sureDolunca='kopukKova', agir=14,
             plan='Denizaltı yüzdü! Çocuğa ver.',
-            gecis=[G('Konuldu', 'tekne', 'cocuk', 'Basari', alir=True), giz],
+            gecis=[G('Konuldu', 'tekne', 'cocuk', 'Basari', hareket='Uyu', alir=True), giz],
             ipucu=[('tekne', 'cocuk', 'Oyuncak denizaltıyı çocuğa ver.')])
     s.kaza('makas', 'Dolaptaki makası kaptı: havlular kâğıt gemi oldu, banyo su içinde!', nereye='camasirMakinesi', iz='Su')
     s.kaza('kopuk', 'Yanlış ayar: dolap kapağı fırladı, şampuanlar kovaya!', nereye='camasirMakinesi', iz='Su')
@@ -360,7 +360,7 @@ def s120():
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari', hareket='Uyu'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True), album] + uyan,
             ipucu=[('radyo', '', 'Radyoda ninni kanalını yakala: dalgaları üst üste oturt.')])
-    s.kaza('kavanoz', 'Hatıra kavanozları devrildi: deniz kabukları ve kum güvertede!', nereye='kavanoz', iz='KumKovasi')
+    s.kaza('kavanoz', 'Hatıra kavanozları devrildi: deniz kabukları ve kum güvertede!', nereye='kavanoz', iz='KumKovasi', tetik='kavanoz')
     s.kaza('kumsal', 'Kumsal kapısından kaçtı: gece denizinde kum kovasıyla dalga kovalıyor!', nereye='tepe3', iz='KumKovasi')
     s.kaza('firar', 'Büyükannenin dizine tırmandı: büyükanne uyandı, tatilin son gecesi bitti!', nereye='buyukanne', iz='KumKovasi')
     s.kaza('uyandi', 'Büyükanne uyandı: "Bu saatte ne arıyorsunuz?" Final bitti!', nereye='buyukanne', iz='KumKovasi')

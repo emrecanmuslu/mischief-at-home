@@ -11,7 +11,7 @@ namespace Yaramaz
     /// "Dokunuldu saat → &lt;saat&gt;" yayınlanır (ör. "9"). Pilsizken dokunuş boş tıklar ("pilsiz").
     /// Kollar yerel z ekseninde döner; saatin önü yerel -z. Update yok.
     /// </summary>
-    public class DuvarSaati : Etkilesimli, IDokunulur, IBaslangicDurumu, ITestCozum
+    public class DuvarSaati : Etkilesimli, IDokunulur, IBaslangicDurumu, ITestCozum, IVarisTepkisi
     {
         public Transform akrep, yelkovan, saniye;
         [Tooltip("Pilin bırakıldığı yer (saatin çocuğu, duvar yuvası; yalnız pili kabul eder)")]
@@ -62,6 +62,50 @@ namespace Yaramaz
             Parcacik.Sac(transform.position, new Color(1f, 0.86f, 0.45f), 4, 0.15f);
             if (saniye != null) saniyeTw = Tween.LocalEulerAngles(saniye, Vector3.zero, new Vector3(0, 0, -360f), 60f, Ease.Linear, -1);
             TikTakAc();
+        }
+
+        bool dustu;
+        /// Kaza varışı (Kaza.tetik; S97/S106 "saat yere düştü, zemberekler fırladı", 2027-01-01): saat duvardan kayıp düşer,
+        /// sırtüstü yere çarpar, zıplar; tik-tak susar, sarı zemberek/dişli kırıntıları saçılır. Yerde kalır.
+        public void CocukVardi()
+        {
+            if (dustu) return; dustu = true;
+            saniyeTw.Stop(); ayar.Stop(); tikTakTw.Stop(); tikTak?.Durdur();
+            var bas = transform.position;
+            // saatin önü yerel -z: duvardan odaya doğru; altında eşya (kanepe, komodin) varsa üstünden aşıp önündeki boş zemine düşer
+            var odaYon = -transform.forward; odaYon.y = 0f; odaYon = odaYon.sqrMagnitude > 1e-4f ? odaYon.normalized : Vector3.back;
+            var rler = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            var son = bas + odaYon * 0.35f;
+            for (float d = 0.35f; d <= 1.4f; d += 0.1f)
+            {
+                son = bas + odaYon * d; var kutu = new Bounds(new Vector3(son.x, 0.15f, son.z), new Vector3(0.3f, 0.3f, 0.3f)); bool dolu = false;
+                foreach (var r in rler)
+                {
+                    if (!r.enabled || r.transform.IsChildOf(transform) || r is ParticleSystemRenderer) continue;
+                    var b = r.bounds; if (b.size.x > 2.5f || b.size.z > 2.5f || b.size.y > 2.2f) continue; // oda duvarı/zemini
+                    if (b.Intersects(kutu)) { dolu = true; break; }
+                }
+                if (!dolu) break;
+            }
+            float zem = 0f;
+            foreach (var h in Physics.RaycastAll(new Vector3(son.x, bas.y, son.z), Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+                if (h.collider.transform != transform && !h.collider.transform.IsChildOf(transform) && h.point.y > zem && h.point.y < 0.3f) zem = h.point.y;
+            son.y = zem + 0.03f; float kavis = Mathf.Clamp((son - bas).magnitude * 0.15f, 0.05f, 0.3f);
+            var r0 = transform.rotation; var r1 = Quaternion.LookRotation(Vector3.down, -transform.up); // yerel -z (ön) yukarı bakar: sırtüstü
+            var r1b = Quaternion.LookRotation(Vector3.down, transform.up);
+            var hedefR = Quaternion.Angle(r0, r1) < Quaternion.Angle(r0, r1b) ? r1 : r1b;
+            Sequence.Create()
+                .Chain(Tween.PunchLocalRotation(transform, new Vector3(0, 0, 12f), 0.3f, 6))
+                .Chain(Tween.Custom(this, 0f, 1f, 0.45f, (s, v) => { s.transform.position = Vector3.Lerp(bas, son, v) + Vector3.up * (Mathf.Sin(v * Mathf.PI) * kavis); s.transform.rotation = Quaternion.Slerp(r0, hedefR, v); }, Ease.InQuad))
+                .ChainCallback(this, s =>
+                {
+                    Ses.Cal3B(Ses.Tur.Kaza, son, 0.9f, 1.2f, 18f);
+                    Ses.Cal3B(Ses.Tur.Tik, son, 0.8f, 0.7f, 10f);
+                    Parcacik.Sac(son + Vector3.up * 0.05f, new Color(0.95f, 0.78f, 0.30f), 12, 0.7f);
+                    Titresim.Cal(Titresim.Tur.Sert);
+                })
+                .Chain(Tween.PositionY(transform, son.y + 0.06f, 0.12f, Ease.OutQuad))
+                .Chain(Tween.PositionY(transform, son.y, 0.12f, Ease.InQuad));
         }
 
         /// Başlangıç durumu "pilli" (Seviye 34, 2026-12-14: pil adımı kalktı): saat pilli başlar, saniye kolu döner.

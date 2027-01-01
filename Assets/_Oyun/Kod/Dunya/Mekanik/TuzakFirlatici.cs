@@ -11,7 +11,8 @@ namespace Yaramaz
 
         void Awake() { olcek = transform.localScale; yer = transform.localPosition; hazir = true; transform.localScale = Vector3.zero; }
 
-        public void Firla()
+        /// gurultu=false: kaza anında (palyaçolar fırladı yazısı) gürültü çubuğu doldurulmaz.
+        public void Firla(bool gurultu = true)
         {
             if (!hazir) Awake();
             gameObject.SetActive(true);
@@ -23,7 +24,7 @@ namespace Yaramaz
                 .Chain(Tween.LocalPositionY(transform, yer.y + yukseklik * 0.6f, 0.6f, Ease.OutElastic))
                 .Group(Tween.PunchLocalRotation(transform, new Vector3(0, 0, 25f), 0.8f, 8));
             Dunya23Ses.Cal3B("palyaco_boing", Ses.Tur.Zipla, transform.position, 1f, 1f, 14f);
-            GurultuBari gb = FindFirstObjectByType<GurultuBari>(); if (gb != null) gb.Ekle(15f, transform.position);
+            GurultuBari gb = gurultu ? FindFirstObjectByType<GurultuBari>() : null; if (gb != null) gb.Ekle(15f, transform.position);
         }
     }
 }

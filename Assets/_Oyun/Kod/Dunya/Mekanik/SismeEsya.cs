@@ -7,7 +7,7 @@ namespace Yaramaz
     /// Şişme eşya (Dünya 2, M2-1, 2026-12-19): sönük başlar (yassı, buruşuk), pompa penceresi "sisirildi" deyince yaylanarak şişer;
     /// "patladi" deyince GÜM: söner, parçalar saçılır. Sönükken taşınamaz (isteğe bağlı). Update yok.
     /// </summary>
-    public class SismeEsya : MonoBehaviour, IMekanikSonucu, IBaslangicDurumu, ITestCozum
+    public class SismeEsya : MonoBehaviour, IMekanikSonucu, IBaslangicDurumu, ITestCozum, IVarisTepkisi
     {
         [Tooltip("Şişecek görünüm (boş: bu nesne)")] public Transform govde;
         [Tooltip("Sönükken ölçek çarpanı (x/z biraz geniş, y basık)")] public Vector3 sonuk = new(0.8f, 0.3f, 0.8f);
@@ -52,6 +52,9 @@ namespace Yaramaz
             }
             if (sonukKilitli && TryGetComponent<SurukleEsya>(out var s)) s.kilitli = false;
         }
+
+        /// Kaza varışı (Kaza.tetik; S102 "dev havuz patladı", 2027-01-01): GÜM diye patlar, söner.
+        public void CocukVardi() => MekanikBitti("patladi");
 
         public void MekanikBitti(string olay)
         {

@@ -66,7 +66,7 @@ def s102():
             plan='Simit hazır! Çocuğa ver.',
             gecis=[G('Konuldu', 'minder', 'cocuk', 'Basari', alir=True), giz],
             ipucu=[('minder', 'cocuk', 'Şişmiş simidi çocuğa ver.')])
-    s.kaza('patladi', 'PAAAT! Dev havuz patladı: şemsiye havalandı, kum yağmuru!', nereye='sismeHavuz', iz='PatlakSimit')
+    s.kaza('patladi', 'PAAAT! Dev havuz patladı: şemsiye havalandı, kum yağmuru!', nereye='sismeHavuz', iz='PatlakSimit', tetik='sismeHavuz')
     s.kaza('simit', 'Fazla şişirdin: simit PAT diye patladı, çocuk kumun içine oturdu!', nereye='minder', iz='PatlakSimit')
     s.kaza('dus', 'Yanlış fiş: dış duş fışkırdı, çocuk sırılsıklam!', nereye='priz', iz='PatlakSimit')
     return s
@@ -130,13 +130,13 @@ def s104():
             gecis=[G('Dokunuldu', 'ayna', 'yansidi', 'Sonraki', 'kova'),
                    G('Dokunuldu', 'ayna', 'yanlisAci', 'Kaza', 'kamasti', hemen=True), giz],
             ipucu=[('ayna', '', 'Aynayı çevir: ışık kum köşesine düşsün, çocuk peşinden gitsin. Fazla çevirme!')])
-    s.durum('kova', 'd3Kova', hedef='oyuncakKutusu', varinca=2, sureDolunca='sandik', agir=16,
+    s.durum('kova', 'd3Kova', gecisTepkisi='Git:IsikLekesi', hedef='oyuncakKutusu', varinca=2, sureDolunca='sandik', agir=16,
             plan='Işığı kovaladı! Şimdi kilitli oyuncak sandığını kırmaya uğraşacak.',
             gecis=[G('Dokunuldu', 'suKovasi', 'yuzdu', 'Sonraki', 'sandik'), giz],
             ipucu=[('tipa', 'gider', 'Tıpayı derin kovanın dibindeki gidere tak.'),
                    ('hortum', '', 'Hortumu kovaya tut: anahtar suyla yüzsün.')])
     s.durum('sandik', 'sandik', hedef='oyuncakKutusu', varinca=2, sureDolunca='sandik', agir=14,
-            plan='Anahtar yüzdü! Sandığı tekmelemeye başladı bile.',
+            plan='Anahtar yüzdü! Şimdi sandığı tekmelemeye gidiyor.',
             gecis=[G('Dokunuldu', 'oyuncakKutusu', 'acik', 'Sonraki', 'duduk'), giz],
             ipucu=[('anahtar', 'sandikKilit', 'Anahtarla oyuncak sandığının kilidini aç.')])
     s.durum('duduk', 'd3DenizKabugu', hedef='sus', varinca=2, sureDolunca='krem', agir=20,  # A4: dar süre 14 → 20
@@ -145,7 +145,7 @@ def s104():
             gecis=[G('Konuldu', 'kabuk', 'cocuk', 'Basari', alir=True), giz],
             ipucu=[('dedektor', '', 'Dedektörü kum tepeciklerinde gezdir, düdüklü deniz kabuğunu bul.'),
                    ('kabuk', 'cocuk', 'Düdüklü kabuğu çocuğa ver.')])
-    s.kaza('kup', 'Süs küpüne taş attı: küp çatladı, içinden kum aktı!', nereye='sus', iz='KumKovasi')
+    s.kaza('kup', 'Süs küpüne taş attı: küp çatladı, içinden kum aktı!', nereye='sus', iz='KumKovasi', kirilan='sus')
     s.kaza('kamasti', 'Işık gözüne geldi: çocuk kum havuzuna yuvarlandı!', nereye='ayna', iz='KumKovasi')
     s.kaza('sandik', 'Sandığı tekmeledi: kapak fırladı, kum oyuncakları avluya saçıldı!', nereye='oyuncakKutusu', iz='KumKovasi')
     s.kaza('krem', 'Güneş kremini duvara sıktı: beyaz duvarda dev kremli güneş!', nereye='sus', iz='KumKovasi')
@@ -174,7 +174,7 @@ def s105():
             ipucu=[('turta', 'vantilatorOnu', 'Dolabın üstündeki sıcak elmalı turtayı vantilatörün önüne koy: koku yayılsın.')])
     s.durum('bekle', 'kalp', hedef='vantilator', varinca=1, yaklasma=0.8, varisHareketi='Dusun',
             plan='Elmalı turta kokusu! Kavanozları bırakıp kokunun peşinde.')
-    s.kaza('devrildi', 'Kavanoz kulesi devrildi: mutfakta gökkuşağı renginde reçel gölü!', nereye='kavanoz', iz='Krema')
+    s.kaza('devrildi', 'Kavanoz kulesi devrildi: mutfakta gökkuşağı renginde reçel gölü!', nereye='kavanoz', iz='Krema', tetik='kavanoz')
     return s
 
 
@@ -197,7 +197,7 @@ def s106():
                    G('Dokunuldu', 'firilak', 'dondu', 'Basari', hareket='Git:firilak+Alkis', bitis='Fırıldak vızır vızır döndü: çocuk alkışlıyor!', bitisAnahtar='firilak'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'guguk', hemen=True)],
             ipucu=[('tavsan', 'lambaOnu', 'Peluş tavşanı gölge lambasının önüne koy: duvarda dev tavşan! (Radyo ya da fırıldak da olur.)')])
-    s.kaza('guguk', 'Saate tırmandı: guguk kuşu fırladı, çocuğun kafasına kondu!', nereye='saat', iz='Ter')
+    s.kaza('guguk', 'Saate tırmandı: guguk kuşu fırladı, çocuğun kafasına kondu!', nereye='saat', iz='Ter', tetik='saat')
     return s
 
 
@@ -256,7 +256,7 @@ def s108():
             gecis=[G('Dokunuldu', 'tepe3', 'bulundu', 'Sonraki', 'kilit'), giz],
             ipucu=[('dedektor', '', 'KAM 2 ile verandaya geç, dedektörü saksı toprağında gezdir; en hızlı bip eden yere dokun.')])
     s.durum('kilit', 'kilit', hedef='plajCantasi', varinca=2, sureDolunca='kacti', agir=18,
-            plan='Anahtar bulundu! Çocuk çantayı sırtlandı bile.',
+            plan='Anahtar bulundu! Çocuk şimdi çantayı sırtlanmaya gidiyor.',
             gecis=[G('Konuldu', 'anahtar', 'kapiKilidi', 'Sonraki', 'canta'), giz],
             ipucu=[('anahtar', 'kapiKilidi', 'Anahtarı antre kapısının kilidine tak.')])
     s.durum('canta', 'd3Sapka', hedef='plajCantasi', varinca=2, sureDolunca='bosalti', agir=14,
@@ -324,7 +324,7 @@ def s110():
             ipucu=[('pasta', '', 'Pastaya dokun, üç katı yeşil ortada dengede tut.')])
     s.kaza('krema', 'Kremayı kendisi sıktı: tavana kadar dondurma gibi krema!', nereye='sebil', iz='Dondurma')
     s.kaza('tasti', 'Krema taştı: tezgâh, yer, kedi… her yer krema!', nereye='bardak', iz='Dondurma')
-    s.kaza('devrildi', 'Pasta devrildi: üç kat çilekli pasta yerde!', nereye='pasta', iz='Dondurma')
+    s.kaza('devrildi', 'Pasta devrildi: üç kat çilekli pasta yerde!', nereye='pasta', iz='Dondurma', tetik='pasta')
     return s
 
 

@@ -26,7 +26,7 @@ def s91():
             ipucu=[('anahtar', 'kapiKilidi', 'Anahtarı kapının kilidine tak.')])
     s.durum('oyna', 'kalp', hedef='kup', varinca=1, yaklasma=0.5, varisHareketi='Heyecan',
             plan='Kapı kilitli! Küplerine dönüyor.')
-    s.kaza('kirdi', 'Kumbarayı yere çaldı: şangır! Bozuk para yağmuru, anahtar halının altına!', nereye='kumbara', iz='Kirilma')
+    s.kaza('kirdi', 'Kumbarayı yere çaldı: şangır! Bozuk para yağmuru, anahtar halının altına!', nereye='kumbara', iz='Kirilma', tetik='kumbara')
     s.kaza('kacti', 'Anahtarı kaptı: pijamayla bahçeye, oradan kumsala!', nereye='anahtar', iz='Kirilma')
     return s
 
@@ -56,7 +56,7 @@ def s92():
             ipucu=[('anahtar', 'sandikKilit', 'Anahtarı oyuncak sandığının kilidine tak: hediyeler sandıktan çıksın.')])
     s.durum('hediye', 'kalp', hedef='oyuncakKutusu', varinca=1, kosar=True, yaklasma=0.6, varisHareketi='Heyecan',
             plan='Sandık açıldı! Hediyesine koşuyor.')
-    s.kaza('yirtti', 'Kutuları yırttı: BOİNG BOİNG! Palyaçolar fırladı, hediye kâğıtları her yerde!', nereye='kutu2', iz='YosunYengec')
+    s.kaza('yirtti', 'Kutuları yırttı: BOİNG BOİNG! Palyaçolar fırladı, hediye kâğıtları her yerde!', nereye='kutu2', iz='YosunYengec', tetik='kutu2')
     return s
 
 
@@ -84,7 +84,7 @@ def s93():
             ipucu=[('kurabiyeTepsi', 'vantilatorOnu', 'KAM 2 ile verandaya geç, kurabiye tepsisini vantilatörün önüne koy: koku mutfağa gelsin.')])
     s.durum('bekle', 'kalp', hedef='masa', varinca=1, yaklasma=0.7, varisHareketi='Dusun',
             plan='Mmm, kurabiye kokusu! Böreği bırakıp kokunun peşinde.')
-    s.kaza('devrildi', 'Tepsi devrildi: sıcak börekler kedinin kucağına!', nereye='tepsi', iz='Fincan')
+    s.kaza('devrildi', 'Tepsi devrildi: sıcak börekler kedinin kucağına!', nereye='tepsi', iz='Fincan', tetik='tepsi')
     return s
 
 
@@ -105,7 +105,7 @@ def s94():
           Y('D2_SismeMinder', -1.1, 0, -0.2, 30, 'minder'),
           Y('D2_ElPompasi', -0.9, 0, -0.95, 160, 'pompa', 'olayEsya=minder;etkiKimlik=minder'))
     s.cocuk(0.1, -0.5, 300)
-    giz = G('Dokunuldu', 'minder', 'sisirildi', 'Basari', gizli=True, bitis='Simidi şişirdin: kalenin hendeği oldu, büyükanne alkışlıyor!', bitisAnahtar='simit')
+    giz = G('Dokunuldu', 'minder', 'sisirildi', 'Basari', hareket='Git:minder+Alkis', gizli=True, bitis='Simidi şişirdin: kalenin hendeği oldu, büyükanne alkışlıyor!', bitisAnahtar='simit')
     s.durum('kabuk', 'd3DenizKabugu', hedef='tepe3', varinca=2, sureDolunca='yikildi', agir=22, istek=('su',),
             gecis=[G('Konuldu', 'kabuk', 'kum', 'Sonraki', 'su'), giz],
             ipucu=[('dedektor', '', 'Dedektörü kum tepeciklerinde gezdir, kayıp deniz kabuğunu bul.'),
@@ -187,7 +187,7 @@ def s96():
             gecis=[G('Dokunuldu', 'ayna', 'yansidi', 'Sonraki', 'radyo'),
                    G('Dokunuldu', 'ayna', 'yanlisAci', 'Kaza', 'kamasti', hemen=True), giz],
             ipucu=[('ayna', '', 'Aynayı çevir: ışık halıya düşsün, kedi peşine takılsın.')])
-    s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='gramofon', agir=10,  # A4: final tepesi 14 → 10
+    s.durum('radyo', 'muzik', gecisTepkisi='Git:IsikLekesi', hedef='radyo', varinca=2, sureDolunca='gramofon', agir=10,  # A4: final tepesi 14 → 10
             plan='Kediyle ışık kovaladı, şimdi gramofona tırmanacak!',
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Sonraki', 'son'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),
@@ -195,7 +195,7 @@ def s96():
             ipucu=[('radyo', '', 'Gramofonda ninni plağını yakala: dalgaları üst üste oturt.')])
     s.durum('son', 'ay', hedef='kanepe', varinca=1, yaklasma=0.6, varisHareketi='Yat',
             plan='Ninni çalıyor… Kanepede esniyor.')
-    s.kaza('devrildi', 'Kurabiye kulesi devrildi: fincanlar halıda, kurabiyeler kedide!', nereye='fincanKulesi', iz='Fincan')
+    s.kaza('devrildi', 'Kurabiye kulesi devrildi: fincanlar halıda, kurabiyeler kedide!', nereye='fincanKulesi', iz='Fincan', tetik='fincanKulesi')
     s.kaza('yun', 'Yün sepetini boşalttı: salon rengârenk yumak denizi!', nereye='yumak', iz='Fincan')
     s.kaza('kamasti', 'Işık gözüne geldi: çocuk sendeledi, çay tepsisi devrildi!', nereye='ayna', iz='Fincan')
     s.kaza('gramofon', 'Gramofonun üstüne tırmandı: dolap sallandı, fincanlar tangır tungur!', nereye='radyo', iz='Fincan')
@@ -225,7 +225,7 @@ def s97():
             ipucu=[('tavsan', 'lambaOnu', 'Peluş tavşanı lambanın önüne koy: duvarda dev tavşan gölgesi açılsın!')])
     s.durum('uyku', 'ay', hedef='tavsan', varinca=1, yaklasma=0.6, varisHareketi='Dusun',
             plan='Dev tavşan! Gölgeye bakarak ranzaya kıvrılıyor.')
-    s.kaza('saat', 'Dolaba tırmanıp saati söktü: zemberekler, dişliler her yerde!', nereye='saat', iz='Ter')
+    s.kaza('saat', 'Dolaba tırmanıp saati söktü: zemberekler, dişliler her yerde!', nereye='saat', iz='Ter', tetik='saat')
     s.kaza('diken', 'Kaktüsün gölgesi dev bir canavar oldu: çocuk korkup yastık savaşı başlattı!', iz='Ter')
     return s
 
@@ -283,7 +283,7 @@ def s99():
             ipucu=[('camFanus', '', 'Fanusa dokun, suyu dökmeden yeşil ortada dengede tut.')])
     s.durum('izle', 'balik', hedef='camFanus', varinca=1, yaklasma=0.7, varisHareketi='EtrafaBak',
             plan='Fanus sapasağlam! Balıkları izliyor.')
-    s.kaza('sicradi', 'Fanus sallandı: su halıya, balık yan kaba zıpladı!', nereye='camFanus', iz='Su')
+    s.kaza('sicradi', 'Fanus sallandı: su halıya, balık yan kaba zıpladı!', nereye='camFanus', iz='Su', tetik='camFanus')
     return s
 
 
@@ -310,7 +310,7 @@ def s100():
                    G('Dokunuldu', 'masa', 'sulandi', 'Kaza', 'sel', hemen=True), giz],
             ipucu=[('telsiz', '', 'KAM 2 ile mutfağa geç, telsizin frekansını büyükannenin kanalına oturt.')])
     s.durum('cicek', 'b4Cicek', hedef='masa', varinca=2, sureDolunca='sel', agir=16,
-            plan='"Kurabiyeler çıktı!" Ama çocuk hortumu masaya çevirdi bile!',
+            plan='"Kurabiyeler çıktı!" Ama çocuk şimdi hortumu masaya çevirmeye gidiyor!',
             gecis=[G('Dokunuldu', 'cicek', 'sulandi', 'Sonraki', 'son'),
                    G('Dokunuldu', 'masa', 'sulandi', 'Kaza', 'sel', hemen=True), giz],
             ipucu=[('hortum', '', 'Hortumu kapı önündeki çiçek saksılarına tut: masaya değil!')])

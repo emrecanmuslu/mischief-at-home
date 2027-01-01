@@ -4,6 +4,10 @@ KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
     "dedektor.bip": "beep!",
+    "d3_108.plan.kilit": "The key is found! Now the kid is off to sling the bag on.",
+    "d3_118.plan.kilit": "The key floated up! Now the kid is off to open the cupboard door.",
+    "d3_104.plan.sandik": "The key floated up! Now the kid is off to kick the chest.",
+    "d3_100.plan.cicek": "\"The cookies are ready!\" But now the kid is off to turn the hose on the table!",
     # sebil içeceği (2026-12-31)
     "esya.meyveSuyuSebili": "Juice dispenser", "esya.limonataSebili": "Lemonade dispenser",
     "popup.dolumSu": "Hold, fill the water up to the green line!", "popup.dolumMeyveSuyu": "Hold, fill the juice up to the green line!",

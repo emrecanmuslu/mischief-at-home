@@ -100,5 +100,7 @@
 
 - **Dedektör sessiz işaretleri (2027-01-01) — 9 dil** (tr+en hazır): **yeni** `dedektor.bip` ("bip!"; sesin yansıması, çok kısa tut, tek sözcük). **Rehber:** dedektör anlatımına: ses kapalıyken de zeminde yayılan renkli halka (yeşil → sarı → kırmızı), başın üstünde "bip!" yazısı ve hedefin tam üstünde zıplayan kum/altın kırıntı yol gösterir.
 
+- **Plan yazıları "bile" düzeltmesi (2027-01-01) — 9 dil** (tr+en hazır; eski çeviriler silindi): `d3_108.plan.kilit`, `d3_118.plan.kilit`, `d3_104.plan.sandik`, `d3_100.plan.cicek` — "…yaptı bile" (çocuk henüz yapmamışken) → "şimdi …maya gidiyor". Rehber değişikliği yok.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)

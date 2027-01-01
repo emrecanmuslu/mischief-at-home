@@ -8,7 +8,7 @@ namespace Yaramaz
     /// Dedektörün taradığı şüpheli nokta (kum tepeciği, yastık, kapalı kutu; Dünya 3, M3-2). Dokununca açılır: hedefse gizli eşya
     /// havaya süzülür ("bulundu"); tuzaksa yaylı palyaço / kurmalı yengeç BOİNG diye fırlar ("tuzakAcildi").
     /// </summary>
-    public class DedektorNokta : Etkilesimli, IDokunulur, IBaslangicDurumu
+    public class DedektorNokta : Etkilesimli, IDokunulur, IBaslangicDurumu, IVarisTepkisi
     {
         public static readonly List<DedektorNokta> Hepsi = new();
         [Tooltip("Gerçek metal hedef burada")] public bool hedef;
@@ -123,6 +123,19 @@ namespace Yaramaz
                 if (tuzak != null) tuzak.Firla();
                 Titresim.Cal(Titresim.Tur.Uyari);
                 Olaylar.Yayinla(OlayTuru.Dokunuldu, kimlik, "tuzakAcildi");
+            }
+        }
+
+        /// Kaza varışı (Kaza.tetik; S92 "kutuları yırttı, palyaçolar fırladı", 2027-01-01): bu ve yakındaki tuzaklı kutulardan
+        /// palyaçolar sırayla BOİNG diye fırlar, renkli hediye kâğıdı parçaları saçılır.
+        public void CocukVardi()
+        {
+            int i = 0;
+            foreach (var d in FindObjectsByType<DedektorNokta>(FindObjectsSortMode.None))
+            {
+                if (d.tuzak == null || (d.transform.position - transform.position).sqrMagnitude > 2.6f) continue;
+                var tz = d.tuzak; var p = d.transform.position + Vector3.up * 0.15f;
+                Tween.Delay(d, 0.18f * i++, x => { tz.Firla(false); Parcacik.Sac(p, new Color(0.90f, 0.35f, 0.40f), 8, 0.7f); Parcacik.Sac(p, new Color(0.35f, 0.65f, 0.85f), 8, 0.7f); });
             }
         }
 

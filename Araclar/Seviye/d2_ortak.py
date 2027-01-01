@@ -125,7 +125,7 @@ class Seviye:
     def durum(self, kimlik, simge, hedef='', varinca=0, sureDolunca='', agir=0.0, agirMesafe=2.5, gecis=(), ipucu=(),
               plan='', istek=(), varisHareketi='', yaklasma=0.75, kosar=False, hiz=1.0, renk=(0.85, 0.44, 0.31),
               bitis='', anneKaza='', sure=0.0, sanilan=None, hayvan='', hayvanHedef='', varincaAl='', arama=None,
-              aranan='', saklanma=(), bulunca='', buluncaYuksek='', varincaTetik=''):
+              aranan='', saklanma=(), bulunca='', buluncaYuksek='', varincaTetik='', gecisTepkisi=''):
         d = {
             'kimlik': kimlik, 'niyetSimge': S(simge), 'niyetRenk': C(*renk), 'hedef': hedef, 'yaklasma': yaklasma,
             'kosar': kosar, 'hizCarpani': hiz, 'varinca': varinca, 'agirCekim': float(agir), 'agirCekimMesafe': float(agirMesafe),
@@ -135,7 +135,7 @@ class Seviye:
             'ipucuAdimlari': [{'esya': e, 'yer': y, 'yazi': self.T('ipucu.%s.%d' % (kimlik, i + 1), t)} for i, (e, y, t) in enumerate(ipucu)],
             'ipucuYazisi': M(), 'planYazisi': self.T('plan.' + kimlik, plan), 'istek': list(istek), 'varincaAl': varincaAl,
             'bedel': False, 'bedelEsya': '', 'bedelSimge': BOS, 'bitis': self.T('bitis.' + kimlik, bitis),
-            'varincaTetik': varincaTetik, 'varisHareketi': varisHareketi,
+            'varincaTetik': varincaTetik, 'varisHareketi': varisHareketi, 'gecisTepkisi': gecisTepkisi,
             'arama': [{'yer': y, 'simge': S(sg), 'hareket': 'Ara', 'yaricap': 0.75, 'yaklasma': 0.6} for y, sg in (arama or [])], 'aranan': aranan,
             'saklanma': list(saklanma), 'bulunca': bulunca, 'buluncaYuksek': buluncaYuksek, 'anneKaza': anneKaza,
         }
