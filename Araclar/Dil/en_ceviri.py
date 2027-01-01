@@ -3,6 +3,7 @@ import csv, os
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV = os.path.join(KOK, "Assets", "_Oyun", "Resources", "Dil", "Arayuz.csv")
 EN = {
+    "dedektor.bip": "beep!",
     # sebil içeceği (2026-12-31)
     "esya.meyveSuyuSebili": "Juice dispenser", "esya.limonataSebili": "Lemonade dispenser",
     "popup.dolumSu": "Hold, fill the water up to the green line!", "popup.dolumMeyveSuyu": "Hold, fill the juice up to the green line!",

@@ -98,5 +98,7 @@
 
 - **Sebil içeceği (2026-12-31) — 9 dil** (tr+en hazır): **yeni** `esya.meyveSuyuSebili`, `esya.limonataSebili`, `popup.dolumSu`, `popup.dolumMeyveSuyu`, `popup.dolumLimonata` (başlık iki satırı geçmesin). **Rehber:** dolum anlatımında sebilin içeceği (su/meyve suyu/limonata) görünür; S82'de limon sıkılınca limon suyu sebile akar, su limonataya döner.
 
+- **Dedektör sessiz işaretleri (2027-01-01) — 9 dil** (tr+en hazır): **yeni** `dedektor.bip` ("bip!"; sesin yansıması, çok kısa tut, tek sözcük). **Rehber:** dedektör anlatımına: ses kapalıyken de zeminde yayılan renkli halka (yeşil → sarı → kırmızı), başın üstünde "bip!" yazısı ve hedefin tam üstünde zıplayan kum/altın kırıntı yol gösterir.
+
 ## Bekleyen diğer gece işleri
 - (şimdilik yok)
