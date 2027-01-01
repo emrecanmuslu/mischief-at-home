@@ -52,6 +52,11 @@ namespace Yaramaz
         const int DalgaN = 46; const float DalgaG = 300f;
         readonly RectTransform[] hedefDalga = new RectTransform[DalgaN], oyuncuDalga = new RectTransform[DalgaN];
         RectTransform frekansDugme, kilitDolu; float frekans, kilitSure, gizliSure, sonParazit; bool frekansTut;
+        // sessizde de okunur (2027-01-01, kullanıcı bulgusu S88): yaklaştıkça dolan 5 sinyal çubuğu, yeşile dönen ekran ve dalga,
+        // her yeni çubukta titreşim. Parazit sesi eskisi gibi; ses kapalıyken de kanal gözle ve elle bulunur.
+        RectTransform[] sinyalCubuk; Image frekansEkran; int sinyalSon = -1;
+        static readonly Color EkranKoyu = new(0.16f, 0.22f, 0.18f), EkranParlak = new(0.24f, 0.46f, 0.28f), CubukSonuk = new(0.78f, 0.74f, 0.66f),
+            DalgaTuruncu = new(0.98f, 0.62f, 0.22f), DalgaYesil = new(0.55f, 0.92f, 0.45f);
         const float SurguY = -190f;
         // sürgü düğmesi (mobil test denetimi 2026-12-22, en az 120 px): görünen düğme 84x120; üst kenarı eskisiyle aynı yerde (tuzak
         // noktası ve çentikler örtülmez), 20 px aşağı uzar (kilit çubuğuna 15 px kalır). Asıl dokunma alanı zaten sürgü hattı boyunca
@@ -63,11 +68,20 @@ namespace Yaramaz
         void FrekansKur()
         {
             var radyo = Mekanik.Kece("Radyo", alan, new Vector2(720, 300), new Color(0.62f, 0.42f, 0.28f), 40); radyo.anchoredPosition = new Vector2(0, 100);
-            var ekran = Mekanik.Kece("Ekran", radyo, new Vector2(660, 240), new Color(0.16f, 0.22f, 0.18f), 24, false, false); ekran.anchoredPosition = Vector2.zero;
+            var ekran = Mekanik.Kece("Ekran", radyo, new Vector2(660, 240), EkranKoyu, 24, false, false); ekran.anchoredPosition = Vector2.zero;
+            frekansEkran = ekran.GetComponent<Image>();
             for (int i = 0; i < DalgaN; i++)
             {
                 hedefDalga[i] = Nokta("Hedef", alan, Vector2.zero, i % 2 == 0 ? 12f : 0.1f, new Color(0.62f, 0.86f, 0.60f, 0.75f));
                 oyuncuDalga[i] = Nokta("Oyuncu", alan, Vector2.zero, 16f, new Color(0.98f, 0.62f, 0.22f));
+            }
+            // sinyal çubukları: alttaki kilit çubuğunun sağında, telefon sinyali gibi soldan sağa uzayan 5 çubuk (önce sinyal, sonra kilit dolar)
+            sinyalCubuk = new RectTransform[5]; sinyalSon = -1;
+            for (int i = 0; i < 5; i++)
+            {
+                float boy = 18f + i * 11f;
+                var c = Mekanik.Duz("Sinyal", alan, new Vector2(18, boy), CubukSonuk); c.pivot = new Vector2(0.5f, 0f);
+                c.anchoredPosition = new Vector2(232f + i * 24f, -312f); sinyalCubuk[i] = c;
             }
             var ray = Mekanik.Kece("Ray", alan, new Vector2(640, 26), new Color(0.40f, 0.30f, 0.22f), 13); ray.anchoredPosition = new Vector2(0, SurguY);
             for (int i = 0; i <= 10; i++) Mekanik.Duz("Cizgi", alan, new Vector2(4, i % 5 == 0 ? 40 : 22), new Color(0.40f, 0.30f, 0.22f, 0.6f)).anchoredPosition = new Vector2(-DalgaG + i * 60f, SurguY + 34f);
@@ -110,6 +124,7 @@ namespace Yaramaz
                 oyuncuDalga[i].anchoredPosition = new Vector2(x, 100 + Mathf.Sin(x * ko + faz) * 70f + gur);
             }
             bool temiz = ekParazit < 0.2f;
+            SinyalGoster(fark, tolerans, ekParazit, temiz);
             if (fark < tolerans && temiz) { kilitSure += dt; gizliSure = 0f; }
             else if (temiz && ayar.gizli >= 0f && Mathf.Abs(frekans - ayar.gizli) < tolerans) { gizliSure += dt; kilitSure = 0f; }
             else { kilitSure = Mathf.Max(0f, kilitSure - dt); gizliSure = Mathf.Max(0f, gizliSure - dt); }
@@ -122,6 +137,26 @@ namespace Yaramaz
                 foreach (var n in oyuncuDalga) n.GetComponent<Image>().color = Mekanik.KeceYesil;
                 basili = false; Basardi();
             }
+        }
+
+        /// Yakınlık göstergesi: çubuk sayısı (0..5; 5 = kilit bandı), ekran ve dalga rengi. Titreşim yalnız çubuk artınca.
+        void SinyalGoster(float fark, float tolerans, float ekParazit, bool temiz)
+        {
+            if (sinyalCubuk == null) return;
+            float yakin = (1f - Mathf.Clamp01(fark / 0.3f)) * (1f - Mathf.Clamp01(ekParazit));
+            int n = fark < tolerans && temiz ? 5 : Mathf.Clamp(Mathf.FloorToInt(yakin * 4.99f), 0, 4);
+            if (frekansEkran != null) frekansEkran.color = Color.Lerp(EkranKoyu, EkranParlak, yakin * yakin);
+            if (n == sinyalSon) return;
+            var dalga = Color.Lerp(DalgaTuruncu, DalgaYesil, n / 5f);
+            foreach (var d in oyuncuDalga) if (d != null) d.GetComponent<Image>().color = dalga;
+            var renk = n >= 5 ? Mekanik.KeceYesil : n >= 3 ? Mekanik.KeceSari : Mekanik.KeceKirmizi;
+            for (int i = 0; i < 5; i++) sinyalCubuk[i].GetComponent<Image>().color = i < n ? renk : CubukSonuk;
+            if (sinyalSon >= 0 && n > sinyalSon)
+            {
+                Titresim.Cal(n >= 5 ? Titresim.Tur.Orta : Titresim.Tur.Hafif, n >= 5 ? 0.8f : 0.35f);
+                if (n > 0) Tween.PunchScale(sinyalCubuk[n - 1], Vector3.one * 0.35f, 0.2f, 6, useUnscaledTime: true);
+            }
+            sinyalSon = n;
         }
 
         void FrekansBirak()
