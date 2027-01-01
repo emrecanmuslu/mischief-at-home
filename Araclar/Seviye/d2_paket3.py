@@ -49,8 +49,8 @@ def s62():
           Y('D2_ElPompasi', -0.2, 0, -1.2, 20, 'pompa', 'olayEsya=minder;etkiKimlik=minder'))
     s.cocuk(-1.5, -0.9, 50)
     s.durum('lale', 'b4Cicek', hedef='saksi', varinca=2, sureDolunca='buket', agir=22, istek=('muzik', 'su', 'yumusak'),
-            gecis=[G('Dokunuldu', 'ruzgarCani', 'caldi', 'Basari', bitis='Rüzgâr çanı şıngırdadı: çocuk lalelere değil çana koştu!', bitisAnahtar='can'),
-                   G('Dokunuldu', 'havuz', 'doldu', 'Basari', bitis='Havuz doldu: çocuk lalelerin yerine havuza daldı!', bitisAnahtar='havuz'),
+            gecis=[G('Dokunuldu', 'ruzgarCani', 'caldi', 'Basari', hareket='Git:ruzgarCani+Heyecan', bitis='Rüzgâr çanı şıngırdadı: çocuk lalelere değil çana koştu!', bitisAnahtar='can'),
+                   G('Dokunuldu', 'havuz', 'doldu', 'Basari', hareket='Git:havuz+Sevinc', bitis='Havuz doldu: çocuk lalelerin yerine havuza daldı!', bitisAnahtar='havuz'),
                    G('Dokunuldu', 'minder', 'sisirildi', 'Basari', bitis='Minder şişti: lale buketi yerine zıplama partisi!', bitisAnahtar='minder'),
                    G('Dokunuldu', 'lale', 'sulandi', 'Kaza', 'sulandi', hemen=True),
                    G('Dokunuldu', 'minder', 'patladi', 'Kaza', 'patladi', hemen=True)],
@@ -106,7 +106,7 @@ def s64():
           Y('D2_ElPompasi', 0.0, 0, -0.85, 20, 'pompa', 'olayEsya=minder;etkiKimlik=minder'),
           Y('D2_KampCadir', -1.2, 0, -0.3, 30, 'kampCadir', 'ac=0;olayEsya=kampCadir'))
     s.cocuk(-0.3, -1.1, 30)
-    giz = G('Dokunuldu', 'bardak', 'doldu', 'Basari', gizli=True, bitis='Limonatayı doldurdun: çocuk fırtınayı limonatayla karşılıyor!', bitisAnahtar='limonata')
+    giz = G('Dokunuldu', 'bardak', 'doldu', 'Basari', hareket='Ic', alir=True, gizli=True, bitis='Limonatayı doldurdun: çocuk fırtınayı limonatayla karşılıyor!', bitisAnahtar='limonata')
     s.durum('carsaf', 'b5Yatak', hedef='carsaf', varinca=2, sureDolunca='yelken', agir=18, istek=('icecek',),
             gecis=[G('Dokunuldu', 'ip', 'kesildi', 'Sonraki', 'saksi'), giz],
             ipucu=[('makas', '', 'Masadaki makasla çarşaf ipini kes.')])

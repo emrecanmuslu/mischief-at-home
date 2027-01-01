@@ -50,7 +50,7 @@ def s52():
     s.durum('radyo', 'muzik', hedef='radyo', varinca=2, sureDolunca='sagir', agir=22, istek=('cizgifilm',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'mac'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'mac', hemen=True),
-                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', hareket='EtrafaBak', karartir=True, bedelSimge='ampul',
                      bitis='Şalteri indirdin: radyo sustu ama maç da ışıklar da gitti!', bitisAnahtar='salter'),
                    GIZLI('kumanda', 'Kumandayı verdin: maç yerine çizgi film açtı, sus pus izliyor!')],
             ipucu=[('priz', '', 'Üçlü prize dokun, radyoya giden kabloyu takip edip fişini çek!')])
@@ -109,7 +109,7 @@ def s54():
     s.durum('recel', 'kurabiye', hedef='tabure', varinca=2, sureDolunca='recelGolu', agir=22, istek=('yiyecek', 'koku'),
             gecis=[G('Dokunuldu', 'koku', 'kokuCekti', 'Sonraki', 'sofra'),
                    G('Dokunuldu', 'koku', 'kotuKoku', 'Kaza', 'hapsu', hemen=True),
-                   G('Dokunuldu', 'recel', 'bantlandi', 'Basari', gizli=True,
+                   G('Dokunuldu', 'recel', 'bantlandi', 'Basari', hareket='Kikir', alir=True, gizli=True,
                      bitis='Kavanozun kapağını bantladın: çocuk açamadı, kavanoza sarılıp güldü!')],
             ipucu=[('kurabiyeTepsi', 'vantilatorOnu', 'KAM 2 ile kilere geç, poğaça tepsisini vantilatörün önüne koy.')])
     s.durum('sofra', 'kurabiye', hedef='masa', varinca=1, kosar=True, yaklasma=0.7, varisHareketi='Sevinc',
@@ -136,7 +136,7 @@ def s55():
           Y('Kedi', -1.6, 0.01, -0.6, 60, 'kedi'))
     s.cocuk(-1.2, 0.6, 120)
     kz = [G('Dokunuldu', 'kosul', 'tamam', 'Basari'), G('Dokunuldu', 'supurge', 'carpti', 'Kaza', 'carpti', hemen=True),
-          G('Dokunuldu', 'supurge', 'kaptanKedi', 'Basari', gizli=True,
+          G('Dokunuldu', 'supurge', 'kaptanKedi', 'Basari', hareket='Kikir+Alkis', gizli=True,
             bitis='Kedi süpürgenin kaptanı oldu: çocuk kahkahalarla izliyor, delil kalmadı!')]
     s.durum('panik', 'kurabiye', istek=('pecete',), anneKaza='anneGordu',
             gecis=[G('Konuldu', 'pecete', 'cocuk', 'Sonraki', 'silYuz', alir=True)] + kz,

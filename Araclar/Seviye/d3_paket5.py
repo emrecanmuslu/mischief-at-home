@@ -113,7 +113,7 @@ def s84():
     s.durum('un', 'un', hedef='un', varinca=2, sureDolunca='unBulutu', agir=24, istek=('muzik',),
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Sonraki', 'dans'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),
-                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', gizli=True,
+                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', hareket='Git:pencere+EtrafaBak+Sevinc', gizli=True,
                      bitis='Kuş sesleri! Çocukla kedi pencereye koşup cıvıltıyı dinliyor!', bitisAnahtar='kus')],
             ipucu=[('radyo', '', 'Eski radyoya dokun, ibreyi kaydırıp iki ses dalgasını üst üste oturt!')])
     s.durum('dans', 'muzik', hedef='radyo', varinca=1, yaklasma=0.7, varisHareketi='Dans',

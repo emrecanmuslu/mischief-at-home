@@ -276,7 +276,7 @@ def s50():
           Y('D2_CalismaTezgahi', -1.2, 0, 1.85))
     s.cocuk(1.05, 1.17, 200, y=0.37, sabit=True)
     s.durum('yagmur', 'yildiz', varinca=0,
-            gecis=[G('Dokunuldu', 'sepet', 'hepsiTutuldu', 'Basari'),
+            gecis=[G('Dokunuldu', 'sepet', 'hepsiTutuldu', 'Basari', hareket='Alkis'),
                    G('Dokunuldu', '', 'dustu', 'Kaza', 'dustu', hemen=True)],
             ipucu=[('sepet', '', 'Hasır sepeti parmağınla kaydır, fırlatılan beş oyuncağı havada yakala!')])
     s.kaza('dustu', 'Çat! Oyuncak yere düştü, babanın eski vazosu kırıldı!', iz='Kitap')

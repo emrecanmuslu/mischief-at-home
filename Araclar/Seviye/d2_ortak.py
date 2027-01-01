@@ -157,7 +157,7 @@ class Seviye:
             'alir': b.get('alir', False), 'erken': b.get('erken', False),
             'bitis': self.T('bitis.' + b.get('bitisAnahtar', esya), bitis),
             'bedel': b.get('bedel', False), 'bedelEsya': b.get('bedelEsya', ''), 'bedelSimge': S(b['bedelSimge']) if b.get('bedelSimge') else BOS,
-            'bekler': b.get('bekler', False),
+            'bekler': b.get('bekler', False), 'hareket': b.get('hareket', ''),
         }
 
     def kaza(self, kimlik, yazi, nereye='', kirilan='', iz='', efekt=0, tasi='', alip='', once='', tetik='', yaklasma=0.55):

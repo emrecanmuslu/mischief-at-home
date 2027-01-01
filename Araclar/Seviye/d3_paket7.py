@@ -54,7 +54,7 @@ def s102():
     s.durum('kablo', 'priz', hedef='sismeHavuz', varinca=2, sureDolunca='patladi', agir=22, istek=('sapka',),
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'simit'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'dus', hemen=True),
-                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', hareket='EtrafaBak', karartir=True, bedelSimge='ampul',
                      bitis='Şalteri indirdin: pompa sustu ama yazlığın ışıkları da söndü!', bitisAnahtar='salter'), giz],
             ipucu=[('priz', '', 'Üçlü prizde elektrikli pompanın (çark simgeli) fişini çek.')])
     s.durum('simit', 'd2Pompa', hedef='sismeHavuz', varinca=2, sureDolunca='patladi', agir=18,
@@ -192,9 +192,9 @@ def s106():
           Y('YnSacKurutma', 0.4, 0, -1.6, 150, 'sacKurutma'))
     s.cocuk(-0.2, -1.5, 20)
     s.durum('saat', 'b5Saat', hedef='saat', varinca=2, sureDolunca='guguk', agir=26, istek=('oyuncakHayvan', 'muzik'),
-            gecis=[G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Basari'),
-                   G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari', bitis='Radyoda çocuk şarkısı: saati unutup dans ediyor!', bitisAnahtar='sarki'),
-                   G('Dokunuldu', 'firilak', 'dondu', 'Basari', bitis='Fırıldak vızır vızır döndü: çocuk alkışlıyor!', bitisAnahtar='firilak'),
+            gecis=[G('Dokunuldu', 'golgeLambasi', 'golgeAcik', 'Basari', hareket='Git:golgeLambasi+Alkis'),
+                   G('Dokunuldu', 'radyo', 'frekansTuttu', 'Basari', hareket='Git:radyo+Dans', bitis='Radyoda çocuk şarkısı: saati unutup dans ediyor!', bitisAnahtar='sarki'),
+                   G('Dokunuldu', 'firilak', 'dondu', 'Basari', hareket='Git:firilak+Alkis', bitis='Fırıldak vızır vızır döndü: çocuk alkışlıyor!', bitisAnahtar='firilak'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'guguk', hemen=True)],
             ipucu=[('tavsan', 'lambaOnu', 'Peluş tavşanı gölge lambasının önüne koy: duvarda dev tavşan! (Radyo ya da fırıldak da olur.)')])
     s.kaza('guguk', 'Saate tırmandı: guguk kuşu fırladı, çocuğun kafasına kondu!', nereye='saat', iz='Ter')
@@ -214,7 +214,7 @@ def s107():
           Y('D3_Hamak', 2.0, 0, 1.27, 90),
           Y('BahceSaksi1', -2.0, D, 2.1, 0, 'saksi'))
     s.cocuk(-0.9, -0.3, 60)
-    giz = G('Konuldu', 'carsaf', 'sepet', 'Basari', gizli=True, bitis='Çarşaf sepette: çocuk fıskiyede güle oynaya ıslanıyor!', bitisAnahtar='carsaf')
+    giz = G('Konuldu', 'carsaf', 'sepet', 'Basari', hareket='Dans', gizli=True, bitis='Çarşaf sepette: çocuk fıskiyede güle oynaya ıslanıyor!', bitisAnahtar='carsaf')
     s.durum('kutu', 'd3Kumbara', hedef='carsaf', varinca=2, sureDolunca='islak', agir=22, istek=('su',),
             gecis=[G('Dokunuldu', 'kumbara', 'labirentBitti', 'Sonraki', 'kilit'), giz],
             ipucu=[('kumbara', '', 'Masadaki şeffaf kutuya dokun, eğerek anahtarı labirentten çıkar.')])
@@ -290,11 +290,11 @@ def s109():
             ipucu=[('hortum', '', 'Hortumu kuş banyosuna tut, suyla doldur. Yemliğe tutma!')])
     s.durum('ayna', 'd3Ayna', hedef='kusYemligi', varinca=2, sureDolunca='devirdi', agir=16,
             plan='Kuş banyosu doldu! Ama çocuk hâlâ yemliğe gidiyor.',
-            gecis=[G('Dokunuldu', 'ayna', 'yansidi', 'Basari'), giz],
+            gecis=[G('Dokunuldu', 'ayna', 'yansidi', 'Basari', hareket='Git:kusBanyosu+EtrafaBak+Alkis'), giz],
             ipucu=[('ayna', '', 'Aynayı çevir: ışık suya düşsün, çitte gökkuşağı belirsin!')])
     s.durum('doldur2', 'd3Kova', hedef='kusYemligi', varinca=2, sureDolunca='devirdi', agir=16,
             plan='Işık hazır ama kuş banyosu boş: gökkuşağı için su lazım!',
-            gecis=[G('Dokunuldu', 'kusBanyosu', 'doldu', 'Basari'), sel, giz],
+            gecis=[G('Dokunuldu', 'kusBanyosu', 'doldu', 'Basari', hareket='Git:kusBanyosu+EtrafaBak+Alkis'), sel, giz],
             ipucu=[('hortum', '', 'Hortumu kuş banyosuna tut, suyla doldur.')])
     s.kaza('devirdi', 'Yemliği devirdi: kuş yemi kumda, süs havuzu kum çorbası!', nereye='kusYemligi', iz='Su')
     s.kaza('yemlik', 'Hortumu yemliğe tuttun: yemler hamur oldu, kuşlar küstü!', iz='Su')

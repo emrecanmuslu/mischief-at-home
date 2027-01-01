@@ -191,7 +191,7 @@ def s96():
             plan='Kediyle ışık kovaladı, şimdi gramofona tırmanacak!',
             gecis=[G('Dokunuldu', 'radyo', 'frekansTuttu', 'Sonraki', 'son'),
                    G('Dokunuldu', 'radyo', 'yanlisFrekans', 'Kaza', 'cizirti', hemen=True),
-                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', gizli=True, bitis='Vals plağı! Büyükanneyle çocuk salonda vals yapıyor!', bitisAnahtar='vals')],
+                   G('Dokunuldu', 'radyo', 'gizliFrekans', 'Basari', hareket='Dans', gizli=True, bitis='Vals plağı! Büyükanneyle çocuk salonda vals yapıyor!', bitisAnahtar='vals')],
             ipucu=[('radyo', '', 'Gramofonda ninni plağını yakala: dalgaları üst üste oturt.')])
     s.durum('son', 'ay', hedef='kanepe', varinca=1, yaklasma=0.6, varisHareketi='Yat',
             plan='Ninni çalıyor… Kanepede esniyor.')

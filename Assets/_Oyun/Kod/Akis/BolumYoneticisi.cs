@@ -388,7 +388,11 @@ namespace Yaramaz
         void ZincirAdim(string[] parca, int i, Vector3 bak, System.Action bitti, float enAz)
         {
             if (i >= parca.Length) { bitti?.Invoke(); return; }
-            float sure = string.IsNullOrEmpty(parca[i]) ? 0f : cocuk.Eylem(parca[i].Trim(), bak);
+            var adim = parca[i].Trim();
+            if (adim.StartsWith("Git:")) cocuk.GitYeri = null;
+            float sure = string.IsNullOrEmpty(adim) ? 0f : cocuk.Eylem(adim, bak);
+            // koştuğu yerde sonraki eylemler o nesneye bakarak oynar (pencereyi dinler, fıskiyede zıplar)
+            if (adim.StartsWith("Git:") && cocuk.GitYeri.HasValue) bak = cocuk.GitYeri.Value;
             if (i == parca.Length - 1) sure = Mathf.Max(sure, enAz);
             Tween.Delay(this, sure, t => t.ZincirAdim(parca, i + 1, bak, bitti, enAz));
         }

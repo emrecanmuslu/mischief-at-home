@@ -96,12 +96,47 @@ namespace Yaramaz
                     return Yuzdur(arg);
                 case "Firlat":
                     return Firlat(arg);
+                case "Git":
+                    return Git(arg);
                 case "TvAc":
                     { float s = KumandaAc(); if (s > 0f) return s; Hareket("Sevinc", 0.15f); return 1.6f; }
                 default:
                     Hareket(ad, 0.15f);
                     return 1.6f;
             }
+        }
+
+        /// "Git:kimlik" (2027-01-01, S84 "pencereye koşup cıvıltıyı dinliyor"): başarı eyleminden önce anlatılan yere koşar.
+        /// Etkileşimli nesneyse önüne (~0,6 m), değilse adı tutan sahne nesnesinin (ör. odanın "Pencere"si) odaya bakan önüne.
+        /// Bulamazsa ya da zaten yanındaysa yürümez. Varış süresini döndürür; zincirin sonraki adımları o yere bakarak oynar.
+        float Git(string ad)
+        {
+            var ben = transform.position; Vector3 nokta;
+            var e = Etkilesimli.Bul(ad);
+            if (e != null) { nokta = e.Yaklasma(ben, 0.6f); GitYeri = e.transform.position; }
+            else
+            {
+                var h = SahneNesnesi(ad); if (h == null) return 0f;
+                var hp = h.position; hp.y = ben.y;
+                var yon = ben - hp; yon = yon.sqrMagnitude < 1e-4f ? -h.forward : yon.normalized;
+                nokta = hp + yon * 0.6f; GitYeri = h.position;
+            }
+            if ((new Vector2(nokta.x - ben.x, nokta.z - ben.z)).sqrMagnitude < 0.09f) return 0f;
+            var s = Yuru(nokta, 0f, true);
+            return s.isAlive ? s.durationTotal : 0.5f;
+        }
+
+        /// Son Git adımının gittiği nesnenin yeri (zincirin sonraki eylemleri oraya döner); bulunamadıysa boş.
+        [System.NonSerialized] public Vector3? GitYeri;
+
+        /// Adı verilen sahne nesnesi: önce DestekBul (etkileşimli / çarpıştırıcılı), sonra adı o sözcükle başlayan herhangi bir nesne
+        /// (yalnız bölüm sonunda bir kez aranır). Büyük/küçük harf duyarsız.
+        static Transform SahneNesnesi(string ad)
+        {
+            var t = DestekBul(ad); if (t != null) return t;
+            foreach (var x in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (x.name.StartsWith(ad, System.StringComparison.OrdinalIgnoreCase)) return x;
+            return null;
         }
 
         /// Kanepede oturup televizyon izleme (2026-12-28, Seviye 52 "kanepeye kurulup maçı izliyor": çocuk kanepenin yanında ayakta

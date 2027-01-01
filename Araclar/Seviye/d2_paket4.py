@@ -170,7 +170,7 @@ def s76():
     s.cocuk(-1.25, 0.55, 150)
     kz = [G('Dokunuldu', 'kosul', 'tamam', 'Basari'),
           G('Dokunuldu', 'supurge', 'carpti', 'Kaza', 'carpti', hemen=True),
-          G('Dokunuldu', 'supurge', 'kaptanKedi', 'Basari', gizli=True, bitis='Kaptan Kedi süpürgede: çocuk kıkırdarken mısırlar yok oldu!', bitisAnahtar='kedi')]
+          G('Dokunuldu', 'supurge', 'kaptanKedi', 'Basari', hareket='Kikir+Alkis', gizli=True, bitis='Kaptan Kedi süpürgede: çocuk kıkırdarken mısırlar yok oldu!', bitisAnahtar='kedi')]
     s.durum('panik', 'kurabiye', istek=('uyku',), anneKaza='anneGordu', gecis=kz,
             ipucu=[('kumanda', '', 'Kumandaya dokun: gece yarısı çizgi filmini kapat.'),
                    ('supurge', '', 'Robot süpürgeye dokun, yerdeki mısırları süpür.'),
@@ -205,7 +205,7 @@ def s77():
             plan='Makine kilitli! Ama yan banyodaki kurutucuyu çalıştıracak!',
             gecis=[G('Dokunuldu', 'priz', 'kabloCekildi', 'Sonraki', 'uyu'),
                    G('Dokunuldu', 'priz', 'yanlisFis', 'Kaza', 'karanlik', hemen=True),
-                   G('Dokunuldu', 'salter', 'kapali', 'Basari', karartir=True, bedelSimge='ampul',
+                   G('Dokunuldu', 'salter', 'kapali', 'Basari', hareket='EtrafaBak', karartir=True, bedelSimge='ampul',
                      bitis='Şalteri indirdin: kurutucu sustu ama bütün ev karanlıkta kaldı!', bitisAnahtar='salter'),
                    GIZLI('terlik', 'Terliğini giydirdin: makine yerine yatağa paytak paytak!')],
             ipucu=[('priz', '', 'KAM 2 ile banyoya geç, kurutucunun fişini çek.')])
