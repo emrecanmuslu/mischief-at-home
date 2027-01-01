@@ -6,7 +6,7 @@ namespace Yaramaz
     /// <summary>
     /// Suda yüzen oyuncak (gece denetimi 2, 2026-12-28, Seviye 112 tekne): yerleşim durumu "yuzer=1" ise eşya taşınmaz olur,
     /// fiziği uyur ve suyun üstünde hafifçe iner-kalkar, yalpalar (tek sonsuz tween; Update yok). "tetik=telsiz" (varsayılan) olayı
-    /// "frekansTuttu" gelince tekne suyun içinde sekiz çizerek tur atar: köpük, su sesi, hafif titreşim.
+    /// "frekansTuttu" gelince (ya da "tetik=…;tetikYer=…" olayı, S86 rüzgâr) tekne suyun içinde sekiz çizerek tur atar: köpük, su sesi, hafif titreşim.
     /// </summary>
     public class YuzenOyuncak : MonoBehaviour, IBaslangicDurumu
     {
@@ -19,6 +19,7 @@ namespace Yaramaz
             var d = DurumMetni.Ayir(durum);
             if (!d.TryGetValue("yuzer", out var v) || !DurumMetni.Evet(v)) return;
             if (d.TryGetValue("tetik", out v)) tetikEsya = v;
+            if (d.TryGetValue("tetikYer", out v)) tetikYer = v; // S86: saç kurutmanın rüzgârı "tekne yuzdu"
             if (d.TryGetValue("yaricap", out v)) turYaricapi = DurumMetni.Sayi(v, turYaricapi);
             Yuz();
         }

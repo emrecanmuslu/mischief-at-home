@@ -154,8 +154,8 @@ def s86():
           Y('Sandalye', -0.6, 0, 1.35, 250),
           Y('D3_PlajCantasi', 1.3, 0, 1.6, 0, 'plajCantasi', 'cikar=sacKurutma'),
           Y('YnSacKurutma', 1.3, 0.3, 1.6, 150, 'sacKurutma'),
-          Y('B4_Kova', 0.55, 0, -0.55, 0, 'legen'),
-          Y('D3_PlastikTekne', 0.55, 0.08, -0.55, 30, 'tekne', kilitli=True),
+          Y('D2_SismeHavuz', 0.5, 0, -0.6, 0, 'legen', 'sisik=1;dolu=1;etkin=0'),
+          Y('D3_PlastikTekne', 0.5, 0.115, -0.6, 30, 'tekne', 'yuzer=1;tetik=tekne;tetikYer=yuzdu;yaricap=0.28', kilitli=True),
           Y('YnKapiHedefi', 0.55, 0.15, -0.55, 0, '', 'olayEsya=tekne;olayYer=yuzdu;hava=1;su=0;tuzak=0'),
           Y('D3_GunesSapkasi', 1.5, 0, -1.3, 20, 'gunesSapkasi'))
     s.cocuk(0.3, -1.3, 330)
