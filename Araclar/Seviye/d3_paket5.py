@@ -119,7 +119,7 @@ def s84():
     s.durum('dans', 'muzik', hedef='radyo', varinca=1, yaklasma=0.7, varisHareketi='Dans',
             plan='Dondurmacı şarkısı! Unu bırakıp radyoya koşuyor.')
     s.kaza('unBulutu', 'Un paketini tavana savurdu: mutfak kar yağmış gibi bembeyaz!', nereye='un', iz='Un')
-    s.kaza('cizirti', 'CIZZT! Radyo cızırdadı: kedi zıpladı, un paketi devrildi!', nereye='radyo', iz='Un')
+    s.kaza('cizirti', 'CIZZT! Radyo cızırdadı: kedi zıpladı, un paketi devrildi!', nereye='un', iz='Un')
     return s
 
 

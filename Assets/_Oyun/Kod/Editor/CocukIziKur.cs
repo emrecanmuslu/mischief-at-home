@@ -86,12 +86,14 @@ namespace Yaramaz.Editor
         public const int SadeLod = 4; public const float SadeSisir = 0.004f;
         public static Mesh Sadele(Mesh kaynak, int lod, float sisir)
         {
-            // saç (ince kartlar; renk.g > 0,5 olan tepeye değen üçgenler) sadeleşince delik kalıyordu: saç tam çözünürlükte kalır, yalnız ten+giysi sadeleşir
+            // saç (ince kartlar; renk.g > 0,5 olan tepeye değen üçgenler) sadeleşince delik kalıyordu: saç ve yüz tam çözünürlükte kalır, yalnız gövde teni+giysi sadeleşir
             var kc = kaynak.colors; var tumIx = kaynak.GetTriangles(0);
             var govde = new System.Collections.Generic.List<int>(); var sac = new System.Collections.Generic.List<int>();
             for (int i = 0; i < tumIx.Length; i += 3)
             {
-                bool s = kc[tumIx[i]].g > 0.5f || kc[tumIx[i + 1]].g > 0.5f || kc[tumIx[i + 2]].g > 0.5f;
+                // yüz de tam kalır (2027-01-01, S84 unlu yüz): sadeleşince göz boşluklarını kapatan üçgenler unu gözün üstüne film gibi seriyordu
+                bool Tam(Color c) => c.g > 0.5f || c.r > 0.01f;
+                bool s = Tam(kc[tumIx[i]]) || Tam(kc[tumIx[i + 1]]) || Tam(kc[tumIx[i + 2]]);
                 var l = s ? sac : govde; l.Add(tumIx[i]); l.Add(tumIx[i + 1]); l.Add(tumIx[i + 2]);
             }
             var gecici = Object.Instantiate(kaynak);
