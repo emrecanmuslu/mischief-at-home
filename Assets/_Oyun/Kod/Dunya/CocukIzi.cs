@@ -403,7 +403,8 @@ namespace Yaramaz
             return g;
         }
 
-        static GameObject Parca(Color renk)
+        /// Ortak kırık çanak parçası (fincan kulesi devrilince de kullanılır).
+        internal static GameObject Parca(Color renk)
         {
             // düzensiz çanak parçası: kavisli, kalın kenarlı üçgenimsi kabuk
             var g = new GameObject("KirikParca", typeof(MeshFilter), typeof(MeshRenderer));

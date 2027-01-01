@@ -359,6 +359,62 @@ namespace Yaramaz
             }
         }
 
+        /// Denge kulesi tutmadı (S85 bulgusu, 2027-01-01: fincanlar masada sapasağlam kalıyordu): fincanlar ve tabaklar masadan
+        /// savrulup düştükleri yere (yer ya da masa) çarpar, şangırdayıp kırılır; kırık parçalar yerde kalır. Tepsi masada kalır.
+        void KuleDevrildi()
+        {
+            var model = transform.Find("Model"); if (model == null) return;
+            int i = 0; float aci = Random.Range(0f, 360f);
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.name.Contains("Tepsi")) continue;
+                var b = r.bounds; var bas = b.center;
+                var pv = new GameObject(r.name + "Dusen").transform; pv.SetParent(transform.parent, false); pv.position = bas; r.transform.SetParent(pv, true); // bölümle birlikte silinsin
+                var yon = Quaternion.Euler(0f, aci + i * 115f + Random.Range(-20f, 20f), 0f) * Vector3.forward;
+                var son = bas + yon * Random.Range(0.6f, 0.85f);
+                son.y = DususY(son, bas.y + 0.3f) + b.extents.y * 0.35f;
+                var donus = Quaternion.Euler(Random.Range(70f, 100f) * (Random.value < 0.5f ? 1f : -1f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
+                var renk = r.name.Contains("Mercan") ? new Color(0.92f, 0.50f, 0.42f) : r.name.Contains("Turkuaz") ? new Color(0.36f, 0.72f, 0.72f) : new Color(0.96f, 0.94f, 0.88f);
+                float gecik = i * 0.09f, yuk = 0.18f + 0.06f * i;
+                Tween.Custom(pv, 0f, 1f, 0.55f, (t, v) =>
+                {
+                    t.position = Vector3.Lerp(bas, son, v) + Vector3.up * (Mathf.Sin(v * Mathf.PI) * yuk);
+                    t.rotation = Quaternion.Slerp(Quaternion.identity, donus, v);
+                }, Ease.InQuad, startDelay: gecik).OnComplete(pv, t => FincanKirildi(t, son, renk));
+                i++;
+            }
+            Ses.Cal3B(Ses.Tur.CarpmaSeramik, transform.position, 0.8f, 1.2f, 14f);
+        }
+
+        /// Düşen parça yere çarptı: şangırtı, toz ve seramik kırıntısı; yerine 4–5 kırık çanak parçası bırakır.
+        static void FincanKirildi(Transform pv, Vector3 nokta, Color renk)
+        {
+            var zemin = new Vector3(nokta.x, DususY(nokta, nokta.y + 0.2f), nokta.z);
+            Ses.Cal3B(Ses.Tur.Kirilma, zemin, 0.9f, Random.Range(0.95f, 1.15f), 18f);
+            Parcacik.Sac(zemin + Vector3.up * 0.05f, renk, 10, 0.55f);
+            Titresim.Cal(Titresim.Tur.Sert);
+            int n = Random.Range(4, 6);
+            for (int k = 0; k < n; k++)
+            {
+                var p = CocukIzi.Parca(renk).transform;
+                var ofs = Quaternion.Euler(0f, k * 360f / n + Random.Range(-25f, 25f), 0f) * Vector3.forward * Random.Range(0.05f, 0.16f);
+                p.position = zemin + ofs + Vector3.up * 0.008f;
+                p.rotation = Quaternion.Euler(Random.Range(-100f, -80f), Random.Range(0f, 360f), 0f);
+                p.localScale = Vector3.one * Random.Range(0.9f, 1.3f);
+                if (pv.parent != null) p.SetParent(pv.parent, true);
+            }
+            pv.gameObject.SetActive(false);
+        }
+
+        /// Noktanın altındaki ilk katı yüzeyin yüksekliği (yer ya da masa); bulunamazsa 0.
+        static float DususY(Vector3 p, float ustY)
+        {
+            var hits = Physics.RaycastAll(new Vector3(p.x, ustY, p.z), Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore);
+            float en = float.MaxValue, y = 0f;
+            foreach (var h in hits) if (h.distance < en && h.collider.GetComponentInParent<Cocuk>() == null) { en = h.distance; y = h.point.y; }
+            return y;
+        }
+
         static string HataOlayi(PopUpModu m) => m switch
         {
             PopUpModu.Pompa => "patladi", PopUpModu.Kablo => "yanlisFis", PopUpModu.Frekans => "yanlisFrekans", PopUpModu.DengeKule => "devrildi",
@@ -449,6 +505,7 @@ namespace Yaramaz
             string ek = ayar != null ? ayar.ek : null;
             string olay = mod >= PopUpModu.Pompa ? (s > 0 ? BasariOlayi(ek) : HataOlayi(mod)) : s > 0 ? olayYer : "tasti";
             if (s > 0) { bitti = true; Cikar(); MekanikEtkisi(); }
+            if (s < 0 && mod == PopUpModu.DengeKule) KuleDevrildi();
             if (s < 0 && !string.IsNullOrEmpty(hataEsya)) { esya = hataEsya; olay = string.IsNullOrEmpty(hataYer) ? olay : hataYer; }
             if (!string.IsNullOrEmpty(etkiKimlik) && Etkilesimli.Bul(etkiKimlik) is Etkilesimli e)
                 foreach (var m in e.GetComponentsInChildren<IMekanikSonucu>()) m.MekanikBitti(olay);
