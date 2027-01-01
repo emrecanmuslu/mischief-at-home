@@ -38,7 +38,9 @@ namespace Yaramaz
             // eşya kapalı bir çekmecede / dolapta / kutudaysa önce onun kapağı parlar
             if (esya is SurukleEsya se && Kabi(se) is Etkilesimli kap) esya = kap;
             var yer = Etkilesimli.Bul(adimlar[n].yer);
-            if (esya == null && yer == null) return false;
+            // adımın eşyası da yeri de yoksa (S85 bulgusu, 2027-01-01: kule dengelenince çocuk kanepeye yürüyor, oyuncunun yapacağı
+            // bir şey yok; ipucu genel "parlayan eşyayı götür" yazısına düşüyordu) → "bekle" yazısı, parlama yok, hak düşmez
+            if (esya == null && yer == null) { IpucuKapat(); if (IpucuYazisi == null) IpucuYazisi = BeklemeYazisi(); return false; }
             // tek basışta tam ipucu (2026-12-13 telefon testi: kademeli ipucu anlaşılmıyordu, her basış hak yiyor sanılıyordu):
             // eşya + gideceği yer parlar, aralarında noktalı yol akar. Adım değişince sıradaki adım yine tek basışta, ücretsiz.
             ipucuKademe = 3; ipucuKullanildi = true;
